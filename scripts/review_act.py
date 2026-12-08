@@ -273,7 +273,11 @@ def act(request, files, tokens):
         planned = "review" if action == "review_again" and any(is_review(part) for part in mine) else action
         plan = review_decide.plan(legs_ok, judge_ok, bool(on_head), planned, new, followups, approvable, muted, moved)
     if by == "github" and (push or refreshed):
-        plan = review_decide.late_approval(plan, legs_ok, judge_ok, approvable, any(r["state"] == "APPROVED" for r in on_head), muted, moved,
+        # The routine's findings on this head hold a late approval back as act's own do; a bot approval a maintainer dismissed stays dismissed
+        unwaived = open_on(head, on_head, inline, waived_on(points, inline, head))
+        approved = any((r.get("user") or {}).get("id") == pr.BOT_ID and r.get("commit_id") == head and r.get("state") in ("APPROVED", "DISMISSED")
+                       for r in reviews)
+        plan = review_decide.late_approval(plan, bool(on_head), legs_ok, judge_ok, approvable and not unwaived, approved, muted, moved,
                                            bool(pull.get("draft")), base_only)
     kind, outcome = plan["kind"], plan["outcome"]
     if action == "approve" and on_head and kind in ("link", "nothing") and not (muted or moved):
@@ -480,6 +484,17 @@ def listed_files(log, items, reviews, review_comments):
         if isinstance(path, str):
             found[path] = max(found.get(path, 0), RANK[severity.lower()])
     return found
+
+
+def open_on(head, on_head, review_comments, waived):
+    """Whether Bot-MArley's reviews or inline comments on this head, the routine's included, list a critical, or a problem whose place
+    isn't in waived. A finding line that names no place is open."""
+    found = [(tag[1], [f"{c.get('path')}:{c.get('line') or c.get('original_line')}"]) for c in review_comments
+             if (c.get("user") or {}).get("id") == pr.BOT_ID and head in (c.get("commit_id"), c.get("original_commit_id"))
+             and (tag := FINDING_LINE.match(c.get("body") or ""))]
+    found += [(tag[1], [named[0].strip("`") for named in NAMED.finditer(line)]) for r in on_head for line in (r.get("body") or "").splitlines()
+              if (tag := FINDING_LINE.match(line))]
+    return any(severity == "CRITICAL" or not places or any(place not in waived for place in places) for severity, places in found)
 
 
 def place_of(finding):

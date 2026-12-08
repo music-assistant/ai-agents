@@ -217,10 +217,11 @@ def push_plan(legs_ok, judge_ok, reviewed_by_other, reviewed_by_us, base_only, n
     return {"kind": "approval" if full and approvable else "review", "outcome": outcome}
 
 
-def late_approval(plan, legs_ok, judge_ok, approvable, approved, muted, moved, draft, base_only):
+def late_approval(plan, reviewed, legs_ok, judge_ok, approvable, approved, muted, moved, draft, base_only):
     """A push's or a refresh's plan, but an approval for a head that posts nothing and qualifies now: one someone else reviewed, or one
-    reviewed before every leg was ok. Never on a head that only merged the base in, or one the bot has approved."""
-    if (plan["kind"] == "nothing" and legs_ok == 3 and judge_ok and approvable
+    reviewed before every leg was ok. Never on a head without the bot's review, one that only merged the base in, or one the bot has
+    approved, even if a maintainer dismissed it."""
+    if (plan["kind"] == "nothing" and reviewed and legs_ok == 3 and judge_ok and approvable
             and not (approved or muted or moved or draft or base_only)):
         return {"kind": "approval", "outcome": "done"}
     return plan

@@ -1809,6 +1809,51 @@ def test_a_muted_draft_or_moved_head_gets_no_late_approval(by_github, kind, how)
     assert gh.posted == [] and not approvals(gh) and not issue_posts(gh)
 
 
+ROUTINE_PROBLEM = f"Requested changes:\n\n1. [PROBLEM] Nothing guards it ([`{P}:2`](https://github.com/music-assistant/server/pull/1))."
+
+
+@pytest.mark.parametrize("kind", ["push", "refresh"])
+def test_routine_open_finding_blocks_late_approval(by_github, kind):
+    gh = by_github
+    routine_review(gh, ROUTINE_PROBLEM)
+    request, files = hourly(gh, kind, ("minor", 2, "A nit."))
+    assert act(gh, files, request) == "done"
+    assert gh.posted == [] and not approvals(gh) and not issue_posts(gh)
+
+
+@pytest.mark.parametrize("severity, approves", [("PROBLEM", True), ("CRITICAL", False)])
+def test_a_routine_finding_a_team_member_waived_doesnt_block_late_approval(by_github, severity, approves):
+    gh = by_github
+    routine_review(gh, ROUTINE_PROBLEM.replace("[PROBLEM]", f"[{severity}]"))
+    raised = comment(70, "server", 1, f"[{severity}] Nothing guards it.", kind="review")
+    raised.update(user=dict(BOT), path=P, line=2, original_line=2, commit_id=H, original_commit_id=H)
+    gh.add(raised)
+    gh.add(comment(20, "server", 1, "That can't happen here, fine as it is.", login="alice", minutes_ago=-1, kind="review", reply_to=70))
+    files = refresh_files(gh, ("minor", 2, "A nit."))
+    files["judge.json"]["answer"]["human_points"] = [{"point": "Nothing guards it.", "raised_by": ["review-70"], "settled_by": ["review-20"],
+                                                      "status": "waived"}]
+    files["gathered.json"]["comments"] += [{"id": "review-70", "role": "other"}, {"id": "review-20", "role": "maintainer"}]
+    assert act(gh, files, refreshed()) == "done"
+    assert len(approvals(gh)) == (1 if approves else 0)
+
+
+def test_refresh_without_a_bot_review_doesnt_approve(by_github):
+    gh = by_github
+    assert act(gh, refresh_files(gh, ("minor", 2, "A nit.")), refreshed()) == "done"
+    assert gh.posted == [] and not bot_reviews(gh) and not issue_posts(gh)
+
+
+@pytest.mark.parametrize("kind", ["push", "refresh"])
+def test_dismissed_bot_approval_is_not_renewed(by_github, kind):
+    gh = by_github
+    routine_review(gh, "The review.")
+    routine_review(gh, "Looks good.", state="APPROVED")
+    gh.reviews[KEY][-1]["state"] = "DISMISSED"
+    request, files = hourly(gh, kind, ("minor", 2, "A nit."))
+    assert act(gh, files, request) == "done"
+    assert gh.posted == [] and not approvals(gh) and not issue_posts(gh)
+
+
 @pytest.mark.parametrize("by", ["shadow", None])
 def test_without_github_a_refresh_posts_nothing(mem, monkeypatch, by):
     if by:

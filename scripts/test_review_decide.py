@@ -410,12 +410,13 @@ def test_a_push_never_gets_a_fixed_line():
 # --- late_approval --------------------------------------------------------------------------------
 
 def late(**more):
-    return {"plan": {"kind": "nothing", "outcome": "done"}, "legs_ok": 3, "judge_ok": True, "approvable": True, "approved": False, "muted": False,
-            "moved": False, "draft": False, "base_only": False, **more}
+    return {"plan": {"kind": "nothing", "outcome": "done"}, "reviewed": True, "legs_ok": 3, "judge_ok": True, "approvable": True, "approved": False,
+            "muted": False, "moved": False, "draft": False, "base_only": False, **more}
 
 
 LATE_TABLE = [
     (late(), True),
+    (late(reviewed=False), False),
     (late(legs_ok=2, plan={"kind": "nothing", "outcome": "incomplete"}), False),
     (late(judge_ok=False, plan={"kind": "nothing", "outcome": "incomplete"}), False),
     (late(approvable=False), False),
