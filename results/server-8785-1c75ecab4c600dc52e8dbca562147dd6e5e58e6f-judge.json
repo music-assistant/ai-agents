@@ -13,27 +13,27 @@
    {
     "requirement": "Server: confirm or correct a guess from a file name",
     "status": "met",
-    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:224 (a title from the file name gives way to the release track title); tests/providers/filesystem_local/test_folder_release.py:426"
+    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:224 (a file-name title gives way to the release track title; an untagged file takes the credited artists, line 89)"
    },
    {
     "requirement": "Server: the album artist of an album with several artists",
     "status": "not-applicable",
-    "evidence": "The PR is declared as part of backlog#615 and does not take on this item."
+    "evidence": "The PR is only part of backlog#615 and doesn't cover this item."
    },
    {
     "requirement": "Server: split several artists in one tag exactly",
     "status": "met",
-    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:74 (track_artists splits a credit written as one text, keeps a band credited as one); tests/providers/filesystem_local/test_folder_release.py:499 and :690"
+    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:98 (a combined tag matching the credit becomes the credited artists; a band credited as one artist stays one)"
    },
    {
     "requirement": "Server: MusicBrainz ids right away instead of hours later",
     "status": "met",
-    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:204 and :219 (release track and artist ids added during the scan for matched folders)"
+    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:219 (track artist ids and release track id filled during the scan)"
    },
    {
     "requirement": "Server: a track without an album tag gets an album only when the whole folder matches one release",
     "status": "not-applicable",
-    "evidence": "Already ticked on backlog#615; behaviour kept, release files still built per matched track (folder_release.py from_match)."
+    "evidence": "Already ticked on backlog#615; not changed by this PR."
    }
   ],
   "human_points": [],
@@ -43,7 +43,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When a folder of local files is recognised as a MusicBrainz release, this now also fills in each track's title and credited artists from the release, with their MusicBrainz ids and the release track id. The tags still win. A combined artist tag is split into the credited artists, and a band credited as one artist stays one. Releases stored before this change keep their album and are asked again when a file of their folder is read. The changes are well covered by tests and the README is updated.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When a folder of local files is recognised as a MusicBrainz release, each track now also gets its title and credited artists from the release, with their MusicBrainz ids and the release track id. Tags still win. A combined artist tag that matches the credit is split into the credited artists, while a band credited as one artist stays one. Releases stored before this change keep their album and are asked again once. The new model fields have defaults, so cached data and existing code still load. Tests and the README are updated.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -57,13 +57,13 @@
     "items": [
      615
     ],
-    "covers": "Covers the file-name guess correction, exact artist splitting and immediate MusicBrainz ids of backlog#615 for folders matched to a release; the multi-artist album artist stays open.",
+    "covers": "For folders matched to a MusicBrainz release, fills in track titles (correcting file-name guesses), splits combined artist tags into the credited artists, and adds artist MusicBrainz ids during the scan.",
     "draft": null
    }
   },
-  "summary": "No findings to check and nothing to change; the parts of backlog#615 this PR takes on are met."
+  "summary": "No findings; the parts of backlog#615 this PR takes on are met and it looks good."
  },
- "request_id": "server-8785-issue-7529339487",
- "seconds": 36.50484808699997,
- "credits": 27.19552
+ "request_id": "server-8785-issue-7533639209",
+ "seconds": 41.665380004,
+ "credits": 25.85908
 }
