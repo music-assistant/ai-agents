@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "32c9421be1dd4203679c6e432e8515a472a071df",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 276,
+   "explanation": "A join code gives the shared party guest a one-day token, but the app treats it like a normal login. The Authenticated branch saves it as this server's token (line 191), which replaces the user's own saved token, and the guest then gets the full app UI and startup requests that the GUEST role can't use. When the token expires or the host turns off guest access, the user lands on the login screen. `.claude/party-guest-investigation.md` \u00a73 lists these as open problems.",
+   "fix": "Keep the guest session apart from the saved token and limit the UI, as phase 1 of the investigation proposes, or agree on this scope with the maintainers first."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/ServiceClient.kt",
+   "line": 16,
+   "explanation": "The default `= Unit` makes any client that doesn't override it, such as `FakeServiceClient`, do nothing without a sign. `manualLogin` then leaves the state at Loading.",
+   "fix": "Make it abstract, as `login` is, and implement it in the fakes."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/auth/AuthenticationPanel.kt",
+   "line": 122,
+   "explanation": "The tab list keeps only `builtin` and `homeassistant` providers, so the `else -> tab.provider.type` branch can never run. The code is also trimmed twice: once in `AuthenticationManager` and again in `KtorServiceClient`.",
+   "fix": "Drop the unreachable branch and trim in one place."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`LoginResponse.success` now defaults to true. That is safe because `handleLoginResponse` still rejects a missing token or user, and the `auth/login` and `auth/join_code/exchange` failure responses always send `success: false`.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 647
+  },
+  {
+   "fact": "The OAuth code exchange, the other `LoginResponse` reader, still requires a non-blank token, so a missing `success` can't slip through there either.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 518
+  },
+  {
+   "fact": "`login` keeps its request and its result handling. It now runs the same body through `loginWithRequest`.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 604
+  }
+ ],
+ "unread": [],
+ "summary": "The join-code login itself works, but it handles the guest token as a full user login: it overwrites the saved token and shows the full UI. Two minor cleanups.",
+ "request_id": "mobile-app-1499-push-32c9421be1dd",
+ "seconds": 72.24432356299997,
+ "credits": 41.21052
+}
