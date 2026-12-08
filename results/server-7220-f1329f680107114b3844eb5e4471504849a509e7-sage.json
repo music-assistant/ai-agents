@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f1329f680107114b3844eb5e4471504849a509e7",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 695,
+   "explanation": "The PR removes the base branch's `get_player_by_protocol(player_id)` lookup and stores the raw `player_id` from `on_source_selected` as the consumer. The controller passes an output-protocol id here, such as a group member's AirPlay or Sendspin protocol. `get_available_player` cannot resolve that id, so `_get_target_player_id` will clear it, and `trigger_player_update`, `cmd_stop` and the 'stop previous consumer' check will target an id that is not a player. This brings back the group-member regression that the deleted test `test_reselecting_the_group_member_that_consumes_does_not_stop_it` covered.",
+   "principle": "Fix problems at the root cause and in the right place, and don't undo a fix in shared player logic. The `on_source_selected` contract says `player_id` is an output-protocol id, not a player or queue id, and must be resolved with `mass.players.get_player_by_protocol`.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/yandex_ynison/test_provider.py",
+   "line": null,
+   "explanation": "The PR deletes tests for behaviour the provider still has: `TestMergedConnectedPlayer` (still served by `resolve_player_id`), `test_specific_player_unavailable`, `test_unavailable_active_player_falls_back_to_configured_player` and `test_rate_follows_the_protocol_that_renders_the_player`. It also rewrites the bridge tests to assert that a protocol id (`spb_base-player`) is stored as the consumer. The tests now pass against the regression above instead of catching it.",
+   "principle": "Add or update tests under `tests/` for the change and keep coverage. An existing test edited to pass against new behaviour must not hide a regression.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 1379,
+   "explanation": "The rewritten comment says resume must avoid the `spb_*` bridge id and still mentions the removed `_active_player_id` attribute. Comments at lines 649, 1310 and 1537 also still use `_active_player_id`. These comments describe old code, not the current `PlaybackSession`.",
+   "principle": "Comments must describe the current code, not its history, and existing comments must not be rewritten without a good reason.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-7220-push-f1329f680107",
+ "seconds": 148.695826878,
+ "credits": 130.06524
+}
