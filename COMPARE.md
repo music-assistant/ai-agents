@@ -1,9 +1,9 @@
-# Compare, 2026-12-07 23:17 UTC
+# Compare, 2026-12-08 00:36 UTC
 
-- PRs compared: 67
+- PRs compared: 64
 - Carried over: 35
-- Verdicts agreeing: 24, differing: 8
-- Statuses agreeing: 23, differing: 9
+- Verdicts agreeing: 22, differing: 7
+- Statuses agreeing: 20, differing: 9
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -18,7 +18,6 @@
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
-| frontend#3311 | reviewed_head_sha | 57c2fbf2af806b96c9867b16afdb3fe7ae0571ba | d7bdc407fa3fac2e7216bd946223ae19766da662 |
 | frontend#3311 | attention_since | 2026-11-24T02:50:50Z | 2026-12-07T23:00:51Z |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
@@ -26,8 +25,6 @@
 | mobile-app#1459 | status | needs maintainer attention | waiting for author |
 | mobile-app#1459 | attention_since | 2026-12-03T22:59:04Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
-| mobile-app#1488 | reviewed_head_sha | 46fe4dd6eb97f2fb377c1cfad922ca3d96003aac | eb06d10339903a87ed4402b9dcf04065d55f7f4e |
-| mobile-app#1488 | badges | maintainer approved (older head), needs rebase | open maintainer point |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -84,26 +81,25 @@
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
-| server#8743 | verdict | ready to merge | - |
-| server#8743 | reviewed_head_sha | 31201f58730b94897c2e0e3ccc22f762c414777b | - |
-| server#8743 | badges | approve requested, maintainer merges | not reviewed on this head |
 | server#8750 | badges | maintainer approval needed | - |
 
 ## Actions
 
-Backport agreeing: 30, differing: 2
+Backport agreeing: 27, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
+| frontend#3311 | board offer | - | would do |
 | local-audio-addon#69 | ask hardware | - | would do |
 | mobile-app#1459 | ask hardware | - | would do |
 | mobile-app#1459 | board offer | - | would do |
-| mobile-app#1488 | board offer | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
 ## Only in the routine
 
+- mobile-app#1488
+- server#8724
 
 ## Only here
 
