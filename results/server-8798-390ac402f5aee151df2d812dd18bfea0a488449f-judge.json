@@ -8,21 +8,21 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Every restore now marks the items list dirty and writes it again, even for rows that already have the long expiration. A one-off step in the migrations module could extend the old rows' expiration instead. The cost is one debounced write per player at startup, and the standard is only a 'prefer', so this is minor.",
-    "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 1780
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Rows that can't be read are skipped by deserialization, which won't succeed on a later start either. The old code also rewrote the items on the next queue change, and a failed restore leaves `restored` False so nothing is overwritten.",
+    "file": "music_assistant/controllers/player_queues/state.py",
+    "line": 268
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "from_cache does skip items it can't read, so the rewrite drops them. But the state row was already written again after a restore, because last_saved_state starts as None. Unreadable items were also lost on the next change to the items list, and the old rows expired after 30 days anyway. Reading the same item successfully on a later restore is unlikely. This is an edge case, not a critical bug.",
-    "file": "music_assistant/controllers/player_queues/state.py",
-    "line": 268
+    "reason": "Every startup rewrites each restored queue once. It is a single debounced write per player that collapses with later updates, so the cost is small.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1780
    }
   ],
   "spec": [],
@@ -33,7 +33,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! Saved queues and their settings are now kept for years instead of 30 days. Each queue restored at startup is saved once, so queues saved by earlier versions are kept too. Only a successful restore triggers that write, so saved rows that couldn't be read are not overwritten. The README is updated. The tests cover the long expiration, the save after a restore and the cache clean-up after 30 days.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This keeps saved queues and their settings for years instead of 30 days. Each queue restored at startup is also saved once, so queues saved by earlier versions are kept too. Only a successful restore triggers that write, so rows that couldn't be read are not overwritten. The README is updated, and the tests cover the long expiration, the save after a restore and the cache clean-up after 30 days.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -49,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed. One point is minor and the other is a minor edge case that was wrongly rated critical."
+  "summary": "No problems: the longer expiration and the one-time save after a restore are sound. One minor point on the save at every startup is left out of the review."
  },
- "request_id": "server-8798-push-390ac402f5ae",
- "seconds": 43.16641988599997,
- "credits": 26.7613
+ "request_id": "server-8798-issue-7535045181",
+ "seconds": 25.65684381999999,
+ "credits": 20.27696
 }
