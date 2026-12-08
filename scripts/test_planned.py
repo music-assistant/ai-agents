@@ -338,6 +338,22 @@ def test_backport_rules():
     assert not planned.backport(ready, {})
 
 
+def test_backport_needs_an_approvable_head():
+    # server#8750: ready to merge and a bugfix, but its approval is blocked, so the routine left it unmarked
+    answer = {"triage": triage(bugfix=True)}
+    ready = {"verdict": "ready-to-merge", "backport_applies": True}
+    assert not planned.backport({**ready, "blocked": ["it changes files outside providers"]}, answer)
+    assert not planned.backport({**ready, "blocked": [planned.NOT_HERE, "it changes files outside providers"]}, answer)
+    assert planned.backport({**ready, "blocked": [planned.NOT_HERE]}, answer)
+    assert planned.backport({**ready, "blocked": []}, answer)
+    assert planned.backport({"verdict": "needs-work", "backport_applies": True, "blocked": [planned.NOT_HERE, "CI red"], "bump": {"approve": True}}, answer)
+
+
+def test_not_here_is_acts():
+    import review_act
+    assert planned.NOT_HERE == review_act.NOT_HERE
+
+
 def test_ticks_only_met_rows_on_merged():
     spec = [{"requirement": "A", "status": "met", "evidence": ""}, {"requirement": "B", "status": "partly-met", "evidence": ""}]
     merged, open_pr = {"merged_at": "2026-12-01T00:00:00Z"}, {"merged_at": None}

@@ -11,6 +11,7 @@ from post_checked import BOT_ID, draft_problems
 
 ASK_START = "Changes in this area must be tested on real hardware"
 REFUSED_HARDWARE = "it needs a test on real hardware that the author hasn't confirmed"  # review_act.NO_HARDWARE
+NOT_HERE = "dependency bumps and PRs outside server are approved by the hourly review"  # review_act.NOT_HERE
 OFFER_EXISTING = ("This looks like part of [backlog#{n}](https://github.com/music-assistant/backlog/issues/{n}){title}. "
                   "A maintainer can comment @Bot-MArley link backlog#{n} and I'll link it here.")
 OFFER_NEW = ("This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board "
@@ -202,8 +203,9 @@ def if_undone(key, facts):
 
 
 def backport(entry, answer):
-    """Ready to merge (or a bot's bump the routine would approve), a bugfix, and it applies to stable."""
-    ready = (entry.get("verdict") or "").replace(" ", "-") == "ready-to-merge" or bool((entry.get("bump") or {}).get("approve"))
+    """Ready to merge with nothing but NOT_HERE blocking its approval (or a bot's bump the routine would approve), a bugfix, and it applies to stable."""
+    approvable = all(reason == NOT_HERE for reason in entry.get("blocked") or [])
+    ready = ((entry.get("verdict") or "").replace(" ", "-") == "ready-to-merge" and approvable) or bool((entry.get("bump") or {}).get("approve"))
     return ready and bool(((answer or {}).get("triage") or {}).get("bugfix")) and entry.get("backport_applies") is True
 
 
