@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5dd6e069b2d6222f02279b66bc1f94ef4011a686",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 276,
+   "explanation": "A join code sign-in goes through the normal login path. On `Authenticated`, the manager saves the token it gets back with `setTokenForServer`, so the party-guest token replaces the user's own saved token for that server. That guest token expires after a day, or sooner when the host revokes guest access. The user then drops to the login screen and their own session is gone.",
+   "principle": "The repository's party guest design says a guest token must not replace the user's saved token. The guest session must stay separate and, when it ends, return to the saved session instead of the login screen or a reconnect loop.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/main/.claude/party-guest-investigation.md"
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/auth/AuthenticationPanel.kt",
+   "line": 104,
+   "explanation": "The Join code tab signs the app into the shared `GUEST` role and then shows the full UI. That UI includes the main navigation, the players sheet, Android Auto and CarPlay, and its startup requests need scopes a guest lacks. The server lets a guest control every player, so the app was meant to show a guest-only view.",
+   "principle": "The repository's party guest design says a guest session must show only a restricted guest screen and send only the requests that screen needs.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/main/.claude/party-guest-investigation.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/ServiceClient.kt",
+   "line": 16,
+   "explanation": "The interface's default `loginWithJoinCode` quietly returns `Unit`. An implementation that doesn't override it accepts the login and does nothing, leaving the auth state stuck on Loading. The default seems to exist only so test stubs need no change; making the method abstract would be safer.",
+   "principle": "Never silently swallow errors; don't collapse a failure into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 610,
+   "explanation": "The code is trimmed here and also in `AuthenticationManager.loginWithJoinCode`. Credential and token logins trim in only one place, so one of these two trims should go.",
+   "principle": "Prefer the simplest solution that works.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "mobile-app-1499-push-5dd6e069b2d6",
+ "seconds": 78.61394578400001,
+ "credits": 52.47884
+}
