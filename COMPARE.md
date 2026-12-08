@@ -1,9 +1,9 @@
-# Compare, 2026-12-08 04:20 UTC
+# Compare, 2026-12-08 05:18 UTC
 
-- PRs compared: 67
+- PRs compared: 68
 - Carried over: 35
-- Verdicts agreeing: 25, differing: 7
-- Statuses agreeing: 22, differing: 10
+- Verdicts agreeing: 25, differing: 8
+- Statuses agreeing: 23, differing: 10
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -22,6 +22,8 @@
 | frontend#3596 | status | needs maintainer attention | waiting for author |
 | frontend#3596 | attention_since | 2026-12-08T02:12:52Z | - |
 | frontend#3597 | badges | CI: Test shard 3/4 failing, maintainer merges | - |
+| frontend#3598 | verdict | almost ready | ready to merge |
+| frontend#3598 | badges | CI failing: Test and Lint (shard 3/4) | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -89,7 +91,7 @@
 
 ## Actions
 
-Backport agreeing: 30, differing: 2
+Backport agreeing: 31, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -102,12 +104,10 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- desktop-app#278
 
 ## Only here
 
 - frontend#3369
-- frontend#3598
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
