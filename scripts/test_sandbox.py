@@ -1165,7 +1165,8 @@ def test_check_revise_then_hold_means_hold(sandbox_fake_cli, support_box):
     sandbox_fake_cli.answers = [json.dumps(SUPPORT_ANSWER), checked("revise", "Say thanks."), "Here: " + json.dumps(REVISED), checked("revise", "Still not.")]
     assert sandbox_run.main(["support"]) == 0
     result = json.loads((support_box / "out/result.json").read_text())
-    assert result["check"] == {"verdict": "hold", "reason": "Still not."} and result["answer"] == REVISED
+    assert result["check"] == {"verdict": "hold", "reason": "Still not.", "status": "ok"} and result["answer"] == REVISED
+    assert result["first_reply"] == SUPPORT_ANSWER["reply"]
     assert len(sandbox_fake_cli.prompts) == 4 and "Say thanks." in sandbox_fake_cli.prompts[2]
     assert [call["args"][3] for call in sandbox_fake_cli.calls] == ["claude-opus-5.5", "gpt-sol-6.1"] * 2
     assert [Path(call["env"]["HOME"]).name for call in sandbox_fake_cli.calls] == ["bot-writer1", "bot-check1", "bot-rewrite1", "bot-recheck1"]
