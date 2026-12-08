@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a3af40a4abef8861141c092cfd15c335f3239393",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3135,
+   "explanation": "`_locked_index` decides whether a queue is stopped only from `queue.state`. While `play_index` starts a queue that is not playing, `queue.state` stays IDLE until the player reports. During that window `index_in_buffer` already points at the track being loaded, but only `current_index` is locked, so a move, delete or \"Play next\" can shift or remove the item the start is loading and handing to the player. Old buffer state left by a stop should be told apart from a start in progress, for example with `queue_data.transitioning` or `own_play_action`, and the buffered index should stay locked while a start runs.",
+   "principle": "Fix a problem at its root cause without breaking existing guarantees: nothing the player is being handed may be reordered",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  }
+ ],
+ "request_id": "server-8801-issue-7534737562",
+ "seconds": 150.135165383,
+ "credits": 84.27022
+}
