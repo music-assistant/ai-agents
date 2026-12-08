@@ -37,6 +37,7 @@ MAX_STARTS_PER_HOUR = 30
 MAX_STARTS_PER_ISSUE_PER_HOUR = 3
 MAX_STARTS_PER_REQUESTER_PER_HOUR = 3  # for a requester outside the Team
 STARTED_TTL = timedelta(hours=24)
+SETTLE = timedelta(minutes=2)  # how old a request's newest event must be before it starts, so a burst makes one run
 UNFINISHED = "Bot-MArley couldn't finish answering these support issues:"
 EDITOR = ("query($number: Int!) { repository(owner: \"music-assistant\", name: \"support\") "
           "{ issue(number: $number) { editor { login } } } }")
@@ -159,8 +160,10 @@ def route_issue(state, issue, since, token, team, leads):
         comments = [{"id": c["id"], "by": c["user"]["login"], "role": role(c["user"]["login"], reporter, team, leads)}
                     for c in sorted(context, key=lambda c: c["id"])]
         ref = sha[:12] if event in ("new", "edited") else str(comments[-1]["id"])
+        # The body's last change is no later than the issue's updated_at
+        newest_at = issue["updated_at"] if event in ("new", "edited") else max((c["created_at"] for c in context), key=pr.parse_time)
         queue(state, {"issue": number, "event": event, "request_id": request_id(number, event, ref), "comments": comments,
-                      "requested_by": requested_by, "reporter": issue["user"]["login"], "attempt": 0})
+                      "requested_by": requested_by, "reporter": issue["user"]["login"], "attempt": 0, "newest_at": newest_at})
         handled = max([newest] + [c["id"] for c in comments])
     elif muted:
         handled = newest
@@ -170,7 +173,8 @@ def route_issue(state, issue, since, token, team, leads):
 
 
 def queue(state, request):
-    """Add a request, or fold it into the issue's request that was never started, which keeps the stronger event."""
+    """Add a request, or fold it into the issue's request that was never started, which keeps the stronger event and waits for the
+    newest one."""
     waiting = next((r for r in state["pending"] if r["issue"] == request["issue"] and not r["attempt"]), None)
     if not waiting:
         state["pending"].append(request)
@@ -179,6 +183,7 @@ def queue(state, request):
     waiting["comments"] += [c for c in request["comments"] if c["id"] not in known]
     if EVENTS.index(request["event"]) >= EVENTS.index(waiting["event"]):
         waiting.update({k: request[k] for k in ("event", "request_id", "requested_by")})
+    waiting["newest_at"] = max(waiting["newest_at"], request["newest_at"], key=pr.parse_time)
 
 
 def follow(state, triage, token):
@@ -215,24 +220,32 @@ def step_of(request, entry, run):
     outcome = entry.get("outcome") if entry and entry.get("attempt") == request["attempt"] else None
     if outcome in ENDED:
         return "end"
-    if outcome == "incomplete":  # act told nobody yet: once more, as the last attempt; on that one act has told them
-        return "again" if request["attempt"] == 1 else "end"
     if NOW - pr.parse_time(request["at"]) > STARTED_TTL:
         return "give-up"
+    if outcome == "incomplete":  # once more, as the last attempt; act ends that one failed, so this is never expected twice
+        return "again" if request["attempt"] == 1 else "give-up"
     as_reply = {"attempt": request["attempt"], "tries": request["attempt"] - 1, "moved": 0, "started_at": request["at"]}
     return next_step(as_reply, entry, run, NOW)
 
 
 def start(store, team):
-    """Start the pending requests in order, within the limits; each is saved as started before its dispatch."""
+    """Start the pending requests in order, within the limits, one per issue at a time and once their newest event has settled; each is
+    saved as started before its dispatch."""
     state = store.state
     for request in list(state["pending"]):
+        rid = request["request_id"]
         if state["issues"].get(str(request["issue"]), {}).get("muted"):
-            log(f"dropping {request['request_id']} (muted)")
+            log(f"dropping {rid} (muted)")
             state["pending"].remove(request)
             continue
+        if any(r["issue"] == request["issue"] for r in state["started"]):
+            log(f"support#{request['issue']} has a run going; keeping {rid} pending")
+            continue
+        if NOW - pr.parse_time(request["newest_at"]) < SETTLE:
+            log(f"{rid} changed less than {SETTLE} ago; keeping it pending")
+            continue
         if held(request, state["starts"], team):
-            log(f"rate limit: keeping {request['request_id']} pending")
+            log(f"rate limit: keeping {rid} pending")
             continue
         at = state["pending"].index(request)
         started = {**request, "attempt": request["attempt"] + 1, "at": NOW.isoformat()}

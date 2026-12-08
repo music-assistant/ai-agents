@@ -44,17 +44,17 @@ def route(fake, minutes=0):
 
 
 def opened(fake, number, body=BODY, login="dave", days_ago=0, **more):
-    """An issue opened a minute ago (or days_ago), by the fake's clock."""
+    """An issue opened two minutes ago (or days_ago), by the fake's clock: settled, and inside the router's overlap."""
     item = issue(number, body, login, **more)
-    item["created_at"] = item["updated_at"] = (fake.now - timedelta(days=days_ago, minutes=1)).isoformat()
+    item["created_at"] = item["updated_at"] = (fake.now - timedelta(days=days_ago, minutes=2)).isoformat()
     fake.issues[number] = item
     return item
 
 
-def says(fake, id, number, body="It still stops.", login="dave", bot=None):
-    """A comment on an issue written a minute ago, which moves the issue's updated_at. bot: a user that replaces the commenter."""
+def says(fake, id, number, body="It still stops.", login="dave", bot=None, minutes=2):
+    """A comment on an issue written some minutes ago (by default settled, and inside the router's overlap), which moves the issue's updated_at. bot: a user that replaces the commenter."""
     item = comment(id, "support", number, body, login=login, on="issues")
-    item["created_at"] = item["updated_at"] = (fake.now - timedelta(minutes=1)).isoformat()
+    item["created_at"] = item["updated_at"] = (fake.now - timedelta(minutes=minutes)).isoformat()
     if bot:
         item["user"] = bot
     fake.add(item)
@@ -63,8 +63,14 @@ def says(fake, id, number, body="It still stops.", login="dave", bot=None):
 
 
 def touch(fake, number, **changes):
-    """Change an issue (labels, body) as of a minute ago."""
-    fake.issues[number].update(changes, updated_at=(fake.now - timedelta(minutes=1)).isoformat())
+    """Change an issue (labels, body) as of two minutes ago."""
+    fake.issues[number].update(changes, updated_at=(fake.now - timedelta(minutes=2)).isoformat())
+
+
+def finish(fake):
+    """End the run of every started request with a done entry."""
+    for request in fake.support["started"]:
+        fake.end_run(request["request_id"], "done")
 
 
 def sent(fake):
@@ -141,6 +147,7 @@ def test_a_team_comment_starts_nothing_unless_it_mentions_the_bot(fake):
     route(fake, minutes=10)
     assert len(sent(fake)) == 1
     says(fake, 63, 7404, "@Bot-MArley what does the log say?", login="alice")
+    finish(fake)
     route(fake, minutes=10)
     assert sent(fake)[1] == ("support-7404-team-63", 1)
     assert told(fake)[1]["comments"] == [{"id": 61, "by": "erin", "role": "other"}, {"id": 62, "by": "bob", "role": "maintainer"},
@@ -154,6 +161,7 @@ def test_a_body_edit_by_the_reporter_starts_edited_and_by_others_nothing(fake):
     touch(fake, 7405, body="It stops after a minute on Sonos.")
     touch(fake, 7405, body="It stops after a minute on Sonos, since 2.5.")
     fake.editors[7405] = "dave"
+    finish(fake)
     route(fake, minutes=5)
     assert sent(fake)[1:] == [(f"support-7405-edited-{sha12('It stops after a minute on Sonos, since 2.5.')}", 1)]
     assert told(fake)[1]["requested_by"] is None
@@ -179,6 +187,7 @@ def test_stop_and_start_by_team_mute_and_unmute_and_get_a_reaction(fake):
     assert fake.support["issues"]["7406"]["muted"] is False and "issue:74" in fake.reactions
     assert len(sent(fake)) == 1
     says(fake, 75, 7406)
+    finish(fake)
     route(fake, minutes=5)
     assert sent(fake)[1] == ("support-7406-reply-75", 1)
     assert [c["id"] for c in told(fake)[1]["comments"]] == [75]  # what came while muted, and the commands, are not asked about
@@ -215,6 +224,7 @@ def test_limits_hold_requests_past_30_an_hour_3_per_issue_3_per_outsider(fake):
     # 3 per issue, also when the Team asks
     for id in (81, 82, 83):
         says(fake, id, 7412, "@Bot-MArley and now?", login="bob")
+        finish(fake)
         route(fake, minutes=1)
     assert [rid for rid, _ in sent(fake)] == [f"support-7412-new-{sha12(BODY)}", "support-7412-team-81", "support-7412-team-82"]
 
@@ -228,6 +238,7 @@ def test_limits_hold_requests_past_30_an_hour_3_per_issue_3_per_outsider(fake):
         says(fake, number * 10, number, "@Bot-MArley please look", login="bob")
     route(fake, minutes=1)
     assert [rid for rid, _ in sent(fake)[6:]] == [f"support-{n}-team-{n * 10}" for n in (7417, 7418, 7419, 7420)]
+    finish(fake)
     route(fake, minutes=61)
     assert sent(fake)[-2:] == [("support-7412-team-83", 1), ("support-7416-new-" + sha12("Issue 7416"), 1)]
 
@@ -287,7 +298,7 @@ def test_the_router_workflow_passes_no_event_text_and_starts_only_the_router():
 
 
 def test_last_seen_stops_before_an_issue_that_failed_and_the_rest_are_still_routed(fake):
-    for number, minutes in ((7430, 3), (7431, 2), (7432, 1)):
+    for number, minutes in ((7430, 5), (7431, 4), (7432, 3)):
         opened(fake, number, body=f"Issue {number}")
         touch(fake, number)
         fake.issues[number]["updated_at"] = (fake.now - timedelta(minutes=minutes)).isoformat()
@@ -309,8 +320,62 @@ def test_an_incomplete_first_attempt_is_started_once_more_with_last(fake):
     route(fake, minutes=5)
     assert sent(fake)[1:] == [(rid, 2)] and fake.support_dispatched[1]["last"] == "true"
 
-    # On the last attempt it ends as a failure would: act has told the issue and Discord
+    # Act ends the last attempt failed; an incomplete there anyway is given up, and the maintainers are told
     fake.end_run(rid, "incomplete")
     route(fake, minutes=5)
     route(fake, minutes=5)
-    assert len(sent(fake)) == 2 and fake.support["started"] == [] and fake.support["pending"] == [] and fake.discord == []
+    assert len(sent(fake)) == 2 and fake.support["started"] == [] and fake.support["pending"] == []
+    assert fake.discord == [f"{UNFINISHED} https://github.com/music-assistant/support/issues/7440"]
+
+
+def test_an_incomplete_entry_a_day_after_its_start_is_given_up_not_started_again(fake):
+    opened(fake, 7441)
+    route(fake)
+    (rid, _), = sent(fake)
+    fake.end_run(rid, "incomplete")
+    route(fake, minutes=25 * 60)
+    assert len(sent(fake)) == 1 and fake.support["started"] == fake.support["pending"] == []
+    assert fake.discord == [f"{UNFINISHED} https://github.com/music-assistant/support/issues/7441"]
+
+
+def test_comments_while_a_run_goes_wait_for_it_and_start_as_one_request(fake):
+    opened(fake, 7450, days_ago=2)
+    says(fake, 101, 7450)
+    route(fake)
+    assert sent(fake) == [("support-7450-reply-101", 1)]
+    for id in range(102, 106):
+        says(fake, id, 7450)
+        route(fake, minutes=1)
+    route(fake, minutes=5)
+    assert len(sent(fake)) == 1 and [r["request_id"] for r in fake.support["pending"]] == ["support-7450-reply-105"]
+    finish(fake)
+    route(fake, minutes=5)
+    route(fake, minutes=5)
+    assert sent(fake)[1:] == [("support-7450-reply-105", 1)]
+    assert [c["id"] for c in told(fake)[1]["comments"]] == [102, 103, 104, 105]
+
+
+def test_two_edits_while_a_run_goes_make_one_edited_request(fake):
+    opened(fake, 7451)
+    route(fake)
+    fake.editors[7451] = "dave"
+    touch(fake, 7451, body="Edited once.")
+    route(fake, minutes=5)
+    touch(fake, 7451, body="Edited twice.")
+    route(fake, minutes=5)
+    assert len(sent(fake)) == 1 and [r["request_id"] for r in fake.support["pending"]] == [f"support-7451-edited-{sha12('Edited twice.')}"]
+    finish(fake)
+    route(fake, minutes=5)
+    assert sent(fake)[1:] == [(f"support-7451-edited-{sha12('Edited twice.')}", 1)]
+
+
+def test_a_request_whose_newest_event_is_under_two_minutes_old_starts_on_a_later_poll(fake):
+    opened(fake, 7452, days_ago=2)
+    says(fake, 111, 7452, minutes=1)
+    route(fake)
+    assert sent(fake) == [] and [r["request_id"] for r in fake.support["pending"]] == ["support-7452-reply-111"]
+    says(fake, 112, 7452, minutes=0)
+    route(fake, minutes=1)
+    assert sent(fake) == []  # the newer comment holds it again
+    route(fake, minutes=2)
+    assert sent(fake) == [("support-7452-reply-112", 1)] and [c["id"] for c in told(fake)[0]["comments"]] == [111, 112]
