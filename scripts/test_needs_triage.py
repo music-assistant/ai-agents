@@ -838,19 +838,30 @@ def test_after_wake_keeps_handled_and_since():
 DASHBOARD_RUNNING = "GET repos/music-assistant/pr-triage/actions/workflows/dashboard.yml/runs?status=in_progress&per_page=1"
 
 
-def test_no_routine_fire_while_the_dashboard_runs(monkeypatch, capsys):
+@pytest.mark.parametrize("triage", ["shadow", None])
+def test_no_routine_fire_while_the_dashboard_runs(monkeypatch, capsys, triage):
+    """Only at the switch back from github: the last fire told the routine not to act, and a running build may still be acting."""
     gate = talk_gate()
     fired_at = (gate.gh.now - timedelta(hours=3)).isoformat()
     gate.gh.gate, gate.gh.gate_sha = {"fired_at": fired_at, "fired_actions": "github", "prs": 1, "daily": False, "misses": 0}, "g0"
     gate.gh.dashboard_runs = [{"status": "in_progress"}]
-    gate.run(monkeypatch, triage="shadow")
+    gate.run(monkeypatch, triage=triage)
     assert gate.gh.fire_tries == 0 and gate.gh.gate["fired_at"] == fired_at and gate.gh.gate["misses"] == 0
     assert "  server#2: new comment" in capsys.readouterr().out
     assert [c for c in gate.gh.calls if "dashboard.yml" in c] == [DASHBOARD_RUNNING]
     gate.gh.dashboard_runs = [{"status": "completed"}]
     gate.gh.later(60)
-    gate.run(monkeypatch, triage="shadow")
+    gate.run(monkeypatch, triage=triage)
     assert gate.gh.fired[-1]["actions"] == "routine"
+
+
+def test_a_running_dashboard_holds_no_fire_after_one_that_told_the_routine_to_act(monkeypatch):
+    gate = talk_gate()
+    fired_at = (gate.gh.now - timedelta(hours=3)).isoformat()
+    gate.gh.gate, gate.gh.gate_sha = {"fired_at": fired_at, "fired_actions": "routine", "prs": 1, "daily": False, "misses": 0}, "g0"
+    gate.gh.dashboard_runs = [{"status": "in_progress"}]
+    gate.run(monkeypatch, triage="shadow")
+    assert gate.gh.fired[-1]["actions"] == "routine" and not [c for c in gate.gh.calls if "dashboard.yml" in c]
 
 
 def test_a_running_dashboard_holds_no_fire_that_tells_the_routine_not_to_act(monkeypatch):
@@ -872,13 +883,13 @@ def test_backlog_links_or_backlog(monkeypatch):
 @pytest.mark.parametrize("triage", [None, "shadow", "claude"])
 def test_shadow_and_unset_payload_is_todays_plus_who_acts(monkeypatch, triage):
     gate = Gate()
-    gate.nodes.append(pr(number=2, comments=said(gate.gh.now - timedelta(minutes=10))))  # the routine's head, never judged on Actions
-    gate.state["prs"]["server#2"] = {"reviewed_head_sha": "h2"}
+    gate.nodes = [pr(number=2, comments=said(gate.gh.now - timedelta(minutes=10)))]  # the routine's head, never judged on Actions
+    gate.state["prs"] = {"server#2": {"reviewed_head_sha": "h2"}}
     gate.run(monkeypatch, triage=triage)
     assert gate.gh.fired == [{"since": gate.state["last_run_at"], "daily": False, "prs": [{"key": "server#2", "reasons": ["new comment"]}],
                               "actions": "routine"}]
     assert "handled" not in gate.gh.gate and "since" not in gate.gh.gate
-    assert list(gate.gh.gate["pushes"]) == [RID]  # no adoption
+    assert gate.gh.gate["pushes"] == {}  # no adoption, though no push is pending
 
 
 def test_a_pr_handed_to_the_routine_counts_its_news_from_the_wake_up(monkeypatch):
@@ -931,5 +942,47 @@ def test_routine_only_news_survives_a_refresh_start(monkeypatch):
     gate.gh.end_run(sent["request_id"], "done")
     gate.gh.later(60)
     gate.run(monkeypatch, triage="github")
-    assert gate.gh.fired[-1]["prs"] == [{"key": "server#2", "reasons": ["approve requested", "new comment"]}]
-    assert len(gate.gh.review_dispatched) == 1  # the refresh answered the comment
+    assert gate.gh.fired[-1]["prs"] == [{"key": "server#2", "reasons": ["approve requested"]}]  # the refresh answered the comment
+    assert len(gate.gh.review_dispatched) == 1
+
+
+def test_talk_after_a_refresh_starts_gets_a_refresh_while_routine_news_waits_for_the_routine(monkeypatch):
+    gate = talk_gate()
+    gate.gh.state["approve_requests"] = {"server#2": {"head_sha": "h2", "time": (gate.gh.now - timedelta(minutes=5)).isoformat()}}
+    gate.run(monkeypatch, event="repository_dispatch", triage="github")
+    [first] = gate.gh.review_dispatched
+    gate.nodes[0]["comments"]["nodes"].append({"createdAt": (gate.gh.now + timedelta(minutes=5)).isoformat(), "author": PERSON})
+    gate.gh.later(10)
+    gate.gh.end_run(first["request_id"], "done")
+    gate.run(monkeypatch, event="repository_dispatch", triage="github")
+    gate.gh.later(60)
+    gate.run(monkeypatch, triage="github")
+    gate.gh.later(10)
+    gate.run(monkeypatch, event="repository_dispatch", triage="github")
+    assert [d["action"] for d in gate.gh.review_dispatched] == ["refresh", "refresh"]
+    assert [f["prs"] for f in gate.gh.fired] == [[{"key": "server#2", "reasons": ["approve requested"]}]]
+    assert "server#2" not in gate.gh.gate["held"]
+
+
+def test_talk_while_a_refresh_runs_is_refreshed_after_it_although_the_routine_was_woken(monkeypatch):
+    gate = talk_gate()
+    gate.run(monkeypatch, event="repository_dispatch", triage="github")
+    [first] = gate.gh.review_dispatched
+    gate.nodes[0]["comments"]["nodes"].append({"createdAt": (gate.gh.now + timedelta(minutes=5)).isoformat(), "author": PERSON})
+    gate.gh.later(10)
+    gate.run(monkeypatch, triage="github")  # the refresh is still running
+    assert gate.gh.fired[-1]["prs"] == [{"key": "server#2", "reasons": ["new comment"]}] and len(gate.gh.review_dispatched) == 1
+    gate.gh.end_run(first["request_id"], "done")
+    gate.gh.later(10)
+    gate.run(monkeypatch, event="repository_dispatch", triage="github")
+    assert [d["action"] for d in gate.gh.review_dispatched] == ["refresh", "refresh"]
+
+
+def test_talk_while_a_push_waits_to_retry_after_posting_is_refreshed_after_the_hand_back(monkeypatch):
+    gate = waiting_for_an_hourly_retry(monkeypatch, "ok")  # the routine isn't told to act in github mode
+    gate.nodes[0]["comments"] = said(gate.gh.now - timedelta(minutes=5))
+    gate.run(monkeypatch, triage="github")  # hands the PR back and ends the push
+    assert gate.gh.fired[-1]["prs"] == [{"key": KEY, "reasons": ["new comment", "reviewed on Actions"]}] and gate.gh.gate["pushes"] == {}
+    gate.gh.later(10)
+    gate.run(monkeypatch, event="repository_dispatch", triage="github")
+    assert [d["action"] for d in gate.gh.review_dispatched][-1] == "refresh"
