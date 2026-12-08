@@ -16,6 +16,7 @@ import poll_replies as pr
 import post_checked
 
 RID = "{repo}-{N}-triage"
+DRAFT_FAILED = " (draft failed)"  # ends the outcome of a reply that was posted while the PR couldn't be moved to draft
 PARTS = {"ask hardware": "hardware-ask", "draft": "hardware-draft", "board offer": "board-offer", "approve bump": "approve-bump"}
 # Board link, create and tick go ahead on a draft (TRIAGE.md 280); an offer goes in a review, and drafts aren't reviewed (284)
 NOT_ON_DRAFTS = ("ask hardware", "draft", "board offer", "approve bump", "queue merge")
@@ -114,7 +115,7 @@ def _post(key, item, head, target, pull, run):
         if not url:
             raise
         action_ledger.record(run.ledger, key, item, target, head, "posted", run.now, url=url, why="draft failed")
-        return f"posted {url} (draft failed)"
+        return f"posted {url}{DRAFT_FAILED}"
     action_ledger.record(run.ledger, key, item, target, head, "posted", run.now, url=url, why=None if url else "already posted")
     return f"posted {url}" if url else "posted: already approved"
 

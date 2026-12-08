@@ -99,7 +99,7 @@ def open_pulls(token):
         try:
             listed.update({f"{repo}#{p['number']}": p for p in pr.paged(f"repos/{pr.ORG}/{repo}/pulls?state=open", token)})
         except RuntimeError as err:
-            log(f"warning: couldn't list the open PRs of {repo}, so they keep their cached entries: {err}")
+            log(f"warning: couldn't list the open PRs of {repo}, so they keep their cached entries: {type(err).__name__}")
             failed.append(repo)
     return listed, failed
 
@@ -321,7 +321,8 @@ def run_summary(run, last_run_at, previous, built, gate):
     new_plans = {key: [item for item in entry.get("planned") or [] if item not in (previous.get(key) or {}).get("planned", [])]
                  for key, entry in current.items()}
     return dashboard_summary.summary(run.now, previous, current, posted, approvals, replies, run.reminders, collisions, gave_up,
-                                     planned=new_plans, ticks=run.ticks, lines=lines, live=run.live)
+                                     planned=new_plans, ticks=run.ticks, lines=lines, live=run.live,
+                                     held=dashboard.when(gate.get("fired_at")) if run.live and not run.acting else None)
 
 
 def main(argv):
@@ -371,7 +372,7 @@ def main(argv):
             try:
                 item = kept(key, old, run)
             except Exception as err:
-                log(f"warning: couldn't read {key} again, so it keeps its entry from the last run as it is: {err}")
+                log(f"warning: couldn't read {key} again, so it keeps its entry from the last run as it is: {type(err).__name__}")
                 item = old
             if item:
                 built[key] = item
@@ -403,6 +404,9 @@ def main(argv):
     run.ticks = merged_ticks(run, last, listed, failed)  # even when floored: one GET each, and a vanished PR is not looked at again
     if acting:
         run.ticks = triage_act.act_ticks(run.ticks, run)
+    elif live:  # recorded as a failed try, so that the next acting run replays them: a merged PR is looked at only once
+        for tick in run.ticks:
+            action_ledger.record(ledger, tick["key"], tick, str(tick["issue"]), None, "failed", now, why="acting held", data={"items": tick["items"]})
     if cold and listed and not built:  # every PR failed or waited under the floor: an empty dashboard serves nobody
         raise RuntimeError("no PR could be built, and there is no cache to keep them from")
     log(f"{len(built)} open PRs, {sum(item['carried'] for item in built.values())} of them carried over from the routine")

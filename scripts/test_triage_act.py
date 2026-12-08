@@ -14,6 +14,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import action_ledger  # noqa: E402
+import dashboard_summary  # noqa: E402
 import planned  # noqa: E402
 import poll_replies as pr  # noqa: E402
 import sandbox_check  # noqa: E402
@@ -473,3 +474,14 @@ def test_the_last_try_reads_as_giving_up(gh, capsys):
         action_ledger.record(run.ledger, KEY, queue(), H, H, "failed", gh.now, why="RuntimeError")
     gh.garbled.add(f"repos/{TRIAGE}/actions/workflows/queue-merge.yml/runs")
     assert act(gh, queue(), run)[0]["outcome"] == f"failed: gave up after {action_ledger.MAX_TRIES} tries"
+
+
+def test_a_draft_that_failed_is_a_question_in_the_run_summary(gh):
+    untested(gh)
+    gh.drafting = False
+    result, _ = act(gh, draft(gh))
+    url = gh.comments["server"][-1]["html_url"]
+    text = dashboard_summary.summary(gh.now, {}, {}, [], [], [], [], [], [], planned={KEY: [result]}, live=True)
+    assert (f"- Question for a maintainer: the reply was posted ({url}) but the PR couldn't be moved to draft on "
+            f"[server#1](https://github.com/{pr.ORG}/server/pull/1)") in text.splitlines()
+    assert "Done:" not in text

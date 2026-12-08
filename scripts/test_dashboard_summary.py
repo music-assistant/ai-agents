@@ -130,3 +130,10 @@ def test_github_mode_lists_what_was_done():
         "- Question for a maintainer: the reply was posted (https://github.com/c/2) but the PR couldn't be moved to draft on "
         "[server#2](https://github.com/music-assistant/server/pull/2)"]
     assert "Would do" not in text
+
+
+def test_a_held_run_says_so():
+    held = datetime(2026, 12, 5, 12, 5, tzinfo=timezone.utc)
+    text = ds.summary(NOW, {}, {}, [], [], [], [], [], [], live=True, held=held)
+    assert text.splitlines() == ["- Run at 12:30 UTC (shadow).", "- Acting held: the routine run fired at 12:05 UTC hasn't saved its state yet."]
+    assert "Acting held" not in ds.summary(NOW, {}, {}, [], [], [], [], [], [], live=True)

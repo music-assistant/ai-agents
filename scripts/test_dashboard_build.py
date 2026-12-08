@@ -250,7 +250,8 @@ def test_failed_listing_keeps_the_repos_cached_prs(gh, capsys):
     assert build.main([]) == 0
     assert gh.shadow("state.json")["prs"]["server#1"] == before["entry"]
     assert blocks(gh.shadow("DASHBOARD.md"))["server#1"] == before["block"]
-    assert re.search(r"warning: .*server", capsys.readouterr().out)
+    out = capsys.readouterr().out
+    assert re.search(r"warning: .*server.*RuntimeError", out) and "broken in the test" not in out
 
 
 def test_unchanged_fingerprint_skips_fetch(gh):
@@ -941,3 +942,41 @@ def test_the_ticks_wait_log_names_the_exception_by_type(gh, capsys):
     assert build.main([]) == 0
     out = capsys.readouterr().out
     assert re.search(r"warning: couldn't tell whether server#1 was merged.*RuntimeError", out) and "broken in the test" not in out
+
+
+def test_ticks_held_while_acting_waits_are_replayed_later(gh, monkeypatch):
+    github(gh, monkeypatch)
+    reviewed(gh, 1)
+    judged_with(gh, spec=[{"requirement": "Plays", "status": "met", "evidence": "e"}])
+    server_pull(gh, body="Fixes music-assistant/backlog#5")
+    gh.backlog[5] = {"issue": {"number": 5, "title": "T", "state": "open", "body": "- [ ] Plays"}, "comments": []}
+    assert build.main([]) == 0
+    gh.prs["server#1"].update(state="closed", merged_at="2026-12-05T09:00:00Z")
+    gh.later(60)
+    fired = gh.now - timedelta(minutes=20)
+    gh.gate = {"fired_at": fired.isoformat(), "fired_actions": "routine"}
+    assert build.main([]) == 0
+    assert gh.sent == []
+    record = gh.shadow("actions.json")["done"]["server#1|board tick|5"]
+    assert (record["outcome"], record["why"], record["tries"], record["data"]) == ("failed", "acting held", 1, {"items": ["Plays"]})
+    assert f"- Acting held: the routine run fired at {fired:%H:%M} UTC hasn't saved its state yet." in gh.shadow("DASHBOARD.md").splitlines()
+    gh.texts[("main", "state.json")] = json.dumps({"last_run_at": (gh.now - timedelta(minutes=1)).isoformat(), "prs": {}})
+    gh.later(60)
+    assert build.main([]) == 0
+    [(name, sent)] = gh.sent
+    assert (name, sent["action"], sent["pr"], sent["issue"]) == ("board-update.yml", "tick", "server#1", "5")
+    assert gh.shadow("actions.json")["done"]["server#1|board tick|5"]["outcome"] == "dispatched"
+    text = gh.shadow("DASHBOARD.md")
+    assert "- Done: tick 1 requirement on backlog#5 for [server#1]" in text and "Acting held" not in text
+
+
+def test_a_kept_pr_that_cant_be_read_again_logs_the_type_only(gh, capsys):
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    before = gh.shadow("cache.json")["server#1"]
+    gh.broken.add("GET repos/music-assistant/server/pulls/1")
+    capsys.readouterr()
+    assert build.main([]) == 0
+    out = capsys.readouterr().out
+    assert gh.shadow("cache.json")["server#1"] == before
+    assert re.search(r"warning: couldn't read server#1 again.*RuntimeError", out) and "broken in the test" not in out
