@@ -33,6 +33,7 @@ SKIP_LABELS = {"triage/hold", "triage/skip"}
 EVENTS = ("edited", "reply", "team", "new")  # the stronger last, for a request that takes in another
 ENDED = ("done", "held", "failed", "muted", "off")  # the outcomes of support_act's entries
 TOLD = ("issue", "event", "request_id", "comments", "requested_by")  # what a dispatch carries
+MAX_COMMENTS = 50  # the newest comments a dispatch names, so a flood can't outgrow the dispatch input
 MAX_STARTS_PER_HOUR = 30
 MAX_STARTS_PER_ISSUE_PER_HOUR = 3
 MAX_STARTS_PER_REQUESTER_PER_HOUR = 3  # for a requester outside the Team
@@ -277,9 +278,11 @@ def dispatch(request, token):
         log(f"[dry run] would start {rid} attempt {request['attempt']}")
         return True
     # A lost run is started once more, and that is the last attempt
+    told = {k: request[k] for k in TOLD}
+    told["comments"] = sorted(told["comments"], key=lambda c: c["id"])[-MAX_COMMENTS:]
     inputs = {"issue": str(request["issue"]), "request_id": rid, "attempt": str(request["attempt"]),
               "last": "true" if request["attempt"] > 1 else "false",
-              "request": base64.b64encode(json.dumps({k: request[k] for k in TOLD}).encode()).decode()}
+              "request": base64.b64encode(json.dumps(told).encode()).decode()}
     path = f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{WORKFLOW}/dispatches"
     try:
         found = pr.api("POST", path, token, {"ref": "main", "inputs": inputs}) is not None

@@ -122,6 +122,16 @@ def test_five_reporter_comments_in_one_poll_make_one_reply_request(fake):
     assert told(fake)[0]["comments"] == [{"id": id, "by": "dave", "role": "reporter"} for id in range(41, 46)]
 
 
+def test_a_flood_of_60_comments_dispatches_the_newest_50(fake):
+    opened(fake, 7460, days_ago=2)
+    for id in range(1001, 1061):
+        says(fake, id, 7460)
+    route(fake)
+    assert sent(fake) == [("support-7460-reply-1060", 1)]
+    assert [c["id"] for c in told(fake)[0]["comments"]] == list(range(1011, 1061))
+    assert fake.support["issues"]["7460"]["handled_comment"] == 1060
+
+
 def test_bot_marley_comments_labels_and_status_edits_start_nothing(fake):
     opened(fake, 7403)
     says(fake, 50, 7403, "Thanks for the report.", bot={"login": "musicassistant-bot[bot]", "id": 99, "type": "Bot"})
