@@ -19,8 +19,10 @@ KEPT_FOR = timedelta(hours=24)  # a pending refresh waits this long to start, an
 
 
 def wanted(reasons):
-    """Whether a PR's reasons are all ones a refresh answers."""
-    return bool(reasons) and all(r in REFRESH_REASONS or BACKLOG.match(r) for r in reasons)
+    """Whether a PR's reasons are all ones a refresh answers, apart from a push review's hand-off to the routine: the talk that came
+    with it is news the review may not have seen."""
+    talk = [r for r in reasons if r != "reviewed on Actions"]
+    return bool(talk) and all(r in REFRESH_REASONS or BACKLOG.match(r) for r in talk)
 
 
 def want(gate, work, heads, drafts, now, since_of, judge_saved):
