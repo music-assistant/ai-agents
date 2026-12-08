@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e9daed0144ae90a98a9614f71a880dc520e085db",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Playback now resumes after an interruption only when iOS sets `.shouldResume`, so an interruption that ends without it now leaves playback paused. That is the intended trade-off, explained in the PR description and in the pipeline doc, and the user can start playback again. It is worth checking on a device, but nothing in the code needs to change.",
+    "file": "iosApp/NativeAudioController.swift",
+    "line": 114
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! This changes how the iOS app handles the end of an audio interruption. It now resumes only when iOS sets `.shouldResume` and the session activates, and it activates the session before sending `play`, so a refused activation starts no server stream. `activatePlayback()` now returns whether activation worked; it is marked `@discardableResult`, so its other two callers behave as before. The pipeline doc is updated to match.\n\nOne behaviour change to keep in mind: an interruption that ends without `.shouldResume` now leaves playback paused, where before it resumed. This is the intended trade-off.\n\n**Requested changes**\n\nNone. The code looks good, and a maintainer will take it from here. A test on a real iPhone is still needed, covering a call, Siri and an AirPods Automatic Switching handoff.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "iPhone with AirPods",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A small iOS fix for resuming after an interruption. No changes requested; one minor, intended behaviour change, and a test on a real device is still needed."
+ },
+ "request_id": "mobile-app-1508-push-e9daed0144ae",
+ "seconds": 27.068858809999995,
+ "credits": 17.31036
+}
