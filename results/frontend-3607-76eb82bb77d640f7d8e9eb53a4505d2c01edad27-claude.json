@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "76eb82bb77d640f7d8e9eb53a4505d2c01edad27",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/PlaylistDetails.vue",
+   "line": 276,
+   "explanation": "loadItemDetails still detects a smart playlist with its own inline check against the literal \"smart_playlist\", while the PR adds an isSmartPlaylist helper for exactly that. The two checks can drift apart, and the inline one breaks the no-magic-strings rule.",
+   "fix": "Use isSmartPlaylist(playlist) from @/helpers/playlist_access here."
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 116,
+   "explanation": "The new UI permission checks have no component tests. Nothing covers the disabled name field for a collaborator, or hiding Edit rules from a member of a non-collaborative smart playlist in PlaylistDetails or DynamicItemSample. Only the helper is tested.",
+   "fix": "Add a PlaylistDetails test with a member on a shared smart playlist, collaborative on and off, and a dialog test for the disabled name field."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "canEditPlaylistItems still requires playlist.is_editable before it calls the new canEditPlaylistContents. Its callers in ItemContextMenu, AddToPlaylistDialog and canReorderPlaylistItems therefore keep their old result.",
+   "file": "src/helpers/playlist_access.ts",
+   "line": 92
+  },
+  {
+   "fact": "isMusicAssistantPlaylist now also matches smart playlists. Its callers are canSharePlaylist, used by ItemContextMenu, PlaylistAccessSummary and PlaylistDetails, and PlaylistHero. All of them should now show sharing for smart playlists, as the PR intends.",
+   "file": "src/helpers/playlist_access.ts",
+   "line": 37
+  }
+ ],
+ "unread": [],
+ "summary": "The sharing and edit-rules permissions for smart playlists are wired consistently and the existing helper callers keep their behavior. There are two minor points: a duplicated inline smart-playlist check, and missing component tests for the new UI checks.",
+ "request_id": "frontend-3607-issue-7522528672",
+ "seconds": 67.70353491099999,
+ "credits": 46.06152
+}
