@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "70b24d978e0f39f672bda7405eef6282780f883c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": null,
+   "explanation": "This one XL PR (about 6,000 lines) mixes the go-away fix with several unrelated changes: a large PlaybackSession refactor, a new reconnect policy, task ownership on unload, RADIO window trimming, a status-dedup protocol change and moving queue edits into the client. That makes the go-away fix hard to review or revert on its own.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 1384,
+   "explanation": "This comment was rewritten to describe a `spb_*` bridge, a bare-UUID queue and a `PlayerUnavailableError`. That contradicts the group-member model the rest of this file describes, and it still names the removed `_active_player_id` attribute.",
+   "principle": "Don't rewrite existing comments without a good reason; comments must describe the current code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 1167,
+   "explanation": "Comments and a log message still name state this PR removed (`_externally_paused`, the stop event, `_active_player_id`, `_in_use_by_player`), here and at lines 649, 1315, 1367 and 1542. They now point at attributes that no longer exist.",
+   "principle": "Comments describe the current code, never stale or changed state.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+   "line": 496,
+   "explanation": "`wait_connected` polls `_channel_ready()` every 50 ms until the timeout. An asyncio.Event set when the connection succeeds and cleared when it drops would wake waiters directly, without a sleep loop.",
+   "principle": "Prefer built-in schedulers/wait helpers and events over hand-rolled timers, sleep loops, or arbitrary sleep guesses.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+  }
+ ],
+ "request_id": "server-7220-push-70b24d978e0f",
+ "seconds": 243.722011609,
+ "credits": 155.392
+}
