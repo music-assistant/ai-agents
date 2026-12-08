@@ -1,0 +1,48 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "de7e48c6afed3d276d6838ab35e2b2611bbf78bb",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It is true that the hook has no time limit. But AI Radio is the only plugin that overrides it. The only slow step before play is a weather lookup, which runs only when the show uses weather placeholders and the cache is empty. The result is cached, failures included, so a slow forecast service delays at most one show start per cache window. Waiting here is also the point of the change: it lets the intro be planned before playback. That makes it a nice-to-have hardening, not a problem.",
+    "file": "music_assistant/providers/ai_radio/runtime.py",
+    "line": 541
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MarvinSchenkel!\n\nThis adds an `on_queue_start` hook for plugins. Each plugin's hook is awaited right before newly enqueued media starts playing, and a plugin that fails is logged without blocking playback. AI Radio uses the hook to arm the show's host and plan the opening before playback starts. That way the intro and the first transition are in the queue from the start. It also keeps an automatic arm from overriding a DJ the queue already has, and an intro at the head of the queue is no longer blocked by an outro at the tail. The change is small in the core queue code: the old `play_index` path stays the same for every plugin that doesn't override the hook.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A bug fix that makes AI Radio shows start with the opening intro and first transition. The one finding, that the new hook has no time limit, was downgraded to minor, so no changes are requested."
+ },
+ "request_id": "server-8773-issue-7521395120",
+ "seconds": 56.73231990099998,
+ "credits": 29.42238
+}
