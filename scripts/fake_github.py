@@ -44,6 +44,54 @@ class Garbled(Exception):
     """An error the poller has no name for."""
 
 
+class FakeWeb:
+    """The web that requests reaches (support's ma_triage uses it), with no network: answers by URL without its query, 404 for
+    any other, and keeps every request as (METHOD, url, headers, json body)."""
+
+    def __init__(self):
+        self.pages = {}  # url: its body, as bytes, or a value answered as JSON
+        self.calls = []
+
+    def install(self, monkeypatch):
+        import requests
+        monkeypatch.setattr(requests.Session, "request", lambda session, method, url, **more: self.request(session, method, url, **more))
+
+    def request(self, session, method, url, headers=None, json=None, **more):
+        self.calls.append((method.upper(), url, {**session.headers, **(headers or {})}, json))
+        return Answer(self.pages.get(url.split("?")[0]))
+
+
+class Answer:
+    """What requests returns, as much of it as ma_triage reads."""
+
+    def __init__(self, body):
+        self.status_code = 404 if body is None else 200
+        self.content = body if isinstance(body, bytes) else json.dumps({"message": "Not Found"} if body is None else body).encode()
+        self.headers = {"Content-Type": "application/octet-stream" if isinstance(body, bytes) else "application/json"}
+        self.text = self.content.decode(errors="replace")
+
+    def json(self):
+        return json.loads(self.content)
+
+    def iter_content(self, chunk_size=1):
+        for start in range(0, len(self.content), chunk_size):
+            yield self.content[start:start + chunk_size]
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            import requests
+            raise requests.HTTPError(f"{self.status_code}", response=self)
+
+    def close(self):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
 class FakeGitHub:
     def __init__(self, triage_repo="music-assistant/pr-triage"):
         self.triage_repo = triage_repo
