@@ -170,10 +170,13 @@ def first_reply(text, people):
 
 
 def is_muted(number, triage, token):
-    """Whether the Team muted the issue; not before the router first saved support.json. Raises when it can't be read."""
+    """Whether the Team muted the issue; not before the router first made the support-state branch. Raises when support.json
+    can't be read, also when it is missing from that branch."""
+    if api("GET", f"repos/{triage}/branches/{support_router.STATE_BRANCH}", token) is None:
+        return False
     meta = api("GET", f"repos/{triage}/contents/{support_router.STATE_PATH}?ref={support_router.STATE_BRANCH}", token)
     if meta is None:
-        return False
+        raise RuntimeError("support.json can't be found")
     return bool(json.loads(base64.b64decode(meta["content"]))["issues"].get(str(number), {}).get("muted"))
 
 

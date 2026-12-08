@@ -250,12 +250,20 @@ def test_muted_or_off_read_right_before_posting(fake, monkeypatch):
     assert fake.posted == [] and fake.labelled == [] and entry(fake)["outcome"] == "off"
 
 
-def test_no_support_json_yet_is_not_muted_but_an_error_reading_it_raises(fake):
-    state = f"GET repos/{TRIAGE}/contents/support.json"
-    fake.missing.add(state)
+def test_no_support_state_branch_yet_is_not_muted(fake):
+    fake.missing |= {f"GET repos/{TRIAGE}/branches/support-state", f"GET repos/{TRIAGE}/contents/support.json"}
     assert support_act.is_muted(NUMBER, TRIAGE, "state") is False
     assert act(fake)["outcome"] == "done" and len(replies(fake)) == 1
-    fake.missing.discard(state)
+
+
+def test_a_support_json_missing_from_its_branch_or_unreadable_raises(fake):
+    fake.missing.add(f"GET repos/{TRIAGE}/contents/support.json")
+    with pytest.raises(RuntimeError):
+        support_act.is_muted(NUMBER, TRIAGE, "state")
+    with pytest.raises(RuntimeError):
+        act(fake)
+    assert fake.posted == []
+    fake.missing.clear()
     fake.broken.add(f"repos/{TRIAGE}/contents/support.json")
     with pytest.raises(RuntimeError):
         support_act.is_muted(NUMBER, TRIAGE, "state")
