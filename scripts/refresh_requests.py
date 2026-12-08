@@ -29,7 +29,7 @@ def want(gate, work, heads, drafts, now, since_of, judge_saved):
     """Queue a refresh for each PR in work whose reasons are only talk, labels or a backlog edit; returns the IDs. A PR with a push
     in flight gets none, and its pending refresh goes. At most one refresh of a PR is pending or started, and none is queued again for
     news that an earlier refresh of the same head was queued for: since_of(key) is the time from which the gate counted the PR's news,
-    so a refresh queued at or after it, in any state, already answers that news (a refresh is never retried). Only a head with an ok
+    so a refresh queued after it, in any state, already answers that news (a refresh is never retried). Only a head with an ok
     judge on Actions gets one: an ended push of it with an ok judge says so, or else judge_saved(key, head), whether gpt-results holds
     one, which is asked last."""
     refreshes = gate.setdefault("refreshes", {})
@@ -45,7 +45,7 @@ def want(gate, work, heads, drafts, now, since_of, judge_saved):
             continue
         if any(rules.pr_of(r) == key for r in refreshes.values()):
             continue
-        if any(rules.pr_of(r) == key and r["head_sha"] == heads[key] and datetime.fromisoformat(r["queued_at"]) >= since_of(key)
+        if any(rules.pr_of(r) == key and r["head_sha"] == heads[key] and datetime.fromisoformat(r["queued_at"]) > since_of(key)
                for r in (*refreshes.values(), *gate["refreshes_ended"].values())):
             continue
         ended = pushes.ended_for(gate, key, heads[key])
