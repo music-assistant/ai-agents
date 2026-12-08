@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "70b24d978e0f39f672bda7405eef6282780f883c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 1384,
+   "explanation": "The rebase restored an older pause comment. It talks about `spb_*` bridges and the removed `_active_player_id`, but dev's comment described a group member. `on_source_selected` resolves the consumer to a real player, so this comment now misdescribes the code. The same stale wording appears at lines 474, 648-649, 1315-1316 and 1542, and the log message at line 1367 still names `_in_use_by_player`.",
+   "fix": "Keep dev's wording here, and change the old attribute names in these comments and the log message to `_playback.consumer_player_id` and `_playback.owner_player_id`."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/yandex_ynison/test_provider.py",
+   "line": 87,
+   "explanation": "The `try/except ImportError` block holds about 150 lines that copy `tests.common` for a separate standalone repository. In this repository the import always succeeds, so this code never runs and can drift away from the real helpers.",
+   "fix": "Import from `tests.common` directly and keep the fallback in the standalone repository only."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every change is inside `music_assistant/providers/yandex_ynison/` and its tests. `make_version_block`, which moved to `queue_model`, is still imported into `ynison_client`, so the old import path keeps working.",
+   "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+   "line": 47
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/providers/yandex_ynison/test_provider.py",
+   "why": "The diff (about 2,700 lines) was only partly read: the harness header, `_link_player`, the restored rate test and the removed tests were checked."
+  },
+  {
+   "file": "tests/providers/yandex_ynison/test_ynison_client.py",
+   "why": "The diff was only partly read: removed tests were checked for whether they still exist, and the go-away tests were read."
+  },
+  {
+   "file": "tests/providers/yandex_ynison/test_playback_session.py",
+   "why": "New test file; its diff was not read."
+  },
+  {
+   "file": "tests/providers/yandex_ynison/test_queue_model.py",
+   "why": "Its test diff was not read."
+  },
+  {
+   "file": "tests/providers/yandex_ynison/test_reconnect_policy.py",
+   "why": "New test file; its diff was not read."
+  },
+  {
+   "file": "tests/providers/yandex_ynison/test_transport_integration.py",
+   "why": "Its test diff was not read."
+  }
+ ],
+ "summary": "The provider changes look sound. The `_link_player` harness and `test_rate_follows_the_protocol_that_renders_the_player` are back, which fixes the last open point. Only minor points are left: stale comments from the rebase and a standalone-repo test fallback that never runs here.",
+ "request_id": "server-7220-push-70b24d978e0f",
+ "seconds": 108.11216822200001,
+ "credits": 92.11698
+}
