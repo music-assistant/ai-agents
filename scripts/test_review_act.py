@@ -149,7 +149,7 @@ def judged(rid, results, *decided, review=JUDGE_REVIEW, inline=(), points=(), ha
                   "reason": reason, "file": P, "line": line} for i, (severity, line, reason) in enumerate(decided)]
     return {"decisions": decisions, "spec": [], "human_points": list(points), "hardware": hardware or {"needed": False, "evidence": []},
             "vendored": [], "verdict": verdict, "review": review, "inline": list(inline), "memory_candidates": [], "summary": "Short.",
-            "triage": {"author_says_untested": False, "device": "", "bugfix": False, "breaking": False,
+            "triage": {"author_says_untested": False, "device": "", "bugfix": False, "breaking": False, "held": False,
                        "board": {"fit": "no", "items": [], "covers": "", "draft": None}}}
 
 

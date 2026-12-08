@@ -61,7 +61,7 @@ POINT = {"point", "raised_by", "settled_by", "status"}
 HARDWARE = {"needed", "evidence"}
 INLINE = {"file", "line", "body", "suggestion"}
 CANDIDATE = {"comment", "name", "description", "strength", "body", "why", "reason"}
-TRIAGE = {"author_says_untested", "device", "bugfix", "breaking", "board"}
+TRIAGE = {"author_says_untested", "device", "bugfix", "breaking", "held", "board"}
 BOARD = {"fit", "items", "covers", "draft"}
 DRAFT = {"title", "body", "labels"}
 BOARD_FITS = ("existing", "new", "unsure", "no")
@@ -105,9 +105,9 @@ JUDGE_ERRORS = (
     f"a memory candidate's entry must fit in {ENTRY_LIMIT:,} bytes",
     "no text may name a model, a reviewer or where a finding came from",
     # The triage's, from triage_errors: a wrong triage is dropped and the answer kept (Ruling R18)
-    f"triage must be an object with the keys author_says_untested, device, bugfix, breaking and board, and no others: author_says_untested, bugfix "
-    f"and breaking true or false, device a text of at most {DEVICE_LIMIT} characters, and board an object with the keys fit (existing, new, unsure "
-    f"or no), items (a list of whole numbers), covers (a text of at most {COVERS_LIMIT} characters) and draft (null, or an object with the keys "
+    f"triage must be an object with the keys author_says_untested, device, bugfix, breaking, held and board, and no others: author_says_untested, "
+    f"bugfix, breaking and held true or false, device a text of at most {DEVICE_LIMIT} characters, and board an object with the keys fit (existing, new, "
+    f"unsure or no), items (a list of whole numbers), covers (a text of at most {COVERS_LIMIT} characters) and draft (null, or an object with the keys "
     f"title, body and labels: a title and a body that aren't empty and are at most {JUDGE_TEXT:,} characters, and labels, a list of texts that "
     f"aren't empty and are at most {NAME_LIMIT} characters)",
     "triage's device, board covers and draft title must each be one line",
@@ -306,8 +306,8 @@ def _candidate(candidate, comments, names, wrong):
 
 
 def _triage(triage):
-    if not (isinstance(triage, dict) and set(triage) == TRIAGE and all(isinstance(triage[key], bool) for key in ("author_says_untested", "bugfix", "breaking"))
-            and _within(triage["device"], DEVICE_LIMIT)):
+    if not (isinstance(triage, dict) and set(triage) == TRIAGE
+            and all(isinstance(triage[key], bool) for key in ("author_says_untested", "bugfix", "breaking", "held")) and _within(triage["device"], DEVICE_LIMIT)):
         return False
     board = triage["board"]
     if not (isinstance(board, dict) and set(board) == BOARD and isinstance(board["fit"], str) and board["fit"] in BOARD_FITS

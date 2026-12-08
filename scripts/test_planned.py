@@ -16,7 +16,8 @@ BOARD = {"fit": "no", "items": [], "covers": "", "draft": None}
 
 
 def triage(**over):
-    return {"author_says_untested": False, "device": "BluOS player", "bugfix": False, "breaking": False, "board": {**BOARD, **over.pop("board", {})}, **over}
+    return {"author_says_untested": False, "device": "BluOS player", "bugfix": False, "breaking": False, "held": False, "board": {**BOARD, **over.pop("board", {})},
+            **over}
 
 
 def facts(repo="server", author="zed", body=SILENT, hardware=None, answer=None, **over):
@@ -217,6 +218,27 @@ def test_bugfix_never_offers():
 
 def test_unsure_without_candidates_is_silent():
     assert planned.plan(KEY, facts(answer={"triage": triage(board={"fit": "unsure", "items": [], "covers": ""}), "spec": []})) == []
+
+
+def test_held_pr_is_not_asked_or_offered():
+    # mobile-app#1459: a maintainer put it on hold, and the routine stayed quiet
+    assert actions(facts(hardware=NEEDED, answer={"triage": triage(held=True), "spec": []})) == []
+    untested = {"triage": triage(held=True, author_says_untested=True), "spec": []}
+    assert actions(facts(body="Not tested on a real BluOS device.", hardware=NEEDED, answer=untested)) == []
+    for board in ({"fit": "new"}, {"fit": "unsure", "items": [3, 4], "covers": "x"}, {"fit": "existing", "items": [12], "covers": "x"}):
+        assert actions(facts(answer={"triage": triage(held=True, board=board), "spec": []}, titles={12: "Group volume"})) == [], board
+    assert actions(facts(hardware=NEEDED, answer={"triage": triage(held=False), "spec": []})) == ["ask hardware"]
+
+
+def test_held_pr_still_links_on_request():
+    held = {"triage": triage(held=True, board={"fit": "new", "covers": "Covers the sync.", "draft": {"title": "T", "body": "B", "labels": ["feature"]}}),
+            "spec": []}
+    link = {"issue": 9, "by": "alice", "kind": "issue", "id": 1, "time": "t"}
+    assert actions(facts(answer=held, poller={"link_requests": {KEY: link}})) == ["board link"]
+    assert actions(facts(answer=held, poller={"board_requests": {KEY: {"by": "bob", "kind": "issue", "id": 2, "time": "t"}}})) == ["board create"]
+    assert actions(facts(answer=held, backlog=[5], linked_on_issue={5: False})) == ["board link"]
+    assert actions(merging(reviews=[approval(BOT)], answer=held)) == ["queue merge"]
+    assert actions(facts(author="dependabot[bot]", entry={"bump": {"approve": True, "why": []}}, answer=held)) == ["approve bump"]
 
 
 def test_offer_once():

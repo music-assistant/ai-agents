@@ -132,7 +132,7 @@ def _board(key, facts, triage, pull):
         items.append({"action": "board create", "detail": f"requested by {asked['by']}", "data": board["draft"]})
     offered = any(_bot(c) and any(m in (c.get("body") or "") for m in OFFER_MARKERS) for c in [*facts["comments"], *facts["reviews"]])
     titles = {int(k): v for k, v in (facts.get("titles") or {}).items()}
-    if backlog or offered or triage.get("bugfix"):
+    if backlog or offered or triage.get("bugfix") or triage.get("held"):
         return items
     if board["fit"] == "unsure" and board["items"]:
         items.append(note("board offer", f"question: can't tell where this belongs on the board ({covers or 'no summary'}); candidates {board['items']}"))
@@ -179,7 +179,8 @@ def plan(key, facts):
     triage = (facts["answer"] or {}).get("triage")
     items = []
     if triage:
-        items += _hardware(facts, triage, pull, head) + _board(key, facts, triage, pull)
+        # A maintainer's hold silences the asks and the offer; what a maintainer asked for still goes ahead
+        items += ([] if triage.get("held") else _hardware(facts, triage, pull, head)) + _board(key, facts, triage, pull)
     if (entry.get("bump") or {}).get("approve") and not any(_approved(r, head) for r in facts["reviews"]):
         items.append({"action": "approve bump", "detail": "a bot's dependency bump meets the rules"})
     return items + _merge(key, facts, pull, head)

@@ -461,7 +461,7 @@ def board(**over):
 
 
 def triaged(**over):
-    return {"author_says_untested": False, "device": "BluOS player", "bugfix": False, "breaking": False, "board": board(), **over}
+    return {"author_says_untested": False, "device": "BluOS player", "bugfix": False, "breaking": False, "held": False, "board": board(), **over}
 
 
 def server_pull(gh, number=1, **over):
