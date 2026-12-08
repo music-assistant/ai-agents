@@ -127,6 +127,14 @@ def test_prune_drops_old_pending():
     assert set(g["refreshes"]) == {young[0], started[0]} and set(g["refreshes_ended"]) == {"b"}
 
 
+def test_a_refresh_queued_at_the_cutoff_doesnt_answer_the_news_counted_from_it():
+    """In github mode the cutoff is the start of the PR's latest refresh, which a refresh queued and started in one run equals."""
+    ended = {"x": {"repo": "server", "pr": 1, "head_sha": HEAD, "outcome": "done", "at": NOW.isoformat(), "queued_at": (NOW - timedelta(hours=1)).isoformat(),
+                   "started_at": (NOW - timedelta(hours=1)).isoformat()}}
+    g = gate(refreshes_ended=dict(ended))
+    assert len(rr.want(g, {"server#1": ["new comment"]}, {"server#1": HEAD}, set(), NOW, lambda key: NOW - timedelta(hours=1), JUDGED)) == 1
+
+
 def test_an_ended_refresh_answers_the_news_it_was_queued_for_and_not_later_news():
     work, heads = {"server#1": ["new comment"]}, {"server#1": HEAD}
     ended = {"x": {"repo": "server", "pr": 1, "head_sha": HEAD, "outcome": "lost", "at": NOW.isoformat(), "queued_at": (NOW - timedelta(minutes=30)).isoformat(),

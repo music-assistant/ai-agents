@@ -892,3 +892,20 @@ def test_a_pr_handed_to_the_routine_counts_its_news_from_the_wake_up(monkeypatch
     gate.gh.later(90)
     gate.run(monkeypatch, event="workflow_dispatch", triage="github")
     assert len(gate.gh.fired) == 1
+
+
+def test_no_adoption_while_a_push_is_pending(monkeypatch):
+    gate = Gate()  # server#1 has a new head
+    gate.nodes += [pr(number=n, headRefOid=f"h{n}") for n in (2, 3)]
+    gate.state["prs"].update({f"server#{n}": {"reviewed_head_sha": f"h{n}"} for n in (2, 3)})
+    gate.gh.refused["POST " + DISPATCHES] = 422
+    gate.run(monkeypatch, triage="github")
+    assert [(r["pr"], r["status"]) for r in gate.gh.gate["pushes"].values()] == [(1, "pending")]
+    del gate.gh.refused["POST " + DISPATCHES]
+    gate.gh.later(61)
+    gate.run(monkeypatch, triage="github")  # the new head starts; it was still pending when adoption was asked
+    assert [(r["pr"], r["status"]) for r in gate.gh.gate["pushes"].values()] == [(1, "started")]
+    gate.gh.later(61)
+    gate.run(monkeypatch, triage="github")
+    assert sorted(r["pr"] for r in gate.gh.gate["pushes"].values()) == [1, 2, 3]
+    assert [d["pr"] for d in gate.gh.review_dispatched] == ["1", "2", "3"]

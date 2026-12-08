@@ -495,7 +495,10 @@ def start_pushes(gate, work, heads, state, token, save, untold, judged=None):
 
 def adopt(gate, heads, state, judged, now):
     """Queue a push of each open, non-draft PR's head that state.json reviewed (the routine's), that has no push in any state and
-    no ok judge on Actions (judged(key, head), asked last): at most ADOPT_PER_RUN. Returns the IDs."""
+    no ok judge on Actions (judged(key, head), asked last): at most ADOPT_PER_RUN, and none while any push is pending, so that new
+    heads never wait behind them. Returns the IDs."""
+    if any(r["status"] == "pending" for r in gate["pushes"].values()):
+        return []
     reviewed, queued = state.get("prs", {}), []
     known = {(rules.pr_of(r), r["head_sha"]) for r in (*gate["pushes"].values(), *(e["request"] for e in gate["ended"]))}
     for key, pr in sorted(heads.items()):
