@@ -56,7 +56,8 @@ TRIAGE_BACK = "Bot-MArley's triage run is back: a run saved its state at {time}.
 DASHBOARD_BACK = "Bot-MArley's dashboard is back: a run saved its state at {time}."
 NUMBER = re.compile(r"(\d+)\s*$")
 GATE_BRANCH, GATE_PATH = "gate-state", "gate.json"
-PUSH_KEYS = {"pushes": dict, "starts": list, "ended": list, "cutoffs": dict, "attempts": list}  # the pushes' state, kept across wake-ups
+PUSH_KEYS = {"pushes": dict, "starts": list, "ended": list, "cutoffs": dict, "attempts": list,  # the pushes' state, kept across wake-ups
+             "given_up": dict}  # {key: head}: no push of it starts again until the PR's head moves or it closes
 REFRESH_KEYS = ("refreshes", "refreshes_ended")  # the refreshes' state, kept across wake-ups
 CUTOFF_KEYS = ("handled", "since", "held")  # from the first github run on: the start of each PR's latest handled run, the fallback,
 # and the reasons only the routine answers that a start's new cutoff left out, kept until a wake-up hands them to it
@@ -469,6 +470,7 @@ def follow_pushes(gate, triage_repo, token, live):
         if step == "give-up":
             outcome = "gave-up"
             gave_up.append(pr_url(request))
+            gate["given_up"][rules.pr_of(request)] = request["head_sha"]
         pushes.end(gate, rid, outcome, judge, NOW)
         log(f"{rid} ended: {outcome or 'no answer'}")
     return gave_up
@@ -476,7 +478,7 @@ def follow_pushes(gate, triage_repo, token, live):
 
 def start_pushes(gate, work, heads, state, token, save, untold, judged=None):
     """Drop the pending pushes of PRs that closed, became drafts or moved on, ask for a push of each new head that state.json
-    hasn't reviewed, and with judged (see adopt) of the routine's heads too, give up on those pending for 24 hours (into untold, for
+    hasn't reviewed and Actions hasn't given up on, and with judged (see adopt) of the routine's heads too, give up on those pending for 24 hours (into untold, for
     Discord), and start the pending ones within the pace: first attempts before retries, each oldest first. Each is saved as started
     before its dispatch, with its PR's cutoff (mark_started)."""
     def current(request):
@@ -488,7 +490,8 @@ def start_pushes(gate, work, heads, state, token, save, untold, judged=None):
     reviewed = state.get("prs", {})
     for key, reasons in sorted(work.items()):
         pr = heads[key]
-        if pr["draft"] or not set(reasons) & set(pushes.PUSH_REASONS) or (reviewed.get(key) or {}).get("reviewed_head_sha") == pr["head"]:
+        if (pr["draft"] or not set(reasons) & set(pushes.PUSH_REASONS) or (reviewed.get(key) or {}).get("reviewed_head_sha") == pr["head"]
+                or gate["given_up"].get(key) == pr["head"]):
             continue
         repo, number = key.split("#")
         if rid := pushes.want(gate, repo, int(number), pr["head"], NOW):
@@ -498,6 +501,7 @@ def start_pushes(gate, work, heads, state, token, save, untold, judged=None):
     for rid, request in list(gate["pushes"].items()):
         if request["status"] == "pending" and parse_time(request["queued_at"]) < NOW - poll_replies.PENDING_TTL:
             pushes.end(gate, rid, "gave-up", request.get("judge"), NOW)
+            gate["given_up"][rules.pr_of(request)] = request["head_sha"]
             untold.append(pr_url(request))
             log(f"{rid} ended: gave-up (pending for 24 hours)")
     save(gate)
@@ -525,13 +529,14 @@ def start_pushes(gate, work, heads, state, token, save, untold, judged=None):
 
 
 def adopt(gate, heads, state, judged, now):
-    """Queue a push of each open, non-draft PR's head that state.json reviewed (the routine's), that has no push in any state and
-    no ok judge on Actions (judged(key, head), asked last): at most ADOPT_PER_RUN, and none while any push is pending, so that new
-    heads never wait behind them. Returns the IDs."""
+    """Queue a push of each open, non-draft PR's head that state.json reviewed (the routine's), that has no push in any state, wasn't
+    given up on, and has no ok judge on Actions (judged(key, head), asked last): at most ADOPT_PER_RUN, and none while any push is
+    pending, so that new heads never wait behind them. Returns the IDs."""
     if any(r["status"] == "pending" for r in gate["pushes"].values()):
         return []
     reviewed, queued = state.get("prs", {}), []
     known = {(rules.pr_of(r), r["head_sha"]) for r in (*gate["pushes"].values(), *(e["request"] for e in gate["ended"]))}
+    known |= set(gate["given_up"].items())
     for key, pr in sorted(heads.items()):
         if len(queued) == ADOPT_PER_RUN:
             break
@@ -709,6 +714,9 @@ def main():
         since_of = ((lambda key: handled_since(gate, key)) if github
                     else (lambda key: pushes.cutoff(gate, key, last_run)) if "cutoffs" in gate else None)
         work, heads = find_work(state, poller or {}, bot_token, team, since_of)
+        for key, head in list(gate.get("given_up", {}).items()):  # the PR's head moved, or it closed
+            if (heads.get(key) or {}).get("head") != head:
+                del gate["given_up"][key]
         for kept in (gate.get("handled", {}), gate.get("held", {})):
             for key in [key for key in kept if key not in heads]:  # closed PRs
                 del kept[key]

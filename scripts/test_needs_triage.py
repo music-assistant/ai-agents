@@ -279,10 +279,35 @@ def test_a_push_given_up_after_24_hours_is_told_on_discord_and_handed_back(monke
     assert gate.gh.discord == [f"{nt.GAVE_UP_PUSH} https://github.com/music-assistant/server/pull/1"]
     assert gate.gh.posted == [] and not [c for c in gate.gh.calls if c.startswith("POST repos/music-assistant/server/")]
     assert gate.gh.fired == [] and len(gate.gh.review_dispatched) == 2
-    assert [e["outcome"] for e in gate.gh.gate["ended"]] == ["gave-up"]
+    assert [e["outcome"] for e in gate.gh.gate["ended"]] == ["gave-up"] and gate.gh.gate["given_up"] == {KEY: HEAD}
     gate.run(monkeypatch)
     assert gate.gh.fired[-1]["prs"] == [{"key": KEY, "reasons": ["review failed on Actions"]}]
     assert len(gate.gh.discord) == 1 and len(gate.gh.review_dispatched) == 2
+
+
+def test_a_head_given_up_on_is_never_pushed_again_until_it_moves_or_the_pr_closes(monkeypatch):
+    gate = Gate()
+    gate.gh.refused["POST " + DISPATCHES] = 422
+    gate.run(monkeypatch, event="repository_dispatch")
+    gate.gh.later(25 * 60)
+    gate.run(monkeypatch, event="repository_dispatch")  # pending for 24 hours: given up
+    del gate.gh.refused["POST " + DISPATCHES]
+    assert gate.gh.gate["given_up"] == {KEY: HEAD} and gate.gh.gate["pushes"] == {}
+    gate.gh.gate["ended"] = []  # its ended record is gone, as after 48 hours or 100 newer ones
+    gate.gh.later(60)
+    gate.run(monkeypatch, event="repository_dispatch")
+    assert gate.gh.gate["pushes"] == {} and gate.gh.review_dispatched == []
+    assert gate.gh.gate["given_up"] == {KEY: HEAD}
+    gate.nodes = [pr(number=1, headRefOid="c" * 40)]  # a new head
+    gate.run(monkeypatch, event="repository_dispatch")
+    assert gate.gh.gate["given_up"] == {} and [d["head_sha"] for d in gate.gh.review_dispatched] == ["c" * 40]
+
+
+def test_a_closed_prs_given_up_head_is_forgotten(monkeypatch):
+    gate = Gate()
+    gate.gh.gate, gate.gh.gate_sha = with_pushes(attempts=[], given_up={"server#9": "d" * 40}), "g0"
+    gate.run(monkeypatch, event="repository_dispatch")
+    assert gate.gh.gate["given_up"] == {}
 
 
 def test_an_incomplete_run_is_retried_hourly_after_the_first_retry(monkeypatch):
@@ -805,6 +830,15 @@ def test_adoption_queues_routine_heads_without_a_judge(monkeypatch, event):
     assert len(queued) == nt.ADOPT_PER_RUN and not queued & {2, 3, 5}
     assert all(r["head_sha"] == f"h{r['pr']}" for r in gate.gh.gate["pushes"].values())
     assert len(gate.gh.review_dispatched) == pq.MAX_RUNNING
+
+
+def test_no_adoption_of_a_head_given_up_on(monkeypatch):
+    gate = Gate()
+    gate.nodes = [pr(number=n, headRefOid=f"h{n}") for n in (1, 2)]
+    gate.state["prs"] = {f"server#{n}": {"reviewed_head_sha": f"h{n}"} for n in (1, 2)}
+    gate.gh.gate, gate.gh.gate_sha = with_pushes(attempts=[], given_up={"server#1": "h1"}), "g0"
+    gate.run(monkeypatch, triage="github")
+    assert [(r["pr"], r["head_sha"]) for r in gate.gh.gate["pushes"].values()] == [(2, "h2")]
 
 
 def test_payload_says_who_acts(monkeypatch):
