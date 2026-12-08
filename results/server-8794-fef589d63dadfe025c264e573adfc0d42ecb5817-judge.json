@@ -6,23 +6,25 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Fake pause does call mark_stop_called without a STOP or a change to idle, and leaving idle for paused clears the flag, so the new wording leaves out an edge case. But fake pause stands in for a stop, and the docstring is still right for the STOP and idle paths that callers such as the Sonos and stream code rely on. It's a wording nuance, not a risk in normal use.",
-    "file": "music_assistant/models/player.py",
-    "line": 1773
+    "reason": "Correct that the fake-pause path sets the flag via mark_stop_called while the player shows paused, not idle, but the gap is only in docstring wording with no runtime effect; the new text still covers the stop and idle cases callers rely on.",
+    "file": "music_assistant/controllers/players/playback.py",
+    "line": 1132
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "No lab run on real hardware for this PR: only docstrings change, plus the set_option error text.",
+    "point": "No lab (real hardware) run for this PR: docstrings only, apart from the set_option error text.",
     "raised_by": [
      "issue-7534519859"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "issue-7534880272"
+    ],
     "status": "waived"
    }
   ],
@@ -32,7 +34,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This corrects the player model docstrings so they match the code. It covers which ids the grouping members use (player ids for a virtual protocol, protocol ids for every other protocol), plus `active_source`, `update_state`, `stop_called`, `initialized`, the group mute helper and the `select_sound_mode` parameter name. The only runtime change is the feature name in the `set_option` error text, and no test or caller depends on that text. I checked the new docstrings against the code and they match.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This corrects the player model docstrings so they match the code. It covers which ids the grouping members use (player ids for a virtual protocol, protocol ids for every other protocol), plus `active_source`, `update_state`, `stop_called`, `initialized`, the group mute helper and the `select_sound_mode` parameter name. The only runtime change is the feature name in the `set_option` error text, and no test or caller depends on that text.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -48,9 +50,9 @@
     "draft": null
    }
   },
-  "summary": "A docstring-only maintenance PR. The one finding is a minor wording nuance about stop_called, so no changes are requested."
+  "summary": "Docstring-only maintenance PR; one minor wording gap in the stop_called docstring, nothing requested."
  },
- "request_id": "server-8794-issue-7534642576",
- "seconds": 35.691043913000044,
- "credits": 21.68162
+ "request_id": "server-8794-issue-7534880272",
+ "seconds": 26.96855263100001,
+ "credits": 18.9345
 }
