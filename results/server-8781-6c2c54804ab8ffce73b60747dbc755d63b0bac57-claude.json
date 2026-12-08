@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6c2c54804ab8ffce73b60747dbc755d63b0bac57",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "is_gateway_connection's only production caller is WebsocketClientHandler.webrtc_session_id, and it was updated to pass the peer socket address. No provider calls it.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 134
+  },
+  {
+   "fact": "webrtc_session_id now returns only a session id that the gateway has checked. Both callers want only the gateway's own connection: _webrtc_session_user, which looks up a session's user, and the remote-access Sendspin binding check. So making the property stricter only stops other connections that name a session from matching.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 778
+  },
+  {
+   "fact": "The gateway sets session.local_ws as soon as ws_connect returns, and only then forwards channel traffic. So the auth command and every later auth_transport lookup see the connection as the gateway's own.",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 876
+  },
+  {
+   "fact": "bind_sendspin_player now returns early when the player id is unchanged. Its only callers are the two webserver binding paths, and skipping the reset of _own_player_id keeps the removal event going to its owner. A new test covers this.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 713
+  },
+  {
+   "fact": "Ingress API connections are added to webserver.clients before handle_client runs. So the new bind in _handle_ingress_auth and the existing bind_forwarded_sendspin_player loop both reach them.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 936
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The player now stays tied to its browser or app connection while the forwarded connection lasts, remote access only counts the API connection the gateway itself opened, the README is updated and tests cover each path. No schema numbers change, and none needs to.",
+ "request_id": "server-8781-issue-7525893688",
+ "seconds": 126.559151962,
+ "credits": 58.0815
+}
