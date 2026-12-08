@@ -128,10 +128,10 @@ jobs:
                               and (r["user"]["id"] == BOT_ID or r["user"]["login"].lower() in team)})
           if not approvers:
               problems.append("this commit has no approval from Bot-MArley or a maintainer")
-          if changes_requested(reviews, team):
-              problems.append("a maintainer's change request is still open")
-          # Server's merge queue runs CI itself; frontend and models are merged as their checks are now
+          # Server's merge queue runs CI itself and GitHub holds its change requests; frontend and models are merged as they are now
           if repo != "server":
+              if changes_requested(reviews, team):
+                  problems.append("a maintainer's change request is still open")
               problems += [f"{name} isn't green" for name in checks_off(repo, checks)]
           if problems:
               sys.exit("::error::not queueing: " + "; ".join(problems))

@@ -202,7 +202,7 @@ def _merge(key, facts, pull, head):
         return [note("queue merge", f"question: needs a maintainer to {verb}, since its Queue run failed ({run.get('html_url')})")] if failed else []
     if not _approvals(facts, head):
         return [note("queue merge", "waiting: the head isn't approved by Bot-MArley or a Team member yet")]
-    if changes_requested(facts["reviews"], facts["team"]):
+    if not queued and changes_requested(facts["reviews"], facts["team"]):
         return [note("queue merge", "waiting: a maintainer's change request is still open")]
     if off := checks_off(repo, facts["checks"]):
         failed, running = any(off.values()), None in off.values()

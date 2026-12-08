@@ -153,3 +153,9 @@ def test_a_team_members_open_change_request_stops_a_models_merge(tmp_path, monke
         "::error::not queueing: a maintainer's change request is still open")
     then = team_review("dave", "APPROVED", "2026-12-08T12:00:00Z", uid=2001)
     assert check(tmp_path, monkeypatch, "models", checks=green, reviews=[approved, asked, then]) is None
+
+
+def test_a_change_request_leaves_a_server_merge_request_as_it_was(tmp_path, monkeypatch):
+    approved = team_review("alice", "APPROVED", "2026-12-08T10:00:00Z")
+    asked = team_review("dave", "CHANGES_REQUESTED", "2026-12-08T11:00:00Z", uid=2001)
+    assert check(tmp_path, monkeypatch, "server", reviews=[approved, asked], base="dev", permission="admin", author="bob") is None

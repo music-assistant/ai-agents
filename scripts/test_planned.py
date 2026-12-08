@@ -596,6 +596,13 @@ def test_a_team_members_open_change_request_stops_a_merge_on_request():
     assert actions(f, key) == ["queue merge"]
 
 
+def test_a_change_request_leaves_a_server_merge_request_as_it_was():
+    # Ruling U4: server is unchanged, and GitHub's branch protection holds its merge
+    asked = approval({"id": 10, "login": "Dave"}, state="CHANGES_REQUESTED", at="2026-12-01T11:00:00Z")
+    [item] = planned.plan(KEY, merging(reviews=[approval({"id": 9, "login": "Bob"}), asked]))
+    assert item["action"] == "queue merge" and item["data"] == {"repo": "server", "pr": 7, "head_sha": HEAD}
+
+
 def test_a_check_name_with_any_run_that_isnt_green_isnt_green():
     runs = [{"name": "test", "conclusion": "failure"}, {"name": "test", "conclusion": "success"}, {"name": "lint", "conclusion": "success"},
             {"name": "lint", "conclusion": None}, {"name": "Verify", "conclusion": "skipped"}, {"name": "Verify", "conclusion": "success"}]
