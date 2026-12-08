@@ -1,9 +1,9 @@
-# Compare, 2026-12-08 09:20 UTC
+# Compare, 2026-12-08 10:18 UTC
 
-- PRs compared: 68
+- PRs compared: 67
 - Carried over: 34
-- Verdicts agreeing: 25, differing: 9
-- Statuses agreeing: 23, differing: 11
+- Verdicts agreeing: 25, differing: 8
+- Statuses agreeing: 22, differing: 11
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -49,10 +49,6 @@
 | server#7234 | badges | - | first-time contributor, not reviewed on this head |
 | server#7251 | size | - | XL |
 | server#7251 | badges | - | not reviewed on this head |
-| server#7335 | verdict | not ready yet | - |
-| server#7335 | status | waiting for author | draft |
-| server#7335 | reviewed_head_sha | 59b69b6aef6b4c660a0ae294e4cf3006ced51e2a | - |
-| server#7335 | badges | - | not reviewed on this head |
 | server#7430 | verdict | not ready yet | - |
 | server#7430 | status | waiting for author | draft |
 | server#7430 | size | S | M |
@@ -90,13 +86,14 @@
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
-| server#8759 | verdict | almost ready | - |
-| server#8759 | reviewed_head_sha | 46f6601180916ec5c02d9c50bf11da6c10542656 | - |
-| server#8759 | badges | - | not reviewed on this head |
+| server#8759 | verdict | almost ready | ready to merge |
+| server#8759 | status | waiting for author | needs maintainer attention |
+| server#8759 | reviewed_head_sha | 46f6601180916ec5c02d9c50bf11da6c10542656 | f1b0d740811ee11c850dd7a8b1d6419c47305337 |
+| server#8759 | attention_since | - | 2026-12-08T09:42:57Z |
 
 ## Actions
 
-Backport agreeing: 33, differing: 1
+Backport agreeing: 32, differing: 1
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -111,6 +108,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 ## Only in the routine
 
 - frontend#3311
+- server#7335
 - server#8750
 
 ## Only here
@@ -182,3 +180,4 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8748
 - server#8753
 - server#8756
+- server#8760
