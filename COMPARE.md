@@ -1,9 +1,9 @@
-# Compare, 2026-12-08 22:17 UTC
+# Compare, 2026-12-08 23:17 UTC
 
-- PRs compared: 61
+- PRs compared: 60
 - Carried over: 28
-- Verdicts agreeing: 27, differing: 6
-- Statuses agreeing: 25, differing: 8
+- Verdicts agreeing: 25, differing: 7
+- Statuses agreeing: 24, differing: 8
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -34,8 +34,6 @@
 | server#6949 | size | - | XL |
 | server#6949 | reviewed_head_sha | 1b1b04ba61e16ce2d24fcd484f1a15b04a9f47a2 | - |
 | server#6949 | badges | - | first-time contributor, not reviewed on this head |
-| server#7220 | status | needs maintainer attention | waiting for author |
-| server#7220 | attention_since | 2026-12-08T11:15:13Z | - |
 | server#7234 | verdict | not ready yet | - |
 | server#7234 | status | waiting for author | draft |
 | server#7234 | reviewed_head_sha | 051a56c07bf5441cd59c75cc3f54aca925c301ec | - |
@@ -75,12 +73,16 @@
 | server#8773 | attention_since | - | 2026-11-13T14:15:09Z |
 | server#8774 | badges | merge together with frontend#3607 | - |
 | server#8780 | badges | frontend#3608 depends on it | - |
+| server#8783 | verdict | ready to merge | - |
+| server#8783 | status | needs maintainer attention | - |
 | server#8783 | size | M | L |
-| server#8783 | badges | approved by Bot-MArley | - |
+| server#8783 | reviewed_head_sha | cd880a07fa24402b96d4c76775d09bbe080947df | - |
+| server#8783 | attention_since | 2026-12-08T18:40:06Z | - |
+| server#8783 | badges | approve requested, approved by Bot-MArley | - |
 
 ## Actions
 
-Backport agreeing: 31, differing: 2
+Backport agreeing: 30, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -91,11 +93,11 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
+- server#7220
 
 ## Only here
 
 - frontend#3369
-- frontend#3609
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -170,6 +172,13 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8779
 - server#8781
 - server#8784
-- server#8785
 - server#8786
-- server#8787
+- server#8788
+- server#8789
+- server#8790
+- server#8791
+- server#8792
+- server#8793
+- server#8794
+- server#8795
+- server#8796
