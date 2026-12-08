@@ -13,6 +13,7 @@ PROMPTS = ROOT / ".github" / "prompts"
 sys.path.insert(0, str(HERE))
 import review_answer  # noqa: E402
 import summary_answer  # noqa: E402
+import support_answer  # noqa: E402
 
 
 def text(name):
@@ -44,7 +45,7 @@ def test_grok_and_sage_are_the_old_prompts_with_three_edits():
         assert "grep -rn" not in text(name)
 
 
-@pytest.mark.parametrize("name", ["grok.md", "sage.md", "review.md", "summarise.md"])
+@pytest.mark.parametrize("name", ["grok.md", "sage.md", "review.md", "summarise.md", "support.md", "support-check.md"])
 def test_files_are_data_and_lf(name):
     doc = text(name)
     assert "\r" not in doc
@@ -57,7 +58,8 @@ def names_in(doc, word):
 
 @pytest.mark.parametrize("word", ["Grok", "Sage", "OHF-Sage", "GPT", "Claude", "Copilot", "Opus", "Sonnet"])
 def test_no_model_or_leg_named(word):
-    assert not names_in(text("review.md"), word)
+    for name in ("review.md", "support.md", "support-check.md"):
+        assert not names_in(text(name), word), name
     assert names_in(f"Ask {word} about it.", word)
     assert not names_in("Post messages and usage notes.", "Sage")
 
@@ -140,3 +142,34 @@ def test_summarise_prompt_matches_shape():
     start = doc.index('{"summaries"')
     example = json.loads(doc[start:doc.index(chr(10), start)])
     assert summary_answer.answer_errors(example, [{"id": 1}]) == []
+
+
+def test_support_prompt_holds_the_rules():
+    text_ = text("support.md")
+    for rule in ("team_took_over", "LIKELY_CAUSE", "en.json", "never ask for", "one ask"):
+        assert rule in text_, rule
+    # R9 and R10
+    assert "never quote emails, home folders, ip or mac addresses, or tokens" in text_.lower()
+    assert "UI paths only as the frontend's en.json words them; you do not have en.json, so name a menu path only when docs.md gives it." in text_
+    for name in support_answer.VERDICTS:
+        assert f"`{name}`" in text_, name
+    for name in ("request.json", "issue.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md", "status.json",
+                 "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md"):
+        assert f"`{name}`" in text_, name
+
+
+def test_support_check_prompt_names_the_draft_and_the_verdicts():
+    doc = text("support-check.md")
+    assert "`draft.json`" in doc
+    for verdict in ("post", "revise", "hold"):
+        assert f"`{verdict}`" in doc
+
+
+def example(doc):
+    return json.loads(re.search(r"```json\n(.*?)\n```", doc, re.S).group(1))
+
+
+def test_the_support_examples_pass_their_checks():
+    answer = example(text("support.md"))
+    assert support_answer.answer_errors(answer, {"issue": 1, "provider_labels": answer["providers"]}) == []
+    assert support_answer.check_errors(example(text("support-check.md"))) == []

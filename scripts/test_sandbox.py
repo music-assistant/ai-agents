@@ -938,7 +938,7 @@ def test_a_legs_file_that_cant_be_read_crashes_every_leg(legs_box, monkeypatch, 
 def test_another_legs_command_is_refused(legs_box, monkeypatch, args, capsys):
     monkeypatch.setattr(sandbox_run, "run", lambda *args, **more: pytest.fail("ran"))
     assert sandbox_run.main(args) == 2 and not list((legs_box / "out").iterdir())
-    assert capsys.readouterr().err == "usage: sandbox_run.py respond|legs|judge|summarise\n"
+    assert capsys.readouterr().err == "usage: sandbox_run.py respond|legs|judge|summarise|support\n"
 
 
 LEGS_FAKE = """
@@ -1009,6 +1009,169 @@ def test_each_legs_answer_is_checked_by_its_own_shape(legs_box, legs_cli):
     prompts = {call["args"][3]: call["args"][1] for call in legs_cli(grok=[], sage=[], claude=[]) if "couldn't be used" in call["args"][1]}
     assert prompts["grok-code-fast-1"].startswith("THE PROMPT grok.md é\n") and "keys severity, file, line and explanation, and no" in prompts["grok-code-fast-1"]
     assert "no JSON array" in prompts["gpt-5.5"] and "keys findings, earlier, blast_radius, unread and summary" in prompts["claude-opus-5.5"]
+
+
+# ---- support ----
+
+SUPPORT_ANSWER = {
+    "verdict": "NEEDS_REPORTER_INFO", "confidence": "likely", "reply": "Could you attach the diagnostics file?", "providers": ["sonos"],
+    "state": "waiting-for-user", "duplicate_of": None, "ping_codeowners": False, "team_took_over": False,
+    "status": {"summary": "Waiting for the diagnostics", "waiting_on": "reporter", "cause": None}, "reproduce": None, "summary": "Asked for diagnostics"}
+REVISED = {**SUPPORT_ANSWER, "reply": "Thanks! Could you attach the diagnostics file?"}
+PROVIDERS = "# Providers\n\nNamed in the report: sonos, foo\n\n## sonos\n\n- Documentation: none\n\n## Community provider\n\n- Foo (foo) is a community provider.\n"
+
+
+def checked(verdict, reason="r", text=None):
+    return json.dumps({"verdict": verdict, "reason": reason, "text": text})
+
+
+@pytest.fixture
+def support_box(tmp_path, monkeypatch):
+    """/opt/bot with the two prompts, a box as support_gather.py fills it, and BOT_OUT. Returns the folder."""
+    for name in ("opt", "box", "out"):
+        (tmp_path / name).mkdir(exist_ok=True)
+    for name in ("support.md", "support-check.md"):
+        (tmp_path / "opt" / name).write_text(f"THE PROMPT {name} é", encoding="utf-8")
+    (tmp_path / "box/request.json").write_text(json.dumps({"issue": 42, "event": "new", "request_id": "support-42-new-0123456789ab", "comments": [],
+                                                            "requested_by": None}))
+    (tmp_path / "box/provider.md").write_text(PROVIDERS)
+    (tmp_path / "box/model.txt").write_text("claude-opus-5.5")
+    (tmp_path / "box/check-model.txt").write_text("gpt-sol-6.1")
+    monkeypatch.setattr(sandbox_run, "__file__", str(tmp_path / "opt/sandbox_run.py"))
+    monkeypatch.setenv("BOT_OUT", str(tmp_path / "out"))
+    monkeypatch.chdir(tmp_path / "box")
+    return tmp_path
+
+
+@pytest.fixture
+def support_runs(support_box, monkeypatch):
+    """A run that gives the results it's told to, in turn, and keeps how it was called and the draft the check saw."""
+    calls, results = [], []
+
+    def run(prompt, box, out, model, seconds, check, name):
+        draft = box / "draft.json"
+        calls.append({"prompt": prompt, "box": box.resolve(), "out": out, "model": model, "seconds": seconds, "check": check, "name": name,
+                      "draft": json.loads(draft.read_text()) if draft.exists() else None,
+                      "there": [path.name for path in out.iterdir()], "result": json.loads((out.parent / "result.json").read_text())})
+        return {"seconds": 1.0, "credits": 2.0, **results.pop(0)}
+
+    monkeypatch.setattr(sandbox_run, "run", run)
+
+    def answer(*given):
+        # A run's own result has a status word; anything else is an answer
+        results.extend(one if isinstance(one.get("status"), str) else {"status": "ok", "answer": one} for one in given)
+        code = sandbox_run.main(["support"])
+        return code, json.loads((support_box / "out/result.json").read_text()), calls
+
+    return answer
+
+
+def test_support_posts_what_the_check_lets_through(support_runs, support_box):
+    code, result, calls = support_runs(SUPPORT_ANSWER, {"verdict": "post", "reason": "Fine.", "text": None})
+    assert code == 0 and result["status"] == "ok" and result["answer"] == SUPPORT_ANSWER
+    assert result["check"] == {"verdict": "post", "reason": "Fine."} and result["credits"] == 4.0 and result["seconds"] >= 0
+    assert set(result) == {"status", "answer", "check", "seconds", "credits"}
+    writer, check = calls
+    out = support_box / "out"
+    assert (writer["prompt"], writer["model"], writer["seconds"], writer["out"], writer["name"]) == ("THE PROMPT support.md é", "claude-opus-5.5", 480, out / "writer", "writer")
+    assert (check["prompt"], check["model"], check["seconds"], check["out"], check["name"]) == ("THE PROMPT support-check.md é", "gpt-sol-6.1", 180, out / "check", "check")
+    assert writer["box"] == check["box"] == (support_box / "box").resolve()
+    # The check reads the box and the writer's answer; and until the end, a sandbox killed meanwhile has crashed
+    assert (writer["draft"], check["draft"]) == (None, SUPPORT_ANSWER)
+    assert writer["there"] == check["there"] == [] and writer["result"] == check["result"] == {"status": "crash", "error": None}
+
+
+def test_the_writers_answer_is_checked_against_the_providers_of_the_box(support_runs):
+    _, _, calls = support_runs(SUPPORT_ANSWER, {"verdict": "post", "reason": "r", "text": None})
+    writer, check = calls
+    assert writer["check"](SUPPORT_ANSWER) == [] and writer["check"]({**SUPPORT_ANSWER, "providers": ["foo"]})
+    assert writer["check"]({**SUPPORT_ANSWER, "verdict": "DUPLICATE", "duplicate_of": 42}) and not writer["check"]({**SUPPORT_ANSWER, "verdict": "DUPLICATE", "duplicate_of": 7})
+    assert check["check"]({"verdict": "post", "reason": "r", "text": None}) == [] and check["check"]({"verdict": "maybe", "reason": "r", "text": None})
+
+
+def test_a_check_that_holds_holds_at_once(support_runs):
+    code, result, calls = support_runs(SUPPORT_ANSWER, {"verdict": "hold", "reason": "The thread is heated.", "text": None})
+    assert code == 0 and result["check"] == {"verdict": "hold", "reason": "The thread is heated."} and result["answer"] == SUPPORT_ANSWER
+    assert len(calls) == 2
+
+
+def test_a_revision_is_written_once_and_checked_again(support_runs, support_box):
+    code, result, calls = support_runs(SUPPORT_ANSWER, {"verdict": "revise", "reason": "Say thanks.", "text": "Thanks! Could you ..."}, REVISED,
+                                       {"verdict": "post", "reason": "Fine now.", "text": None})
+    assert code == 0 and result["answer"] == REVISED and result["check"] == {"verdict": "post", "reason": "Fine now."} and result["credits"] == 8.0
+    rewrite, recheck = calls[2:]
+    assert rewrite["prompt"].startswith("THE PROMPT support.md é\n") and "Say thanks." in rewrite["prompt"] and "Thanks! Could you ..." in rewrite["prompt"]
+    assert (rewrite["model"], rewrite["seconds"], rewrite["out"], rewrite["name"]) == ("claude-opus-5.5", 480, support_box / "out/rewrite", "rewrite")
+    assert (recheck["prompt"], recheck["model"], recheck["seconds"], recheck["out"]) == ("THE PROMPT support-check.md é", "gpt-sol-6.1", 180, support_box / "out/recheck")
+    assert rewrite["draft"] == SUPPORT_ANSWER and recheck["draft"] == REVISED
+
+
+@pytest.mark.parametrize("second", ["revise", "hold"])
+def test_after_a_revision_only_post_posts(support_runs, second):
+    _, result, calls = support_runs(SUPPORT_ANSWER, {"verdict": "revise", "reason": "a", "text": None}, REVISED, {"verdict": second, "reason": "b", "text": None})
+    assert result["check"] == {"verdict": "hold", "reason": "b"} and result["answer"] == REVISED and len(calls) == 4
+
+
+@pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape"])
+def test_a_revision_that_fails_holds_the_first_answer(support_runs, status):
+    code, result, calls = support_runs(SUPPORT_ANSWER, {"verdict": "revise", "reason": "a", "text": None}, {"status": status, "answer": None})
+    assert code == 0 and result["answer"] == SUPPORT_ANSWER and result["check"] == {"verdict": "hold", "reason": "a"} and len(calls) == 3
+
+
+@pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape"])
+def test_a_check_that_fails_holds(support_runs, status):
+    code, result, calls = support_runs(SUPPORT_ANSWER, {"status": status, "answer": None})
+    assert code == 0 and result["answer"] == SUPPORT_ANSWER and result["check"] == {"verdict": "hold", "reason": "The check gave no usable answer."}
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape"])
+def test_a_writer_that_fails_has_no_answer_and_no_check(support_runs, status):
+    code, result, calls = support_runs({"status": status, "answer": None, **({"reason": "rate-limited"} if status == "exit" else {})})
+    assert code == 1 and (result["status"], result["answer"], result["check"], len(calls)) == (status, None, None, 1)
+    assert result.get("reason") == ("rate-limited" if status == "exit" else None)
+
+
+def test_support_credits_that_arent_known_are_none(support_runs):
+    _, result, _ = support_runs(SUPPORT_ANSWER, {"status": "ok", "answer": {"verdict": "post", "reason": "r", "text": None}, "credits": None})
+    assert result["credits"] is None
+
+
+@pytest.mark.parametrize("missing", ["request.json", "provider.md", "model.txt", "check-model.txt"])
+def test_a_support_box_without_its_files_crashes(support_box, monkeypatch, missing):
+    monkeypatch.setattr(sandbox_run, "run", lambda *args, **more: pytest.fail("ran"))
+    (support_box / "box" / missing).unlink()
+    assert sandbox_run.main(["support"]) == 1
+    assert json.loads((support_box / "out/result.json").read_text()) == {"status": "crash", "error": "FileNotFoundError"}
+
+
+@pytest.fixture
+def sandbox_fake_cli(fake_cli, support_box):
+    """The stand-in CLI, run by the support command in its box."""
+    return fake_cli
+
+
+@linux
+def test_check_revise_then_hold_means_hold(sandbox_fake_cli, support_box):
+    sandbox_fake_cli.answers = [json.dumps(SUPPORT_ANSWER), checked("revise", "Say thanks."), "Here: " + json.dumps(REVISED), checked("revise", "Still not.")]
+    assert sandbox_run.main(["support"]) == 0
+    result = json.loads((support_box / "out/result.json").read_text())
+    assert result["check"] == {"verdict": "hold", "reason": "Still not."} and result["answer"] == REVISED
+    assert len(sandbox_fake_cli.prompts) == 4 and "Say thanks." in sandbox_fake_cli.prompts[2]
+    assert [call["args"][3] for call in sandbox_fake_cli.calls] == ["claude-opus-5.5", "gpt-sol-6.1"] * 2
+    assert [Path(call["env"]["HOME"]).name for call in sandbox_fake_cli.calls] == ["bot-writer1", "bot-check1", "bot-rewrite1", "bot-recheck1"]
+    assert json.loads((support_box / "box/draft.json").read_text()) == REVISED
+
+
+@linux
+def test_writer_bad_shape_twice_is_bad_shape_and_no_check_runs(sandbox_fake_cli, support_box):
+    sandbox_fake_cli.answers = [json.dumps({**SUPPORT_ANSWER, "providers": ["foo"]}), json.dumps({**SUPPORT_ANSWER, "verdict": "REPRODUCED"}),
+                                checked("post")]
+    assert sandbox_run.main(["support"]) == 1
+    result = json.loads((support_box / "out/result.json").read_text())
+    assert (result["status"], result["answer"], result["check"]) == ("bad-shape", None, None)
+    assert len(sandbox_fake_cli.prompts) == 2 and "providers must be" in sandbox_fake_cli.prompts[1]
+    assert not (support_box / "box/draft.json").exists()
 
 
 # ---- the scripts ----
@@ -1454,8 +1617,9 @@ def test_the_scripts_go_where_only_root_can_write(tmp_path):
     assert said[0] == "install -d -o root -g root -m 755 /opt/bot"
     words = said[1].split()
     assert words[:7] == ["install", "-o", "root", "-g", "root", "-m", "444"] and words[-1] == "/opt/bot/" and len(said) == 2
-    scripts = ("sandbox_run.py", "sandbox_check.py", "sandbox_after.sh", "wipe.sh", "respond_answer.py", "review_answer.py", "summary_answer.py")
-    prompts = ("respond.md", "grok.md", "sage.md", "review.md", "judge.md", "summarise.md")
+    scripts = ("sandbox_run.py", "sandbox_check.py", "sandbox_after.sh", "wipe.sh", "respond_answer.py", "review_answer.py", "summary_answer.py",
+               "support_answer.py")
+    prompts = ("respond.md", "grok.md", "sage.md", "review.md", "judge.md", "summarise.md", "support.md", "support-check.md")
     assert [os.path.realpath(path) for path in words[7:-1]] == [str(HERE / name) for name in scripts] + [str(HERE.parent / ".github/prompts" / name) for name in prompts]
 
 
@@ -1463,9 +1627,13 @@ def test_the_sandbox_gets_every_module_and_prompt_its_commands_read():
     """What sandbox_run.py imports beside itself, and the prompts it reads beside itself, are what the action installs."""
     source = (HERE / "sandbox_run.py").read_text(encoding="utf-8")
     imported = set(re.findall(r"^\s+from (\w+) import", source, re.M))
-    read = set(re.findall(r'"(\w+\.md)"', source))
+    named = set(re.findall(r'"([\w-]+\.md)"', source))
+    read = {name for name in named if (HERE.parent / ".github/prompts" / name).exists()}
     installed = ACTION.read_text(encoding="utf-8")
-    assert imported == {"respond_answer", "review_answer", "summary_answer"} and read == {"respond.md", "judge.md", "grok.md", "sage.md", "review.md", "summarise.md"}
+    assert imported == {"respond_answer", "review_answer", "summary_answer", "support_answer"}
+    assert read == {"respond.md", "judge.md", "grok.md", "sage.md", "review.md", "summarise.md", "support.md", "support-check.md"}
+    # The rest are the box's
+    assert named - read == {"memory-index.md", "provider.md"}
     assert all(f'"$scripts/{name}.py"' in installed for name in imported)
     assert all(f'prompts/{name}"' in installed for name in read)
 
