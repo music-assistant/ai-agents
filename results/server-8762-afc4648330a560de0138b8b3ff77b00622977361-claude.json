@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "afc4648330a560de0138b8b3ff77b00622977361",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2196,
+   "explanation": "A seek only moves the position, but this runs a full send_current_media_metadata with abort_existing=True. A source that sends player updates often can keep aborting a send that is still decoding artwork, which is what _republish_position's docstring warns about.",
+   "fix": "Leave out abort_existing so updates join the send already running, or publish only the new position by replacing track_progress in _published_metadata."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/sendspin/test_external_source_position.py",
+   "line": 27,
+   "explanation": "The tests mock MetadataGroupRole.track_progress as the live position, and the aiosendspin source isn't here to check that. If it is only the value at publish time, every player update after about a second of normal play would resend the full metadata.",
+   "fix": "Confirm that aiosendspin 13.0.0 extrapolates track_progress to the current time, or compare against _published_metadata and _published_effective_us extrapolated here."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only provider code changes. POSITION_JUMP_THRESHOLD is imported and read, not modified, and squeezelite already uses it the same way.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 58
+  }
+ ],
+ "unread": [],
+ "summary": "This is a small, focused fix that republishes metadata when an external source seeks, and queue playback is unchanged. Two minor points: the full metadata send aborts any send already running for what is only a position change, and the tests assume the metadata role reports a live position, which couldn't be checked here.",
+ "request_id": "server-8762-issue-7513892529",
+ "seconds": 96.99429205499999,
+ "credits": 42.86516
+}
