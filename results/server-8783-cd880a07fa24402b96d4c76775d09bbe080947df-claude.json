@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cd880a07fa24402b96d4c76775d09bbe080947df",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "virtual_loop_clock now holds the clock while thread or database work is running. Before this change its docstring limited it to tests without thread work. Existing callers in other test files were written for that limit, so holding the clock only matters when such work is in flight. At worst, the loop then waits real time for a running job instead of skipping past it.",
+   "file": "tests/common.py",
+   "line": 544
+  },
+  {
+   "fact": "The scenario harness keeps its old thread-work count through the shared helper. _threads_busy is now a callable, and settle, _wait_for_thread_work and the error messages all call it.",
+   "file": "tests/scenarios/harness.py",
+   "line": 1238
+  },
+  {
+   "fact": "The test replaces the time module in multi_channel with an object that has only monotonic. This is safe because the module reads only time.monotonic.",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 1105
+  }
+ ],
+ "unread": [],
+ "summary": "This PR changes tests only. It moves the shared thread-work counter into tests/common.py so the virtual clock waits while that work runs, and it moves the Sendspin websocket API tests to a new file unchanged. No problems found, and no schema numbers change.",
+ "request_id": "server-8783-issue-7526627385",
+ "seconds": 163.59416046500002,
+ "credits": 67.21842
+}
