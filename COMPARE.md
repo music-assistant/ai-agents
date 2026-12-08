@@ -1,4 +1,4 @@
-# Compare, 2026-12-08 21:17 UTC
+# Compare, 2026-12-08 22:17 UTC
 
 - PRs compared: 61
 - Carried over: 28
@@ -35,7 +35,6 @@
 | server#6949 | reviewed_head_sha | 1b1b04ba61e16ce2d24fcd484f1a15b04a9f47a2 | - |
 | server#6949 | badges | - | first-time contributor, not reviewed on this head |
 | server#7220 | status | needs maintainer attention | waiting for author |
-| server#7220 | reviewed_head_sha | ea5c9a48cc517dc7fcdebfcb2a01c801d4be947b | 70b24d978e0f39f672bda7405eef6282780f883c |
 | server#7220 | attention_since | 2026-12-08T11:15:13Z | - |
 | server#7234 | verdict | not ready yet | - |
 | server#7234 | status | waiting for author | draft |
