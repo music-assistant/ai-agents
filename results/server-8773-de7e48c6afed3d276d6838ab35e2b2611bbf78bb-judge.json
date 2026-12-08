@@ -6,14 +6,14 @@
   "decisions": [
    {
     "ids": [
-     "B1",
+     "A1",
      "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "It is true that the hook has no time limit. But AI Radio is the only plugin that overrides it. The only slow step before play is a weather lookup, which runs only when the show uses weather placeholders and the cache is empty. The result is cached, failures included, so a slow forecast service delays at most one show start per cache window. Waiting here is also the point of the change: it lets the intro be planned before playback. That makes it a nice-to-have hardening, not a problem.",
-    "file": "music_assistant/providers/ai_radio/runtime.py",
-    "line": 541
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_start_queue` awaits each plugin's `on_queue_start` one after another with no time limit, and only catches exceptions. AI Radio's hook runs `_replan_queue`, which awaits `_prepare_runtime_tokens`. When the 5-minute cache is empty, that makes two Open-Meteo requests, each with a 20 s timeout by default (configurable), so pressing play can wait on network I/O.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1822
    }
   ],
   "spec": [],
@@ -23,9 +23,16 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel!\n\nThis adds an `on_queue_start` hook for plugins. Each plugin's hook is awaited right before newly enqueued media starts playing, and a plugin that fails is logged without blocking playback. AI Radio uses the hook to arm the show's host and plan the opening before playback starts. That way the intro and the first transition are in the queue from the start. It also keeps an automatic arm from overriding a DJ the queue already has, and an intro at the head of the queue is no longer blocked by an outro at the tail. The change is small in the core queue code: the old `play_index` path stays the same for every plugin that doesn't override the hook.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
-  "inline": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @MarvinSchenkel!\n\nThis adds an `on_queue_start` hook for plugins, awaited right before newly enqueued media starts playing. AI Radio uses it to arm the show's host and plan the opening, so the intro and first transition are in the queue from the start. It also stops an automatic arm from replacing a DJ the queue already has, and stops a tail outro from blocking a head intro. The approach is clean and the other plugins keep their old behavior. One thing should change before merge.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/controllers/player_queues/queue_loader.py:1822`: each plugin's `on_queue_start` is awaited before `play_index` with no time limit, so a slow or hung plugin delays or blocks play, replace and dynamic starts. AI Radio already shows this: on a weather cache miss its opening pass awaits the Open-Meteo geocode and forecast requests, each with a 20 s timeout by default, before playback can start. Put a short `asyncio.timeout` around each hook call, and log a timeout like any other failure so playback still starts.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1822,
+    "body": "[PROBLEM] This await has no time limit, so a slow plugin holds up playback. AI Radio's opening can wait here on the Open-Meteo requests, each with a 20 s timeout by default, when its weather cache is empty. Wrap the call in `async with asyncio.timeout(...)` with a cap of a few seconds, and log a timeout like the exception below so playback still starts.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -40,9 +47,9 @@
     "draft": null
    }
   },
-  "summary": "A bug fix that makes AI Radio shows start with the opening intro and first transition. The one finding, that the new hook has no time limit, was downgraded to minor, so no changes are requested."
+  "summary": "One problem: the new plugin start hook is awaited before playback with no time limit, so AI Radio's weather lookup can delay pressing play. There is no linked spec."
  },
- "request_id": "server-8773-issue-7521395120",
- "seconds": 56.73231990099998,
- "credits": 29.42238
+ "request_id": "server-8773-push-de7e48c6afed",
+ "seconds": 68.1697013,
+ "credits": 34.09626
 }
