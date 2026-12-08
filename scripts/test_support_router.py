@@ -299,3 +299,18 @@ def test_last_seen_stops_before_an_issue_that_failed_and_the_rest_are_still_rout
     route(fake, minutes=5)
     assert sorted(rid.split("-")[1] for rid, _ in sent(fake)) == ["7430", "7431", "7432"]
     assert fake.support["last_seen"] == fake.now.isoformat()
+
+
+def test_an_incomplete_first_attempt_is_started_once_more_with_last(fake):
+    opened(fake, 7440)
+    route(fake)
+    (rid, _), = sent(fake)
+    fake.end_run(rid, "incomplete")
+    route(fake, minutes=5)
+    assert sent(fake)[1:] == [(rid, 2)] and fake.support_dispatched[1]["last"] == "true"
+
+    # On the last attempt it ends as a failure would: act has told the issue and Discord
+    fake.end_run(rid, "incomplete")
+    route(fake, minutes=5)
+    route(fake, minutes=5)
+    assert len(sent(fake)) == 2 and fake.support["started"] == [] and fake.support["pending"] == [] and fake.discord == []

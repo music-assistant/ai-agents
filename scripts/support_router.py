@@ -212,8 +212,11 @@ def follow(state, triage, token):
 
 def step_of(request, entry, run):
     """What follows for a started request: end, wait, again or give-up, as requests_state.next_step says for a reply."""
-    if entry and entry.get("attempt") == request["attempt"] and entry.get("outcome") in ENDED:
+    outcome = entry.get("outcome") if entry and entry.get("attempt") == request["attempt"] else None
+    if outcome in ENDED:
         return "end"
+    if outcome == "incomplete":  # act told nobody yet: once more, as the last attempt; on that one act has told them
+        return "again" if request["attempt"] == 1 else "end"
     if NOW - pr.parse_time(request["at"]) > STARTED_TTL:
         return "give-up"
     as_reply = {"attempt": request["attempt"], "tries": request["attempt"] - 1, "moved": 0, "started_at": request["at"]}
