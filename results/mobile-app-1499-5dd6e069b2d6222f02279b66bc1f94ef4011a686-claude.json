@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5dd6e069b2d6222f02279b66bc1f94ef4011a686",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 191,
+   "explanation": "A join code signs in as the party guest (role GUEST). The app then treats that session like a full login. It saves the guest token as the server's token, opens the full UI and sends startup requests that a guest is not allowed to make. The repo's `.claude/party-guest-investigation.md` (section 3, items 1-4) names these exact problems, and phases 1-3 there are on hold.",
+   "fix": "Have a maintainer decide whether a guest session needs separate token storage and a guest-only UI before this tab ships."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/ServiceClient.kt",
+   "line": 16,
+   "explanation": "The default `= Unit` makes `loginWithJoinCode` do nothing in every client that doesn't override it, such as `FakeServiceClient`. A fake would quietly pass instead of failing to compile. No other method in the interface that sends something has a default body.",
+   "fix": "Remove the default body and implement it in each fake."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 610,
+   "explanation": "The code is trimmed twice: here and again in `AuthenticationManager.loginWithJoinCode`. `loginWithToken` trims only in the manager.",
+   "fix": "Trim only in AuthenticationManager."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/feature-parity-report.md",
+   "line": 297,
+   "explanation": "The parity table still lists join code login as Missing on the phone, and section 7 still lists it as a gap (line 648).",
+   "fix": "Change the row to Parity and remove the gap entry."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/server/AuthClasses.kt",
+   "line": 8,
+   "explanation": "Join codes depend on the new `success = true` default, because the exchange reply has no `success` field. No test sends a reply without `success` through `handleLoginResponse`, so nothing catches it if this default is later removed.",
+   "fix": "Add a test that decodes a join-code exchange reply without `success`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "LoginResponse.success now defaults to true. Server failure replies always send `success: false` (feature-parity-report 5.8), so the two existing readers still see failures: handleLoginResponse and exchangeAuthorizationCode.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 518
+  },
+  {
+   "fact": "`login` now calls the shared `loginWithRequest` with the same `Request.Auth.login` arguments, guard and result handling as before, so credential login works the same.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 607
+  },
+  {
+   "fact": "The new AuthCoordinator method is implemented in AuthenticationManager and in both test fakes, so every implementation still compiles.",
+   "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/data/FakeItemDetailsAuthCoordinator.kt",
+   "line": 25
+  }
+ ],
+ "unread": [],
+ "summary": "The join code flow is wired correctly and is safe for existing logins. The main problem is that a party-guest session is treated as a full login, which the repo's own guest-access investigation says needs separate token storage and a guest-only UI. Four minor points cover the no-op interface default, double trimming, a stale parity doc and a missing test.",
+ "request_id": "mobile-app-1499-push-5dd6e069b2d6",
+ "seconds": 101.273206311,
+ "credits": 53.15322
+}
