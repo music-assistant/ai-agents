@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "14c652a81227c64c39204e407cc3030a7ea30281",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+   "line": 686,
+   "explanation": "The docstring of the private `_folders_to_settle` runs to several lines and explains its internals. The review guidelines ask for a one-line docstring on private methods.",
+   "fix": "Cut it to one line and move the explanation into an inline comment if it is needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_release_details` now raises InvalidDataError where it used to let a raw InvalidFieldValue through. Every caller already catches InvalidDataError or its base MusicAssistantError (enrichment.py:1119, albums.py:725 and 1773, lastfm parsers.py:420), so no caller changes behaviour except to fail more cleanly.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 707
+  },
+  {
+   "fact": "The cached TrackSummary entry grows from 8 to 9 fields (`has_title` becomes `title`, plus `duration`). `_from_cache` reads an entry in the old layout as missing, so its file's tags are read again once. Nothing outside missing_tags.py and the tests builds TrackSummary.",
+   "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+   "line": 919
+  },
+  {
+   "fact": "The release is only filled in when the file has no album tag (`not tags.album`), so the parsing of every file that has an album tag stays as it was.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3432
+  }
+ ],
+ "unread": [],
+ "summary": "The folder-to-release matching is consistent, and failures are handled: MusicBrainz is called at low priority and stops being asked for the rest of a sync after an error, outcomes are cached per folder, and no schema numbers needed changing. Only one minor docstring style point.",
+ "request_id": "server-8777-issue-7523992803",
+ "seconds": 426.16066629200003,
+ "credits": 149.13706
+}
