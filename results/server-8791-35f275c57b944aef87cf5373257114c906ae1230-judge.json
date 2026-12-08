@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "35f275c57b944aef87cf5373257114c906ae1230",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "With a user context, `_select_provider_id` raises MediaNotFoundError ('currently not available on the user's music sources') when the user's allowed mappings are not loaded, even if another, non-allowed mapping's provider is loaded. `_has_loaded_service` counts any loaded mapping, so the source is retired while the user's own service is only starting or down.",
+    "file": "music_assistant/controllers/player_queues/managed_pool.py",
+    "line": 368
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A source whose provider instance was removed for good never counts as gone. It stays stored and logs a WARNING on every refill. This is log noise, not broken behaviour.",
+    "file": "music_assistant/controllers/player_queues/managed_pool.py",
+    "line": 357
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This keeps finite Endless Mix sources (playlists, albums) in the mix when their fetch fails because the service is throttled, unreachable or not loaded. A source now only leaves once it has played through or a loaded service says it no longer exists. A failed page-in no longer cuts a large source short. The approach is sound and the new tests cover the main cases. One gap is left in the 'is the service loaded' check for users who can only use some music sources.\n\n**Requested changes**\n\n1. [PROBLEM] `_has_loaded_service` (`music_assistant/controllers/player_queues/managed_pool.py:368`) counts any loaded mapping. For a user limited to some music sources, the library raises MediaNotFoundError ('currently not available on the user's music sources', `music_assistant/controllers/music/media/base.py:3806`) when only their own accounts are down. If another account holding the item is loaded, the source is still removed for good while the user's service is just starting. Only count the instances this user may use, for example through the visible-sources helpers in `provider_access.py`.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/managed_pool.py",
+    "line": 368,
+    "body": "[PROBLEM] This counts any loaded mapping. For a user limited to some music sources, the library raises MediaNotFoundError when only *their* accounts are down (`base.py:3806`). If another account holding the item is loaded, the source is still removed for good. Only count the instances the queue's user may use.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One confirmed problem: users limited to some music sources can still lose a source while their own service is down. Otherwise sound, with good test coverage."
+ },
+ "request_id": "server-8791-issue-7534079210",
+ "seconds": 39.314919645999964,
+ "credits": 26.9469
+}
