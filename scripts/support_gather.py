@@ -51,7 +51,6 @@ MODULES = ("config", "template", "attachments", "diagnostics", "logscan", "analy
 FILES = ("request.json", "issue.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md", "status.json",
          "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md", "model.txt", "check-model.txt")
 GUIDELINES = ("How to review", "Posting to GitHub")
-STANDARDS = ("AGENTS.md", ".github/copilot-instructions.md")
 DOCS = 6
 MAX_ISSUE = 20_000  # characters of issue.md
 CUT = "\n(The rest was left out: it is too long.)\n"
@@ -123,7 +122,7 @@ def gather(request, box, token, models_token):
     put(box, "status.json", json.dumps(status, indent=1))
     put(box, "earlier.md", earlier(responses.read(rg.api, triage, REPO, number, token), request["request_id"]))
     put(box, "guidelines.md", guidelines(triage, token))
-    put(box, "repo-standards.md", standards(token))
+    put(box, "repo-standards.md", rg.standards("server", "dev", token))
     put(box, "memory-index.md", rg.public("index.md"))
     put(box, "memory.md", rg.public("memory.md"))
     for name, model in models.items():
@@ -371,13 +370,6 @@ def guidelines(triage, token):
     if not all(parts):
         raise RuntimeError("CLAUDE.md lacks its review or posting rules")
     return "".join(part[0] for part in parts)
-
-
-def standards(token):
-    """The server's own instructions, from dev."""
-    found = {name: rg.api("GET", f"repos/{SERVER}/contents/{name}?ref=dev", token, accept="application/vnd.github.raw", raw=True,
-                          errors="replace") for name in STANDARDS}
-    return "".join(f"# {name}\n\n{text}\n" for name, text in found.items() if text)
 
 
 def main():

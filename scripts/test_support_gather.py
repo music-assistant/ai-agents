@@ -314,7 +314,8 @@ def test_main_writes_the_box_the_record_and_the_step_output_and_nothing_to_the_l
     said(fake, 108, 'Working on it.\n<!-- marley-status {"state": "answered", "note": "a \\u002d\\u002d\\u003e b"} -->', login="Bot-MArley", user=BOT)
     fake.responses["support-7"] = [{"request_id": "support-7-new-aaaaaaaaaaaa", "outcome": "done", "time": "2026-12-01T00:00:00Z",
                                     "summary": "Asked for diagnostics."}]
-    fake.contents.update({("server", "AGENTS.md", "dev"): "# Agents\nKeep it simple.\n",
+    fake.contents.update({("server", "CLAUDE.md", "dev"): "# Claude\nKeep it simple.\n",
+                          ("server", "AGENTS.md", "dev"): "CLAUDE.md",  # a link, as GitHub serves one
                           ("server", ".github/copilot-instructions.md", "dev"): "# Copilot\nSeverity scale.\n"})
     fake.elsewhere.update({
         "repos/music-assistant/server/releases?per_page=30": [{"tag_name": "2.10.0b3", "prerelease": True, "draft": False},
@@ -342,6 +343,7 @@ def test_main_writes_the_box_the_record_and_the_step_output_and_nothing_to_the_l
     assert "Asked for diagnostics." in read(fake, "earlier.md")
     assert "## How to review" in read(fake, "guidelines.md") and "## Posting to GitHub" in read(fake, "guidelines.md")
     assert "Keep it simple." in read(fake, "repo-standards.md") and "Severity scale." in read(fake, "repo-standards.md")
+    assert "# AGENTS.md" not in read(fake, "repo-standards.md")
     assert read(fake, "memory-index.md") == "memory index.md\n" and read(fake, "memory.md") == "memory memory.md\n"
     provider = read(fake, "provider.md")
     assert "https://www.music-assistant.io/player-support/sonos/" in provider and "@sonosdev" in provider
