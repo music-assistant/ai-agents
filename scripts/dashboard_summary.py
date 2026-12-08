@@ -91,13 +91,14 @@ def _acted(planned, ticks):
 
 
 def summary(run_at, previous, current, posted_since, approvals_since, replies, reminders, collisions_new, gave_up, planned=None, ticks=None, lines=None,
-            live=False, held=None):
+            live=False, held=None, shadow=True):
     """The run summary for dashboard.with_matrix. `previous` and `current` map key -> built entry; `replies` are (key, issue, comment),
     `reminders` (key, issue); `collisions_new` key pairs; the rest lists of keys (`gave_up`: reviews that failed on Actions). `planned` maps key -> the items the
     shadow would act on, `ticks` lists planned.ticks(): each action, tick and question note is a bullet; waiting notes are left to the entry.
     `lines` maps str(comment ID) -> the writer's line on that reply, which its bullet ends with.
     live: Actions took the actions, and `planned` and `ticks` carry their outcomes: what was done, and each tick that wasn't, is a bullet.
-    held: when acting was held for a routine run told to act, the time that run was fired at."""
+    held: when acting was held for a routine run told to act, the time that run was fired at.
+    shadow: the header says the run is the shadow's; False while the build owns main."""
     needs = dashboard.ROWS[0]
     newly = [k for k, e in current.items() if e.get("status") == needs and (previous.get(k) or {}).get("status") != needs]
     over = []
@@ -107,7 +108,7 @@ def summary(run_at, previous, current, posted_since, approvals_since, replies, r
         if entry.get("status") == needs and days > dashboard.AUTO_DAYS:
             over.append(f"{_link(key)} ({days:.0f} days)")
     bullets = [
-        f"Run at {run_at:%H:%M} UTC (shadow).",
+        f"Run at {run_at:%H:%M} UTC{' (shadow)' if shadow else ''}.",
         f"Acting held: the routine run fired at {held:%H:%M} UTC hasn't saved its state yet." if held else "",
         f"Newly needs maintainer attention: {_links(sorted(newly, key=dashboard.sort_key))}" if newly else "",
         f"Auto-approved: {_links(approvals_since)}" if approvals_since else "",

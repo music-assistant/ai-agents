@@ -149,11 +149,11 @@ class Gate:
         self.nodes = [new_commit()]
         self.state = {"last_run_at": (self.gh.now - timedelta(hours=2)).isoformat(), "prs": {KEY: {"reviewed_head_sha": OLD}}}
 
-    def run(self, monkeypatch, event="schedule", pushes="github", reviews="github", triage=None):
+    def run(self, monkeypatch, event="schedule", pushes="github", reviews="github", triage=None, dashboard=None):
         gh = self.gh
         gh.state_json["main"] = json.dumps(self.state)
         env = {"GITHUB_REPOSITORY": gh.triage_repo, "STATE_TOKEN": "state", "BOT_TOKEN": "bot", "EVENT": event, "PUSHES_BY": pushes,
-               "REVIEWS_BY": reviews, "TRIAGE_BY": triage, "FORCE": None}
+               "REVIEWS_BY": reviews, "TRIAGE_BY": triage, "DASHBOARD_BY": dashboard, "FORCE": None}
         for name, value in env.items():
             if value is None:
                 monkeypatch.delenv(name, raising=False)
@@ -986,3 +986,50 @@ def test_talk_while_a_push_waits_to_retry_after_posting_is_refreshed_after_the_h
     gate.gh.later(10)
     gate.run(monkeypatch, event="repository_dispatch", triage="github")
     assert [d["action"] for d in gate.gh.review_dispatched][-1] == "refresh"
+
+
+@pytest.mark.parametrize("event", ["schedule", "workflow_dispatch"])
+def test_owning_main_never_fires(monkeypatch, capsys, event):
+    gate = talk_gate()
+    gate.state["last_run_at"] = (gate.gh.now - timedelta(hours=2, minutes=30)).isoformat()
+    gate.run(monkeypatch, event=event, triage="github", dashboard="github")
+    assert gate.gh.fire_tries == 0 and "fired_at" not in gate.gh.gate
+    assert [d["action"] for d in gate.gh.review_dispatched] == ["refresh"]  # the rest of the gate goes on
+    assert "not waking the triage run" in capsys.readouterr().out
+    gate.gh.later(60)
+    gate.run(monkeypatch, event=event, triage="shadow", dashboard="github")  # DASHBOARD_BY counts only with TRIAGE_BY github
+    assert gate.gh.fired[-1]["actions"] == "routine"
+
+
+def test_stale_dashboard_alarm_once_and_cleared(monkeypatch):
+    gate = talk_gate()
+    gh, opened = gate.gh, []
+    real = gh.api
+
+    def api(method, path, token, body=None, *args, **kwargs):
+        if method == "POST" and path == f"repos/{gh.triage_repo}/issues":
+            opened.append(body)
+            return {"number": 41}
+        if "/issues/41" in path:
+            gh.calls.append(f"{method} {path}")
+            return {}
+        return real(method, path, token, body, *args, **kwargs)
+    gh.api = api
+    saved = gh.now - timedelta(hours=2, minutes=30)
+    gate.state["last_run_at"] = saved.isoformat()
+    gate.run(monkeypatch, triage="github", dashboard="github")
+    assert nt.stale_dashboard(gh.gate, saved) is None and "alarm_at" not in gh.gate and gh.discord == []
+    gh.later(40)  # main's state.json is now more than 3 hours old
+    gate.run(monkeypatch, triage="github", dashboard="github")
+    text = nt.DASHBOARD_STOPPED.format(time=saved.isoformat())
+    assert opened == [{"title": "Bot-MArley's dashboard has stopped", "body": text}]
+    assert gh.discord == [f"{text}\nhttps://github.com/{gh.triage_repo}/issues/41"]
+    assert gh.gate["alarm_issue"] == 41 and gh.gate["alarm_last_run"] == saved.isoformat()
+    gh.later(60)
+    gate.run(monkeypatch, triage="github", dashboard="github")
+    assert len(opened) == 1 and len(gh.discord) == 1  # raised once
+    gate.state["last_run_at"] = (gh.now - timedelta(minutes=5)).isoformat()  # a dashboard run saved again
+    gh.later(60)
+    gate.run(monkeypatch, triage="github", dashboard="github")
+    assert "alarm_at" not in gh.gate and len(gh.discord) == 2 and gh.discord[1].startswith("Bot-MArley's triage run is back")
+    assert f"PATCH repos/{gh.triage_repo}/issues/41" in gh.calls and len(opened) == 1

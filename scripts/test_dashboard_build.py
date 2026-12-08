@@ -1031,3 +1031,118 @@ def test_a_kept_pr_that_cant_be_read_again_logs_the_type_only(gh, capsys):
     out = capsys.readouterr().out
     assert gh.shadow("cache.json")["server#1"] == before
     assert re.search(r"warning: couldn't read server#1 again.*RuntimeError", out) and "broken in the test" not in out
+
+
+def owning(gh, monkeypatch):
+    """TRIAGE_BY and DASHBOARD_BY both github: the build owns main's files."""
+    monkeypatch.setenv("TRIAGE_BY", "github")
+    monkeypatch.setenv("DASHBOARD_BY", "github")
+
+
+def on_main(gh, path):
+    text = gh.texts.get(("main", path))
+    return json.loads(text) if text is not None and path.endswith(".json") else text
+
+
+def branches_put(gh):
+    return [(body["branch"], path.rsplit("/", 1)[-1]) for path, body in gh.puts]
+
+
+def test_owning_main_writes_both_branches(gh, monkeypatch):
+    owning(gh, monkeypatch)
+    hardware_ask(gh)
+    gh.state["merge_requests"] = {"server#1": {"head_sha": H, "by": "alice", "time": gh.now.isoformat()}}
+    gh.reviews["server#1"] = [{"id": 1, "state": "APPROVED", "user": {"login": "alice", "id": 1001}, "commit_id": H, "submitted_at": "2026-12-05T07:30:00Z", "body": ""}]
+    gh.check_runs[f"server@{H}"] = [{"name": "lint", "status": "completed", "conclusion": "success"}, {"name": "test", "status": "completed", "conclusion": "success"}]
+    assert build.main([]) == 0
+    assert branches_put(gh) == [(SHADOW, "actions.json"), (SHADOW, "DASHBOARD.md"), (SHADOW, "cache.json"), (SHADOW, "state.json"),
+                                ("main", "DASHBOARD.md"), ("main", "state.json")]
+    state = on_main(gh, "state.json")
+    assert state == gh.shadow("state.json") and on_main(gh, "DASHBOARD.md") == gh.shadow("DASHBOARD.md")
+    entry = state["prs"]["server#1"]
+    assert entry["hardware_test"] == {"value": "asked", "at": state["last_run_at"]}
+    assert entry["merge_request"] == {"head": H, "by": "alice", "outcome": "dispatched"}
+    assert gh.shadow("cache.json")["server#1"]["entry"].get("hardware_test") is None  # the routine's fields go only into state.json
+    assert f"- Run at {gh.now:%H:%M} UTC." in gh.shadow("DASHBOARD.md").splitlines()
+    gh.puts.clear()
+    gh.later(60)
+    assert build.main([]) == 0  # main's shas read again
+    assert branches_put(gh)[-2:] == [("main", "DASHBOARD.md"), ("main", "state.json")]
+    assert on_main(gh, "state.json")["last_run_at"] == gh.shadow("state.json")["last_run_at"]
+
+
+def test_owning_main_keeps_last_when_shas_match(gh, monkeypatch):
+    owning(gh, monkeypatch)
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    recent = (gh.now - timedelta(days=2)).isoformat()
+    state = gh.shadow("state.json")
+    # Open in the last run and closed since: only the last run's state.json has it, and it becomes a closed stub
+    state["prs"]["server#8"] = {"repo": "server", "number": 8, "title": "Gone", "size": "S", "auto_approved_at": recent}
+    for branch in (SHADOW, "main"):  # the build wrote both, so both hold the same state.json
+        gh.texts[(branch, "state.json")], gh.text_shas[(branch, "state.json")] = json.dumps(state), "same"
+    gh.later(60)
+    assert build.main([]) == 0
+    assert gh.shadow("state.json")["prs"]["server#8"]["closed"] is True and on_main(gh, "state.json")["prs"]["server#8"]["closed"] is True
+
+
+def test_owning_main_carries_nothing_and_skips_compare(gh, monkeypatch):
+    owning(gh, monkeypatch)
+    recent = (gh.now - timedelta(days=2)).isoformat()
+    gone = {"repo": "server", "number": 9, "title": "Gone", "size": "S", "auto_approved_at": recent, "closed": True}
+    routine(gh, {"server#1": routine_entry(), "server#9": gone}, "Routine summary.\n\n### Per PR\n\n" + ROUTINE_BLOCK)
+    assert build.main([]) == 0
+    assert gh.shadow("cache.json")["server#1"]["carried"] is False
+    assert build.NOT_REVIEWED in gh.shadow("state.json")["prs"]["server#1"]["badges"]
+    assert build.CARRIED not in gh.shadow("DASHBOARD.md") and "The routine's own words." not in gh.shadow("DASHBOARD.md")
+    assert set(on_main(gh, "state.json")["prs"]) == {"server#1"}  # closed stubs come from the build's last run, not the routine's
+    assert "COMPARE.md" not in put_files(gh) and gh.shadow("COMPARE.md") is None
+
+
+def test_main_waits_for_a_routine_in_grace(gh, monkeypatch, capsys):
+    owning(gh, monkeypatch)
+    reviewed(gh, 1)
+    main_state, main_dashboard = gh.texts[("main", "state.json")], gh.texts[("main", "DASHBOARD.md")]
+    fired = gh.now - timedelta(minutes=20)
+    gh.gate = {"fired_at": fired.isoformat(), "fired_actions": "routine"}
+    assert build.main([]) == 0
+    assert "leaves main's files to it" in capsys.readouterr().out
+    assert gh.shadow("state.json") and all(branch == SHADOW for branch, _ in branches_put(gh))
+    # A held run leaves main as it was, so the next run is held too: a write of its own can never pass for the routine's save
+    gh.later(30)
+    assert build.main([]) == 0
+    assert (gh.texts[("main", "state.json")], gh.texts[("main", "DASHBOARD.md")]) == (main_state, main_dashboard)
+    assert all(branch == SHADOW for branch, _ in branches_put(gh))
+    gh.later(30)  # the routine run's grace is over
+    assert build.main([]) == 0
+    assert on_main(gh, "state.json") == gh.shadow("state.json") and on_main(gh, "DASHBOARD.md") == gh.shadow("DASHBOARD.md")
+
+
+def test_failed_main_write_fails_the_run(gh, monkeypatch, capsys):
+    owning(gh, monkeypatch)
+    hardware_ask(gh)
+    real = gh.api
+
+    def api(method, path, token, body=None, *args, **kwargs):
+        if method == "PUT" and (body or {}).get("branch") == "main":
+            raise RuntimeError("refused in the test")
+        return real(method, path, token, body, *args, **kwargs)
+    for target in (pr, needs_triage, review_results):
+        monkeypatch.setattr(target, "api", api)
+    main_state = gh.texts[("main", "state.json")]
+    assert build.main([]) == 1
+    assert branches_put(gh) == [(SHADOW, "actions.json"), (SHADOW, "DASHBOARD.md"), (SHADOW, "cache.json"), (SHADOW, "state.json")]
+    assert gh.shadow("actions.json")["done"]["server#1|ask hardware|"]["outcome"] == "posted"
+    assert gh.texts[("main", "state.json")] == main_state
+    out = capsys.readouterr().out
+    assert "error: couldn't write main's dashboard files: RuntimeError" in out and "refused in the test" not in out
+
+
+def test_without_triage_by_github_dashboard_by_does_nothing(gh, monkeypatch):
+    monkeypatch.setenv("DASHBOARD_BY", "github")
+    reviewed(gh, 1)
+    routine(gh, {"server#1": routine_entry(size="XL")})
+    main_state = gh.texts[("main", "state.json")]
+    assert build.main([]) == 0
+    assert all(branch == SHADOW for branch, _ in branches_put(gh)) and gh.texts[("main", "state.json")] == main_state
+    assert "COMPARE.md" in put_files(gh) and f"- Run at {gh.now:%H:%M} UTC (shadow)." in gh.shadow("DASHBOARD.md").splitlines()

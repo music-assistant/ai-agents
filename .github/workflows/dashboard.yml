@@ -1,5 +1,6 @@
 # Every hour, rebuild the dashboard onto the dashboard-shadow branch (scripts/dashboard_build.py), and while the TRIAGE_BY variable is
-# `github` take the hourly actions on GitHub. It only runs while TRIAGE_BY is `shadow` or `github`; otherwise every job is skipped.
+# `github` take the hourly actions on GitHub. While DASHBOARD_BY is `github` too, it also writes state.json and DASHBOARD.md on main.
+# It only runs while TRIAGE_BY is `shadow` or `github`; otherwise every job is skipped.
 # When the build lists reporter replies without a summary, `summarise` has the writer put a line on each in the sandbox, with
 # nothing that can write to GitHub, and `save-summaries` checks the lines and saves them to summaries.json for the next build, with
 # a try counted for each reply left without one, even when `summarise` failed; a reply is sent three times at most.
@@ -25,7 +26,7 @@ defaults:
 
 jobs:
   build:
-    name: Build the shadow dashboard
+    name: Build the dashboard
     if: contains(fromJSON('["shadow","github"]'), vars.TRIAGE_BY)
     runs-on: ubuntu-latest
     timeout-minutes: 10

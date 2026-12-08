@@ -76,3 +76,30 @@ def test_prune_keeps_open_and_recent():
     ledger_.record(ledger, "server#9", {"action": "ask hardware"}, "", HEAD, "posted", recent)
     ledger_.prune(ledger, {KEY}, NOW)
     assert sorted(r["key"] for r in ledger["done"].values()) == [KEY, "server#9"]
+
+
+def test_routine_fields_from_the_ledger():
+    ledger = {}
+    assert ledger_.routine_fields(ledger, KEY) == {}
+    ledger_.record(ledger, KEY, {"action": "ask hardware"}, "", HEAD, "posted", NOW, url="u1")
+    ledger_.record(ledger, KEY, {"action": "draft"}, "", HEAD, "posted", NOW + timedelta(hours=1), url="u2")
+    for issue in (9, 5):
+        ledger_.record(ledger, KEY, {"action": "board link", "issue": issue}, str(issue), HEAD, "dispatched", NOW)
+    ledger_.record(ledger, KEY, {"action": "board link", "issue": 6}, "6", HEAD, "failed", NOW, why="RuntimeError")
+    ledger_.record(ledger, KEY, {"action": "board tick", "issue": 5}, "5", None, "dispatched", NOW, data={"items": ["Plays"]})
+    ledger_.record(ledger, KEY, {"action": "board offer"}, "", HEAD, "posted", NOW, url="u3")
+    ledger_.record(ledger, KEY, {"action": "board create"}, "123", HEAD, "dispatched", NOW)
+    ledger_.record(ledger, KEY, {"action": "queue merge"}, HEAD, HEAD, "dispatched", NOW)
+    ledger_.record(ledger, "server#8", {"action": "board offer"}, "", HEAD, "posted", NOW)
+    asked = {"head_sha": HEAD, "by": "alice", "time": NOW.isoformat()}
+    assert ledger_.routine_fields(ledger, KEY, asked) == {
+        "hardware_test": {"value": "drafted", "at": (NOW + timedelta(hours=1)).isoformat()}, "board_linked": [5, 9], "board_offered": True,
+        "board_created": True, "merge_request": {"head": HEAD, "by": "alice", "outcome": "dispatched"}}
+    # who asked only for that head; a create with its issue's URL; a failed or held action isn't done, but a merge request's outcome is
+    ledger = {}
+    ledger_.record(ledger, KEY, {"action": "ask hardware"}, "", HEAD, "failed", NOW, why="acting held")
+    ledger_.record(ledger, KEY, {"action": "board create"}, "123", HEAD, "dispatched", NOW, url="https://github.com/music-assistant/backlog/issues/12")
+    ledger_.record(ledger, KEY, {"action": "queue merge"}, HEAD, HEAD, "failed", NOW, why="RuntimeError")
+    assert ledger_.routine_fields(ledger, KEY, {**asked, "head_sha": "b" * 40}) == {
+        "board_created": "https://github.com/music-assistant/backlog/issues/12", "merge_request": {"head": HEAD, "by": None, "outcome": "failed"}}
+    assert ledger_.routine_fields(ledger, KEY)["merge_request"]["by"] is None

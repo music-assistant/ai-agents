@@ -16,6 +16,8 @@ Environment:
   PUSHES_BY, REVIEWS_BY  `github` both: pushes are reviewed on Actions
   TRIAGE_BY            `github`: Actions takes the hourly actions, so the routine is told not to, and each PR's news counts from its
                        latest push, refresh or wake-up; `shadow`: the routine takes them
+  DASHBOARD_BY         `github`, with TRIAGE_BY github: the dashboard writes state.json on main, so the routine is never woken, and the
+                       alarm is raised when state.json hasn't been saved for STALE_AFTER
   GITHUB_REPOSITORY    music-assistant/pr-triage
   TRIAGE_FIRE_URL      the pr-review routine's API trigger URL (without it, nothing is fired: a dry run)
   TRIAGE_FIRE_TOKEN    its token
@@ -47,6 +49,9 @@ DRY = os.environ.get("DRY_RUN") == "1"
 DAILY = timedelta(hours=24)
 RUN_GRACE = timedelta(minutes=75)  # a fired run that hasn't saved state yet is still going
 ALARM_AFTER = 2  # wake-ups in a row that never led to a saved state before the gate raises the alarm
+STALE_AFTER = timedelta(hours=3)  # while the dashboard owns main: how old its state.json may get before the gate raises the alarm
+DASHBOARD_STOPPED = ("Bot-MArley's dashboard has saved nothing since {time}: check the latest Dashboard runs. This closes on its own once a "
+                     "run saves again.")
 NUMBER = re.compile(r"(\d+)\s*$")
 GATE_BRANCH, GATE_PATH = "gate-state", "gate.json"
 PUSH_KEYS = {"pushes": dict, "starts": list, "ended": list, "cutoffs": dict, "attempts": list}  # the pushes' state, kept across wake-ups
@@ -335,22 +340,29 @@ def after_wake(gate, last_run, woke, prs, daily, actions="routine"):
     return new
 
 
-def raise_alarm(repo, token, gate, last_run):
-    text = (f"Bot-MArley's triage run has saved nothing since {last_run.isoformat()}: the last {gate['misses']} "
-            "wake-ups never led to a saved state. Most likely the Claude account behind the routines is out of "
-            "usage, and the responder has stopped too; otherwise the routine itself is failing, so check its "
-            "latest session. This closes on its own once a run saves its state again.")
+def raise_alarm(repo, token, gate, last_run, text=None, title="Bot-MArley's triage run has stopped"):
+    text = text or (f"Bot-MArley's triage run has saved nothing since {last_run.isoformat()}: the last {gate['misses']} "
+                    "wake-ups never led to a saved state. Most likely the Claude account behind the routines is out of "
+                    "usage, and the responder has stopped too; otherwise the routine itself is failing, so check its "
+                    "latest session. This closes on its own once a run saves its state again.")
     log("alarm: " + text)
     gate.update({"alarm_at": NOW.isoformat(), "alarm_last_run": last_run.isoformat(), "alarm_issue": None})
     if DRY:
         return
     try:
-        issue = api("POST", f"repos/{repo}/issues", token, {"title": "Bot-MArley's triage run has stopped", "body": text})
+        issue = api("POST", f"repos/{repo}/issues", token, {"title": title, "body": text})
         gate["alarm_issue"] = issue["number"]
         text += f"\nhttps://github.com/{repo}/issues/{issue['number']}"
     except RuntimeError as err:
         log(f"warning: couldn't open the alarm issue: {err}")
     notify(text)
+
+
+def stale_dashboard(gate, last_run):
+    """While the dashboard owns main: the alarm's text when its state.json is older than STALE_AFTER and no alarm is open, else None."""
+    if "alarm_at" in gate or NOW - last_run <= STALE_AFTER:
+        return None
+    return DASHBOARD_STOPPED.format(time=last_run.isoformat())
 
 
 def clear_alarm(repo, token, gate, last_run):
@@ -646,8 +658,11 @@ def main():
     last_run = parse_time(state["last_run_at"])
     last_fired = parse_time(gate["fired_at"]) if gate.get("fired_at") else None
     live = pushes_by() == "github" and poll_replies.reviews_by() == "github"
-    routine = os.environ.get("EVENT") in ("schedule", "workflow_dispatch")
     github = triage_by() == "github"
+    owns_main = github and poll_replies.dashboard_by() == "github"  # the dashboard writes state.json on main: the routine is never woken
+    routine = os.environ.get("EVENT") in ("schedule", "workflow_dispatch") and not owns_main
+    if owns_main:
+        log("the dashboard writes state.json on main: not waking the triage run")
     refresh = live and (github or routine and triage_by() == "shadow")  # unlike routine, not held back by a routine run in progress
     if live or any(key in gate for key in PUSH_KEYS):
         for key, kind in PUSH_KEYS.items():
@@ -668,6 +683,8 @@ def main():
             untold.clear()
 
     clear_alarm(triage_repo, state_token, gate, last_run)
+    if owns_main and (stale := stale_dashboard(gate, last_run)):
+        raise_alarm(triage_repo, state_token, gate, last_run, stale, "Bot-MArley's dashboard has stopped")
     if "pushes" in gate:
         untold += follow_pushes(gate, triage_repo, state_token, live)
         if not live:  # started ones run to their end, but nothing starts again

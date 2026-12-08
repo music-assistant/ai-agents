@@ -13,6 +13,7 @@ The project leads. They set the standards the bot reviews against, so when one o
 marcelveldt, MarvinSchenkel
 
 ## Models and subagents
+- While the repo variables `TRIAGE_BY` and `DASHBOARD_BY` are both `github`, the routines are off: reviews, replies, the hourly actions and the dashboard run on GitHub Actions, with the models in the repo variables `REVIEW_MODEL`, `WRITER_MODEL`, `GPT_MODEL` and `SAGE_MODEL`. The rest of this section applies to the routines, which run again only after a rollback.
 - Never use Opus 5.0.
 - Always use the latest version of a model (e.g. Opus 5.5, not Opus 4.8).
 - PR reviews: a mid-tier model such as Opus 5.5, one subagent per PR (split L/XL PRs by file).

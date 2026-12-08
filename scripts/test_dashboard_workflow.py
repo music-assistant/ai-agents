@@ -52,8 +52,7 @@ def test_env_names_match_gate():
     env = BUILD["env"]
     assert set(env) == {"TRIAGE_BY", "DASHBOARD_BY", "PUSHES_BY", "REVIEWS_BY", "BOT_TOKEN", "STATE_TOKEN"}
     for name, value in env.items():
-        if name != "DASHBOARD_BY":  # the gate doesn't read it yet
-            assert gate_env[name] == value
+        assert gate_env[name] == value
 
 
 def test_every_required_env_var_is_provided():

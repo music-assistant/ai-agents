@@ -304,3 +304,16 @@ ACTIONS_BULLET = (
 def test_triage_md_has_the_actions_bullet():
     section = (HERE.parent / "TRIAGE.md").read_text(encoding="utf-8").split("\n## Which PRs to review\n", 1)[1]
     assert next(line for line in section.splitlines() if line.startswith("- ")) == ACTIONS_BULLET
+
+
+BULLET = ("- While the repo variables `TRIAGE_BY` and `DASHBOARD_BY` are both `github`, the routines are off: reviews, replies, the hourly actions "
+          "and the dashboard run on GitHub Actions, with the models in the repo variables `REVIEW_MODEL`, `WRITER_MODEL`, `GPT_MODEL` and "
+          "`SAGE_MODEL`. The rest of this section applies to the routines, which run again only after a rollback.")
+
+
+def test_claude_md_bullet():
+    text = (HERE.parent / "CLAUDE.md").read_text(encoding="utf-8")
+    section = text.split("## Models and subagents\n", 1)[1]
+    assert section.splitlines()[0] == BULLET
+    gate = yaml.safe_load((HERE.parent / ".github/workflows/triage-gate.yml").read_text())
+    assert gate["jobs"]["gate"]["steps"][-1]["env"]["DASHBOARD_BY"] == "${{ vars.DASHBOARD_BY }}"

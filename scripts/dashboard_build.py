@@ -3,7 +3,9 @@
 take the hourly actions each PR's plan lists (triage_act).
 
 It reads the open PRs, each head's responses entry and saved results, poller.json, gate.json and the routine's state.json and
-DASHBOARD.md on main, and writes state.json, DASHBOARD.md and cache.json to the branch dashboard-shadow. It never writes main.
+DASHBOARD.md on main, and writes state.json, DASHBOARD.md and cache.json to the branch dashboard-shadow. It writes main only while
+it owns it (TRIAGE_BY and DASHBOARD_BY both github): then it carries nothing from the routine, writes no COMPARE.md, and writes main's
+state.json and DASHBOARD.md after dashboard-shadow's, only in a run that may act.
 With TRIAGE_BY=shadow it posts and dispatches nothing. With github it posts as Bot-MArley and dispatches board-update.yml and
 queue-merge.yml, unless a routine run told to act may still be acting (may_act), and records each outcome in actions.json on
 dashboard-shadow. It reads summaries.json there, which the summarise job writes after it, and lists the reporter replies that have
@@ -14,8 +16,10 @@ as a moved base branch leaves updated_at as it was; it is built again when its t
 
 Environment:
   TRIAGE_BY, PUSHES_BY, REVIEWS_BY  `shadow` or `github`, `github` and `github`; with anything else the run does nothing
+  DASHBOARD_BY    `github`, with TRIAGE_BY github: the build owns main's state.json and DASHBOARD.md
   BOT_TOKEN       reads the monitored repositories, and posts as Bot-MArley with TRIAGE_BY=github
-  STATE_TOKEN     reads pr-triage and writes its dashboard-shadow branch, and dispatches its workflows with TRIAGE_BY=github
+  STATE_TOKEN     reads pr-triage and writes its dashboard-shadow branch (and main while it owns it), and dispatches its workflows with
+                  TRIAGE_BY=github
   GITHUB_REPOSITORY  music-assistant/pr-triage, set by Actions
   GITHUB_OUTPUT, RUNNER_TEMP  set by Actions: summarise=true goes to the first, and replies.json, the replies to summarise, to the second
   DRY_RUN=1       build everything, write nothing
@@ -328,7 +332,7 @@ def run_summary(run, last_run_at, previous, built, gate):
     new_plans = {key: [item for item in entry.get("planned") or [] if item not in (previous.get(key) or {}).get("planned", [])]
                  for key, entry in current.items()}
     return dashboard_summary.summary(run.now, previous, current, posted, approvals, replies, run.reminders, collisions, gave_up,
-                                     planned=new_plans, ticks=run.ticks, lines=lines, live=run.live,
+                                     planned=new_plans, ticks=run.ticks, lines=lines, live=run.live, shadow=not run.owns_main,
                                      held=dashboard.when(gate.get("fired_at")) if run.live and not run.acting else None)
 
 
@@ -338,13 +342,15 @@ def main(argv):
         log("the dashboard is off: it runs only with TRIAGE_BY shadow or github, and PUSHES_BY and REVIEWS_BY both github")
         return 0
     live = mode == "github"
+    owns_main = live and pr.dashboard_by() == "github"
     triage, token, bot = os.environ["GITHUB_REPOSITORY"], os.environ["STATE_TOKEN"], os.environ["BOT_TOKEN"]
     now = pr.clock()
     listed, failed = open_pulls(bot)
     shas = response_shas(triage, token)
     routine_state, main_sha = needs_triage.read_json(triage, "state.json", "main", token)
-    routine = (routine_state or {}).get("prs") or {}
-    _, _, routine_blocks = dashboard.parse(needs_triage.read_text(triage, "DASHBOARD.md", "main", token)[0] or "")
+    main_text, main_text_sha = needs_triage.read_text(triage, "DASHBOARD.md", "main", token)
+    routine = {} if owns_main else (routine_state or {}).get("prs") or {}
+    routine_blocks = [] if owns_main else dashboard.parse(main_text or "")[2]
     poller = needs_triage.read_json(triage, "poller.json", "poller-state", token)[0] or {}
     gate = {"ended": [], **(needs_triage.read_json(triage, needs_triage.GATE_PATH, needs_triage.GATE_BRANCH, token)[0] or {})}
     last, state_sha = needs_triage.read_json(triage, "state.json", BRANCH, token)
@@ -355,16 +361,17 @@ def main(argv):
     before = copy.deepcopy(ledger)
     acting = live and may_act(gate, routine_state, now)
     if live and not acting:
-        log("a routine run told to act may still be acting, so this run acts on nothing")
+        log("a routine run told to act may still be acting, so this run acts on nothing" + (" and leaves main's files to it" if owns_main else ""))
     cold = cache is None
-    if cold or state_sha == main_sha:  # a branch made from main holds main's state.json until a shadow run has written its own
+    # A branch made from main holds main's state.json until a shadow run has written its own; while the build owns main, both are its own
+    if cold or not owns_main and state_sha == main_sha:
         last = None
     if cold and failed:
         raise RuntimeError(f"couldn't list the open PRs of {', '.join(failed)}, and there is no cache to keep them from")
     cache = cache or {}
     run = SimpleNamespace(triage=triage, token=token, bot=bot, now=now, routine=routine, routine_blocks=dict(routine_blocks),
                           poller=poller, gate=gate, team=pr.team_list(triage, token), replies=[], reminders=[], ticks=[], summaries=summaries,
-                          live=live, acting=acting, ledger=ledger, dry=os.environ.get("DRY_RUN") == "1",
+                          live=live, acting=acting, owns_main=owns_main, ledger=ledger, dry=os.environ.get("DRY_RUN") == "1",
                           queue_runs=workflow_runs(token, "queue-merge.yml") if live else [],
                           board_runs=workflow_runs(token, "board-update.yml") if live else [])
     team_hash = hashlib.sha256(",".join(sorted(name.lower() for name in run.team)).encode()).hexdigest()[:12]
@@ -421,6 +428,9 @@ def main(argv):
     prs = {key: entry for key, entry in routine.items() if isinstance(entry, dict) and entry.get("closed")}
     prs.update((last or {}).get("prs") or {})
     prs.update({key: item["entry"] for key, item in built.items()})
+    if owns_main:  # the routine's own records of the actions, so that a rollback finds them
+        merges = poller.get("merge_requests") or {}
+        prs.update({key: {**prs[key], **action_ledger.routine_fields(ledger, key, merges.get(key))} for key in built})
     state = {"last_run_at": now.isoformat(), "prs": prs}
     state_file.prune(state, set(built), now)
     previous = {key: item["entry"] for key, item in cache.items()}
@@ -435,12 +445,17 @@ def main(argv):
         if ledger != before:  # first: an action taken is recorded before anything else is written
             files[action_ledger.PATH] = json.dumps(ledger, indent=1, ensure_ascii=False)
     files.update({"DASHBOARD.md": text, "cache.json": json.dumps({key: built[key] for key in keys}, indent=1, ensure_ascii=False)})
-    files["COMPARE.md"] = dashboard_compare.compare(routine, state["prs"], now, {key for key, item in built.items() if item["carried"]},
-                                                     (last or {}).get("last_run_at"), (last or {}).get("prs"), actions=not live)
+    if not owns_main:
+        files["COMPARE.md"] = dashboard_compare.compare(routine, state["prs"], now, {key for key, item in built.items() if item["carried"]},
+                                                         (last or {}).get("last_run_at"), (last or {}).get("prs"), actions=not live)
     files["state.json"] = json.dumps(state, indent=1, ensure_ascii=False)  # last: a failed write before it keeps last_run_at
+    # Only in a run that may act: while the build owns main the gate fires nothing, so a held run can never make itself look saved
+    main_files = {"DASHBOARD.md": (text, main_text_sha), "state.json": (files["state.json"], main_sha)} if owns_main and acting else {}
     summarise = to_summarise(run.replies, summaries)
+    exit_code = 0
     if run.dry:
-        log(f"[dry run] would write {', '.join(files)} to {BRANCH} and hand {len(summarise)} replies to the summary writer")
+        log(f"[dry run] would write {', '.join(files)} to {BRANCH}{' and ' + ', '.join(main_files) + ' to main' if main_files else ''}, "
+            f"and hand {len(summarise)} replies to the summary writer")
     else:
         created = needs_triage.ensure_branch(triage, token, BRANCH)  # with main's files in it, so their shas are read again
         known = {} if created else {"state.json": state_sha, "cache.json": cache_sha, action_ledger.PATH: ledger_sha}
@@ -450,8 +465,14 @@ def main(argv):
         if summarise:
             log(f"{len(summarise)} replies to summarise")
             hand_over(summarise)
+        try:
+            for path, (content, sha) in main_files.items():  # state.json last, as on dashboard-shadow
+                needs_triage.write_text(triage, token, "main", path, content, sha, f"Dashboard run {now:%Y-%m-%d %H:%M} UTC")
+        except Exception as err:
+            log(f"error: couldn't write main's dashboard files: {type(err).__name__}")
+            exit_code = 1
     log(f"API calls left this hour: STATE_TOKEN {calls_left(token)}, BOT_TOKEN {calls_left(bot)}")
-    return 0
+    return exit_code
 
 
 if __name__ == "__main__":

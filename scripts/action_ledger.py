@@ -61,6 +61,26 @@ def replays(ledger):
             if r["action"] == "board tick" and r["outcome"] == "failed" and r.get("data") and r["tries"] < MAX_TRIES]
 
 
+def routine_fields(ledger, key, asked=None):
+    """The fields the routine records in state.json (TRIAGE.md) for what Actions did on the PR, so that a rollback finds them: only those
+    the ledger has. asked: poller.json's merge request of the PR, which says who asked."""
+    fields = {}
+    for r in sorted(of_key(ledger, key).values(), key=lambda r: datetime.fromisoformat(r["time"])):
+        action, done = r["action"], r["outcome"] in SETTLED
+        if action in ("ask hardware", "draft") and done:
+            fields["hardware_test"] = {"value": "asked" if action == "ask hardware" else "drafted", "at": r["time"]}
+        elif action == "board link" and done:
+            fields["board_linked"] = sorted({*fields.get("board_linked", []), int(r["target"])})
+        elif action == "board offer" and done:
+            fields["board_offered"] = True
+        elif action == "board create" and done:
+            fields["board_created"] = r.get("url") or True
+        elif action == "queue merge":
+            by = (asked or {}).get("by") if (asked or {}).get("head_sha") == r["head"] else None
+            fields["merge_request"] = {"head": r["head"], "by": by, "outcome": r["outcome"]}
+    return fields
+
+
 def prune(ledger, open_keys, now):
     """Drop the records of PRs no longer open once they are older than KEPT."""
     done = ledger.get("done") or {}
