@@ -1,0 +1,394 @@
+#!/usr/bin/env python3
+"""Put what the writer of a support answer reads into one folder, the box. Reads GitHub and changes nothing there.
+
+support's own triage package, ma_triage, reads the issue's form and its attachments and finds the docs and the similar posts;
+its model calls are turned off, and the only model call made here is one embedding, for the docs and the similar posts. An
+attachment is fetched only through ma_triage.attachments and never run, and of a log the box gets only what
+ma_triage.logscan.redact leaves. Every file of the box is written without token shapes. `repo/` is the server's dev branch, fetched
+by git with no token, as respond_gather fetches a PR's code; what of it holds a token is left to `sandbox_check.py remove`.
+
+Environment:
+  REQUEST            the dispatch's request: base64 of its JSON, as support_router.py sends it
+  READ_TOKEN         a token that can read the public repos and this one
+  GH_MODELS_TOKEN    a token for GitHub Models, for the one embedding; without it, or when the call fails, docs and similar posts are
+                     ranked on words
+  SUPPORT_SCRIPTS    the folder that holds support's ma_triage
+  WRITER_MODEL       the writer's model, for the box's model.txt
+  GPT_MODEL          the check's model, for the box's check-model.txt
+  GITHUB_REPOSITORY  this repo (music-assistant/pr-triage)
+  BOT_BOX            the box, an empty folder
+  GATHERED           the file for what act needs; not in the box
+  GITHUB_OUTPUT      gets write=true, or write=false when the issue is closed, muted, skipped or a translation and the box stays empty
+"""
+import base64
+import contextlib
+import importlib
+import io
+import json
+import os
+import re
+import sys
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+from urllib.parse import quote
+
+# With -I a script doesn't find the modules beside it
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+import poll_replies as pr  # noqa: E402
+import respond_gather as rg  # noqa: E402
+import responses  # noqa: E402
+import support_router  # noqa: E402
+import support_status  # noqa: E402
+from sandbox_check import RemovalRefused, check_plain  # noqa: E402
+
+REPO, SERVER = "support", f"{pr.ORG}/server"
+EVENTS = ("new", "edited", "reply", "team")
+ROLES = ("lead", "maintainer", "reporter", "other")
+LOGIN = r"[A-Za-z0-9][A-Za-z0-9-]*"
+MODULES = ("config", "template", "attachments", "diagnostics", "logscan", "analyze", "versioncheck", "providers", "embeddings",
+           "retrieval", "similar", "models", "gh")
+FILES = ("request.json", "issue.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md", "status.json",
+         "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md", "model.txt", "check-model.txt")
+GUIDELINES = ("How to review", "Posting to GitHub")
+DOCS = 6
+MAX_ISSUE = 20_000  # characters of issue.md
+CUT = "\n(The rest was left out: it is too long.)\n"
+MAX_THREAD = 60_000  # bytes of thread.md
+UNAVAILABLE = "Not available this run.\n"  # docs.md, related.md or server.md when what they come from failed
+MAX_LOG = 60_000  # bytes of log.md
+AFTER = 40  # lines kept after one worth reading, up to the next line with a time
+WORTH = re.compile(r"Traceback \(most recent call last\)|\b(?:CRITICAL|ERROR|WARNING|FATAL)\b|\w+(?:Error|Exception)\b")
+STAMP = re.compile(r"^\s*\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}")
+COMMITS = 30
+MODEL = r"[A-Za-z0-9][\w.-]*"  # a model's name, as respond_gather checks WRITER_MODEL
+
+
+def gather(request, box, token, models_token):
+    """Fill the box for a request, and return what act needs. With write false (the issue is closed, muted, skipped or a translation)
+    the box stays empty."""
+    models = {name: os.environ[env] for name, env in (("model.txt", "WRITER_MODEL"), ("check-model.txt", "GPT_MODEL"))}
+    if not all(re.fullmatch(MODEL, model, re.A) for model in models.values()):
+        raise RuntimeError("WRITER_MODEL or GPT_MODEL isn't a model's name")
+    ma = load_ma_triage()
+    triage, number = os.environ["GITHUB_REPOSITORY"], request["issue"]
+    issue = rg.api("GET", f"repos/{pr.ORG}/{REPO}/issues/{number}", token)
+    if issue is None:
+        raise RuntimeError("the issue can't be found")
+    comments = rg.again(lambda: list(pr.paged(f"repos/{pr.ORG}/{REPO}/issues/{number}/comments", token)))
+    team, leads = rg.again(pr.team_list, triage, token), rg.again(pr.leads_list, triage, token)
+    reporter, labels = rg.login_of(issue.get("user")), [str((label or {}).get("name")) for label in issue.get("labels") or []]
+    kind = ma.template.form_kind(labels)
+    muted = rg.again(support_router.Store, triage, token).state["issues"].get(str(number), {}).get("muted")
+    found = support_status.find(comments)
+    status, status_id = (support_status.parse(found["body"]), found["id"]) if found else ({}, None)
+    people = list(dict.fromkeys([reporter] + [rg.login_of(c.get("user")) for c in comments if not pr.is_bot(c.get("user"))]))
+    record = {"issue": number, "reporter": reporter, "team": sorted(team), "leads": sorted(leads), "people": people, "codeowners": [],
+              "provider_labels": [], "repo_labels": [], "status_comment_id": status_id,
+              "write": issue.get("state") == "open" and not muted and not set(labels) & support_router.SKIP_LABELS and kind != "translation"}
+    if not record["write"]:
+        return record
+
+    title, body = str(issue.get("title") or ""), str(issue.get("body") or "")
+    gh = ma.gh.GitHubClient(token, repo=ma.config.SUPPORT_REPO, dry_run=True)
+    if ma.providers.load_manifests(gh):
+        ma.providers.load_community_providers()
+    put(box, "request.json", json.dumps(request, indent=1))
+    text = f"# support#{number}, by @{reporter}\n\n## Title\n\n{rg.quoted(title)}\n\n## Body\n\n{rg.quoted(body)}\n"
+    put(box, "issue.md", text if len(text) <= MAX_ISSUE else text[:MAX_ISSUE - len(CUT)] + CUT)
+    put(box, "thread.md", thread_text([f"## comment-{c['id']} by {rg.login_of(c.get('user'))} ({role(c.get('user'), reporter, team, leads)})\n"
+                                       f"{rg.quoted(c.get('body'))}\n" for c in comments]))
+    said = [c.get("body") or "" for c in comments if rg.login_of(c.get("user")) == reporter]
+    diag, log = attachment(ma, said[::-1] + [body])
+    put(box, "facts.md", ma.logscan.redact(facts(ma, gh, body, kind, diag, [body] + said)))
+    put(box, "log.md", log_excerpts(ma, diag, log))
+    detected = sorted(ma.providers.detect_reported_provider_labels(title, body), key=str.lower)[:ma.config.MAX_REPORTED_PROVIDERS]
+    community = [p for label in detected if (p := ma.providers.community_provider(label))]
+    builtin = [label for label in detected if label not in {p.domain for p in community}]
+    if len(detected) == 1 and builtin:
+        record["codeowners"] = ma.providers.resolve_maintainers(gh, builtin[0])
+    record["provider_labels"], record["repo_labels"] = builtin, sorted(gh.list_labels())
+    put(box, "provider.md", provider_text(ma, gh, detected, builtin, community))
+    try:
+        vector = ma.embeddings.embed_text(f"{title}\n\n{body}".strip(), token=models_token) if models_token else None
+    except Exception:
+        vector = None  # ranked on words, as without the models token
+    put(box, "docs.md", optional(lambda: docs_text(ma, gh, title, body, vector)))
+    put(box, "related.md", optional(lambda: related_text(ma, gh, title, body, number, vector, set(builtin))))
+    version = (diag.system.version if diag else None) or ma.template.extract_version(body)
+    put(box, "server.md", optional(lambda: server_text(ma, number, version, builtin, token)))
+    put(box, "status.json", json.dumps(status, indent=1))
+    put(box, "earlier.md", earlier(responses.read(rg.api, triage, REPO, number, token), request["request_id"]))
+    put(box, "guidelines.md", guidelines(triage, token))
+    put(box, "repo-standards.md", rg.standards("server", "dev", token))
+    put(box, "memory-index.md", rg.public("index.md"))
+    put(box, "memory.md", rg.public("memory.md"))
+    for name, model in models.items():
+        put(box, name, model)
+    fetch_server(box / "repo")
+    try:
+        check_plain(box)
+    except RemovalRefused as err:
+        raise RuntimeError(f"the code: {err}") from None
+    return record
+
+
+def fetch_server(folder):
+    """music-assistant/server at dev into a folder, as respond_gather fetches a PR: shallow, by git with no token and no
+    configuration, its store outside the box, and nothing of it run."""
+    env = rg.git_env()
+    with tempfile.TemporaryDirectory() as store:
+        at = ["--git-dir", store]
+        rg.run_git(env, "init", "-q", "--bare", "--template=", store)
+        Path(store, "info").mkdir(exist_ok=True)
+        Path(store, "info", "attributes").write_bytes(rg.ATTRIBUTES.encode())  # before any .gitattributes of the code
+        rg.run_git(env, *at, "fetch", "-q", "--depth=1", "--no-tags", "--no-recurse-submodules", "--no-auto-gc", f"{rg.HOST}/{SERVER}.git",
+                   "refs/heads/dev")
+        folder.mkdir()
+        rg.run_git(env, *at, "--work-tree", str(folder), "checkout", "-q", "-f", "--detach", "FETCH_HEAD")
+
+
+def load_ma_triage():
+    """ma_triage's modules, from the folder SUPPORT_SCRIPTS names, with its own model calls turned off."""
+    os.environ.update(TRIAGE_AI_ENABLED="false", TRIAGE_RAG_ENABLED="false")
+    if os.environ["SUPPORT_SCRIPTS"] not in sys.path:
+        sys.path.append(os.environ["SUPPORT_SCRIPTS"])
+    ma = SimpleNamespace(**{name: importlib.import_module(f"ma_triage.{name}") for name in MODULES})
+    if ma.config.AI_ENABLED or ma.config.RAG_ENABLED:
+        raise RuntimeError("ma_triage's model calls are on")
+    return ma
+
+
+def load_request(text):
+    """The request of a dispatch. Raises RuntimeError unless it is as support_router.py sends it."""
+    try:
+        request = json.loads(base64.b64decode(text, validate=True))
+        number, event = request["issue"], request["event"]
+        right = (set(request) == set(support_router.TOLD) and rg.is_id(number) and event in EVENTS
+                 and re.fullmatch(rf"support-{number}-{event}-(?:[0-9a-f]{{12}}|[1-9][0-9]*)", request["request_id"])
+                 and all(set(c) == {"id", "by", "role"} and rg.is_id(c["id"]) and re.fullmatch(LOGIN, c["by"]) and c["role"] in ROLES
+                         for c in request["comments"])
+                 and (request["requested_by"] is None or re.fullmatch(LOGIN, request["requested_by"])))
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        right = False
+    if not right:
+        raise RuntimeError("the request isn't valid")
+    return request
+
+
+def role(user, reporter, team, leads):
+    found = rg.role(user, reporter, team, leads)
+    return "reporter" if found == "author" else found
+
+
+def put(box, name, text):
+    rg.put(box, name, text, FILES)
+
+
+def optional(make):
+    """What make returns, or UNAVAILABLE when it fails: the docs, the similar posts and the server's searches are optional."""
+    try:
+        return make()
+    except Exception:
+        return UNAVAILABLE
+
+
+def thread_text(blocks):
+    """The comments' blocks, the newest whole ones that fit MAX_THREAD, after a line that says how many older ones were left out.
+    A newest one that doesn't fit alone is cut."""
+    room, kept = MAX_THREAD - 100, []  # 100 for that line
+    for block in reversed(blocks):
+        room -= len(block.encode(errors="replace")) + 1
+        if room < 0:
+            break
+        kept.insert(0, block)
+    if blocks and not kept:
+        kept = [blocks[-1].encode(errors="replace")[:MAX_THREAD - 200].decode(errors="ignore") + "\n(cut)\n"]
+    out = len(blocks) - len(kept)
+    return "\n".join(([f"({out} older comments were left out: the thread is too long.)\n"] if out else []) + kept)
+
+
+# --- the attachment -------------------------------------------------------------------------------
+
+def attachment(ma, texts):
+    """(diagnostics, log text) of the first text, of these, with a diagnostics report or a log attached; either may be None, and
+    the log is redacted. A diagnostics report that can't be read is (False, None)."""
+    for text in texts:
+        if url := ma.attachments.find_diagnostics_url(text):
+            raw = ma.attachments.download_capped(url)
+            return (raw is not None and ma.diagnostics.try_parse(raw)) or False, None
+        if ma.config.SCAN_LOGS and (urls := ma.attachments.find_log_urls(text)):
+            raw = ma.attachments.download_log_windowed(urls[0])
+            return (ma.logscan.scan_log(raw), ma.logscan.redact(raw)) if raw else (False, None)
+    return None, None
+
+
+def facts(ma, gh, body, kind, diag, texts):
+    """facts.md: what the form and the attachment say, and what ma_triage's checks make of them."""
+    reported, install = ma.template.extract_version(body), ma.template.extract_install_method(body)
+    version = (diag.system.version if diag else None) or reported
+    verdict = ma.versioncheck.evaluate(version, gh)
+    found = [f for f in [ma.analyze.install_method_finding(install)] if f]
+    if diag:
+        found += ma.analyze.analyze(diag, gh)[0]
+    if reported and not (diag and diag.system.version):
+        found += ma.analyze.version_findings(reported, gh)[0]
+    source = ("a log file" if diag.from_log else "a diagnostics report") if diag else "one that couldn't be read" if diag is False else "none"
+    lines = [
+        f"- Form: {kind}", f"- Missing sections: {', '.join(ma.template.missing_sections(body, kind)) or 'none'}",
+        f"- Screenshot or recording attached: {yes(any(ma.attachments.has_media_attachment(t) for t in texts))}",
+        f"- Form replaced by the reporter's own text: {yes(ma.template.form_replaced(body, kind))}",
+        f"- Reported version: {rg.line_of(reported or 'not given')}", f"- Install method: {rg.line_of(install or 'not given')}",
+        f"- Attachment: {source}",
+        f"- Version: {rg.line_of(version or 'unknown')}; latest stable {verdict.latest_stable or 'unknown'}; outdated: {yes(verdict.outdated)};"
+        f" pre-release: {yes(verdict.prerelease)}",
+        f"- Safe mode: {'unknown' if not diag or diag.system.safe_mode is None else yes(diag.system.safe_mode)}"]
+    errored = diag.providers_in_error if diag else []
+    lines += ["", "## Providers in error", ""] + ([f"- {rg.line_of(p.domain)}: {rg.line_of(p.last_error or 'unavailable')}" for p in errored]
+                                                  or ["none"])
+    lines += ["", "## Top exceptions", ""] + ([
+        f"- {rg.line_of(e.exc_type)} x{e.count}, fingerprint {rg.line_of(e.fingerprint)}: {rg.line_of(e.message or '')}"
+        for e in (diag.exceptions if diag else [])[:ma.config.MAX_EXCEPTIONS_SHOWN]] or ["none"])
+    lines += ["", "## Findings", ""] + ([f"### {f.severity.value}: {f.title}\n\n{f.detail}\n" for f in found] or ["none"])
+    return "\n".join(["# Facts", "", *lines, ""])
+
+
+def log_excerpts(ma, diag, log):
+    """log.md: the lines of a redacted log worth reading, or a report's tracebacks, redacted; the newest MAX_LOG bytes."""
+    if log:
+        lines, keep = log.splitlines(), set()
+        for at, line in enumerate(lines):
+            if WORTH.search(line):
+                keep.add(at)
+                for after in range(at + 1, min(at + 1 + AFTER, len(lines))):
+                    if STAMP.match(lines[after]):
+                        break
+                    keep.add(after)
+        text, last = [], None
+        for at in sorted(keep):
+            text += (["..."] if last is not None and at != last + 1 else []) + [lines[at]]
+            last = at
+        if not text:
+            return "(No lines worth reading in the attached log.)\n"
+        text = "\n".join(text)
+    elif diag:
+        text = "\n".join(f"## {e.exc_type} x{e.count}\n{ma.logscan.redact(e.traceback or e.message or '')}\n"
+                         for e in diag.exceptions[:ma.config.MAX_EXCEPTIONS_SHOWN])
+    else:
+        return "(No log or diagnostics report is attached.)\n"
+    data = text.encode(errors="replace")
+    return text + "\n" if len(data) <= MAX_LOG else rg.LEFT_OUT + data[-MAX_LOG:].split(b"\n", 1)[-1].decode(errors="replace") + "\n"
+
+
+def yes(value):
+    return "yes" if value else "no"
+
+
+# --- providers, docs, similar posts and the server ------------------------------------------------
+
+def provider_text(ma, gh, detected, builtin, community):
+    """provider.md: the providers the report names, their docs and codeowners, and a community provider's own tracker."""
+    lines = ["# Providers", "", f"Named in the report: {', '.join(detected) or 'none'}", ""]
+    for label in builtin:
+        doc = ma.providers.resolve_provider_doc(gh, label)
+        owners = ma.providers.resolve_maintainers(gh, label)
+        lines += [f"## {label}", "", f"- Documentation: {doc.url if doc else 'none'}",
+                  f"- Codeowners outside the core team: {', '.join('@' + o for o in owners) or 'none'}", ""]
+    if len(detected) == 1 and community:
+        p = community[0]
+        lines += ["## Community provider", "", f"- {rg.line_of(p.name)} ({p.domain}) is a community provider, maintained outside the team.",
+                  f"- Catalog status: {rg.line_of(p.status)}", f"- Its maintainer takes reports at: {p.report_url}",
+                  f"- Documentation: {p.documentation or 'none'}", ""]
+    return "\n".join(lines)
+
+
+def docs_text(ma, gh, title, body, vector):
+    """docs.md: the top doc sections, ranked by meaning and words when there is a vector, else by words."""
+    index = ma.embeddings.load_index(gh, ma.config.DOCS_INDEX_PATH) or {}
+    dense = vector is not None and ma.embeddings.index_is_current(index)
+    chunks = [ma.models.DocChunk(id=str(c.get("id", "")), path=str(c.get("path", "")), url=str(c.get("url", "")), title=str(c.get("title", "")),
+                                 heading=str(c.get("heading", "")), text=str(c.get("text", "")), breadcrumbs=list(c.get("breadcrumbs") or []),
+                                 embedding=ma.retrieval.decode_vec(c.get("embedding")) if dense else [])
+              for c in index.get("chunks") or [] if isinstance(c, dict)]
+    hits = ma.retrieval.retrieve_docs(vector if dense else None, f"{title}\n\n{ma.template.strip_boilerplate(body)}".strip(), chunks, k=DOCS)
+    lines = [f"# Doc sections ({'dense and lexical' if dense else 'lexical'} retrieval)", ""]
+    for n, hit in enumerate(hits, 1):
+        lines += [f"## {n}. {rg.line_of(hit.chunk.label)}", "", hit.chunk.url, "", rg.quoted(hit.chunk.text), ""]
+    return "\n".join(lines if hits else lines + ["(None found.)", ""])
+
+
+def related_text(ma, gh, title, body, number, vector, provider_labels):
+    """related.md: similar posts, as ma_triage's similar finds them."""
+    posts = ma.embeddings.load_posts(gh) if vector else []
+    found = ma.similar.find_related(gh, query_vec=vector, title=title, body=body, posts=posts, exclude_number=number,
+                                    text_posts=None if posts else ma.embeddings.load_posts_text(gh), provider_labels=provider_labels)
+    lines = ["# Similar posts", ""]
+    for post in found:
+        lines += [f"- #{post.number} ({post.kind}, {rg.line_of(post.state or 'unknown')}, score {post.score}, {post.source}): {post.url}",
+                  rg.quoted(post.title)]
+    return "\n".join(lines + ([] if found else ["(None found.)"]) + [""])
+
+
+def server_text(ma, number, version, builtin, token):
+    """server.md: the newest stable and beta tags, the commits to the named providers on dev since the reporter's version, and the
+    server PRs that mention the issue."""
+    releases = [r for r in rg.api("GET", f"repos/{SERVER}/releases?per_page=30", token) or [] if not r.get("draft")]
+    stable = next((r["tag_name"] for r in releases if not r.get("prerelease")), "unknown")
+    beta = next((r["tag_name"] for r in releases if r.get("prerelease")), "none")
+    lines = ["# music-assistant/server", "", f"- Latest stable: {stable}", f"- Latest beta: {beta}", ""]
+    tagged = rg.api("GET", f"repos/{SERVER}/commits/{version}", token) if ma.versioncheck.parse_version(version) and builtin else None
+    since = ((((tagged or {}).get("commit") or {}).get("committer")) or {}).get("date")
+    for label in builtin if since else []:
+        path = f"{ma.config.PROVIDERS_DIR}/{ma.providers.provider_manifest_domain(label)}"
+        commits = rg.api("GET", f"repos/{SERVER}/commits?sha=dev&path={quote(path, safe='')}&since={quote(since, safe='')}&per_page={COMMITS}",
+                         token) or []
+        subjects = "\n".join(f"{c['sha'][:12]} {(c['commit']['message'] or '').splitlines()[0]}" for c in commits)
+        lines += [f"## Commits on dev since {version} in {path}", "", rg.quoted(subjects) or "(None.)", ""]
+    query = f'repo:{SERVER} is:pr "{pr.ORG}/{REPO}/issues/{number}" OR "{pr.ORG}/{REPO}#{number}"'
+    items = (rg.api("GET", f"search/issues?q={quote(query, safe='')}&per_page=20", token) or {}).get("items") or []
+    named = [(i, "merged" if (i.get("pull_request") or {}).get("merged_at") else i.get("state")) for i in items]
+    pulls = "\n".join(f"#{i['number']} ({state}) {rg.line_of(i.get('title'))}" for i, state in named if state in ("open", "merged"))
+    return "\n".join(lines + [f"## Server PRs that mention support#{number}", "", rg.quoted(pulls) or "(None.)", ""])
+
+
+# --- the rest of the box --------------------------------------------------------------------------
+
+def earlier(log, rid):
+    """The entries of the issue's log, but for this request's."""
+    blocks = []
+    for entry in log:
+        if entry.get("request_id") != rid:
+            lines = [f"Request: {rg.line_of(entry.get('request_id') or '-')}, {rg.line_of(entry.get('time') or '-')}",
+                     f"Outcome: {rg.line_of(entry.get('outcome') or '-')}", f"Summary: {rg.line_of(entry.get('summary') or '-')}"]
+            blocks += ["## An earlier request", rg.quoted("\n".join(lines)), ""]
+    return "\n".join(blocks)
+
+
+def guidelines(triage, token):
+    text = rg.api("GET", f"repos/{triage}/contents/CLAUDE.md", token, accept="application/vnd.github.raw", raw=True, errors="replace") or ""
+    parts = [re.search(rf"^## {name}\n.*?(?=^## |\Z)", text, re.M | re.S) for name in GUIDELINES]
+    if not all(parts):
+        raise RuntimeError("CLAUDE.md lacks its review or posting rules")
+    return "".join(part[0] for part in parts)
+
+
+def main():
+    try:
+        env, box = os.environ, Path(os.environ["BOT_BOX"])
+        request = load_request(env["REQUEST"])
+        env.pop("GITHUB_STEP_SUMMARY", None)  # ma_triage writes there, and to stderr, what it reads of the issue
+        with contextlib.redirect_stderr(io.StringIO()):
+            gathered = gather(request, box, env["READ_TOKEN"], env.get("GH_MODELS_TOKEN") or None)
+        Path(env["GATHERED"]).write_text(json.dumps(gathered))
+        with open(env["GITHUB_OUTPUT"], "a") as output:
+            output.write(f"write={'true' if gathered['write'] else 'false'}\n")
+    except Exception as err:
+        # Its own words may hold text of the issue
+        print(f"gathering failed: {type(err).__name__} {getattr(err.__cause__, 'code', '')}".rstrip())
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

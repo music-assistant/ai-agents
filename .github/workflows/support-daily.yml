@@ -1,0 +1,103 @@
+# Bot-MArley's daily pass over support's issues that wait on their reporter, and the support dashboard.
+# `sweep`, once a day: support's own reminders and auto-closes (ma_triage's sweep, from support's scripts at the commit the
+# maintainers pinned), posted as Bot-MArley by scripts/support_sweep.py. `dashboard`, every hour: SUPPORT.md on main, from the
+# support entries and the status comments, by scripts/support_dashboard.py. Neither runs a model. On a dispatch both run.
+# Both are off unless the SUPPORT_ISSUES variable is `on`.
+
+name: Support daily
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+    - cron: "15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  sweep:
+    name: Remind and close
+    if: vars.SUPPORT_ISSUES == 'on' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 7 * * *')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # support.json only: Bot-MArley's token posts, labels and closes
+    permissions:
+      contents: read
+    concurrency:
+      group: support-sweep
+      cancel-in-progress: false
+    steps:
+      - name: Check the pin
+        timeout-minutes: 1
+        env:
+          SUPPORT_SCRIPTS_SHA: ${{ vars.SUPPORT_SCRIPTS_SHA }}
+        run: |
+          [[ $SUPPORT_SCRIPTS_SHA =~ ^[0-9a-f]{40}$ ]] || { echo "::error::SUPPORT_SCRIPTS_SHA must be a full commit SHA"; exit 1; }
+
+      - name: Check out the scripts
+        timeout-minutes: 1
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/
+          sparse-checkout-cone-mode: false
+
+      # As support.yml checks them out: after this repo's, which would remove them
+      - name: Check out support's triage scripts
+        timeout-minutes: 2
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: music-assistant/support
+          ref: ${{ vars.SUPPORT_SCRIPTS_SHA }}
+          path: support-scripts
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      # ma_triage's one dependency, exactly the hashed set, from wheels, in a venv only the sweep runs
+      - name: Install requests
+        timeout-minutes: 2
+        run: |
+          python3 -m venv "$RUNNER_TEMP/support-venv"
+          "$RUNNER_TEMP/support-venv/bin/python" -m pip install --require-hashes --only-binary :all: --no-deps -r scripts/support-requirements.txt
+
+      - name: Remind and close
+        timeout-minutes: 10
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+          STATE_TOKEN: ${{ github.token }}
+          SUPPORT_SCRIPTS: ${{ github.workspace }}/support-scripts/.github/scripts
+          SUPPORT_ISSUES: ${{ vars.SUPPORT_ISSUES }}
+        run: '"$RUNNER_TEMP/support-venv/bin/python" -I scripts/support_sweep.py'
+
+  dashboard:
+    name: Build SUPPORT.md
+    if: vars.SUPPORT_ISSUES == 'on' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '15 * * * *')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # To write SUPPORT.md on main
+    permissions:
+      contents: write
+    concurrency:
+      group: support-dashboard
+      cancel-in-progress: false
+    steps:
+      - name: Check out the scripts
+        timeout-minutes: 1
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/
+          sparse-checkout-cone-mode: false
+
+      - name: Build SUPPORT.md
+        timeout-minutes: 8
+        env:
+          STATE_TOKEN: ${{ github.token }}
+          SUPPORT_ISSUES: ${{ vars.SUPPORT_ISSUES }}
+        run: python3 -I scripts/support_dashboard.py

@@ -612,7 +612,7 @@ def test_a_missing_prompt_is_a_crash(judge_box, monkeypatch):
 def test_another_judge_command_is_refused(judge_box, monkeypatch, args, capsys):
     monkeypatch.setattr(sandbox_run, "run", lambda *args, **more: pytest.fail("ran"))
     assert sandbox_run.main(args) == 2 and not list((judge_box / "out").iterdir())
-    assert capsys.readouterr().err == "usage: sandbox_run.py respond|legs|judge|summarise\n"
+    assert capsys.readouterr().err == "usage: sandbox_run.py respond|legs|judge|summarise|support\n"
 
 
 # ---- judge.md ----

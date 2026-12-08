@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""Post what the writer answered to a support issue, set its labels and its status comment, and save the request's entry. No model
+runs here.
+
+Everything in result.json can be what the issue asked a model for. Its text is cleaned before it's posted, its labels are only those
+gather listed, and the bot's own comments are found by Bot-MArley's ID.
+
+Environment:
+  ISSUE, REQUEST_ID, ATTEMPT, LAST, REQUEST   the dispatch's inputs
+  GATHERED, RESULT    the two files of the answer job, which may be missing
+  BOT_TOKEN           Bot-MArley's token, to read and post
+  STATE_TOKEN         token with contents:write on this repo, for support.json and the entry
+  GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
+  SUPPORT_ISSUES      on: post; anything else: post nothing
+  ALARM_WEBHOOK_URL   Discord webhook (optional)
+"""
+import base64
+import json
+import os
+import re
+import sys
+from pathlib import Path
+from urllib.parse import quote
+
+# With -I a script doesn't find the modules beside it
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+import poll_replies as pr  # noqa: E402
+import responses  # noqa: E402
+import support_router  # noqa: E402
+import support_status  # noqa: E402
+from clean_text import Refused, clean  # noqa: E402
+from respond_act import load, now, number_of, short, write  # noqa: E402
+from respond_gather import again, api  # noqa: E402
+from sandbox_run import CHECK_FAILED  # noqa: E402
+from support_answer import STATES, answer_errors  # noqa: E402
+from support_gather import load_request  # noqa: E402
+
+REPO = support_router.REPO
+LOST_LINE = "I couldn't finish looking at this. A maintainer has been told."
+ANSWERED = "triage"  # removed once MArley has answered
+DUPLICATE = "duplicate"
+REMINDED = ("triage/reminded-1", "triage/reminded-2", "stale")  # ma_triage's lifecycle labels, gone once the reporter writes
+NEEDS_TEAM, WAITING_USER = STATES
+WRITER_FAILED = "The writer gave no usable answer."
+REFUSED = "The answer was refused ({word})."
+# What a held answer's status comment shows: nothing of the answer the check didn't pass
+HELD_STATUS = {"summary": "A maintainer will look at this.", "waiting_on": "team", "cause": None}
+
+
+def act(request, gathered, result, tokens):
+    """Post what may be posted and save the entry, which it returns. Its outcome: done, held, failed, muted, off or incomplete.
+
+    Raises RuntimeError when something can't be read, saved or posted, or Discord didn't take a failure. The entry then says
+    `posting` or wasn't saved, and another attempt posts only what isn't there."""
+    bot, state, triage = tokens["bot"], tokens["state"], os.environ["GITHUB_REPOSITORY"]
+    number, rid = request["issue"], request["request_id"]
+    entry = {"request_id": rid, "issue": number, "attempt": request["attempt"], "time": now(), "outcome": "posting", "verdict": None,
+             "posted": [], "labels": {"added": [], "removed": []}, "summary": "", "credits": number_of(result, "credits")}
+
+    def save():
+        responses.save(api, triage, REPO, number, entry, state)
+
+    def end(outcome, **more):
+        entry.update(outcome=outcome, time=now(), **more)
+        save()
+        return entry
+
+    def labelled(changed):
+        for key, names in changed.items():
+            entry["labels"][key] += names
+
+    def halted():
+        """off or muted, as they are now; None when it may post."""
+        if os.environ.get("SUPPORT_ISSUES") != "on":
+            return "off"
+        return "muted" if is_muted(number, triage, state) else None
+
+    def tell(line):
+        """One Discord line, naming only the issue and the request. Raises if Discord didn't take it: the router's give-up tells."""
+        if not pr.notify(f"Bot-MArley {line} support#{number} ({rid})"):
+            save()
+            raise RuntimeError("Discord didn't take what went wrong")
+
+    if stop := halted():
+        return end(stop)
+    if not (isinstance(gathered, dict) and gathered.get("issue") == number):
+        gathered = None
+    elif not gathered["write"]:
+        return end("done")
+    if request["event"] in ("reply", "edited"):
+        labelled(relabel(number, [], REMINDED, bot))
+    answer = usable(result, gathered)
+    check = result.get("check") if answer else None
+    # A hold is a verdict; a check that ran into a limit or gave no usable answer is not
+    failure = WRITER_FAILED if answer is None else None if isinstance(check, dict) and check.get("status") == "ok" else CHECK_FAILED
+    if failure:
+        if not request["last"]:
+            return end("incomplete", summary=failure)
+        entry["summary"] = failure
+        there = posted(issue_comments(number, bot), rid, "lost")
+        if not there:
+            save()
+            if stop := halted():
+                return end(stop)
+            there = write(REPO, number, None, body(LOST_LINE, rid, "lost"), bot)
+        entry["posted"] = [there]
+        comments = issue_comments(number, bot)
+        if stop := halted():
+            return end(stop)
+        found = support_status.find(comments)
+        old = support_status.parse(found["body"]) if found else {}
+        write_status(number, found, support_status.render(status_state(old, None, HELD_STATUS, request, comments, False), HELD_STATUS), bot)
+        labelled(relabel(number, [NEEDS_TEAM], [WAITING_USER], bot))
+        tell("couldn't finish answering")
+        return end("failed")
+
+    entry.update(verdict=answer["verdict"], summary=short(answer["summary"]))
+    held = not (isinstance(check, dict) and check.get("verdict") == "post")
+    people = {gathered["reporter"], *gathered["people"], *gathered["team"], *(gathered["codeowners"] if answer["ping_codeowners"] else ())}
+    comments = issue_comments(number, bot)
+    there = posted(comments, rid, "reply")
+    try:
+        text = None if answer["reply"] is None else clean(answer["reply"], people)
+        found = support_status.find(comments)
+        asks = not held and text is not None and not there and answer["verdict"] == "NEEDS_REPORTER_INFO"
+        visible = HELD_STATUS if held else answer["status"]
+        status = support_status.render(status_state(support_status.parse(found["body"]) if found else {}, answer, visible, request, comments, asks),
+                                       visible)
+    except Refused as err:
+        tell(f"refused an answer ({err}) on")
+        return end("failed", summary=REFUSED.format(word=err))
+
+    save()
+    if text is not None and not held:
+        if not there:
+            if stop := halted():
+                return end(stop)
+            there = write(REPO, number, None, body(text, rid, "reply"), bot)
+        entry["posted"] = [there]
+    # Read again right before writing, so that two runs never make two
+    comments = issue_comments(number, bot)
+    if stop := halted():
+        return end(stop)
+    write_status(number, support_status.find(comments), status, bot)
+    if held:
+        reason = check.get("reason") if isinstance(check, dict) else None
+        return end("held", draft=text, first_reply=first_reply(result.get("first_reply"), people),
+                   check_reason=short(reason) if isinstance(reason, str) else "")
+    labelled(set_labels(number, answer, gathered, bot))
+    return end("done")
+
+
+def usable(result, gathered):
+    """The writer's answer when it is right for the issue as gather found it, or None."""
+    if gathered is None or not (isinstance(result, dict) and result.get("status") == "ok"):
+        return None
+    answer = result.get("answer")
+    return None if answer_errors(answer, gathered) else answer
+
+
+def first_reply(text, people):
+    """The reply a revision replaced, cleaned as the draft is; None when there is none or it is refused."""
+    if not isinstance(text, str) or not text.strip():
+        return None
+    try:
+        return clean(text, people)
+    except Refused:
+        return None
+
+
+def is_muted(number, triage, token):
+    """Whether the Team muted the issue; not before the router first made the support-state branch. Raises when support.json
+    can't be read, also when it is missing from that branch."""
+    if api("GET", f"repos/{triage}/branches/{support_router.STATE_BRANCH}", token) is None:
+        return False
+    meta = api("GET", f"repos/{triage}/contents/{support_router.STATE_PATH}?ref={support_router.STATE_BRANCH}", token)
+    if meta is None:
+        raise RuntimeError("support.json can't be found")
+    return bool(json.loads(base64.b64decode(meta["content"]))["issues"].get(str(number), {}).get("muted"))
+
+
+def issue_comments(number, token):
+    return again(lambda: list(pr.paged(f"repos/{pr.ORG}/{REPO}/issues/{number}/comments", token)))
+
+
+def body(text, rid, part):
+    return f"{pr.WRITER_NOTE}\n\n{text}\n\n{pr.marker(rid, 'issue', part)}"
+
+
+def posted(comments, rid, part):
+    """The link of the bot's comment for this part of the request, or None."""
+    for c in comments:
+        text = (c.get("body") or "").replace("\r\n", "\n").strip()
+        if (c.get("user") or {}).get("id") == pr.BOT_ID and text.startswith(f"{pr.WRITER_NOTE}\n\n") and text.endswith(f"\n\n{pr.marker(rid, 'issue', part)}"):
+            return c["html_url"]
+    return None
+
+
+def status_state(old, answer, visible, request, comments, asks):
+    """The status comment's hidden state after this answer, waiting on whom the visible status says."""
+    count = old.get("asks")
+    newest = [c["id"] for c in request["comments"]] or [c["id"] for c in comments if not pr.is_bot(c.get("user"))]
+    return {"v": 1, "verdict": answer and answer["verdict"], "confidence": answer and answer["confidence"], "waiting_on": visible["waiting_on"],
+            "asks": (count if type(count) is int and count >= 0 else 0) + asks, "last_comment": max(newest, default=None), "fix_pr": None,
+            "repro": None, "updated": now()}
+
+
+def write_status(number, found, text, token):
+    """Edit the status comment, or make it when there is none."""
+    if found:
+        if pr.api("PATCH", f"repos/{pr.ORG}/{REPO}/issues/comments/{found['id']}", token, {"body": text}) is None:
+            raise RuntimeError("the status comment is gone")
+    else:
+        write(REPO, number, None, text, token)
+
+
+def set_labels(number, answer, gathered, token):
+    """Add the answer's providers and state label, and duplicate, when support has them; remove the other state label and triage.
+    Touches no other label. Returns what it added and removed."""
+    wanted = [p for p in answer["providers"] if p in gathered["provider_labels"]] + [answer["state"]]
+    wanted += [DUPLICATE] if answer["verdict"] == "DUPLICATE" else []
+    return relabel(number, [name for name in wanted if name in gathered["repo_labels"]],
+                   [name for name in (*STATES, ANSWERED) if name != answer["state"]], token)
+
+
+def relabel(number, add, remove, token):
+    """Add the labels of add the issue lacks and remove those of remove it has. Returns what it added and removed."""
+    path = f"repos/{pr.ORG}/{REPO}/issues/{number}"
+    issue = api("GET", path, token)
+    if issue is None:
+        raise RuntimeError("the issue can't be found")
+    have = {(label or {}).get("name") for label in issue.get("labels") or []}
+    added = [name for name in dict.fromkeys(add) if name not in have]
+    removed = [name for name in remove if name in have]
+    if added:
+        pr.api("POST", f"{path}/labels", token, {"labels": added})
+    for name in removed:
+        pr.api("DELETE", f"{path}/labels/{quote(name, safe='')}", token)
+    return {"added": added, "removed": removed}
+
+
+def main():
+    try:
+        env = os.environ
+        request = load_request(env["REQUEST"])
+        if not (str(request["issue"]) == env["ISSUE"] and request["request_id"] == env["REQUEST_ID"]
+                and re.fullmatch(r"[1-9][0-9]{0,8}", env["ATTEMPT"]) and env["LAST"] in ("true", "false")):
+            raise RuntimeError("the dispatch's inputs don't match its request")
+        result = load(env["RESULT"])
+        if result is None and env["RESULT"] and Path(env["RESULT"]).is_file():
+            result = {}  # there but unreadable: the writer's
+        entry = act({**request, "attempt": int(env["ATTEMPT"]), "last": env["LAST"] == "true"}, load(env["GATHERED"]), result,
+                    {"bot": env["BOT_TOKEN"], "state": env["STATE_TOKEN"]})
+        print(entry["outcome"])
+    except Exception as err:
+        # Its own words may hold what the model wrote
+        print(f"act failed: {type(err).__name__} {getattr(err.__cause__, 'code', '')}".rstrip())
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
