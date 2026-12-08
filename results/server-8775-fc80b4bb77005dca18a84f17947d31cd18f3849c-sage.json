@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fc80b4bb77005dca18a84f17947d31cd18f3849c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/playlist_metadata/__init__.py",
+   "line": 442,
+   "explanation": "`_is_unservable` checks for the `builtin` provider by name and calls its `resolve_image` to decide which images to remove from playlists. The playlist_metadata provider now depends on another provider's internal rules for which paths it serves.",
+   "principle": "Treat providers as isolated units: never reference another provider by name or reach into another provider. Coordinate through the controller API or a generic feature flag.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/playlist_metadata/__init__.py",
+   "line": 232,
+   "explanation": "The stale records were written by an older smart playlist version, so this is a one-time data repair. Instead it runs as a permanent check on every metadata refresh and on every cleanup pass over all library playlists, rather than being fixed once where the bad data came from.",
+   "principle": "Fix a problem at its root cause and in the place that owns it, not with a workaround in another component.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/playlist_metadata/__init__.py",
+   "line": 449,
+   "explanation": "The comment says the check answers from the path alone, but the builtin `resolve_image` reads the whole file for custom uploaded images. The cleanup pass and every refresh therefore read the full bytes of every custom playlist image only to check that it exists.",
+   "principle": "Prefer the simplest solution that works and keep the code accurate and easy to maintain.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/playlist_metadata/__init__.py",
+   "line": 455,
+   "explanation": "This private method's docstring runs to several lines and tells the history of an older version and its internals. It should be one line saying what the method does for its caller.",
+   "principle": "Write caller-facing docstrings that say what the method does, not its internals, and never describe change history.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/playlist_metadata/__init__.py",
+   "line": 534,
+   "explanation": "The new inline comment describes what an older version did, not what the current code does.",
+   "principle": "Comment only complex blocks and describe current behavior, never change history.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8775-issue-7522720299",
+ "seconds": 60.04505678299999,
+ "credits": 34.09362
+}
