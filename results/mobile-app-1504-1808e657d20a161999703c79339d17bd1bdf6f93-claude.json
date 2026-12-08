@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1808e657d20a161999703c79339d17bd1bdf6f93",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "iosApp/iosApp.xcodeproj/project.pbxproj",
+   "line": 535,
+   "explanation": "The app target's Debug and Release settings now hardcode `DEVELOPMENT_TEAM = GUYFAK8DC6`. Target settings override the project-level `Config.xcconfig`, which sets `DEVELOPMENT_TEAM = $(TEAM_ID)` from `MA_TEAM_ID`, so `MA_TEAM_ID` in `Local.xcconfig` or Xcode Cloud is ignored and builds under other Apple accounts fail to sign, breaking the setup in docs/IOS-BUILD-INSTRUCTIONS.md.",
+   "fix": "Remove both lines, or set them to `$(TEAM_ID)` so the xcconfig value still applies. Xcode re-adds the line when the team is picked in the Signing tab."
+  },
+  {
+   "severity": "problem",
+   "file": "iosApp/iosApp.xcodeproj/project.pbxproj",
+   "line": 563,
+   "explanation": "The Release configuration has the same hardcoded `DEVELOPMENT_TEAM = GUYFAK8DC6`, so Release builds with `MA_SIGNING_STYLE = Automatic` (Xcode Cloud, other teams) always use the official team instead of `MA_TEAM_ID`.",
+   "fix": "Remove the line or use `$(TEAM_ID)`."
+  },
+  {
+   "severity": "minor",
+   "file": "iosApp/iosApp.xcodeproj/project.pbxproj",
+   "line": null,
+   "explanation": "The PR has no description. The title \"Fix xcode\" doesn't say what was broken; the diff only reorders entries and renames comments, apart from the team change.",
+   "fix": "Add a sentence on what failed in Xcode and why this fixes it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PBXBuildFile and PBXFileReference changes only reorder entries and change comments. Object IDs and fileRefs stay the same, so both build phases still compile `NativeArtworkPresentation.swift` and its tests.",
+   "file": "iosApp/iosApp.xcodeproj/project.pbxproj",
+   "line": 358
+  },
+  {
+   "fact": "The team ID is meant to come from the xcconfig: `DEVELOPMENT_TEAM = $(TEAM_ID)`, with `TEAM_ID` defaulting to `GUYFAK8DC6` unless `MA_TEAM_ID` is set. The new target-level lines override that.",
+   "file": "iosApp/Configuration/Config.xcconfig",
+   "line": 27
+  }
+ ],
+ "unread": [],
+ "summary": "Most of the diff just reorders and renames entries in project.pbxproj, which is harmless. But the hardcoded `DEVELOPMENT_TEAM` overrides the configurable `MA_TEAM_ID` signing set in Config.xcconfig, which breaks signing for builds under other Apple accounts.",
+ "request_id": "mobile-app-1504-push-1808e657d20a",
+ "seconds": 35.23368384400001,
+ "credits": 18.9741
+}
