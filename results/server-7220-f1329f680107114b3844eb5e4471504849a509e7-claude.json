@@ -1,0 +1,62 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f1329f680107114b3844eb5e4471504849a509e7",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 695,
+   "explanation": "The PR drops the base branch's `get_player_by_protocol(player_id)` lookup and stores the raw `player_id` as the consumer. Raw-PCM outputs pass a protocol id (for example AirPlay `get_stream(..., self.protocol_id)` at airplay/player.py:904). On the next playing frame, `_get_target_player_id` (line 1422) then fails `get_available_player`, because a protocol id is not a player id. It clears the consumer and re-issues `play_media`, and the reselect stores the protocol id again, so playback keeps restarting. `trigger_player_update` and `cmd_stop` also target an id that names no player.",
+   "fix": "Restore `consumer = self.mass.players.get_player_by_protocol(player_id)` and `consumer_player_id = consumer.player_id if consumer else owner_player_id`, pass that to `claim()`, and keep the tests that used `_attach_protocols`."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/yandex_ynison/test_provider.py",
+   "line": 516,
+   "explanation": "This looks like a stale rebase: tests for behaviour that is still in the code were deleted or changed to match the regression above. The bridge test now expects the protocol id `spb_base-player` as the consumer. Also removed: the group-member reselect test, `TestMergedConnectedPlayer`, the output-protocol sample-rate test and the unavailable-player fallback tests, although `_connected_player_id` and `resolve_output_protocol` still exist.",
+   "fix": "Rebase the test changes onto current dev and keep the dev tests. Change only the attribute names (`_playback.*`)."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 1379,
+   "explanation": "Several comments are rolled back to an older wording that dev had replaced. They mention `spb_*` bridges, 'bare ALSA UUID' and `_active_player_id`, which no longer exists. The same happens in the `_update_metadata_from_stream` and `_clear_active_player` comments and in the pause test docstrings.",
+   "fix": "Keep dev's comment wording and only rename the fields."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The diff touches only `music_assistant/providers/yandex_ynison/` and its tests, so no shared code or other provider depends on the removed behaviour.",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": null
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/providers/yandex_ynison/test_provider.py",
+   "why": "Large diff. Only the hunks about source selection, protocols, deleted tests and pause were read; the rest of the 2,600 changed lines were not."
+  },
+  {
+   "file": "tests/providers/yandex_ynison/test_ynison_client.py",
+   "why": "Large diff. Only the deleted-test and go-away hunks were read."
+  },
+  {
+   "file": "tests/providers/yandex_ynison/test_queue_model.py",
+   "why": "Test diff not read."
+  },
+  {
+   "file": "tests/providers/yandex_ynison/test_reconnect_policy.py",
+   "why": "New test file not read."
+  },
+  {
+   "file": "tests/providers/yandex_ynison/test_transport_integration.py",
+   "why": "Test diff not read."
+  }
+ ],
+ "summary": "The go-away and reconnect handling looks sound, but rebasing onto dev rolled back the protocol-to-player consumer lookup. That breaks playback through AirPlay, Snapcast and universal-group outputs, and dev tests covering still-present behaviour were deleted with it.",
+ "request_id": "server-7220-push-f1329f680107",
+ "seconds": 270.001663442,
+ "credits": 196.12138
+}
