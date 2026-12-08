@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2a1d1bedda688fddbf8bc6142dd2b74ddef93d31",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": null,
+   "explanation": "The description says this fixes behavior users can see: a party guest couldn't listen in over remote access, and a user with a player filter didn't get their own browser player there. But the PR ticks 'Maintenance / chore', and that box sets the label that sorts the change into the release notes, so the fix may be missing from them.",
+   "fix": "Tick 'Bugfix' (or 'Enhancement') instead of 'Maintenance / chore'."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The removed set_sendspin_player_for_token, set_sendspin_player_for_ingress_client and set_sendspin_player_for_webrtc_session have no callers left anywhere in repo/, providers included. Their only replacement caller is the Sendspin provider's ClientConnectedEvent handler.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 640
+  },
+  {
+   "fact": "The gateway's set_sendspin_player_callback was renamed to sendspin_forwarding_callback, and its only constructor caller was updated. Nothing reads the removed WebRTCSession.sendspin_player_id.",
+   "file": "music_assistant/controllers/webserver/remote_access/__init__.py",
+   "line": 250
+  },
+  {
+   "fact": "Both proxy routes record the forwarded connection before the client's hello can reach the Sendspin server, with no await in between. So the player connects only after its address is on record, and the binding can't miss it.",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 1060
+  },
+  {
+   "fact": "The webserver dials the Sendspin server on loopback or on the bind IP of the same process, so the server sees the same address the webserver dialed from. Socket addresses are cut to host and port, so IPv6 addresses match too.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 190
+  }
+ ],
+ "unread": [],
+ "summary": "The change replaces three separate ways of tying a browser or app player to its session with one that matches the address of the forwarded connection, and every caller of the removed methods was updated. The only point is minor: the PR's type box says maintenance, but the change fixes behavior users can see.",
+ "request_id": "server-8769-issue-7516985196",
+ "seconds": 291.60743735,
+ "credits": 116.59164
+}
