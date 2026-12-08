@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b635c5a1d6352e9c13858b55785bd25154107763",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 357,
+   "explanation": "A source is now dropped only on MediaNotFoundError while one of its services is loaded. If the user removes that service for good, the source stays in the mix: each refill fetches it again and logs a WARNING. This is likely a provider playlist that is not in the library. The likely error is ProviderUnavailableError, but that was not traced end to end.",
+   "fix": "Treat the source as gone when none of its instances is still configured, not only when none is loaded."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "_fetch_tracks can now return None. It has only two callers, _materialize and _page_in, and both check for None before using the result. The one test that calls it directly expects a list for a track, which still holds.",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 381
+  },
+  {
+   "fact": "_materialize returning None is handled by its only caller, which skips the source for this refill. Because the source is never put in _materialized, _reconcile_tracks never retires it.",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 321
+  },
+  {
+   "fact": "Background refills set the queue owner as the current user before fill() runs. That way _has_loaded_service hides the right music sources, matching how the library picks a mapping for that user.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 737
+  },
+  {
+   "fact": "The library raises 'not available on the user's music sources' when every mapping the user may use is down. _has_loaded_service now removes hidden sources first, so another user's loaded account no longer marks the source as gone. This fixes the earlier point.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3806
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is sound. Since the last review, the loaded-service check counts only the music sources the queue's user may use, and tests cover it. One minor point: a source on a service the user removed for good stays in the mix and logs a warning on every refill.",
+ "request_id": "server-8791-issue-7534444461",
+ "seconds": 98.30402146600001,
+ "credits": 49.6131
+}
