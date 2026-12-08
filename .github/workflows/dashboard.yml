@@ -219,11 +219,12 @@ jobs:
         run: sudo rm -rf "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_REPLIES" "$BOT_ANSWER" /tmp/gh-aw "$RUNNER_TEMP/copilot.tgz"
 
   # Runs no model: checks each line and saves the good ones to summaries.json on dashboard-shadow, and a try for each reply without one.
-  # The request is the build's replies, so a summarise that failed before handing over anything still counts a try for each.
+  # The request is the build's replies, so a summarise that failed before handing over anything still counts a try for each; one
+  # that never ran (skipped, as when the build failed after handing them over) counts none.
   save-summaries:
     name: Save the summaries
     needs: [build, summarise]
-    if: always() && needs.build.outputs.summarise == 'true'
+    if: always() && needs.build.outputs.summarise == 'true' && needs.summarise.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

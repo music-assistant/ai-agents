@@ -160,7 +160,8 @@ def test_save_summaries_runs_no_model():
 
 
 def test_save_runs_after_a_failed_summarise():
-    # A failed or skipped writer still counts a try for each reply it was handed
-    assert SAVE["needs"] == ["build", "summarise"] and SAVE["if"] == "always() && needs.build.outputs.summarise == 'true'"
+    # A failed writer still counts a try for each reply it was handed; one that never ran counts none
+    assert SAVE["needs"] == ["build", "summarise"]
+    assert SAVE["if"] == "always() && needs.build.outputs.summarise == 'true' && needs.summarise.result != 'skipped'"
     assert step(SAVE, "Get the summaries")["continue-on-error"] is True
     assert all("continue-on-error" not in s for s in SAVE["steps"] if s["name"] != "Get the summaries")
