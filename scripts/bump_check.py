@@ -283,8 +283,9 @@ def manifest_problems(files, names):
 
 
 def versions(files, name):
-    """The versions of name on removed and on added lines, across every lockfile and manifest, without a v prefix."""
-    found = {"-": set(), "+": set()}
+    """The versions of name on removed and on added lines, without a v prefix: the lockfiles', or the manifests' when no lockfile shows name.
+    A manifest's bound doesn't stand in for the version a lockfile installs."""
+    locked, found = {"-": set(), "+": set()}, {"-": set(), "+": set()}
     for file in files:
         path = file["filename"]
         if "patch" not in file:
@@ -297,9 +298,9 @@ def versions(files, name):
                     continue
                 if kind == "pnpm":
                     if (key := PNPM_KEY.match(content)) and key[1] == wanted:
-                        found[sign].add(key[2])
+                        locked[sign].add(key[2])
                 elif package == wanted and place != ROOT and (line := LOCKED[kind].match(content.strip() if kind == "requirements" else content)):
-                    found[sign].add(line[1])
+                    locked[sign].add(line[1])
         elif entry := manifest_entry(path):
             js = entry is MANIFESTS["package.json"]
             for line in file["patch"].splitlines():
@@ -310,7 +311,8 @@ def versions(files, name):
                 else:
                     pairs = [(m[1], m[2]) for quoted in QUOTED.findall(line) if (m := SPECIFIED.match(quoted.strip()))]
                 found[line[0]].update(version for package, version in pairs if ident(package, js) == ident(name, js))
-    return found["-"], found["+"]
+    shown = locked if locked["-"] or locked["+"] else found
+    return shown["-"], shown["+"]
 
 
 def ci_green(check_runs):

@@ -454,3 +454,21 @@ BAR = ("-  bar@1.0.0:", "-    resolution: {integrity: sha512-aa}", "+  bar@1.0.1
 ])
 def test_pnpm_section_from_the_hunk_header(hunk, expected):
     assert bc.lockfile_problems([hunk], ["vue"]) == expected
+
+
+def foo_manifest(old, new):
+    return lock("pyproject.toml", '   dependencies = [', f'-  "foo{old}",', f'+  "foo{new}",')
+
+
+@pytest.mark.parametrize("files, expected", [
+    # a manifest's bound doesn't stand in for the version the lockfile installs
+    ([foo_manifest(">=1.2.3", ">=1.2.4"), foo_lock('-version = "1.2.3"', '+version = "2.0.0"')], ["foo: the lockfile's new version isn't the title's 1.2.4"]),
+    ([foo_manifest(">=1.2.3", ">=1.2.4"), foo_lock('-version = "1.1.0"', '+version = "1.2.4"')], ["foo: the lockfile's old version isn't the title's 1.2.3"]),
+    ([foo_manifest(">=1.2.3", ">=1.2.4"), foo_lock('-version = "1.2.3"', '+version = "1.2.4"')], []),
+    # with no lockfile showing the package, the manifest is what ties the bump
+    ([foo_manifest("==1.2.3", "==1.2.4")], []),
+    ([foo_manifest("==1.2.3", "==1.2.5")], ["foo: the lockfile's new version isn't the title's 1.2.4"]),
+    ([foo_manifest("==1.2.3", "==1.2.4"), lock("requirements.txt", "-bar==1", "+bar==2")], ["requirements.txt changes packages that aren't bumped: bar"]),
+])
+def test_lockfile_versions_outrank_manifest_bounds(files, expected):
+    assert bc.problems(pull(FOO), files, GREEN, NOTES) == expected
