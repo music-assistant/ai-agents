@@ -1,9 +1,9 @@
-# Compare, 2026-12-08 16:20 UTC
+# Compare, 2026-12-08 17:17 UTC
 
 - PRs compared: 55
 - Carried over: 28
-- Verdicts agreeing: 21, differing: 6
-- Statuses agreeing: 20, differing: 7
+- Verdicts agreeing: 22, differing: 5
+- Statuses agreeing: 19, differing: 8
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -11,13 +11,12 @@
 | frontend#2896 | badges | - | not reviewed on this head |
 | frontend#3011 | size | - | L |
 | frontend#3011 | badges | - | first-time contributor, not reviewed on this head |
-| frontend#3133 | size | - | XL |
-| frontend#3133 | badges | - | not reviewed on this head |
 | frontend#3171 | verdict | almost ready | - |
 | frontend#3171 | status | waiting for author | draft |
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
+| frontend#3607 | badges | merge together with server#8774 | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -26,10 +25,6 @@
 | mobile-app#1486 | size | L | XL |
 | mobile-app#1486 | attention_since | 2026-12-08T07:44:58Z | - |
 | mobile-app#1486 | badges | maintainer approval needed | first-time contributor |
-| mobile-app#1499 | verdict | not ready yet | almost ready |
-| mobile-app#1499 | size | M | L |
-| mobile-app#1499 | reviewed_head_sha | 5dd6e069b2d6222f02279b66bc1f94ef4011a686 | fde5bd2fffb290074f2632724765a000b4a6e968 |
-| mobile-app#1499 | badges | maintainer asked: don't rework session model yet | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -46,8 +41,6 @@
 | server#7445 | status | - | draft |
 | server#7445 | size | - | L |
 | server#7445 | badges | - | first-time contributor, not reviewed on this head |
-| server#7457 | size | - | L |
-| server#7457 | badges | - | not reviewed on this head |
 | server#7486 | size | - | M |
 | server#7486 | badges | - | not reviewed on this head |
 | server#7824 | size | - | L |
@@ -75,6 +68,9 @@
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
+| server#8773 | status | waiting for author | needs maintainer attention |
+| server#8773 | attention_since | - | 2026-11-13T14:15:09Z |
+| server#8774 | badges | merge together with frontend#3607 | - |
 
 ## Actions
 
@@ -82,22 +78,22 @@ Backport agreeing: 26, differing: 1
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
+| server#8774 | board offer | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
 ## Only in the routine
 
-- server#7291
 
 ## Only here
 
 - frontend#3369
 - frontend#3606
-- frontend#3607
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1336
+- mobile-app#1503
 - models#497
 - models#498
 - models#499
@@ -162,10 +158,8 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8753
 - server#8763
 - server#8766
-- server#8770
 - server#8771
 - server#8772
-- server#8773
-- server#8774
 - server#8775
-- server#8776
+- server#8777
+- server#8778
