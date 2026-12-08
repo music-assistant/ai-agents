@@ -1643,6 +1643,7 @@ def test_shadow_bump_entry_says_whether_it_would_approve(gh, monkeypatch):
 
 def test_shadow_bump_entry_gives_the_reasons_it_would_not(gh, monkeypatch):
     request = a_bump(gh, True, title="Bump aiohttp from 3.9.1 to 4.0.0", runs=("failure",), monkeypatch=monkeypatch)
+    gh.files[KEY] = [{**UV_HUNK, "patch": UV_HUNK["patch"].replace("3.9.2", "4.0.0")}]
     act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request)
     saved = entry(gh, request["request_id"])
     assert saved["bump"] == {"approve": False, "why": ["aiohttp is a major bump: a human decides", "CI isn't green"]}
