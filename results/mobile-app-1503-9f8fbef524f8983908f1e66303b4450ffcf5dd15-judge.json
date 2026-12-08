@@ -6,56 +6,92 @@
   "decisions": [
    {
     "ids": [
-     "A3",
+     "A1",
      "B1",
-     "C1"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The new Builtin builders trim the URL and use it as the name when the name is blank, but no test covers this. Other request builders in this module are pinned by *RequestTest files in commonTest/api, for example RadioStationRequestTest.",
+    "reason": "Request.Builtin.addRadio/addTrack have no commonTest, but other builders in this module do (e.g. RadioStationRequestTest). The bot and a maintainer have already asked for this on the PR.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
     "line": 1402
    },
    {
     "ids": [
-     "A1",
-     "C2"
+     "A2",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "strings.xml is sorted alphabetically, and the add_by_url_* keys sit between action_refresh_item and action_remove.",
+    "reason": "The add_by_url_* keys sit between action_refresh_item and action_remove, which breaks the sorted order. A maintainer has already raised this as a nit.",
     "file": "composeApp/src/commonMain/composeResources/values/strings.xml",
     "line": 51
    },
    {
     "ids": [
-     "A2",
-     "B2"
+     "B2",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The feature parity report still lists adding by URL as Missing (line 129) and as remaining work (line 637).",
+    "reason": "The parity report still marks 'Add a radio or a track by URL' as Missing and lists it as remaining work. project.md points to this report as the record of parity.",
     "file": ".claude/feature-parity-report.md",
     "line": 129
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Add a commonTest next to RadioStationRequestTest that pins the two command names and the url/name keys.",
+    "raised_by": [
+     "pullreview-6246786340",
+     "review-4845586851",
+     "issue-7530251708"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Make the name mandatory: label the field 'Name' without '(optional)', and enable Add only while both the URL and the name are non-blank, because the stored name overrides the stream name permanently.",
+    "raised_by": [
+     "issue-7530251708"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Remove the ifEmpty { trimmedUrl } fallback from Request.Builtin.addByUrl.",
+    "raised_by": [
+     "issue-7530251708"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Move the add_by_url_* strings after the action_* block so strings.xml stays sorted.",
+    "raised_by": [
+     "issue-7530251708"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Trim the name in one place only, in the builder, not also in the dialog.",
+    "raised_by": [
+     "issue-7530251708"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @jyotirmay0! This adds an \"Add by URL\" action and dialog to the Radio and Tracks library lists. It uses the `builtin/add_radio` and `builtin/add_track` commands and hides the action without `library.write`, which matches the web frontend. The change is small and self-contained, and the list refreshes through the existing media-item-added event. One change is needed before merge.\n\n**Requested changes**\n\n1. [PROBLEM] The new `Request.Builtin` builders have no test (`composeApp/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt:1402`). Please add a small commonTest, like `RadioStationRequestTest`. It should check the command names, the `url`/`name` args and that a blank name falls back to the trimmed URL.",
-  "inline": [
-   {
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
-    "line": 1402,
-    "body": "[PROBLEM] This builder trims the URL and uses it as the name when the name is blank, but no test covers that. Please add a test like `RadioStationRequestTest` for `addRadio`/`addTrack`. It should check the command, the `url`/`name` keys and the blank-name fallback.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @jyotirmay0! This adds an \"Add by URL\" toolbar action and dialog to the Radio and Tracks library lists. It uses the `builtin/add_radio` and `builtin/add_track` commands, and the action is hidden without `library.write`. The change is small and self-contained, and the list refreshes through the existing media-item-added event.\n\n**Requested changes**\n\nThis review adds no new requested changes. The changes already requested on this PR are still open: make the name mandatory and remove the URL fallback in `Request.Builtin`, add the request test, and sort the new strings. Once those are in, a maintainer will take it from here.\n\nOne small follow-up while you're there: `.claude/feature-parity-report.md` still marks \"Add a radio or a track by URL\" as Missing (line 129) and lists it as remaining work (line 637). Please update both entries.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -70,9 +106,9 @@
     "draft": null
    }
   },
-  "summary": "Clean, self-contained add-by-URL feature. One problem: the new request builders need a unit test."
+  "summary": "A self-contained Add by URL dialog for the Radio and Tracks lists. The maintainer's requested changes are still open: a mandatory name without the URL fallback, a request test and sorted strings."
  },
- "request_id": "mobile-app-1503-push-9f8fbef524f8",
- "seconds": 39.310237705999995,
- "credits": 30.71214
+ "request_id": "mobile-app-1503-refresh-9f8fbef524f8-2612082042",
+ "seconds": 39.18712441400001,
+ "credits": 26.31906
 }
