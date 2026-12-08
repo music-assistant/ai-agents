@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2cf991cd5f9834e537a7f5e99387d968ea4cb647",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The count can only resync through an STMc or a reconnect. Squeezelite and SqueezePlay send one STMc for every strm-s, and server.py creates a new client on each reconnect, so this is only a theoretical risk on unusual firmware. An optional debug log would be enough.",
+    "file": "aioslimproto/client.py",
+    "line": 1235
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This fixes a player staying silent when playback changes (a seek, a skip or another play) right after a start the player was slow to take up. A single flag becomes a count of streams the player hasn't confirmed with an STMc yet. A late RESP, STMu or DSCO from a replaced stream no longer touches the stream that replaced it. Players that never send STMc keep the old behaviour, and new tests cover the RESP, end-of-playback and end-of-data cases.\n\nThe change is small and well covered, and I found nothing that needs changing. It still needs a test on a real player, ideally the WiiM Pro case from the description (play followed quickly by a seek), to confirm the fix in practice. It looks good otherwise, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "WiiM Pro or other Slimproto player",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A focused bug fix with good tests and nothing to change. The only remaining step is a test of the fix on a real Slimproto player."
+ },
+ "request_id": "aioslimproto-640-issue-7525046958",
+ "seconds": 38.537390283000036,
+ "credits": 20.39798
+}
