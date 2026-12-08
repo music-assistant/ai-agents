@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e6acfd42fc15d9fda445a5a5181bdd31b6f67f3e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/podcast/PodcastEpisodeHero.vue",
+   "line": 54,
+   "explanation": "`icon-only` is not a prop of DetailHeroButton, so Vue passes it on as a plain attribute. It used to land harmlessly on the `<button>`. The component's root is now the renderless TooltipProvider, which can't take attributes, so the three uses at lines 54, 61 and 72 probably cause Vue's \"extraneous non-props attributes\" warning in dev. SleepTimerBtn.vue avoids this with `inheritAttrs: false`.",
+   "fix": "Remove the unused `icon-only` attributes from PodcastEpisodeHero, or add `defineOptions({ inheritAttrs: false })` and bind `$attrs` on the button."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The root element changed from `<button>` to TooltipProvider and the native `title` is gone. Every caller (Album, Artist, Track, Playlist, Genre and PodcastEpisode heroes) passes only declared props and the declared `click` emit, so the root change doesn't affect them. The one exception is PodcastEpisodeHero's unused `icon-only` attribute. `aria-label` still names the button.",
+   "file": "src/components/album/AlbumHero.vue",
+   "line": 35
+  },
+  {
+   "fact": "Escape closes an open tooltip first, because useEscapeBack treats `[data-slot=\"tooltip-content\"]` as an overlay.",
+   "file": "src/composables/useEscapeBack.ts",
+   "line": 9
+  }
+ ],
+ "unread": [],
+ "summary": "The tooltip appears only while the label is hidden, keeps `aria-label` as the accessible name, and works with useEscapeBack. Only one minor point: PodcastEpisodeHero passes an unused `icon-only` attribute that the component can no longer pass on to its new renderless root.",
+ "request_id": "frontend-3605-issue-7520769892",
+ "seconds": 58.35289343699998,
+ "credits": 28.78998
+}
