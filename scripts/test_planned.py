@@ -244,6 +244,32 @@ def test_held_pr_still_links_on_request():
     assert actions(facts(author="dependabot[bot]", entry={"bump": {"approve": True, "why": []}}, answer=held)) == ["approve bump"]
 
 
+
+def old(**over):
+    """A judgement from before the judge was asked about holds: its triage has no held key."""
+    t = triage(**over)
+    del t["held"]
+    return {"triage": t, "spec": []}
+
+
+def test_a_judgement_without_held_waits_for_the_next_one():
+    # mobile-app#1459: judged before the hold check, so a maintainer's hold was unknown and the shadow planned an ask and an offer
+    untested = facts(body="Not tested on a real BluOS device.", hardware=NEEDED, answer=old(author_says_untested=True))
+    for f in (facts(hardware=NEEDED, answer=old()), untested, facts(answer=old(board={"fit": "new"}))):
+        items = planned.plan(KEY, f)
+        assert items and all(planned.is_note(i) and i["detail"] == planned.OLD_JUDGEMENT for i in items), items
+    assert not planned.judged(planned.plan(KEY, untested))
+
+
+def test_a_judgement_without_held_still_links_on_request():
+    def acts(f):
+        return [i["action"] for i in planned.plan(KEY, f) if not planned.is_note(i)]
+    new = {"fit": "new", "covers": "Covers the sync.", "draft": {"title": "T", "body": "B", "labels": ["feature"]}}
+    link = {"issue": 9, "by": "alice", "kind": "issue", "id": 1, "time": "t"}
+    assert acts(facts(answer=old(board=new), poller={"link_requests": {KEY: link}})) == ["board link"]
+    assert acts(facts(answer=old(board=new), poller={"board_requests": {KEY: {"by": "bob", "kind": "issue", "id": 2, "time": "t"}}})) == ["board create"]
+    assert acts(facts(answer=old(board=new), backlog=[5], linked_on_issue={5: False})) == ["board link"]
+
 def test_offer_once():
     answer = {"triage": triage(board={"fit": "new"}), "spec": []}
     for marker in ("This looks like part of [backlog#3](x).", "It belongs on the board."):
