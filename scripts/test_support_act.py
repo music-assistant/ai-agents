@@ -15,6 +15,7 @@ import poll_replies as pr  # noqa: E402
 import respond_gather  # noqa: E402
 import responses  # noqa: E402
 import support_act  # noqa: E402
+import support_gather  # noqa: E402
 import support_status  # noqa: E402
 from fake_github import FakeGitHub, comment, issue  # noqa: E402
 
@@ -168,8 +169,7 @@ def test_the_reminder_labels_go_only_when_the_reporter_started_the_run(fake, eve
 
 @pytest.mark.skipif(not os.environ.get("SUPPORT_SCRIPTS"), reason="SUPPORT_SCRIPTS is unset: there is no ma_triage to compare with")
 def test_the_reminder_labels_are_ma_triages():
-    sys.path.append(os.environ["SUPPORT_SCRIPTS"])
-    from ma_triage import config
+    config = support_gather.load_ma_triage().config  # with its model calls off, as every later import expects
     assert support_act.REMINDED == (config.LABEL_REMINDED_1, config.LABEL_REMINDED_2, config.LABEL_STALE)
 
 
