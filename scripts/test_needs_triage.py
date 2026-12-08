@@ -993,13 +993,23 @@ def test_talk_while_a_refresh_runs_is_refreshed_after_it_although_the_routine_wa
     assert [d["action"] for d in gate.gh.review_dispatched] == ["refresh", "refresh"]
 
 
-def test_talk_while_a_push_waits_to_retry_after_posting_is_refreshed_after_the_hand_back(monkeypatch):
-    gate = waiting_for_an_hourly_retry(monkeypatch, "ok")  # the routine isn't told to act in github mode
+def test_in_github_mode_a_push_waiting_for_an_hourly_retry_after_posting_stays_with_actions_until_the_retry(monkeypatch):
+    gate = waiting_for_an_hourly_retry(monkeypatch, "ok")
     gate.nodes[0]["comments"] = said(gate.gh.now - timedelta(minutes=5))
-    gate.run(monkeypatch, triage="github")  # hands the PR back and ends the push
-    assert gate.gh.fired[-1]["prs"] == [{"key": KEY, "reasons": ["new comment", "reviewed on Actions"]}] and gate.gh.gate["pushes"] == {}
+    gate.run(monkeypatch, triage="github")  # neither handed back nor ended
+    assert gate.gh.fired == [] and gate.gh.gate["pushes"][RID]["status"] == "pending" and gate.gh.gate["ended"] == []
+    gate.gh.later(60)  # past its retry_at
+    gate.run(monkeypatch, triage="github")
+    assert [d["action"] for d in gate.gh.review_dispatched] == ["push"] * 3 and gate.gh.gate["pushes"][RID]["status"] == "started"
+    gate.end_push("done")
     gate.gh.later(10)
-    gate.run(monkeypatch, event="repository_dispatch", triage="github")
+    gate.run(monkeypatch, triage="github")  # the retry saw the talk that came before it
+    assert gate.gh.fired == [{"since": gate.state["last_run_at"], "daily": False, "prs": [{"key": KEY, "reasons": ["reviewed on Actions"]}],
+                              "actions": "github"}]
+    assert gate.gh.gate["pushes"] == {} and [(e["outcome"], e["judge"]) for e in gate.gh.gate["ended"]] == [("done", "ok")]
+    gate.gh.later(10)
+    gate.nodes[0]["comments"]["nodes"].append({"createdAt": (gate.gh.now - timedelta(minutes=5)).isoformat(), "author": PERSON})
+    gate.run(monkeypatch, event="repository_dispatch", triage="github")  # talk after it gets a refresh
     assert [d["action"] for d in gate.gh.review_dispatched][-1] == "refresh"
 
 

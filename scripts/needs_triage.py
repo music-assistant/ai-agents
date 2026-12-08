@@ -596,15 +596,15 @@ def run_refreshes(gate, work, heads, triage_repo, token, save, since_of, routine
             save(gate)
 
 
-def routine_work(gate, work, heads, state, last_run, live):
+def routine_work(gate, work, heads, state, last_run, live, github=False):
     """The routine's share of the work: no PR with a push in flight, whose activity cutoff is kept instead, and, while live, a PR
     whose head a push ended on, or waits to start again on after posting (ended once a wake-up hands the PR back), and that
     state.json hasn't reviewed, with what came of it in place of the reasons that went to Actions and the retries of the routine's
-    own review."""
+    own review. With github, a push that waits after posting is in flight too: its hourly retry finishes the review."""
     if "pushes" not in gate:
         return work
     pushes.release(gate, [key for key in gate["cutoffs"] if key not in heads])  # closed PRs
-    flying = {rules.pr_of(r) for r in gate["pushes"].values() if not pushes.reviewed_pending(r)}
+    flying = {rules.pr_of(r) for r in gate["pushes"].values() if github or not pushes.reviewed_pending(r)}
     for key in sorted(flying & set(heads)):
         work.pop(key, None)
         pushes.keep_cutoff(gate, key, last_run)
@@ -645,7 +645,7 @@ def wake_routine(triage_repo, state_token, state, gate, work, last_run):
                 mark_handled(gate, key, NOW)
     if woke and "cutoffs" in gate:
         pushes.release(gate, work)
-        for rid in pushes.end_handed_back(gate, work, NOW):
+        for rid in pushes.end_handed_back(gate, work, NOW) if actions == "routine" else []:  # with github, the hourly retry goes on
             log(f"{rid} ended: incomplete (handed back to the routine as reviewed on Actions)")
     gate = after_wake(gate, last_run, woke, len(work), daily, actions)
     if gate["misses"]:
@@ -728,7 +728,7 @@ def main():
             except Exception as err:  # the routine's hourly wake-up never waits on the refreshes
                 log(f"warning: refreshing failed: {err}")
         if routine:
-            gate = wake_routine(triage_repo, state_token, state, gate, routine_work(gate, work, heads, state, last_run, live), last_run)
+            gate = wake_routine(triage_repo, state_token, state, gate, routine_work(gate, work, heads, state, last_run, live, github), last_run)
     save(gate)
 
 
