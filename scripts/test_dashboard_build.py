@@ -555,6 +555,7 @@ def test_ticks_for_a_pr_merged_since_last_run(gh):
     reviewed(gh, 1)
     judged_with(gh, spec=[{"requirement": "Plays", "status": "met", "evidence": "e"}, {"requirement": "Stops", "status": "unmet", "evidence": "e"}])
     server_pull(gh, body="Fixes music-assistant/backlog#5")
+    gh.backlog[5] = {"issue": {"number": 5, "title": "T", "state": "open", "body": "- [ ] Plays\n- [ ] Stops"}, "comments": []}
     assert build.main([]) == 0
     assert "tick" not in gh.shadow("DASHBOARD.md")
     gh.prs["server#1"].update(state="closed", merged_at="2026-12-05T09:00:00Z")
@@ -620,6 +621,7 @@ def test_ticks_are_found_on_a_floored_run(gh, monkeypatch):
     reviewed(gh, 1)
     judged_with(gh, spec=[{"requirement": "Plays", "status": "met", "evidence": "e"}])
     server_pull(gh, body="Fixes music-assistant/backlog#5")
+    gh.backlog[5] = {"issue": {"number": 5, "title": "T", "state": "open", "body": "- [ ] Plays"}, "comments": []}
     assert build.main([]) == 0
     gh.prs["server#1"].update(state="closed", merged_at="2026-12-05T09:00:00Z")
     gh.prs["server#2"] = pull(2)  # to build: with the calls left under the floor, this run is floored

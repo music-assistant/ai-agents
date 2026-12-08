@@ -5,7 +5,14 @@ An item made by note() is a note for a maintainer, not an action: see is_note().
 
 facts: pull, comments, reviews, timeline, entry, answer, poller, team (lower-case set), backlog (linked issue numbers),
 linked_on_issue ({issue: bool}), checks ({name: conclusion}) and titles ({issue: title} of the backlog items offered).
+Optional: done (action_ledger.of_key), queue_runs and board_runs (the Queue merge and Board update workflows' runs) and bump_green
+(CI read again for a bump that waits only for it).
 """
+from datetime import datetime
+
+import action_ledger
+import board_update
+import bump_check
 import clean_text
 from post_checked import BOT_ID, draft_problems
 
@@ -18,6 +25,9 @@ OFFER_NEW = ("This looks like it belongs on the board. A maintainer can comment 
              "and I'll write up the backlog item and link it here.")
 OFFER_MARKERS = ("looks like part of [backlog#", "belongs on the board")
 DRAFT_MARK = "marking this as a draft"
+BUMP_APPROVED = ("Looks good to me :raised_hands: Approved: {what}, CI is green, and the lockfile changes only what the bump brings in, "
+                 "from the official registries or, for our own packages, our own releases.")
+KINDS = {"patch": "a patch update of", "minor": "a minor update of", "owned": "an update of our own package", None: "an update of"}
 GREEN = ("lint", "test")
 TITLE_LIMIT = 120
 
@@ -45,7 +55,7 @@ def _bot(item):
     return ((item or {}).get("user") or {}).get("id") == BOT_ID
 
 
-def _asked(comment, author):
+def asked(comment, author):
     """The bot's hardware ask, not its draft notice; or its refusal to approve for want of a hardware test, told to the author."""
     body = comment.get("body") or ""
     if not _bot(comment):
@@ -89,6 +99,15 @@ def draft_text(pull, device):
                                  f"Once it's been tested on a real {device}, please say what you tested and mark it ready for review.")
 
 
+def bump_text(pull):
+    """The bump approval's text (Ruling R8), its kinds in the title's order; each name in a code span, so that a scoped npm name mentions no one."""
+    groups = {}
+    for name, old, new in bump_check.bumped(pull["title"]):
+        kind = "owned" if bump_check.owned(name) and new else bump_check.change(old, new)
+        groups.setdefault(kind, []).append(f"`{name}`")
+    return BUMP_APPROVED.format(what=" and ".join(f"{KINDS[kind]} {' and '.join(names)}" for kind, names in groups.items()))
+
+
 def offer_text(pull, triage, titles):
     """The one line offering the board, or None when the judge didn't find a single fit."""
     board = triage["board"]
@@ -112,7 +131,7 @@ def _hardware(facts, triage, pull, head):
     problems = draft_problems(pull, facts["comments"], drafted_by, facts["team"], head) if triage.get("author_says_untested") else []
     if triage.get("author_says_untested") and not problems:
         return [{"action": "draft", "detail": "the author says it wasn't tested on real hardware", "text": draft_text(pull, device)}]
-    if any(_asked(c, pull["user"]["login"]) for c in facts["comments"]):
+    if any(asked(c, pull["user"]["login"]) for c in facts["comments"]):
         return []
     why = f"can't draft it ({'; '.join(problems)})" if problems else "the author hasn't said whether it was tested on real hardware"
     return [{"action": "ask hardware", "detail": why, "text": ask_text(pull, device)}]
@@ -127,7 +146,7 @@ def _board(key, facts, triage, pull):
     if asked and asked["by"].lower() in team and linked.get(asked["issue"]) is not True and asked["issue"] not in (n for n, _ in todo):
         todo.append((asked["issue"], f", requested by {asked['by']}"))
     if covers:
-        items += [{"action": "board link", "detail": f"backlog#{n}{who}", "data": {"body": covers}} for n, who in todo]
+        items += [{"action": "board link", "detail": f"backlog#{n}{who}", "issue": n, "data": {"body": covers}} for n, who in todo]
     asked = poller.get("board_requests", {}).get(key)
     if asked and asked["by"].lower() in team and board.get("draft") and not backlog:
         items.append({"action": "board create", "detail": f"requested by {asked['by']}", "data": board["draft"]})
@@ -154,12 +173,29 @@ def _approvals(facts, head):
             if r["state"] == "APPROVED" and r.get("commit_id") == head and (uid == BOT_ID or login in facts["team"])]
 
 
+def _bump(facts, head):
+    """A bump's approval; one whose only reasons are CI's waits for it (Ruling R7), and is planned once CI, read again, is green."""
+    bump = (facts["entry"] or {}).get("bump") or {}
+    if not bump or any(_approved(r, head) for r in facts["reviews"]):
+        return []
+    waits = not bump.get("approve") and bump.get("why") and set(bump["why"]) <= set(bump_check.CI)
+    if waits and not facts.get("bump_green"):
+        return [note("approve bump", "waiting: CI isn't green yet")]
+    if bump.get("approve") or waits:
+        return [{"action": "approve bump", "detail": "a bot's dependency bump meets the rules", "text": bump_text(facts["pull"])}]
+    return []
+
+
 def _merge(key, facts, pull, head):
     asked = facts["poller"].get("merge_requests", {}).get(key)
     if not asked:
         return []
     if asked["head_sha"] != head:
         return [note("queue merge", "waiting: the request is for an older head, so they ask again")]
+    if run := next((r for r in facts.get("queue_runs") or [] if r.get("display_title") == f"Queue {key} {head}"), None):
+        # Ruling R14: a Queue run ends queueing for its head, and a failed one is left to a maintainer
+        failed = run.get("status") == "completed" and run.get("conclusion") != "success"
+        return [note("queue merge", f"question: needs a maintainer to queue, since its Queue run failed ({run.get('html_url')})")] if failed else []
     if not _approvals(facts, head):
         return [note("queue merge", "waiting: the head isn't approved by Bot-MArley or a Team member yet")]
     checks = facts["checks"]
@@ -171,20 +207,47 @@ def _merge(key, facts, pull, head):
     return [{"action": "queue merge", "detail": "approved, and lint and test are green", "data": {"pr": pull["number"], "head_sha": head}}]
 
 
+def _board_runs(key, facts):
+    """Ruling R15: a note for each dispatched board action whose run, the first of its name since, failed. It isn't tried again."""
+    notes = []
+    for record in (facts.get("done") or {}).values():
+        if not record["action"].startswith("board ") or record["outcome"] != "dispatched":
+            continue
+        verb, since = record["action"].removeprefix("board "), datetime.fromisoformat(record["time"])
+        runs = [r for r in facts.get("board_runs") or [] if r.get("display_title") == f"Board {verb} {key}"]
+        run = min((r for r in runs if datetime.fromisoformat(r["created_at"]) >= since), key=lambda r: r["created_at"], default=None)
+        if run and run.get("status") == "completed" and run.get("conclusion") != "success":
+            issue = f" for backlog#{record['target']}" if record["action"] in action_ledger.PER_ISSUE else ""
+            notes.append(note(record["action"], f"question: the Board {verb} run{issue} failed ({run.get('html_url')})"))
+    return notes
+
+
+def _undone(key, facts, items, head):
+    """The items less the actions the ledger settles; an action that failed MAX_TRIES times becomes a note."""
+    done, kept = facts.get("done") or {}, []
+    request = (facts["poller"].get("board_requests", {}).get(key) or {}).get("id")
+    for item in items:
+        target = None if is_note(item) else action_ledger.target_of(item, head, request)
+        if target is None or not action_ledger.settled(done, key, item["action"], target):
+            kept.append(item)
+        elif spent := action_ledger.gave_up(done, key, item["action"], target):
+            kept.append(note(item["action"], f"question: gave up after {spent['tries']} failed tries ({spent.get('why') or 'no reason given'})"))
+    return kept
+
+
 def plan(key, facts):
-    """The actions the hourly run would take on this PR, ordered hardware, board, bump, merge."""
+    """The actions the hourly run would take on this PR, ordered hardware, board, bump, merge, less those the ledger in facts["done"] settles."""
     pull, poller = facts["pull"], facts["poller"]
     if key in poller.get("muted", []) or pull["state"] != "open":
         return []
-    head, entry = pull["head"]["sha"], facts["entry"] or {}
+    head = pull["head"]["sha"]
     triage = (facts["answer"] or {}).get("triage")
     items = []
     if triage:
         # A maintainer's hold silences the asks and the offer; what a maintainer asked for still goes ahead
         items += ([] if triage.get("held") else _hardware(facts, triage, pull, head)) + _board(key, facts, triage, pull)
-    if (entry.get("bump") or {}).get("approve") and not any(_approved(r, head) for r in facts["reviews"]):
-        items.append({"action": "approve bump", "detail": "a bot's dependency bump meets the rules"})
-    return items + _merge(key, facts, pull, head)
+    items += _board_runs(key, facts) + _bump(facts, head) + _merge(key, facts, pull, head)
+    return _undone(key, facts, items, head)
 
 
 def if_undone(key, facts):
@@ -192,7 +255,7 @@ def if_undone(key, facts):
     last run counts as agreed when the shadow, judging as if it hadn't, would do it too. A merge request has no such sign in plan()."""
     pull, head = facts["pull"], facts["pull"]["head"]["sha"]
     undone = {
-        "ask hardware": {"comments": [c for c in facts["comments"] if not _asked(c, pull["user"]["login"])]},
+        "ask hardware": {"comments": [c for c in facts["comments"] if not asked(c, pull["user"]["login"])]},
         "draft": {"pull": {**pull, "draft": False},
                   "timeline": [e for e in facts["timeline"] if not (e.get("event") == "convert_to_draft" and (e.get("actor") or {}).get("id") == BOT_ID)]},
         "board link": {"linked_on_issue": {issue: False for issue in facts["linked_on_issue"]}},
@@ -209,9 +272,16 @@ def backport(entry, answer):
     return ready and bool(((answer or {}).get("triage") or {}).get("bugfix")) and entry.get("backport_applies") is True
 
 
-def ticks(key, pull, answer, backlog):
-    """The requirements a merged PR met, per backlog issue it links."""
-    items = [row["requirement"] for row in (answer or {}).get("spec", []) if row.get("status") == "met"]
-    if not pull.get("merged_at") or not items:
+def ticks(key, pull, answer, backlog, bodies):
+    """The requirements a merged PR met, per backlog issue it links: each issue only those that are unticked task lines of its body (Ruling R13).
+    bodies: {issue: its body}."""
+    met = [row["requirement"] for row in (answer or {}).get("spec", []) if row.get("status") == "met"]
+    if not pull.get("merged_at") or not met:
         return []
-    return [{"key": key, "issue": n, "items": items} for n in backlog]
+    found = []
+    for n in backlog:
+        lines = (board_update.TASK.match(line.rstrip("\r")) for line in (bodies.get(n) or "").split("\n"))
+        unticked = {m.group(3) for m in lines if m and m.group(2) == " "}
+        if items := [item for item in met if item.strip() in unticked]:
+            found.append({"key": key, "action": "board tick", "issue": n, "items": items})
+    return found

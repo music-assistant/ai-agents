@@ -230,7 +230,9 @@ def merged_ticks(run, last, listed, failed):
             path = review_results.result_path(repo, number, pull["head"]["sha"], "judge")
             judge = review_results.read(run.triage, path, run.token)
             answer = judge.get("answer") if isinstance(judge, dict) and judge.get("status") == "ok" else None
-            found += planned.ticks(key, pull, answer, entry["backlog"])
+            merged = bool(pull.get("merged_at"))
+            bodies = {n: (pr.api("GET", f"repos/{pr.ORG}/backlog/issues/{n}", run.bot) or {}).get("body") for n in entry["backlog"] if merged}
+            found += planned.ticks(key, pull, answer, entry["backlog"], bodies)
         except Exception as err:
             log(f"warning: couldn't tell whether {key} was merged, so its ticks wait: {err}")
     return found

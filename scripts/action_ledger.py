@@ -1,0 +1,68 @@
+"""What Actions has done on each PR, so that no action is taken twice (Ruling R4). A pure module: the build reads and writes the file.
+
+The file is {"done": {id: record}}, and a record is {"key", "action", "target", "head", "time", "outcome", "tries", "url"?, "why"?, "data"?}.
+A tick's data is what its dispatch sends, {"items": [...]}, so that a failed tick can be sent again once its PR has left the build.
+"""
+from datetime import datetime, timedelta
+
+PATH = "actions.json"
+MAX_TRIES = 3
+KEPT = timedelta(days=30)
+SETTLED = ("posted", "dispatched")
+ONCE = ("ask hardware", "draft", "board offer")
+PER_ISSUE = ("board link", "board tick")
+
+
+def target_of(item, head, request_id=None):
+    """What an action is taken on: nothing for those once per PR, the issue for a link or tick, the request for a create, else the head."""
+    action = item["action"]
+    if action in ONCE:
+        return ""
+    if action in PER_ISSUE:
+        return str(item["issue"])
+    if action == "board create":
+        return str(request_id)
+    return head
+
+
+def ident(key, action, target):
+    return f"{key}|{action}|{target}"
+
+
+def of_key(ledger, key):
+    return {i: record for i, record in (ledger.get("done") or {}).items() if record["key"] == key}
+
+
+def settled(done, key, action, target):
+    """True once the action was posted or dispatched, or failed MAX_TRIES times."""
+    record = done.get(ident(key, action, target))
+    return bool(record) and (record["outcome"] in SETTLED or record["tries"] >= MAX_TRIES)
+
+
+def gave_up(done, key, action, target):
+    """The record of an action that failed MAX_TRIES times, else None."""
+    record = done.get(ident(key, action, target))
+    return record if record and record["outcome"] not in SETTLED and record["tries"] >= MAX_TRIES else None
+
+
+def record(ledger, key, item, target, head, outcome, now, url=None, why=None, data=None):
+    """Record an action's outcome: posted, dispatched or failed. A failure counts one more try."""
+    done = ledger.setdefault("done", {})
+    i = ident(key, item["action"], target)
+    tries = (done.get(i) or {}).get("tries", 0) + (1 if outcome == "failed" else 0)
+    extra = {name: value for name, value in (("url", url), ("why", why), ("data", data)) if value is not None}
+    done[i] = {"key": key, "action": item["action"], "target": target, "head": head, "time": now.isoformat(), "outcome": outcome, "tries": tries, **extra}
+
+
+def replays(ledger):
+    """The ticks to send again: failed, with their data and tries left."""
+    return [{"key": r["key"], "action": "board tick", "issue": int(r["target"]), "items": r["data"]["items"]}
+            for r in (ledger.get("done") or {}).values()
+            if r["action"] == "board tick" and r["outcome"] == "failed" and r.get("data") and r["tries"] < MAX_TRIES]
+
+
+def prune(ledger, open_keys, now):
+    """Drop the records of PRs no longer open once they are older than KEPT."""
+    done = ledger.get("done") or {}
+    for i in [i for i, r in done.items() if r["key"] not in open_keys and now - datetime.fromisoformat(r["time"]) > KEPT]:
+        del done[i]
