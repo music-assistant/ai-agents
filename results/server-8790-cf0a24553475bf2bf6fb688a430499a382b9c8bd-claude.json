@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cf0a24553475bf2bf6fb688a430499a382b9c8bd",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The chime address is now checked even when pre_announce is not passed. The only caller inside the server (live announcements) never passes pre_announce_url, so it skips the check as before. Callers that relied on the player's chime setting get one that was already validated when the setting was saved, and that value isn't re-checked here.",
+   "file": "music_assistant/controllers/streams/live_announcements.py",
+   "line": 361
+  },
+  {
+   "fact": "The player's chime setting is validated with the same validate_announcement_chime_url when it is saved, so an address taken from config would never fail the stricter check.",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 1396
+  },
+  {
+   "fact": "check_player_access lets the call through when there is no current user, so internal callers and unauthenticated paths behave as before. It runs before the switch to the playback user, so it checks the user who sent the request.",
+   "file": "music_assistant/controllers/players/base.py",
+   "line": 416
+  },
+  {
+   "fact": "Users with Scope.ALL or an empty player_filter have no restriction, so the access check only refuses users whose filter leaves the player out.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 420
+  }
+ ],
+ "unread": [],
+ "summary": "Both checks are now applied in every case. The access check follows the same pattern as get_currently_playing_track, and every chime address that reaches the check either comes from a caller or was validated when the setting was saved. No schema bump is needed and there are no findings.",
+ "request_id": "server-8790-issue-7534040998",
+ "seconds": 49.983477329999985,
+ "credits": 29.9985
+}
