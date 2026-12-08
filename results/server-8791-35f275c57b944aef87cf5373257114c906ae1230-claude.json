@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "35f275c57b944aef87cf5373257114c906ae1230",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 357,
+   "explanation": "If a source's service is removed for good, `_has_loaded_service` is always False, so the source never leaves the mix. A new warning is then logged on every refill, and this survives restarts because sources are stored.",
+   "fix": "Treat a source whose provider instances are no longer configured at all (not just unloaded) as gone, or log the warning once per source instead of on every refill."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only private methods in managed_pool.py change. Both callers of `_fetch_tracks`, `_materialize` and `_page_in`, handle the new None result, and `_collect_sources` skips a source whose materialize returned None.",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 320
+  },
+  {
+   "fact": "`exact_provider` is only read here, not changed. It returns None for an instance that is unloaded or unavailable, which is what the gone-or-retry decision relies on.",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 316
+  }
+ ],
+ "unread": [],
+ "summary": "The change keeps finite sources in the mix when a fetch fails and fixes the truncated page-in. It comes with tests and a README update. One minor point: a source whose service is removed for good is kept and warned about forever.",
+ "request_id": "server-8791-issue-7534079210",
+ "seconds": 72.571637782,
+ "credits": 36.1565
+}
