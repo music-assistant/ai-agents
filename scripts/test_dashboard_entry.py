@@ -137,7 +137,7 @@ def test_a_leg_not_ok_shifts_nothing():
 
 def test_planned_part_lists_actions_then_notes():
     ask = {"action": "ask hardware", "detail": "the author hasn't said", "text": "@dev Please test.\n\nThanks."}
-    wait = {"action": "queue merge", "detail": "waiting: lint is failure"}
+    wait = {"action": "queue merge", "detail": "waiting: lint is failure", "note": True}
     part = de.planned_part(entry(planned=[wait, ask]))
     assert part.startswith("**Would do (shadow):**\n\n- ask hardware: the author hasn't said\n\n  ```\n  @dev Please test.\n  \n  Thanks.\n  ```")
     assert part.endswith("**Waiting (shadow):**\n\n- queue merge: waiting: lint is failure")

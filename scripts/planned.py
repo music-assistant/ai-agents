@@ -1,11 +1,12 @@
 """What the hourly routine would post or dispatch for one PR, by TRIAGE.md's rules. A pure function: nothing is read or sent here.
 
 plan() returns items {"action", "detail"}, plus "text" when a post would carry text and "data" when a dispatch would.
-An item whose detail starts "waiting:" or "question:" is a note for a maintainer, not an action: see is_note().
+An item made by note() is a note for a maintainer, not an action: see is_note().
 
 facts: pull, comments, reviews, timeline, entry, answer, poller, team (lower-case set), backlog (linked issue numbers),
 linked_on_issue ({issue: bool}), checks ({name: conclusion}) and titles ({issue: title} of the backlog items offered).
 """
+import clean_text
 from post_checked import BOT_ID, draft_problems
 
 ASK_START = "Changes in this area must be tested on real hardware"
@@ -17,10 +18,26 @@ OFFER_NEW = ("This looks like it belongs on the board. A maintainer can comment 
 OFFER_MARKERS = ("looks like part of [backlog#", "belongs on the board")
 DRAFT_MARK = "marking this as a draft"
 GREEN = ("lint", "test")
+TITLE_LIMIT = 120
+
+
+def note(action, detail):
+    return {"action": action, "detail": detail, "note": True}
 
 
 def is_note(item):
-    return item["detail"].startswith(("waiting:", "question:"))
+    return item.get("note") is True
+
+
+def clean_title(title):
+    """A backlog item's title as an offer may quote it, or None when it can't be quoted."""
+    if not title:
+        return None
+    try:
+        text = clean_text.clean(title, set()).strip()
+    except clean_text.Refused:
+        return None
+    return text if text and "\n" not in text and "\r" not in text and len(text) <= TITLE_LIMIT else None
 
 
 def _bot(item):
@@ -118,9 +135,9 @@ def _board(key, facts, triage, pull):
     if backlog or offered:
         return items
     if board["fit"] == "unsure":
-        items.append({"action": "board offer", "detail": f"question: can't tell where this belongs on the board ({covers or 'no summary'}); candidates {board['items']}"})
+        items.append(note("board offer", f"question: can't tell where this belongs on the board ({covers or 'no summary'}); candidates {board['items']}"))
     elif board["fit"] == "existing" and len(board["items"]) == 1 and not titles.get(board["items"][0]):
-        items.append({"action": "board offer", "detail": f"question: backlog#{board['items'][0]} has no title to quote"})
+        items.append(note("board offer", f"question: backlog#{board['items'][0]} has no title to quote"))
     elif text := offer_text(pull, triage, titles):
         items.append({"action": "board offer", "detail": "adds functionality and links no backlog item", "text": text})
     return items
@@ -141,15 +158,15 @@ def _merge(key, facts, pull, head):
     if not asked:
         return []
     if asked["head_sha"] != head:
-        return [{"action": "queue merge", "detail": "waiting: the request is for an older head, so they ask again"}]
+        return [note("queue merge", "waiting: the request is for an older head, so they ask again")]
     if not _approvals(facts, head):
-        return [{"action": "queue merge", "detail": "waiting: the head isn't approved by Bot-MArley or a Team member yet"}]
+        return [note("queue merge", "waiting: the head isn't approved by Bot-MArley or a Team member yet")]
     checks = facts["checks"]
     off = [f"{name} is {checks.get(name) or ('still running' if name in checks else 'not reported')}" for name in GREEN if checks.get(name) != "success"]
     if off:
         failed = any(checks.get(name) not in (None, "success") for name in GREEN if name in checks)
         running = any(name in checks and checks[name] is None for name in GREEN)
-        return [{"action": "queue merge", "detail": "waiting: " + ("queues when green; " if running and not failed else "") + ", ".join(off)}]
+        return [note("queue merge", "waiting: " + ("queues when green; " if running and not failed else "") + ", ".join(off))]
     return [{"action": "queue merge", "detail": "approved, and lint and test are green", "data": {"pr": pull["number"], "head_sha": head}}]
 
 

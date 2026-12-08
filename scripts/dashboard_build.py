@@ -167,7 +167,7 @@ def plan_fields(key, pull, run, comments, reviews, commits, current, answer):
         board = triage["board"]
         if not backlog and board["fit"] == "existing" and len(board["items"]) == 1:
             issue = board["items"][0]
-            titles[issue] = (pr.api("GET", f"repos/{pr.ORG}/backlog/issues/{issue}", run.bot) or {}).get("title")
+            titles[issue] = planned.clean_title((pr.api("GET", f"repos/{pr.ORG}/backlog/issues/{issue}", run.bot) or {}).get("title"))
     checks = {}
     if (poller.get("merge_requests", {}).get(key) or {}).get("head_sha") == head:
         runs = (pr.api("GET", f"{base}/commits/{head}/check-runs?per_page=100", run.bot) or {}).get("check_runs", [])

@@ -168,6 +168,45 @@ def test_existing_offer_needs_a_title_and_unsure_is_gated_like_offers():
     assert actions(facts(answer=unsure, comments=[say("Bot-MArley", "It belongs on the board.", 344840164)])) == []
 
 
+def test_notes_carry_the_field():
+    older = merging("b" * 40, reviews=[approval(BOT)])
+    unapproved = merging()
+    failed = merging(reviews=[approval(BOT)], checks={"lint": "success", "test": "failure"})
+    running = merging(reviews=[approval(BOT)], checks={"lint": "success", "test": None})
+    unsure = facts(answer={"triage": triage(board={"fit": "unsure", "items": [3, 4], "covers": "x"}), "spec": []})
+    untitled = facts(answer={"triage": triage(board={"fit": "existing", "items": [12], "covers": "x"}), "spec": []})
+    for f in (older, unapproved, failed, running, unsure, untitled):
+        [item] = planned.plan(KEY, f)
+        assert item["note"] is True and planned.is_note(item), item
+    [ready] = planned.plan(KEY, merging(reviews=[approval(BOT)]))
+    assert "note" not in ready and not planned.is_note(ready)
+    assert planned.note("queue merge", "waiting: x") == {"action": "queue merge", "detail": "waiting: x", "note": True}
+
+
+def test_a_detail_prefix_alone_is_no_note():
+    assert not planned.is_note({"action": "queue merge", "detail": "waiting: x"})
+    assert not planned.is_note({"action": "board offer", "detail": "question: x"})
+
+
+EXISTING = {"triage": triage(board={"fit": "existing", "items": [12], "covers": "x"}), "spec": []}
+
+
+def test_offer_title_is_cleaned():
+    title = planned.clean_title("Fix @someone <!-- x --> [y](https://evil.example)")
+    [item] = planned.plan(KEY, facts(answer=EXISTING, titles={12: title}))
+    assert "@someone" not in item["text"] and "<!--" not in item["text"] and "evil.example" not in item["text"]
+    assert "(Fix someone" in item["text"]
+    assert planned.clean_title("Group volume") == "Group volume"
+
+
+def test_unusable_title_is_a_question():
+    for title in ("Group\nvolume", "Group\rvolume", "x" * 200, "", None, "Fix <!-- marley -->"):
+        assert planned.clean_title(title) is None, title
+        [item] = planned.plan(KEY, facts(answer=EXISTING, titles={12: planned.clean_title(title)}))
+        assert item["detail"] == "question: backlog#12 has no title to quote" and "text" not in item and planned.is_note(item)
+    assert planned.clean_title("x" * planned.TITLE_LIMIT) == "x" * planned.TITLE_LIMIT
+
+
 def test_offer_once():
     answer = {"triage": triage(board={"fit": "new"}), "spec": []}
     for marker in ("This looks like part of [backlog#3](x).", "It belongs on the board."):

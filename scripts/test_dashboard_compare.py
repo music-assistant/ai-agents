@@ -168,8 +168,8 @@ def test_no_last_entry_no_rows():
 
 
 def test_waiting_and_question_notes_are_not_actions():
-    last = {"server#1": entry(planned=[{"action": "queue merge", "detail": "waiting: lint is still running"},
-                                        {"action": "board offer", "detail": "question: can't tell where this belongs"}])}
+    last = {"server#1": entry(planned=[{"action": "queue merge", "detail": "waiting: lint is still running", "note": True},
+                                        {"action": "board offer", "detail": "question: can't tell where this belongs", "note": True}])}
     assert actions(entry(), last) == []
 
 

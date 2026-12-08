@@ -88,9 +88,19 @@ def test_sla_over_7_days():
 
 
 def test_planned_actions_and_ticks_are_bullets_and_notes_are_not():
-    planned = {"server#1": [{"action": "ask hardware", "detail": "unsaid"}, {"action": "queue merge", "detail": "waiting: lint is failure"}], "server#2": []}
+    planned = {"server#1": [{"action": "ask hardware", "detail": "unsaid"}, {"action": "queue merge", "detail": "waiting: lint is failure", "note": True}], "server#2": []}
     ticks = [{"key": "server#3", "issue": 5, "items": ["a", "b"]}]
     text = ds.summary(NOW, {}, {}, [], [], [], [], [], [], planned=planned, ticks=ticks)
     assert text.splitlines()[1:] == [
         "- Would do (shadow): ask hardware on [server#1](https://github.com/music-assistant/server/pull/1): unsaid",
         "- Would do (shadow): tick 2 requirements on backlog#5 for [server#3](https://github.com/music-assistant/server/pull/3)"]
+
+
+def test_new_question_notes_in_summary():
+    planned = {"server#1": [{"action": "board offer", "detail": "question: backlog#12 has no title to quote", "note": True},
+                            {"action": "queue merge", "detail": "waiting: lint is failure", "note": True}],
+               "server#2": [{"action": "board offer", "detail": "question: x", "note": False}]}
+    text = ds.summary(NOW, {}, {}, [], [], [], [], [], [], planned=planned)
+    assert text.splitlines()[1:] == [
+        "- Would do (shadow): board offer on [server#2](https://github.com/music-assistant/server/pull/2): question: x",
+        "- Question for a maintainer: question: backlog#12 has no title to quote on [server#1](https://github.com/music-assistant/server/pull/1)"]
