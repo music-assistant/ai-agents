@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2cf991cd5f9834e537a7f5e99387d968ea4cb647",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "aioslimproto/client.py",
+   "line": 1235,
+   "explanation": "The count only drops on STMc and never resyncs. If a player ever skips the STMc for one strm-s, for example when it can't reach the stream, the count stays one too high, so every later RESP is ignored and every later stream on that connection stays silent. The old flag recovered on the next STMc. The PR says squeezelite and SqueezePlay always send one, but I couldn't confirm that for hardware or other firmware from the code.",
+   "fix": "Log when a RESP is ignored while more than one stream is unconfirmed, or add a safe resync point, so a lost STMc can't mute the player until it reconnects."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "_awaiting_stmc became a read-only property. Nothing in repo/ writes to it: it is only read in _process_stat_stmu and _process_resp, and the tests set _stmc_seen, not _awaiting_stmc.",
+   "file": "aioslimproto/client.py",
+   "line": 1226
+  },
+  {
+   "fact": "server.py creates a new SlimClient for each connection, so _unconfirmed_streams starts at 0 after every reconnect.",
+   "file": "aioslimproto/server.py",
+   "line": 238
+  },
+  {
+   "fact": "Players that never send STMc keep the old behavior: the guard still requires _stmc_seen, and _stream_stmc is still only set by an STMc.",
+   "file": "aioslimproto/client.py",
+   "line": 1228
+  }
+ ],
+ "unread": [],
+ "summary": "The fix correctly ignores the late RESP and end-of-stream reports of a stream replaced before its STMc, and it comes with focused tests. One minor point: one missed STMc would leave the count too high and keep the player silent until it reconnects.",
+ "request_id": "aioslimproto-640-issue-7525046958",
+ "seconds": 58.682631974,
+ "credits": 24.16864
+}
