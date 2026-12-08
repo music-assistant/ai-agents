@@ -177,12 +177,17 @@ def test_a_second_attempt_after_posting_posts_nothing_twice_and_ends_done(fake):
 
 
 def test_hold_posts_nothing_on_the_issue_and_keeps_the_draft_in_the_entry(fake):
-    out = act(fake, ok(says(reply="Try @stranger's fix, @dave."), check="hold", reason="It asks for what is attached."))
+    status = {"summary": "Waiting for the diagnostics.", "waiting_on": "reporter", "cause": "The Sonos group lost its leader."}
+    out = act(fake, ok(says(reply="Try @stranger's fix, @dave.", status=status), check="hold", reason="It asks for what is attached."))
     assert out["outcome"] == "held" and replies(fake) == [] and fake.labelled == []
     assert out["draft"] == "Try stranger's fix, @dave." and out["check_reason"] == "It asks for what is attached."
     assert entry(fake)["draft"] == out["draft"] and entry(fake)["check_reason"] == out["check_reason"]
-    [status] = statuses(fake)
-    assert support_status.parse(status["body"])["asks"] == 0
+    [comment] = statuses(fake)
+    visible = comment["body"].split(support_status.MARKER)[0]
+    assert visible == f"{NOTE}\n\n**Status:** A maintainer will look at this.\n\n**Waiting on:** a maintainer\n\n"
+    assert "diagnostics" not in comment["body"] and "Sonos" not in comment["body"] and "Cause" not in comment["body"]
+    state = support_status.parse(comment["body"])
+    assert state["asks"] == 0 and state["waiting_on"] == "team" and state["verdict"] == "NEEDS_REPORTER_INFO" and state["confidence"] == "likely"
 
 
 def test_anything_but_post_from_the_check_holds(fake):

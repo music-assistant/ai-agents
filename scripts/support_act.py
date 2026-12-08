@@ -41,6 +41,8 @@ ANSWERED = "triage"  # removed once MArley has answered
 DUPLICATE = "duplicate"
 WRITER_FAILED = "The writer gave no usable answer."
 REFUSED = "The answer was refused ({word})."
+# What a held answer's status comment shows: nothing of the answer the check didn't pass
+HELD_STATUS = {"summary": "A maintainer will look at this.", "waiting_on": "team", "cause": None}
 
 
 def act(request, gathered, result, tokens):
@@ -104,8 +106,9 @@ def act(request, gathered, result, tokens):
         text = None if answer["reply"] is None else clean(answer["reply"], people)
         found = support_status.find(comments)
         asks = not held and text is not None and not there and answer["verdict"] == "NEEDS_REPORTER_INFO"
-        status = support_status.render(status_state(support_status.parse(found["body"]) if found else {}, answer, request, comments, asks),
-                                       answer["status"])
+        visible = HELD_STATUS if held else answer["status"]
+        status = support_status.render(status_state(support_status.parse(found["body"]) if found else {}, answer, visible, request, comments, asks),
+                                       visible)
     except Refused as err:
         tell(f"refused an answer ({err}) on")
         return end("failed", summary=REFUSED.format(word=err))
@@ -161,11 +164,11 @@ def posted(comments, rid, part):
     return None
 
 
-def status_state(old, answer, request, comments, asks):
-    """The status comment's hidden state after this answer."""
+def status_state(old, answer, visible, request, comments, asks):
+    """The status comment's hidden state after this answer, waiting on whom the visible status says."""
     count = old.get("asks")
     newest = [c["id"] for c in request["comments"]] or [c["id"] for c in comments if not pr.is_bot(c.get("user"))]
-    return {"v": 1, "verdict": answer["verdict"], "confidence": answer["confidence"], "waiting_on": answer["status"]["waiting_on"],
+    return {"v": 1, "verdict": answer["verdict"], "confidence": answer["confidence"], "waiting_on": visible["waiting_on"],
             "asks": (count if type(count) is int and count >= 0 else 0) + asks, "last_comment": max(newest, default=None), "fix_pr": None,
             "repro": None, "updated": now()}
 
