@@ -507,3 +507,19 @@ def test_the_dashboard_job_runs_the_systems_python_on_this_repos_scripts():
 def test_the_pin_check(tmp_path, value, right):
     done = respond.bash(daily_step("sweep", "Check the pin")["run"], tmp_path, SUPPORT_SCRIPTS_SHA=value)
     assert done.returncode == right
+
+
+def test_the_relay_sends_only_an_event_type_and_ignores_bots_and_prs():
+    relay = yaml.safe_load((HERE / "fixtures" / "support" / "marley-relay.yml").read_text(encoding="utf-8"))
+    assert relay[True] == {"issues": {"types": ["opened", "edited", "reopened"]}, "issue_comment": {"types": ["created"]}}
+    assert relay["permissions"] == {} and set(relay["jobs"]) == {"wake"}
+    condition = " ".join(relay["jobs"]["wake"]["if"].split())
+    for part in ("github.repository_owner == 'music-assistant'", "!github.event.issue.pull_request",
+                 "github.event.sender.type == 'User'", "github.event.sender.id != 344840164"):
+        assert part in condition
+    sent = [s for s in relay["jobs"]["wake"]["steps"] if "run" in s]
+    run, = sent
+    assert run["run"].count("-f ") == 1 and "-f event_type=support-wake" in run["run"]
+    assert "client_payload" not in run["run"] and "${{" not in run["run"] and "-F" not in run["run"]
+    assert run["env"] == {"GH_TOKEN": "${{ steps.token.outputs.token }}"}
+    assert "repos/music-assistant/pr-triage/dispatches" in run["run"]
