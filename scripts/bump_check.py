@@ -17,18 +17,20 @@ PART = re.compile(r"^(?P<name>[^\s,]+)(?:\s+from\s+(?P<old>v?\d\S*)\s+to\s+(?P<n
 VERSION = re.compile(r"v?(\d+(?:\.\d+)*)", re.I)  # all of a version: a pre-release or local tag is unreadable
 URL = re.compile(r"([\w+.-]+)://(?:[^/\s\"'@]*@)?([^/\s\"':]*)")  # its scheme and host, which is empty for a local file
 LOCAL = "a local file"
+ROOT, TRANSITIVE = "root", "transitive"
 RELEASE = re.compile(r"https://github\.com/music-assistant/[\w-][\w.-]*/releases/download/[\w+-][\w.+-]*/[\w+-][\w.+-]*(?=[\s;\"',}]|$)")  # our own
 VALUES = {  # kind: (what a package is fetched from, whether a value that isn't a URL is a problem too)
     "npm": [(re.compile(r'"resolved"\s*:\s*"([^"]*)"'), True)],
     "yarn": [(re.compile(r'^\s*resolved\s+"?([^"\s]*)'), True), (re.compile(r'^\s*resolution:\s*"?([^"\s]*)'), False)],
     "toml": [(re.compile(r'\b(?:url|registry|git|path|directory|editable|virtual)\s*=\s*["\']([^"\']*)["\']'), True)],
-    "pnpm": [(re.compile(r"\b(?:tarball|repo|registry):\s*([^\s,}]+)"), True)],
+    "pnpm": [(re.compile(r"\b(?:tarball|repo|registry|directory):\s*([^\s,}]+)"), True)],
 }
+PNPM_KEY = re.compile(r"^\s+'?/?((?:@[^/\s']+/)?[^@\s']+)@v?([^:\s'(]+)[^:\s']*'?:(?: \{\})?$")  # a package's name and version
 DECLARES = {  # kind: where a line names the package it belongs to
     "npm": [re.compile(r"^\s*\"node_modules/(?:.*node_modules/)?([^\"]+)\"\s*:\s*\{")],
     "toml": [re.compile(r"^name = \"([^\"]+)\""), re.compile(r"^\s*\{\s*name = \"([^\"]+)\".*\bspecifier = ")],  # a requires-dist entry
     "yarn": [re.compile(r"^\"?((?:@[^/\s\"]+/)?[^@\s\"]+)@.*:$")],
-    "pnpm": [re.compile(r"^\s+'?/?((?:@[^/\s']+/)?[^@\s']+)@[^:\s']+'?:$"), re.compile(r"^\s+'?((?:@[^/\s']+/)?[^@\s':]+)'?:$")],  # an importer's entry
+    "pnpm": [PNPM_KEY, re.compile(r"^\s+'?((?:@[^/\s']+/)?[^@\s':]+)'?:$")],  # an importer's entry
 }
 NOT_PACKAGES = {"version", "resolved", "integrity", "license", "name", "node", "npm", "url", "type", "cpu", "os", "main", "bin", "dependencies",
                 "devDependencies", "optionalDependencies", "peerDependencies", "importers", "packages", "snapshots", "settings", "specifier",
@@ -52,7 +54,6 @@ LOCKED = {  # kind: a version line of the package the line belongs to
     "toml": re.compile(r'^version = "v?([^"]+)"'),
     "requirements": re.compile(r"^[A-Za-z0-9][\w.-]*(?:\[[^\]]*\])?\s*==\s*v?([^\s;\\]+)"),
 }
-PNPM_KEY = re.compile(r"^\s+'?/?((?:@[^/\s']+/)?[^@\s']+)@v?([^:\s'(]+)[^:\s']*'?:$")
 SPECIFIED = re.compile(r"^([A-Za-z0-9][\w.-]*)(?:\[[^\]]*\])?\s*(?:==|>=)\s*v?([^\s,;]+)")  # a pyproject requirement's version
 RANGE = re.compile(r'^\s*"((?:@[^/"]+/)?[^"/]+)"\s*:\s*"[\^~>=\s]*v?([^"\s|]+)')  # a package.json range, without its operator
 CI_UNREAD, CI_RED = "CI can't be read", "CI isn't green"
@@ -109,18 +110,19 @@ def declared(kind, content):
 
 
 def walk(kind, patch):
-    """(sign, content, package, root) for each line of a lockfile's hunks, the unchanged ones too. A line belongs to the last package declared
-    above it on its own side of the diff; root is True for an entry of npm's root package's dependency maps."""
-    start = {"-": (None, False), "+": (None, False)}
-    own, before, old, meta, requires = dict(start), "", "", None, None
+    """(sign, content, package, place) for each line of a lockfile's hunks, the unchanged ones too. A line belongs to the last package declared
+    above it on its own side of the diff. place is ROOT for an entry of npm's root package's dependency maps, TRANSITIVE for one of pnpm's
+    packages: or snapshots: entries, and None otherwise."""
+    start = {"-": (None, None), "+": (None, None)}
+    own, before, old, meta, requires, section = dict(start), "", "", None, None, None
     for line in patch.splitlines():
         if line.startswith("@@"):
-            own, before, old, meta, requires = dict(start), "", "", None, None
+            own, before, old, meta, requires, section = dict(start), "", "", None, None, None
             continue
         if line[:1] not in ("+", "-", " "):
             continue
         sign, content = line[0], line[1:].rstrip()
-        package, root = own["-" if sign == "-" else "+"]
+        package, place = own["-" if sign == "-" else "+"]
         if kind == "requirements":
             stripped = content.strip()
             if stripped and not stripped.startswith("#"):
@@ -132,15 +134,17 @@ def walk(kind, patch):
         elif kind == "npm":
             # a dependencies map names a package only in the root package's; inside a node_modules block its entries stay with that package
             if NPM_ROOT.match(content):
-                package, root = None, True
+                package, place = None, ROOT
             elif name := declared(kind, content):
-                package, root = name, False
-            elif (root or package is None) and (m := NPM_ENTRY.match(content)) and m[1] not in NOT_PACKAGES:
-                package, root = norm(m[1]), True
+                package, place = name, None
+            elif (place == ROOT or package is None) and (m := NPM_ENTRY.match(content)) and m[1] not in NOT_PACKAGES:
+                package, place = norm(m[1]), ROOT
         else:
             indent = len(content) - len(content.lstrip())
             if meta is not None and indent <= meta:
                 meta = None
+            if kind == "pnpm" and content and not indent:
+                section = content.split(":")[0]  # importers, packages, snapshots or a setting
             if kind == "toml":
                 # uv.lock's entries of what a package asks for name a package; those of its dependencies = [ don't
                 if content.startswith(("[", "name = ")) or content.startswith("]") and requires == "dist":
@@ -153,14 +157,17 @@ def walk(kind, patch):
                 meta = indent  # the keys below name peers' settings, not packages that change
             elif meta is None:
                 required = REQUIRED.match(content) if requires else None
-                package = (norm(required[1]) if required else declared(kind, content)) or package
+                if name := norm(required[1]) if required else declared(kind, content):
+                    # a name@version key at the top of its section is a packages: or snapshots: entry, even when the hunk doesn't show the section
+                    transitive = kind == "pnpm" and indent == 2 and PNPM_KEY.match(content) and section in (None, "packages", "snapshots")
+                    package, place = name, TRANSITIVE if transitive else None
         for side in ("-", "+") if sign == " " else sign:
-            own[side] = (package, root)
+            own[side] = (package, place)
         if sign != "+":
             old = content  # a continuation is judged on its own side of the diff
         if sign != "-":
             before = content
-        yield sign, content, package, root
+        yield sign, content, package, place
 
 
 def where(scheme, host):
@@ -184,7 +191,7 @@ def lockfile_problems(files, names):
             problems.append(f"{path} changes can't be read")
             continue
         kind, others, unknown, hosts, loose, options = kind_of(path), set(), False, set(), False, set()
-        for sign, content, package, _ in walk(kind, file["patch"]):
+        for sign, content, package, place in walk(kind, file["patch"]):
             stripped = content.strip()
             if sign == " " or (kind == "requirements" and (not stripped or stripped.startswith("#"))):
                 continue
@@ -192,7 +199,7 @@ def lockfile_problems(files, names):
                 options.add(option[1])
             if package is None:
                 unknown = True
-            elif package not in wanted:
+            elif package not in wanted and place != TRANSITIVE:  # a bump's transitive pnpm changes pass when they come from the registry
                 others.add(package)
             ours = package is not None and owned(package)  # an owned package may come from our own release downloads
             if kind == "requirements":
@@ -275,13 +282,13 @@ def versions(files, name):
             continue
         if is_lockfile(path):
             kind = kind_of(path)
-            for sign, content, package, root in walk(kind, file["patch"]):
+            for sign, content, package, place in walk(kind, file["patch"]):
                 if sign == " ":
                     continue
                 if kind == "pnpm":
                     if (key := PNPM_KEY.match(content)) and norm(key[1]) == norm(name):
                         found[sign].add(key[2])
-                elif package == norm(name) and not root and (line := LOCKED[kind].match(content.strip() if kind == "requirements" else content)):
+                elif package == norm(name) and place != ROOT and (line := LOCKED[kind].match(content.strip() if kind == "requirements" else content)):
                     found[sign].add(line[1])
         elif entry := manifest_entry(path):
             for line in file["patch"].splitlines():

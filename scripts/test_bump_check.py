@@ -370,3 +370,33 @@ def test_owned_release_url_allowed(file, names, expected):
 
 def test_owned_release_bump_passes():
     assert bc.problems(pull("⬆️ Update music-assistant-models to 1.2.4"), [release_lock("music-assistant-models")], GREEN, {}) == []
+
+
+SHARED = ("-  '@vue/shared@3.5.35':", "-    resolution: {integrity: sha512-aa}",
+          "+  '@vue/shared@3.5.36':", "+    resolution: {integrity: sha512-bb, tarball: https://registry.npmjs.org/@vue/shared/-/shared-3.5.36.tgz}")
+
+
+@pytest.mark.parametrize("hunk, expected", [
+    # another package's packages: or snapshots: entry passes when it comes from the official registry
+    (lock("pnpm-lock.yaml", " packages:", " ", *SHARED), []),
+    (lock("pnpm-lock.yaml", " snapshots:", " ", "-  '@vue/shared@3.5.35': {}", "+  '@vue/shared@3.5.36': {}", "   vue@3.5.36(typescript@5.6.3):",
+          "     dependencies:", "-      '@vue/shared': 3.5.35", "+      '@vue/shared': 3.5.36"), []),
+    (lock("pnpm-lock.yaml", "   '@babel/types@7.26.0':", "     resolution: {integrity: sha512-cc}", " ", *SHARED), []),  # a hunk below the section's header
+    # but not from another host, or from a folder
+    (lock("pnpm-lock.yaml", " packages:", " ", *SHARED[:3], "+    resolution: {tarball: https://evil.example/shared-3.5.36.tgz}"),
+     ["pnpm-lock.yaml points at evil.example, not an official registry"]),
+    (lock("pnpm-lock.yaml", " packages:", " ", *SHARED[:3], "+    resolution: {directory: ../shared, type: directory}"),
+     ["pnpm-lock.yaml has a source that isn't a registry URL"]),
+    # and another package's importers: entry, a direct dependency of ours, is still refused
+    (lock("pnpm-lock.yaml", " importers:", " ", "   .:", "     dependencies:", "       pinia:", "-        specifier: 2.0.0", "+        specifier: 2.0.1"),
+     ["pnpm-lock.yaml changes packages that aren't bumped: pinia"]),
+    (lock("pnpm-lock.yaml", " importers:", "   .:", "     dependencies:", "+      'pinia@2.0.1':", "+        specifier: 2.0.1"),
+     ["pnpm-lock.yaml changes packages that aren't bumped: pinia"]),
+])
+def test_pnpm_transitive_from_registry_allowed(hunk, expected):
+    assert bc.lockfile_problems([hunk], ["vue"]) == expected
+
+
+def test_pnpm_versions_from_snapshot_keys():
+    hunk = lock("pnpm-lock.yaml", " snapshots:", "-  vue@3.5.35: {}", "+  vue@3.5.36: {}")
+    assert bc.versions([hunk], "vue") == ({"3.5.35"}, {"3.5.36"})
