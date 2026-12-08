@@ -4,13 +4,16 @@
 support's own triage package, ma_triage, reads the issue's form and its attachments and finds the docs and the similar posts;
 its model calls are turned off, and the only model call made here is one embedding, for the docs and the similar posts. An
 attachment is fetched only through ma_triage.attachments and never run, and of a log the box gets only what
-ma_triage.logscan.redact leaves. Every file of the box is written without token shapes.
+ma_triage.logscan.redact leaves. Every file of the box is written without token shapes. `repo/` is the server's dev branch, fetched
+by git with no token, as respond_gather fetches a PR's code; what of it holds a token is left to `sandbox_check.py remove`.
 
 Environment:
   REQUEST            the dispatch's request: base64 of its JSON, as support_router.py sends it
   READ_TOKEN         a token that can read the public repos and this one
   GH_MODELS_TOKEN    a token for GitHub Models, for the one embedding; without it docs and similar posts are ranked on words
   SUPPORT_SCRIPTS    the folder that holds support's ma_triage
+  WRITER_MODEL       the writer's model, for the box's model.txt
+  GPT_MODEL          the check's model, for the box's check-model.txt
   GITHUB_REPOSITORY  this repo (music-assistant/pr-triage)
   BOT_BOX            the box, an empty folder
   GATHERED           the file for what act needs; not in the box
@@ -24,6 +27,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import quote
@@ -35,6 +39,7 @@ import poll_replies as pr  # noqa: E402
 import respond_gather as rg  # noqa: E402
 import responses  # noqa: E402
 import support_router  # noqa: E402
+from sandbox_check import RemovalRefused, check_plain  # noqa: E402
 
 REPO, SERVER = "support", f"{pr.ORG}/server"
 EVENTS = ("new", "edited", "reply", "team")
@@ -43,7 +48,7 @@ LOGIN = r"[A-Za-z0-9][A-Za-z0-9-]*"
 MODULES = ("config", "template", "attachments", "diagnostics", "logscan", "analyze", "versioncheck", "providers", "embeddings",
            "retrieval", "similar", "models", "gh")
 FILES = ("request.json", "issue.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md", "status.json",
-         "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md")
+         "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md", "model.txt", "check-model.txt")
 GUIDELINES = ("How to review", "Posting to GitHub")
 STANDARDS = ("AGENTS.md", ".github/copilot-instructions.md")
 STATUS = "<!-- marley-status "
@@ -57,11 +62,15 @@ AFTER = 40  # lines kept after one worth reading, up to the next line with a tim
 WORTH = re.compile(r"Traceback \(most recent call last\)|\b(?:CRITICAL|ERROR|WARNING|FATAL)\b|\w+(?:Error|Exception)\b")
 STAMP = re.compile(r"^\s*\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}")
 COMMITS = 30
+MODEL = r"[A-Za-z0-9][\w.-]*"  # a model's name, as respond_gather checks WRITER_MODEL
 
 
 def gather(request, box, token, models_token):
     """Fill the box for a request, and return what act needs. With write false (the issue is closed, muted, skipped or a translation)
     the box stays empty."""
+    models = {name: os.environ[env] for name, env in (("model.txt", "WRITER_MODEL"), ("check-model.txt", "GPT_MODEL"))}
+    if not all(re.fullmatch(MODEL, model, re.A) for model in models.values()):
+        raise RuntimeError("WRITER_MODEL or GPT_MODEL isn't a model's name")
     ma = load_ma_triage()
     triage, number = os.environ["GITHUB_REPOSITORY"], request["issue"]
     issue = rg.api("GET", f"repos/{pr.ORG}/{REPO}/issues/{number}", token)
@@ -116,7 +125,29 @@ def gather(request, box, token, models_token):
     put(box, "repo-standards.md", standards(token))
     put(box, "memory-index.md", rg.public("index.md"))
     put(box, "memory.md", rg.public("memory.md"))
+    for name, model in models.items():
+        put(box, name, model)
+    fetch_server(box / "repo")
+    try:
+        check_plain(box)
+    except RemovalRefused as err:
+        raise RuntimeError(f"the code: {err}") from None
     return record
+
+
+def fetch_server(folder):
+    """music-assistant/server at dev into a folder, as respond_gather fetches a PR: shallow, by git with no token and no
+    configuration, its store outside the box, and nothing of it run."""
+    env = rg.git_env()
+    with tempfile.TemporaryDirectory() as store:
+        at = ["--git-dir", store]
+        rg.run_git(env, "init", "-q", "--bare", "--template=", store)
+        Path(store, "info").mkdir(exist_ok=True)
+        Path(store, "info", "attributes").write_bytes(rg.ATTRIBUTES.encode())  # before any .gitattributes of the code
+        rg.run_git(env, *at, "fetch", "-q", "--depth=1", "--no-tags", "--no-recurse-submodules", "--no-auto-gc", f"{rg.HOST}/{SERVER}.git",
+                   "refs/heads/dev")
+        folder.mkdir()
+        rg.run_git(env, *at, "--work-tree", str(folder), "checkout", "-q", "-f", "--detach", "FETCH_HEAD")
 
 
 def load_ma_triage():

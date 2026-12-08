@@ -6,6 +6,7 @@ import base64
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import quote
@@ -18,6 +19,7 @@ import respond_gather  # noqa: E402
 import sandbox_check  # noqa: E402
 import support_gather  # noqa: E402
 from fake_github import FakeGitHub, FakeWeb, comment, issue  # noqa: E402
+from test_respond import Origin  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not os.environ.get("SUPPORT_SCRIPTS"), reason="SUPPORT_SCRIPTS is unset: there is no ma_triage to gather with")
 
@@ -38,11 +40,21 @@ DOC_SPOTIFY = "https://www.music-assistant.io/music-providers/spotify/#login"
 BOT = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
 
 
+@pytest.fixture(scope="module")
+def server(tmp_path_factory):
+    """A music-assistant/server with dev (README.md, AGENTS.md, b.py) and a PR branch beside it (a.py)."""
+    return Origin(tmp_path_factory.mktemp("origin"))
+
+
 @pytest.fixture
-def fake(monkeypatch, tmp_path):
+def fake(monkeypatch, tmp_path, server):
     """support#7 by dave, about Sonos, with the thread of fixtures/support/thread.json and no attachment; every request that leaves
-    is checked against the hosts gather may reach."""
+    is checked against the hosts gather may reach, and git fetches the server from a folder."""
     monkeypatch.setenv("GITHUB_REPOSITORY", TRIAGE)
+    monkeypatch.setenv("WRITER_MODEL", "claude-opus-5.5")
+    monkeypatch.setenv("GPT_MODEL", "gpt-sol-6.1")
+    monkeypatch.setattr(respond_gather, "HOST", server.folder.parent.parent.as_uri())
+    monkeypatch.setattr(respond_gather, "GIT", [word.replace("protocol.https.allow", "protocol.file.allow") for word in respond_gather.GIT])
     monkeypatch.setattr(respond_gather, "WAITS", (0, 0))
     monkeypatch.setattr(respond_gather, "public", lambda name: f"memory {name}\n")
     gh, web = FakeGitHub(), FakeWeb()
@@ -196,7 +208,7 @@ def test_token_shaped_text_anywhere_is_removed_before_the_box_is_handed_over(fak
     fake.mp.setattr(respond_gather, "public", lambda name: f"memory {TOKEN}\n")
     gather(fake, models="models-token")
     for path in fake.box.iterdir():
-        assert sandbox_check.token_shapes(path.read_bytes()) == set(), path.name
+        assert path.name == "repo" or sandbox_check.token_shapes(path.read_bytes()) == set(), path.name
     assert "[removed]" in read(fake, "issue.md") and "[removed]" in read(fake, "docs.md") and "[removed]" in read(fake, "related.md")
 
 
@@ -216,7 +228,7 @@ def test_an_index_search_or_embedding_that_fails_leaves_one_fixed_line_and_the_r
     broke = ("docs.md", "related.md") + (("server.md",) if failing != "embedding" else ())
     for name in broke:
         assert read(fake, name) == "Not available this run.\n"
-    assert len(list(fake.box.iterdir())) == 15
+    assert len(list(fake.box.iterdir())) == 18
     assert "Reported version: 2.9.5" in read(fake, "facts.md") and "comment-103" in read(fake, "thread.md")
     if failing == "embedding":
         assert "Latest stable" in read(fake, "server.md")
@@ -238,6 +250,51 @@ def test_an_oversized_thread_keeps_the_newest_comments_whole_under_the_cap(fake)
     assert len(issue_md) <= 20_000 and issue_md.endswith("\n(The rest was left out: it is too long.)\n")
     alone = support_gather.thread_text(["## comment-1 by dave (reporter)\n> " + "z" * 70_000 + "\n"])
     assert len(alone.encode()) <= 60_000 and alone.startswith("## comment-1 by dave (reporter)\n> zzz") and alone.endswith("(cut)\n")
+
+
+def test_the_box_names_the_writer_and_the_check_models(fake):
+    gather(fake)
+    assert read(fake, "model.txt") == "claude-opus-5.5" and read(fake, "check-model.txt") == "gpt-sol-6.1"
+
+
+@pytest.mark.parametrize("variable", ["WRITER_MODEL", "GPT_MODEL"])
+@pytest.mark.parametrize("name", ["", "-rf", "opus 5.5", "opus;id", "../x"])
+def test_a_model_that_isnt_a_models_name_fails_gather(fake, variable, name):
+    fake.mp.setenv(variable, name)
+    with pytest.raises(RuntimeError):
+        gather(fake)
+    assert list(fake.box.iterdir()) == []
+
+
+def test_repo_is_the_servers_dev_fetched_shallow_with_no_token(fake, monkeypatch):
+    envs, commands, real = [], [], subprocess.run
+    for name in ("GH_TOKEN", "READ_TOKEN", "GITHUB_TOKEN", "GH_MODELS_TOKEN", "GIT_SSH_COMMAND", "GIT_CONFIG_COUNT"):
+        monkeypatch.setenv(name, "x")
+
+    def run(args, env=None, **more):
+        envs.append(env)
+        commands.append(args)
+        return real(args, env=env, **more)
+
+    monkeypatch.setattr(respond_gather.subprocess, "run", run)
+    support_gather.gather(asked(), fake.box, "read-token-1234", "models-token-5678")
+    repo = fake.box / "repo"
+    assert (repo / "README.md").read_text() == "base\n" and (repo / "b.py").read_text() == "newer base\n" and not (repo / "a.py").exists()
+    assert not (repo / ".git").exists() and not list(fake.box.rglob(".git*"))
+    for path in [path for path in fake.box.rglob("*") if path.is_file()]:
+        assert b"read-token-1234" not in path.read_bytes() and b"models-token-5678" not in path.read_bytes(), path
+    assert envs and all(set(env) <= {"PATH", "SYSTEMROOT", "TMPDIR", "TEMP", "TMP", "GIT_CONFIG_NOSYSTEM", "GIT_CONFIG_GLOBAL", "GIT_TERMINAL_PROMPT"}
+                        for env in envs)
+    assert not [args for args in commands if "token" in " ".join(map(str, args))]
+    fetches = [args for args in commands if "fetch" in args]
+    assert len(fetches) == 1 and fetches[0][-1] == "refs/heads/dev"
+    assert all(flag in fetches[0] for flag in ("--depth=1", "--no-tags", "--no-recurse-submodules", "--no-auto-gc"))
+
+
+def test_no_code_is_fetched_when_write_is_false(fake, monkeypatch):
+    fake.issues[NUMBER]["state"] = "closed"
+    monkeypatch.setattr(respond_gather, "run_git", lambda *args, **more: pytest.fail("git ran"))
+    assert gather(fake)["write"] is False and list(fake.box.iterdir()) == []
 
 
 @pytest.mark.parametrize("case", ["closed", "muted", "triage/skip", "triage/hold", "translation"])
@@ -294,7 +351,7 @@ def test_main_writes_the_box_the_record_and_the_step_output_and_nothing_to_the_l
     assert "Longer text." not in server
     assert {path.name for path in fake.box.iterdir()} == {
         "request.json", "issue.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md", "status.json",
-        "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md"}
+        "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md", "model.txt", "check-model.txt", "repo"}
 
 
 def test_a_request_that_isnt_as_the_router_sends_it_is_refused():
