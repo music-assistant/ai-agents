@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "46f6601180916ec5c02d9c50bf11da6c10542656",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "yandex_music still pins yandex-music[async]==3.2.1 while kion_music and requirements_all.txt now pin 3.2.3. load_provider_module reinstalls the package whenever the installed version doesn't match a provider's pin. So with both providers set up, each start installs one version and then the other.",
+    "file": "music_assistant/providers/yandex_music/manifest.json",
+    "line": 11
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @trudenboy! This moves KION Music to v3.0.13 and its `yandex-music[async]` dependency from 3.2.1 to 3.2.3, and regenerates `requirements_all.txt`. The bump itself is fine, but on its own it leaves two different pins for the same package.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/providers/yandex_music/manifest.json:11` still pins `yandex-music[async]==3.2.1`, while KION Music and `requirements_all.txt` now pin 3.2.3. When a provider loads, `load_provider_module` in `music_assistant/helpers/util.py` reinstalls the package if the installed version doesn't match that provider's pin. Anyone with both providers set up would see pip switch between the two versions on every start. Please raise the Yandex Music pin to 3.2.3 in this PR, or merge the companion `yandex_music` update together with this one.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/kion_music/manifest.json",
+    "line": 16,
+    "body": "[PROBLEM] `yandex_music/manifest.json:11` still pins `yandex-music[async]==3.2.1`. When a provider loads, `load_provider_module` reinstalls the package if its version doesn't match that provider's pin, so with both providers set up pip switches between the two versions on every start. Please bump both pins in this PR, or merge it together with the companion update.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "This dependency bump leaves KION Music and Yandex Music pinning different versions of yandex-music, so pip reinstalls the package at runtime. That one problem needs fixing."
+ },
+ "request_id": "server-8759-push-46f660118091",
+ "seconds": 24.73480597599999,
+ "credits": 19.14158
+}
