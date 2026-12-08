@@ -1,0 +1,87 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d7ef44334bd70e5e2f559e0a61214c2bd6029297",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The public docstrings of `named_by_earlier_rule` and `numbered_by_earlier_rule` explain how the old rule worked internally. The docstring standard says not to do this, but it is only a style point.",
+    "file": "music_assistant/providers/filesystem_local/file_names.py",
+    "line": 142
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: track number, artist and title from the file name, only when the other files of the folder agree",
+    "status": "met",
+    "evidence": "music_assistant/providers/filesystem_local/file_names.py:98 (read_file_names); :229 splits on ' - ' only when more than one distinct title"
+   },
+   {
+    "requirement": "Server: one targeted re-read of the files that were imported with the old file name rule",
+    "status": "met",
+    "evidence": "music_assistant/providers/filesystem_local/__init__.py:677 and :3006 (_files_named_by_earlier_rule using named_by_earlier_rule and numbered_by_earlier_rule); stale numbers cleared at __init__.py:2939"
+   },
+   {
+    "requirement": "Artist and album from folder names stay out of scope (moved to backlog#615)",
+    "status": "not-applicable",
+    "evidence": "spec.md: moved to backlog#615"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "A numbered file alone in its folder is still split on ' - ' into artist and title.",
+    "raised_by": [
+     "pullreview-6231115267",
+     "review-4833310826"
+    ],
+    "settled_by": [
+     "review-4833387883"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Files like '50 Cent - In Da Club.mp3' keep the wrong track number from the old leading-number guess after the re-read.",
+    "raised_by": [
+     "pullreview-6231115267",
+     "review-4833310815"
+    ],
+    "settled_by": [
+     "review-4838278084"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This PR reads the names of a folder's untagged files together. Track numbers, artists and titles now only fill in what the tags leave out, and names are read up to their extension. Tracks that the old rule named or numbered are read again once.\n\nBoth earlier points are fixed. A single numbered file keeps the rest of its name as the title. Files like `50 Cent - In Da Club.mp3` are now picked up by `numbered_by_earlier_rule`, and their stale album track number is cleared when the album belongs only to this source. Both items of backlog#614 are covered.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     614
+    ],
+    "covers": "Covers both server items of backlog#614: reading file names across the folder, and a one-time re-read of tracks the old rule named or numbered.",
+    "draft": null
+   }
+  },
+  "summary": "Both earlier points are fixed and both spec items are met. One small docstring style note is left out of the review."
+ },
+ "request_id": "server-8756-issue-7511741768",
+ "seconds": 34.950847040999975,
+ "credits": 27.73478
+}
