@@ -1635,7 +1635,7 @@ def test_shadow_bump_entry_says_whether_it_would_approve(gh, monkeypatch):
     request = a_bump(gh, True, monkeypatch=monkeypatch)
     act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"], backport_applies=True), request)
     saved = entry(gh, request["request_id"])
-    assert saved["bump"] == {"approve": True, "why": []} and saved["backport_applies"] is True
+    assert saved["bump"] == {"approve": True, "why": [], "kinds": {"aiohttp": "patch"}} and saved["backport_applies"] is True
     assert saved["blocked"] == [review_act.NOT_HERE]
     (review,) = [r for r in gh.reviews[KEY] if r["user"]["id"] == pr.BOT_ID]
     assert review["state"] == "COMMENTED"
@@ -1646,7 +1646,7 @@ def test_shadow_bump_entry_gives_the_reasons_it_would_not(gh, monkeypatch):
     gh.files[KEY] = [{**UV_HUNK, "patch": UV_HUNK["patch"].replace("3.9.2", "4.0.0")}]
     act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request)
     saved = entry(gh, request["request_id"])
-    assert saved["bump"] == {"approve": False, "why": ["aiohttp is a major bump: a human decides", "CI isn't green"]}
+    assert saved["bump"] == {"approve": False, "why": ["aiohttp is a major bump: a human decides", "CI isn't green"], "kinds": {"aiohttp": "major"}}
     assert saved["backport_applies"] is None
 
 
@@ -1678,7 +1678,7 @@ def test_shadow_bump_whose_ci_cant_be_read_still_posts_the_review(gh, monkeypatc
     request = a_bump(gh, True, monkeypatch=monkeypatch)
     gh.broken.add(f"GET repos/music-assistant/server/commits/{H}/check-runs")
     assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
-    assert entry(gh, request["request_id"])["bump"] == {"approve": False, "why": ["CI can't be read"]}
+    assert entry(gh, request["request_id"])["bump"] == {"approve": False, "why": ["CI can't be read"], "kinds": {"aiohttp": "patch"}}
     assert len([r for r in gh.reviews[KEY] if r["user"]["id"] == pr.BOT_ID]) == 1
 
 

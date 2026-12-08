@@ -99,11 +99,11 @@ def draft_text(pull, device):
                                  f"Once it's been tested on a real {device}, please say what you tested and mark it ready for review.")
 
 
-def bump_text(pull):
-    """The bump approval's text (Ruling R8), its kinds in the title's order; each name in a code span, so that a scoped npm name mentions no one."""
+def bump_text(pull, bump):
+    """The bump approval's text (Ruling R8): one group per kind of bump's kinds, or of the title's for an entry saved without them; each name in a
+    code span, so that a scoped npm name mentions no one."""
     groups = {}
-    for name, old, new in bump_check.bumped(pull["title"]):
-        kind = "owned" if bump_check.owned(name) and new else bump_check.change(old, new)
+    for name, kind in (bump.get("kinds") or bump_check.kinds(pull, [])).items():
         groups.setdefault(kind, []).append(f"`{name}`")
     return BUMP_APPROVED.format(what=" and ".join(f"{KINDS[kind]} {' and '.join(names)}" for kind, names in groups.items()))
 
@@ -182,7 +182,7 @@ def _bump(facts, head):
     if waits and not facts.get("bump_green"):
         return [note("approve bump", "waiting: CI isn't green yet")]
     if bump.get("approve") or waits:
-        return [{"action": "approve bump", "detail": "a bot's dependency bump meets the rules", "text": bump_text(facts["pull"])}]
+        return [{"action": "approve bump", "detail": "a bot's dependency bump meets the rules", "text": bump_text(facts["pull"], bump)}]
     return []
 
 

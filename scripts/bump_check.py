@@ -323,20 +323,21 @@ def owned(name):
     return norm(name).startswith(tuple(norm(p) for p in OWNED_PREFIXES)) or norm(name) in OWNED
 
 
+def kinds(pull, files):
+    """{name: "patch", "minor", "major", "owned" or None} for each package the title bumps, graded as problems() grades it."""
+    return {name: grade(name, old, new, files)[2] for name, old, new in bumped(pull["title"])}
+
+
 def problems(pull, files, check_runs, triage):
     """Why a bump isn't approved, empty when the routine's rules allow it. triage is the judge's `triage` answer."""
     found = bumped(pull["title"])
     if not found:
         return ["the title doesn't say which package is bumped"]
     why = []
-    for name, old, new in found:
-        removed, added = versions(files, name)
-        old, new = (v[1:] if v and v[0] in "vV" else v for v in (old, new))
-        if old is None and len(removed) == 1:
-            (old,) = removed  # renovate's title gives only the new version
-        elif old is not None and old not in removed:
+    for name, titled, new in found:
+        old, new, kind, removed, added = grade(name, titled, new, files)
+        if titled is not None and old not in removed:
             why.append(f"{name}: the lockfile's old version isn't the title's {old}" if removed else f"{name}: the lockfile doesn't show the old version")
-        kind = "owned" if owned(name) and new else change(old, new)
         if kind is None:
             why.append(f"{name}: the version change can't be read")
         elif kind == "major":
@@ -353,3 +354,12 @@ def problems(pull, files, check_runs, triage):
     elif not ci_green(check_runs):
         why.append(CI_RED)
     return list(dict.fromkeys(why))
+
+
+def grade(name, old, new, files):
+    """(old, new, kind, removed, added) of one bumped package, without v prefixes; a renovate title's missing old version is the lockfile's."""
+    removed, added = versions(files, name)
+    old, new = (v[1:] if v and v[0] in "vV" else v for v in (old, new))
+    if old is None and len(removed) == 1:
+        (old,) = removed
+    return old, new, "owned" if owned(name) and new else change(old, new), removed, added

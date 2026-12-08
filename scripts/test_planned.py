@@ -310,7 +310,7 @@ def test_ready_merge_request_plans_queue():
 def test_bump_entry_plans_an_approval_only_when_approvable():
     ready = facts(author="dependabot[bot]", entry={"bump": {"approve": True, "why": []}})
     assert actions(ready) == ["approve bump"]
-    assert planned.plan(KEY, ready)[0]["text"] == planned.bump_text(ready["pull"])
+    assert planned.plan(KEY, ready)[0]["text"] == planned.bump_text(ready["pull"], ready["entry"]["bump"])
     assert actions(facts(entry={"bump": {"approve": False, "why": ["CI red"]}})) == []
     assert actions({**ready, "reviews": [approval(BOT)]}) == []
 
@@ -479,7 +479,7 @@ def test_bump_waits_for_ci_then_plans():
             [item] = planned.plan(KEY, {**f, "bump_green": green})
             assert planned.is_note(item) and item["action"] == "approve bump" and item["detail"].startswith("waiting:")
         [item] = planned.plan(KEY, {**f, "bump_green": True})
-        assert item["action"] == "approve bump" and not planned.is_note(item) and item["text"] == planned.bump_text(f["pull"])
+        assert item["action"] == "approve bump" and not planned.is_note(item) and item["text"] == planned.bump_text(f["pull"], f["entry"]["bump"])
         assert actions({**f, "bump_green": True, "reviews": [approval(BOT)]}) == []
 
 
@@ -491,16 +491,24 @@ def test_bump_with_other_reasons_plans_nothing():
 
 
 def test_bump_text_names_in_code_spans():
-    text = planned.bump_text({**BUMP_PULL, "title": "Bump @vitejs/plugin-vue from 5.0.1 to 5.0.2"})
+    text = planned.bump_text({**BUMP_PULL, "title": "Bump @vitejs/plugin-vue from 5.0.1 to 5.0.2"}, {"kinds": {"@vitejs/plugin-vue": "patch"}})
     assert "`@vitejs/plugin-vue`" in text and text.count("@") == 1
     assert text == planned.BUMP_APPROVED.format(what="a patch update of `@vitejs/plugin-vue`")
     assert planned.BUMP_APPROVED == ("Looks good to me :raised_hands: Approved: {what}, CI is green, and the lockfile changes only what the bump brings in, "
                                      "from the official registries or, for our own packages, our own releases.")
-    assert planned.bump_text({**BUMP_PULL, "title": "Bump a from 1.0.0 to 1.1.0 and b from 2.0.0 to 2.0.1"}) == planned.BUMP_APPROVED.format(
+    assert planned.bump_text({**BUMP_PULL, "title": "Update dependency foo to v1.2.4"}, {"kinds": {"foo": "patch"}}) == planned.BUMP_APPROVED.format(
+        what="a patch update of `foo`")
+    assert planned.bump_text(BUMP_PULL, {"kinds": {"a": "patch", "b": "minor", "c": "patch"}}) == planned.BUMP_APPROVED.format(
+        what="a patch update of `a` and `c` and a minor update of `b`")
+
+
+def test_bump_text_without_kinds_reads_the_title():
+    # an entry saved before bump_of stored the kinds
+    assert planned.bump_text({**BUMP_PULL, "title": "Bump a from 1.0.0 to 1.1.0 and b from 2.0.0 to 2.0.1"}, {}) == planned.BUMP_APPROVED.format(
         what="a minor update of `a` and a patch update of `b`")
-    assert planned.bump_text({**BUMP_PULL, "title": "⬆️ Update music-assistant-models to 1.1.260"}) == planned.BUMP_APPROVED.format(
+    assert planned.bump_text({**BUMP_PULL, "title": "⬆️ Update music-assistant-models to 1.1.260"}, {"approve": True}) == planned.BUMP_APPROVED.format(
         what="an update of our own package `music-assistant-models`")
-    assert planned.bump_text({**BUMP_PULL, "title": "Update dependency foo to v1.2.4"}) == planned.BUMP_APPROVED.format(what="an update of `foo`")
+    assert planned.bump_text({**BUMP_PULL, "title": "Update dependency foo to v1.2.4"}, {}) == planned.BUMP_APPROVED.format(what="an update of `foo`")
 
 
 def test_board_create_settled_by_request_id():

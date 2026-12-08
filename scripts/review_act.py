@@ -589,7 +589,7 @@ def blockers(verdict, merges, points, hardware, changes, vendored, ours, problem
 
 
 def bump_of(entry, approval, answer, pull, repo, head, token):
-    """Whether the routine would approve this bump, and what stops it: the review's own blockers but NOT_HERE, and the bump rules'."""
+    """Whether the routine would approve this bump, what stops it (the review's own blockers but NOT_HERE, and the bump rules') and each package's kind."""
     if approval is None:
         return {"approve": False, "why": [BUMP_UNREAD]}
     try:
@@ -598,7 +598,7 @@ def bump_of(entry, approval, answer, pull, repo, head, token):
         runs = None  # a shadow-only read never stops a review
     rules = bump_check.problems(pull, approval[1], runs, answer.get("triage") or {})
     return {"approve": entry["verdict"] == "ready-to-merge" and entry["blocked"] == [NOT_HERE] and not rules,
-            "why": [*(item for item in entry["blocked"] if item != NOT_HERE), *rules]}
+            "why": [*(item for item in entry["blocked"] if item != NOT_HERE), *rules], "kinds": bump_check.kinds(pull, approval[1])}
 
 
 def approval_inputs(request, pull, statuses, token):

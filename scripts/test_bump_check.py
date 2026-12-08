@@ -472,3 +472,12 @@ def foo_manifest(old, new):
 ])
 def test_lockfile_versions_outrank_manifest_bounds(files, expected):
     assert bc.problems(pull(FOO), files, GREEN, NOTES) == expected
+
+
+def test_kinds_grade_each_name_as_problems_does():
+    renovate = lock("uv.lock", ' name = "foo"', '-version = "1.2.3"', '+version = "1.2.4"')
+    assert bc.kinds(pull("Update dependency foo to v1.2.4"), [renovate]) == {"foo": "patch"}
+    assert bc.kinds(pull("Update dependency foo to v1.2.4"), []) == {"foo": None}
+    assert bc.kinds(pull("Bump a from 1.0.0 to 1.1.0 and b from 2.0.0 to 3.0.0"), []) == {"a": "minor", "b": "major"}
+    assert bc.kinds(pull("⬆️ Update music-assistant-models to 1.1.260"), []) == {"music-assistant-models": "owned"}
+    assert bc.kinds(pull("Fix the player"), []) == {}
