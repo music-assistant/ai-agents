@@ -1,0 +1,60 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "10029abbecb6f7d1c6b7fc55b3457c1e8ae8fcce",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is true: `parse_value` stores the value on line 403 before `check_offered` runs on line 627, so a rejected value stays on the entry. But `update` raises, and the save fails. A config object is normally rebuilt from storage with `Config.parse` for each save, so the rejected value only stays on an object that is thrown away. It is still a cheap thing to tidy, not a realistic bug.",
+    "file": "music_assistant_models/config_entries.py",
+    "line": 627
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The description names three server flows that break under the new check. The checklist box for the linked server companion PR is not ticked, and no companion PR is linked. The project standard is to ship cross-repo changes models-first, with the paired consumer PR linked.",
+    "file": "music_assistant_models/config_entries.py",
+    "line": 626
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MarvinSchenkel! This makes `Config.update` reject a new value that is not one of the entry's enabled options, through the new `ConfigEntry.check_offered`. Stored values and resets to the default are still accepted, so a choice whose option has gone away keeps working. The check is small and well covered by tests, and reading stored values is untouched. One process point remains before this can go in.\n\n**Requested changes**\n\n1. [PROBLEM] The description lists three server flows that break under this check: SoundTouch `preset_search_result`, the openai_compatible `models` and `image_models`, and the audio source toggle. No companion server PR is linked, and that checklist item is not ticked. Please open and link the server PR that fixes those flows, so the models bump in server lands together with it. See the project's [models-first standard](https://github.com/music-assistant/models/pull/163#issuecomment-3867979673).",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": true,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The code is sound and tested. The only requested change is to link the server companion PR that fixes the three flows this check breaks, before the models bump."
+ },
+ "request_id": "models-513-issue-7519434644",
+ "seconds": 42.336656997000006,
+ "credits": 24.92606
+}
