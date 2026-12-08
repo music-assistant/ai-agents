@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3b157d5139e76afda34ce4b33b9a347023cb5418",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 338,
+   "explanation": "The track list can fit an edition of one album while an unchecked edition of another album with the same name goes unchecked. This happens with two albums of three editions each: the four lookups cover A1, B1, A2 and B2. A match on B is still returned, even though the docstring says the tracks must identify one release group. `edition_certain` only covers B's own editions, so a caller can't see that album A was never fully ruled out.",
+   "fix": "Return None, or at least mark the match as not certain, when any edition of another release group in `editions_by_group` was left out of `to_check`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All changes are inside the MusicBrainz provider. The refactored `_release_by_name` behaves as before: an incomplete or unparseable search now gives an empty list instead of None, and the release-group count check then returns None, just as it did before.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 1284
+  }
+ ],
+ "unread": [],
+ "summary": "A careful, well-tested addition that is not used yet. The only point is a minor gap: a match can be returned while an edition of another album with the same name was never checked. No schema numbers change, and none needs to.",
+ "request_id": "server-8770-issue-7518847312",
+ "seconds": 115.194293944,
+ "credits": 46.68268
+}
