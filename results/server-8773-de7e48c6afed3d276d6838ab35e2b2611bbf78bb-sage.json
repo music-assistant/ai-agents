@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "de7e48c6afed3d276d6838ab35e2b2611bbf78bb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1822,
+   "explanation": "Playback waits, one plugin at a time, for each plugin's `on_queue_start` to return, and there is no time limit. The exception handler only covers a plugin that raises, so a slow or hung plugin still delays or blocks playback. AI Radio's hook makes this a real case: its `_replan_queue` awaits `_prepare_runtime_tokens`, which on a cache miss makes the Open-Meteo weather request, so pressing play can wait for that request's timeout (20 s by default). Put a short `asyncio.timeout` around each hook call and log a plugin that takes too long, so a play action never waits on a plugin's network I/O.",
+   "principle": "A call made when the user presses play must not be able to hold up playback.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6332#discussion_r4015698180"
+  }
+ ],
+ "request_id": "server-8773-issue-7521395120",
+ "seconds": 194.59281178199998,
+ "credits": 92.70994
+}
