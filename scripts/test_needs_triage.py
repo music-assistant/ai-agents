@@ -964,6 +964,21 @@ def test_talk_after_a_refresh_starts_gets_a_refresh_while_routine_news_waits_for
     assert "server#2" not in gate.gh.gate["held"]
 
 
+def test_talk_a_refresh_judged_nothing_again_on_gets_another_until_three_did(monkeypatch):
+    gate = talk_gate()
+    for n in range(1, 4):
+        gate.run(monkeypatch, event="repository_dispatch", triage="github")
+        assert [d["action"] for d in gate.gh.review_dispatched] == ["refresh"] * n
+        gate.gh.end_run(gate.gh.review_dispatched[-1]["request_id"])  # lost: no entry
+        gate.gh.later(10)
+        gate.run(monkeypatch, event="repository_dispatch", triage="github")  # ends it, and gives its news back
+        assert gate.gh.gate["refreshes"] == {}
+        gate.gh.later(10)
+    assert gate.gh.gate["handled"]["server#2"] == gate.gh.gate["refreshes_ended"][gate.gh.review_dispatched[-1]["request_id"]]["started_at"]
+    gate.run(monkeypatch, event="repository_dispatch", triage="github")
+    assert len(gate.gh.review_dispatched) == 3
+
+
 def test_talk_while_a_refresh_runs_is_refreshed_after_it_although_the_routine_was_woken(monkeypatch):
     gate = talk_gate()
     gate.run(monkeypatch, event="repository_dispatch", triage="github")

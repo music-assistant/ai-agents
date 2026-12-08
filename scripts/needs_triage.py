@@ -570,7 +570,12 @@ def run_refreshes(gate, work, heads, triage_repo, token, save, since_of, routine
         before = set(gate["refreshes"])
         refreshes.follow(gate, runs, lambda r: responses.read(api, triage_repo, r["repo"], r["pr"], token), NOW)
         for rid in sorted(before - set(gate["refreshes"])):
-            log(f"{rid} ended: {gate['refreshes_ended'][rid]['outcome']}")
+            ended = gate["refreshes_ended"][rid]
+            log(f"{rid} ended: {ended['outcome']}")
+            # One that judged nothing again gives its news back, unless something else started on the PR since
+            key = rules.pr_of(ended)
+            if (since := refreshes.give_back(gate, rid)) and gate.get("handled", {}).get(key) == ended["started_at"]:
+                gate["handled"][key] = since
     drafts = {key for key, pr in heads.items() if pr["draft"]}
     for rid in refreshes.want(gate, work, {key: pr["head"] for key, pr in heads.items()}, drafts, NOW, since_of, judge_saved(triage_repo, token)):
         log(f"queued {rid}")
