@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3b157d5139e76afda34ce4b33b9a347023cb5418",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 326,
+   "explanation": "If an edition's release lookup raises InvalidDataError, the code skips it as though it had been checked and did not fit. `every_edition_checked` still counts it, so the match can be marked `edition_certain`, and a second album by the same name may be missed. `get_releases_by_barcode` treats a malformed row the opposite way: it makes the whole result unusable. Here a failed lookup should either return None or at least clear `edition_certain`.",
+   "principle": "Never silently swallow errors or anomalous data: don't collapse failures into None, a bool or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  }
+ ],
+ "request_id": "server-8770-issue-7518847312",
+ "seconds": 82.805679792,
+ "credits": 48.91492
+}
