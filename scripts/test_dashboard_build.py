@@ -1196,3 +1196,23 @@ def test_owning_main_keeps_the_routines_review_history(gh, monkeypatch):
         # Actions reviewed server#2's head: its own review_incomplete too
         assert {name: prs["server#2"][name] for name in HISTORY} == {**HISTORY, "merge_conflict": False, "review_incomplete": False}
     assert "full_review" not in gh.shadow("cache.json")["server#1"]["entry"]
+
+
+ACTED = {"board_offered": True, "hardware_test": {"value": "drafted", "at": "2026-12-04T10:00:00+00:00"}, "board_linked": [3],
+         "merge_request": {"head": OLD, "by": "alice", "outcome": "success"}, "board_created": "https://github.com/music-assistant/backlog/issues/3"}
+
+
+def test_owning_main_keeps_the_routines_records_of_its_actions_unless_the_ledger_has_newer(gh, monkeypatch):
+    owning(gh, monkeypatch)
+    reviewed(gh, 1)
+    routine(gh, {"server#1": routine_entry(**ACTED)})
+    for _ in range(2):  # the second run reads them back from the build's own main
+        assert build.main([]) == 0
+        assert {name: on_main(gh, "state.json")["prs"]["server#1"].get(name) for name in ACTED} == ACTED
+        gh.later(60)
+    hardware_ask(gh)
+    gh.prs["server#1"]["updated_at"] = "2026-12-05T09:00:00Z"
+    assert build.main([]) == 0
+    entry = on_main(gh, "state.json")["prs"]["server#1"]
+    assert entry["hardware_test"] == {"value": "asked", "at": on_main(gh, "state.json")["last_run_at"]}  # the ledger's
+    assert {name: entry[name] for name in ACTED if name != "hardware_test"} == {k: v for k, v in ACTED.items() if k != "hardware_test"}

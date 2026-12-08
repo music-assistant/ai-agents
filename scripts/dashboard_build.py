@@ -65,6 +65,8 @@ ASKED, REPLY = 2000, 4000  # characters of each, so that replies.json stays far 
 RUN_GRACE = timedelta(minutes=75)  # how long a routine run told to act may still be acting, unless it saved its state before
 # The review history review_gather.last_review reads from main's state.json, kept there while the build owns main
 HISTORY = ("full_review", "findings", "last_run_reviewed", "merge_conflict", "review_incomplete", "skipped_files")
+# The routine's records of its actions, carried from main's entry where the ledger has none, so that a rollback still finds them
+ACTED = ("board_offered", "hardware_test", "board_linked", "merge_request", "board_created")
 
 
 def log(msg):
@@ -94,6 +96,11 @@ def history(theirs, own):
         return {}
     mine = {"merge_conflict", *(["review_incomplete"] if own.get("reviewed_head_sha") else [])}
     return {name: theirs[name] for name in HISTORY if name in theirs and name not in mine}
+
+
+def acted(theirs):
+    """The ACTED fields of main's entry."""
+    return {name: theirs[name] for name in ACTED if name in theirs} if isinstance(theirs, dict) else {}
 
 
 def workflow_runs(token, workflow):
@@ -454,8 +461,8 @@ def main(argv):
     prs.update({key: item["entry"] for key, item in built.items()})
     if owns_main:  # the routine's review history and its own records of the actions, so that review_gather and a rollback find them
         merges, main_prs = poller.get("merge_requests") or {}, (routine_state or {}).get("prs") or {}
-        prs.update({key: {**prs[key], **history(main_prs.get(key), prs[key]), **action_ledger.routine_fields(ledger, key, merges.get(key))}
-                    for key in built})
+        prs.update({key: {**prs[key], **history(main_prs.get(key), prs[key]), **acted(main_prs.get(key)),
+                          **action_ledger.routine_fields(ledger, key, merges.get(key))} for key in built})
     state = {"last_run_at": now.isoformat(), "prs": prs}
     state_file.prune(state, set(built), now)
     previous = {key: item["entry"] for key, item in cache.items()}
