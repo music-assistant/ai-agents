@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7a09ec8f93a9afcdde850d4593ef7e99336660d3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 1101,
+   "explanation": "The private `_album_musicbrainz_lookup` has a multi-line docstring with a `:param` list. The team guidelines ask for one-line docstrings on private methods. The public `mark_album_for_musicbrainz_link` docstring also describes internal bookkeeping rather than what a caller needs.",
+   "fix": "Give the private helper a one-line docstring. Cut the public docstring down to what it does for the caller."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_set_track_album` now always reads the existing album_tracks row, where before it only did so when neither overwrite nor a disc subtitle was given. It marks the album only when that row is missing, so re-saving or overwriting a track that is already on the album leaves the album's lookup marker alone.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2178
+  },
+  {
+   "fact": "The album link step writes its tracks back through `update_item_in_library` while their album relation already exists, so an album's own lookup never marks it due again and cannot cause an endless re-lookup.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1336
+  },
+  {
+   "fact": "Track merges copy album relations with INSERT OR IGNORE instead of `_set_track_album`, so `merge_recording_duplicates` during a lookup does not trigger the new marking.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 4552
+  },
+  {
+   "fact": "Clearing the marker only affects albums that are already identified and looked up. The link run picks them up again through the `marker ISNULL` selection, in its usual paced batch.",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 1243
+  }
+ ],
+ "unread": [],
+ "summary": "Tracks that join an album already matched on MusicBrainz now make the album due for the next link run, and the race from the earlier review is handled. The link run's existing selection, pacing and batch limits cover the change. Only a minor docstring point remains.",
+ "request_id": "server-8768-push-7a09ec8f93a9",
+ "seconds": 168.45655394200003,
+ "credits": 76.84108
+}
