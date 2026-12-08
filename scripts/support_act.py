@@ -82,6 +82,18 @@ def act(request, gathered, result, tokens):
             save()
             raise RuntimeError("Discord didn't take what went wrong")
 
+    def hand_over():
+        """The fixed held status and needs-attention, so the sweep never reminds a reporter nobody answered. off or muted
+        instead when it may not post."""
+        comments = issue_comments(number, bot)
+        if stop := halted():
+            return stop
+        found = support_status.find(comments)
+        old = support_status.parse(found["body"]) if found else {}
+        write_status(number, found, support_status.render(status_state(old, None, HELD_STATUS, request, comments, False), HELD_STATUS), bot)
+        labelled(relabel(number, [NEEDS_TEAM], [WAITING_USER], bot))
+        return None
+
     if stop := halted():
         return end(stop)
     if not (isinstance(gathered, dict) and gathered.get("issue") == number):
@@ -105,13 +117,8 @@ def act(request, gathered, result, tokens):
                 return end(stop)
             there = write(REPO, number, None, body(LOST_LINE, rid, "lost"), bot)
         entry["posted"] = [there]
-        comments = issue_comments(number, bot)
-        if stop := halted():
+        if stop := hand_over():
             return end(stop)
-        found = support_status.find(comments)
-        old = support_status.parse(found["body"]) if found else {}
-        write_status(number, found, support_status.render(status_state(old, None, HELD_STATUS, request, comments, False), HELD_STATUS), bot)
-        labelled(relabel(number, [NEEDS_TEAM], [WAITING_USER], bot))
         tell("couldn't finish answering")
         return end("failed")
 
@@ -128,8 +135,12 @@ def act(request, gathered, result, tokens):
         status = support_status.render(status_state(support_status.parse(found["body"]) if found else {}, answer, visible, request, comments, asks),
                                        visible)
     except Refused as err:
+        entry["summary"] = REFUSED.format(word=err)
+        save()
+        if stop := hand_over():
+            return end(stop)
         tell(f"refused an answer ({err}) on")
-        return end("failed", summary=REFUSED.format(word=err))
+        return end("failed")
 
     save()
     if text is not None and not held:

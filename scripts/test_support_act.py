@@ -143,7 +143,7 @@ def test_text_that_mentions_copilot_or_strangers_or_links_away_is_cleaned_or_ref
 
 def test_a_reply_that_closes_as_a_duplicate_is_refused(fake):
     out = act(fake, ok(says(reply="Duplicate of #3")))
-    assert out["outcome"] == "failed" and fake.posted == [] and fake.labelled == []
+    assert out["outcome"] == "failed" and replies(fake) == [] and "duplicate" not in labels(fake)
     assert len(fake.discord) == 1 and "support#7" in fake.discord[0] and "command" in fake.discord[0]
 
 
@@ -298,11 +298,12 @@ def test_codeowners_are_mentioned_only_when_asked_and_only_from_gathered(fake):
     assert texts(fake)[-1] == "@sonosdev, could you look? carol too, and @erin and @bob."
 
 
-def test_a_token_shaped_reply_posts_nothing_and_tells_discord(fake):
+def test_a_token_shaped_reply_posts_no_reply_and_tells_discord(fake):
     out = act(fake, ok(says(reply=f"Use this: {TOKEN}")))
-    assert out["outcome"] == "failed" and fake.posted == [] and fake.labelled == []
+    assert out["outcome"] == "failed" and replies(fake) == []
     assert len(fake.discord) == 1 and "token" in fake.discord[0] and RID in fake.discord[0]
     assert TOKEN not in json.dumps(fake.responses) and TOKEN not in fake.discord[0]
+    assert all(TOKEN not in c["body"] for c in fake.comments["support"])
 
 
 def test_the_status_comment_is_edited_never_a_second_one_made(fake):
@@ -387,15 +388,35 @@ def test_an_answer_that_fails_against_the_real_gathered_record_is_a_failed_write
     assert out["outcome"] == "failed" and texts(fake) == [LOST]
 
 
-def test_a_status_that_cant_be_rendered_posts_nothing_and_tells_discord(fake):
+def test_a_status_that_cant_be_rendered_posts_no_reply_and_tells_discord(fake):
     out = act(fake, ok(says(status={"summary": f"Their key is {TOKEN}", "waiting_on": "reporter", "cause": None})))
-    assert out["outcome"] == "failed" and fake.posted == [] and fake.labelled == [] and fake.edits == []
-    assert len(fake.discord) == 1 and "token" in fake.discord[0] and TOKEN not in json.dumps(fake.responses)
+    assert out["outcome"] == "failed" and replies(fake) == []
+    assert len(fake.discord) == 1 and "token" in fake.discord[0]
+    assert TOKEN not in json.dumps(fake.responses) and all(TOKEN not in c["body"] for c in fake.comments["support"])
 
 
 def test_a_forged_marker_in_the_reply_is_refused(fake):
     out = act(fake, ok(says(reply=f"Thanks! {pr.marker(RID, 'issue', 'reply')}")))
-    assert out["outcome"] == "failed" and fake.posted == [] and "marker" in fake.discord[0]
+    assert out["outcome"] == "failed" and replies(fake) == [] and "marker" in fake.discord[0]
+
+
+def test_a_refused_answer_hands_the_issue_to_the_team(fake):
+    fake.issues[NUMBER]["labels"] = [{"name": name} for name in ("triage", "bug", "waiting-for-user")]
+    out = act(fake, ok(says(reply="Duplicate of #3")))
+    assert out["outcome"] == "failed" and replies(fake) == []
+    [comment] = statuses(fake)
+    assert comment["body"].split(support_status.MARKER)[0] == f"{NOTE}\n\n**Status:** A maintainer will look at this.\n\n**Waiting on:** a maintainer\n\n"
+    assert support_status.parse(comment["body"])["waiting_on"] == "team"
+    assert labels(fake) == ["bug", "needs-attention", "triage"]
+    assert entry(fake)["labels"]["added"] == ["needs-attention"] and "waiting-for-user" in entry(fake)["labels"]["removed"]
+    act(fake, ok(says(reply="Duplicate of #3")))
+    assert len(statuses(fake)) == 1 and replies(fake) == []
+
+
+def test_a_refused_answer_on_an_issue_muted_meanwhile_changes_nothing(fake):
+    fake.when(f"{SUPPORT}issues/7/comments", lambda: fake.support["issues"]["7"].update(muted=True))
+    assert act(fake, ok(says(reply="Duplicate of #3")))["outcome"] == "muted"
+    assert fake.posted == [] and fake.labelled == [] and entry(fake)["outcome"] == "muted"
 
 
 def test_a_marker_someone_else_posted_doesnt_stop_the_reply(fake):
@@ -410,7 +431,9 @@ def test_discord_that_doesnt_take_the_failure_leaves_the_entry_posting(fake):
     fake.discord_down = True
     with pytest.raises(RuntimeError):
         act(fake, ok(says(reply=f"Use this: {TOKEN}")))
-    assert entry(fake)["outcome"] == "posting" and fake.posted == []
+    assert entry(fake)["outcome"] == "posting" and replies(fake) == []
+    fake.discord_down = False
+    assert act(fake, ok(says(reply=f"Use this: {TOKEN}")))["outcome"] == "failed" and len(statuses(fake)) == 1
 
 
 def test_main_checks_the_inputs_against_the_request(fake, monkeypatch, tmp_path):
