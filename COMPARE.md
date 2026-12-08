@@ -1,4 +1,4 @@
-# Compare, 2026-12-08 01:19 UTC
+# Compare, 2026-12-08 02:23 UTC
 
 - PRs compared: 64
 - Carried over: 35
@@ -103,7 +103,9 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only here
 
+- desktop-app#278
 - frontend#3369
+- frontend#3596
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
