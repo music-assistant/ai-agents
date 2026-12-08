@@ -212,26 +212,33 @@ def test_token_shaped_text_anywhere_is_removed_before_the_box_is_handed_over(fak
     assert "[removed]" in read(fake, "issue.md") and "[removed]" in read(fake, "docs.md") and "[removed]" in read(fake, "related.md")
 
 
-@pytest.mark.parametrize("failing", ["index and search", "embedding"])
-def test_an_index_search_or_embedding_that_fails_leaves_one_fixed_line_and_the_rest_of_the_box(fake, failing):
+def test_an_index_or_search_that_fails_leaves_one_fixed_line_and_the_rest_of_the_box(fake):
     ma = support_gather.load_ma_triage()
 
     def broken(*args, **more):
         raise RuntimeError("broken in the test")
 
-    if failing == "embedding":
-        fake.mp.setattr(ma.embeddings, "embed_text", broken)
-    else:
-        fake.mp.setattr(ma.embeddings, "load_index", broken)
-        fake.broken.update({"repos/music-assistant/server/releases", "search/issues"})
+    fake.mp.setattr(ma.embeddings, "load_index", broken)
+    fake.broken.update({"repos/music-assistant/server/releases", "search/issues"})
     assert gather(fake, models="models-token")["write"] is True
-    broke = ("docs.md", "related.md") + (("server.md",) if failing != "embedding" else ())
-    for name in broke:
+    for name in ("docs.md", "related.md", "server.md"):
         assert read(fake, name) == "Not available this run.\n"
     assert len(list(fake.box.iterdir())) == 18
     assert "Reported version: 2.9.5" in read(fake, "facts.md") and "comment-103" in read(fake, "thread.md")
-    if failing == "embedding":
-        assert "Latest stable" in read(fake, "server.md")
+
+
+def test_an_embedding_that_fails_ranks_docs_and_related_on_words(fake):
+    ma = support_gather.load_ma_triage()
+
+    def broken(*args, **more):
+        raise RuntimeError("broken in the test")
+
+    fake.mp.setattr(ma.embeddings, "embed_text", broken)
+    assert gather(fake, models="models-token")["write"] is True
+    docs, related = read(fake, "docs.md"), read(fake, "related.md")
+    assert "lexical" in docs and docs.index(DOC_SONOS) < docs.index(DOC_SPOTIFY)
+    assert "lexical" in related and "#42" in related and "#43" not in related
+    assert "Latest stable" in read(fake, "server.md")
 
 
 def test_an_oversized_thread_keeps_the_newest_comments_whole_under_the_cap(fake):

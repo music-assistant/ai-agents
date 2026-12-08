@@ -10,7 +10,8 @@ by git with no token, as respond_gather fetches a PR's code; what of it holds a 
 Environment:
   REQUEST            the dispatch's request: base64 of its JSON, as support_router.py sends it
   READ_TOKEN         a token that can read the public repos and this one
-  GH_MODELS_TOKEN    a token for GitHub Models, for the one embedding; without it docs and similar posts are ranked on words
+  GH_MODELS_TOKEN    a token for GitHub Models, for the one embedding; without it, or when the call fails, docs and similar posts are
+                     ranked on words
   SUPPORT_SCRIPTS    the folder that holds support's ma_triage
   WRITER_MODEL       the writer's model, for the box's model.txt
   GPT_MODEL          the check's model, for the box's check-model.txt
@@ -112,11 +113,9 @@ def gather(request, box, token, models_token):
     try:
         vector = ma.embeddings.embed_text(f"{title}\n\n{body}".strip(), token=models_token) if models_token else None
     except Exception:
-        put(box, "docs.md", UNAVAILABLE)
-        put(box, "related.md", UNAVAILABLE)
-    else:
-        put(box, "docs.md", optional(lambda: docs_text(ma, gh, title, body, vector)))
-        put(box, "related.md", optional(lambda: related_text(ma, gh, title, body, number, vector, set(builtin))))
+        vector = None  # ranked on words, as without the models token
+    put(box, "docs.md", optional(lambda: docs_text(ma, gh, title, body, vector)))
+    put(box, "related.md", optional(lambda: related_text(ma, gh, title, body, number, vector, set(builtin))))
     version = (diag.system.version if diag else None) or ma.template.extract_version(body)
     put(box, "server.md", optional(lambda: server_text(ma, number, version, builtin, token)))
     put(box, "status.json", json.dumps(status, indent=1))
