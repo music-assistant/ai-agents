@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ba2fe3d301a010ae037a6e3da58ca0a389dd463f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/recommendations/controller.py",
+   "line": 252,
+   "explanation": "The team's guidelines say a private helper's docstring should be one line with no parameter list. The new `_split_row_filters` docstring has `:param:` and `:returns:` sections.",
+   "fix": "Cut the docstring down to one line, such as \"Split a row's browse path into its row id, provider filter and hide-played flag.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of `RecommendationsController.browse` is `MusicController.browse`, and it passes the sub path through unchanged. A row id changes only when the path ends in a suffix made entirely of `providers=` and `hide_played=true` filters after a `?`, so existing row paths, including ones with their own `?` or `/`, resolve as before.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1188
+  },
+  {
+   "fact": "The back folder uses the part before the first `/` in the sub path as the provider. A filter suffix comes after the row id, so the back link still points to the provider's row list.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1155
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is small and well tested: only a suffix made entirely of row filters is split off, and no schema bump is needed because no API signature changed. One optional docstring point.",
+ "request_id": "server-8780-push-ba2fe3d301a0",
+ "seconds": 35.62052270299999,
+ "credits": 20.1317
+}
