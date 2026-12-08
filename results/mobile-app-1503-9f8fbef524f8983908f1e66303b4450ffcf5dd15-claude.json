@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9f8fbef524f8983908f1e66303b4450ffcf5dd15",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/composeResources/values/strings.xml",
+   "line": 51,
+   "explanation": "The four new `add_by_url_*` strings sit between `action_refresh_item` and `action_remove`, so they break the file's alphabetical order.",
+   "fix": "Move them after the `action_*` block, where `add_by_url_*` sorts."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/feature-parity-report.md",
+   "line": 129,
+   "explanation": "The parity report still lists \"Add a radio or a track by URL\" as Missing for the app, and section 7 (line 637) still lists it as remaining work.",
+   "fix": "Mark the row as Parity and remove it from the missing-features list."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
+   "line": 1402,
+   "explanation": "No test covers the new `Builtin` request builders, including the fallback that uses the URL as the name when the name is blank. Other builders have tests, such as `RadioStationRequestTest`.",
+   "fix": "Add a small commonTest for `addRadio` and `addTrack`, checking the args and the blank-name fallback."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PR only adds code: a new `Builtin` request object, a new view-model method, a new dialog and an optional `onAddByUrl` parameter that defaults to null. No existing behavior changes.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/library/LibraryListScreen.kt",
+   "line": 196
+  },
+  {
+   "fact": "On success, the list refreshes through the existing `MediaItemChange.Added` collector, which runs `loadFirstPage` when the added item's type matches the listed type.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/library/LibraryListViewModel.kt",
+   "line": 163
+  }
+ ],
+ "unread": [],
+ "summary": "A small, self-contained feature that follows the existing scope gating and the event-driven list refresh. There are three minor points: string order, the parity report not being updated, and no test for the new request builders.",
+ "request_id": "mobile-app-1503-push-eb91961d9a58",
+ "seconds": 58.30880424900002,
+ "credits": 32.62762
+}
