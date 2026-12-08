@@ -1,0 +1,53 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "60653aac987311680c7f2fa7b678b1f03ada26fa",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "helpers/util.py already has get_primary_ip_address_from_zeroconf, which prefers IPv4 and leaves out loopback, link-local and unspecified addresses. The repo standard 'Reuse over reimplementation' asks providers to use the shared helpers. The mDNS path reimplements this, so only the link-local-only fallback is new.",
+    "file": "music_assistant/providers/yandex_station/provider.py",
+    "line": 273
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @trudenboy! This updates the Yandex Station provider to v1.8.0. When a station advertises a link-local address (169.254.x.x or fe80::) first, the Glagol host is now taken from another address, both in Quasar discovery and in mDNS discovery. Tests cover both paths. The fix is small and well aimed. One change is needed, and since this is a player provider it also needs a test on a real Yandex Station.\n\n**Requested changes**\n\n1. [PROBLEM] The mDNS path in `music_assistant/providers/yandex_station/provider.py:273` filters addresses with its own code. The shared helper `get_primary_ip_address_from_zeroconf` in `music_assistant/helpers/util.py` already prefers IPv4 and leaves out loopback, link-local and unspecified addresses. Use the shared helper there, and fall back to `select_preferred_ip(info.addresses)` only when it returns `None`, so a station that advertises only a link-local address is still tried. Per the project's standards, providers should use the shared helpers rather than reimplement them ([AGENTS.md](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md)).",
+  "inline": [
+   {
+    "file": "music_assistant/providers/yandex_station/provider.py",
+    "line": 273,
+    "body": "[PROBLEM] `get_primary_ip_address_from_zeroconf(info)` in `helpers/util.py` already prefers IPv4 and leaves out loopback, link-local and unspecified addresses. Use it here, and fall back to `select_preferred_ip(info.addresses)` only when it returns `None`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Yandex Station speaker",
+   "bugfix": true,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A focused bug fix for link-local Glagol hosts. The mDNS path should use the shared zeroconf IP helper, and the change still needs a test on a real Yandex Station."
+ },
+ "request_id": "server-8760-push-60653aac9873",
+ "seconds": 30.150844622000022,
+ "credits": 19.13322
+}
