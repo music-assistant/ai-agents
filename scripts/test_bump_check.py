@@ -290,6 +290,14 @@ def test_added_version_must_be_the_titles():
     assert bc.problems(pull(FOO), files, GREEN, NOTES) == ["foo: the lockfile's new version isn't the title's 1.2.4"]
 
 
+
+def test_removed_version_must_be_the_titles():
+    files = [foo_lock('-version = "0.9.0"', '+version = "1.2.4"')]
+    assert bc.problems(pull(FOO), files, GREEN, NOTES) == ["foo: the lockfile's old version isn't the title's 1.2.3"]
+    assert bc.problems(pull(FOO), [foo_lock('+version = "1.2.4"')], GREEN, NOTES) == []  # a newly added line removes nothing
+    models = lock("requirements.txt", "-music-assistant-models==1.0.0", "+music-assistant-models==1.1.260")
+    assert bc.problems(pull("Bump music-assistant-models from 1.1.259 to 1.1.260"), [models], GREEN, {}) ==         ["music-assistant-models: the lockfile's old version isn't the title's 1.1.259"]
+
 def test_no_added_version_is_a_problem():
     files = [foo_lock('+sdist = { url = "https://files.pythonhosted.org/foo.tgz" }')]
     assert bc.problems(pull(FOO), files, GREEN, NOTES) == ["foo: the lockfile doesn't show the new version"]

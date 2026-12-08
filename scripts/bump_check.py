@@ -318,9 +318,11 @@ def problems(pull, files, check_runs, triage):
     why = []
     for name, old, new in found:
         removed, added = versions(files, name)
+        old, new = (v[1:] if v and v[0] in "vV" else v for v in (old, new))
         if old is None and len(removed) == 1:
             (old,) = removed  # renovate's title gives only the new version
-        new = new[1:] if new and new[0] in "vV" else new
+        elif old is not None and removed and old not in removed:
+            why.append(f"{name}: the lockfile's old version isn't the title's {old}")
         kind = "owned" if owned(name) and new else change(old, new)
         if kind is None:
             why.append(f"{name}: the version change can't be read")
