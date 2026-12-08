@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cf4e17ff8bff2b115371678d5fdaeaf629f773a4",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/zvuk_music/provider.py",
+   "line": 714,
+   "explanation": "The client's update_playlist logs the API error and returns False instead of raising (api_client.py line 565), and both new move methods ignore that result. When the update fails, the controller still reports success and the playlist quietly keeps its old order.",
+   "fix": "Raise an error such as InvalidDataError or ProviderUnavailableError when update_playlist returns False, in both move_playlist_track and move_playlist_tracks."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the Zvuk provider and its tests change. The shared helper move_playlist_block is reused unchanged, and its validation matches the base class contract for move_playlist_tracks.",
+   "file": "music_assistant/helpers/playlists.py",
+   "line": 673
+  }
+ ],
+ "unread": [],
+ "summary": "This PR does what backlog#234 asks: the remove fix was already in, and the move uses update_playlist with the shared block-move helper and has tests. One minor point: the new move methods don't report a failed update_playlist call.",
+ "request_id": "server-8749-push-cf4e17ff8bff",
+ "seconds": 43.26105042900001,
+ "credits": 27.96628
+}
