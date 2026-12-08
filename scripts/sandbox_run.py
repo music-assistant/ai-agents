@@ -89,8 +89,9 @@ def support():
     """Ask the writer for its answer to a support issue, and the check whether it may be posted; once more each when the check asks for
     a revision. Returns the exit code.
 
-    Writes to BOT_OUT/result.json: the writer's status, the answer (None when the writer failed), check (post or hold, and why; None when
-    there's no answer), seconds and credits. Anything but post after the second check is hold."""
+    Writes to BOT_OUT/result.json: the writer's status, the answer (None when the writer failed), first_reply (the first answer's reply
+    when a revision replaced it, else None), check (post or hold, why, and the status of the check's own run; None when there's no
+    answer), seconds and credits. Anything but post after the second check is hold."""
     from support_answer import answer_errors, check_errors
     box, out, here = Path.cwd(), Path(os.environ["BOT_OUT"]), Path(__file__).resolve().parent
     prompt, asked = ((here / name).read_text(encoding="utf-8") for name in ("support.md", "support-check.md"))
@@ -108,7 +109,7 @@ def support():
         return runs[-1]
 
     written = step("writer", prompt, writer, SUPPORT_SECONDS, shape)
-    answer, verdict = written["answer"], None
+    answer, verdict, first_reply = written["answer"], None, None
     if written["status"] == "ok":
         for turn in ("check", "recheck"):
             save(box / "draft.json", answer)
@@ -120,10 +121,10 @@ def support():
             rewritten = step("rewrite", prompt + REVISE.format(said=said), writer, SUPPORT_SECONDS, shape)
             if rewritten["status"] != "ok":
                 break
-            answer = rewritten["answer"]
-        verdict = {"verdict": "post" if verdict["verdict"] == "post" else "hold", "reason": verdict["reason"]}
+            answer, first_reply = rewritten["answer"], answer["reply"]
+        verdict = {"verdict": "post" if verdict["verdict"] == "post" else "hold", "reason": verdict["reason"], "status": checked["status"]}
     credits = [one["credits"] for one in runs]
-    result = {"status": written["status"], "answer": answer, "check": verdict, "seconds": time.monotonic() - began,
+    result = {"status": written["status"], "answer": answer, "first_reply": first_reply, "check": verdict, "seconds": time.monotonic() - began,
               "credits": None if None in credits else sum(credits), **({"reason": written["reason"]} if written["status"] == "exit" else {})}
     save(out / "result.json", result)
     return 0 if result["status"] == "ok" else 1

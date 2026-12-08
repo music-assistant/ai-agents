@@ -1069,8 +1069,8 @@ def support_runs(support_box, monkeypatch):
 def test_support_posts_what_the_check_lets_through(support_runs, support_box):
     code, result, calls = support_runs(SUPPORT_ANSWER, {"verdict": "post", "reason": "Fine.", "text": None})
     assert code == 0 and result["status"] == "ok" and result["answer"] == SUPPORT_ANSWER
-    assert result["check"] == {"verdict": "post", "reason": "Fine."} and result["credits"] == 4.0 and result["seconds"] >= 0
-    assert set(result) == {"status", "answer", "check", "seconds", "credits"}
+    assert result["check"] == {"verdict": "post", "reason": "Fine.", "status": "ok"} and result["credits"] == 4.0 and result["seconds"] >= 0
+    assert set(result) == {"status", "answer", "first_reply", "check", "seconds", "credits"} and result["first_reply"] is None
     writer, check = calls
     out = support_box / "out"
     assert (writer["prompt"], writer["model"], writer["seconds"], writer["out"], writer["name"]) == ("THE PROMPT support.md é", "claude-opus-5.5", 480, out / "writer", "writer")
@@ -1091,14 +1091,15 @@ def test_the_writers_answer_is_checked_against_the_providers_of_the_box(support_
 
 def test_a_check_that_holds_holds_at_once(support_runs):
     code, result, calls = support_runs(SUPPORT_ANSWER, {"verdict": "hold", "reason": "The thread is heated.", "text": None})
-    assert code == 0 and result["check"] == {"verdict": "hold", "reason": "The thread is heated."} and result["answer"] == SUPPORT_ANSWER
-    assert len(calls) == 2
+    assert code == 0 and result["check"] == {"verdict": "hold", "reason": "The thread is heated.", "status": "ok"} and result["answer"] == SUPPORT_ANSWER
+    assert len(calls) == 2 and result["first_reply"] is None
 
 
 def test_a_revision_is_written_once_and_checked_again(support_runs, support_box):
     code, result, calls = support_runs(SUPPORT_ANSWER, {"verdict": "revise", "reason": "Say thanks.", "text": "Thanks! Could you ..."}, REVISED,
                                        {"verdict": "post", "reason": "Fine now.", "text": None})
-    assert code == 0 and result["answer"] == REVISED and result["check"] == {"verdict": "post", "reason": "Fine now."} and result["credits"] == 8.0
+    assert code == 0 and result["answer"] == REVISED and result["check"] == {"verdict": "post", "reason": "Fine now.", "status": "ok"} and result["credits"] == 8.0
+    assert result["first_reply"] == SUPPORT_ANSWER["reply"]
     rewrite, recheck = calls[2:]
     assert rewrite["prompt"].startswith("THE PROMPT support.md é\n") and "Say thanks." in rewrite["prompt"] and "Thanks! Could you ..." in rewrite["prompt"]
     assert (rewrite["model"], rewrite["seconds"], rewrite["out"], rewrite["name"]) == ("claude-opus-5.5", 480, support_box / "out/rewrite", "rewrite")
@@ -1109,26 +1110,34 @@ def test_a_revision_is_written_once_and_checked_again(support_runs, support_box)
 @pytest.mark.parametrize("second", ["revise", "hold"])
 def test_after_a_revision_only_post_posts(support_runs, second):
     _, result, calls = support_runs(SUPPORT_ANSWER, {"verdict": "revise", "reason": "a", "text": None}, REVISED, {"verdict": second, "reason": "b", "text": None})
-    assert result["check"] == {"verdict": "hold", "reason": "b"} and result["answer"] == REVISED and len(calls) == 4
+    assert result["check"] == {"verdict": "hold", "reason": "b", "status": "ok"} and result["answer"] == REVISED and len(calls) == 4
+    assert result["first_reply"] == SUPPORT_ANSWER["reply"]
 
 
 @pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape"])
 def test_a_revision_that_fails_holds_the_first_answer(support_runs, status):
     code, result, calls = support_runs(SUPPORT_ANSWER, {"verdict": "revise", "reason": "a", "text": None}, {"status": status, "answer": None})
-    assert code == 0 and result["answer"] == SUPPORT_ANSWER and result["check"] == {"verdict": "hold", "reason": "a"} and len(calls) == 3
+    assert code == 0 and result["answer"] == SUPPORT_ANSWER and result["check"] == {"verdict": "hold", "reason": "a", "status": "ok"} and len(calls) == 3
+    assert result["first_reply"] is None
 
 
 @pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape"])
 def test_a_check_that_fails_holds(support_runs, status):
     code, result, calls = support_runs(SUPPORT_ANSWER, {"status": status, "answer": None})
-    assert code == 0 and result["answer"] == SUPPORT_ANSWER and result["check"] == {"verdict": "hold", "reason": "The check gave no usable answer."}
-    assert len(calls) == 2
+    assert code == 0 and result["answer"] == SUPPORT_ANSWER and len(calls) == 2
+    assert result["check"] == {"verdict": "hold", "reason": "The check gave no usable answer.", "status": status}
+
+
+@pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape"])
+def test_a_recheck_that_fails_says_so(support_runs, status):
+    _, result, calls = support_runs(SUPPORT_ANSWER, {"verdict": "revise", "reason": "a", "text": None}, REVISED, {"status": status, "answer": None})
+    assert result["check"] == {"verdict": "hold", "reason": "The check gave no usable answer.", "status": status} and len(calls) == 4
 
 
 @pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape"])
 def test_a_writer_that_fails_has_no_answer_and_no_check(support_runs, status):
     code, result, calls = support_runs({"status": status, "answer": None, **({"reason": "rate-limited"} if status == "exit" else {})})
-    assert code == 1 and (result["status"], result["answer"], result["check"], len(calls)) == (status, None, None, 1)
+    assert code == 1 and (result["status"], result["answer"], result["check"], result["first_reply"], len(calls)) == (status, None, None, None, 1)
     assert result.get("reason") == ("rate-limited" if status == "exit" else None)
 
 
