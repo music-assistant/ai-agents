@@ -127,7 +127,8 @@ def act(request, gathered, result, tokens):
     write_status(number, support_status.find(comments), status, bot)
     if held:
         reason = check.get("reason") if isinstance(check, dict) else None
-        return end("held", draft=text, check_reason=short(reason) if isinstance(reason, str) else "")
+        return end("held", draft=text, first_reply=first_reply(result.get("first_reply"), people),
+                   check_reason=short(reason) if isinstance(reason, str) else "")
     entry["labels"] = set_labels(number, answer, gathered, bot)
     return end("done")
 
@@ -138,6 +139,16 @@ def usable(result, gathered):
         return None
     answer = result.get("answer")
     return None if answer_errors(answer, gathered) else answer
+
+
+def first_reply(text, people):
+    """The reply a revision replaced, cleaned as the draft is; None when there is none or it is refused."""
+    if not isinstance(text, str) or not text.strip():
+        return None
+    try:
+        return clean(text, people)
+    except Refused:
+        return None
 
 
 def is_muted(number, triage, token):

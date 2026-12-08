@@ -190,6 +190,17 @@ def test_hold_posts_nothing_on_the_issue_and_keeps_the_draft_in_the_entry(fake):
     assert state["asks"] == 0 and state["waiting_on"] == "team" and state["verdict"] == "NEEDS_REPORTER_INFO" and state["confidence"] == "likely"
 
 
+def test_a_held_revision_keeps_the_first_reply_beside_the_draft(fake):
+    result = ok(says(reply="Thanks! Could you attach the diagnostics, @dave?"), check="hold", reason="Still vague.")
+    out = act(fake, {**result, "first_reply": "Attach the diagnostics, @stranger."})
+    assert out["outcome"] == "held" and replies(fake) == []
+    assert out["draft"] == "Thanks! Could you attach the diagnostics, @dave?" and out["first_reply"] == "Attach the diagnostics, stranger."
+    assert entry(fake)["first_reply"] == out["first_reply"]
+    assert act(fake, ok(check="hold"), request=asked(request_id="support-7-reply-502"))["first_reply"] is None
+    out = act(fake, {**ok(check="hold"), "first_reply": f"Use {TOKEN}"}, request=asked(request_id="support-7-reply-503"))
+    assert out["outcome"] == "held" and out["first_reply"] is None and TOKEN not in json.dumps(fake.responses)
+
+
 def test_anything_but_post_from_the_check_holds(fake):
     result = ok()
     result["check"] = {"verdict": "Post", "reason": 5}

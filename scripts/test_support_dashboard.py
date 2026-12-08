@@ -86,6 +86,19 @@ def test_held_rows_show_the_draft_and_the_reason_inside_details():
     assert all(line.startswith("  ") or not line for line in details.split("\n")[1:])
 
 
+def test_a_held_revision_shows_both_drafts_inside_details():
+    entries = [entry(12, "held", "LIKELY_CAUSE", draft="Thanks! Restart the player.", first_reply="Restart </details> it.",
+                     check_reason="Still vague."),
+               entry(13, "held", "LIKELY_CAUSE", draft="Only one.", first_reply=None, check_reason="r")]
+    text = section(support_dashboard.build(entries, [issue(12), issue(13)], now=NOW), "Needs a maintainer")
+    first, second = text.split("- [support#13", 1)
+    details = first[first.index("<details>"):]
+    assert details.count("</details>") == 1 and details.rstrip().endswith("</details>")
+    assert "Thanks! Restart the player." in details and "Restart &lt;/details> it." in details
+    assert details.index("Thanks! Restart") < details.index("Restart &lt;/details>") < details.index("Still vague.")
+    assert "Only one." in second and "before" not in second.lower()
+
+
 def test_a_held_row_without_a_draft_says_so():
     entries = [entry(12, "held", "NOTHING_TO_SAY", draft=None, check_reason="")]
     details = section(support_dashboard.build(entries, [issue(12)], now=NOW), "Needs a maintainer")

@@ -103,16 +103,20 @@ def row(issue, entry, now):
 
 
 def details(entry):
-    draft = entry.get("draft")
+    first = entry.get("first_reply")
+    before = f"**Before the revision:**\n\n{shown(first)}\n\n" if isinstance(first, str) and first.strip() else ""
+    return (f"<details><summary>The held draft</summary>\n\n{shown(entry.get('draft'))}\n\n{before}"
+            f"**Why it was held:** {line(entry.get('check_reason')) or '-'}\n\n</details>\n")
+
+
+def shown(draft):
+    """A draft as it can be shown inside details."""
     if not isinstance(draft, str) or not draft.strip():
-        shown = NO_DRAFT
-    else:
-        try:
-            shown = clean(draft, ()).replace("<", "&lt;")
-        except Refused:
-            shown = HIDDEN_DRAFT
-    return (f"<details><summary>The held draft</summary>\n\n{shown}\n\n**Why it was held:** {line(entry.get('check_reason')) or '-'}\n\n"
-            "</details>\n")
+        return NO_DRAFT
+    try:
+        return clean(draft, ()).replace("<", "&lt;")
+    except Refused:
+        return HIDDEN_DRAFT
 
 
 def line(value):
