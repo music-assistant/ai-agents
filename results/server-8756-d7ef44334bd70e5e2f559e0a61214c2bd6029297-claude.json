@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d7ef44334bd70e5e2f559e0a61214c2bd6029297",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/file_names.py",
+   "line": 140,
+   "explanation": "The docstrings of `named_by_earlier_rule` and `numbered_by_earlier_rule` explain how the old rule cut names and guessed numbers. That is history and internals, not what a caller needs, so it goes against the docstring style in repo-standards.",
+   "fix": "Keep one line on what each function returns, and move the details on the old rule into an inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`track_from_file_name` keeps the old leading/trailing number logic unchanged, and `rsplit(\" \", maxsplit=1)[-1]` gives the same last part as `split(\" \")[-1]`. So `AudioTags.track` behaves as before for podcasts and audiobooks.",
+   "file": "music_assistant/helpers/tags.py",
+   "line": 341
+  },
+  {
+   "fact": "The builtin provider is the only stream caller that reads the file-name fallback. It uses `media_info.title or url`, so the empty stem of a bare host URL now falls back to the URL instead of the first part of the host name.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 887
+  },
+  {
+   "fact": "`clear_album_track_number` is a new method with one caller, behind the same single-source and single-file checks as unlinking. Albums shared with another source keep their numbers.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2935
+  },
+  {
+   "fact": "No database migration or API change. The re-read uses a config marker, which new installs claim in `_load`, so no schema bump is needed (schema.json is unchanged).",
+   "file": "music_assistant/controllers/config/controller.py",
+   "line": 352
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier critical point is now addressed. `numbered_by_earlier_rule` re-reads files like `50 Cent - In Da Club.mp3`, and `_drop_stale_album_links` clears the number they no longer give, with a test for it. Only one minor docstring point remains.",
+ "request_id": "server-8756-issue-7511741768",
+ "seconds": 232.44455312000002,
+ "credits": 112.02712
+}
