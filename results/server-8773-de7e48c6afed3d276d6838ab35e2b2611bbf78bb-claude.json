@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "de7e48c6afed3d276d6838ab35e2b2611bbf78bb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1822,
+   "explanation": "Every plugin's `on_queue_start` is awaited before `play_index` with no time limit, so a slow plugin stalls play, replace and dynamic-rebuild starts for every queue. AI Radio already shows it: the opening pass awaits `_prepare_runtime_tokens`, which can wait up to the weather timeout (20 s by default and configurable higher) on the first show start, while the queue is held in its own play action.",
+   "fix": "Wrap each hook call in `asyncio.timeout(...)` with a short cap (a few seconds), log a timeout like any other failure, then start playback."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The base `PluginProvider.on_queue_start` does nothing, and AI Radio is the only plugin that overrides it. Every other plugin is unaffected, and `_start_queue` still ends in the same `play_index` call it replaces.",
+   "file": "music_assistant/models/plugin.py",
+   "line": 94
+  },
+  {
+   "fact": "Only the three internal start points in queue_loader now go through `_start_queue`. Provider callers of `mass.player_queues.play_index` (party, sonos, msx_bridge, etc.) call `play_index` directly and keep their old behavior.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1828
+  },
+  {
+   "fact": "The queue's sources are stored before `_enqueue_with_option` and `_enter_dynamic_mode` run, so the hook's `_queue_show_station` already sees the new show.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1291
+  },
+  {
+   "fact": "`_ensure_show_dj` now passes `station_id` into `_set_queue_dj`. A hand-picked switch passes the default empty string and still inherits `previous.station_id`, so the manual paths keep their old behavior.",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 163
+  }
+ ],
+ "unread": [],
+ "summary": "The hook design and the AI Radio opening look sound and are well tested. One problem: the new plugin hook has no time limit and can delay playback starts.",
+ "request_id": "server-8773-issue-7521395120",
+ "seconds": 80.76524283399999,
+ "credits": 46.08178
+}
