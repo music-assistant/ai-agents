@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f7c9ddce262e6ece28be068f386f193f0d1e82c1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2496,
+   "explanation": "This fixes a user-visible bug (switching shuffle off left the queue scrambled), but the PR ticks 'Maintenance / chore', so the release notes won't list it as a fix.",
+   "fix": "Tick 'Bugfix' instead of 'Maintenance / chore' in the description."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "transfer_queue no longer calls load. With keep_remaining and keep_played off and no shuffle, load only passed the items to update_items, and the transfer still calls that right after, so the target gets the same items without the old sort_index increments.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1708
+  },
+  {
+   "fact": "load no longer changes sort_index on an unshuffled queue. Nothing relied on that, because switching shuffle on now numbers every item by its current position before shuffling, and sort_index is only read when shuffle goes off.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3720
+  },
+  {
+   "fact": "AI Radio copies the sort_index of the track a clip announces, and only needs the numbers to compare. The new numbering still lets two items share a number, so the clip stays next to its track.",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 549
+  },
+  {
+   "fact": "The party plugin's load calls keep the remaining items, so on a shuffled queue a guest's track is numbered in front of the upcoming items, the same place it has without shuffle.",
+   "file": "music_assistant/providers/party/__init__.py",
+   "line": 1022
+  }
+ ],
+ "unread": [],
+ "summary": "The change looks correct, and no caller of load or transfer_queue relied on the old sort_index increments. The only point is a minor one about the 'maintenance' label on what is a bugfix.",
+ "request_id": "server-8802-issue-7534809972",
+ "seconds": 199.909326572,
+ "credits": 78.10494
+}
