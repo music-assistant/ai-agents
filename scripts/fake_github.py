@@ -72,7 +72,8 @@ class FakeGitHub:
         self.state_json = {}  # the branch: the text of state.json on it
         self.gate, self.gate_sha, self.gate_saves = None, None, 0  # gate.json on gate-state, as the gate saved it
         self.results = {}  # "results/...json": its value on gpt-results, which the gate reads
-        self.dashboard_runs = []  # dashboard.yml's runs, newest first, each {"status"}
+        self.dashboard_runs = []  # dashboard.yml's runs, newest first, each {"id", "status"}
+        self.dashboard_jobs = {}  # a dashboard.yml run's ID: its jobs, each {"name", "status"}
         self.elsewhere = {}  # a path outside the org, such as chrisuthe/ohf-sage's: its answer
         self.diffs = {}  # "repo#number": the PR's diff
         self.contents = {}  # (repo, path, branch): a file's text
@@ -213,6 +214,8 @@ class FakeGitHub:
             status = re.search(r"(?:^|&)status=(\w+)", query)
             runs = [r for r in self.dashboard_runs if not status or r["status"] == status.group(1)]
             return {"total_count": len(runs), "workflow_runs": copy.deepcopy(runs[:1])}
+        if match := re.fullmatch(r"actions/runs/(\d+)/jobs", rest):
+            return {"jobs": copy.deepcopy(self.dashboard_jobs.get(int(match.group(1)), []))}
         if rest.startswith("actions/workflows/respond.yml/"):
             return self._respond(rest.rsplit("/", 1)[-1], body, query)
         if method == "PUT":

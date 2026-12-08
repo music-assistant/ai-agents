@@ -67,6 +67,7 @@ ROUTINE_ONLY = REVIEW_RETRIES + ("approve requested", "merge requested")  # what
 REPORTER_REPLIED = re.compile(r"^reporter replied on support#\d+$")
 ADOPT_PER_RUN = 15
 GAVE_UP_PUSH = "Bot-MArley couldn't finish these reviews on Actions within 24 hours:"
+BUILD_JOB = "Build the dashboard"  # the job of dashboard.yml that takes the hourly actions
 
 PRS_QUERY = """
 query($owner: String!, $name: String!, $cursor: String) {
@@ -292,13 +293,16 @@ def fire(payload):
 
 
 def dashboard_running(triage_repo, token):
-    """Whether a dashboard.yml run is in progress, which may still be taking the hourly actions; False when that can't be read."""
+    """Whether the build job of a dashboard.yml run in progress, which may still be taking the hourly actions, hasn't finished; False
+    when that can't be read. The run's other jobs act on nothing."""
     try:
         runs = api("GET", f"repos/{triage_repo}/actions/workflows/dashboard.yml/runs?status=in_progress&per_page=1", token)
+        run = next(iter((runs or {}).get("workflow_runs") or []), None)
+        jobs = api("GET", f"repos/{triage_repo}/actions/runs/{run['id']}/jobs", token) if run else None
     except Exception as err:
         log(f"warning: couldn't list the dashboard's runs: {type(err).__name__}")
         return False
-    return bool((runs or {}).get("workflow_runs"))
+    return any(job.get("name") == BUILD_JOB and job.get("status") != "completed" for job in (jobs or {}).get("jobs") or [])
 
 
 def ensure_branch(repo, token, branch):

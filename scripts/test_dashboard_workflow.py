@@ -8,6 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from test_respond_workflow import CHECKOUT, CLEANING, COPY_RUN, DOWNLOAD, TOKEN_RUN, UPLOAD, Loader, strings  # noqa: E402
 
+import needs_triage  # noqa: E402
 import yaml  # noqa: E402
 
 WORKFLOWS = HERE.parent / ".github/workflows"
@@ -28,6 +29,10 @@ def test_permissions_minimal():
     assert FLOW["permissions"] == {}
     assert JOB["permissions"] == {"contents": "write", "actions": "write"}  # actions: the board and queue dispatches, in shadow too (R22)
     assert set(FLOW["jobs"]) == {"build", "summarise", "save-summaries"}
+
+
+def test_the_gate_holds_on_the_build_jobs_name():
+    assert JOB["name"] == needs_triage.BUILD_JOB
 
 
 def test_concurrency_group():

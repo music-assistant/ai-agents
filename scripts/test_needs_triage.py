@@ -870,6 +870,7 @@ def test_after_wake_keeps_handled_and_since():
 
 
 DASHBOARD_RUNNING = "GET repos/music-assistant/pr-triage/actions/workflows/dashboard.yml/runs?status=in_progress&per_page=1"
+BUILD_JOB = "GET repos/music-assistant/pr-triage/actions/runs/7/jobs"
 
 
 @pytest.mark.parametrize("triage", ["shadow", None])
@@ -878,15 +879,31 @@ def test_no_routine_fire_while_the_dashboard_runs(monkeypatch, capsys, triage):
     gate = talk_gate()
     fired_at = (gate.gh.now - timedelta(hours=3)).isoformat()
     gate.gh.gate, gate.gh.gate_sha = {"fired_at": fired_at, "fired_actions": "github", "prs": 1, "daily": False, "misses": 0}, "g0"
-    gate.gh.dashboard_runs = [{"status": "in_progress"}]
+    gate.gh.dashboard_runs = [{"id": 7, "status": "in_progress"}]
+    gate.gh.dashboard_jobs = {7: [{"name": nt.BUILD_JOB, "status": "in_progress"}, {"name": "Summarise the reporters' replies", "status": "queued"}]}
     gate.run(monkeypatch, triage=triage)
     assert gate.gh.fire_tries == 0 and gate.gh.gate["fired_at"] == fired_at and gate.gh.gate["misses"] == 0
     assert "  server#2: new comment" in capsys.readouterr().out
-    assert [c for c in gate.gh.calls if "dashboard.yml" in c] == [DASHBOARD_RUNNING]
+    assert [c for c in gate.gh.calls if "dashboard.yml" in c or "actions/runs/" in c] == [DASHBOARD_RUNNING, BUILD_JOB]
     gate.gh.dashboard_runs = [{"status": "completed"}]
     gate.gh.later(60)
     gate.run(monkeypatch, triage=triage)
     assert gate.gh.fired[-1]["actions"] == "routine"
+
+
+@pytest.mark.parametrize("jobs", [[{"name": nt.BUILD_JOB, "status": "completed"}, {"name": "Summarise the reporters' replies", "status": "in_progress"}],
+                                  None])
+def test_a_dashboard_run_whose_build_is_done_or_cant_be_read_holds_no_fire(monkeypatch, jobs):
+    gate = talk_gate()
+    gate.gh.gate, gate.gh.gate_sha = {"fired_at": (gate.gh.now - timedelta(hours=3)).isoformat(), "fired_actions": "github", "prs": 1,
+                                      "daily": False, "misses": 0}, "g0"
+    gate.gh.dashboard_runs = [{"id": 7, "status": "in_progress"}]
+    if jobs is None:
+        gate.gh.broken.add("repos/music-assistant/pr-triage/actions/runs/7/jobs")  # fails open
+    else:
+        gate.gh.dashboard_jobs = {7: jobs}
+    gate.run(monkeypatch, triage="shadow")
+    assert gate.gh.fired[-1]["actions"] == "routine" and BUILD_JOB in gate.gh.calls
 
 
 def test_a_running_dashboard_holds_no_fire_after_one_that_told_the_routine_to_act(monkeypatch):
