@@ -8,32 +8,32 @@
    {
     "requirement": "Server: artist and album from the folder names, only when the tags of the other tracks or MusicBrainz confirm them",
     "status": "not-applicable",
-    "evidence": "Already ticked on backlog#615; not part of this PR."
+    "evidence": "Already ticked on backlog#615 and done earlier; this PR doesn't touch it."
    },
    {
     "requirement": "Server: confirm or correct a guess from a file name",
     "status": "met",
-    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:224 (a file-name title gives way to the release track title; an untagged file takes the credited artists, line 89)"
+    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:224 replaces a file-name title with the release track title, and fill() replaces file-name artists with the credit (folder_release.py:206-223). This is covered by the new tests in tests/providers/filesystem_local/test_folder_release.py."
    },
    {
     "requirement": "Server: the album artist of an album with several artists",
     "status": "not-applicable",
-    "evidence": "The PR is only part of backlog#615 and doesn't cover this item."
+    "evidence": "The PR says it is only part of backlog#615 and doesn't cover this point."
    },
    {
     "requirement": "Server: split several artists in one tag exactly",
     "status": "met",
-    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:98 (a combined tag matching the credit becomes the credited artists; a band credited as one artist stays one)"
+    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:74 (track_artists splits a combined tag into the credited artists and keeps a single-artist band as one)"
    },
    {
     "requirement": "Server: MusicBrainz ids right away instead of hours later",
     "status": "met",
-    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:219 (track artist ids and release track id filled during the scan)"
+    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:219 adds the artist ids at scan time, and line 71 adds the release track id when the edition is certain."
    },
    {
     "requirement": "Server: a track without an album tag gets an album only when the whole folder matches one release",
     "status": "not-applicable",
-    "evidence": "Already ticked on backlog#615; not changed by this PR."
+    "evidence": "Already ticked on backlog#615 and done earlier. The behaviour is kept through _not_asked in music_assistant/providers/filesystem_local/missing_tags.py:734."
    }
   ],
   "human_points": [],
@@ -43,7 +43,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When a folder of local files is recognised as a MusicBrainz release, each track now also gets its title and credited artists from the release, with their MusicBrainz ids and the release track id. Tags still win. A combined artist tag that matches the credit is split into the credited artists, while a band credited as one artist stays one. Releases stored before this change keep their album and are asked again once. The new model fields have defaults, so cached data and existing code still load. Tests and the README are updated.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When a folder of local files is recognised as a MusicBrainz release, each file now also gets its track title and credited artists from the release. The artists come with their MusicBrainz ids, and the release track id is added when the edition is certain. Tags still win. A combined artist tag that matches the credit is split into the credited artists, and a band credited as one artist stays one. Releases stored before this change keep their album and are asked again once. The new model fields have defaults, so cached data still loads. Tests and the README are updated.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -57,13 +57,13 @@
     "items": [
      615
     ],
-    "covers": "For folders matched to a MusicBrainz release, fills in track titles (correcting file-name guesses), splits combined artist tags into the credited artists, and adds artist MusicBrainz ids during the scan.",
+    "covers": "Covers the backlog#615 points on correcting file-name guesses, splitting combined artist tags exactly and adding MusicBrainz ids at scan time, for folders matched to a release. It leaves out the album artist of an album with several artists.",
     "draft": null
    }
   },
-  "summary": "No findings; the parts of backlog#615 this PR takes on are met and it looks good."
+  "summary": "There were no findings and the parts of backlog#615 this PR takes on are met. It's almost ready; no hardware test is needed."
  },
- "request_id": "server-8785-issue-7533639209",
- "seconds": 41.665380004,
- "credits": 25.85908
+ "request_id": "server-8785-push-1c75ecab4c60",
+ "seconds": 37.904483153000015,
+ "credits": 22.77506
 }
