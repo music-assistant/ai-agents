@@ -408,3 +408,22 @@ def test_pnpm_transitive_from_registry_allowed(hunk, expected):
 def test_pnpm_versions_from_snapshot_keys():
     hunk = lock("pnpm-lock.yaml", " snapshots:", "-  vue@3.5.35: {}", "+  vue@3.5.36: {}")
     assert bc.versions([hunk], "vue") == ({"3.5.35"}, {"3.5.36"})
+
+
+def test_js_lookalike_name_refused():
+    # in JavaScript -, _ and . name different packages: lodash.merge isn't lodash-merge
+    title = "Bump lodash.merge from 4.6.1 to 4.6.2"
+    package = lock("frontend/package.json", '   "dependencies": {', '-    "lodash-merge": "^4.6.1",', '+    "lodash-merge": "^4.6.2",')
+    npm = lock("package-lock.json", '   "node_modules/lodash-merge": {', '-      "version": "4.6.1",', '+      "version": "4.6.2",')
+    assert bc.problems(pull(title), [package, npm], GREEN, NOTES) == [
+        "lodash.merge: the lockfile doesn't show the new version", "package-lock.json changes packages that aren't bumped: lodash-merge",
+        "frontend/package.json changes packages that aren't bumped: lodash-merge"]
+    yarn = lock("yarn.lock", ' "lodash-merge@^4.6.1":', '-  version "4.6.1"', '+  version "4.6.2"')
+    pnpm = lock("pnpm-lock.yaml", " importers:", "       lodash-merge:", "-        specifier: 4.6.1", "+        specifier: 4.6.2")
+    assert bc.lockfile_problems([yarn, pnpm], ["lodash.merge"]) == ["yarn.lock changes packages that aren't bumped: lodash-merge",
+                                                                    "pnpm-lock.yaml changes packages that aren't bumped: lodash-merge"]
+    # the package itself still passes, and a Python name is still normalised
+    same = [lock("frontend/package.json", '   "dependencies": {', '-    "lodash.merge": "^4.6.1",', '+    "lodash.merge": "^4.6.2",'),
+            lock("package-lock.json", '   "node_modules/lodash.merge": {', '-      "version": "4.6.1",', '+      "version": "4.6.2",')]
+    assert bc.problems(pull(title), same, GREEN, NOTES) == []
+    assert bc.lockfile_problems([lock("requirements.txt", "-lodash-merge==4.6.1", "+lodash-merge==4.6.2")], ["lodash.merge"]) == []

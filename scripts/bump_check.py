@@ -6,6 +6,7 @@ import re
 OWNED_PREFIXES = ("music-assistant", "music_assistant")
 OWNED = {"aiosonos", "aioslimproto"}
 HOSTS = {"registry.npmjs.org", "registry.yarnpkg.com", "pypi.org", "files.pythonhosted.org"}
+JS = {"npm", "yarn", "pnpm"}  # the lockfile kinds whose package names are compared exactly
 LOCKFILES = {"package-lock.json", "yarn.lock", "uv.lock", "poetry.lock", "pnpm-lock.yaml"}
 GREEN = {"success", "neutral", "skipped"}
 
@@ -64,6 +65,11 @@ def norm(name):
     return re.sub(r"[-_.]+", "-", name.lower())
 
 
+def ident(name, js):
+    """A package name as it is compared: exactly in JavaScript, where -, _ and . name different packages, and PEP 503-normalised in Python."""
+    return name if js else norm(name)
+
+
 def bumped(title):
     """[(name, old or None, new or None)] a title says it bumps: dependabot's `Bump X from A to B` and `Bump X and Y`, renovate's `Update dependency X to vB`."""
     title = PREFIX.sub("", LEADING.sub("", title or "")).strip()
@@ -105,7 +111,7 @@ def kind_of(path):
 def declared(kind, content):
     for rx in DECLARES.get(kind, []):
         if (match := rx.search(content)) and match[1] not in NOT_PACKAGES:
-            return norm(match[1])
+            return ident(match[1], kind in JS)
     return None
 
 
@@ -138,7 +144,7 @@ def walk(kind, patch):
             elif name := declared(kind, content):
                 package, place = name, None
             elif (place == ROOT or package is None) and (m := NPM_ENTRY.match(content)) and m[1] not in NOT_PACKAGES:
-                package, place = norm(m[1]), ROOT
+                package, place = m[1], ROOT
         else:
             indent = len(content) - len(content.lstrip())
             if meta is not None and indent <= meta:
@@ -182,7 +188,7 @@ def where(scheme, host):
 
 def lockfile_problems(files, names):
     """What is wrong with the lockfile hunks: a source outside the official registries, or a changed line that isn't one of names' packages."""
-    wanted, problems = {norm(name) for name in names}, []
+    problems = []
     for file in files:
         path = file["filename"]
         if not is_lockfile(path):
@@ -191,6 +197,7 @@ def lockfile_problems(files, names):
             problems.append(f"{path} changes can't be read")
             continue
         kind, others, unknown, hosts, loose, options = kind_of(path), set(), False, set(), False, set()
+        wanted = {ident(name, kind in JS) for name in names}
         for sign, content, package, place in walk(kind, file["patch"]):
             stripped = content.strip()
             if sign == " " or (kind == "requirements" and (not stripped or stripped.startswith("#"))):
@@ -248,12 +255,13 @@ def manifest_entry(path):
 
 def manifest_problems(files, names):
     """What is wrong with the files that aren't lockfiles: each must be a manifest whose changed lines only give names' packages a version."""
-    wanted, problems = {norm(name) for name in names}, []
+    problems = []
     for file in files:
         path = file["filename"]
         if is_lockfile(path):
             continue
         entry = manifest_entry(path)
+        wanted = {ident(name, entry is MANIFESTS["package.json"]) for name in names}
         if entry is None:
             problems.append(f"{path} isn't a manifest or a lockfile: a maintainer decides")
             continue
@@ -262,7 +270,7 @@ def manifest_problems(files, names):
             continue
         changed = [line for line in file["patch"].splitlines() if line[:1] in ("+", "-") and line[1:].strip()]
         matches = [entry.match(line[1:]) for line in changed]
-        others = {norm(m[1]) for m in matches if m and norm(m[1]) not in wanted}
+        others = {ident(m[1], entry is MANIFESTS["package.json"]) for m in matches if m} - wanted
         # a line that isn't one dependency must be a one-line list, paired in order with its counterpart, that only bumps names' packages
         removed = [line[1:] for line, m in zip(changed, matches) if not m and line[0] == "-"]
         added = [line[1:] for line, m in zip(changed, matches) if not m and line[0] == "+"]
@@ -282,23 +290,25 @@ def versions(files, name):
             continue
         if is_lockfile(path):
             kind = kind_of(path)
+            wanted = ident(name, kind in JS)
             for sign, content, package, place in walk(kind, file["patch"]):
                 if sign == " ":
                     continue
                 if kind == "pnpm":
-                    if (key := PNPM_KEY.match(content)) and norm(key[1]) == norm(name):
+                    if (key := PNPM_KEY.match(content)) and key[1] == wanted:
                         found[sign].add(key[2])
-                elif package == norm(name) and place != ROOT and (line := LOCKED[kind].match(content.strip() if kind == "requirements" else content)):
+                elif package == wanted and place != ROOT and (line := LOCKED[kind].match(content.strip() if kind == "requirements" else content)):
                     found[sign].add(line[1])
         elif entry := manifest_entry(path):
+            js = entry is MANIFESTS["package.json"]
             for line in file["patch"].splitlines():
                 if line[:1] not in ("+", "-"):
                     continue
-                if entry is MANIFESTS["package.json"]:
+                if js:
                     pairs = [(m[1], m[2])] if (m := RANGE.match(line[1:])) else []
                 else:
                     pairs = [(m[1], m[2]) for quoted in QUOTED.findall(line) if (m := SPECIFIED.match(quoted.strip()))]
-                found[line[0]].update(version for package, version in pairs if norm(package) == norm(name))
+                found[line[0]].update(version for package, version in pairs if ident(package, js) == ident(name, js))
     return found["-"], found["+"]
 
 
