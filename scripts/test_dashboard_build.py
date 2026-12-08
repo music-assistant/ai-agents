@@ -882,11 +882,11 @@ def test_talk_is_read_again_only_for_what_rests_on_the_judgement_and_unread_talk
 def test_shadow_mode_dispatches_and_posts_nothing(gh):
     hardware_ask(gh)
     gh.state["merge_requests"] = {"server#1": {"head_sha": H, "by": "alice", "time": gh.now.isoformat()}}
-    gh.reviews["server#1"] = [{"id": 1, "state": "APPROVED", "user": {"login": "alice", "id": 1001}, "commit_id": H, "submitted_at": "2026-12-05T07:30:00Z", "body": ""}]
+    gh.reviews["server#1"] = [{"id": 1, "state": "APPROVED", "user": {"login": "alice", "id": 1001}, "commit_id": H, "submitted_at": "2026-12-05T06:30:00Z", "body": ""}]
     gh.check_runs[f"server@{H}"] = [{"name": "lint", "status": "completed", "conclusion": "success"}, {"name": "test", "status": "completed", "conclusion": "success"}]
     assert build.main([]) == 0
     assert [i["action"] for i in planned_of(gh)] == ["ask hardware", "queue merge"]
-    assert not any("outcome" in i for i in planned_of(gh))
+    assert not any("outcome" in i or build.planned.is_note(i) for i in planned_of(gh))
     assert gh.posted == [] and gh.sent == [] and not any("actions/workflows" in c for c in gh.calls)
     assert "actions.json" not in put_files(gh) and "**Would do (shadow):**" in blocks(gh.shadow("DASHBOARD.md"))["server#1"]
 
