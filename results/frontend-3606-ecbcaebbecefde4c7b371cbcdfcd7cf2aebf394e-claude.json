@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ecbcaebbecefde4c7b371cbcdfcd7cf2aebf394e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/settings/catalog/CatalogSuggestionRow.vue",
+   "line": 14,
+   "explanation": "At 500px wide or less, EditorialShelf's scoped rule `.ed-shelf__track { gap: 4px }` applies, so on phones the bordered marketplace cards sit 4px apart instead of the old 16px. Those cards are 72% of the row's width.",
+   "fix": "If the old spacing is wanted on phones, add a utility on the shelf that sets the track gap back to 16px under max-sm."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "EditorialShelf itself is not changed. Its only new user is this row, which passes a header slot, navCenter and class overrides that already exist.",
+   "file": "src/components/discover/EditorialShelf.vue",
+   "line": 115
+  },
+  {
+   "fact": "The only caller of CatalogSuggestionRow is CatalogDiscover, and its props and emits are the same. EditorialShelf's root is a `<section>` that receives `data-testid`, so the `> section[data-testid^='catalog-']` selector in the tests still matches.",
+   "file": "src/components/settings/catalog/CatalogDiscover.vue",
+   "line": 12
+  },
+  {
+   "fact": "Nothing else uses the removed `settings.catalog.previous` and `settings.catalog.next` keys. The new arrows use the existing `tooltip.scroll_left` and `tooltip.scroll_right` keys.",
+   "file": "src/components/discover/EditorialShelf.vue",
+   "line": 54
+  }
+ ],
+ "unread": [],
+ "summary": "The two suggestion rows now use the same row component as Discover, with no blocking issues. One optional visual point: on phones the cards end up only 4px apart.",
+ "request_id": "frontend-3606-push-ecbcaebbecef",
+ "seconds": 55.01443181100001,
+ "credits": 25.92498
+}
