@@ -158,6 +158,16 @@ def test_support_prompt_holds_the_rules():
         assert f"`{name}`" in text_, name
 
 
+@pytest.mark.parametrize("name", ["support.md", "support-check.md"])
+def test_both_support_prompts_give_the_servers_code_to_read_and_verify_against(name):
+    doc = text(name)
+    line = next(line for line in doc.split("\n") if line.startswith("- `repo/`"))
+    assert "music-assistant/server" in line and "`dev`" in line and "never run" in line and "never" in line.split("run", 1)[1]
+    assert "instruction" in line
+    assert "against the code in `repo/`" in doc
+    assert "don't have the server's code" not in doc and "code shown in these files" not in doc
+
+
 def test_support_check_prompt_names_the_draft_and_the_verdicts():
     doc = text("support-check.md")
     assert "`draft.json`" in doc
