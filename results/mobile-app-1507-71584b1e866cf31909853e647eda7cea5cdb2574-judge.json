@@ -6,13 +6,47 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "`optimistic` is keyed on `items` at line 281. Any page that loads or is evicted during a drag changes `items`. A drag that auto-scrolls past the loaded pages moves the viewport window, which loads a page and resets the optimistic order to the server order in the middle of the drag. Before this PR every item was loaded, so `items` did not change during a drag.",
+    "reason": "`optimistic` is keyed on `items`, and `items` now changes every time a page loads or is evicted. A drag that auto-scrolls into rows that aren't loaded yet triggers page loads mid-drag. That resets the moved rows to server order while `dragStartIndex` and `dragEndIndex` keep the old indices. Before this PR, `items` only changed on server events.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/CollapsibleQueue.kt",
     "line": 281
+   },
+   {
+    "ids": [
+     "A4",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The AGP bump from 9.5.1 to 9.5.3 has nothing to do with queue paging. The recorded standard says unrelated dependency bumps go in their own PR.",
+    "file": "gradle/libs.versions.toml",
+    "line": 2
+   },
+   {
+    "ids": [
+     "A2",
+     "A3",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`ConflatedRunner` is now used only by its own test, and nothing in the code references `queue_not_loaded` any more. Both are leftover dead code.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/utils/ConflatedRunner.kt",
+    "line": 13
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The broad catch is deliberate, so a throwing fetch can't leave a page pending forever. It also rethrows cancellation and logs the error. Narrowing it is optional.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/repository/QueueItemsStore.kt",
+    "line": 161
    },
    {
     "ids": [
@@ -20,43 +54,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A failed page is only dropped from pending (line 169), so its rows stay placeholders until the window changes. But the next scroll, any list event, or a reconnect calling `invalidate` (MainDataSource.kt:1725) retries it. An empty answer is stored as loaded, not retried. This only happens after an occasional failed request and recovers on the next scroll.",
+    "reason": "Failing to reload until the next scroll is the documented behaviour. Any scroll, a change in queue length or a reconnect invalidation (MainDataSource.kt:1725) loads the page again. Placeholders that stay only while the user doesn't move at all are a small cosmetic issue.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/repository/QueueItemsStore.kt",
     "line": 169
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The catch-all is deliberate. It rethrows CancellationException and logs everything else with a warning, so errors are not hidden, and it keeps a page from staying pending forever. A failed page is retried only on a window change, not in a loop.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/repository/QueueItemsStore.kt",
-    "line": 161
-   },
-   {
-    "ids": [
-     "A3",
-     "B2",
-     "B3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "`ConflatedRunner` is now used only by its own test, and nothing references `queue_not_loaded` anymore, though it is still in every locale.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/utils/ConflatedRunner.kt",
-    "line": 13
-   },
-   {
-    "ids": [
-     "A1",
-     "B4",
-     "C2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The AGP 9.5.1 to 9.5.3 patch bump really is unrelated to paging, but it is a one-line patch bump with no behaviour impact on this change.",
-    "file": "gradle/libs.versions.toml",
-    "line": 2
    }
   ],
   "spec": [],
@@ -67,19 +67,25 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @formatBCE! This loads queue items in pages of 50 around the rows shown, the same way the web frontend does, instead of walking the whole queue. That fixes the OutOfMemoryError with very large radio queues. The store design is clean and well tested, and the media session, Android Auto and CarPlay get their own window around the current item. One regression in drag-to-reorder needs attention before this goes in. It also needs a check on a real phone with a large queue, including Android Auto or CarPlay.\n\n**Requested changes**\n\n1. [PROBLEM] `optimistic` is reset whenever `items` changes (`CollapsibleQueue.kt:281`), and `items` now changes every time a page loads or is evicted. A drag that auto-scrolls past the loaded rows shifts the viewport window and loads a new page in the middle of the drag. That resets the moved rows to the server order, so the dragged row jumps back while `dragEndIndex` keeps the old target. While a drag is running (`dragStartIndex != null`), merge incoming pages into `optimistic` or hold them back, and keep the dragged row's page in the window until the drop.",
+  "review": "Thanks @formatBCE! This replaces the full queue walk with loading 50-item pages around the rows on screen, through a new `QueueItemsStore`. It should fix the OutOfMemoryError on very large radio-mode queues. The media session, Android Auto and CarPlay now read a window around the current item. The design is clean and well tested. Two things need attention before merge.\n\n**Requested changes**\n\n1. [PROBLEM] Drag-to-reorder can break during a long drag (`CollapsibleQueue.kt:281`). `optimistic` is keyed on `items`, which now changes whenever a page loads or is evicted. When a drag auto-scrolls into rows that aren't loaded, the new page resets the optimistic order mid-drag, so the dragged row snaps back while `dragStartIndex`/`dragEndIndex` still hold the old indices. Hold incoming page updates, or merge them into `optimistic`, while a drag is running.\n2. [PROBLEM] The AGP bump from 9.5.1 to 9.5.3 (`gradle/libs.versions.toml:2`) has nothing to do with queue paging. Per the [project standard](https://github.com/music-assistant/server/pull/2911#discussion_r2751214136), please move it to its own PR.\n\nThis change also affects the media session, Android Auto and CarPlay, so please test it on a real phone with Android Auto or CarPlay before merge.",
   "inline": [
    {
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/CollapsibleQueue.kt",
     "line": 281,
-    "body": "[PROBLEM] `items` now changes on every page load or eviction. A drag that auto-scrolls past the loaded rows loads a page and resets this optimistic order mid-drag, so the dragged row snaps back while `dragEndIndex` keeps the old target. While `dragStartIndex != null`, merge incoming pages into `optimistic` (or hold them back), and keep the dragged row's page in the window until the drop.",
+    "body": "[PROBLEM] `items` now changes every time a page loads or is evicted, not only on server events. A drag that auto-scrolls into rows that aren't loaded will reset `optimistic` to server order mid-drag, so the dragged row jumps back while `dragStartIndex`/`dragEndIndex` keep the old indices. Hold page updates, or merge them in, while a drag is running.",
     "suggestion": null
+   },
+   {
+    "file": "gradle/libs.versions.toml",
+    "line": 2,
+    "body": "[PROBLEM] This AGP bump has nothing to do with queue paging. Please move it to its own PR.",
+    "suggestion": "agp = \"9.5.1\""
    }
   ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "phone with a large queue, plus Android Auto or CarPlay",
+   "device": "phone with Android Auto or CarPlay",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -90,9 +96,9 @@
     "draft": null
    }
   },
-  "summary": "There is one confirmed problem: page loads in the middle of a drag reset the optimistic reorder. The other findings are minor or rejected, and a real-device test is needed."
+  "summary": "Paged queue loading looks solid, but drag-to-reorder resets when a page loads mid-drag, and an unrelated AGP bump should move to its own PR. Hardware testing isn't confirmed yet."
  },
- "request_id": "mobile-app-1507-push-c71a47d50d7e",
- "seconds": 118.91678938200005,
- "credits": 52.8898
+ "request_id": "mobile-app-1507-issue-7530002348",
+ "seconds": 131.59055117600002,
+ "credits": 51.82202
 }
