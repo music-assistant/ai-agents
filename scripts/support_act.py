@@ -32,6 +32,7 @@ import support_status  # noqa: E402
 from clean_text import Refused, clean  # noqa: E402
 from respond_act import load, now, number_of, short, write  # noqa: E402
 from respond_gather import again, api  # noqa: E402
+from sandbox_run import CHECK_FAILED  # noqa: E402
 from support_answer import STATES, answer_errors  # noqa: E402
 from support_gather import load_request  # noqa: E402
 
@@ -83,10 +84,13 @@ def act(request, gathered, result, tokens):
     elif not gathered["write"]:
         return end("done")
     answer = usable(result, gathered)
-    if answer is None:
+    check = result.get("check") if answer else None
+    # A hold is a verdict; a check that ran into a limit or gave no usable answer is not
+    failure = WRITER_FAILED if answer is None else None if isinstance(check, dict) and check.get("status") == "ok" else CHECK_FAILED
+    if failure:
         if not request["last"]:
-            return end("incomplete", summary=WRITER_FAILED)
-        entry["summary"] = WRITER_FAILED
+            return end("incomplete", summary=failure)
+        entry["summary"] = failure
         there = posted(issue_comments(number, bot), rid, "lost")
         if not there:
             save()
@@ -105,7 +109,6 @@ def act(request, gathered, result, tokens):
         return end("failed")
 
     entry.update(verdict=answer["verdict"], summary=short(answer["summary"]))
-    check = result.get("check")
     held = not (isinstance(check, dict) and check.get("verdict") == "post")
     people = {gathered["reporter"], *gathered["people"], *gathered["team"], *(gathered["codeowners"] if answer["ping_codeowners"] else ())}
     comments = issue_comments(number, bot)

@@ -85,7 +85,7 @@ def says(**more):
 
 
 def ok(answer=None, check="post", reason="It reads well."):
-    return {"status": "ok", "answer": answer or says(), "check": {"verdict": check, "reason": reason}, "seconds": 30.5, "credits": 4}
+    return {"status": "ok", "answer": answer or says(), "check": {"verdict": check, "reason": reason, "status": "ok"}, "seconds": 30.5, "credits": 4}
 
 
 def gathered(**more):
@@ -203,7 +203,7 @@ def test_a_held_revision_keeps_the_first_reply_beside_the_draft(fake):
 
 def test_anything_but_post_from_the_check_holds(fake):
     result = ok()
-    result["check"] = {"verdict": "Post", "reason": 5}
+    result["check"] = {"verdict": "Post", "reason": 5, "status": "ok"}
     out = act(fake, result)
     assert out["outcome"] == "held" and replies(fake) == [] and out["check_reason"] == ""
 
@@ -322,6 +322,18 @@ def test_a_failed_last_attempt_hands_the_issue_to_the_team(fake):
     assert out["labels"] == entry(fake)["labels"] == {"added": ["needs-attention"], "removed": ["waiting-for-user"]}
     act(fake, None, request=asked(attempt=2, last=True))
     assert texts(fake) == [LOST] and len(statuses(fake)) == 1
+
+
+@pytest.mark.parametrize("check", [{"verdict": "hold", "reason": "The check gave no usable answer.", "status": "timeout"},
+                                   {"verdict": "post", "reason": "r", "status": "bad-shape"}, {"verdict": "post", "reason": "r"}, None])
+def test_a_check_that_gave_no_verdict_fails_like_the_writer(fake, check):
+    out = act(fake, {**ok(), "check": check})
+    assert out["outcome"] == "incomplete" and out["summary"] == "The check gave no usable answer."
+    assert fake.posted == [] and fake.discord == [] and fake.labelled == []
+    out = act(fake, {**ok(), "check": check}, request=asked(attempt=2, last=True))
+    assert out["outcome"] == "failed" and texts(fake) == [LOST] and out["summary"] == "The check gave no usable answer."
+    assert fake.discord == [f"Bot-MArley couldn't finish answering support#7 ({RID})"]
+    assert support_status.parse(statuses(fake)[0]["body"])["waiting_on"] == "team" and "needs-attention" in labels(fake)
 
 
 def test_no_gathered_record_fails_like_the_writer(fake):
