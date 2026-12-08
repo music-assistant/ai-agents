@@ -7,7 +7,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The position check in on_player_updated restarted the metadata send already in flight during an external source's track change.",
+    "point": "The position check doesn't confirm the published item is still current, so during an external source's track change each player update aborts and restarts the metadata send loading the new track.",
     "raised_by": [
      "pullreview-6238613141",
      "review-4839389446"
@@ -28,12 +28,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! When an external source such as Spotify Connect seeks, the Sendspin player now sends the group new metadata once the source's position moves more than a second from what was last published. Queue items still follow the flow stream's timeline. The change is small, reuses the existing position threshold and has focused tests for a seek, normal progress and a queue item.\n\nThe earlier requested change is fixed: the position check now joins a metadata send already in flight instead of cancelling it (`music_assistant/providers/sendspin/player.py:2195`).\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! When an external source such as Spotify Connect seeks, the Sendspin player now sends its group new metadata once the source's position moves more than a second from what it last published. Queue items still follow the flow stream's timeline. The change is small and fits the existing metadata path, and the new tests cover a seek, normal progress and a queue item.\n\nThe earlier requested change is fixed: a track change on the external source no longer cancels the metadata send in flight. The position check now joins that send instead of restarting it (`music_assistant/providers/sendspin/player.py:2196`).\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sendspin player playing from an external source",
+   "device": "Sendspin client playing from Spotify Connect",
    "bugfix": true,
    "breaking": false,
    "board": {
@@ -43,9 +43,9 @@
     "draft": null
    }
   },
-  "summary": "No issues found; the earlier track-change problem is fixed and the change was tested with a real Sendspin client against an external source."
+  "summary": "There are no findings, and the earlier problem with track changes is fixed. Sendspin displays now show the new position after a seek in an external source."
  },
- "request_id": "server-8762-push-34d7a9cedfbc",
- "seconds": 31.05263755700001,
- "credits": 24.56002
+ "request_id": "server-8762-issue-7514478261",
+ "seconds": 29.14889622199999,
+ "credits": 25.3121
 }
