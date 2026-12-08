@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "46f6601180916ec5c02d9c50bf11da6c10542656",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/kion_music/manifest.json",
+   "line": 16,
+   "explanation": "This PR changes KION Music's `yandex-music[async]` pin to 3.2.3, but `yandex_music/manifest.json` (line 11) still pins 3.2.1. `requirements_all.txt` keeps only the first pin it finds, so the image ships 3.2.3. When `load_provider_module` in `helpers/util.py` starts the Yandex Music provider, it sees the version mismatch and pip-installs 3.2.1 at runtime. With both providers set up, each one then reinstalls its own version. Bump both manifests in this PR (or land them together) so every provider asks for the same exact version.",
+   "principle": "Provider dependencies must be pinned to exact versions, and those pins must match what the server actually installs. Two pins for the same package that disagree make the server reinstall it while running.",
+   "citation_url": "https://github.com/music-assistant/support/issues/2054#issuecomment-2016621794"
+  }
+ ],
+ "request_id": "server-8759-push-46f660118091",
+ "seconds": 46.10120843699998,
+ "credits": 31.39682
+}
