@@ -1,9 +1,9 @@
-# Compare, 2026-12-08 03:20 UTC
+# Compare, 2026-12-08 04:20 UTC
 
-- PRs compared: 66
+- PRs compared: 67
 - Carried over: 35
-- Verdicts agreeing: 24, differing: 7
-- Statuses agreeing: 21, differing: 10
+- Verdicts agreeing: 25, differing: 7
+- Statuses agreeing: 22, differing: 10
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -21,12 +21,14 @@
 | frontend#3311 | attention_since | 2026-11-24T02:50:50Z | 2026-12-07T23:00:51Z |
 | frontend#3596 | status | needs maintainer attention | waiting for author |
 | frontend#3596 | attention_since | 2026-12-08T02:12:52Z | - |
+| frontend#3597 | badges | CI: Test shard 3/4 failing, maintainer merges | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | status | needs maintainer attention | waiting for author |
 | mobile-app#1459 | attention_since | 2026-12-03T22:59:04Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
+| models#512 | badges | maintainer merges | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -87,7 +89,7 @@
 
 ## Actions
 
-Backport agreeing: 29, differing: 2
+Backport agreeing: 30, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -100,11 +102,12 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
+- desktop-app#278
 
 ## Only here
 
 - frontend#3369
-- frontend#3597
+- frontend#3598
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -113,7 +116,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - models#498
 - models#499
 - models#500
-- models#512
 - server#8061
 - server#8120
 - server#8261
@@ -173,4 +175,3 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8749
 - server#8753
 - server#8756
-- server#8757
