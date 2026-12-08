@@ -24,7 +24,8 @@ def inputs():
 
 def test_queue_merge_takes_the_repo_from_a_fixed_choice():
     repo = inputs()["repo"]
-    assert repo["type"] == "choice" and repo["options"] == ["server", "frontend", "models"] and repo["default"] == "server" and repo["required"]
+    # Not required: a dispatch that leaves it out gets the default
+    assert repo["type"] == "choice" and repo["options"] == ["server", "frontend", "models"] and repo["default"] == "server" and "required" not in repo
     assert JOB["env"]["REPO"] == "${{ inputs.repo }}"
     # Checked again before any use: a dispatch through the API isn't held to the choice
     first = CHECK["run"].splitlines()[1]
