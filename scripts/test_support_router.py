@@ -215,6 +215,26 @@ def test_pull_requests_closed_issues_and_hold_or_skip_labels_are_ignored(fake):
     assert sent(fake) == [] and fake.support["issues"] == {}
 
 
+def test_a_reporter_comment_on_an_auto_closed_issue_tells_discord_once_and_starts_nothing(fake):
+    opened(fake, 7470, state="closed", labels=["auto-closed"])
+    opened(fake, 7471, state="closed", labels=["wontfix"])
+    for number in (7470, 7471):
+        fake.support["issues"][str(number)] = {"body_sha": "x", "handled_comment": 500, "muted": False}
+    says(fake, 499, 7470)  # handled before it was closed
+    says(fake, 501, 7470, login="erin")
+    says(fake, 502, 7470, "Closing.", bot={"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"})
+    route(fake)
+    assert fake.discord == [] and fake.support["issues"]["7470"]["handled_comment"] == 500
+    says(fake, 503, 7470, "It's back.")
+    says(fake, 504, 7470, "Still broken on 2.9.")
+    says(fake, 505, 7471, "Me too.")
+    route(fake, minutes=5)
+    route(fake, minutes=5)
+    assert fake.discord == ["support#7470: the reporter commented after it was auto-closed."]
+    assert fake.support["issues"]["7470"]["handled_comment"] == 504 and fake.support["issues"]["7471"]["handled_comment"] == 500
+    assert sent(fake) == [] and fake.support["pending"] == [] and fake.posted == [] and fake.reactions == []
+
+
 @pytest.mark.parametrize("value", ["off", "", "ON "])
 def test_off_unless_support_issues_is_on(fake, value):
     fake.mp.setenv("SUPPORT_ISSUES", value)

@@ -3,7 +3,7 @@
 
 Runs every five minutes, and on the support-wake event the relay in support sends, from support-router.yml. A new issue, a
 reporter's reply, a body edit by the reporter and a Team comment that mentions Bot-MArley each make a request; `stop` and `start`
-from the Team mute and unmute an issue. No AI here, and no issue text leaves it: a request carries only numbers, logins, comment
+from the Team mute and unmute an issue. A reporter's comment on an issue the sweep auto-closed only tells Discord. No AI here, and no issue text leaves it: a request carries only numbers, logins, comment
 IDs and fixed words. Requests go pending, then started, and end by their entry in responses/support-{n}.json.
 
 Environment:
@@ -41,6 +41,8 @@ MAX_STARTS_PER_REQUESTER_PER_HOUR = 3  # for a requester outside the Team
 STARTED_TTL = timedelta(hours=24)
 SETTLE = timedelta(minutes=2)  # how old a request's newest event must be before it starts, so a burst makes one run
 UNFINISHED = "Bot-MArley couldn't finish answering these support issues:"
+AUTO_CLOSED = "auto-closed"
+COMMENTED_AFTER_CLOSE = "support#{}: the reporter commented after it was auto-closed."
 NO_SINCE = "SUPPORT_SINCE isn't an ISO time with its zone, like 2026-12-08T00:00:00Z: no issue is treated as new"
 EDITOR = ("query($number: Int!) { repository(owner: \"music-assistant\", name: \"support\") "
           "{ issue(number: $number) { editor { login } } } }")
@@ -65,6 +67,7 @@ def main():
     store = Store(triage, state_token)
     state = store.state
     team, leads = pr.team_list(triage, state_token), pr.leads_list(triage, state_token)
+    watch_auto_closed(state, bot)
     state["last_seen"] = route_issues(state, bot, team, leads, support_since()).isoformat()
     store.save()
     unfinished = follow(state, triage, state_token)
@@ -100,11 +103,37 @@ class Store:
         self.sha = pr.api("PUT", f"repos/{self.repo}/contents/{STATE_PATH}", self.token, body)["content"]["sha"]
 
 
+def since_of(state):
+    """Where the listings start: last_seen, but no further back than the lookback, less the overlap."""
+    reached = max(pr.parse_time(state["last_seen"]), NOW - pr.MAX_LOOKBACK)
+    return reached, (reached - pr.OVERLAP).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def watch_auto_closed(state, token):
+    """Tell Discord, once per run and issue, that the reporter commented on an issue labelled auto-closed. Starts and posts nothing."""
+    since = since_of(state)[1]
+    try:
+        for issue in pr.paged(f"repos/{pr.ORG}/{REPO}/issues?state=closed&labels={AUTO_CLOSED}&since={since}&sort=updated&direction=asc", token):
+            if "pull_request" not in issue:
+                tell_reopen(state, issue, since, token)
+    except Exception as err:
+        log(f"warning: couldn't watch support's auto-closed issues: {err}")
+
+
+def tell_reopen(state, issue, since, token):
+    number, reporter = issue["number"], issue["user"]["login"].lower()
+    record = state["issues"].get(str(number)) or {"body_sha": hashlib.sha256((issue.get("body") or "").encode()).hexdigest(),
+                                                   "handled_comment": 0, "muted": False}
+    newest = [c["id"] for c in pr.paged(f"repos/{pr.ORG}/{REPO}/issues/{number}/comments?since={since}", token)
+              if c["id"] > record["handled_comment"] and not pr.is_bot(c.get("user")) and login_of(c) == reporter]
+    if newest and pr.notify(COMMENTED_AFTER_CLOSE.format(number)):
+        state["issues"][str(number)] = {**record, "handled_comment": max(newest)}
+
+
 def route_issues(state, token, team, leads, opened_after):
     """Route the open issues updated since last_seen, oldest first. Returns how far last_seen may move: to now, or to the last issue
     handled before the first that failed or couldn't be listed."""
-    reached = max(pr.parse_time(state["last_seen"]), NOW - pr.MAX_LOOKBACK)
-    since = (reached - pr.OVERLAP).strftime("%Y-%m-%dT%H:%M:%SZ")
+    reached, since = since_of(state)
     failed, page = False, 1
     while True:
         try:

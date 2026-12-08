@@ -244,7 +244,9 @@ class FakeGitHub:
                 return self.diffs.get(f"{repo}#{rest.removeprefix('pulls/')}", "")
             result = self._get(repo, rest)
             if repo == "support" and rest == "issues":
-                result = sorted((i for i in result if "state=open" not in query or i["state"] == "open"), key=lambda i: i["updated_at"])
+                state, label = (re.search(rf"(?:^|&){key}=([^&]+)", query) for key in ("state", "labels"))
+                result = sorted((i for i in result if (not state or i["state"] == state[1])
+                                 and (not label or label[1] in {name["name"] for name in i["labels"]})), key=lambda i: i["updated_at"])
             listing = rest in ("issues/comments", "pulls/comments") or (repo == "support" and re.fullmatch(r"issues(/\d+/comments)?", rest))
             if listing and (since := re.search(r"(?:^|&)since=([^&]+)", query)):
                 cutoff = pr.parse_time(since.group(1))
