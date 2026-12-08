@@ -393,6 +393,12 @@ def live_reasons(reasons):
     return [r for r in reasons if r not in ROUTINE_ONLY + pushes.PUSH_REASONS and not REPORTER_REPLIED.match(r)]
 
 
+def routine_news(reasons):
+    """Whether the reasons hold one only the routine answers: a push or refresh that starts then doesn't move the PR's cutoff, which
+    waits for the wake-up that hands them to the routine."""
+    return any(r in ROUTINE_ONLY or REPORTER_REPLIED.match(r) for r in reasons)
+
+
 def follow_pushes(gate, triage_repo, token, live):
     """End the started pushes that are finished, and make pending again those to start once more; with the switch off (not live)
     those end too, as they are. Each finished attempt goes into `attempts`, for the router. Returns the PRs given up on."""
@@ -443,11 +449,11 @@ def follow_pushes(gate, triage_repo, token, live):
     return gave_up
 
 
-def start_pushes(gate, work, heads, state, token, save, untold, judged=None):
+def start_pushes(gate, work, heads, state, token, save, untold, judged=None, held=()):
     """Drop the pending pushes of PRs that closed, became drafts or moved on, ask for a push of each new head that state.json
     hasn't reviewed, and with judged (see adopt) of the routine's heads too, give up on those pending for 24 hours (into untold, for
     Discord), and start the pending ones within the pace: first attempts before retries, each oldest first. Each is saved as started
-    before its dispatch."""
+    before its dispatch, with its PR's cutoff unless the PR is in held."""
     def current(request):
         pr = heads.get(rules.pr_of(request))
         return bool(pr) and not pr["draft"] and pr["head"] == request["head_sha"]
@@ -483,7 +489,8 @@ def start_pushes(gate, work, heads, state, token, save, untold, judged=None):
         request.update(status="started", attempt=request["attempt"] + 1, started_at=NOW.isoformat())
         request.pop("retry_at", None)
         gate["starts"].append({"key": rules.pr_of(request), "time": NOW.isoformat(), "retry": rules.is_retry(request)})
-        mark_handled(gate, rules.pr_of(request), NOW)
+        if rules.pr_of(request) not in held:
+            mark_handled(gate, rules.pr_of(request), NOW)
         save(gate)
         if poll_replies.start(request, False, token):
             refused = 0
@@ -525,9 +532,10 @@ def judge_saved(triage_repo, token):
     return saved
 
 
-def run_refreshes(gate, work, heads, triage_repo, token, save, since_of):
+def run_refreshes(gate, work, heads, triage_repo, token, save, since_of, held=()):
     """Follow the started refreshes, drop and queue the pending ones for the PRs whose only news is talk, labels or a backlog edit, and
-    start those within the caps: after the pushes, which take the running slots first. A refresh never touches the routine's work."""
+    start those within the caps: after the pushes, which take the running slots first. A refresh never touches the routine's work, and
+    one that starts moves its PR's cutoff unless the PR is in held."""
     refreshes.prune(gate, NOW)
     if any(r["status"] == "started" for r in gate.get("refreshes", {}).values()):
         try:
@@ -549,7 +557,8 @@ def run_refreshes(gate, work, heads, triage_repo, token, save, since_of):
             break  # the next run tries the rest
         request = gate["refreshes"][rid]
         request.update(status="started", started_at=NOW.isoformat())
-        mark_handled(gate, rules.pr_of(request), NOW)
+        if rules.pr_of(request) not in held:
+            mark_handled(gate, rules.pr_of(request), NOW)
         save(gate)  # before the dispatch, so that a run that dies leaves a started refresh the next runs see
         if poll_replies.start(request, False, token):
             refused = 0
@@ -664,16 +673,18 @@ def main():
         work, heads = find_work(state, poller or {}, bot_token, team, since_of)
         for key in [key for key in gate.get("handled", {}) if key not in heads]:  # closed PRs
             del gate["handled"][key]
+        held = {key for key, reasons in work.items() if routine_news(reasons)}
         if live:
             adopting = github and os.environ.get("EVENT") == "schedule"
             try:
-                start_pushes(gate, work, heads, state, state_token, save, untold, judge_saved(triage_repo, state_token) if adopting else None)
+                start_pushes(gate, work, heads, state, state_token, save, untold, judge_saved(triage_repo, state_token) if adopting else None,
+                             held)
             except Exception as err:  # the routine's hourly wake-up never waits on the pushes
                 log(f"warning: starting pushes failed: {err}")
         if refresh:
             try:
                 refreshable = {key: live_reasons(reasons) for key, reasons in work.items()} if github else work
-                run_refreshes(gate, refreshable, heads, triage_repo, state_token, save, since_of or (lambda key: last_run))
+                run_refreshes(gate, refreshable, heads, triage_repo, state_token, save, since_of or (lambda key: last_run), held)
             except Exception as err:  # the routine's hourly wake-up never waits on the refreshes
                 log(f"warning: refreshing failed: {err}")
         if routine:

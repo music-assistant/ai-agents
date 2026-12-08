@@ -909,3 +909,27 @@ def test_no_adoption_while_a_push_is_pending(monkeypatch):
     gate.run(monkeypatch, triage="github")
     assert sorted(r["pr"] for r in gate.gh.gate["pushes"].values()) == [1, 2, 3]
     assert [d["pr"] for d in gate.gh.review_dispatched] == ["1", "2", "3"]
+
+
+@pytest.mark.parametrize("kind", ["merge", "approve"])
+def test_routine_only_news_survives_a_push_start(monkeypatch, kind):
+    gate = Gate()
+    gate.gh.state[f"{kind}_requests"] = {KEY: {"head_sha": HEAD, "time": (gate.gh.now - timedelta(minutes=5)).isoformat()}}
+    gate.run(monkeypatch, event="repository_dispatch", triage="github")  # the push starts after the request
+    gate.end_push("done")
+    gate.gh.later(60)
+    gate.run(monkeypatch, triage="github")
+    assert gate.gh.fired[-1]["prs"] == [{"key": KEY, "reasons": [f"{kind} requested", "reviewed on Actions"]}]
+    assert gate.gh.gate["handled"][KEY] == gate.gh.now.isoformat()  # handed to the routine now
+
+
+def test_routine_only_news_survives_a_refresh_start(monkeypatch):
+    gate = talk_gate()
+    gate.gh.state["approve_requests"] = {"server#2": {"head_sha": "h2", "time": (gate.gh.now - timedelta(minutes=5)).isoformat()}}
+    gate.run(monkeypatch, event="repository_dispatch", triage="github")
+    [sent] = gate.gh.review_dispatched
+    gate.gh.end_run(sent["request_id"], "done")
+    gate.gh.later(60)
+    gate.run(monkeypatch, triage="github")
+    assert gate.gh.fired[-1]["prs"] == [{"key": "server#2", "reasons": ["approve requested", "new comment"]}]
+    assert len(gate.gh.review_dispatched) == 1  # the refresh answered the comment
