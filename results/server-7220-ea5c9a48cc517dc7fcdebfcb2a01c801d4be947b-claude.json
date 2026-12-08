@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ea5c9a48cc517dc7fcdebfcb2a01c801d4be947b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/providers/yandex_ynison/test_provider.py",
+   "line": 2403,
+   "explanation": "The rebase removed dev's test `test_rate_follows_the_protocol_that_renders_the_player` and swapped `_link_player` and `_attach_protocols` from the real `attach_mock`/`MockProvider` harness to bare MagicMocks. `_snap_rate_to_target` still calls `player.resolve_output_protocol()` (provider.py:1658), so nothing now checks that the active output protocol's rates are used instead of the native protocol's. Like the consumer-lookup regression found earlier, this looks like dev's tests were lost in the rebase.",
+   "fix": "Restore dev's `_link_player`, `_attach_protocols` and the deleted test, and only rename `_active_player_id` to `_playback.consumer_player_id`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 1384,
+   "explanation": "This comment was rewritten back to an older model. It talks about a bridge like `spb_*` and queues on the bare UUID, but the consumer is now resolved through `get_player_by_protocol` to a real player, which is a group member, not a bridge. It also still names the removed `_active_player_id`. Lines 474, 648, 1315, 1367 and 1542, and `playback_session.py:48`, have the same stale wording or attribute names.",
+   "fix": "Keep dev's wording (a group member) and refer to `_playback.consumer_player_id` / `owner_player_id`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All changes are inside the yandex_ynison provider and its tests. Moved or removed symbols (`make_version_block`, `_send_progress_to_ynison`, `_RADIO_ENTITY_TYPES`, the `_in_use_by_player`/`_active_player_id` fields) are only used in this provider and its tests. Other providers have their own same-named fields.",
+   "file": "music_assistant/providers/yandex_ynison/queue_model.py",
+   "line": 38
+  },
+  {
+   "fact": "No schema constant changed: base and merged values match for every `*SCHEMA_VERSION`, and the PR adds no API command or migration.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/providers/yandex_ynison/test_provider.py",
+   "why": "Only partly read (removed tests, helper changes and some added tests). The large diff was not read in full."
+  },
+  {
+   "file": "tests/providers/yandex_ynison/test_ynison_client.py",
+   "why": "Only the removed tests were checked; the added tests were not read."
+  },
+  {
+   "file": "tests/providers/yandex_ynison/test_playback_session.py",
+   "why": "Not read; new test file."
+  },
+  {
+   "file": "tests/providers/yandex_ynison/test_queue_model.py",
+   "why": "Not read; test additions only."
+  },
+  {
+   "file": "tests/providers/yandex_ynison/test_reconnect_policy.py",
+   "why": "Not read; new test file."
+  },
+  {
+   "file": "tests/providers/yandex_ynison/test_transport_integration.py",
+   "why": "Not read; test changes."
+  }
+ ],
+ "summary": "The consumer-lookup regression found earlier is fixed, and the go-away handling, reconnect policy and playback-session refactor look sound. The rebase still dropped dev's test for choosing sample rates by the active output protocol and left some comments that describe the old model.",
+ "request_id": "server-7220-push-ea5c9a48cc51",
+ "seconds": 134.27307010699997,
+ "credits": 100.39336
+}
