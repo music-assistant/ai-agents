@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1ba540791b8de682b5b685ba1fee39c3f85111dc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 3066,
+   "explanation": "At a gapless change, a next-item cover that fails to load is now scheduled as a clear, but `_scheduled_artwork` still holds its URL. `_settle_scheduled_artwork` then records that URL as sent, so later metadata sends never try again during that track. The direct send path in `_send_album_artwork` does retry, so a short fetch failure leaves the track with no cover only in the gapless case.",
+   "fix": "Schedule `(None, start_us)` as the artwork when the fetch returns no image, so the next send loads it again."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All changes are inside the Sendspin provider. `_send_artist_artwork`, `_send_album_artwork` and the `last_sent_*` caches are used only in this file, and the only caller that now passes a None queue item is `send_current_media_metadata`.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2211
+  }
+ ],
+ "unread": [],
+ "summary": "The artwork clears and the group-change resend look correct, and the edited tests only add a mock for the artist-artwork call that now always runs. One minor point: a cover that fails to load at a gapless change is recorded as sent and isn't tried again.",
+ "request_id": "server-8763-issue-7513913048",
+ "seconds": 36.22584980300002,
+ "credits": 20.65936
+}
