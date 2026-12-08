@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ae6962f79c9295bdbb518039713edcc8bc99b2fe",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Tests only. The frozen clock is safe because volume.py only ever calls time.monotonic, and the volume tests that need the level to age out set VOLUME_TARGET_EXPIRY to 0, which still expires on a frozen clock (0 < 0 is false).",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 439
+  },
+  {
+   "fact": "power.py only uses time.monotonic, so swapping its time module for a stub with just monotonic breaks nothing, and monkeypatch puts it back after the test.",
+   "file": "music_assistant/controllers/players/power.py",
+   "line": 397
+  }
+ ],
+ "unread": [],
+ "summary": "Tests-only change that runs the volume and idle power off tests on a frozen clock, so a slow runner can't make them fail. Nothing in the code under test calls anything on time other than monotonic, so the stub fits; no problems found.",
+ "request_id": "server-8805-issue-7534824201",
+ "seconds": 30.395815985,
+ "credits": 15.89572
+}
