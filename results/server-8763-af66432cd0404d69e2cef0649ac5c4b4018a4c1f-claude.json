@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "af66432cd0404d69e2cef0649ac5c4b4018a4c1f",
+ "findings": [],
+ "earlier": [
+  {
+   "point": "A scheduled cover that failed to load was still recorded as sent once its start time passed, so the track-start send never loaded it again.",
+   "status": "fixed",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 3114
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "The PR only changes Sendspin provider code. The only production caller of `_send_artist_artwork`, whose argument may now be None, is `send_current_media_metadata`, and the function checks for None before reading the item.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2212
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier point is fixed: a scheduled cover now stores whether its image loaded, and `_settle_scheduled_artwork` counts its URL as sent only when it did. No new issues: the clear-on-failure paths send at most one clear, rescheduling doesn't fetch the cover again, and resetting state on a group change lets the artwork reach the new group.",
+ "request_id": "server-8763-issue-7514218974",
+ "seconds": 90.597702548,
+ "credits": 37.64
+}
