@@ -46,11 +46,11 @@ def gave_up(done, key, action, target):
     return record if record and record["outcome"] not in SETTLED and record["tries"] >= MAX_TRIES else None
 
 
-def record(ledger, key, item, target, head, outcome, now, url=None, why=None, data=None):
-    """Record an action's outcome: posted, dispatched or failed. A failure counts one more try."""
+def record(ledger, key, item, target, head, outcome, now, url=None, why=None, data=None, tried=True):
+    """Record an action's outcome: posted, dispatched or failed. A failure counts one more try, unless the action wasn't tried."""
     done = ledger.setdefault("done", {})
     i = ident(key, item["action"], target)
-    tries = (done.get(i) or {}).get("tries", 0) + (1 if outcome == "failed" else 0)
+    tries = (done.get(i) or {}).get("tries", 0) + (1 if outcome == "failed" and tried else 0)
     extra = {name: value for name, value in (("url", url), ("why", why), ("data", data)) if value is not None}
     done[i] = {"key": key, "action": item["action"], "target": target, "head": head, "time": now.isoformat(), "outcome": outcome, "tries": tries, **extra}
 

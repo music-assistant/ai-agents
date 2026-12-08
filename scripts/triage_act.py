@@ -44,6 +44,13 @@ def _attempt(key, item, head, run):
     target = None if action == "board create" else action_ledger.target_of(item, head)
     try:
         pull, poller = _fresh(key, run)
+    except Exception as err:  # no try of the action: a tick is kept to send again, anything else is planned again
+        why = type(err).__name__
+        pr.log(f"warning: couldn't read {key} again before {action}: {why}")
+        if _data(item):
+            action_ledger.record(run.ledger, key, item, target, head, "failed", run.now, why=why, data=_data(item), tried=False)
+        return {**item, "outcome": f"failed: {why}"}
+    try:
         if action == "board create":
             request = ((poller.get("board_requests") or {}).get(key) or {}).get("id")
             if request is None:

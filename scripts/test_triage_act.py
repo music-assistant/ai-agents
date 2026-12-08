@@ -425,6 +425,20 @@ def test_failure_is_recorded_and_raises_nothing(gh, capsys):
     assert "RuntimeError" in out and "Garbled" in out and "broken in the test" not in out and "garbled in the test" not in out
 
 
+def test_a_failed_read_again_is_no_try_of_the_action(gh, capsys):
+    gh.broken.add("repos/music-assistant/server/pulls/1")
+    result, run = act(gh, ask(gh))
+    assert result["outcome"] == "failed: RuntimeError" and run.ledger == {} and gh.posted == []
+    merged(gh)
+    [result] = triage_act.act_ticks([tick()], run)  # a tick is kept to send again, with no try spent
+    assert result["outcome"] == "failed: RuntimeError" and gh.sent == []
+    assert (done(run, "board tick", "7")["outcome"], done(run, "board tick", "7")["tries"]) == ("failed", 0)
+    gh.broken.clear()
+    [result] = triage_act.act_ticks([], run)
+    assert result == {**tick(), "outcome": "dispatched"}
+    assert "couldn't read server#1 again before ask hardware: RuntimeError" in capsys.readouterr().out
+
+
 def test_dry_run_sends_nothing(gh, capsys):
     run = run_of(gh, dry=True)
     items = [ask(gh), queue(), link()]
