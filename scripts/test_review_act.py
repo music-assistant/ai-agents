@@ -1704,3 +1704,120 @@ def test_a_wrong_triage_never_stops_a_live_review(gh, monkeypatch):
     assert act(gh, files) == "done"
     assert len(bot_reviews(gh)) == 1 and entry(gh)["judge"] == "ok"
     assert gh.results[JUDGE_PATH]["status"] == "ok" and "triage" not in gh.results[JUDGE_PATH]["answer"]
+
+
+# ---- a late approval, while TRIAGE_BY is github ----
+
+@pytest.fixture
+def by_github(mem, monkeypatch):
+    """mem, with Actions taking the hourly actions."""
+    monkeypatch.setenv("TRIAGE_BY", "github")
+    return mem
+
+
+def approvals(gh):
+    return [r for r in bot_reviews(gh) if r["state"] == "APPROVED"]
+
+
+def hourly(gh, kind, *decided):
+    """A push's or a refresh's request on H and its files."""
+    if kind == "push":
+        return pushed(), push_files(*decided)
+    return refreshed(), refresh_files(gh, *decided)
+
+
+def test_refresh_approves_a_confirmed_head(by_github):
+    gh = by_github
+    routine_review(gh, "The review.")
+    assert act(gh, refresh_files(gh, ("minor", 2, "A nit.")), refreshed()) == "done"
+    assert [body["event"] for _, body in gh.posted] == ["APPROVE"]
+    (approval,) = approvals(gh)
+    assert approval["body"].endswith(pr.marker(REFRESH_RID, H, "approval"))
+    found = entry(gh, REFRESH_RID)
+    assert found["outcome"] == "done" and found["posted"] == [approval["html_url"]]
+    assert found["memory"] == [] and gh.proposed == []
+    assert GATE not in gh.calls and POLLER not in gh.calls
+    # The head has the bot's approval now: a push on it adds nothing
+    assert act(gh, push_files(("minor", 2, "A nit.")), pushed()) == "done"
+    assert len(gh.posted) == 1
+
+
+def test_push_on_a_routine_reviewed_head_approves(by_github):
+    gh = by_github
+    routine_review(gh, "The review.")
+    assert act(gh, push_files(("minor", 2, "A nit.")), pushed()) == "done"
+    (approval,) = approvals(gh)
+    assert approval["body"].endswith(pr.marker(PUSH_RID, H, "approval")) and entry(gh, PUSH_RID)["posted"] == [approval["html_url"]]
+
+
+def test_a_push_retry_approves_once_every_leg_is_ok(by_github):
+    gh = by_github
+    assert act(gh, push_files(("minor", 2, "A nit."), results={**RESULTS, "sage": {"status": "timeout"}}), pushed()) == "incomplete"
+    assert act(gh, push_files(("minor", 2, "A nit.")), pushed(attempt=2)) == "done"
+    review, approval = bot_reviews(gh)
+    assert review["state"] == "COMMENTED" and approval["state"] == "APPROVED"
+    assert approval["body"].endswith(pr.marker(PUSH_RID, H, "approval"))
+
+
+@pytest.mark.parametrize("kind", ["push", "refresh"])
+def test_late_approval_only_once(by_github, kind):
+    gh = by_github
+    routine_review(gh, "Looks good.", state="APPROVED")
+    request, files = hourly(gh, kind, ("minor", 2, "A nit."))
+    assert act(gh, files, request) == "done"
+    assert gh.posted == [] and len(bot_reviews(gh)) == 1 and not issue_posts(gh)
+
+
+@pytest.mark.parametrize("kind", ["push", "refresh"])
+def test_bump_never_late_approved(by_github, kind):
+    gh = by_github
+    a_bump(gh, False)
+    routine_review(gh, "The review.")
+    request, files = hourly(gh, kind, ("minor", 2, "A nit."))
+    assert act(gh, files, request) == "done"
+    assert gh.posted == [] and not approvals(gh)
+    found = entry(gh, request["request_id"])
+    assert found["blocked"] == [review_act.NOT_HERE] and found["bump"] == {"approve": True, "why": [], "kinds": {"aiohttp": "patch"}}
+
+
+def test_a_base_only_push_is_never_late_approved(by_github):
+    gh = by_github
+    routine_review(gh, "The review.")
+    assert act(gh, push_files(("minor", 2, "A nit."), base_only=True), pushed()) == "done"
+    assert gh.posted == [] and not approvals(gh)
+    # A refresh of the head may approve it
+    assert act(gh, refresh_files(gh, ("minor", 2, "A nit.")), refreshed()) == "done"
+    assert len(approvals(gh)) == 1
+
+
+def a_draft(gh):
+    gh.prs[KEY]["draft"] = True
+
+
+def a_moved_head(gh):
+    gh.prs[KEY]["head"]["sha"] = NEW
+
+
+@pytest.mark.parametrize("how", [muted_pr, a_draft, a_moved_head])
+@pytest.mark.parametrize("kind", ["push", "refresh"])
+def test_a_muted_draft_or_moved_head_gets_no_late_approval(by_github, kind, how):
+    gh = by_github
+    routine_review(gh, "The review.")
+    how(gh)
+    request, files = hourly(gh, kind, ("minor", 2, "A nit."))
+    act(gh, files, request)
+    assert gh.posted == [] and not approvals(gh) and not issue_posts(gh)
+
+
+@pytest.mark.parametrize("by", ["shadow", None])
+def test_without_github_a_refresh_posts_nothing(mem, monkeypatch, by):
+    if by:
+        monkeypatch.setenv("TRIAGE_BY", by)
+    else:
+        monkeypatch.delenv("TRIAGE_BY", raising=False)
+    routine_review(mem, "The review.")
+    assert act(mem, refresh_files(mem, ("minor", 2, "A nit.")), refreshed()) == "done"
+    assert mem.posted == [] and len(bot_reviews(mem)) == 1 and not issue_posts(mem)
+    found = entry(mem, REFRESH_RID)
+    assert found["outcome"] == "done" and found["posted"] == [] and found["blocked"] == [] and found["memory"] == [] and mem.proposed == []
+    assert GATE not in mem.calls and POLLER not in mem.calls

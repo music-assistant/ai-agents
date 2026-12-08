@@ -12,7 +12,8 @@ Environment:
   STATE_TOKEN         token with contents:write and actions:write on this repo
   GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
   REVIEWS_BY          "github"; anything else posts nothing
-  TRIAGE_BY           "shadow" adds what the hourly routine would decide on bumps and backports to the entry; it posts nothing more
+  TRIAGE_BY           "shadow" adds what the hourly routine would decide on bumps and backports to the entry; it posts nothing more.
+                      "github" adds them too, and lets a push or a refresh approve a head reviewed elsewhere or before every leg was ok
   GPT_MODEL, SAGE_MODEL, REVIEW_MODEL, WRITER_MODEL   the models the saved results name
   ALARM_WEBHOOK_URL   Discord webhook (optional)
 """
@@ -100,9 +101,9 @@ def act(request, files, tokens):
         responses.save(rg.api, triage, repo, number, entry, state)
 
     def end(outcome, quiet=False, **more):
-        """quiet: the PR is closed or muted, so nothing is proposed either."""
+        """quiet: the PR is closed or muted, so nothing is proposed either. A refresh never proposes."""
         complete = outcome == "done" and legs_ok == 3 and judge_ok and mode == "full"
-        if outcome == "done" and judge_ok and not quiet:
+        if outcome == "done" and judge_ok and not quiet and not refreshed:
             more["memory"] = propose(judge["answer"]["memory_candidates"], request, now()[:10], tokens)
         entry.update(outcome=outcome, time=now(), review={"full_head": head if complete else earlier, "mode": mode}, **more)
         save()
@@ -247,8 +248,9 @@ def act(request, files, tokens):
             entry["approval_held"] = SAID_OPEN not in why and not blockers(
                 whole, merges, points, hardware, changes, bool(answer["vendored"]), ours,
                 post_checked.approval_problems(*inputs, asked_line, **{**flags, "claude": {"status": "ok"}}))
-    if pr.triage_by() == "shadow":
-        # Shadow: what the hourly routine would decide, worked out and recorded, never acted on; a fault in it never stops the review
+    by = pr.triage_by()
+    if by in ("shadow", "github"):
+        # What the hourly routine would decide, recorded for Actions' plan or the shadow's comparison; a fault in it never stops the review
         try:
             shadow = {"backport_applies": gathered.get("backport_applies")}
             if pull["user"]["login"] in post_checked.BUMP_AUTHORS:
@@ -258,8 +260,11 @@ def act(request, files, tokens):
             pr.log(f"warning: the shadow's bump and backport fields were left out: {type(err).__name__}")
     approvable = bool(answer) and not why
     if refreshed:
-        return end("moved" if moved else "done" if judge_ok else "incomplete", quiet=True)
-    if push:
+        outcome = "moved" if moved else "done" if judge_ok else "incomplete"
+        if by != "github":
+            return end(outcome, quiet=True)
+        plan = {"kind": "nothing", "outcome": outcome}
+    elif push:
         reviewed_by_us = any(is_review(part) for part in mine)
         plan = review_decide.push_plan(legs_ok, judge_ok, bool(on_head) and not reviewed_by_us, reviewed_by_us, base_only, new, followups, approvable,
                                        muted, moved, bool(pull.get("draft")))
@@ -267,6 +272,9 @@ def act(request, files, tokens):
         # A `review again` treats the head as unreviewed once per request and head: its retries add to its own review
         planned = "review" if action == "review_again" and any(is_review(part) for part in mine) else action
         plan = review_decide.plan(legs_ok, judge_ok, bool(on_head), planned, new, followups, approvable, muted, moved)
+    if by == "github" and (push or refreshed):
+        plan = review_decide.late_approval(plan, legs_ok, judge_ok, approvable, any(r["state"] == "APPROVED" for r in on_head), muted, moved,
+                                           bool(pull.get("draft")), base_only)
     kind, outcome = plan["kind"], plan["outcome"]
     if action == "approve" and on_head and kind in ("link", "nothing") and not (muted or moved):
         kind = "approval-refused" if legs_ok == 3 else "approval-waits"

@@ -13,7 +13,7 @@ import clean_text  # noqa: E402
 import review_answer  # noqa: E402
 import poll_replies as pr  # noqa: E402
 import sandbox_check  # noqa: E402
-from review_decide import _new_side, body, confirmed, hardware_ok, maintainer_changes_requested, place_inline, plan, push_plan, verdict, verify_points  # noqa: E402
+from review_decide import _new_side, body, confirmed, hardware_ok, late_approval, maintainer_changes_requested, place_inline, plan, push_plan, verdict, verify_points  # noqa: E402
 
 RID = "server-1234-issue-99"
 H = "a" * 40
@@ -405,6 +405,33 @@ def test_a_push_never_gets_a_fixed_line():
         legs_ok, judge_ok, other, us, base_only, new, approvable, muted, moved, draft, followups = values
         decided = push_plan(legs_ok, judge_ok, other, us, base_only, [F] if new else [], followups, approvable, muted, moved, draft)
         assert decided["kind"] in ("nothing", "followup", "review", "approval")
+
+
+# --- late_approval --------------------------------------------------------------------------------
+
+def late(**more):
+    return {"plan": {"kind": "nothing", "outcome": "done"}, "legs_ok": 3, "judge_ok": True, "approvable": True, "approved": False, "muted": False,
+            "moved": False, "draft": False, "base_only": False, **more}
+
+
+LATE_TABLE = [
+    (late(), True),
+    (late(legs_ok=2, plan={"kind": "nothing", "outcome": "incomplete"}), False),
+    (late(judge_ok=False, plan={"kind": "nothing", "outcome": "incomplete"}), False),
+    (late(approvable=False), False),
+    (late(approved=True), False),
+    (late(muted=True), False),
+    (late(moved=True, plan={"kind": "nothing", "outcome": "moved"}), False),
+    (late(draft=True), False),
+    (late(base_only=True), False),
+    (late(plan={"kind": "review", "outcome": "done"}), False),
+    (late(plan={"kind": "followup", "outcome": "done"}), False),
+]
+
+
+@pytest.mark.parametrize("args, approves", LATE_TABLE, ids=range(len(LATE_TABLE)))
+def test_late_approval(args, approves):
+    assert late_approval(**args) == ({"kind": "approval", "outcome": "done"} if approves else args["plan"])
 
 
 # --- body -----------------------------------------------------------------------------------------
