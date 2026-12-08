@@ -427,3 +427,83 @@ def test_the_requirements_pin_every_package_exactly_with_hashes():
     assert set(pinned) == {"requests", "certifi", "charset-normalizer", "idna", "urllib3"}
     # One exact 2.x in support's range, requests>=2.31,<3
     assert pinned["requests"] == "2.34.2" and (2, 31) <= tuple(map(int, pinned["requests"].split(".")))[:2] < (3,)
+
+
+# ---- support-daily.yml: the sweep and SUPPORT.md ----
+
+SWEEP_CRON, DASHBOARD_CRON = "0 7 * * *", "15 * * * *"
+PIN_RUN = '[[ $SUPPORT_SCRIPTS_SHA =~ ^[0-9a-f]{40}$ ]] || { echo "::error::SUPPORT_SCRIPTS_SHA must be a full commit SHA"; exit 1; }\n'
+
+
+def daily():
+    return parsed("support-daily.yml")
+
+
+def daily_step(job, name):
+    found, = [s for s in steps(job, "support-daily.yml") if s["name"] == name]
+    return found
+
+
+def test_daily_runs_on_its_two_schedules_and_by_hand_with_no_permissions_at_the_top():
+    assert set(daily()) == {"name", True, "permissions", "defaults", "jobs"}
+    assert daily()[True] == {"schedule": [{"cron": SWEEP_CRON}, {"cron": DASHBOARD_CRON}], "workflow_dispatch": None}
+    assert daily()["permissions"] == {} and daily()["defaults"] == {"run": {"shell": "bash"}}
+    assert set(daily()["jobs"]) == {"sweep", "dashboard"}
+    assert daily()["jobs"]["sweep"]["permissions"] == {"contents": "read"}
+    # Only to write SUPPORT.md on main: Bot-MArley's token is the sweep's, and the dashboard has none
+    assert daily()["jobs"]["dashboard"]["permissions"] == {"contents": "write"}
+    for name, job in daily()["jobs"].items():
+        assert set(job) == {"name", "if", "runs-on", "timeout-minutes", "permissions", "concurrency", "steps"}, name
+        assert job["concurrency"] == {"group": f"support-{name}", "cancel-in-progress": False}
+        assert sum(s["timeout-minutes"] for s in job["steps"]) <= job["timeout-minutes"]
+
+
+@pytest.mark.parametrize("job, cron", [("sweep", SWEEP_CRON), ("dashboard", DASHBOARD_CRON)])
+def test_each_job_runs_on_its_schedule_or_by_hand_and_only_while_support_issues_is_on(job, cron):
+    for switch in ("on", "On", "off", "", "true"):
+        for event, schedule in (("schedule", SWEEP_CRON), ("schedule", DASHBOARD_CRON), ("workflow_dispatch", ""), ("push", "")):
+            values = {"vars.SUPPORT_ISSUES": switch, "github.event_name": event, "github.event.schedule": schedule}
+            runs_job = respond.evaluate(daily()["jobs"][job]["if"], values, True, False)
+            assert runs_job == (switch.lower() == "on" and (event == "workflow_dispatch" or event == "schedule" and schedule == cron)), values
+
+
+def test_daily_secrets_tokens_and_uses():
+    found = {"/".join(part for part in path if part not in ("jobs", "steps"))
+             for path, text in respond.strings(daily()) if re.search(r"(?i)secrets|github\s*\.\s*token", text)}
+    assert found == {"sweep/Remind and close/env/BOT_TOKEN", "sweep/Remind and close/env/STATE_TOKEN", "dashboard/Build SUPPORT.md/env/STATE_TOKEN"}
+    assert daily_step("sweep", "Remind and close")["env"] == {
+        "BOT_TOKEN": "${{ secrets.BOT_GITHUB_TOKEN }}", "STATE_TOKEN": "${{ github.token }}", "SUPPORT_SCRIPTS": SUPPORT_SCRIPTS,
+        "SUPPORT_ISSUES": "${{ vars.SUPPORT_ISSUES }}"}
+    assert daily_step("dashboard", "Build SUPPORT.md")["env"] == {"STATE_TOKEN": "${{ github.token }}", "SUPPORT_ISSUES": "${{ vars.SUPPORT_ISSUES }}"}
+    uses = [text for path, text in respond.strings(daily()) if path and path[-1] == "uses"]
+    assert uses and all(re.fullmatch(r"[\w-]+/[\w-]+@[0-9a-f]{40}", u) for u in uses)
+    texts = [(path, text) for path, text in respond.strings(daily()) if path and path[-1] == "run"]
+    assert texts and not [path for path, text in texts if "${{" in text]
+
+
+def test_the_sweep_checks_out_supports_scripts_and_installs_requests_as_support_yml_does():
+    assert [s["name"] for s in steps("sweep", "support-daily.yml")] == [
+        "Check the pin", "Check out the scripts", "Check out support's triage scripts", "Install requests", "Remind and close"]
+    assert daily_step("sweep", "Check the pin")["env"] == {"SUPPORT_SCRIPTS_SHA": "${{ vars.SUPPORT_SCRIPTS_SHA }}"}
+    # support.yml's check of the pin
+    assert daily_step("sweep", "Check the pin")["run"] == PIN_RUN and "[[ $SUPPORT_SCRIPTS_SHA =~ ^[0-9a-f]{40}$ ]] ||" in CHECK_RUN
+    ours, theirs = daily_step("sweep", "Check out support's triage scripts"), step("answer", "Check out support's triage scripts")
+    assert {k: v for k, v in ours.items() if k != "id"} == {k: v for k, v in theirs.items() if k != "id"}
+    ours, theirs = daily_step("sweep", "Install requests"), step("answer", "Install requests")
+    assert ours["run"] == theirs["run"] == REQUESTS_RUN
+    assert daily_step("sweep", "Check out the scripts")["with"] == {"persist-credentials": False, "sparse-checkout": "/scripts/\n",
+                                                                     "sparse-checkout-cone-mode": False}
+    assert daily_step("sweep", "Remind and close")["run"] == f'{VENV}/bin/python" -I scripts/support_sweep.py'
+
+
+def test_the_dashboard_job_runs_the_systems_python_on_this_repos_scripts():
+    assert [s["name"] for s in steps("dashboard", "support-daily.yml")] == ["Check out the scripts", "Build SUPPORT.md"]
+    assert daily_step("dashboard", "Check out the scripts") == daily_step("sweep", "Check out the scripts")
+    assert daily_step("dashboard", "Build SUPPORT.md")["run"] == "python3 -I scripts/support_dashboard.py"
+
+
+@linux
+@pytest.mark.parametrize("value, right", [("0123456789abcdef" * 2 + "01234567", 0), ("", 1), ("main", 1), ("0123456789ABCDEF" * 2 + "01234567", 1)])
+def test_the_pin_check(tmp_path, value, right):
+    done = respond.bash(daily_step("sweep", "Check the pin")["run"], tmp_path, SUPPORT_SCRIPTS_SHA=value)
+    assert done.returncode == right
