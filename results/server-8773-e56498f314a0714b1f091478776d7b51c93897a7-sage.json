@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e56498f314a0714b1f091478776d7b51c93897a7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1822,
+   "explanation": "`_start_queue` awaits each plugin's `on_queue_start` with no time limit before `play_index` runs. A plugin that hangs or is slow holds up play, replace and dynamic starts, and the error handling does not cover that. AI Radio's hook is one such case: through `_replan_queue` it can wait on the Open-Meteo weather lookup, which has a configurable timeout of at least 5s and a 20s default. Bound each plugin's hook, for example with `asyncio.timeout`, then log and start playback anyway.",
+   "principle": "A plugin call made on behalf of core playback must have a time limit set by the server, so a slow or hanging plugin cannot hold up playback.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5621#issuecomment-5274212764"
+  }
+ ],
+ "request_id": "server-8773-issue-7521395120",
+ "seconds": 520.030342636,
+ "credits": 196.79084
+}
