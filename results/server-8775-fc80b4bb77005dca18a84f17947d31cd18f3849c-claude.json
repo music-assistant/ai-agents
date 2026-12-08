@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fc80b4bb77005dca18a84f17947d31cd18f3849c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/playlist_metadata/__init__.py",
+   "line": 455,
+   "explanation": "The private `_drop_unservable_images` has a five-line docstring that tells the history of the old storage directory. Under the team guidelines, a private method gets a one-line docstring, and internal background belongs in comments.",
+   "fix": "Cut the docstring to one line and keep at most a short comment on why it runs."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/playlist_metadata/__init__.py",
+   "line": 291,
+   "explanation": "The comment still says the cover is placed behind the playlist's own \"(unservable)\" images. Those images are now removed before this point, so the remark is out of date.",
+   "fix": "Drop \"(unservable)\" from the comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only touches the playlist_metadata provider. `_is_unservable` moved from AIArtwork to the provider, and its only caller, `_has_own_artwork`, now calls `self.provider._is_unservable`.",
+   "file": "music_assistant/providers/playlist_metadata/ai.py",
+   "line": 1167
+  },
+  {
+   "fact": "Images removed from the playlist object during `get_playlist_metadata` are saved, because the enrichment controller always writes the playlist back with overwrite=True, even when the provider returns None.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 812
+  },
+  {
+   "fact": "The builtin provider allows a single instance, so `img.provider == \"builtin\"` matches the only builtin instance id. The extra check therefore doesn't narrow the old behavior.",
+   "file": "music_assistant/providers/builtin/manifest.json",
+   "line": 10
+  },
+  {
+   "fact": "Builtin `resolve_image` raises FileNotFoundError only for references it refuses or files that are missing. Bundled, genre, custom and remote images still resolve, so valid artwork is kept.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 950
+  }
+ ],
+ "unread": [],
+ "summary": "The fix correctly removes builtin images the server can't serve, both when metadata is refreshed and in the periodic cleanup, and tests cover both paths. Only small docstring and comment points remain.",
+ "request_id": "server-8775-issue-7522720299",
+ "seconds": 73.93314672,
+ "credits": 32.02588
+}
