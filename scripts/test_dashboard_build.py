@@ -852,6 +852,33 @@ def test_github_mode_acts_and_records(gh, monkeypatch):
     assert "actions.json" not in put_files(gh)  # written only when it changed
 
 
+def test_talk_newer_than_the_judgement_holds_the_ask_until_the_refresh(gh, monkeypatch):
+    github(gh, monkeypatch)
+    hardware_ask(gh)
+    gh.add(comment(5, "server", 1, "Please hold this.", kind="review"))  # on the diff, after the judge's entry
+    assert build.main([]) == 0
+    assert planned_of(gh) == [build.planned.note("ask hardware", build.planned.AFTER_TALK)] and gh.posted == []
+    refreshed = push_entry(1, hardware={"needed": True, "ok": False}, request_id="server-1-refresh-x", action="refresh", time=gh.now.isoformat())
+    gh.responses["server-1"].append(refreshed)
+    gh.later(60)
+    assert build.main([]) == 0
+    assert [i["action"] for i in planned_of(gh)] == ["ask hardware"] and len(gh.posted) == 1
+
+
+def test_talk_is_read_again_only_for_what_rests_on_the_judgement_and_unread_talk_holds_it(gh, monkeypatch):
+    github(gh, monkeypatch)
+    reviewed(gh, 1)
+    server_pull(gh)
+    assert build.main([]) == 0
+    assert planned_of(gh) == [] and not any("pulls/1/comments" in c for c in gh.calls)
+    hardware_ask(gh)
+    gh.broken.add("repos/music-assistant/server/pulls/1/comments")
+    gh.later(60)
+    gh.prs["server#1"]["updated_at"] = "2026-12-05T09:00:00Z"
+    assert build.main([]) == 0
+    assert planned_of(gh) == [build.planned.note("ask hardware", build.planned.TALK_UNREAD)] and gh.posted == []
+
+
 def test_shadow_mode_dispatches_and_posts_nothing(gh):
     hardware_ask(gh)
     gh.state["merge_requests"] = {"server#1": {"head_sha": H, "by": "alice", "time": gh.now.isoformat()}}
@@ -1053,7 +1080,7 @@ def test_owning_main_writes_both_branches(gh, monkeypatch):
     owning(gh, monkeypatch)
     hardware_ask(gh)
     gh.state["merge_requests"] = {"server#1": {"head_sha": H, "by": "alice", "time": gh.now.isoformat()}}
-    gh.reviews["server#1"] = [{"id": 1, "state": "APPROVED", "user": {"login": "alice", "id": 1001}, "commit_id": H, "submitted_at": "2026-12-05T07:30:00Z", "body": ""}]
+    gh.reviews["server#1"] = [{"id": 1, "state": "APPROVED", "user": {"login": "alice", "id": 1001}, "commit_id": H, "submitted_at": "2026-12-05T06:30:00Z", "body": ""}]
     gh.check_runs[f"server@{H}"] = [{"name": "lint", "status": "completed", "conclusion": "success"}, {"name": "test", "status": "completed", "conclusion": "success"}]
     assert build.main([]) == 0
     assert branches_put(gh) == [(SHADOW, "actions.json"), (SHADOW, "DASHBOARD.md"), (SHADOW, "cache.json"), (SHADOW, "state.json"),

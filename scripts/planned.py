@@ -6,7 +6,7 @@ An item made by note() is a note for a maintainer, not an action: see is_note().
 facts: pull, comments, reviews, timeline, entry, answer, poller, team (lower-case set), backlog (linked issue numbers),
 linked_on_issue ({issue: bool}), checks ({name: conclusion}) and titles ({issue: title} of the backlog items offered).
 Optional: done (action_ledger.of_key), queue_runs and board_runs (the Queue merge and Board update workflows' runs) and bump_green
-(CI read again for a bump that waits only for it).
+(CI read again for a bump that waits only for it); after_talk() also reads review_comments, None when they couldn't be read.
 """
 from datetime import datetime
 
@@ -30,6 +30,10 @@ BUMP_APPROVED = ("Looks good to me :raised_hands: Approved: {what}, CI is green,
                  "from the official registries or, for our own packages, our own releases.")
 KINDS = {"patch": "a patch update of", "minor": "a minor update of", "owned": "an update of our own package", None: "an update of"}
 TITLE_LIMIT = 120
+JUDGED = ("ask hardware", "draft", "board offer", "approve bump")  # the actions that rest on the judge's entry for the head
+AFTER_TALK = "waiting for the refresh after newer talk"
+TALK_UNREAD = "waiting: the talk since the judgement couldn't be read"
+MOVES = ("ready_for_review", "convert_to_draft")  # the timeline events that count as talk
 
 
 def note(action, detail):
@@ -239,6 +243,37 @@ def _undone(key, facts, items, head):
         elif spent := action_ledger.gave_up(done, key, item["action"], target):
             kept.append(note(item["action"], f"question: gave up after {spent['tries']} failed tries ({spent.get('why') or 'no reason given'})"))
     return kept
+
+
+def judged(items):
+    """Whether the items take an action that rests on the judge's entry."""
+    return any(item["action"] in JUDGED and not is_note(item) for item in items)
+
+
+def talk_after(facts, since):
+    """Whether a person commented, reviewed, commented on the diff, or moved the PR between draft and ready after since."""
+    said = [(c.get("user"), c.get("created_at")) for c in [*facts["comments"], *facts["review_comments"]]]
+    said += [(r.get("user"), r.get("submitted_at")) for r in facts["reviews"]]
+    said += [(e.get("actor"), e.get("created_at")) for e in facts["timeline"] if e.get("event") in MOVES]
+    return any(_person(user) and at and datetime.fromisoformat(at) > since for user, at in said)
+
+
+def after_talk(items, facts):
+    """The items with each judged action a note while it waits for the refresh: a person spoke after the judge's entry, or that can't
+    be told because facts["review_comments"] is None (unread) or the entry has no time."""
+    time = (facts["entry"] or {}).get("time")
+    if facts.get("review_comments") is None or not time:
+        why = TALK_UNREAD
+    elif talk_after(facts, datetime.fromisoformat(time)):
+        why = AFTER_TALK
+    else:
+        return items
+    return [note(item["action"], why) if item["action"] in JUDGED and not is_note(item) else item for item in items]
+
+
+def _person(user):
+    login = ((user or {}).get("login") or "").lower()
+    return bool(login) and (user or {}).get("id") != BOT_ID and login != "bot-marley" and not login.endswith("[bot]")
 
 
 def plan(key, facts):

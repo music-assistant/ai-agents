@@ -196,13 +196,15 @@ def support_threads(key, author, links, run):
 
 def plan_fields(key, pull, run, comments, reviews, commits, current, answer):
     """The entry's backlog, planned, if_undone (for COMPARE, see planned.if_undone) and backport. GitHub is read more only for a rule that needs it: the timeline when hardware is
-    asked for, the linked issues' comments when there is a judge's board verdict, the check runs for a merge request on this head."""
+    asked for, the linked issues' comments when there is a judge's board verdict, the check runs for a merge request on this head, and
+    the review comments and timeline when an action that rests on the judge's entry is planned (planned.after_talk)."""
     base = f"repos/{pr.ORG}/{key.partition('#')[0]}"
     head, team, poller = pull["head"]["sha"], {name.lower() for name in run.team}, run.poller
     backlog = review_gather.backlog_links(pull, [*comments, *reviews], commits, team)
     triage = (answer or {}).get("triage")
     hardware = (current or {}).get("hardware") or {}
-    timeline = list(pr.paged(f"{base}/issues/{pull['number']}/timeline", run.bot)) if hardware.get("needed") and not hardware.get("ok") else []
+    timeline_read = hardware.get("needed") and not hardware.get("ok")
+    timeline = list(pr.paged(f"{base}/issues/{pull['number']}/timeline", run.bot)) if timeline_read else []
     linked, titles = {}, {}
     if triage:
         asked = poller.get("link_requests", {}).get(key) or {}
@@ -224,8 +226,17 @@ def plan_fields(key, pull, run, comments, reviews, commits, current, answer):
     facts = {"pull": pull, "comments": comments, "reviews": reviews, "timeline": timeline, "entry": current, "answer": answer, "poller": poller,
              "team": team, "backlog": backlog, "linked_on_issue": linked, "checks": checks, "titles": titles,
              "done": action_ledger.of_key(run.ledger, key), "queue_runs": run.queue_runs, "board_runs": run.board_runs, "bump_green": bump_green}
-    return {"backlog": backlog, "planned": planned.plan(key, facts), "if_undone": planned.if_undone(key, facts),
-            "backport": planned.backport(current or {}, answer)}
+    items = planned.plan(key, facts)
+    if planned.judged(items):
+        try:
+            facts["review_comments"] = list(pr.paged(f"{base}/pulls/{pull['number']}/comments", run.bot))
+            if not timeline_read:
+                facts["timeline"] = list(pr.paged(f"{base}/issues/{pull['number']}/timeline", run.bot))
+        except Exception as err:  # unread talk may be newer: what rests on the judgement waits
+            log(f"warning: couldn't read {key}'s talk since its judgement: {type(err).__name__}")
+            facts["review_comments"] = None
+        items = planned.after_talk(items, facts)
+    return {"backlog": backlog, "planned": items, "if_undone": planned.if_undone(key, facts), "backport": planned.backport(current or {}, answer)}
 
 
 def fetch(key, run, previous):

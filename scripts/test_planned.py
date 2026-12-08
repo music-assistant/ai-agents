@@ -608,3 +608,74 @@ def test_a_check_name_with_any_run_that_isnt_green_isnt_green():
             {"name": "lint", "conclusion": None}, {"name": "Verify", "conclusion": "skipped"}, {"name": "Verify", "conclusion": "success"}]
     assert pr.checks_of(runs) == {"test": "failure", "lint": None, "Verify": "success"}
     assert pr.checks_of(list(reversed(runs)))["test"] == "failure" and pr.checks_of(list(reversed(runs)))["lint"] is None
+
+
+# --- what rests on the judge's entry waits for the refresh after newer talk ----------
+
+JUDGED_AT = "2026-12-05T10:00:00+00:00"
+BEFORE, AFTER = "2026-12-05T09:00:00+00:00", "2026-12-05T11:00:00+00:00"
+
+
+def at(item, when, field="created_at"):
+    return {**item, field: when}
+
+
+def talk(f, review_comments=()):
+    """The facts with the judge's entry timed JUDGED_AT, and the review comments read."""
+    return {**f, "entry": {**f["entry"], "time": JUDGED_AT}, "review_comments": list(review_comments)}
+
+
+def held_for(f):
+    return [(i["action"], i["detail"]) for i in planned.after_talk(planned.plan(KEY, f), f)]
+
+
+def test_an_author_who_confirms_and_marks_ready_after_the_bots_draft_isnt_asked_that_hour():
+    bot = {"login": "Bot-MArley", "id": 344840164}
+    f = talk(facts(body="Not tested on a real BluOS device.", hardware=NEEDED, answer={"triage": triage(author_says_untested=True), "spec": []},
+                   timeline=[at({"event": "convert_to_draft", "actor": bot}, BEFORE), at({"event": "ready_for_review", "actor": {"login": "zed"}}, AFTER)],
+                   comments=[at(say("Bot-MArley", planned.draft_text(facts()["pull"], "BluOS player"), 344840164), BEFORE),
+                             at(say("zed", "Tested it on my BluOS player now."), AFTER)]))
+    assert actions(f) == ["ask hardware"]  # the judge's entry still says untested
+    assert held_for(f) == [("ask hardware", planned.AFTER_TALK)]
+    assert all(planned.is_note(i) for i in planned.after_talk(planned.plan(KEY, f), f))
+
+
+def test_a_maintainers_hold_after_the_entry_stops_the_ask_and_the_offer():
+    f = talk(facts(hardware=NEEDED, answer={"triage": triage(board={"fit": "new"}), "spec": []},
+                   comments=[at(say("alice", "Please hold this until the release."), AFTER)]))
+    assert actions(f) == ["ask hardware", "board offer"]
+    assert held_for(f) == [("ask hardware", planned.AFTER_TALK), ("board offer", planned.AFTER_TALK)]
+
+
+def test_with_no_person_talking_since_the_entry_it_acts_as_before():
+    bot = {"login": "Bot-MArley", "id": 344840164}
+    f = talk(facts(hardware=NEEDED, answer={"triage": triage(board={"fit": "new"}), "spec": []},
+                   comments=[at(say("alice", "Looks fine."), BEFORE), at(say("Bot-MArley", "Thanks!", 344840164), AFTER),
+                             at(say("github-actions[bot]", "Deployed."), AFTER)],
+                   reviews=[at(say("copilot-pull-request-reviewer[bot]", "Review."), AFTER, "submitted_at")],
+                   timeline=[at({"event": "convert_to_draft", "actor": bot}, AFTER), at({"event": "labeled", "actor": {"login": "alice"}}, AFTER)]),
+             review_comments=[at(say("zed", "Done."), BEFORE)])
+    items = planned.plan(KEY, f)
+    assert planned.after_talk(items, f) == items and [i["action"] for i in items] == ["ask hardware", "board offer"]
+
+
+def test_a_review_a_diff_comment_or_a_move_to_draft_after_the_entry_is_newer_talk():
+    bump = facts(author="dependabot[bot]", entry={"bump": {"approve": True, "why": []}})
+    assert held_for(talk({**bump, "reviews": [at(say("alice", "Wait for 2.0."), AFTER, "submitted_at")]})) == [("approve bump", planned.AFTER_TALK)]
+    assert held_for(talk(bump, [at(say("alice", "Why this pin?"), AFTER)])) == [("approve bump", planned.AFTER_TALK)]
+    moved = talk({**bump, "timeline": [at({"event": "convert_to_draft", "actor": {"login": "alice"}}, AFTER)]})
+    assert held_for(moved) == [("approve bump", planned.AFTER_TALK)]
+
+
+def test_talk_that_cant_be_read_holds_what_rests_on_the_entry():
+    f = facts(hardware=NEEDED, entry={"hardware": NEEDED, "time": JUDGED_AT}, review_comments=None)
+    assert held_for(f) == [("ask hardware", planned.TALK_UNREAD)]
+    assert held_for({**f, "entry": {"hardware": NEEDED}, "review_comments": []}) == [("ask hardware", planned.TALK_UNREAD)]  # no time
+
+
+def test_only_what_rests_on_the_entry_waits():
+    link = {"issue": 9, "by": "alice", "kind": "issue", "id": 1, "time": "t"}
+    f = merging(reviews=[approval(BOT)], answer={"triage": triage(board={"fit": "new", "covers": "x"}), "spec": []}, comments=[at(say("alice", "hold"), AFTER)])
+    f = talk({**f, "poller": {**f["poller"], "link_requests": {KEY: link}}})
+    assert held_for(f) == [("board link", "backlog#9, requested by alice"), ("board offer", planned.AFTER_TALK),
+                           ("queue merge", "approved, and lint and test are green")]
