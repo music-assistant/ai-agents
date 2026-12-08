@@ -1309,7 +1309,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3311\">frontend#3311</a> Open a service's page from the provider icons in the banner (M, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 23:17 UTC, Dec 7 run from the review of d7bdc40._\n\nEach service in the detail banner now links to the item's page on that service. There's only one minor point about the duplicated URL check, and nothing needs to change.\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3311#pullrequestreview-6231132953\n\n**Would do (shadow):**\n\n- board offer: adds functionality and links no backlog item\n\n  ```\n  @OzGav This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board and I'll write up the backlog item and link it here.\n  ```\n\n**Review per model**\n\n_OHF-Sage_\n\n- [minor] src/plugins/api/helpers.ts:155 `isWebPage` is a line-for-line copy of `isWebUrl` from `src/helpers/utils.ts`, so the URL allowlist now lives in two places that can drift apart. The comment says the copy exists only because `utils.ts` cannot be imported here. Moving `isWebUrl` into a small module with no dependencies, imported by both files, would keep a single allowlist.: confirmed. isWebPage repeats isWebUrl's allowlist. The copy exists because @/helpers/utils imports @/plugins/api, which would make an import cycle. The duplicate logic is small, so this is optional.\n\n**Ready to post**\n\n```\nsrc/plugins/api/helpers.ts:155: isWebPage repeats isWebUrl's allowlist. The copy exists because @/helpers/utils imports @/plugins/api, which would make an import cycle. The duplicate logic is small, so this is optional.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3311\">frontend#3311</a> Open a service's page from the provider icons in the banner (M, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 00:36 UTC, Dec 8 run from the review of d7bdc40._\n\nEach service in the detail banner now links to the item's page on that service. There's only one minor point about the duplicated URL check, and nothing needs to change.\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3311#pullrequestreview-6231132953\n\n**Would do (shadow):**\n\n- board offer: adds functionality and links no backlog item\n\n  ```\n  @OzGav This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board and I'll write up the backlog item and link it here.\n  ```\n\n**Review per model**\n\n_OHF-Sage_\n\n- [minor] src/plugins/api/helpers.ts:155 `isWebPage` is a line-for-line copy of `isWebUrl` from `src/helpers/utils.ts`, so the URL allowlist now lives in two places that can drift apart. The comment says the copy exists only because `utils.ts` cannot be imported here. Moving `isWebUrl` into a small module with no dependencies, imported by both files, would keep a single allowlist.: confirmed. isWebPage repeats isWebUrl's allowlist. The copy exists because @/helpers/utils imports @/plugins/api, which would make an import cycle. The duplicate logic is small, so this is optional.\n\n**Ready to post**\n\n```\nsrc/plugins/api/helpers.ts:155: isWebPage repeats isWebUrl's allowlist. The copy exists because @/helpers/utils imports @/plugins/api, which would make an import cycle. The duplicate logic is small, so this is optional.\n```\n\n</details>\n\n",
   "carried": false
  },
  "frontend#3333": {
@@ -1646,7 +1646,7 @@
    ],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/local-audio-addon/pull/69\">local-audio-addon#69</a> Make the standalone Compose project the default and add a PulseAudio example (L, almost ready, waiting for author)</summary>\n\n_Entry built in the 23:17 UTC, Dec 7 run from the review of 66d8497._\n\nThe only remaining findings are minor docs and config inconsistencies; the earlier requested change is fixed. The current files still need a run on real hardware.\n\n**Human reviews**\n\n3 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/local-audio-addon/pull/69#pullrequestreview-6215829556\n\n**Would do (shadow):**\n\n- ask hardware: can't draft it (the PR doesn't say it wasn't tested on real hardware)\n\n  ```\n  @florian-asche Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real Linux host with ALSA and a PulseAudio/PipeWire sound server? If so, please say what you tested.\n  ```\n\n**Review per model**\n\n_Claude_\n\n- [minor] docker-examples/docker-compose.pulse.yml:34 The environment defaults use `${SENDSPIN_USER_ID}` without a fallback, but the runtime-directory mount on line 75 uses `${SENDSPIN_USER_ID:-1000}`. If a user removes `SENDSPIN_USER_ID` from the `.env` to run as root, the directory is mounted at `/run/user/1000` while `PULSE_SERVER` points to `/run/user//pulse/native`, so pulse output fails. Lines 32-34 of `docker-compose.yml` have the same mismatch with its commented runtime-directory mount.: downgraded as minor. The defaults on lines 34-36 have no fallback, but the mount on line 75 falls back to 1000, so the two disagree only when SENDSPIN_USER_ID is unset. The example .env sets it to 1000, and running the PulseAudio example as root by removing it is an unlikely edge case.\n- [minor] docker-examples/.env.example:51 This comment was copied from the root `.env.example`. It tells users to uncomment `environment:` and the two PulseAudio socket mounts in `docker-compose.yml`, but `docker-compose.pulse.yml` already sets the environment and mounts the whole runtime directory.: confirmed. The delta replaced an accurate comment with text copied from the root .env.example. It tells users to uncomment lines in docker-compose.yml, but docker-compose.pulse.yml already sets the environment and mounts the runtime directory. This is a docs-only inaccuracy.\n\n_GPT_\n\n- [critical] docker-examples/docker-compose.pulse.yml:36 PULSE_COOKIE is set to /run/user/&lt;id&gt;/pulse/cookie, but only the runtime directory is mounted; the Pulse cookie lives in ~/.config/pulse/cookie and that mount is left commented out, so a normal PulseAudio server rejects the client.: rejected. The player runs as the same uid that owns the mounted runtime directory, and PulseAudio lets a same-uid client in through socket credentials without a cookie. pipewire-pulse doesn't check cookies at all. If the cookie file is missing, libpulse only logs a warning and still connects.\n- [problem] docker-examples/docker-compose.pulse.yml:35 PULSE_SERVER's default expands ${SENDSPIN_USER_ID} with no fallback, while the runtime-dir volume defaults to uid 1000, so leaving SENDSPIN_USER_ID unset (the documented run-as-root case) mounts /run/user/1000 but points the client at /run/user//pulse/native.: downgraded as minor. The defaults on lines 34-36 have no fallback, but the mount on line 75 falls back to 1000, so the two disagree only when SENDSPIN_USER_ID is unset. The example .env sets it to 1000, and running the PulseAudio example as root by removing it is an unlikely edge case.\n- [problem] docker-compose.build.yml:29 Uncommenting the Pulse mount no longer works: the container path is interpolated from the host environment, not from the SENDSPIN_USER_ID key in this file, so it becomes /run/user//pulse/native while the host side stays /run/user/1000.: rejected. With SENDSPIN_USER_ID unset, the mount target and the PULSE_SERVER/XDG_RUNTIME_DIR defaults all expand to the same /run/user//... path, so the client still finds the socket. These lines are commented, opt-in lines in the build file.\n- [problem] README.md:316 This still says the container runs as root with CAP_DAC_OVERRIDE so the socket uid does not matter, but the new default Compose file drops the player to SENDSPIN_USER_ID with --no-new-privs, so a 0700 runtime directory does deny the player.: downgraded as minor. This line is unchanged and still true for the build file. The new section already says the regular user must be allowed to use the host's audio socket (README.md:36-39), and with the default uid 1000 that user owns the directory. This is a small wording update.\n- [minor] README.md:55 The new quickstart refers to the SENDSPIN_* table above, but that table is still below this section.: confirmed. The SENDSPIN_* table starts around line 80, below this sentence, so 'the table above' is wrong.\n- [minor] docker-examples/.env.example:51 The PulseAudio note tells users to uncomment environment and socket mounts in docker-compose.yml, but this example already enables Pulse and mounts the runtime directory in docker-compose.pulse.yml.: confirmed. The delta replaced an accurate comment with text copied from the root .env.example. It tells users to uncomment lines in docker-compose.yml, but docker-compose.pulse.yml already sets the environment and mounts the runtime directory. This is a docs-only inaccuracy.\n\n_OHF-Sage_\n\n- [minor] docker-examples/.env.example:51 This comment was copied from the root `.env.example`. It tells users to uncomment `environment:`, the PulseAudio lines and two PulseAudio mounts in `docker-compose.yml`. This example uses `docker-compose.pulse.yml` instead, which already turns on those variables and mounts the whole runtime directory. Following the comment would mean editing the wrong file or adding a second mount of the same socket.: confirmed. The delta replaced an accurate comment with text copied from the root .env.example. It tells users to uncomment lines in docker-compose.yml, but docker-compose.pulse.yml already sets the environment and mounts the runtime directory. This is a docs-only inaccuracy.\n\n**Ready to post**\n\n```\ndocker-examples/docker-compose.pulse.yml:34: The defaults on lines 34-36 have no fallback, but the mount on line 75 falls back to 1000, so the two disagree only when SENDSPIN_USER_ID is unset. The example .env sets it to 1000, and running the PulseAudio example as root by removing it is an unlikely edge case.\n```\n\n```\nREADME.md:316: This line is unchanged and still true for the build file. The new section already says the regular user must be allowed to use the host's audio socket (README.md:36-39), and with the default uid 1000 that user owns the directory. This is a small wording update.\n```\n\n```\nREADME.md:55: The SENDSPIN_* table starts around line 80, below this sentence, so 'the table above' is wrong.\n```\n\n```\ndocker-examples/.env.example:51: The delta replaced an accurate comment with text copied from the root .env.example. It tells users to uncomment lines in docker-compose.yml, but docker-compose.pulse.yml already sets the environment and mounts the runtime directory. This is a docs-only inaccuracy.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/local-audio-addon/pull/69\">local-audio-addon#69</a> Make the standalone Compose project the default and add a PulseAudio example (L, almost ready, waiting for author)</summary>\n\n_Entry built in the 00:36 UTC, Dec 8 run from the review of 66d8497._\n\nThe only remaining findings are minor docs and config inconsistencies; the earlier requested change is fixed. The current files still need a run on real hardware.\n\n**Human reviews**\n\n3 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/local-audio-addon/pull/69#pullrequestreview-6215829556\n\n**Would do (shadow):**\n\n- ask hardware: can't draft it (the PR doesn't say it wasn't tested on real hardware)\n\n  ```\n  @florian-asche Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real Linux host with ALSA and a PulseAudio/PipeWire sound server? If so, please say what you tested.\n  ```\n\n**Review per model**\n\n_Claude_\n\n- [minor] docker-examples/docker-compose.pulse.yml:34 The environment defaults use `${SENDSPIN_USER_ID}` without a fallback, but the runtime-directory mount on line 75 uses `${SENDSPIN_USER_ID:-1000}`. If a user removes `SENDSPIN_USER_ID` from the `.env` to run as root, the directory is mounted at `/run/user/1000` while `PULSE_SERVER` points to `/run/user//pulse/native`, so pulse output fails. Lines 32-34 of `docker-compose.yml` have the same mismatch with its commented runtime-directory mount.: downgraded as minor. The defaults on lines 34-36 have no fallback, but the mount on line 75 falls back to 1000, so the two disagree only when SENDSPIN_USER_ID is unset. The example .env sets it to 1000, and running the PulseAudio example as root by removing it is an unlikely edge case.\n- [minor] docker-examples/.env.example:51 This comment was copied from the root `.env.example`. It tells users to uncomment `environment:` and the two PulseAudio socket mounts in `docker-compose.yml`, but `docker-compose.pulse.yml` already sets the environment and mounts the whole runtime directory.: confirmed. The delta replaced an accurate comment with text copied from the root .env.example. It tells users to uncomment lines in docker-compose.yml, but docker-compose.pulse.yml already sets the environment and mounts the runtime directory. This is a docs-only inaccuracy.\n\n_GPT_\n\n- [critical] docker-examples/docker-compose.pulse.yml:36 PULSE_COOKIE is set to /run/user/&lt;id&gt;/pulse/cookie, but only the runtime directory is mounted; the Pulse cookie lives in ~/.config/pulse/cookie and that mount is left commented out, so a normal PulseAudio server rejects the client.: rejected. The player runs as the same uid that owns the mounted runtime directory, and PulseAudio lets a same-uid client in through socket credentials without a cookie. pipewire-pulse doesn't check cookies at all. If the cookie file is missing, libpulse only logs a warning and still connects.\n- [problem] docker-examples/docker-compose.pulse.yml:35 PULSE_SERVER's default expands ${SENDSPIN_USER_ID} with no fallback, while the runtime-dir volume defaults to uid 1000, so leaving SENDSPIN_USER_ID unset (the documented run-as-root case) mounts /run/user/1000 but points the client at /run/user//pulse/native.: downgraded as minor. The defaults on lines 34-36 have no fallback, but the mount on line 75 falls back to 1000, so the two disagree only when SENDSPIN_USER_ID is unset. The example .env sets it to 1000, and running the PulseAudio example as root by removing it is an unlikely edge case.\n- [problem] docker-compose.build.yml:29 Uncommenting the Pulse mount no longer works: the container path is interpolated from the host environment, not from the SENDSPIN_USER_ID key in this file, so it becomes /run/user//pulse/native while the host side stays /run/user/1000.: rejected. With SENDSPIN_USER_ID unset, the mount target and the PULSE_SERVER/XDG_RUNTIME_DIR defaults all expand to the same /run/user//... path, so the client still finds the socket. These lines are commented, opt-in lines in the build file.\n- [problem] README.md:316 This still says the container runs as root with CAP_DAC_OVERRIDE so the socket uid does not matter, but the new default Compose file drops the player to SENDSPIN_USER_ID with --no-new-privs, so a 0700 runtime directory does deny the player.: downgraded as minor. This line is unchanged and still true for the build file. The new section already says the regular user must be allowed to use the host's audio socket (README.md:36-39), and with the default uid 1000 that user owns the directory. This is a small wording update.\n- [minor] README.md:55 The new quickstart refers to the SENDSPIN_* table above, but that table is still below this section.: confirmed. The SENDSPIN_* table starts around line 80, below this sentence, so 'the table above' is wrong.\n- [minor] docker-examples/.env.example:51 The PulseAudio note tells users to uncomment environment and socket mounts in docker-compose.yml, but this example already enables Pulse and mounts the runtime directory in docker-compose.pulse.yml.: confirmed. The delta replaced an accurate comment with text copied from the root .env.example. It tells users to uncomment lines in docker-compose.yml, but docker-compose.pulse.yml already sets the environment and mounts the runtime directory. This is a docs-only inaccuracy.\n\n_OHF-Sage_\n\n- [minor] docker-examples/.env.example:51 This comment was copied from the root `.env.example`. It tells users to uncomment `environment:`, the PulseAudio lines and two PulseAudio mounts in `docker-compose.yml`. This example uses `docker-compose.pulse.yml` instead, which already turns on those variables and mounts the whole runtime directory. Following the comment would mean editing the wrong file or adding a second mount of the same socket.: confirmed. The delta replaced an accurate comment with text copied from the root .env.example. It tells users to uncomment lines in docker-compose.yml, but docker-compose.pulse.yml already sets the environment and mounts the runtime directory. This is a docs-only inaccuracy.\n\n**Ready to post**\n\n```\ndocker-examples/docker-compose.pulse.yml:34: The defaults on lines 34-36 have no fallback, but the mount on line 75 falls back to 1000, so the two disagree only when SENDSPIN_USER_ID is unset. The example .env sets it to 1000, and running the PulseAudio example as root by removing it is an unlikely edge case.\n```\n\n```\nREADME.md:316: This line is unchanged and still true for the build file. The new section already says the regular user must be allowed to use the host's audio socket (README.md:36-39), and with the default uid 1000 that user owns the directory. This is a small wording update.\n```\n\n```\nREADME.md:55: The SENDSPIN_* table starts around line 80, below this sentence, so 'the table above' is wrong.\n```\n\n```\ndocker-examples/.env.example:51: The delta replaced an accurate comment with text copied from the root .env.example. It tells users to uncomment lines in docker-compose.yml, but docker-compose.pulse.yml already sets the environment and mounts the runtime directory. This is a docs-only inaccuracy.\n```\n\n</details>\n\n",
   "carried": false
  },
  "local-audio-addon#71": {
@@ -1915,7 +1915,7 @@
    ],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1459\">mobile-app#1459</a> Add Wear OS companion app (Android-only) (XL, not ready yet, waiting for author, open maintainer point)</summary>\n\n_Entry built in the 23:17 UTC, Dec 7 run from the review of e880716._\n\nThe Wear OS companion app is on hold, as the maintainer asked, until #1458 and a shared protocol core land. No new problems beyond their open points; the release path and a test on a real watch are still missing.\n\n**Human reviews**\n\n- Hold this PR: move the session, requests and DTOs into a shared core module and rebase the watch app on it, so there are no two protocol implementations; :watchShared shrinks to watch-specific code. (raised by @formatBCE)\n- Merge #1458 first and keep it inert (publish only when the watch app is installed, CapabilityClient check), with the Siri commit in its own PR. (raised by @formatBCE)\n- Release path: versionCode from version.properties instead of 1019, signing that resolves the keystore from the root project, and a workflow that builds and uploads the watch bundle. (raised by @formatBCE)\n- Test on a real watch, not only the emulator, especially ambient mode and the socket lifetime in the background. (raised by @formatBCE)\n- No structure for the Apple Watch app until that app exists. (raised by @formatBCE)\n- Question on whether WebSockets work on a real Apple Watch outside an audio session (TN3135). (raised by @formatBCE)\n\n2 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1459#pullrequestreview-6224584393\n\n**Would do (shadow):**\n\n- ask hardware: the author hasn't said whether it was tested on real hardware\n\n  ```\n  @MrSnowflake Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real Wear OS watch? If so, please say what you tested.\n  ```\n\n- board offer: adds functionality and links no backlog item\n\n  ```\n  @MrSnowflake This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board and I'll write up the backlog item and link it here.\n  ```\n\n**Review per model**\n\n_Claude_\n\n- [problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt:80 The watch still has its own copy of the protocol client: `MaSession`, `MaRepository`, its own DTOs and its own commands. The maintainers decided the PR should wait until the session, requests and DTOs are moved out of `composeApp` into a shared core module. This copy repeats cases the phone client already handles, such as the idle player queue id taken from `activeSource ?: currentMedia.sourceId` and `http` artwork.: confirmed. :watchShared carries its own MaSession, MaRepository, DTOs and commands. The maintainer asked to hold the PR until a shared core is taken out of composeApp.\n- [problem] wearApp/build.gradle.kts:29 `versionCode` is fixed at 1019 instead of being derived from `version.properties`. Every release would upload the same code, and Play rejects an upload whose code isn't higher. The maintainers listed this as needed for the next version.: confirmed. versionCode is hardcoded to 1019, and the release workflow only bumps androidApp/build.gradle.kts, so the watch code never increases. The maintainer already listed this as needed.\n- [problem] wearApp/build.gradle.kts:55 `file(it as String)` resolves a relative `storeFile` from `wearApp/`, but `androidApp` resolves the same `keystore.properties` value from `androidApp/`. With a relative path, the watch release build can't find the keystore, or signs with a different key, and the Data Layer then never delivers the phone's config to it.: confirmed. file(it) resolves a relative storeFile from wearApp/, while androidApp resolves the same keystore.properties value from androidApp/. The maintainer already raised this as part of the release path.\n- [problem] .github/workflows/android-release.yml:77 The release workflow builds and uploads only `:androidApp`, so no watch bundle is ever published. The maintainers listed a watch release path as needed.: confirmed. The release workflow only runs :androidApp:bundleRelease, so no watch bundle is built or uploaded. The maintainer already raised this.\n- [minor] wearApp/build.gradle.kts:123 `coil.compose` is a dependency, but nothing in the module uses it, and the docs say the watch deliberately doesn't use Coil. The resources `ic_ma_play`, `ic_headphones`, `ic_queue`, `ic_speaker` and `volume_percent` are also unused. They all add size to the APK, which has minify off.: confirmed. coil.compose is declared, but nothing in wearApp uses Coil, and the doc says the watch doesn't use it.\n- [minor] wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/NowPlayingScreen.kt:172 The comment describes a `weight(1f, fill = false)` that the title's modifier doesn't have, and `wear-app.md` describes the same thing.: confirmed. The comment describes a weight(1f, fill = false) that the modifier doesn't have.\n- [minor] wearApp/src/main/res/xml/data_extraction_rules.xml:3 The comment says the server token is compiled in, but the token arrives through the Data Layer.: confirmed. The comment says the token is compiled in. The token actually arrives through the Data Layer (PhoneLinkStore).\n- [minor] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt:5 The KDoc refers to a 'Wear module's copy' of the commands, but no such copy exists.: confirmed. The KDoc refers to a 'Wear module's copy' of the commands that doesn't exist.\n\n_GPT_\n\n- [problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:290 Queue rows are loaded once around the index at connect time and only refreshed on queue_items_updated. A track change is queue_updated, which updates the playhead but does not slide the 100-item window, so after a long ambient session the sheet no longer contains the current or upcoming tracks.: downgraded as minor. The window only goes stale after about 95 tracks play with no queue_items_updated event. Radio and queue edits trigger a reload, so this needs a very long session, and the data layer is due to be replaced.\n- [problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:426 players/all and player_queues/all are decoded as one list, so a single undecodable player or queue drops the whole snapshot and leaves the watch with no outputs. The phone client skips the bad element and keeps the rest.: rejected. Every DTO field except the id has a default, and maJson ignores unknown keys and coerces input values, so one entry failing to decode is not realistic in normal use.\n- [minor] wearApp/src/main/res/xml/data_extraction_rules.xml:3 The comment says the server token is compiled into the app. It is not: it arrives over the Data Layer and is the only secret on the watch, so the comment describes a different design than the code.: confirmed. The comment says the token is compiled in. The token actually arrives through the Data Layer (PhoneLinkStore).\n\n_OHF-Sage_\n\n- [problem] wearApp/build.gradle.kts:29 The Wear `versionCode` is hardcoded to 1019. The release workflow only bumps `androidApp`'s `versionCode` (currently 21), so the documented +1000 offset will drift and break after a few releases. Derive it from the phone's version code instead.: confirmed. versionCode is hardcoded to 1019, and the release workflow only bumps androidApp/build.gradle.kts, so the watch code never increases. The maintainer already listed this as needed.\n- [problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt:254 The JSON frame parse catches every `Exception` and suppresses the lint warning. A bad frame raises only serialization or argument errors, so catch those specific types and let real bugs surface.: downgraded as minor. The broad catch only wraps one parse call, then logs and skips the frame. It's a style point, not a likely failure.\n- [minor] wearApp/build.gradle.kts:123 `coil.compose` is added to the watch APK, but nothing in `wearApp` uses Coil, and `wear-app.md` says the module deliberately does not use it. Minify is off, so the unused library ships in the APK.: confirmed. coil.compose is declared, but nothing in wearApp uses Coil, and the doc says the watch doesn't use it.\n- [minor] wearApp/src/main/res/xml/data_extraction_rules.xml:3 The comment says the server token is compiled in, but the token comes from the phone through the Wearable Data Layer. The comment is wrong about what the code does.: confirmed. The comment says the token is compiled in. The token actually arrives through the Data Layer (PhoneLinkStore).\n- [minor] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt:5 The KDoc says to keep three copies in step, including a 'Wear module's copy', but no such copy exists because `wearApp` uses this one. The comment misleads anyone keeping the commands in sync.: confirmed. The KDoc refers to a 'Wear module's copy' of the commands that doesn't exist.\n- [minor] .claude/wear-app.md:480 This line says `ActionRow` passes `RIM_INSET + QUEUE_HANDLE_HEIGHT`. The code (`NowPlayingScreen.kt`) and line 493 of the same document use `QUEUE_HANDLE_REACH`, so the document contradicts itself.: confirmed. The doc says RIM_INSET + QUEUE_HANDLE_HEIGHT, but NowPlayingScreen.kt:366 uses QUEUE_HANDLE_REACH.\n\n**Ready to post**\n\n```\nwatchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt:254: The broad catch only wraps one parse call, then logs and skips the frame. It's a style point, not a likely failure.\n```\n\n```\nwatchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:296: The window only goes stale after about 95 tracks play with no queue_items_updated event. Radio and queue edits trigger a reload, so this needs a very long session, and the data layer is due to be replaced.\n```\n\n```\nwearApp/build.gradle.kts:123: coil.compose is declared, but nothing in wearApp uses Coil, and the doc says the watch doesn't use it.\n```\n\n```\nwearApp/src/main/res/xml/data_extraction_rules.xml:3: The comment says the token is compiled in. The token actually arrives through the Data Layer (PhoneLinkStore).\n```\n\n```\nwatchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt:5: The KDoc refers to a 'Wear module's copy' of the commands that doesn't exist.\n```\n\n```\n.claude/wear-app.md:480: The doc says RIM_INSET + QUEUE_HANDLE_HEIGHT, but NowPlayingScreen.kt:366 uses QUEUE_HANDLE_REACH.\n```\n\n```\nwearApp/src/main/kotlin/io/music_assistant/client/wear/ui/NowPlayingScreen.kt:172: The comment describes a weight(1f, fill = false) that the modifier doesn't have.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1459\">mobile-app#1459</a> Add Wear OS companion app (Android-only) (XL, not ready yet, waiting for author, open maintainer point)</summary>\n\n_Entry built in the 00:36 UTC, Dec 8 run from the review of e880716._\n\nThe Wear OS companion app is on hold, as the maintainer asked, until #1458 and a shared protocol core land. No new problems beyond their open points; the release path and a test on a real watch are still missing.\n\n**Human reviews**\n\n- Hold this PR: move the session, requests and DTOs into a shared core module and rebase the watch app on it, so there are no two protocol implementations; :watchShared shrinks to watch-specific code. (raised by @formatBCE)\n- Merge #1458 first and keep it inert (publish only when the watch app is installed, CapabilityClient check), with the Siri commit in its own PR. (raised by @formatBCE)\n- Release path: versionCode from version.properties instead of 1019, signing that resolves the keystore from the root project, and a workflow that builds and uploads the watch bundle. (raised by @formatBCE)\n- Test on a real watch, not only the emulator, especially ambient mode and the socket lifetime in the background. (raised by @formatBCE)\n- No structure for the Apple Watch app until that app exists. (raised by @formatBCE)\n- Question on whether WebSockets work on a real Apple Watch outside an audio session (TN3135). (raised by @formatBCE)\n\n2 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1459#pullrequestreview-6224584393\n\n**Would do (shadow):**\n\n- ask hardware: the author hasn't said whether it was tested on real hardware\n\n  ```\n  @MrSnowflake Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real Wear OS watch? If so, please say what you tested.\n  ```\n\n- board offer: adds functionality and links no backlog item\n\n  ```\n  @MrSnowflake This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board and I'll write up the backlog item and link it here.\n  ```\n\n**Review per model**\n\n_Claude_\n\n- [problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt:80 The watch still has its own copy of the protocol client: `MaSession`, `MaRepository`, its own DTOs and its own commands. The maintainers decided the PR should wait until the session, requests and DTOs are moved out of `composeApp` into a shared core module. This copy repeats cases the phone client already handles, such as the idle player queue id taken from `activeSource ?: currentMedia.sourceId` and `http` artwork.: confirmed. :watchShared carries its own MaSession, MaRepository, DTOs and commands. The maintainer asked to hold the PR until a shared core is taken out of composeApp.\n- [problem] wearApp/build.gradle.kts:29 `versionCode` is fixed at 1019 instead of being derived from `version.properties`. Every release would upload the same code, and Play rejects an upload whose code isn't higher. The maintainers listed this as needed for the next version.: confirmed. versionCode is hardcoded to 1019, and the release workflow only bumps androidApp/build.gradle.kts, so the watch code never increases. The maintainer already listed this as needed.\n- [problem] wearApp/build.gradle.kts:55 `file(it as String)` resolves a relative `storeFile` from `wearApp/`, but `androidApp` resolves the same `keystore.properties` value from `androidApp/`. With a relative path, the watch release build can't find the keystore, or signs with a different key, and the Data Layer then never delivers the phone's config to it.: confirmed. file(it) resolves a relative storeFile from wearApp/, while androidApp resolves the same keystore.properties value from androidApp/. The maintainer already raised this as part of the release path.\n- [problem] .github/workflows/android-release.yml:77 The release workflow builds and uploads only `:androidApp`, so no watch bundle is ever published. The maintainers listed a watch release path as needed.: confirmed. The release workflow only runs :androidApp:bundleRelease, so no watch bundle is built or uploaded. The maintainer already raised this.\n- [minor] wearApp/build.gradle.kts:123 `coil.compose` is a dependency, but nothing in the module uses it, and the docs say the watch deliberately doesn't use Coil. The resources `ic_ma_play`, `ic_headphones`, `ic_queue`, `ic_speaker` and `volume_percent` are also unused. They all add size to the APK, which has minify off.: confirmed. coil.compose is declared, but nothing in wearApp uses Coil, and the doc says the watch doesn't use it.\n- [minor] wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/NowPlayingScreen.kt:172 The comment describes a `weight(1f, fill = false)` that the title's modifier doesn't have, and `wear-app.md` describes the same thing.: confirmed. The comment describes a weight(1f, fill = false) that the modifier doesn't have.\n- [minor] wearApp/src/main/res/xml/data_extraction_rules.xml:3 The comment says the server token is compiled in, but the token arrives through the Data Layer.: confirmed. The comment says the token is compiled in. The token actually arrives through the Data Layer (PhoneLinkStore).\n- [minor] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt:5 The KDoc refers to a 'Wear module's copy' of the commands, but no such copy exists.: confirmed. The KDoc refers to a 'Wear module's copy' of the commands that doesn't exist.\n\n_GPT_\n\n- [problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:290 Queue rows are loaded once around the index at connect time and only refreshed on queue_items_updated. A track change is queue_updated, which updates the playhead but does not slide the 100-item window, so after a long ambient session the sheet no longer contains the current or upcoming tracks.: downgraded as minor. The window only goes stale after about 95 tracks play with no queue_items_updated event. Radio and queue edits trigger a reload, so this needs a very long session, and the data layer is due to be replaced.\n- [problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:426 players/all and player_queues/all are decoded as one list, so a single undecodable player or queue drops the whole snapshot and leaves the watch with no outputs. The phone client skips the bad element and keeps the rest.: rejected. Every DTO field except the id has a default, and maJson ignores unknown keys and coerces input values, so one entry failing to decode is not realistic in normal use.\n- [minor] wearApp/src/main/res/xml/data_extraction_rules.xml:3 The comment says the server token is compiled into the app. It is not: it arrives over the Data Layer and is the only secret on the watch, so the comment describes a different design than the code.: confirmed. The comment says the token is compiled in. The token actually arrives through the Data Layer (PhoneLinkStore).\n\n_OHF-Sage_\n\n- [problem] wearApp/build.gradle.kts:29 The Wear `versionCode` is hardcoded to 1019. The release workflow only bumps `androidApp`'s `versionCode` (currently 21), so the documented +1000 offset will drift and break after a few releases. Derive it from the phone's version code instead.: confirmed. versionCode is hardcoded to 1019, and the release workflow only bumps androidApp/build.gradle.kts, so the watch code never increases. The maintainer already listed this as needed.\n- [problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt:254 The JSON frame parse catches every `Exception` and suppresses the lint warning. A bad frame raises only serialization or argument errors, so catch those specific types and let real bugs surface.: downgraded as minor. The broad catch only wraps one parse call, then logs and skips the frame. It's a style point, not a likely failure.\n- [minor] wearApp/build.gradle.kts:123 `coil.compose` is added to the watch APK, but nothing in `wearApp` uses Coil, and `wear-app.md` says the module deliberately does not use it. Minify is off, so the unused library ships in the APK.: confirmed. coil.compose is declared, but nothing in wearApp uses Coil, and the doc says the watch doesn't use it.\n- [minor] wearApp/src/main/res/xml/data_extraction_rules.xml:3 The comment says the server token is compiled in, but the token comes from the phone through the Wearable Data Layer. The comment is wrong about what the code does.: confirmed. The comment says the token is compiled in. The token actually arrives through the Data Layer (PhoneLinkStore).\n- [minor] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt:5 The KDoc says to keep three copies in step, including a 'Wear module's copy', but no such copy exists because `wearApp` uses this one. The comment misleads anyone keeping the commands in sync.: confirmed. The KDoc refers to a 'Wear module's copy' of the commands that doesn't exist.\n- [minor] .claude/wear-app.md:480 This line says `ActionRow` passes `RIM_INSET + QUEUE_HANDLE_HEIGHT`. The code (`NowPlayingScreen.kt`) and line 493 of the same document use `QUEUE_HANDLE_REACH`, so the document contradicts itself.: confirmed. The doc says RIM_INSET + QUEUE_HANDLE_HEIGHT, but NowPlayingScreen.kt:366 uses QUEUE_HANDLE_REACH.\n\n**Ready to post**\n\n```\nwatchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt:254: The broad catch only wraps one parse call, then logs and skips the frame. It's a style point, not a likely failure.\n```\n\n```\nwatchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:296: The window only goes stale after about 95 tracks play with no queue_items_updated event. Radio and queue edits trigger a reload, so this needs a very long session, and the data layer is due to be replaced.\n```\n\n```\nwearApp/build.gradle.kts:123: coil.compose is declared, but nothing in wearApp uses Coil, and the doc says the watch doesn't use it.\n```\n\n```\nwearApp/src/main/res/xml/data_extraction_rules.xml:3: The comment says the token is compiled in. The token actually arrives through the Data Layer (PhoneLinkStore).\n```\n\n```\nwatchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt:5: The KDoc refers to a 'Wear module's copy' of the commands that doesn't exist.\n```\n\n```\n.claude/wear-app.md:480: The doc says RIM_INSET + QUEUE_HANDLE_HEIGHT, but NowPlayingScreen.kt:366 uses QUEUE_HANDLE_REACH.\n```\n\n```\nwearApp/src/main/kotlin/io/music_assistant/client/wear/ui/NowPlayingScreen.kt:172: The comment describes a weight(1f, fill = false) that the modifier doesn't have.\n```\n\n</details>\n\n",
   "carried": false
  },
  "mobile-app#1482": {
@@ -2122,77 +2122,6 @@
   },
   "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1486\">mobile-app#1486</a> Let the server control the local player volume (opt-in) (L, not ready yet, waiting for author)</summary>\n\n_Carried over from the hourly routine._\n\n_Entry written in the 23:43 UTC, Dec 6 run._\n\nOpt-in Android setting that lets the server set volume and mute of the built-in player. Wire handling, the iOS no-op and the settings UI check out, but the Android volume control treats step 0 as muted and then ignores later volume commands, and its mute paths have no tests.\n\n**Human reviews:** @formatBCE (Team) requested changes on a809a09 at 22:44 UTC ([review](https://github.com/music-assistant/mobile-app/pull/1486#pullrequestreview-6213675867)). One open point, waiting on the author, @kajoj2: the step-0 mute in `AudioManagerVolumeControl`. Suggested fix: track `serverMuted` yourself, don't gate `setVolume` on `isStreamMute`, clear `serverMuted` when the stream is unmuted elsewhere, report step 0 as `volume=0, muted=false` (use `getLastAudibleStreamVolume`), and add tests for volume 0 then 40, mute then volume, an outside unmute, and `isVolumeFixed`. It matches our posted [CRITICAL] and [PROBLEM] ([review](https://github.com/music-assistant/mobile-app/pull/1486#pullrequestreview-6203108057)), which are still open on the unchanged head.\n\n**Feedback posted:** [review](https://github.com/music-assistant/mobile-app/pull/1486#pullrequestreview-6203108057) on a809a09. The author hasn't pushed or replied since, so nothing new was posted.\n\n**Review per model (team only):** unchanged from the last review of a809a09: Claude 1 critical, 1 problem, 4 minor (self-check: 2 confirmed, 1 downgraded); GPT `ok`, 1 confirmed; OHF-Sage `ok`, none confirmed. Maintainer approval needed.\n\n</details>\n\n",
   "carried": true
- },
- "mobile-app#1488": {
-  "fingerprint": [
-   "2026-12-07T23:06:32Z",
-   "eb06d10339903a87ed4402b9dcf04065d55f7f4e",
-   "cb5e47e38cbfdc91545fdbc21730dfdd5c634146",
-   false,
-   null,
-   null,
-   null,
-   null,
-   [
-    "done"
-   ],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "mobile-app",
-   "number": 1488,
-   "title": "Choose per user what a tap does, the same in every app",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "eb06d10339903a87ed4402b9dcf04065d55f7f4e",
-   "base": "main",
-   "size": "XL",
-   "reviewed_head_sha": "eb06d10339903a87ed4402b9dcf04065d55f7f4e",
-   "verdict": "almost ready",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [
-    "open maintainer point"
-   ],
-   "open_points": [
-    {
-     "point": "The PR needs a rebase.",
-     "raised_by": [
-      "formatBCE"
-     ],
-     "team": true
-    }
-   ],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/mobile-app/pull/1488#pullrequestreview-6231197991",
-   "request_id": "mobile-app-1488-push-eb06d1033990",
-   "reviewed_at": "2026-12-07T23:06:34Z",
-   "status": "waiting for author",
-   "attention_since": null,
-   "support_issues": [],
-   "backlog": [],
-   "planned": [
-    {
-     "action": "board offer",
-     "detail": "adds functionality and links no backlog item",
-     "text": "@marcelveldt This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board and I'll write up the backlog item and link it here."
-    }
-   ],
-   "if_undone": [],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1488\">mobile-app#1488</a> Choose per user what a tap does, the same in every app (XL, almost ready, waiting for author, open maintainer point)</summary>\n\n_Entry built in the 23:17 UTC, Dec 7 run from the review of eb06d10._\n\nNo confirmed problems: the queue-option points repeat the lead's waiver, and only a minor accessibility-label mismatch remains. The rebase a maintainer asked for is still open.\n\n**Human reviews**\n\n- The PR needs a rebase. (raised by @formatBCE)\n\n4 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1488#pullrequestreview-6231197991\n\n**Would do (shadow):**\n\n- board offer: adds functionality and links no backlog item\n\n  ```\n  @marcelveldt This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board and I'll write up the backlog item and link it here.\n  ```\n\n**Review per model**\n\n_Claude_\n\n- [minor] composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemPlayButton.kt:62 The leading button now plays with the server's default queue option, which can be insert-and-play, but screen readers still announce it as \"Play now\" (`cd_play_now`). The dropdown next to it now has its own \"Play now\" entry that replaces the queue, so two controls share one name but do different things.: confirmed. The leading button's label is action_play (\"Play\") and it sends option=null, but its content description is still cd_play_now (\"Play now\"), the same name as the replace action in the dropdown.\n- [minor] composeApp/src/commonMain/kotlin/io/music_assistant/client/data/TapSettings.kt:80 A tap now plays only when the scopes include `queues.control`. Scopes are NONE until `auth/scopes` answers, and stay NONE for the whole session if that call fails. During that time, tapping a track, radio station or episode opens its page, where before it always played.: rejected. The fail-closed scope gate is deliberate and documented: a user who can't control queues gets 'open'. The window before auth/scopes answers is short, and opening the item is a safe fallback.\n\n_GPT_\n\n- [problem] composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt:1783 updateAccess writes _playActions from an uncancellable launch with no session generation check. A reconnect or server switch can let the previous fetch finish later and overwrite the new connection's play-from-here settings, which clearAllData is meant to drop.: rejected. updateAccess already writes _grantedScopes the same way without a generation check, and _playActions follows that pattern. A fetch from the old connection fails when its socket closes, and the new connection's updateAccess runs again. A stale overwrite is not plausible in normal use.\n- [minor] composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemPlayButton.kt:60 The leading button is labeled Play and sends no queue option, but its content description is still \"Play now\", which this screen uses for replace-queue. Screen readers announce the wrong action.: confirmed. The leading button's label is action_play (\"Play\") and it sends option=null, but its content description is still cd_play_now (\"Play now\"), the same name as the replace action in the dropdown.\n\n_OHF-Sage_\n\n- [problem] composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/TapAction.kt:35 A tap on a track on an album or playlist page plays the parent with `start_item` and no `option`, so the server uses its default queue option for albums or playlists. If that default is \"add\" or \"next\", the container is added to the queue and nothing jumps to the tapped track. The menu's \"Play album/playlist from here\" sends REPLACE for this reason; send REPLACE (or the matching option) when `fromHereInParent` is true.: rejected. This assumes the server's default queue option can be add or next. The lead confirmed the server only offers play or replace, and both start playback at start_item. Pinning REPLACE would also override the user's chosen default, which is what this PR is meant to respect.\n- [problem] composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayCoalescing.kt:28 This treats a request with no `option` as one that starts playback because the server default is supposedly play or replace. An admin can set the default queue option to \"add\" or \"next\", and then a second tap drops a waiting tap that only added to the queue, so the user loses an item.: rejected. This repeats an earlier point that the lead waived. The server only offers play or replace as the default queue option, so a request with no option always starts playback. PlayCoalescing.kt has not changed on that point.\n- [minor] composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemPlayButton.kt:62 The leading button now shows \"Play\" and leaves the queue option to the server, but its content description is still `cd_play_now` (\"Play now\"). That is the name of the separate replace-the-queue action in the dropdown, so screen-reader users hear the wrong action.: confirmed. The leading button's label is action_play (\"Play\") and it sends option=null, but its content description is still cd_play_now (\"Play now\"), the same name as the replace action in the dropdown.\n\n**Ready to post**\n\n```\ncomposeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemPlayButton.kt:62: The leading button's label is action_play (\"Play\") and it sends option=null, but its content description is still cd_play_now (\"Play now\"), the same name as the replace action in the dropdown.\n```\n\n</details>\n\n",
-  "carried": false
  },
  "models#497": {
   "fingerprint": [
@@ -4391,7 +4320,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4445,7 +4374,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4499,7 +4428,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4553,7 +4482,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4662,7 +4591,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4716,7 +4645,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4770,7 +4699,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -6733,121 +6662,9 @@
   "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8705\">server#8705</a> Use fewer MusicBrainz requests when an album is opened by its MusicBrainz id (M, ready to merge, draft)</summary>\n\n_Entry built in the 21:17 UTC, Dec 6 run from the review of e6c9a30._\n\nSmall, well-scoped change that leaves out the release group listing only when an album is opened by its MusicBrainz release id. No issues found, and it doesn't need a test on real hardware.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8705#pullrequestreview-6212706478\n\n</details>\n\n",
   "carried": false
  },
- "server#8724": {
-  "fingerprint": [
-   "2026-12-07T14:05:34Z",
-   "af16b6faf1444e4e0b6eeef02be3de535a275709",
-   "c2ff9fef0058a449432d8f29496b750811c381fd",
-   false,
-   null,
-   null,
-   null,
-   null,
-   [
-    "done"
-   ],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 8724,
-   "title": "Let a stand-in provider resolve another service's shareable URL",
-   "author": "jgruber",
-   "draft": false,
-   "head_sha": "af16b6faf1444e4e0b6eeef02be3de535a275709",
-   "base": "dev",
-   "size": "L",
-   "reviewed_head_sha": "af16b6faf1444e4e0b6eeef02be3de535a275709",
-   "verdict": "not ready yet",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8724#pullrequestreview-6214427504",
-   "request_id": "server-8724-push-af16b6faf144",
-   "reviewed_at": "2026-12-07T01:12:56Z",
-   "status": "waiting for author",
-   "attention_since": null,
-   "support_issues": [],
-   "backlog": [],
-   "planned": [
-    {
-     "action": "board offer",
-     "detail": "question: can't tell where this belongs on the board (no summary); candidates []"
-    }
-   ],
-   "if_undone": [],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8724\">server#8724</a> Let a stand-in provider resolve another service's shareable URL (L, not ready yet, waiting for author)</summary>\n\n_Entry built in the 23:17 UTC, Dec 7 run from the review of af16b6f._\n\nThree problems: the no-claim fallback now blanks search for any URL, the claim loop ignores the user's provider filter, and dedup resolves via an arbitrary account. No spec; no hardware test needed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8724#pullrequestreview-6214427504\n\n**Waiting (shadow):**\n\n- board offer: question: can't tell where this belongs on the board (no summary); candidates []\n\n**Review per model**\n\n_Claude_\n\n- [problem] music_assistant/controllers/music/controller.py:3569 Any http(s) URL passes `parse_uri`: a URL that isn't a known share link is mapped to `builtin`. So when no provider claims a pasted URL, search returns empty results and skips the library and text search for every URL, not only for known service share links. Before this change, everything outside the four whitelisted services went on to a normal search, and the comment's claim of 'URL for a known service' is wrong.: confirmed. parse_uri maps any http(s) URL, MA-style URIs and existing local file paths to a provider (often builtin) without raising InvalidProviderURI, so when nothing claims the query the search now returns empty instead of falling through to library/text search, well beyond the four whitelisted services the old code short-circuited.\n- [minor] music_assistant/controllers/music/controller.py:3531 The loop walks `self.mass.providers`, which includes music sources hidden from the current user. Hidden providers are still asked to claim the URL. A hidden first instance can also win the dedup over a visible one, and then `get_item` either falls back to another account or fails and logs a warning on every such search.: confirmed. The claim loop iterates self.mass.providers, which is not narrowed by the user's provider filter; self.providers (controller.py:591) is. Hidden sources are asked to claim, can win the per-domain dedup, and a hidden non-streaming claimant then fails in get_item with a warning on every such search.\n- [minor] music_assistant/controllers/music/controller.py:3497 The private method's docstring runs to many lines and explains internals. The new inline comments (on dedup, the parse_uri outcomes and buckets) are long where one or two lines would do. Both go against the repo's comment and docstring style.: confirmed. Private method has a multi-paragraph docstring with parameter list and long essay-style inline comments, against the comment/docstring style.\n\n_GPT_\n\n- [critical] music_assistant/controllers/music/controller.py:3636 Same-domain claims are deduped and then resolved with the first loaded instance id, so get_item no longer goes through domain lookup. That skips the user's own account (visible_provider treats a visible instance id as exact) and misses a library row mapped only to another account of the service; if that first account cannot load the share (private playlist, region, expired session) the other account is never tried.: downgraded as problem. Real: after dedup get_item gets the first claimant's instance id, and visible_provider returns that exact visible instance instead of preferring the user's own account (provider_access.py:245), with no retry on another account if it fails. The old unscoped path passed the domain. Usually the item still resolves, so not a merge-blocking bug.\n\n_OHF-Sage_\n\n- [problem] music_assistant/controllers/music/controller.py:3531 An unscoped search now asks every loaded provider in `self.mass.providers` to claim the URL. That list ignores the user's provider filter and is meant for internal code only. Previously only user-visible targets were used. A hidden source can claim the URL and win the per-domain dedup over the user's visible account, then fail in `get_item` with a logged warning. Iterate `self.providers` or the already-filtered `search_providers` instead.: confirmed. The claim loop iterates self.mass.providers, which is not narrowed by the user's provider filter; self.providers (controller.py:591) is. Hidden sources are asked to claim, can win the per-domain dedup, and a hidden non-streaming claimant then fails in get_item with a warning on every such search.\n- [problem] music_assistant/controllers/music/controller.py:3570 When nothing claims the query, the fallback returns an empty `SearchResults` for anything `parse_uri` accepts. That covers any plain http(s) URL (builtin), Tidal and YouTube Music share URLs, `provider://type/id` URIs and existing local file paths, not only the whitelisted service URLs. Before, those fell through to the normal text search. This changes behaviour well beyond what the PR description says.: confirmed. parse_uri maps any http(s) URL, MA-style URIs and existing local file paths to a provider (often builtin) without raising InvalidProviderURI, so when nothing claims the query the search now returns empty instead of falling through to library/text search, well beyond the four whitelisted services the old code short-circuited.\n- [problem] music_assistant/controllers/music/controller.py:3597 `SearchResults` has a `genres` field: `search()` merges `x.genres` itself. So the comment's claim that GENRE has 'no SearchResults destination' is wrong. A provider that claims a genre URL has its claim silently dropped, with only a debug log.: downgraded as minor. SearchResults does have genres (search merges x.genres at controller.py:878), so the comment is wrong, but no provider claims genre URLs and the default claim never yields GENRE from share URLs; no plausible impact today.\n- [minor] music_assistant/models/music_provider.py:806 Every search query now goes through `parse_uri` once per whitelisted provider instance, one after another, plus once more in the controller's fallback. Before, it went through once. For any text query containing '/', each call starts a `to_thread` `isfile` check. Parsing once in the controller and passing the result on would be simpler.: confirmed. Each whitelisted instance re-parses the query, plus once more in the fallback; extra isfile threads for queries with '/'. Cheap but redundant.\n- [minor] music_assistant/controllers/music/controller.py:3499 The private method's docstring now runs to several paragraphs about internals and design rationale. The inline comments are long essays, such as the dedup rationale, the `parse_uri` outcome table and the bucket-dispatch justification, where one or two lines would do.: confirmed. Private method has a multi-paragraph docstring with parameter list and long essay-style inline comments, against the comment/docstring style.\n- [minor] music_assistant/models/music_provider.py:777 The public hook's docstring describes internal mechanics: the legacy whitelist, how the controller resolves several claimants, and a worked example. A caller only needs what to return and when.: confirmed. Public hook docstring explains the legacy whitelist and controller dedup internals rather than what an implementer returns.\n- [minor] pr.md The PR description is a long essay that goes beyond the template. It includes design rationale, a self-review narrative and plans for future PRs, instead of a few sentences on what changed.: confirmed. PR description is long, includes self-review narrative and future plans beyond the template.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/music/controller.py:3597: SearchResults does have genres (search merges x.genres at controller.py:878), so the comment is wrong, but no provider claims genre URLs and the default claim never yields GENRE from share URLs; no plausible impact today.\n```\n\n```\nmusic_assistant/models/music_provider.py:806: Each whitelisted instance re-parses the query, plus once more in the fallback; extra isfile threads for queries with '/'. Cheap but redundant.\n```\n\n```\nmusic_assistant/controllers/music/controller.py:3498: Private method has a multi-paragraph docstring with parameter list and long essay-style inline comments, against the comment/docstring style.\n```\n\n```\nmusic_assistant/models/music_provider.py:776: Public hook docstring explains the legacy whitelist and controller dedup internals rather than what an implementer returns.\n```\n\n```\npr.md: PR description is long, includes self-review narrative and future plans beyond the template.\n```\n\n</details>\n\n",
-  "carried": false
- },
- "server#8743": {
-  "fingerprint": [
-   "2026-12-07T22:53:03Z",
-   "fe6be588e549844452ed654267076e7c2ab09222",
-   "92a09714c04476722e984b2bfdcf47a6e47a1af7",
-   false,
-   "31201f58730b94897c2e0e3ccc22f762c414777b",
-   null,
-   null,
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 8743,
-   "title": "Make two timing-sensitive tests independent of machine load",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "fe6be588e549844452ed654267076e7c2ab09222",
-   "base": "dev",
-   "size": "S",
-   "reviewed_head_sha": null,
-   "verdict": null,
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": "2026-12-07T22:45:33Z",
-   "badges": [
-    "not reviewed on this head"
-   ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-07T22:53:01Z",
-   "support_issues": [],
-   "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8743\">server#8743</a> Make two timing-sensitive tests independent of machine load (S, needs maintainer attention, not reviewed on this head)</summary>\n\n_Not reviewed on this head (fe6be58) yet._\n\n</details>\n\n",
-  "carried": false
- },
  "server#8749": {
   "fingerprint": [
-   "2026-12-07T16:59:23Z",
+   "2026-12-07T23:46:27Z",
    "298292374582a560a3ddb780b0a244e083356565",
    null,
    false,
@@ -7009,9 +6826,9 @@
  },
  "server#8756": {
   "fingerprint": [
-   "2026-12-07T23:11:06Z",
+   "2026-12-07T23:19:54Z",
    "ad529d3f1e42ae19d4953ba55d637755099c45d3",
-   "ac77d833f4480eadf6d00ae17ee7dd43c8b352b5",
+   "fb94674e6ff42148939c29e355bf6184c5794bb8",
    false,
    null,
    null,
@@ -7029,36 +6846,65 @@
    "head_sha": "ad529d3f1e42ae19d4953ba55d637755099c45d3",
    "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "ad529d3f1e42ae19d4953ba55d637755099c45d3",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": null,
-   "schema": null,
+   "approval_blocked": "PR must be open and not a draft; XL PRs are never auto-approved; music_assistant/constants.py is outside providers; music_assistant/controllers/config/controller.py is outside providers; music_assistant/controllers/config/migrations.py is outside providers; music_assistant/helpers/tags.py is outside providers; tests/controllers/config/test_migrations.py is outside providers; tests/controllers/config/test_msx_bridge_migration.py is outside providers; tests/controllers/config/test_persistent_storage_save.py is outside providers; tests/controllers/config/test_player_split.py is outside providers; tests/controllers/config/test_provider_config_resilience.py is outside providers; tests/helpers/test_tags.py is outside providers",
+   "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head"
+    "spec 2/2"
    ],
    "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [
+    {
+     "requirement": "Server: track number, artist and title from the file name, only when the other files of the folder agree",
+     "status": "met",
+     "evidence": "music_assistant/providers/filesystem_local/file_names.py:176 (_track_numbers, judged across the folder) and :198 (_artists_and_titles, split only when the titles differ)"
+    },
+    {
+     "requirement": "Server: one targeted re-read of the files that were imported with the old file name rule",
+     "status": "met",
+     "evidence": "music_assistant/providers/filesystem_local/__init__.py:2997 (_files_named_by_earlier_rule) with music_assistant/controllers/config/migrations.py:892"
+    },
+    {
+     "requirement": "Artist and album from the folder names (moved to backlog#615)",
+     "status": "not-applicable",
+     "evidence": "Moved to backlog#615 by the spec itself."
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/8756#pullrequestreview-6231348525",
+   "request_id": "server-8756-issue-7499007716",
+   "reviewed_at": "2026-12-07T23:19:57Z",
    "status": "draft",
    "attention_since": null,
    "support_issues": [],
    "backlog": [
     614
    ],
-   "planned": [],
-   "if_undone": [],
+   "planned": [
+    {
+     "action": "board link",
+     "detail": "backlog#614",
+     "data": {
+      "body": "Covers both items of backlog#614: track number, artist and title from file names read together per folder, and a one-time re-read of tracks named by the old rule."
+     }
+    }
+   ],
+   "if_undone": [
+    "board link"
+   ],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8756\">server#8756</a> Local files: better titles, artists and track numbers for files without tags (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (ad529d3) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8756\">server#8756</a> Local files: better titles, artists and track numbers for files without tags (XL, ready to merge, draft, spec 2/2)</summary>\n\n_Entry built in the 00:36 UTC, Dec 8 run from the review of ad529d3._\n\nBoth earlier points are settled: the single-file split is fixed, and the track number point doesn't apply because the tracks controller keeps stored numbers. Both items of backlog#614 are met, and only two optional style findings remain.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Server: track number, artist and title from the file name, only when the other files of the folder agree | met | music_assistant/providers/filesystem_local/file_names.py:176 (_track_numbers, judged across the folder) and :198 (_artists_and_titles, split only when the titles differ) |\n| Server: one targeted re-read of the files that were imported with the old file name rule | met | music_assistant/providers/filesystem_local/__init__.py:2997 (_files_named_by_earlier_rule) with music_assistant/controllers/config/migrations.py:892 |\n| Artist and album from the folder names (moved to backlog#615) | not-applicable | Moved to backlog#615 by the spec itself. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8756#pullrequestreview-6231348525\n\n**Would do (shadow):**\n\n- board link: backlog#614\n\n  ```\n  {\n   \"body\": \"Covers both items of backlog#614: track number, artist and title from file names read together per folder, and a one-time re-read of tracks named by the old rule.\"\n  }\n  ```\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/providers/filesystem_local/file_names.py:171 The one-time re-read misses files the old filename rule numbered wrongly but titled correctly, such as `50 Cent - In Da Club.mp3` (track 50), `10cc - …` (track 10) or `311 - Down.mp3` (track 311). `named_by_earlier_rule` never sees the stored track number, and those names fail every title/artist check, so the bad track number stays until the file changes.: rejected. This was already raised on the earlier head, and the lead showed it doesn't apply. When an update brings no track number, the tracks controller keeps the stored one (`update.track_number or cur_item.track_number`). So reading these files again would not remove the wrong number anyway. Changing that rule affects every provider and doesn't belong in this PR.\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/filesystem_local/__init__.py:2997 `_files_named_by_earlier_rule` runs its own SQL against the library's provider_mappings, tracks, track_artists and artists tables. That puts more of the provider's logic directly on the library schema, even though `_various_artists_album_files` already does the same. The track names and artists could come from the tracks controller API instead.: confirmed. The one-time selection queries the library tables directly. It follows the existing `_various_artists_album_files` pattern next to it, so this is minor.\n- [minor] music_assistant/controllers/config/migrations.py:892 The comment \"the names of the files of a folder are now judged together\" describes what the PR changed, not what the migration does. Say only what the step does: it flags each Local files source to read again the files that were named from their file name alone.: confirmed. The second sentence of the migration comment, \"are now judged together\", describes the change rather than what the step does.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/filesystem_local/__init__.py:2997: The one-time selection queries the library tables directly. It follows the existing `_various_artists_album_files` pattern next to it, so this is minor.\n```\n\n```\nmusic_assistant/controllers/config/migrations.py:892: The second sentence of the migration comment, \"are now judged together\", describes the change rather than what the step does.\n```\n\n</details>\n\n",
   "carried": false
  },
  "support#6763": {
