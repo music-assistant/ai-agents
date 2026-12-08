@@ -6,67 +6,67 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B2",
-     "C4"
+     "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The docstring of the private method `_drop_unservable_images` is five lines long and tells the history of an older storage layout. The team's guideline asks for a one-line docstring on private methods.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The check on the builtin provider was already in ai.py and is only moved here. The bug is about images stored as builtin images that the builtin provider refuses, so asking that provider through resolve_image is the direct way to find them.",
     "file": "music_assistant/providers/playlist_metadata/__init__.py",
-    "line": 455
+    "line": 440
    },
    {
     "ids": [
      "A2"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "Unservable images are now dropped at the start of `_get_playlist_metadata`, so the remark about the playlist's own \"(unservable)\" images at line 291 is out of date.",
+    "reason": "A one-time migration would be tidier. Still, the per-refresh check only calls resolve_image on non-remote builtin images, and the cleanup pass is where this provider already prunes stale images, so a lasting check is a reasonable choice.",
     "file": "music_assistant/providers/playlist_metadata/__init__.py",
-    "line": 291
+    "line": 232
    },
    {
     "ids": [
+     "A3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "For custom_images paths, builtin resolve_image reads the whole file, so the comment saying it answers from the path is wrong. The extra read is small and only happens for custom covers.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 940
+   },
+   {
+    "ids": [
+     "A4",
      "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a five-line docstring that tells the history of an older version.",
+    "file": "music_assistant/providers/playlist_metadata/__init__.py",
+    "line": 455
+   },
+   {
+    "ids": [
+     "A5",
      "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "For `custom_images/` paths, builtin `resolve_image` reads the whole file (builtin/__init__.py:940-941), so the comment saying it answers from the path is wrong. The extra cost is a local read per custom playlist image, which is small.",
-    "file": "music_assistant/providers/playlist_metadata/__init__.py",
-    "line": 449
-   },
-   {
-    "ids": [
-     "B3",
-     "C5"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The new inline comment in the cleanup loop describes what an older version wrote, not what the check does now.",
+    "reason": "The inline comment in the cleanup describes what an older version did instead of the current check.",
     "file": "music_assistant/providers/playlist_metadata/__init__.py",
     "line": 534
    },
    {
     "ids": [
-     "C1"
+     "B2"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "Before this PR, `AIArtwork._is_unservable` in ai.py already had the same builtin-domain check and the same `resolve_image` call. The PR only moves it. Resolving an image through the provider that owns it is the normal image path, and the cited principle is not a recorded rule in shared memory.",
+    "reason": "Unservable images are now dropped before this point, so the \"(unservable)\" remark is out of date.",
     "file": "music_assistant/providers/playlist_metadata/__init__.py",
-    "line": 442
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The bad records already sit in users' databases, so a repair at read and cleanup time is a reasonable way to fix them. The check costs one local resolve per builtin, non-remote image, and the code that writes them no longer exists to fix at the source.",
-    "file": "music_assistant/providers/playlist_metadata/__init__.py",
-    "line": 232
+    "line": 291
    }
   ],
   "spec": [],
@@ -77,7 +77,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @ryanmac8! This drops playlist images that the built-in provider refuses to serve, which are leftovers from an older smart playlist version that stored its art in a directory of its own. They are removed both when playlist metadata is refreshed and in the periodic cleanup pass, so the artwork behind them is shown again. The `_is_unservable` helper moves from the AI artwork code to the provider so both paths can use it, and tests cover the refresh and the cleanup.\n\nThe change is focused and well tested, and I found nothing that needs changing before merge. Optionally, the docstring of the private `_drop_unservable_images` could be one line, and a few comments describe older versions or say `resolve_image` answers from the path alone, which isn't true for custom uploaded images.\n\nIt looks good, and a maintainer will take it from here.",
+  "review": "Thanks @ryanmac8! This removes playlist images that the built-in provider refuses to serve. These are leftovers from an older smart playlist version that kept its art in a directory of its own. They are dropped both when playlist metadata is refreshed and in the periodic cleanup pass, so the artwork behind them shows again. The `_is_unservable` helper moves from the AI artwork code into the provider so both paths can use it, and tests cover the refresh and the cleanup.\n\nThe change is focused and well tested. Only small comment and docstring tidy-ups remain, and they're optional.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -93,9 +93,9 @@
     "draft": null
    }
   },
-  "summary": "A focused bugfix that removes unservable legacy builtin playlist artwork. Only minor comment and docstring points remain."
+  "summary": "A focused bug fix that removes unservable legacy playlist artwork, with tests. Only minor comment and docstring points remain."
  },
- "request_id": "server-8775-issue-7522720299",
- "seconds": 40.964890223,
- "credits": 25.41046
+ "request_id": "server-8775-push-fc80b4bb7700",
+ "seconds": 42.911446295000005,
+ "credits": 23.9623
 }
