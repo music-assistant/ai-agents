@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d9d410bae572320a43a9fc1488ba9edd670636a6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/playlist_metadata/__init__.py",
+   "line": 450,
+   "explanation": "`_is_unservable` now runs on every builtin image of every library playlist in the two-hourly cleanup and on each metadata refresh. For a user-uploaded `custom_images/` image, the builtin `resolve_image` reads the whole file into memory just to answer a yes/no question. The comment on line 447 says the check works from the path without a fetch, which is wrong for these images.",
+   "principle": "Fix the problem at its root cause and correct owning location, not with a workaround. Here, a one-time cleanup of the legacy `/data/playlist_art/...` references (for example, matching that path prefix) would replace probing another provider's image resolver on every pass.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/playlist_metadata/__init__.py",
+   "line": 536,
+   "explanation": "The cleanup pass now removes images owned by the builtin provider from every library playlist, including ones this provider never touched, whenever the builtin provider raises FileNotFoundError. Before, it only pruned its own images. A user's custom image whose file is briefly missing is now deleted from the stored playlist for good.",
+   "principle": "A provider must not change state outside its own domain, and must not reach into another provider by name. Use the official controller-level path to deal with legacy data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/playlist_metadata/__init__.py",
+   "line": 455,
+   "explanation": "This private-method docstring runs to several lines and covers internals and history (\"An older version kept\u2026\"). The comments at lines 230 and 534 also describe history rather than what the code does now.",
+   "principle": "Write caller-facing docstrings, keep private-method docstrings to one line, and make comments describe current behaviour, never change history.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8775-push-d9d410bae572",
+ "seconds": 117.100650175,
+ "credits": 55.50886
+}
