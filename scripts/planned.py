@@ -282,7 +282,8 @@ def after_talk(items, facts):
 
 def _person(user):
     login = ((user or {}).get("login") or "").lower()
-    return bool(login) and (user or {}).get("id") != BOT_ID and login != "bot-marley" and not login.endswith("[bot]")
+    return (bool(login) and (user or {}).get("id") != BOT_ID and login != "bot-marley" and not login.endswith("[bot]")
+            and (user or {}).get("type") != "Bot")
 
 
 def plan(key, facts):

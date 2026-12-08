@@ -659,6 +659,15 @@ def test_with_no_person_talking_since_the_entry_it_acts_as_before():
     assert planned.after_talk(items, f) == items and [i["action"] for i in items] == ["ask hardware", "board offer"]
 
 
+def test_a_bot_user_without_the_bot_suffix_is_no_talk():
+    copilot = {"login": "Copilot", "id": 175728472, "type": "Bot"}
+    f = talk(facts(hardware=NEEDED, answer={"triage": triage(), "spec": []},
+                   reviews=[at({"user": copilot, "body": "Review."}, AFTER, "submitted_at")]),
+             review_comments=[at({"user": copilot, "body": "Nit."}, AFTER)])
+    items = planned.plan(KEY, f)
+    assert planned.after_talk(items, f) == items and [i["action"] for i in items] == ["ask hardware"]
+
+
 def test_a_review_a_diff_comment_or_a_move_to_draft_after_the_entry_is_newer_talk():
     bump = facts(author="dependabot[bot]", entry={"bump": {"approve": True, "why": []}})
     assert held_for(talk({**bump, "reviews": [at(say("alice", "Wait for 2.0."), AFTER, "submitted_at")]})) == [("approve bump", planned.AFTER_TALK)]
