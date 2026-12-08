@@ -1,0 +1,124 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ea5c9a48cc517dc7fcdebfcb2a01c801d4be947b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_snap_rate_to_player` still picks rates from `player.resolve_output_protocol()`. The rebase replaced `_link_player`'s real `attach_mock` harness with a MagicMock that stubs `resolve_output_protocol` directly, and deleted `test_rate_follows_the_protocol_that_renders_the_player`. Nothing now checks that the active output protocol's rates are used instead of the native protocol's. This test is separate from the consumer-lookup tests that were restored earlier.",
+    "file": "tests/providers/yandex_ynison/test_provider.py",
+    "line": 2403
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The diff replaces the base comment, which correctly says 'a group member', with the old `spb_*` bridge wording. It also names the removed `_active_player_id`.",
+    "file": "music_assistant/providers/yandex_ynison/provider.py",
+    "line": 1384
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`wait_connected` polls `_channel_ready()` every 50 ms. It is bounded by a timeout and works, so an event-based wait is only a nicety.",
+    "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+    "line": 488
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private `_spawn` has a multi-line docstring with a parameter list. The guidelines ask for one-line docstrings on private methods.",
+    "file": "music_assistant/providers/yandex_ynison/provider.py",
+    "line": 1580
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Any SUPERSEDED completion that doesn't move playback still replays the finished track from 0 (reconnect during RADIO refill, peer append, peer status revision).",
+    "raised_by": [
+     "issue-6917085265"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Suggestion to move the provider to the community catalog instead.",
+    "raised_by": [
+     "issue-7227017070"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "on_source_selected must resolve the consumer via get_player_by_protocol and fall back to owner_player_id.",
+    "raised_by": [
+     "pullreview-6239474471",
+     "review-4840016101"
+    ],
+    "settled_by": [
+     "review-4840270306"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Restore dev's _attach_protocols-based consumer tests, TestMergedConnectedPlayer and the unavailable-player fallback tests.",
+    "raised_by": [
+     "pullreview-6239474471",
+     "review-4840016112"
+    ],
+    "settled_by": [
+     "review-4840270644"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @trudenboy! This updates the Yandex Music Connect (Ynison) provider to v4.4.13. It waits out Yandex's go-away window, reconnects on a gentler ladder, publishes status only when it changes, makes track completion more robust and cleans up background tasks on unload. The consumer-lookup regression from the rebase is fixed, and so are its tests. One more dev test seems to have been lost in the same rebase.\n\n**Requested changes**\n\n1. [PROBLEM] `tests/providers/yandex_ynison/test_provider.py:2403`: `_link_player` now stubs `resolve_output_protocol` with a bare MagicMock instead of using the `attach_mock`/`MockProvider` harness. `test_rate_follows_the_protocol_that_renders_the_player` was also deleted. `_snap_rate_to_player` (`provider.py:1658`) still selects rates from the active output protocol, so that behaviour is no longer tested. Please restore dev's `_link_player` and the deleted test, and only rename `_active_player_id` to `_playback.consumer_player_id`.",
+  "inline": [
+   {
+    "file": "tests/providers/yandex_ynison/test_provider.py",
+    "line": 2403,
+    "body": "[PROBLEM] This swaps dev's `attach_mock` harness for a MagicMock that stubs `resolve_output_protocol`. `test_rate_follows_the_protocol_that_renders_the_player` was removed too, so nothing checks that the active output protocol's rates win over the native one's. Please restore dev's helper and test, and only rename `_active_player_id` to `_playback.consumer_player_id`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a dev regression test for output-protocol sample-rate selection was lost in the rebase. The earlier consumer-lookup fix is confirmed, and the lead's replay point is still open."
+ },
+ "request_id": "server-7220-push-ea5c9a48cc51",
+ "seconds": 66.53262212099992,
+ "credits": 41.17418
+}
