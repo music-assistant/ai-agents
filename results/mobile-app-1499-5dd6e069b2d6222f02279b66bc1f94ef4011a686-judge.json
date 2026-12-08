@@ -6,35 +6,44 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "A2",
-     "B1"
+     "B1",
+     "C2"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "problem",
-    "reason": "A join code exchange goes through handleLoginResponse and authorize. On Authenticated, the manager saves the token for the server at line 191 and opens the full UI, with no guest handling. That goes against problems 1\u20134 in the repository's party-guest-investigation.md, where phases 1\u20133 are on hold. It is downgraded from critical because the tab only shows while signed out. LoggedOut or a CLEAR failure has already removed the saved token, so overwriting a valid user token is unlikely. The real problem is that the guest session is saved and treated as a full login.",
+    "reason": "A join code goes through the normal login path. On Authenticated the guest token is saved as the server's token and the full UI opens. The repo's party-guest design (section 3, items 1-4) asks for a separate guest session and a guest-only screen, and says this phase is on hold. The bot already raised this on this head as a problem.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
     "line": 191
    },
    {
     "ids": [
-     "A3",
-     "B2"
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The token overwrite is real: setTokenForServer runs on Authenticated. This is the same point the earlier review on this head decided as a problem, and it keeps that decision. The design doc is on hold, not a binding standard.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 191
+   },
+   {
+    "ids": [
+     "B2",
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The `= Unit` default means a client that doesn't override it does nothing. No other sending method in the interface has a default body.",
+    "reason": "The interface default `= Unit` silently does nothing for any implementation that doesn't override it.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/ServiceClient.kt",
     "line": 16
    },
    {
     "ids": [
-     "A4",
-     "B3"
+     "B3",
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The code is trimmed in both KtorServiceClient and AuthenticationManager.loginWithJoinCode (line 277).",
+    "reason": "The code is trimmed both in KtorServiceClient and in AuthenticationManager.loginWithJoinCode (line 277). The duplicate trim is harmless.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
     "line": 610
    },
@@ -54,44 +63,48 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new `success = true` default is what makes the exchange reply parse, and no test sends a reply without `success`.",
+    "reason": "The `success = true` default carries join-code replies, and no test decodes a reply that has no success field. This is a nice-to-have.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/server/AuthClasses.kt",
     "line": 8
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "A join code signs in as the party guest but is treated as a full login: the guest token replaces the saved token and the full UI opens. A separate guest session and a guest-only screen are needed, or a maintainer decision.",
+    "raised_by": [
+     "pullreview-6241685348",
+     "review-4841601764"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @jyotirmay0! This adds a Join code tab to the login panel. It exchanges a party join code through `auth/join_code/exchange` and signs in with the returned token. It also shares one login helper between credential and join code login. The code is clean and has tests. The concern is how a party guest session is treated once signed in.\n\n**Requested changes**\n\n1. [PROBLEM] A join code signs in as the shared party guest (role `GUEST`), but the app treats it as a full login. It saves the guest token as the server's token (`AuthenticationManager.kt:191`), opens the full UI with navigation, the players sheet, Android Auto and CarPlay, and sends startup requests that a guest can't make. The guest token expires after a day or when the host turns off guest access, and the user then lands on the login screen. The repo's `.claude/party-guest-investigation.md` (section 3, items 1\u20134) lists these exact issues and puts this phase on hold. A maintainer should decide whether this needs a separate guest session and a guest-only screen before the tab ships.",
-  "inline": [
-   {
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
-    "line": 277,
-    "body": "[PROBLEM] This sends the guest session through the normal login path. On Authenticated (line 191), the guest token is saved as this server's token and the full UI opens. `.claude/party-guest-investigation.md` section 3 asks for a separate guest session, a clean return when it ends, and a guest-only screen.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @jyotirmay0! This adds a Join code tab to the login panel. It exchanges a party join code through `auth/join_code/exchange` and signs in with the returned token, and it shares one login helper between credential and join code login. The code is tidy and has tests. The one open concern is still how a party guest session is handled once signed in.\n\n**Requested changes**\n\n1. [PROBLEM] Still open from the earlier review: a join code signs in as the shared party guest (role `GUEST`), but the app treats it as a full login. It overwrites the user's saved token for that server (`AuthenticationManager.kt:191`) and opens the full UI, and the guest's startup requests fail. `.claude/party-guest-investigation.md` (section 3) asks for a separate guest session and a guest-only screen, and puts this work on hold. A maintainer should decide how to proceed before this tab ships.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "",
    "bugfix": false,
    "breaking": false,
+   "held": false,
    "board": {
-    "fit": "new",
+    "fit": "no",
     "items": [],
-    "covers": "Adds join code (party guest) login to the app for #1212, without a separate guest session or a guest-only UI.",
+    "covers": "",
     "draft": null
    }
   },
-  "summary": "Join code login works through the normal login path. However, it saves the guest token and opens the full UI, against the repo's own party-guest design, so it needs a maintainer decision first."
+  "summary": "Join code login works, but the guest session replaces the user's saved token and opens the full UI. This problem from the earlier review is still open; the other findings are minor."
  },
- "request_id": "mobile-app-1499-push-5dd6e069b2d6",
- "seconds": 85.42334855300004,
- "credits": 41.64308
+ "request_id": "mobile-app-1499-issue-7518543988",
+ "seconds": 52.08680327299999,
+ "credits": 27.17844
 }
