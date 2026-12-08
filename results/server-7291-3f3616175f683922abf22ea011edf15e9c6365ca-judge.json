@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The bot already asked for seek to follow what the device reports. The lead decided it doesn't apply: library files are seekable, so seek is a fixed True, like the Spotify and Tidal entries.",
+    "reason": "A lead already decided this: seek is a fixed True for LocalMusic because library files are seekable, matching the Spotify and Tidal entries (review-4842528012, review-4842526750).",
     "file": "music_assistant/providers/bluesound/const.py",
     "line": 124
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The parametrized test only compares the result with the map entry, so it would still pass with can_next_previous=False. The new test pins the name and the next/previous and seek flags, which guards the regression the earlier review raised.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "test_known_service_keeps_its_source is parametrized over PLAYER_SOURCE_MAP and already asserts the LocalMusic entry, so the new test mostly repeats the constant.",
     "file": "tests/providers/bluesound/test_source.py",
     "line": 79
    }
@@ -28,41 +28,43 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Keep next/previous enabled for library playback in the new LocalMusic source.",
-    "raised_by": [
-     "pullreview-5690713157",
-     "review-4406901175"
-    ],
-    "settled_by": [
-     "review-4842526750"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Library seeking should follow what the device reports instead of a fixed value.",
+    "point": "Keep next/previous enabled for LocalMusic playback.",
     "raised_by": [
      "pullreview-5690713157",
      "review-4406901175"
     ],
     "settled_by": [
      "review-4842526750",
-     "review-4842528012"
+     "review-4842574082"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep seeking following what the device reports.",
+    "raised_by": [
+     "pullreview-5690713157",
+     "review-4406901175"
+    ],
+    "settled_by": [
+     "review-4842528012",
+     "review-4842526750"
     ],
     "status": "waived"
    },
    {
-    "point": "Drop the unrelated rename of SOURCE_RADIOPARADISE, which is the key matched against the device's service/name.",
+    "point": "Drop the unrelated rename of SOURCE_RADIOPARADISE.",
     "raised_by": [
      "pullreview-5690713157",
      "review-4406901195"
     ],
     "settled_by": [
-     "review-4842527334"
+     "review-4842527334",
+     "review-4842574543"
     ],
     "status": "addressed"
    },
    {
-    "point": "Find out why pytest fails, and fill in the PR description and checklist.",
+    "point": "Check why pytest fails and fill in the PR description and checklist.",
     "raised_by": [
      "pullreview-5690713157"
     ],
@@ -76,7 +78,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @Cyanogenbot! This gives native BluOS library playback its own \"Local Music\" source, with play/pause, next/previous and seek enabled. It also adds a test that guards those flags.\n\nThe earlier requested changes are resolved. Next/previous is enabled again, and the Radio Paradise key is back to `RadioParadise`. The fixed seek value was discussed and accepted.\n\nThis looks good, and a maintainer will take it from here. Bluesound is a player provider, so a quick test on a real Bluesound player is still needed before merge.",
+  "review": "Thanks @Cyanogenbot! This gives native BluOS library playback its own \"Local Music\" source instead of showing the raw \"LocalMusic\" name. Play/pause, next/previous and seek are enabled, and a test guards those flags.\n\nThe earlier requested changes are resolved: next/previous is enabled again, the Radio Paradise key is back to `RadioParadise`, and the fixed seek value was discussed and accepted.\n\nThis looks good, and a maintainer will take it from here. Bluesound is a player provider, so it still needs a quick test on a real Bluesound player before merge.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -92,9 +94,9 @@
     "draft": null
    }
   },
-  "summary": "A small Bluesound enhancement that names library playback \"Local Music\". The earlier points are fixed or waived, and only a test on a real device is still needed."
+  "summary": "Earlier requested changes are resolved and no new problems were confirmed; it still needs a test on a real Bluesound player."
  },
- "request_id": "server-7291-issue-7520599069",
- "seconds": 44.384446744,
- "credits": 30.454
+ "request_id": "server-7291-push-3f3616175f68",
+ "seconds": 35.19311426500002,
+ "credits": 24.26922
 }
