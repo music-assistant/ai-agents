@@ -1,0 +1,100 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f1329f680107114b3844eb5e4471504849a509e7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The diff removes the base branch's get_player_by_protocol lookup and claims with the raw player_id. The on_source_selected contract says that id belongs to an output protocol and is not a player id. Because of that, get_available_player in _get_target_player_id (line 1422) clears it, and cmd_stop and trigger_player_update target an id that names no player.",
+    "file": "music_assistant/providers/yandex_ynison/provider.py",
+    "line": 695
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR deletes TestMergedConnectedPlayer, test_specific_player_unavailable and test_unavailable_active_player_falls_back_to_configured_player, and drops _attach_protocols. The bridge test now asserts that the protocol id spb_base-player is stored as the consumer, so the tests pass against the regression.",
+    "file": "tests/providers/yandex_ynison/test_provider.py",
+    "line": 516
+   },
+   {
+    "ids": [
+     "A3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Comments at lines 649, 1310, 1379 and 1537 still refer to the removed _active_player_id and to spb_* bridges.",
+    "file": "music_assistant/providers/yandex_ynison/provider.py",
+    "line": 1379
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A SUPERSEDED completion still replays the finished track from 0 (reconnect during RADIO refill, peer append, peer status revision).",
+    "raised_by": [
+     "issue-6917085265"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Option to move the provider to the community catalog.",
+    "raised_by": [
+     "issue-7227017070"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @trudenboy! This updates the Yandex Music Connect (Ynison) provider to v4.4.12. It waits out Yandex's go-away window, reconnects on a gentler ladder, publishes status only when it changes, makes track completion more robust and moves playback state into `PlaybackSession`. Most of it looks solid. However, the rebase onto current dev seems to have undone dev's fix for resolving the consuming player, and the tests that covered that fix were removed.\n\n**Requested changes**\n\n1. [CRITICAL] `on_source_selected` now claims with the raw `player_id` (`music_assistant/providers/yandex_ynison/provider.py:695`). That id belongs to the output protocol that requests the stream, such as AirPlay or Sendspin, and is not a player id. The dev code resolved it with `self.mass.players.get_player_by_protocol(player_id)` and fell back to `owner_player_id`. Without that lookup, `_get_target_player_id` (line 1422) drops the consumer, and `cmd_stop` and `trigger_player_update` target an id that names no player. Switching players then won't stop the previous one, and progress updates won't reach the right player. Please restore the lookup, pass the resolved id to `claim()`, and use it in the stop check and the log line.\n2. [PROBLEM] The tests for that behaviour were deleted or rewritten to match the regression (`tests/providers/yandex_ynison/test_provider.py:516`). The bridge test now expects the protocol id `spb_base-player` as the consumer. `_attach_protocols`, `TestMergedConnectedPlayer` and the unavailable-player fallback tests are gone, although the code they cover still exists. Please keep dev's versions of these tests and only rename the attributes to `_playback.*`.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/yandex_ynison/provider.py",
+    "line": 695,
+    "body": "[CRITICAL] `player_id` is the output-protocol id the stream is fetched under, not a player id. Storing it as the consumer means `_get_target_player_id` drops it, and `cmd_stop`/`trigger_player_update` target an id that names no player. Restore dev's `consumer = self.mass.players.get_player_by_protocol(player_id)` / `consumer_player_id = consumer.player_id if consumer else owner_player_id`, and use `consumer_player_id` here and in the stop check above.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/providers/yandex_ynison/test_provider.py",
+    "line": 516,
+    "body": "[PROBLEM] This asserts that the protocol id is stored as the consumer, so the test now passes against the regression in `on_source_selected`. Please keep dev's `_attach_protocols`-based tests (and the merged-player and unavailable-player tests) and only rename the attributes.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A critical regression: the rebase drops the protocol-to-player lookup in on_source_selected, and the tests covering it were removed or rewritten to match. The lead's replay concern is still open."
+ },
+ "request_id": "server-7220-push-f1329f680107",
+ "seconds": 65.92571434799999,
+ "credits": 41.07948
+}
