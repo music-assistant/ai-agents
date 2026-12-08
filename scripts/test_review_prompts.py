@@ -87,6 +87,13 @@ def test_a_file_whose_changed_parts_were_all_read_counts_as_read_everywhere():
         assert "read in full)" not in text(name) and "did not read in full" not in text(name)
 
 
+def test_judge_quotes_triages_strong_signals_for_the_board():
+    signals = "the PR or a comment talks about the board, backlog or roadmap; a `new-feature` or `new-provider` label; it changes both server and frontend; it's XL"
+    assert f"Strong signals: {signals}." in (ROOT / "TRIAGE.md").read_bytes().decode("utf-8")
+    assert signals in text("judge.md")
+    assert "a small enhancement inside one provider (artwork, logos, a config option, a tweak to existing behaviour)" in text("judge.md")
+
+
 def test_review_has_the_shared_memory_paragraph():
     doc = text("review.md")
     for part in ("Never read `memory.md` whole", "`## rule: `", "`## area: `", "A rule is a project standard", "A note is background on how the code behaves",

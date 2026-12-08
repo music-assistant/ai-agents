@@ -132,9 +132,9 @@ def _board(key, facts, triage, pull):
         items.append({"action": "board create", "detail": f"requested by {asked['by']}", "data": board["draft"]})
     offered = any(_bot(c) and any(m in (c.get("body") or "") for m in OFFER_MARKERS) for c in [*facts["comments"], *facts["reviews"]])
     titles = {int(k): v for k, v in (facts.get("titles") or {}).items()}
-    if backlog or offered:
+    if backlog or offered or triage.get("bugfix"):
         return items
-    if board["fit"] == "unsure":
+    if board["fit"] == "unsure" and board["items"]:
         items.append(note("board offer", f"question: can't tell where this belongs on the board ({covers or 'no summary'}); candidates {board['items']}"))
     elif board["fit"] == "existing" and len(board["items"]) == 1 and not titles.get(board["items"][0]):
         items.append(note("board offer", f"question: backlog#{board['items'][0]} has no title to quote"))

@@ -207,6 +207,18 @@ def test_unusable_title_is_a_question():
     assert planned.clean_title("x" * planned.TITLE_LIMIT) == "x" * planned.TITLE_LIMIT
 
 
+def test_bugfix_never_offers():
+    for board in ({"fit": "new"}, {"fit": "unsure", "items": [3, 4], "covers": "x"}, {"fit": "existing", "items": [12], "covers": "x"}):
+        answer = {"triage": triage(bugfix=True, board=board), "spec": []}
+        assert planned.plan(KEY, facts(answer=answer, titles={12: "Group volume"})) == [], board
+    linked = {"triage": triage(bugfix=True, board={"fit": "existing", "items": [5], "covers": "Fixes it."}), "spec": []}
+    assert actions(facts(answer=linked, backlog=[5], linked_on_issue={5: False})) == ["board link"]
+
+
+def test_unsure_without_candidates_is_silent():
+    assert planned.plan(KEY, facts(answer={"triage": triage(board={"fit": "unsure", "items": [], "covers": ""}), "spec": []})) == []
+
+
 def test_offer_once():
     answer = {"triage": triage(board={"fit": "new"}), "spec": []}
     for marker in ("This looks like part of [backlog#3](x).", "It belongs on the board."):
