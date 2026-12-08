@@ -1,9 +1,9 @@
-# Compare, 2026-12-08 10:18 UTC
+# Compare, 2026-12-08 11:17 UTC
 
 - PRs compared: 67
-- Carried over: 34
-- Verdicts agreeing: 25, differing: 8
-- Statuses agreeing: 22, differing: 11
+- Carried over: 33
+- Verdicts agreeing: 26, differing: 8
+- Statuses agreeing: 22, differing: 12
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -21,8 +21,6 @@
 | frontend#3596 | status | needs maintainer attention | waiting for author |
 | frontend#3596 | attention_since | 2026-12-08T02:12:52Z | - |
 | frontend#3597 | badges | CI: Test shard 3/4 failing, maintainer merges | - |
-| frontend#3598 | verdict | almost ready | ready to merge |
-| frontend#3598 | badges | CI failing: Test and Lint (shard 3/4) | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -42,6 +40,9 @@
 | server#6949 | badges | - | first-time contributor, not reviewed on this head |
 | server#7185 | status | - | draft |
 | server#7185 | badges | - | first-time contributor, not reviewed on this head |
+| server#7220 | verdict | almost ready | - |
+| server#7220 | reviewed_head_sha | 1f5b2241377bedfea27dfa3d0efe88742fb2556d | - |
+| server#7220 | badges | - | not reviewed on this head |
 | server#7234 | verdict | not ready yet | - |
 | server#7234 | status | waiting for author | draft |
 | server#7234 | reviewed_head_sha | 051a56c07bf5441cd59c75cc3f54aca925c301ec | - |
@@ -86,14 +87,19 @@
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
-| server#8759 | verdict | almost ready | ready to merge |
-| server#8759 | status | waiting for author | needs maintainer attention |
-| server#8759 | reviewed_head_sha | 46f6601180916ec5c02d9c50bf11da6c10542656 | f1b0d740811ee11c850dd7a8b1d6419c47305337 |
-| server#8759 | attention_since | - | 2026-12-08T09:42:57Z |
+| server#8749 | status | waiting for author | needs maintainer attention |
+| server#8749 | attention_since | - | 2026-12-08T11:13:01Z |
+| server#8749 | badges | - | maintainer approved |
+| server#8756 | verdict | ready to merge | - |
+| server#8756 | status | needs maintainer attention | - |
+| server#8756 | reviewed_head_sha | 145eaa596251014e3807f6a93d5bf8c2dd07a33e | - |
+| server#8756 | attention_since | 2026-12-08T09:57:44Z | - |
+| server#8756 | badges | approved at request, maintainer merges, spec 2/2 | - |
+| server#8759 | badges | maintainer merges | - |
 
 ## Actions
 
-Backport agreeing: 32, differing: 1
+Backport agreeing: 33, differing: 1
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -107,13 +113,12 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- frontend#3311
-- server#7335
-- server#8750
+- frontend#3598
 
 ## Only here
 
 - frontend#3369
+- frontend#3599
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -179,5 +184,8 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8746
 - server#8748
 - server#8753
-- server#8756
 - server#8760
+- server#8761
+- server#8763
+- server#8764
+- server#8766
