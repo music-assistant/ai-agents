@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ea5c9a48cc517dc7fcdebfcb2a01c801d4be947b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/providers/yandex_ynison/test_provider.py",
+   "line": 2403,
+   "explanation": "This test rewrite deletes `test_rate_follows_the_protocol_that_renders_the_player` and swaps the shared `tests.common` player/protocol mocks (`attach_mock`, `mock_player_mass`, also used by `_attach_protocols`) for plain `MagicMock`s. The change has nothing to do with go-away handling. It also leaves the provider's `resolve_output_protocol()` rate selection (provider.py:1658) without its regression test.",
+   "principle": "Keep pull requests small and single-purpose. Changing existing tests that are unrelated to the feature, and dropping coverage of behaviour the code still has, is unwanted churn.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 1384,
+   "explanation": "This rewrite of an existing comment brings back the old 'bridge (`spb_*`) / queues live on the bare UUID' explanation and the removed `_active_player_id` name. The base comment described a group member, which matches the current code. Comments at lines 648, 1315 and 1542 are rewritten the same way.",
+   "principle": "Comments describe the current code. Existing comments should not be rewritten without a good reason.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+   "line": 488,
+   "explanation": "`wait_connected` checks `_channel_ready()` every 50 ms with `asyncio.sleep(0.05)`. Every strict send and player command can go through this wait. An `asyncio.Event` set when the state channel connects would replace the sleep loop.",
+   "principle": "Prefer event-driven waits and the built-in helpers over hand-rolled sleep loops.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 1580,
+   "explanation": "New private helpers such as `_spawn` (and `_apply_error_frame` / `_accept_queue` in ynison_client.py) have multi-line docstrings with parameter lists. A one-line docstring is enough for a private method.",
+   "principle": "Docstrings are written for callers. A private method gets a one-line docstring, without internals or parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-7220-push-ea5c9a48cc51",
+ "seconds": 213.29013071500003,
+ "credits": 143.87024
+}
