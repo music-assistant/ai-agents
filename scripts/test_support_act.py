@@ -2,6 +2,7 @@
 
 import base64
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -147,12 +148,29 @@ def test_a_reply_that_closes_as_a_duplicate_is_refused(fake):
 
 def test_labels_outside_the_list_are_never_set_and_bug_or_fix_to_be_confirmed_never_removed(fake):
     found = gathered(provider_labels=["sonos", "spotify"])  # spotify isn't a label on support
+    fake.issues[NUMBER]["labels"] += [{"name": name} for name in ("stale", "triage/reminded-2", "auto-closed", "enhancement")]
     out = support_act.act(asked(), found, ok(says(providers=["sonos", "spotify"])), TOKENS)
     assert out["outcome"] == "done"
-    assert labels(fake) == ["Fix to be Confirmed", "bug", "sonos", "waiting-for-user"]
-    assert out["labels"] == {"added": ["sonos", "waiting-for-user"], "removed": ["needs-attention", "triage"]}
-    assert fake.labelled == [("add", ("sonos", "waiting-for-user")), ("remove", "needs-attention"), ("remove", "triage")]
+    assert labels(fake) == ["Fix to be Confirmed", "auto-closed", "bug", "enhancement", "sonos", "waiting-for-user"]
+    assert out["labels"] == {"added": ["sonos", "waiting-for-user"], "removed": ["triage/reminded-2", "stale", "needs-attention", "triage"]}
+    assert fake.labelled == [("remove", "triage/reminded-2"), ("remove", "stale"), ("add", ("sonos", "waiting-for-user")),
+                             ("remove", "needs-attention"), ("remove", "triage")]
     assert entry(fake)["labels"] == out["labels"]
+
+
+@pytest.mark.parametrize("event", ["reply", "edited", "new", "team"])
+def test_the_reminder_labels_go_only_when_the_reporter_started_the_run(fake, event):
+    fake.issues[NUMBER]["labels"] += [{"name": name} for name in support_act.REMINDED]
+    out = act(fake, ok(check="hold"), request=asked(event=event))
+    gone = [("remove", name) for name in support_act.REMINDED] if event in ("reply", "edited") else []
+    assert out["outcome"] == "held" and fake.labelled == gone and out["labels"]["removed"] == [name for _, name in gone]
+
+
+@pytest.mark.skipif(not os.environ.get("SUPPORT_SCRIPTS"), reason="SUPPORT_SCRIPTS is unset: there is no ma_triage to compare with")
+def test_the_reminder_labels_are_ma_triages():
+    sys.path.append(os.environ["SUPPORT_SCRIPTS"])
+    from ma_triage import config
+    assert support_act.REMINDED == (config.LABEL_REMINDED_1, config.LABEL_REMINDED_2, config.LABEL_STALE)
 
 
 def test_a_duplicate_is_labelled_and_needs_attention_kept(fake):

@@ -40,6 +40,7 @@ REPO = support_router.REPO
 LOST_LINE = "I couldn't finish looking at this. A maintainer has been told."
 ANSWERED = "triage"  # removed once MArley has answered
 DUPLICATE = "duplicate"
+REMINDED = ("triage/reminded-1", "triage/reminded-2", "stale")  # ma_triage's lifecycle labels, gone once the reporter writes
 NEEDS_TEAM, WAITING_USER = STATES
 WRITER_FAILED = "The writer gave no usable answer."
 REFUSED = "The answer was refused ({word})."
@@ -65,6 +66,10 @@ def act(request, gathered, result, tokens):
         save()
         return entry
 
+    def labelled(changed):
+        for key, names in changed.items():
+            entry["labels"][key] += names
+
     def halted():
         """off or muted, as they are now; None when it may post."""
         if os.environ.get("SUPPORT_ISSUES") != "on":
@@ -83,6 +88,8 @@ def act(request, gathered, result, tokens):
         gathered = None
     elif not gathered["write"]:
         return end("done")
+    if request["event"] in ("reply", "edited"):
+        labelled(relabel(number, [], REMINDED, bot))
     answer = usable(result, gathered)
     check = result.get("check") if answer else None
     # A hold is a verdict; a check that ran into a limit or gave no usable answer is not
@@ -104,7 +111,7 @@ def act(request, gathered, result, tokens):
         found = support_status.find(comments)
         old = support_status.parse(found["body"]) if found else {}
         write_status(number, found, support_status.render(status_state(old, None, HELD_STATUS, request, comments, False), HELD_STATUS), bot)
-        entry["labels"] = relabel(number, [NEEDS_TEAM], [WAITING_USER], bot)
+        labelled(relabel(number, [NEEDS_TEAM], [WAITING_USER], bot))
         tell("couldn't finish answering")
         return end("failed")
 
@@ -140,7 +147,7 @@ def act(request, gathered, result, tokens):
         reason = check.get("reason") if isinstance(check, dict) else None
         return end("held", draft=text, first_reply=first_reply(result.get("first_reply"), people),
                    check_reason=short(reason) if isinstance(reason, str) else "")
-    entry["labels"] = set_labels(number, answer, gathered, bot)
+    labelled(set_labels(number, answer, gathered, bot))
     return end("done")
 
 
