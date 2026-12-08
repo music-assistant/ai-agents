@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1808e657d20a161999703c79339d17bd1bdf6f93",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "iosApp/iosApp.xcodeproj/project.pbxproj",
+   "line": 535,
+   "explanation": "This adds a hardcoded `DEVELOPMENT_TEAM = GUYFAK8DC6` to the iosApp target's Debug settings. Target settings override the project-level `Config.xcconfig`, where `DEVELOPMENT_TEAM = $(TEAM_ID)` takes `MA_TEAM_ID`. So setting `MA_TEAM_ID` in Local.xcconfig, in the environment, or through Xcode Cloud's ci_post_clone.sh no longer changes the team, which breaks the signing override described in docs/IOS-BUILD-INSTRUCTIONS.md. Signing values belong in Config.xcconfig, so this line should be removed.",
+   "principle": "MUST fix a problem at its root cause and in the place that owns it. Here that is Config.xcconfig, which holds the signing values, not a target-level override in the project file.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "iosApp/iosApp.xcodeproj/project.pbxproj",
+   "line": 563,
+   "explanation": "The Release configuration has the same hardcoded `DEVELOPMENT_TEAM = GUYFAK8DC6`. It overrides `MA_TEAM_ID` from Config.xcconfig, so a release or TestFlight build under someone's own Apple account still signs with the official team and fails.",
+   "principle": "MUST fix a problem at its root cause and in the place that owns it. Here that is Config.xcconfig, which holds the signing values, not a target-level override in the project file.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  }
+ ],
+ "request_id": "mobile-app-1504-push-1808e657d20a",
+ "seconds": 42.801221819000006,
+ "credits": 25.80088
+}
