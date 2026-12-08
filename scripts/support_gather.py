@@ -269,6 +269,8 @@ def log_excerpts(ma, diag, log):
         for at in sorted(keep):
             text += (["..."] if last is not None and at != last + 1 else []) + [lines[at]]
             last = at
+        if not text:
+            return "(No lines worth reading in the attached log.)\n"
         text = "\n".join(text)
     elif diag:
         text = "\n".join(f"## {e.exc_type} x{e.count}\n{ma.logscan.redact(e.traceback or e.message or '')}\n"

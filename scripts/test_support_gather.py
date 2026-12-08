@@ -142,6 +142,13 @@ def test_a_raw_log_reaches_the_box_only_redacted(fake):
     assert "ConnectionError" in read(fake, "facts.md")
 
 
+def test_a_log_with_no_lines_worth_reading_says_so(fake):
+    fake.issues[NUMBER]["body"] += f"\n{LOG_URL}\n"
+    fake.web.pages[LOG_URL] = b"2026-12-01 10:00:00 INFO (MainThread) [music_assistant] Started\n2026-12-01 10:00:01 DEBUG Playing\n"
+    gather(fake)
+    assert read(fake, "log.md") == "(No lines worth reading in the attached log.)\n" and LOG_URL in fetched(fake)
+
+
 def test_diagnostics_in_a_later_reporter_comment_are_found(fake):
     other = "https://github.com/user-attachments/files/5003/music-assistant-diagnostics-other.json"
     said(fake, 103, f"Yes, alone too. {DIAG_URL}", minutes_ago=10)
