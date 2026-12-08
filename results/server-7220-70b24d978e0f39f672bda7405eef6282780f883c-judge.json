@@ -1,0 +1,134 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "70b24d978e0f39f672bda7405eef6282780f883c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "If a peer frame bumps the epoch while the send runs, the error leads to one retry against a fresh baseline. That retry starts from the same local index, so it publishes the same next item again and no track is skipped. The race window around a single send_str is very small.",
+    "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+    "line": 737
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is a version sync of one codeowned provider. Every change stays inside the provider and its tests, and the team has reviewed it over many rounds as one unit without asking for a split.",
+    "file": "music_assistant/providers/yandex_ynison/provider.py",
+    "line": null
+   },
+   {
+    "ids": [
+     "B2",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Comments and a log message still name removed state (_active_player_id, _in_use_by_player, _externally_paused, spb_* bridge) at lines 649, 1167, 1315, 1367, 1384 and 1542.",
+    "file": "music_assistant/providers/yandex_ynison/provider.py",
+    "line": 1384
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "wait_connected polls _channel_ready every 50 ms instead of waiting on an event; it works but is a hand-rolled sleep loop.",
+    "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+    "line": 496
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The ImportError fallback copies tests.common for the standalone repo; in this repository the import always succeeds, so that code never runs.",
+    "file": "tests/providers/yandex_ynison/test_provider.py",
+    "line": 87
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Any SUPERSEDED completion that leaves the finished track current (a reconnect during RADIO refill, a peer append, a new peer status) replays the track from 0.",
+    "raised_by": [
+     "issue-6917085265"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Suggests moving the provider to the community catalog instead.",
+    "raised_by": [
+     "issue-7227017070"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "on_source_selected must resolve the consumer via get_player_by_protocol and fall back to owner_player_id.",
+    "raised_by": [
+     "review-4840016101"
+    ],
+    "settled_by": [
+     "review-4840270306"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Restore dev's _attach_protocols-based consumer tests, merged-player and unavailable-player tests.",
+    "raised_by": [
+     "review-4840016112"
+    ],
+    "settled_by": [
+     "review-4840270644"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Restore dev's attach_mock-based _link_player and test_rate_follows_the_protocol_that_renders_the_player.",
+    "raised_by": [
+     "review-4840765083"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @trudenboy! This updates the Yandex Music Connect (Ynison) provider to v4.4.13. It waits out Yandex's go-away window instead of redialling, reconnects on a gentler ladder, publishes status only when it changes, makes track completion more robust (including one retry when a completion is superseded without playback moving), trims RADIO queues and cleans up background tasks on unload. The test harness and the rate test that were lost in the rebase are back, and the consumer lookup is fixed.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No confirmed critical or problem findings remain; the earlier requested test and consumer-lookup fixes are in place. Only minor cleanups (stale comments, a polling wait, a dead test fallback) remain."
+ },
+ "request_id": "server-7220-push-70b24d978e0f",
+ "seconds": 105.74621126099998,
+ "credits": 60.05722
+}
