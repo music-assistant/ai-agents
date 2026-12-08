@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e56498f314a0714b1f091478776d7b51c93897a7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1822,
+   "explanation": "Playback now waits for every plugin's `on_queue_start`, and there is no time limit on that wait. AI Radio's opening plan can fetch weather first, so a show whose host uses weather placeholders can wait silently for up to the weather timeout (20 s by default) when the forecast service is slow or down.",
+   "fix": "Put a short `asyncio.timeout` around each plugin's hook so a slow plugin is logged and skipped. Another option is to skip the weather fetch during the opening plan when no tokens are cached."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The base `PluginProvider.on_queue_start` does nothing, and no other plugin defines a method with that name. So swapping `play_index` for `_start_queue` only changes behavior for AI Radio, and a plugin that fails is logged without blocking playback.",
+   "file": "music_assistant/models/plugin.py",
+   "line": 94
+  },
+  {
+   "fact": "`_start_queue` only wraps the start of play, replace and dynamic-rebuild enqueues. Every other `play_index` caller (resume, skips, playback tracker) still calls it directly and behaves as before.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1818
+  },
+  {
+   "fact": "`get_providers` filters only music sources by user, so plugin providers are always returned, even when no user context is set.",
+   "file": "music_assistant/mass.py",
+   "line": 817
+  },
+  {
+   "fact": "`_set_queue_dj` keeps its old behavior for a manual arm: `station_id` defaults to an empty string, so the new early return only applies to automatic show arms.",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 164
+  }
+ ],
+ "unread": [],
+ "summary": "The hook and the AI Radio opening plan look correct, and the arm races are covered by tests. One minor point: there is no time limit on the plugin hook, so a slow plugin can hold up the start of playback.",
+ "request_id": "server-8773-issue-7521395120",
+ "seconds": 108.220926694,
+ "credits": 54.60104
+}
