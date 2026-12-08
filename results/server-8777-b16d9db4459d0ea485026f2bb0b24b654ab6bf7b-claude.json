@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b16d9db4459d0ea485026f2bb0b24b654ab6bf7b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The private `_musicbrainz_provider` helper was replaced by the public `musicbrainz` property, which makes the same `get_provider(\"musicbrainz\")` call. No caller of the old helper is left anywhere in the repository.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 141
+  },
+  {
+   "fact": "`get_release_details` now turns `InvalidFieldValue` into `InvalidDataError` too. Every caller already catches `InvalidDataError`, or `MusicAssistantError`, which it subclasses (lastfm_recommendations parsers.py:420), so callers only get the error type they already expect.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 707
+  },
+  {
+   "fact": "The track summary cache entry changed from 8 to 9 fields. `_from_cache` rejects an entry of the old length, so the file is just read again; nothing old is misread.",
+   "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+   "line": 913
+  },
+  {
+   "fact": "The new lookup runs once per folder of the user's own files, at LOW priority, through the MusicBrainz throttler. It costs one search plus at most MAX_TRACK_LIST_DETAIL_FETCHES (4) release lookups, and the outcome is cached until the folder's question changes. It never walks a catalogue.",
+   "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+   "line": 666
+  },
+  {
+   "fact": "No database migration or API command is added; the outcome is kept in a new cache category. All schema numbers are unchanged between base and merged, and none needs a bump.",
+   "file": "music_assistant/providers/filesystem_local/constants.py",
+   "line": 218
+  }
+ ],
+ "unread": [],
+ "summary": "No new issues. Both earlier points are fixed: the lookup now catches only the specific errors in `MUSICBRAINZ_ERRORS`, and MusicBrainz now comes from `mass.metadata.musicbrainz` instead of being looked up by provider name.",
+ "request_id": "server-8777-issue-7525340151",
+ "seconds": 423.711243128,
+ "credits": 168.84644
+}
