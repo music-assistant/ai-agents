@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f1b65246a1340231f6fe0dfc09f5221630a31540",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 690,
+   "explanation": "The owner and sharing of a smart playlist are kept only on its library row. After a database reset, which a failed library migration triggers, `_reconcile_library` adds the playlist back without an access record, so a private smart playlist becomes visible to the whole home.",
+   "fix": "Store the access record next to the rules (or in the provider's store) and put it back when the playlist is added to the library again."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only `create_smart_playlist` sets an access record on a plugin playlist. Every other plugin playlist, such as radio or recommendation playlists, still gets a null `access` column, so `_is_music_assistant_playlist` now treating plugins as composed by Music Assistant changes nothing for them.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 450
+  },
+  {
+   "fact": "`update_playlist` now lets a member rename a plugin playlist only when `is_editable` is set. Among plugin providers, only smart_playlist builds editable playlists, so no other plugin playlist becomes renamable.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 767
+  },
+  {
+   "fact": "The removed `_new_playlist_access`, `_is_builtin_provider` and `_is_builtin_playlist` had no callers outside playlists.py. player_queues/helpers.py has its own `_is_builtin_playlist`, which this PR doesn't touch.",
+   "file": "music_assistant/controllers/player_queues/helpers.py",
+   "line": 527
+  },
+  {
+   "fact": "`_playlist_source` now checks visibility for plugin playlists too. A plugin playlist without an access record stays visible, because `visible_to_caller` returns True when `access` is None.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1024
+  }
+ ],
+ "unread": [],
+ "summary": "The sharing logic is consistent across the controller and the smart playlist provider, and no API or DB schema bump is needed. One minor point: a private smart playlist loses its access record, and becomes visible to the whole home, when it is added back to the library after a database reset.",
+ "request_id": "server-8774-issue-7521998801",
+ "seconds": 249.55890752800002,
+ "credits": 117.9844
+}
