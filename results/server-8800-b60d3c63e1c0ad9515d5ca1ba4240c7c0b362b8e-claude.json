@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b60d3c63e1c0ad9515d5ca1ba4240c7c0b362b8e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The genre-track result now drops repeated tracks. Neither caller depends on repeats: the dynamic-source path returns the list as it is, and the play path passes it to _mark_container_played and _played_from.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 1037
+  },
+  {
+   "fact": "Removing repeats happens after the start-item filter and after the empty-result check that raises the provider error. That check is unchanged, and removing repeats never turns a non-empty list into an empty one.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 336
+  },
+  {
+   "fact": "The other caller uses the genre tracks as a dynamic source with no start item, so getting each track once only removes repeated plays.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 174
+  }
+ ],
+ "unread": [],
+ "summary": "Using dict.fromkeys keeps the first copy of each track in its original order. The new test, which passes in CI, confirms that Track equality is by value, and both callers are unaffected. No issues found.",
+ "request_id": "server-8800-issue-7534555811",
+ "seconds": 45.12196143000001,
+ "credits": 21.77556
+}
