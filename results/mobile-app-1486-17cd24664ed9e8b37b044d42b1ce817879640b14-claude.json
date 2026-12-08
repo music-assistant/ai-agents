@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "17cd24664ed9e8b37b044d42b1ce817879640b14",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "LocalPlayerConfig gets the new last parameter `volume` with a null default. With null, the player offers `emptyList()` commands as before, so callers that don't set it keep the old wire behavior.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 299
+  },
+  {
+   "fact": "PlayerStateObject.legacy and .spec take the new `level` as an optional last parameter. With null, the encoded state is unchanged: WireCodecTest still expects the old JSON for both calls.",
+   "file": "sendspin-kmp/src/commonTest/kotlin/io/music_assistant/sendspin/wire/WireCodecTest.kt",
+   "line": 151
+  },
+  {
+   "fact": "The new LocalPlayerAdapter parameter `volumeControl` defaults to null. The Koin registration passes `getOrNull()`, so iOS, which binds no VolumeControl, gets null. LocalPlayerAdapterTest keeps building the adapter without it.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 199
+  },
+  {
+   "fact": "The in-app slider appears only because onServerPlayerUpdate replaces the synthetic local entry (canSetVolume=false) with the server's Player. That Player's canSetVolume comes from VOLUME_SET.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 589
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues. The earlier step-0 mute bug is fixed: a server mute is tracked in its own flag, setVolume applies unless the server muted the stream, and FakeMediaStream tests cover the mute and fixed-volume paths. The opt-in, the iOS fallback and the wire changes keep the old behavior when the setting is off.",
+ "request_id": "mobile-app-1486-push-17cd24664ed9",
+ "seconds": 150.46066545000002,
+ "credits": 83.40006
+}
