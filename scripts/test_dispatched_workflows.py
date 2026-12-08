@@ -69,8 +69,14 @@ def script():
 TEAM = {"alice", "bob", "dave", "erin", "frank"}
 
 
-def check(tmp_path, monkeypatch, repo, merge=None, checks=None, reviews=None, permission="read", author="zed", base="main"):
-    """Run the check step's Python on these files, as the step writes them. Returns its exit message, or None when it passes."""
+def runs_of(checks):
+    """{name: conclusion} as the head's check runs, one per name."""
+    return [{"name": name, "status": "completed" if conclusion else "in_progress", "conclusion": conclusion} for name, conclusion in checks.items()]
+
+
+def check(tmp_path, monkeypatch, repo, merge=None, checks=None, reviews=None, permission="read", author="zed", base="main", runs=None):
+    """Run the check step's Python on these files, as the step writes them. Returns its exit message, or None when it passes.
+    checks is {name: conclusion}; runs, the check runs themselves."""
     merge = {"head_sha": HEAD, "by": "bob", "kind": "issue", "id": 5} if merge is None else merge
     files = {
         "pr.json": {"number": 7, "state": "open", "draft": False, "head": {"sha": HEAD}, "user": {"login": author},
@@ -78,10 +84,11 @@ def check(tmp_path, monkeypatch, repo, merge=None, checks=None, reviews=None, pe
         "poller.json": {"merge_requests": {f"{repo}#7": merge}}, "merge.json": merge,
         "comment.json": {"user": {"login": merge.get("by")}, "issue_url": f"https://api.github.com/repos/music-assistant/{repo}/issues/7",
                          "body": "@Bot-MArley merge"},
-        "permission.json": {"permission": permission}, "checks.json": checks or {}, "base-manifest.json": None, "head-manifest.json": None,
+        "permission.json": {"permission": permission}, "base-manifest.json": None, "head-manifest.json": None,
     }
     for name, value in files.items():
         (tmp_path / name).write_text(json.dumps(value))
+    (tmp_path / "checks.jsonl").write_text("\n".join(json.dumps(r) for r in (runs if runs is not None else runs_of(checks or {}))))
     approved = [{"state": "APPROVED", "commit_id": HEAD, "user": {"login": "Bot-MArley", "id": pr.BOT_ID}}]
     (tmp_path / "files.jsonl").write_text("")
     (tmp_path / "reviews.jsonl").write_text("\n".join(json.dumps(r) for r in (approved if reviews is None else reviews)))
@@ -125,3 +132,24 @@ def test_a_frontend_head_without_an_approval_or_into_another_branch_is_refused(t
 
 def test_a_request_recorded_for_another_repo_doesnt_count(tmp_path, monkeypatch):
     assert check(tmp_path, monkeypatch, "frontend", merge={}, checks=FRONTEND_GREEN) == "::error::not queueing: no merge request covers this head"
+
+
+def test_a_failed_run_isnt_hidden_by_a_green_run_of_the_same_name(tmp_path, monkeypatch):
+    runs = [{"name": "test (3.14)", "status": "completed", "conclusion": "failure"}, {"name": "test (3.14)", "status": "completed", "conclusion": "success"}]
+    assert check(tmp_path, monkeypatch, "models", runs=runs) == "::error::not queueing: CI isn't green"
+    assert check(tmp_path, monkeypatch, "frontend", runs=runs_of({"Test and Lint": "failure"}) + runs_of(FRONTEND_GREEN)) == (
+        "::error::not queueing: Test and Lint isn't green")
+
+
+def team_review(login, state, at, uid=2000):
+    return {"state": state, "commit_id": HEAD, "user": {"login": login, "id": uid}, "submitted_at": at}
+
+
+def test_a_team_members_open_change_request_stops_a_models_merge(tmp_path, monkeypatch):
+    green = {"lint": "success"}
+    approved = team_review("alice", "APPROVED", "2026-12-08T10:00:00Z")
+    asked = team_review("dave", "CHANGES_REQUESTED", "2026-12-08T11:00:00Z", uid=2001)
+    assert check(tmp_path, monkeypatch, "models", checks=green, reviews=[approved, asked]) == (
+        "::error::not queueing: a maintainer's change request is still open")
+    then = team_review("dave", "APPROVED", "2026-12-08T12:00:00Z", uid=2001)
+    assert check(tmp_path, monkeypatch, "models", checks=green, reviews=[approved, asked, then]) is None

@@ -579,3 +579,25 @@ def test_a_failed_frontend_merge_run_needs_a_maintainer_to_merge():
 def test_the_required_checks():
     assert planned.checks_off is pr.checks_off
     assert pr.REQUIRED_CHECKS == {"server": ("lint", "test"), "frontend": ("Test and Lint", "Verify")}
+
+
+def test_a_team_members_open_change_request_stops_a_merge_on_request():
+    approved = approval({"id": 9, "login": "Bob"})
+    asked = approval({"id": 10, "login": "Dave"}, state="CHANGES_REQUESTED", at="2026-12-01T11:00:00Z")
+    key, f = merging_on("models", reviews=[approved, asked], checks={"lint": "success"})
+    [item] = planned.plan(key, f)
+    assert planned.is_note(item) and item["detail"] == "waiting: a maintainer's change request is still open"
+    then = approval({"id": 10, "login": "Dave"}, at="2026-12-01T12:00:00Z")
+    key, f = merging_on("models", reviews=[approved, asked, then], checks={"lint": "success"})
+    assert actions(f, key) == ["queue merge"]
+    # Someone outside the Team requesting changes doesn't stop it
+    stranger = approval({"id": 11, "login": "zed"}, state="CHANGES_REQUESTED", at="2026-12-01T13:00:00Z")
+    key, f = merging_on("models", reviews=[approved, stranger], checks={"lint": "success"})
+    assert actions(f, key) == ["queue merge"]
+
+
+def test_a_check_name_with_any_run_that_isnt_green_isnt_green():
+    runs = [{"name": "test", "conclusion": "failure"}, {"name": "test", "conclusion": "success"}, {"name": "lint", "conclusion": "success"},
+            {"name": "lint", "conclusion": None}, {"name": "Verify", "conclusion": "skipped"}, {"name": "Verify", "conclusion": "success"}]
+    assert pr.checks_of(runs) == {"test": "failure", "lint": None, "Verify": "success"}
+    assert pr.checks_of(list(reversed(runs)))["test"] == "failure" and pr.checks_of(list(reversed(runs)))["lint"] is None

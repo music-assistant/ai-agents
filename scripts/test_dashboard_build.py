@@ -541,6 +541,19 @@ def test_planned_queue_merge(gh):
     assert "**Waiting (shadow):**" in blocks(gh.shadow("DASHBOARD.md"))["server#1"]
 
 
+def test_a_failed_run_isnt_hidden_by_a_green_run_of_the_same_name(gh):
+    reviewed(gh, 1)
+    server_pull(gh)
+    gh.state["merge_requests"] = {"server#1": {"head_sha": H, "by": "alice", "time": gh.now.isoformat()}}
+    gh.reviews["server#1"] = [{"id": 1, "state": "APPROVED", "user": {"login": "alice", "id": 1001}, "commit_id": H, "submitted_at": "2026-12-05T07:30:00Z", "body": ""}]
+    gh.check_runs[f"server@{H}"] = [{"name": "lint", "status": "completed", "conclusion": "success"},
+                                    {"name": "test", "status": "completed", "conclusion": "failure"},
+                                    {"name": "test", "status": "completed", "conclusion": "success"}]
+    assert build.main([]) == 0
+    [item] = planned_of(gh)
+    assert item["detail"] == "waiting: test is failure"
+
+
 def test_backport_field(gh):
     reviewed(gh, 1)
     gh.responses["server-1"] = [push_entry(1, verdict="ready-to-merge", backport_applies=True)]

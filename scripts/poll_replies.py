@@ -358,6 +358,28 @@ def merge_refusals(login, pr, files, base_manifest, head_manifest, team, admin):
     return [f"it changes the manifest's {', '.join(changed)}"] if changed else []
 
 
+def checks_of(runs):
+    """The head's check runs as {name: conclusion, or None while running}. A name run more than once takes its worst run's,
+    and success when all of them are green and one succeeded."""
+    def rank(conclusion):
+        return 0 if conclusion in GREEN - {"success"} else 1 if conclusion == "success" else 2 if conclusion is None else 3
+    found = {}
+    for run in runs:
+        if run["name"] not in found or rank(run.get("conclusion")) > rank(found[run["name"]]):
+            found[run["name"]] = run.get("conclusion")
+    return found
+
+
+def changes_requested(reviews, team):
+    """Whether a Team member's latest review asks for changes, which holds, as on GitHub, until they approve or it's dismissed."""
+    latest = {}
+    for review in sorted(reviews, key=lambda r: r.get("submitted_at") or ""):
+        login = ((review.get("user") or {}).get("login") or "").lower()
+        if login in team and review.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+            latest[login] = review["state"]
+    return "CHANGES_REQUESTED" in latest.values()
+
+
 def checks_off(repo, checks):
     """What keeps a merge on request waiting for CI, from the head's check runs as {name: conclusion, or None while running}:
     {label: conclusion, None while running, or "" when not reported}, empty when green. A repo's required checks must succeed; without

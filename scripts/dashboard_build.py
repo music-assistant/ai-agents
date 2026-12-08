@@ -201,7 +201,7 @@ def plan_fields(key, pull, run, comments, reviews, commits, current, answer):
     checks, bump_green = {}, None
     if merge or waits:
         runs = (pr.api("GET", f"{base}/commits/{head}/check-runs?per_page=100", run.bot) or {}).get("check_runs", [])
-        checks = {item["name"]: item.get("conclusion") for item in runs} if merge else {}
+        checks = pr.checks_of(runs) if merge else {}
         bump_green = bump_check.ci_green(runs) if waits else None
     facts = {"pull": pull, "comments": comments, "reviews": reviews, "timeline": timeline, "entry": current, "answer": answer, "poller": poller,
              "team": team, "backlog": backlog, "linked_on_issue": linked, "checks": checks, "titles": titles,
