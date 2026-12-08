@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7a09ec8f93a9afcdde850d4593ef7e99336660d3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 1116,
+   "explanation": "The set of albums under lookup is not reference-counted. The hourly link run and a scheduled metadata refresh can look up the same newly added album at once, which is the case this PR fixes. When the first lookup finishes, its `finally` removes the album id and any join flag while the second lookup is still running. A track that joins after that clears the marker directly, then the second lookup's `update_item_in_library` writes the marker back, so the track is never lined up.",
+   "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround that leaves the reported case partly unaddressed.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/README.md",
+   "line": 24,
+   "explanation": "After this change, a track joining an identified album makes that album due for the link run again, including a track that joins while the album is being looked up. The Maintenance tasks note on the link run does not mention this design.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8768-push-7a09ec8f93a9",
+ "seconds": 258.66489485299996,
+ "credits": 114.2477
+}
