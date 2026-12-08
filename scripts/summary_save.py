@@ -2,11 +2,13 @@
 """Save the summary writer's lines on reporters' replies to summaries.json on dashboard-shadow. Runs no model and posts nothing.
 
 Each line is judged on its own: it must be for a reply of the request and the first good one for it, and still a right line
-after clean_text has cleaned it. The others are dropped. Entries older than 30 days go whenever the file is written, and
-nothing is written when no line is kept. The file is {comment ID: {"line", "at"}}; dashboard_build reads it.
+after clean_text has cleaned it. The others are dropped, and each reply of the request left without a line has one more try counted,
+all of them when there is no result; dashboard_build sends a reply MAX_TRIES times at most. Entries older than 30 days go whenever
+the file is written. The file is {comment ID: {"line", "at"} or {"tries", "at"}}; dashboard_build reads it.
 
 Environment:
-  ANSWER             the summarise job's artifact folder: replies.json, the request, and result.json, which may be missing
+  REPLIES            the build's replies artifact folder: replies.json, the request
+  ANSWER             the summarise job's artifact folder: result.json, which may be missing, as may the folder
   STATE_TOKEN        the workflow's token, which can write this repo's contents
   GITHUB_REPOSITORY  this repo (music-assistant/pr-triage)
 """
@@ -29,6 +31,7 @@ BRANCH = "dashboard-shadow"
 PATH = "summaries.json"
 DAYS = 30
 MAX_FILE = 1_000_000  # bytes; the summarise job copies nothing larger
+MAX_TRIES = 3  # times a reply is sent to the writer without getting a line
 STATUSES = ("ok", "timeout", "exit", "no-json", "bad-shape", "crash")
 
 
@@ -45,13 +48,20 @@ def read(triage, token):
         found = {}
     if not isinstance(found, dict):
         return {}, sha
-    return {key: entry for key, entry in found.items()
-            if isinstance(entry, dict) and isinstance(entry.get("line"), str) and isinstance(entry.get("at"), str)}, sha
+    return {key: entry for key, entry in found.items() if isinstance(entry, dict) and isinstance(entry.get("at"), str)
+            and (isinstance(entry.get("line"), str) or type(entry.get("tries")) is int)}, sha
+
+
+def requested(request):
+    """The reply IDs of the request, or none when it isn't the build's."""
+    if isinstance(request, list) and all(isinstance(reply, dict) and type(reply.get("id")) is int for reply in request):
+        return [reply["id"] for reply in request]
+    return []
 
 
 def kept(result, request):
     """{str(reply id): line} of the lines that may be saved, the first good one of each reply."""
-    if not (isinstance(request, list) and all(isinstance(reply, dict) and type(reply.get("id")) is int for reply in request)):
+    if not requested(request):
         return {}
     answer = result.get("answer") if isinstance(result, dict) and result.get("status") == "ok" else None
     if set(answer_errors(answer, request)) & {ERRORS[0], ERRORS[1]}:
@@ -70,9 +80,11 @@ def kept(result, request):
     return lines
 
 
-def merged(saved, lines, now):
-    """The saved entries with these lines added, without those older than DAYS or with a time that can't be read."""
-    entries = {**saved, **{key: {"line": line, "at": now.isoformat()} for key, line in lines.items()}}
+def merged(saved, lines, missed, now):
+    """The saved entries with these lines added and a try more for the missed replies that have no line, without those older than
+    DAYS or with a time that can't be read."""
+    tries = {key: {"tries": saved.get(key, {}).get("tries", 0) + 1, "at": now.isoformat()} for key in missed if not saved.get(key, {}).get("line")}
+    entries = {**saved, **tries, **{key: {"line": line, "at": now.isoformat()} for key, line in lines.items()}}
     return {key: entry for key, entry in entries.items() if (at := dashboard.when(entry["at"])) and now - at <= timedelta(days=DAYS)}
 
 
@@ -85,17 +97,18 @@ def load(path):
 
 
 def main():
-    triage, token, folder = os.environ["GITHUB_REPOSITORY"], os.environ["STATE_TOKEN"], Path(os.environ["ANSWER"])
-    result, request = load(folder / "result.json"), load(folder / "replies.json")
+    triage, token = os.environ["GITHUB_REPOSITORY"], os.environ["STATE_TOKEN"]
+    result, request = load(Path(os.environ["ANSWER"]) / "result.json"), load(Path(os.environ["REPLIES"]) / "replies.json")
     status = result.get("status") if isinstance(result, dict) else None
     log(f"writer: {status if status in STATUSES else 'no result'}")
     lines = kept(result, request)
-    log(f"kept {len(lines)} of {len(request) if isinstance(request, list) else 0} summaries")
-    if not lines:
+    missed = {str(n) for n in requested(request)} - set(lines)
+    log(f"kept {len(lines)} of {len(request) if isinstance(request, list) else 0} summaries, counted a try for {len(missed)} replies")
+    if not lines and not missed:
         return 0
     saved, sha = read(triage, token)
     now = pr.clock()
-    text = json.dumps(merged(saved, lines, now), indent=1, ensure_ascii=False)
+    text = json.dumps(merged(saved, lines, missed, now), indent=1, ensure_ascii=False)
     needs_triage.write_text(triage, token, BRANCH, PATH, text, sha, f"Reply summaries {now:%Y-%m-%d %H:%M} UTC")
     return 0
 

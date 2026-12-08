@@ -7,7 +7,8 @@ DASHBOARD.md on main, and writes state.json, DASHBOARD.md and cache.json to the 
 With TRIAGE_BY=shadow it posts and dispatches nothing. With github it posts as Bot-MArley and dispatches board-update.yml and
 queue-merge.yml, unless a routine run told to act may still be acting (may_act), and records each outcome in actions.json on
 dashboard-shadow. It reads summaries.json there, which the summarise job writes after it, and lists the reporter replies that have
-no summary yet for that job. A PR whose fingerprint (updated_at, head, responses file, muted, the heads of its approve and merge requests, its
+no summary yet, and have been tried fewer than summary_save.MAX_TRIES times, for that job.
+A PR whose fingerprint (updated_at, head, responses file, muted, the heads of its approve and merge requests, its
 head's ended pushes, its board and link requests, the Team) is unchanged keeps its cached entry and block, with only merge_conflict and behind read again from the PR,
 as a moved base branch leaves updated_at as it was; it is built again when its title, draft state or size changed.
 
@@ -278,16 +279,22 @@ def pairs(prs):
 
 
 def to_summarise(replies, summaries):
-    """replies.json's items: the replies without a saved summary, newest first, each once, at most MAX_SUMMARISED. A token in a
-    text is removed, and a reply that still looks like one is left out: the summarise job refuses a box with a token in it."""
+    """replies.json's items: the replies without a saved summary and tried fewer than MAX_TRIES times, the least tried and then the
+    oldest first, each once, at most MAX_SUMMARISED. A token in a text is removed, and a reply that still looks like one is left
+    out: the summarise job refuses a box with a token in it."""
     def text(value, limit):
         return without_tokens((value or "").encode(errors="replace")).decode(errors="replace")[:limit]
 
+    def tries(reply):
+        return (summaries.get(str(reply["id"])) or {}).get("tries", 0)
+
     items = {}
-    for key, issue, reply, asked in sorted(replies, key=lambda item: pr_state.when(item[2]["created_at"]), reverse=True):
+    for key, issue, reply, asked in sorted(replies, key=lambda item: (tries(item[2]), pr_state.when(item[2]["created_at"]))):
         item = {"id": reply["id"], "key": key, "issue": issue, "asked": text((asked or {}).get("body"), ASKED), "reply": text(reply.get("body"), REPLY)}
-        if str(reply["id"]) not in summaries and reply["id"] not in items and not token_shapes(json.dumps(item, ensure_ascii=False).encode()):
-            items[reply["id"]] = item
+        if ((summaries.get(str(reply["id"])) or {}).get("line") or tries(reply) >= summary_save.MAX_TRIES or reply["id"] in items
+                or token_shapes(json.dumps(item, ensure_ascii=False).encode())):
+            continue
+        items[reply["id"]] = item
     return list(items.values())[:MAX_SUMMARISED]
 
 
@@ -301,7 +308,7 @@ def hand_over(items):
 
 def run_summary(run, last_run_at, previous, built, gate):
     """The run summary: what changed since the last run, or everything on the first. A reply is in it when it is new, or when its
-    summary is: the writer runs after the build, so its line comes a run later."""
+    summary is: the writer runs after the build, so its line comes a run later. A try that got no line is no news."""
     since = dashboard.when(last_run_at)
 
     def new(value):
@@ -312,9 +319,9 @@ def run_summary(run, last_run_at, previous, built, gate):
     posted = [key for key, entry in current.items()
               if not built[key]["carried"] and entry.get("posted") and entry["posted"] != (previous.get(key) or {}).get("posted")]
     approvals = [key for key, entry in current.items() if entry.get("auto_approved_at") and new(entry["auto_approved_at"])]
-    lines = {key: entry["line"] for key, entry in run.summaries.items()}
+    lines = {key: entry["line"] for key, entry in run.summaries.items() if entry.get("line")}
     replies = [(key, issue, reply) for key, issue, reply, _ in run.replies
-               if new(reply["created_at"]) or new((run.summaries.get(str(reply["id"])) or {}).get("at"))]
+               if new(reply["created_at"]) or (str(reply["id"]) in lines and new(run.summaries[str(reply["id"])]["at"]))]
     collisions = sorted(pairs(current) - pairs(previous), key=lambda pair: [dashboard.sort_key(key) for key in pair])
     gave_up = sorted({f"{e['request']['repo']}#{e['request']['pr']}" for e in gate["ended"]
                       if e.get("outcome") == "gave-up" and new(e.get("time"))}, key=dashboard.sort_key)

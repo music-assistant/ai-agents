@@ -82,7 +82,7 @@ def places(pattern):
 def test_summarise_jobs():
     assert JOB["outputs"] == {"summarise": "${{ steps.build.outputs.summarise }}"}
     assert (SUMMARISE["needs"], SUMMARISE["if"]) == ("build", "needs.build.outputs.summarise == 'true'")
-    assert SAVE["needs"] == "summarise" and "if" not in SAVE
+    assert SAVE["needs"] == ["build", "summarise"]
     assert SUMMARISE["permissions"] == {"contents": "read"} and SAVE["permissions"] == {"contents": "write"}
     assert {name for name, job in FLOW["jobs"].items() if "write" in job["permissions"].values()} == {"build", "save-summaries"}
     uses = {text for path, text in strings(FLOW) if path and path[-1] == "uses"}
@@ -147,8 +147,16 @@ def test_what_summarise_hands_over():
 
 
 def test_save_summaries_runs_no_model():
-    download, checkout, save = SAVE["steps"]
+    replies, download, checkout, save = SAVE["steps"]
+    assert (replies["uses"], replies["with"]) == (DOWNLOAD, {"name": "replies", "path": "/home/runner/bot-replies"})
     assert (download["uses"], download["with"]) == (DOWNLOAD, {"name": "summaries", "path": "/home/runner/bot-answer"})
     assert checkout["uses"] == CHECKOUT and checkout["with"]["persist-credentials"] is False and checkout["with"]["sparse-checkout"].split() == ["/scripts/"]
-    assert save["env"] == {"ANSWER": "/home/runner/bot-answer", "STATE_TOKEN": "${{ github.token }}"}
+    assert save["env"] == {"ANSWER": "/home/runner/bot-answer", "REPLIES": "/home/runner/bot-replies", "STATE_TOKEN": "${{ github.token }}"}
     assert save["run"] == "python3 -I scripts/summary_save.py"
+
+
+def test_save_runs_after_a_failed_summarise():
+    # A failed or skipped writer still counts a try for each reply it was handed
+    assert SAVE["needs"] == ["build", "summarise"] and SAVE["if"] == "always() && needs.build.outputs.summarise == 'true'"
+    assert step(SAVE, "Get the summaries")["continue-on-error"] is True
+    assert all("continue-on-error" not in s for s in SAVE["steps"] if s["name"] != "Get the summaries")

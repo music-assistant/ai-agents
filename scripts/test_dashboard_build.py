@@ -710,12 +710,50 @@ def test_without_a_readable_summaries_file_every_reply_is_listed(gh, job, there)
     assert [item["id"] for item in handed(job)[1]] == [2]
 
 
-def test_at_most_20_replies_are_listed_the_newest_first(gh, job):
+def test_at_most_20_replies_are_listed_the_oldest_first(gh, job):
     team_pr(gh, 1, *range(1, 23))
     for issue in range(1, 23):
         asked_and_replied(gh, issue, 100 + issue, 200 + issue, minutes_ago=issue)
     assert build.main([]) == 0
-    assert [item["id"] for item in handed(job)[1]] == [200 + issue for issue in range(1, 21)]
+    assert [item["id"] for item in handed(job)[1]] == [200 + issue for issue in range(22, 2, -1)]
+
+
+def tries(gh, **counts):
+    gh.texts[(SHADOW, "summaries.json")] = json.dumps({key.lstrip("_"): {"tries": n, "at": gh.now.isoformat()} for key, n in counts.items()})
+
+
+def test_oldest_untried_first(gh, job):
+    team_pr(gh, 1, 5, 6, 7, 8)
+    asked_and_replied(gh, 5, 1, 2, minutes_ago=40)
+    asked_and_replied(gh, 6, 3, 4, minutes_ago=30)
+    asked_and_replied(gh, 7, 5, 6, minutes_ago=20)
+    asked_and_replied(gh, 8, 7, 8, minutes_ago=10)
+    gh.branches.add(SHADOW)
+    tries(gh, _2=2, _4=1)
+    assert build.main([]) == 0
+    assert [item["id"] for item in handed(job)[1]] == [6, 8, 4, 2]
+
+
+def test_three_tries_stop_sending(gh, job):
+    team_pr(gh, 1, 5, 6)
+    asked_and_replied(gh, 5, 1, 2)
+    asked_and_replied(gh, 6, 3, 4)
+    gh.branches.add(SHADOW)
+    tries(gh, _2=3, _4=2)
+    assert build.main([]) == 0
+    assert [item["id"] for item in handed(job)[1]] == [4]
+
+
+def test_a_failed_try_makes_no_bullet(gh, job):
+    team_pr(gh, 1, 5)
+    asked_and_replied(gh, 5, 1, 2)
+    assert build.main([]) == 0
+    assert "- Reporter replied: [server#1]" in gh.shadow("DASHBOARD.md")
+    gh.later(5)
+    tries(gh, _2=1)  # as the job after the build saves a try the writer couldn't summarise
+    gh.later(55)
+    assert build.main([]) == 0
+    assert "Reporter replied" not in gh.shadow("DASHBOARD.md")
 
 
 def test_the_listed_texts_are_cut_and_hold_no_token(gh, job):
