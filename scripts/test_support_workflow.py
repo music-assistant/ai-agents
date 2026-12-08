@@ -36,7 +36,11 @@ done
 [[ $REQUEST =~ ^[A-Za-z0-9+/]+={0,2}$ ]] || refuse "request must be base64"
 [[ $SUPPORT_SCRIPTS_SHA =~ ^[0-9a-f]{40}$ ]] || refuse "SUPPORT_SCRIPTS_SHA must be a full commit SHA"
 """
-REQUESTS_RUN = "sudo python3 -m pip install --break-system-packages --only-binary=:all: requests==2.34.2\n"
+VENV = '"$RUNNER_TEMP/support-venv'
+REQUESTS_RUN = (f'python3 -m venv {VENV}"\n'
+                f'{VENV}/bin/python" -m pip install --require-hashes --only-binary :all: --no-deps -r scripts/support-requirements.txt\n')
+GATHER_RUN = f'{VENV}/bin/python" -I scripts/support_gather.py'
+REQUIREMENTS = HERE / "support-requirements.txt"
 TOKEN_RUN = respond.TOKEN_RUN.replace("--agent-timeout 10", "--agent-timeout 22").replace("sandbox_run.py respond", "sandbox_run.py support")
 
 
@@ -239,6 +243,9 @@ def test_every_search_and_wipe_step_of_respond_is_here_in_the_same_order():
                                                       *pairs(s["env"]["OUTCOMES"])[3:]]
             assert len(pairs(s["env"]["OUTCOMES"])) == len(s["env"]["OUTCOMES"].split()) // 3 == 14
             mine = {**mine, "env": {**mine["env"], "OUTCOMES": s["env"]["OUTCOMES"]}}
+        if key(s) == "Remove what the sandbox wrote":
+            assert mine["run"] == s["run"] + ' "$RUNNER_TEMP/support-venv"'
+            mine = {**mine, "run": s["run"]}
         assert mine == s, key(s)
     # The first three as well, and the checkout of this repo
     for name in ("checkout", "sandbox", "folders"):
@@ -274,7 +281,8 @@ def test_no_issue_text_or_model_output_reaches_a_run_step_through_expressions():
 
 
 def test_the_scripts_run_by_the_jobs():
-    assert step("answer", "Gather what the writer reads")["run"].strip() == "python3 -I scripts/support_gather.py"
+    assert step("answer", "Gather what the writer reads")["run"] == GATHER_RUN
+    assert step("answer", "Gather what the writer reads")["timeout-minutes"] == 10
     assert step("act", "Post and save")["run"].strip() == "python3 -I scripts/support_act.py" and "if" not in step("act", "Post and save")
     assert step("answer", "Install requests")["run"] == REQUESTS_RUN and set(step("answer", "Install requests")) == {"name", "id", "timeout-minutes", "run"}
 
@@ -389,7 +397,33 @@ def test_the_support_checkout_is_pinned_to_a_full_sha_and_keeps_no_credentials()
     assert not s["with"]["path"].startswith("box") and flow()["jobs"]["answer"]["env"]["BOT_BOX"] == "${{ github.workspace }}/box"
 
 
-def test_requests_is_one_exact_version_in_supports_range():
-    version = re.fullmatch(r"sudo python3 -m pip install --break-system-packages --only-binary=:all: requests==(2\.\d+\.\d+)\n", REQUESTS_RUN)[1]
+def test_nothing_is_installed_as_root_or_into_the_systems_python():
     assert step("answer", "Install requests")["run"] == REQUESTS_RUN
-    assert tuple(map(int, version.split("."))) >= (2, 31, 0)
+    for path, text in runs():
+        assert not re.search(r"break-system-packages|sudo[^\n]*pip|pip[^\n]*--user", text), path
+    assert [path for path, text in runs() if re.search(r"\bpip\b", text)] == [("jobs", "answer", "steps", "Install requests", "run")]
+
+
+def test_only_gather_runs_the_venvs_python_and_the_end_removes_it():
+    assert {path[-2] for path, text in runs() if "support-venv" in text} == {"Install requests", "Gather what the writer reads", "Remove what the sandbox wrote"}
+    assert step("answer", "Remove what the sandbox wrote")["run"].rstrip("\n").endswith(' "$RUNNER_TEMP/support-venv"')
+    # Every other Python is the system's
+    for path, text in runs():
+        if path[-2] not in ("Install requests", "Gather what the writer reads"):
+            assert not re.search(r"bin/python|venv", text.replace(' "$RUNNER_TEMP/support-venv"', "")), path
+
+
+def requirements():
+    """The file's requirements, each with its continuation lines joined."""
+    text = REQUIREMENTS.read_text(encoding="utf-8").replace("\r\n", "\n")
+    return [line for line in text.replace(" \\\n", " ").split("\n") if line.strip() and not line.startswith("#")]
+
+
+def test_the_requirements_pin_every_package_exactly_with_hashes():
+    lines = requirements()
+    for line in lines:
+        assert re.fullmatch(r"[a-z0-9-]+==[0-9][0-9a-z.]* +(--hash=sha256:[0-9a-f]{64} *)+", line), line
+    pinned = dict(line.split()[0].split("==") for line in lines)
+    assert set(pinned) == {"requests", "certifi", "charset-normalizer", "idna", "urllib3"}
+    # One exact 2.x in support's range, requests>=2.31,<3
+    assert pinned["requests"] == "2.34.2" and (2, 31) <= tuple(map(int, pinned["requests"].split(".")))[:2] < (3,)

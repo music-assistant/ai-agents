@@ -49,7 +49,7 @@ jobs:
   answer:
     name: Answer
     runs-on: ubuntu-latest
-    timeout-minutes: 66
+    timeout-minutes: 71
     permissions:
       contents: read
     env:
@@ -116,12 +116,14 @@ jobs:
           sparse-checkout: .github/scripts
           persist-credentials: false
 
-      # For python3 -I, which reads no user site, so into the system's; from wheels only, so nothing of it runs to install it
+      # ma_triage's one dependency, in a venv only gather runs: exactly the hashed set, from wheels, so nothing of it runs to
+      # install it, and the system's python3 that the other steps run never sees it
       - name: Install requests
         id: requests
         timeout-minutes: 2
         run: |
-          sudo python3 -m pip install --break-system-packages --only-binary=:all: requests==2.34.2
+          python3 -m venv "$RUNNER_TEMP/support-venv"
+          "$RUNNER_TEMP/support-venv/bin/python" -m pip install --require-hashes --only-binary :all: --no-deps -r scripts/support-requirements.txt
 
       - name: Make the folders
         id: folders
@@ -132,7 +134,7 @@ jobs:
 
       - name: Gather what the writer reads
         id: gather
-        timeout-minutes: 5
+        timeout-minutes: 10
         env:
           REQUEST: ${{ inputs.request }}
           READ_TOKEN: ${{ github.token }}
@@ -140,7 +142,7 @@ jobs:
           SUPPORT_SCRIPTS: ${{ github.workspace }}/support-scripts/.github/scripts
           WRITER_MODEL: ${{ vars.WRITER_MODEL }}
           GPT_MODEL: ${{ vars.GPT_MODEL }}
-        run: python3 -I scripts/support_gather.py
+        run: '"$RUNNER_TEMP/support-venv/bin/python" -I scripts/support_gather.py'
 
       - name: Remove token-shaped files
         id: remove
@@ -282,7 +284,7 @@ jobs:
       - name: Remove what the sandbox wrote
         if: always()
         timeout-minutes: 2
-        run: sudo rm -rf "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$GATHERED" "$BOT_ANSWER" /tmp/gh-aw "$RUNNER_TEMP/copilot.tgz"
+        run: sudo rm -rf "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$GATHERED" "$BOT_ANSWER" /tmp/gh-aw "$RUNNER_TEMP/copilot.tgz" "$RUNNER_TEMP/support-venv"
 
   # Looks at the actor, the ref and the run's attempt itself, so that a refused run posts nothing although answer's end doesn't matter here
   act:
