@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e56498f314a0714b1f091478776d7b51c93897a7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_start_queue` waits for each plugin's `on_queue_start` with no time limit before `play_index`, and the error handling there only catches exceptions. For a show whose host uses weather placeholders, AI Radio's hook goes through `_replan_queue` and `_prepare_runtime_tokens` and can wait for the Open-Meteo lookup. That lookup's timeout defaults to 20 s and can be set higher. With an empty weather cache and a slow forecast service, the show starts silently after that wait. The fix is cheap: put a time limit on each plugin's hook.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1822
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MarvinSchenkel! This adds an `on_queue_start` plugin hook. The hook runs right before newly enqueued media starts playing. AI Radio uses it to arm the show's host and plan the opening, so the intro and the first transition are in the queue before the first song. It also stops an outro at the tail of the queue from blocking an intro at its head. The approach is clean and limited to play, replace and dynamic starts, and it has tests. One thing should change before merge.\n\n**Requested changes**\n\n1. [PROBLEM] `_start_queue` waits for every plugin's `on_queue_start` with no time limit (`music_assistant/controllers/player_queues/queue_loader.py:1822`). When a show's host uses weather placeholders and the weather cache is empty, AI Radio's opening plan waits for the Open-Meteo lookup. That can hold up the start of the show for up to the weather timeout (20 s by default) with no feedback. Put a short time limit on each plugin's hook, for example with `asyncio.timeout`, then log it and start playback anyway.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1822,
+    "body": "[PROBLEM] There is no time limit on this wait, so a slow plugin holds up playback. AI Radio's opening plan can wait here for the weather lookup, up to 20 s by default. Wrap the call in `asyncio.timeout(...)`, catch `TimeoutError`, log it and start playback anyway.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the new plugin hook has no time limit, so AI Radio's weather lookup can delay the start of a show. There is no linked spec."
+ },
+ "request_id": "server-8773-issue-7521395120",
+ "seconds": 90.84676269299996,
+ "credits": 41.39764
+}
