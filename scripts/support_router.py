@@ -12,7 +12,8 @@ Environment:
   GITHUB_REPOSITORY  this repo (music-assistant/pr-triage)
   ALARM_WEBHOOK_URL  Discord webhook for alarms (optional: without it nothing is sent)
   SUPPORT_ISSUES     on: route; anything else: do nothing at all
-  SUPPORT_SINCE      ISO time; issues created before it are only taken over on their next comment (unset: every issue is)
+  SUPPORT_SINCE      ISO time with its zone; issues created before it are only taken over on their next comment (unset or not
+                     such a time: no issue is treated as new, and the log says so)
   DRY_RUN=1          print what would happen, change nothing
 """
 import base64
@@ -40,6 +41,7 @@ MAX_STARTS_PER_REQUESTER_PER_HOUR = 3  # for a requester outside the Team
 STARTED_TTL = timedelta(hours=24)
 SETTLE = timedelta(minutes=2)  # how old a request's newest event must be before it starts, so a burst makes one run
 UNFINISHED = "Bot-MArley couldn't finish answering these support issues:"
+NO_SINCE = "SUPPORT_SINCE isn't an ISO time with its zone, like 2026-12-08T00:00:00Z: no issue is treated as new"
 EDITOR = ("query($number: Int!) { repository(owner: \"music-assistant\", name: \"support\") "
           "{ issue(number: $number) { editor { login } } } }")
 
@@ -63,7 +65,7 @@ def main():
     store = Store(triage, state_token)
     state = store.state
     team, leads = pr.team_list(triage, state_token), pr.leads_list(triage, state_token)
-    state["last_seen"] = route_issues(state, bot, team, leads).isoformat()
+    state["last_seen"] = route_issues(state, bot, team, leads, support_since()).isoformat()
     store.save()
     unfinished = follow(state, triage, state_token)
     state["starts"] = [s for s in state["starts"] if pr.parse_time(s["time"]) > NOW - timedelta(hours=1)]
@@ -98,7 +100,7 @@ class Store:
         self.sha = pr.api("PUT", f"repos/{self.repo}/contents/{STATE_PATH}", self.token, body)["content"]["sha"]
 
 
-def route_issues(state, token, team, leads):
+def route_issues(state, token, team, leads, opened_after):
     """Route the open issues updated since last_seen, oldest first. Returns how far last_seen may move: to now, or to the last issue
     handled before the first that failed or couldn't be listed."""
     reached = max(pr.parse_time(state["last_seen"]), NOW - pr.MAX_LOOKBACK)
@@ -115,7 +117,7 @@ def route_issues(state, token, team, leads):
             labels = {label["name"] for label in issue.get("labels", [])}
             try:
                 if "pull_request" not in issue and issue["state"] == "open" and not labels & SKIP_LABELS:
-                    route_issue(state, issue, since, token, team, leads)
+                    route_issue(state, issue, since, token, team, leads, opened_after)
             except Exception as err:
                 log(f"warning: couldn't route support#{issue['number']}: {err}")
                 failed = True
@@ -126,8 +128,9 @@ def route_issues(state, token, team, leads):
         page += 1
 
 
-def route_issue(state, issue, since, token, team, leads):
-    """Diff one issue against support.json: apply the Team's stop and start, then make at most one request of what is new."""
+def route_issue(state, issue, since, token, team, leads, opened_after):
+    """Diff one issue against support.json: apply the Team's stop and start, then make at most one request of what is new.
+    opened_after: SUPPORT_SINCE, or None."""
     number, reporter = issue["number"], issue["user"]["login"].lower()
     record = state["issues"].get(str(number))
     handled = record["handled_comment"] if record else 0
@@ -143,7 +146,7 @@ def route_issue(state, issue, since, token, team, leads):
     sha = hashlib.sha256((issue.get("body") or "").encode()).hexdigest()
     mentions = [c for c in said if login_of(c) in team and login_of(c) != reporter and pr.MENTION.search(c.get("body") or "")]
     event = requested_by = None
-    if record is None and is_new(issue):
+    if record is None and opened_after and pr.parse_time(issue["created_at"]) >= opened_after:
         event = "new"
     elif mentions:
         event, requested_by = "team", mentions[-1]["user"]["login"]
@@ -301,12 +304,16 @@ def command_of(comment, team):
     return name if name in ("stop", "start") else None
 
 
-def is_new(issue):
-    """Whether an issue was opened after SUPPORT_SINCE, so it is answered before anyone comments."""
+def support_since():
+    """SUPPORT_SINCE: issues opened after it are answered before anyone comments. None, logged, when it isn't a time with its zone."""
     try:
-        return pr.parse_time(issue["created_at"]) >= pr.parse_time(os.environ.get("SUPPORT_SINCE") or "")
-    except (TypeError, ValueError):  # unset, or not a time with its zone
-        return False
+        found = pr.parse_time(os.environ.get("SUPPORT_SINCE") or "")
+    except ValueError:
+        found = None
+    if found is None or found.tzinfo is None:
+        log(NO_SINCE)
+        return None
+    return found
 
 
 def editor_of(number, token):

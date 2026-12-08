@@ -223,6 +223,20 @@ def test_off_unless_support_issues_is_on(fake, value):
     assert sent(fake) == [] and fake.calls == []
 
 
+@pytest.mark.parametrize("value", [None, "", "yesterday", "2026-12-01T00:00:00"])
+def test_a_support_since_that_isnt_a_time_with_its_zone_is_logged_once_and_takes_over_no_issue(fake, value, capsys):
+    if value is None:
+        fake.mp.delenv("SUPPORT_SINCE")
+    else:
+        fake.mp.setenv("SUPPORT_SINCE", value)
+    opened(fake, 7461)
+    opened(fake, 7462, body="Another one.")
+    route(fake)
+    assert sent(fake) == []
+    out = capsys.readouterr().out
+    assert out.count(sr.NO_SINCE) == 1 and not (value and value in out)
+
+
 def test_limits_hold_requests_past_30_an_hour_3_per_issue_3_per_outsider(fake):
     fake.support["starts"] = [{"time": fake.now.isoformat(), "issue": 1, "by": "zed"}] * 30
     opened(fake, 7412)
