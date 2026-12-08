@@ -110,24 +110,23 @@ def since_of(state):
 
 
 def watch_auto_closed(state, token):
-    """Tell Discord, once per run and issue, that the reporter commented on an issue labelled auto-closed. Starts and posts nothing."""
+    """Tell Discord, once per run and issue, that the reporter commented on an issue labelled auto-closed. Starts and posts nothing,
+    and keeps its own mark in closed_told, so the issue's record is as a reopen finds it."""
     since = since_of(state)[1]
+    told = state.setdefault("closed_told", {})
     try:
         for issue in pr.paged(f"repos/{pr.ORG}/{REPO}/issues?state=closed&labels={AUTO_CLOSED}&since={since}&sort=updated&direction=asc", token):
-            if "pull_request" not in issue:
-                tell_reopen(state, issue, since, token)
+            number, labels = str(issue["number"]), {label["name"] for label in issue.get("labels", [])}
+            record = state["issues"].get(number) or {}
+            if "pull_request" in issue or labels & SKIP_LABELS or record.get("muted"):
+                continue
+            reporter, seen = issue["user"]["login"].lower(), max(record.get("handled_comment", 0), told.get(number, 0))
+            newest = [c["id"] for c in pr.paged(f"repos/{pr.ORG}/{REPO}/issues/{number}/comments?since={since}", token)
+                      if c["id"] > seen and not pr.is_bot(c.get("user")) and login_of(c) == reporter]
+            if newest and pr.notify(COMMENTED_AFTER_CLOSE.format(number)):
+                told[number] = max(newest)
     except Exception as err:
         log(f"warning: couldn't watch support's auto-closed issues: {err}")
-
-
-def tell_reopen(state, issue, since, token):
-    number, reporter = issue["number"], issue["user"]["login"].lower()
-    record = state["issues"].get(str(number)) or {"body_sha": hashlib.sha256((issue.get("body") or "").encode()).hexdigest(),
-                                                   "handled_comment": 0, "muted": False}
-    newest = [c["id"] for c in pr.paged(f"repos/{pr.ORG}/{REPO}/issues/{number}/comments?since={since}", token)
-              if c["id"] > record["handled_comment"] and not pr.is_bot(c.get("user")) and login_of(c) == reporter]
-    if newest and pr.notify(COMMENTED_AFTER_CLOSE.format(number)):
-        state["issues"][str(number)] = {**record, "handled_comment": max(newest)}
 
 
 def route_issues(state, token, team, leads, opened_after):

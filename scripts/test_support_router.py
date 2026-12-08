@@ -231,8 +231,28 @@ def test_a_reporter_comment_on_an_auto_closed_issue_tells_discord_once_and_start
     route(fake, minutes=5)
     route(fake, minutes=5)
     assert fake.discord == ["support#7470: the reporter commented after it was auto-closed."]
-    assert fake.support["issues"]["7470"]["handled_comment"] == 504 and fake.support["issues"]["7471"]["handled_comment"] == 500
+    assert fake.support["closed_told"] == {"7470": 504}
     assert sent(fake) == [] and fake.support["pending"] == [] and fake.posted == [] and fake.reactions == []
+    # The watch keeps its own mark: the record is as before, so once reopened the next reply is answered with what came since
+    assert fake.support["issues"]["7470"] == {"body_sha": "x", "handled_comment": 500, "muted": False}
+    touch(fake, 7470, state="open", labels=[])
+    says(fake, 506, 7470, "Reopened, thanks.")
+    route(fake, minutes=5)
+    assert sent(fake) == [("support-7470-reply-506", 1)] and [c["id"] for c in told(fake)[0]["comments"]] == [501, 503, 504, 506]
+
+
+def test_the_watch_skips_muted_and_hold_or_skip_issues_and_makes_no_record(fake):
+    opened(fake, 7472, state="closed", labels=["auto-closed"])
+    opened(fake, 7473, state="closed", labels=["auto-closed", "triage/hold"])
+    opened(fake, 7474, state="closed", labels=["auto-closed", "triage/skip"])
+    opened(fake, 7475, state="closed", labels=["auto-closed"])
+    fake.support["issues"]["7472"] = {"body_sha": "x", "handled_comment": 0, "muted": True}
+    for number in (7472, 7473, 7474, 7475):
+        says(fake, number * 10, number)
+    assert "closed_told" not in fake.support  # a support.json from before the watch
+    route(fake)
+    assert fake.discord == ["support#7475: the reporter commented after it was auto-closed."]
+    assert fake.support["closed_told"] == {"7475": 74750} and list(fake.support["issues"]) == ["7472"]
 
 
 @pytest.mark.parametrize("value", ["off", "", "ON "])
