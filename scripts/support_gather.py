@@ -39,6 +39,7 @@ import poll_replies as pr  # noqa: E402
 import respond_gather as rg  # noqa: E402
 import responses  # noqa: E402
 import support_router  # noqa: E402
+import support_status  # noqa: E402
 from sandbox_check import RemovalRefused, check_plain  # noqa: E402
 
 REPO, SERVER = "support", f"{pr.ORG}/server"
@@ -51,7 +52,6 @@ FILES = ("request.json", "issue.md", "thread.md", "facts.md", "log.md", "provide
          "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md", "model.txt", "check-model.txt")
 GUIDELINES = ("How to review", "Posting to GitHub")
 STANDARDS = ("AGENTS.md", ".github/copilot-instructions.md")
-STATUS = "<!-- marley-status "
 DOCS = 6
 MAX_ISSUE = 20_000  # characters of issue.md
 CUT = "\n(The rest was left out: it is too long.)\n"
@@ -81,7 +81,8 @@ def gather(request, box, token, models_token):
     reporter, labels = rg.login_of(issue.get("user")), [str((label or {}).get("name")) for label in issue.get("labels") or []]
     kind = ma.template.form_kind(labels)
     muted = rg.again(support_router.Store, triage, token).state["issues"].get(str(number), {}).get("muted")
-    status, status_id = _status(comments)
+    found = support_status.find(comments)
+    status, status_id = (support_status.parse(found["body"]), found["id"]) if found else ({}, None)
     people = list(dict.fromkeys([reporter] + [rg.login_of(c.get("user")) for c in comments if not pr.is_bot(c.get("user"))]))
     record = {"issue": number, "reporter": reporter, "team": sorted(team), "leads": sorted(leads), "people": people, "codeowners": [],
               "provider_labels": [], "repo_labels": [], "status_comment_id": status_id,
@@ -377,20 +378,6 @@ def standards(token):
     found = {name: rg.api("GET", f"repos/{SERVER}/contents/{name}?ref=dev", token, accept="application/vnd.github.raw", raw=True,
                           errors="replace") for name in STANDARDS}
     return "".join(f"# {name}\n\n{text}\n" for name, text in found.items() if text)
-
-
-def _status(comments):
-    """(the status comment's JSON, its ID): the first comment of the bot's that holds the marker; ({}, None) without one, and {}
-    for one whose JSON is broken."""
-    for c in comments:
-        body = c.get("body") or ""
-        if (c.get("user") or {}).get("id") == pr.BOT_ID and STATUS in body:
-            try:
-                found = json.loads(body.split(STATUS, 1)[1].split(" -->", 1)[0])
-            except ValueError:
-                found = {}
-            return (found if isinstance(found, dict) else {}), c["id"]
-    return {}, None
 
 
 def main():
