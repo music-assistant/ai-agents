@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5ae26b00f77ea0a286b1843ca77bef4281c2f223",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 773,
+   "explanation": "The description says this fixes a bug (the stream restarted right after a resume), but the PR ticks 'Maintenance / chore'. That puts it in the wrong place in the release notes, and only `bugfix` PRs can be backported to stable.",
+   "fix": "Tick the Bugfix box instead, and add backport-to-stable if stable has the same bug."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only _handle_cmd_resume changes. Its callers are cmd_resume, the announcement restore in announcements.py and the providers that call cmd_resume, and every branch after the power on starts playback itself. Those branches are: queue resume, native play, select_source, play_media and the fallback queue resume. So skipping auto play never leaves a player powered on but silent.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 774
+  },
+  {
+   "fact": "Auto play only resumes the player's own queue (when active_source is None or the player itself), which the resume branches already cover, so skipping it removes only the duplicate start.",
+   "file": "music_assistant/controllers/players/power.py",
+   "line": 539
+  }
+ ],
+ "unread": [],
+ "summary": "A small, correct fix: the resume command now powers the player on without auto play, matching the existing play_media and select_source paths, and a test covers it. The one minor point is that the PR is labelled maintenance although it fixes a bug.",
+ "request_id": "server-8799-issue-7534539098",
+ "seconds": 51.10691030400001,
+ "credits": 26.00058
+}
