@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "10029abbecb6f7d1c6b7fc55b3457c1e8ae8fcce",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant_models/config_entries.py",
+   "line": 627,
+   "explanation": "`check_offered` runs after `parse_value` has already stored the new value in `self.value`. When it raises, the entry keeps the rejected value, as can earlier keys in the same `update`. Before this PR, an invalid value raised before anything was stored. Check the parsed value before storing it, or restore `cur_val` before raising.",
+   "principle": "Never silently leave anomalous data behind: a rejected value must not stay in the model's state.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant_models/config_entries.py",
+   "line": 626,
+   "explanation": "The PR says three server features break under this check (SoundTouch `preset_search_result`, openai_compatible models, the audio source toggle), but no server companion PR is linked and the checklist item for it is unticked. A version bump would break those saves until the fixes land.",
+   "principle": "Ship cross-repo changes models-first, with the paired consumer companion PR linked.",
+   "citation_url": "https://github.com/music-assistant/models/pull/163#issuecomment-3867979673"
+  }
+ ],
+ "request_id": "models-513-issue-7519434644",
+ "seconds": 104.693642391,
+ "credits": 43.85152
+}
