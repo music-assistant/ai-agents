@@ -1,9 +1,9 @@
-# Compare, 2026-12-08 17:17 UTC
+# Compare, 2026-12-08 18:21 UTC
 
-- PRs compared: 55
+- PRs compared: 60
 - Carried over: 28
-- Verdicts agreeing: 22, differing: 5
-- Statuses agreeing: 19, differing: 8
+- Verdicts agreeing: 27, differing: 5
+- Statuses agreeing: 24, differing: 8
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -17,6 +17,7 @@
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
 | frontend#3607 | badges | merge together with server#8774 | - |
+| frontend#3608 | badges | waits on server#8780 | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -71,13 +72,16 @@
 | server#8773 | status | waiting for author | needs maintainer attention |
 | server#8773 | attention_since | - | 2026-11-13T14:15:09Z |
 | server#8774 | badges | merge together with frontend#3607 | - |
+| server#8779 | badges | - | approve requested |
+| server#8780 | badges | frontend#3608 depends on it | - |
 
 ## Actions
 
-Backport agreeing: 26, differing: 1
+Backport agreeing: 30, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
+| frontend#3607 | board offer | - | would do |
 | server#8774 | board offer | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
@@ -88,7 +92,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 ## Only here
 
 - frontend#3369
-- frontend#3606
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -160,6 +163,8 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8766
 - server#8771
 - server#8772
-- server#8775
 - server#8777
 - server#8778
+- server#8781
+- server#8782
+- server#8783
