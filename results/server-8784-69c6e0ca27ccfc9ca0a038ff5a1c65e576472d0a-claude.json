@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "69c6e0ca27ccfc9ca0a038ff5a1c65e576472d0a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1259,
+   "explanation": "The docstring of the private `_wait_out_held_up_writes` runs to several lines, explains how the grace is counted and lists its parameter. The team's guidelines ask for one-line docstrings on private methods.",
+   "fix": "Cut it to one line, such as \"Return the writes of a playing member that held up the group past the grace.\" and keep the internals in the inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All changes are inside the AirPlay provider. No references to the renamed `_started_silent_members` or `_admit_silent_member` remain anywhere in repo/. The 5 s timeout still applies only to silent members, because `_write_chunk_to_player` checks `renders_audio` before the set membership.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1254
+  },
+  {
+   "fact": "A member can't be taken out before it plays: `start()` and `start_stream` set `start_pending` to True, and only a `[STATUS] playing`/`paused` line or a park clears it. A new feed through `_restart_member_feeds` also clears `_started_members`.",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 808
+  },
+  {
+   "fact": "The new direct `handle_stream_loss` call can't double-report a loss. `unreported_losses` is read before the cleanup tasks are scheduled, and `stop_client` \u2192 `stream.stop` sets `_stopping`, so the stderr reader skips its own report.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1208
+  }
+ ],
+ "unread": [],
+ "summary": "The change does what it says: a playing group member that stops taking audio is taken out after a 3 s grace that ignores event-loop stalls, and it re-joins the group. A member that hasn't started playing, or plays alone, is still waited for as before. Only one minor docstring style point.",
+ "request_id": "server-8784-issue-7526796054",
+ "seconds": 406.19093870800003,
+ "credits": 127.10874
+}
