@@ -11,7 +11,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "If the source's provider instance is removed for good, no listed instance is loaded, so _has_loaded_service returns False. The source then never leaves the mix and logs a WARNING on every refill. This is a rare edge case and only affects the log.",
+    "reason": "A source is only treated as gone on MediaNotFoundError while one of its services is loaded. If the user removes that service for good, the source is never retired and each refill logs a new WARNING. This is log noise only, and playback is not affected.",
     "file": "music_assistant/controllers/player_queues/managed_pool.py",
     "line": 357
    }
@@ -19,7 +19,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "_has_loaded_service should only count the music sources the queue's user may use, so a loaded account of another user doesn't retire the source.",
+    "point": "_has_loaded_service should only count the music sources the queue's user may use, so another account's loaded service doesn't remove the source for good.",
     "raised_by": [
      "pullreview-6251202945",
      "review-4849133464"
@@ -34,7 +34,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This keeps playlists and albums in an Endless Mix when they can't be loaded because their service is throttled, unreachable, logged out or still starting. A source now leaves the mix only once it has played through, or once a service the queue's user may play it from is loaded and no longer finds it. A large source whose next part fails to load is no longer cut short. The tests cover each case.\n\nThe earlier requested change is fixed: `_has_loaded_service` now leaves out the music sources the queue's user may not use.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This keeps playlists and albums in an Endless Mix when they can't be loaded because their service is busy, unreachable, logged out or still starting. Such a source sits that refill out and is loaded again on the next one. It leaves the mix only once it has played through, or once a service the queue's user may play it from is loaded and no longer finds it. A large source whose next part fails to load is no longer cut short, and the new tests cover each case.\n\nThe earlier requested change is fixed: `_has_loaded_service` now leaves out the music sources the queue's user may not use.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -50,9 +50,9 @@
     "draft": null
    }
   },
-  "summary": "The PR fixes Endless Mix sources being dropped for good after a failed load. The only finding is a minor one about repeated log warnings, and the earlier requested change is fixed."
+  "summary": "This fixes Endless Mix sources being dropped for good when their service is briefly unavailable. The earlier point is fixed, and only a minor log-noise issue is left."
  },
- "request_id": "server-8791-issue-7534771681",
- "seconds": 22.118609105000004,
- "credits": 15.55658
+ "request_id": "server-8791-push-b635c5a1d635",
+ "seconds": 21.067985915999998,
+ "credits": 20.2129
 }
