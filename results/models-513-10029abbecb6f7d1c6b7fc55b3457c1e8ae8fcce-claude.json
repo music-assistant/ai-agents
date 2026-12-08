@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "10029abbecb6f7d1c6b7fc55b3457c1e8ae8fcce",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/config_entries.py",
+   "line": 627,
+   "explanation": "`parse_value` stores the new value on the entry before `check_offered` runs. When the check fails, the entry keeps the rejected value. A caller that catches the error and saves or reuses the same config object would keep the value that was refused.",
+   "fix": "Run the offered check before `parse_value` stores the value, or put `cur_val` back on the entry before raising."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/config_entries.py",
+   "line": 622,
+   "explanation": "`Config.update` now rejects values that it used to accept. The description names three server flows that break until their companion fixes land, but no companion server PR is linked and its checklist box is unticked.",
+   "fix": "Link the companion server PR and only bump the models version in server once it has merged."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Inside this repository, the only callers of `Config.update` are tests, and `check_offered` is only called from `update`. Every other caller is in the server, outside `repo/`; the description lists the server flows that need fixing first.",
+   "file": "music_assistant_models/config_entries.py",
+   "line": 627
+  },
+  {
+   "fact": "`Config.parse` still reads stored values through `parse_value` with `raise_on_error=False` and never calls `check_offered`, so loading a stored choice whose option has gone away still works.",
+   "file": "music_assistant_models/config_entries.py",
+   "line": 559
+  }
+ ],
+ "unread": [],
+ "summary": "The check is small and well tested, and stored values and resets are left alone. Two minor points: a rejected value stays on the entry, and the server fixes it depends on are not linked yet.",
+ "request_id": "models-513-issue-7519434644",
+ "seconds": 49.41734384799999,
+ "credits": 23.87986
+}
