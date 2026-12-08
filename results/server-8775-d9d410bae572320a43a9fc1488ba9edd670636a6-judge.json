@@ -1,0 +1,71 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d9d410bae572320a43a9fc1488ba9edd670636a6",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It's true that an uploaded `custom_images/` cover gets read in full, so the comment saying there's no fetch is wrong. But the read goes through aiofiles, so it doesn't block the event loop. It happens once per custom-covered playlist every two hours and on each refresh. That's a small cost and nothing breaks; fixing the comment, or checking that the file exists, would be enough.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 940
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The built-in `resolve_image` only raises FileNotFoundError when the path is refused or the file is really missing. In both cases the image proxy already answers 404, so removing the reference is the intended fix. A custom image file that is only briefly missing isn't a realistic case in normal use. The cited standard isn't a rule in the shared memory, and the legacy references were written by an older version of this same feature.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 950
+   },
+   {
+    "ids": [
+     "A1",
+     "A2",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private `_drop_unservable_images` has a multi-line docstring that tells the history of an older version, and the comments at 230 and 534 also describe history. This is a style point only.",
+    "file": "music_assistant/providers/playlist_metadata/__init__.py",
+    "line": 455
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ryanmac8! This PR removes playlist artwork that the built-in provider refuses to serve, such as `/data/playlist_art/...` references left by an older version. It removes them both on a metadata refresh and in the periodic cleanup, so the real cover behind them is shown again. The check moves from the AI artwork helper to the provider and is covered by tests for the refresh path and the cleanup path.\n\nOverall the fix is focused and does what the description says.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "This bug fix removes playlist artwork that can only return 404, so the real cover shows again. Only minor style points remain, and no changes are requested."
+ },
+ "request_id": "server-8775-push-d9d410bae572",
+ "seconds": 74.560776691,
+ "credits": 40.90236
+}
