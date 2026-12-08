@@ -34,12 +34,15 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 import responses
+from bump_check import GREEN
 from requests_state import (ACTIONS, APPROVE_MOVED_LINE, BOUND, REVIEW_ACTIONS, add_comment, current_outcome, due_posted_without,
                             failure_step, hand_over, held, is_last, is_retry, next_step, note_legs, note_posted_without, note_writer, pr_of,
                             request_id, workflow_of)
 
 ORG = "music-assistant"
 REPOS = ["server", "frontend", "models", "client", "home-assistant-addon", "aioslimproto", "aiosonos", "support", "mobile-app", "desktop-app", "local-audio-addon"]
+DEFAULT_BRANCHES = {"server": "dev", "frontend": "main", "models": "main"}  # the repos whose PRs the bot approves and merges on request
+REQUIRED_CHECKS = {"server": ("lint", "test"), "frontend": ("Test and Lint", "Verify")}  # models requires none (Ruling U10)
 BOT_ID = 344840164
 STATE_BRANCH, STATE_PATH = "poller-state", "poller.json"
 MAX_FIRES_PER_HOUR = 20
@@ -85,8 +88,8 @@ HELP = """Commands (on a line of their own):
 - `@Bot-MArley review again` forces a fresh review of the current commit (maintainers only).
 - `@Bot-MArley recheck` checks the earlier requested changes against the latest commit.
 - `@Bot-MArley stop` / `@Bot-MArley start` mutes or unmutes the bot on this PR (maintainers only).
-- `@Bot-MArley approve` approves the current commit of your own PR within a few minutes if its review is clean (I review it first if I haven't), also outside the auto-approval rules, except for dependency changes and new providers (server PRs into dev, repo admins only). It doesn't merge: use `merge` for that.
-- `@Bot-MArley merge` adds the PR to the merge queue once its current commit is approved, by the review or a maintainer (server PRs into dev: the codeowners of the one provider it changes, or a repo admin on their own PR). A change to a manifest's codeowners, tier or support URL needs a maintainer to merge it.
+- `@Bot-MArley approve` approves the current commit of your own PR within a few minutes if its review is clean (I review it first if I haven't). Repo admins only, on server PRs into dev, where it also works outside the auto-approval rules except for dependency changes and new providers, and on frontend and models PRs into main. It doesn't merge: use `merge` for that.
+- `@Bot-MArley merge` merges the PR once its current commit is approved, by the review or a maintainer, and its checks are green. A repo admin can ask on their own PR. Server PRs into dev go to the merge queue, and the codeowners of the one provider it changes can ask too; a change to a manifest's codeowners, tier or support URL needs a maintainer to merge it. Frontend and models PRs into main are squash-merged, and maintainers can ask too.
 - `@Bot-MArley add to board` has me write up a backlog issue for this PR, add it to the board and link it here (maintainers only).
 - `@Bot-MArley link backlog#N` links this PR to that backlog item and moves the item to In Progress if it's in Later or Next (maintainers only).
 - `@Bot-MArley help` shows this list.
@@ -306,8 +309,8 @@ def permission_on(login, repo, token):
     return (permission or {}).get("permission")
 
 
-def is_server_admin(login, token):
-    return permission_on(login, "server", token) == "admin"
+def is_repo_admin(login, repo, token):
+    return permission_on(login, repo, token) == "admin"
 
 
 # --- merge on request (queue-merge.yml uses these too) -------------------------------------------
@@ -335,11 +338,15 @@ def is_codeowner(login, manifest, team):
 
 
 def merge_refusals(login, pr, files, base_manifest, head_manifest, team, admin):
-    """Why login may not ask for this server PR to be merged; empty when they may. Approval is checked separately."""
-    if pr["base"]["ref"] != "dev":
-        return ["it isn't a PR into dev"]
+    """Why login may not ask for this server, frontend or models PR to be merged; empty when they may. Approval and CI are checked
+    separately."""
+    repo = pr["base"]["repo"]["name"]
+    if pr["base"]["ref"] != DEFAULT_BRANCHES[repo]:
+        return [f"it isn't a PR into {DEFAULT_BRANCHES[repo]}"]
     if admin and login.lower() == pr["user"]["login"].lower():
         return []  # a repo admin's own PR
+    if repo != "server":
+        return [] if login.lower() in team else ["only a maintainer, or a repo admin on their own PR, can ask"]
     if not is_codeowner(login, base_manifest, team):
         return ["only the codeowners of the one provider it changes (from its manifest on the base branch), "
                 "or a repo admin on their own PR, can ask"]
@@ -349,6 +356,18 @@ def merge_refusals(login, pr, files, base_manifest, head_manifest, team, admin):
         return ["it removes the provider's manifest"]
     changed = [k for k in AUTHORITY_KEYS if base_manifest.get(k) != head_manifest.get(k)]
     return [f"it changes the manifest's {', '.join(changed)}"] if changed else []
+
+
+def checks_off(repo, checks):
+    """What keeps a merge on request waiting for CI, from the head's check runs as {name: conclusion, or None while running}:
+    {label: conclusion, None while running, or "" when not reported}, empty when green. A repo's required checks must succeed; without
+    any (models), every check run must be green, and one at least (Ruling U10), labelled CI, since a PR can name its own checks."""
+    if repo in REQUIRED_CHECKS:
+        return {name: checks.get(name, "") for name in REQUIRED_CHECKS[repo] if checks.get(name) != "success"}
+    if not checks:
+        return {"CI": ""}
+    off = [conclusion for conclusion in checks.values() if conclusion not in GREEN]
+    return {"CI": next((c for c in off if c is not None), None)} if off else {}
 
 
 def manifest_at(name, ref, token):
@@ -846,9 +865,9 @@ def main():
 
         if name:
             if name == "approve":
-                permission = permission_on(login, "server", bot_token)
+                permission = permission_on(login, repo, bot_token)
                 if permission is None:
-                    raise RuntimeError(f"{login}'s permission on server not found")
+                    raise RuntimeError(f"{login}'s permission on {repo} not found")
                 allowed = permission == "admin"
             elif name == "merge":
                 # Codeowners get an answer either way; the author and maintainers get told why not
@@ -893,15 +912,19 @@ def main():
             elif key in muted:
                 answer(bot_token, repo, number, comment, kind,
                        "I'm muted on this PR. A maintainer can turn me back on with `@Bot-MArley start`.")
-            elif name == "approve" and not (is_author and repo == "server" and pr["base"]["ref"] == "dev"):
+            elif name == "approve" and repo not in DEFAULT_BRANCHES:
+                answer(bot_token, repo, number, comment, kind, "`approve` only works on server, frontend and models PRs.")
+            elif name == "approve" and not (is_author and pr["base"]["ref"] == DEFAULT_BRANCHES[repo]):
                 answer(bot_token, repo, number, comment, kind,
-                       "`approve` only works on your own server PRs into dev. On someone else's PR, approve it yourself.")
+                       f"`approve` only works on your own {repo} PRs into {DEFAULT_BRANCHES[repo]}. On someone else's PR, approve it yourself.")
             elif name == "approve":
                 # Bound to the head named in the answer; only that commit is approved, by the responder or else the hourly run
+                rules = ("Dependency changes and new providers still need a maintainer's approval." if repo == "server"
+                         else "The approval rules still apply.")
                 if noted("approve", commit=head,
                          text="Noted for {head}: I'll approve it in a few minutes if my review of this commit is clean, "
-                              "and review it first if I haven't. Dependency changes and new providers still need a maintainer's "
-                              "approval. To have it merged, say `@Bot-MArley merge`. After a new push, ask again."):
+                              f"and review it first if I haven't. {rules} To have it merged, say `@Bot-MArley merge`. "
+                              "After a new push, ask again."):
                     approvals[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
                     queue(repo, number, "approve", comment, login, kind,
                           thread_root or (comment["id"] if kind == "review" else None), head)
@@ -916,10 +939,11 @@ def main():
                     links[key] = {"issue": issue, "by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
             elif name == "merge":
                 files, provider, base_manifest = merge_target(repo, number, pr)
-                if repo != "server":
-                    reasons = ["`merge` only works on server PRs"]
+                verb = "queue" if repo == "server" else "merge"
+                if repo not in DEFAULT_BRANCHES:
+                    reasons = ["`merge` only works on server, frontend and models PRs"]
                 else:
-                    admin = is_author and is_server_admin(login, bot_token)
+                    admin = is_author and is_repo_admin(login, repo, bot_token)
                     head_manifest = manifest_at(provider, head, bot_token) if provider else None
                     reasons = merge_refusals(login, pr, files, base_manifest, head_manifest, team, admin)
                 if reasons:
@@ -930,7 +954,7 @@ def main():
                         who = "You can merge it yourself."
                     else:
                         who = "Another maintainer can merge it."
-                    answer(bot_token, repo, number, comment, kind, f"I can't queue this one: {'; '.join(reasons)}. {who}")
+                    answer(bot_token, repo, number, comment, kind, f"I can't {verb} this one: {'; '.join(reasons)}. {who}")
                 else:
                     if admin:
                         by = "by my review, or comment `@Bot-MArley approve` if it doesn't qualify on its own"
@@ -938,9 +962,10 @@ def main():
                         by = "by my review or another maintainer"
                     else:
                         by = "by my review or a maintainer"
-                    # Bound to the head named in the answer; the hourly run queues only that commit, once it's approved
+                    # Bound to the head named in the answer; the hourly run merges only that commit, once it's approved
+                    how = "add it to the merge queue" if repo == "server" else "merge it"
                     if noted("merge", commit=head,
-                             text=f"Noted for {{head}}: I'll add it to the merge queue once this commit is approved, {by}, "
+                             text=f"Noted for {{head}}: I'll {how} once this commit is approved, {by}, "
                                   "and its checks are green. After a new push, ask again."):
                         merges[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"],
                                        "provider": provider, "time": NOW.isoformat()}
@@ -1152,9 +1177,9 @@ def main():
             continue
         event["head_sha"] = pr["head"]["sha"]
         payload = {k: event[k] for k in ("repo", "pr", "action", "head_sha", "requested_by", "comments")}
-        # The responder's session can't read repo permissions, so tell it whether the author is a server admin
+        # The responder's session can't read repo permissions, so tell it whether the author is an admin of the PR's repo
         try:
-            payload["author_is_admin"] = event["repo"] == "server" and is_server_admin(pr["user"]["login"], bot_token)
+            payload["author_is_admin"] = event["repo"] in DEFAULT_BRANCHES and is_repo_admin(pr["user"]["login"], event["repo"], bot_token)
         except Exception as err:
             log(f"warning: couldn't check whether the author of {key} is an admin: {err}")
             payload["author_is_admin"] = None

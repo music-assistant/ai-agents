@@ -78,7 +78,7 @@ CHANGES = "a maintainer asked for changes"
 SAID_OPEN = "my review of this commit raised a critical or a problem that no maintainer waived"
 VENDORED = "it adds vendored or minified code"
 BUMP_UNREAD = "the review can't be checked for this head yet"
-NOT_HERE = "dependency bumps and PRs outside server are approved by the hourly review"
+NOT_HERE = "dependency bumps and PRs outside server, frontend and models are approved by the hourly review"
 HARDWARE_NOT_AUTHORS = "The hardware test was confirmed only by someone other than the author: a maintainer decides whether it counts."
 # Discord's reasons
 TEXT_REFUSED = "a review was refused and not posted ({word})"
@@ -234,7 +234,7 @@ def act(request, files, tokens):
         posted = review_results.read(triage, review_results.result_path(repo, number, head, "posted"), state) is not None
         flags = {"live": True, "by_act": True, "posted": posted, "claude": {"status": statuses["claude"]}}
         # Ruling R14: bumps and other repos keep the routine's approval, with its CI, version and registry checks
-        ours = repo == "server" and pull["user"]["login"] not in post_checked.BUMP_AUTHORS
+        ours = repo in pr.DEFAULT_BRANCHES and pull["user"]["login"] not in post_checked.BUMP_AUTHORS
         why = blockers(verdict, merges, points, hardware, changes, bool(answer["vendored"]), ours,
                        post_checked.approval_problems(*approval, asked_line, **flags))
         # TRIAGE.md step 6: what act posted on this head stays until a Team member waives it, whatever this run's judge kept
@@ -634,7 +634,7 @@ def approval_inputs(request, pull, statuses, token):
         asked = {"by": request["requested_by"]}
         where = "pulls" if mine["kind"] == "review" else "issues"
         comment = rg.api("GET", f"repos/{pr.ORG}/{repo}/{where}/comments/{mine['id']}", token) or {}
-        permission = rg.api("GET", f"repos/{pr.ORG}/server/collaborators/{asked['by']}/permission", token) or {}
+        permission = rg.api("GET", f"repos/{pr.ORG}/{repo}/collaborators/{asked['by']}/permission", token) or {}
     legs = {leg: {"status": statuses[leg]} for leg in ("grok", "sage")}
     return pull, files, legs, asked, comment, permission
 

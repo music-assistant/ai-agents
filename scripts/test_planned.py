@@ -8,6 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import action_ledger  # noqa: E402
 import planned  # noqa: E402
+import poll_replies as pr  # noqa: E402
 
 KEY = "server#7"
 HEAD = "a" * 40
@@ -304,7 +305,7 @@ def test_string_keys_from_json_still_work():
 def test_ready_merge_request_plans_queue():
     for who in (BOT, {"id": 9, "login": "Bob"}):
         [item] = planned.plan(KEY, merging(reviews=[approval(who)]))
-        assert item["action"] == "queue merge" and item["data"] == {"pr": 7, "head_sha": HEAD}
+        assert item["action"] == "queue merge" and item["data"] == {"repo": "server", "pr": 7, "head_sha": HEAD}
 
 
 def test_bump_entry_plans_an_approval_only_when_approvable():
@@ -517,3 +518,64 @@ def test_board_create_settled_by_request_id():
     assert actions({**f, "done": done}) == []
     again = {**f, "done": done, "poller": {"board_requests": {KEY: {"by": "bob", "kind": "issue", "id": 3, "time": "t"}}}}
     assert actions(again) == ["board create"]
+
+
+# ---- merge on request in frontend and models (rulings U4, U10, U12) ----
+
+def merging_on(repo, head=HEAD, **over):
+    key = f"{repo}#7"
+    f = facts(repo=repo, poller={"merge_requests": {key: {"head_sha": head, "by": "alice", "provider": None}}}, **over)
+    f["pull"]["base"]["ref"] = "main"
+    return key, f
+
+
+FRONTEND_GREEN = {"Lint": "success", "Test and Lint": "success", "Verify": "success", "Build": None}
+
+
+def test_team_merge_request_on_approved_frontend_pr_is_merged():
+    key, f = merging_on("frontend", reviews=[approval({"id": 9, "login": "Bob"})], checks=FRONTEND_GREEN)
+    [item] = planned.plan(key, f)
+    assert item["action"] == "queue merge" and not planned.is_note(item)
+    assert item["data"] == {"repo": "frontend", "pr": 7, "head_sha": HEAD} and item["detail"] == "approved, and its checks are green"
+
+
+def test_frontend_merge_waits_for_its_required_checks():
+    key, f = merging_on("frontend", reviews=[approval(BOT)], checks={"Test and Lint": None, "Lint": "failure"})
+    [item] = planned.plan(key, f)
+    assert planned.is_note(item) and item["detail"] == "waiting: merges when green; Test and Lint is still running, Verify is not reported"
+    key, f = merging_on("frontend", reviews=[approval(BOT)], checks={"Test and Lint": "failure", "Verify": "success"})
+    assert planned.plan(key, f)[0]["detail"] == "waiting: Test and Lint is failure"
+
+
+def test_merge_request_on_unapproved_frontend_head_refused():
+    key, f = merging_on("frontend", reviews=[approval(BOT, head="b" * 40)], checks=FRONTEND_GREEN)
+    [item] = planned.plan(key, f)
+    assert planned.is_note(item) and item["detail"] == "waiting: the head isn't approved by Bot-MArley or a Team member yet"
+
+
+def test_models_merge_waits_for_every_check():
+    running = {"lint": "success", "test (3.13)": "success", "test (3.14)": None, "Verify": "skipped"}
+    key, f = merging_on("models", reviews=[approval(BOT)], checks=running)
+    [item] = planned.plan(key, f)
+    assert planned.is_note(item) and item["detail"] == "waiting: merges when green; CI is still running"
+    key, f = merging_on("models", reviews=[approval(BOT)], checks={})
+    [item] = planned.plan(key, f)
+    assert planned.is_note(item) and item["detail"] == "waiting: CI is not reported"
+    # A check's name is the PR's to choose there: the note never quotes it
+    key, f = merging_on("models", reviews=[approval(BOT)], checks={"[x](y)": "timed_out", "test (3.13)": None})
+    assert planned.plan(key, f)[0]["detail"] == "waiting: CI is timed_out"
+    key, f = merging_on("models", reviews=[approval(BOT)], checks={**running, "test (3.14)": "neutral"})
+    [item] = planned.plan(key, f)
+    assert item["action"] == "queue merge" and item["data"] == {"repo": "models", "pr": 7, "head_sha": HEAD}
+
+
+def test_a_failed_frontend_merge_run_needs_a_maintainer_to_merge():
+    key, f = merging_on("frontend", reviews=[approval(BOT)], checks=FRONTEND_GREEN)
+    [item] = planned.plan(key, {**f, "queue_runs": [run(f"Queue {key} {HEAD}", "failure")]})
+    assert planned.is_note(item) and item["detail"].startswith("question: needs a maintainer to merge, since its Queue run failed (")
+    assert actions({**f, "queue_runs": [run(f"Queue server#7 {HEAD}", "failure")]}, key) == ["queue merge"]
+
+
+def test_the_required_checks():
+    assert planned.checks_off is pr.checks_off
+    assert pr.REQUIRED_CHECKS == {"server": ("lint", "test"), "frontend": ("Test and Lint", "Verify")}

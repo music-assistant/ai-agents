@@ -2841,3 +2841,124 @@ def test_a_push_and_a_request_that_failed_send_one_message_through_the_poll(gh, 
     poll(gh, monkeypatch, minutes=5)
     assert gh.discord == [LEG_OUT.format(leg="sage")]  # told once
     assert gh.state["health"]["pushes_seen"] == attempt["time"]
+
+
+# ---- approve and merge in frontend and models (rulings U3, U4) ----
+
+def other_repo_pr(gh, repo, author="carol", base="main"):
+    """repo#1 by author into base, on head a…a."""
+    gh.prs[f"{repo}#1"] = {"number": 1, "state": "open", "user": {"login": author}, "merged_at": None, "head": {"sha": "a" * 40},
+                           "base": {"ref": base}}
+
+
+def command(gh, repo, body, login):
+    gh.add(comment(5, repo, 1, body, login=login))
+
+
+@pytest.mark.parametrize("repo", ["frontend", "models"])
+def test_approve_request_reads_the_prs_own_repo(gh, monkeypatch, repo):
+    other_repo_pr(gh, repo)
+    gh.admin("carol", repo)
+    command(gh, repo, "@Bot-MArley approve", "carol")
+    gh.run(monkeypatch)
+    assert gh.state["approve_requests"][f"{repo}#1"]["by"] == "carol" and "Noted for aaaaaaa" in gh.posted[0][1]["body"]
+    assert f"GET repos/music-assistant/{repo}/collaborators/carol/permission" in gh.calls
+
+
+def test_a_server_admin_who_isnt_a_frontend_admin_cant_ask_for_an_approval(gh, monkeypatch):
+    other_repo_pr(gh, "frontend")
+    gh.admin("carol", "server")
+    command(gh, "frontend", "@Bot-MArley approve", "carol")
+    gh.run(monkeypatch)
+    assert gh.state["approve_requests"] == {} and gh.posted == [] and gh.reactions == []
+
+
+@pytest.mark.parametrize("repo, base", [("frontend", "dev"), ("models", "dev"), ("server", "main")])
+def test_approve_only_works_into_the_repos_default_branch(gh, monkeypatch, repo, base):
+    other_repo_pr(gh, repo, base=base)
+    gh.admin("carol", repo)
+    command(gh, repo, "@Bot-MArley approve", "carol")
+    gh.run(monkeypatch)
+    wanted = "dev" if repo == "server" else "main"
+    assert gh.state["approve_requests"] == {}
+    assert f"`approve` only works on your own {repo} PRs into {wanted}. On someone else's PR, approve it yourself." in gh.posted[0][1]["body"]
+
+
+def test_approve_outside_server_frontend_and_models_is_refused(gh, monkeypatch):
+    other_repo_pr(gh, "client")
+    gh.admin("carol", "client")
+    command(gh, "client", "@Bot-MArley approve", "carol")
+    gh.run(monkeypatch)
+    assert gh.state["approve_requests"] == {} and "`approve` only works on server, frontend and models PRs." in gh.posted[0][1]["body"]
+
+
+@pytest.mark.parametrize("repo", ["frontend", "models"])
+def test_team_merge_request_on_a_frontend_or_models_pr_is_recorded(gh, monkeypatch, repo):
+    other_repo_pr(gh, repo, author="zed")
+    command(gh, repo, "@Bot-MArley merge", "bob")
+    gh.run(monkeypatch)
+    assert gh.state["merge_requests"][f"{repo}#1"]["by"] == "bob"
+    assert "Noted for aaaaaaa: I'll merge it once this commit is approved, by my review or another maintainer" in gh.posted[0][1]["body"]
+
+
+@pytest.mark.parametrize("repo", ["frontend", "models"])
+def test_an_admins_merge_request_on_their_own_pr_is_recorded(gh, monkeypatch, repo):
+    other_repo_pr(gh, repo, author="carol")
+    gh.admin("carol", repo)
+    command(gh, repo, "@Bot-MArley merge", "carol")
+    gh.run(monkeypatch)
+    assert gh.state["merge_requests"][f"{repo}#1"]["by"] == "carol"
+
+
+def test_non_team_non_admin_merge_request_refused_on_frontend(gh, monkeypatch):
+    other_repo_pr(gh, "frontend", author="carol")
+    gh.admin("carol", "server")
+    command(gh, "frontend", "@Bot-MArley merge", "carol")
+    gh.run(monkeypatch)
+    assert gh.state["merge_requests"] == {}
+    assert gh.posted[0][1]["body"].split("\n\n")[1] == (
+        "@carol I can't merge this one: only a maintainer, or a repo admin on their own PR, can ask. A maintainer can merge it.")
+
+
+def test_a_merge_request_from_someone_else_on_frontend_is_ignored(gh, monkeypatch):
+    other_repo_pr(gh, "frontend", author="zed")
+    command(gh, "frontend", "@Bot-MArley merge", "mallory")
+    gh.run(monkeypatch)
+    assert gh.state["merge_requests"] == {} and gh.posted == [] and gh.reactions == []
+
+
+def test_a_merge_request_into_another_branch_than_main_is_refused_on_models(gh, monkeypatch):
+    other_repo_pr(gh, "models", author="zed", base="dev")
+    command(gh, "models", "@Bot-MArley merge", "bob")
+    gh.run(monkeypatch)
+    assert gh.state["merge_requests"] == {} and "I can't merge this one: it isn't a PR into main." in gh.posted[0][1]["body"]
+
+
+def test_merge_outside_server_frontend_and_models_is_refused(gh, monkeypatch):
+    other_repo_pr(gh, "client", author="zed")
+    command(gh, "client", "@Bot-MArley merge", "bob")
+    gh.run(monkeypatch)
+    assert gh.state["merge_requests"] == {} and "`merge` only works on server, frontend and models PRs" in gh.posted[0][1]["body"]
+
+
+def test_merge_refusals_for_frontend_and_models():
+    team = {"alice", "bob"}
+    pull = {"base": {"ref": "main", "repo": {"name": "frontend"}}, "user": {"login": "carol"}}
+    assert pr.merge_refusals("bob", pull, [], None, None, team, False) == []
+    assert pr.merge_refusals("carol", pull, [], None, None, team, True) == []
+    assert pr.merge_refusals("carol", pull, [], None, None, team, False) == ["only a maintainer, or a repo admin on their own PR, can ask"]
+    assert pr.merge_refusals("dave", pull, [], None, None, team, True) == ["only a maintainer, or a repo admin on their own PR, can ask"]
+    assert pr.merge_refusals("bob", {**pull, "base": {"ref": "dev", "repo": {"name": "models"}}}, [], None, None, team, False) == [
+        "it isn't a PR into main"]
+
+
+def test_author_is_admin_reads_the_prs_own_repo(gh, monkeypatch):
+    other_repo_pr(gh, "frontend")
+    gh.admin("carol", "frontend")
+    gh.admin("carol", "server")
+    gh.prs["frontend#2"] = {**gh.prs["frontend#1"], "number": 2, "user": {"login": "zed"}}
+    gh.admin("zed", "server")
+    gh.hold("frontend#1", action="review", comment_id=5, by="carol")
+    gh.hold("frontend#2", action="review", comment_id=6, by="zed")
+    gh.run(monkeypatch)
+    assert sorted((p["pr"], p["author_is_admin"]) for p in gh.fired) == [(1, True), (2, False)]

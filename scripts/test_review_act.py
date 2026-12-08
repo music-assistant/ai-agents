@@ -1866,3 +1866,85 @@ def test_without_github_a_refresh_posts_nothing(mem, monkeypatch, by):
     found = entry(mem, REFRESH_RID)
     assert found["outcome"] == "done" and found["posted"] == [] and found["blocked"] == [] and found["memory"] == [] and mem.proposed == []
     assert GATE not in mem.calls and POLLER not in mem.calls
+
+
+# ---- frontend and models (rulings U1, U2, U3; pre-flight E1) ----
+
+def into_main(gh, repo, files=None):
+    """repo#1 by carol into main, like server#1, changing only what an approval there may touch."""
+    key = f"{repo}#1"
+    gh.prs[key] = copy.deepcopy(gh.prs[KEY])
+    gh.prs[key]["base"] = {"ref": "main", "repo": {"name": repo}}
+    gh.files[key] = files or (["src/a.ts"] if repo == "frontend" else ["music_assistant_models/a.py"])
+    gh.diffs[key] = DIFF
+    return key
+
+
+def pushed_on(repo):
+    return {**pushed(), "repo": repo, "request_id": f"{repo}-1-push-{H[:12]}"}
+
+
+def reviews_on(gh, key):
+    return [r for r in gh.reviews.get(key, []) if r["user"]["id"] == pr.BOT_ID]
+
+
+def entry_on(gh, repo, rid):
+    return responses.find(gh.responses.get(f"{repo}-1", []), rid)
+
+
+def test_a_frontend_push_approves(gh):
+    key = into_main(gh, "frontend")
+    request = pushed_on("frontend")
+    assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
+    [review] = reviews_on(gh, key)
+    assert review["state"] == "APPROVED" and entry_on(gh, "frontend", request["request_id"])["blocked"] == []
+
+
+def test_a_frontend_push_touching_package_json_isnt_approved(gh):
+    key = into_main(gh, "frontend", ["src/a.ts", "package.json"])
+    request = pushed_on("frontend")
+    assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
+    [review] = reviews_on(gh, key)
+    assert review["state"] == "COMMENTED"
+    assert entry_on(gh, "frontend", request["request_id"])["blocked"] == ["package.json is outside src, tests, public, docs and README.md"]
+
+
+def test_a_models_push_is_refused_without_a_request(gh):
+    key = into_main(gh, "models")
+    request = pushed_on("models")
+    assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
+    [review] = reviews_on(gh, key)
+    assert review["state"] == "COMMENTED"
+    assert entry_on(gh, "models", request["request_id"])["blocked"] == ["models PRs are approved only on their author's request"]
+
+
+@pytest.mark.parametrize("admin_on, approves", [("models", True), ("server", False)], ids=["models-admin", "server-admin"])
+def test_a_models_approve_request_reads_the_prs_own_repo(gh, admin_on, approves):
+    key = into_main(gh, "models")
+    gh.admin("carol", admin_on)
+    asking = comment(9, "models", 1, "@Bot-MArley approve", login="carol", minutes_ago=10)
+    asking["issue_url"] = "https://api.github.com/repos/music-assistant/models/issues/1"
+    gh.add(asking)
+    request = {**asked("approve", cid=9), "repo": "models", "request_id": "models-1-issue-9"}
+    assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
+    assert "GET repos/music-assistant/models/collaborators/carol/permission" in gh.calls
+    [review] = reviews_on(gh, key)
+    assert review["state"] == ("APPROVED" if approves else "COMMENTED")
+    if approves:
+        assert "Approved at @carol's request." in review["body"]
+
+
+@pytest.mark.parametrize("repo, approves", [("frontend", True), ("models", False)])
+@pytest.mark.parametrize("kind", ["push", "refresh"])
+def test_a_late_approval_follows_the_repos_rules(by_github, repo, approves, kind):
+    gh = by_github
+    key = into_main(gh, repo)
+    gh.reviews[key] = [{"id": 4000, "body": "> [!NOTE]\n> Posted.\n\nThe review.", "user": dict(BOT), "state": "COMMENTED", "commit_id": H,
+                        "submitted_at": gh.now.replace(year=2020).isoformat(), "html_url": f"https://github.com/music-assistant/{repo}/pull/1#pullrequestreview-4000"}]
+    if kind == "push":
+        request = pushed_on(repo)
+    else:
+        request = {**refreshed(), "repo": repo, "request_id": f"{repo}-1-refresh-{H[:12]}-2612051815"}
+    assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
+    assert [r["state"] for r in reviews_on(gh, key)] == ["COMMENTED", *(["APPROVED"] if approves else [])]
+    assert entry_on(gh, repo, request["request_id"])["blocked"] == ([] if approves else ["models PRs are approved only on their author's request"])

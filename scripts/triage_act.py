@@ -126,7 +126,7 @@ def _dispatch(key, item, head, target, pull, run):
     if action == "queue merge":
         if any(r.get("display_title") == f"Queue {key} {head}" for r in pr.list_runs(run.token, "queue-merge.yml")):
             return "skipped: a Queue run for this head exists"  # Ruling R14
-        workflow, inputs = "queue-merge.yml", {"pr": str(item["data"]["pr"]), "head_sha": head}
+        workflow, inputs = "queue-merge.yml", {"repo": key.partition("#")[0], "pr": str(item["data"]["pr"]), "head_sha": head}
     else:
         try:
             data = _cleaned(_data(item) or item["data"], {pull["user"]["login"]} | {name.lower() for name in run.team})

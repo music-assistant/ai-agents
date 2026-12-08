@@ -14,11 +14,12 @@ import action_ledger
 import board_update
 import bump_check
 import clean_text
+from poll_replies import checks_off
 from post_checked import BOT_ID, draft_problems
 
 ASK_START = "Changes in this area must be tested on real hardware"
 REFUSED_HARDWARE = "it needs a test on real hardware that the author hasn't confirmed"  # review_act.NO_HARDWARE
-NOT_HERE = "dependency bumps and PRs outside server are approved by the hourly review"  # review_act.NOT_HERE
+NOT_HERE = "dependency bumps and PRs outside server, frontend and models are approved by the hourly review"  # review_act.NOT_HERE
 OFFER_EXISTING = ("This looks like part of [backlog#{n}](https://github.com/music-assistant/backlog/issues/{n}){title}. "
                   "A maintainer can comment @Bot-MArley link backlog#{n} and I'll link it here.")
 OFFER_NEW = ("This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board "
@@ -28,7 +29,6 @@ DRAFT_MARK = "marking this as a draft"
 BUMP_APPROVED = ("Looks good to me :raised_hands: Approved: {what}, CI is green, and the lockfile changes only what the bump brings in, "
                  "from the official registries or, for our own packages, our own releases.")
 KINDS = {"patch": "a patch update of", "minor": "a minor update of", "owned": "an update of our own package", None: "an update of"}
-GREEN = ("lint", "test")
 TITLE_LIMIT = 120
 
 
@@ -187,24 +187,28 @@ def _bump(facts, head):
 
 
 def _merge(key, facts, pull, head):
+    """Server's PR is queued and frontend's and models' are merged (Ruling U12), by queue-merge.yml either way."""
     asked = facts["poller"].get("merge_requests", {}).get(key)
     if not asked:
         return []
+    repo = key.partition("#")[0]
+    queued = repo == "server"
     if asked["head_sha"] != head:
         return [note("queue merge", "waiting: the request is for an older head, so they ask again")]
     if run := next((r for r in facts.get("queue_runs") or [] if r.get("display_title") == f"Queue {key} {head}"), None):
         # Ruling R14: a Queue run ends queueing for its head, and a failed one is left to a maintainer
         failed = run.get("status") == "completed" and run.get("conclusion") != "success"
-        return [note("queue merge", f"question: needs a maintainer to queue, since its Queue run failed ({run.get('html_url')})")] if failed else []
+        verb = "queue" if queued else "merge"
+        return [note("queue merge", f"question: needs a maintainer to {verb}, since its Queue run failed ({run.get('html_url')})")] if failed else []
     if not _approvals(facts, head):
         return [note("queue merge", "waiting: the head isn't approved by Bot-MArley or a Team member yet")]
-    checks = facts["checks"]
-    off = [f"{name} is {checks.get(name) or ('still running' if name in checks else 'not reported')}" for name in GREEN if checks.get(name) != "success"]
-    if off:
-        failed = any(checks.get(name) not in (None, "success") for name in GREEN if name in checks)
-        running = any(name in checks and checks[name] is None for name in GREEN)
-        return [note("queue merge", "waiting: " + ("queues when green; " if running and not failed else "") + ", ".join(off))]
-    return [{"action": "queue merge", "detail": "approved, and lint and test are green", "data": {"pr": pull["number"], "head_sha": head}}]
+    if off := checks_off(repo, facts["checks"]):
+        failed, running = any(off.values()), None in off.values()
+        said = ", ".join(f"{name} is {state or ('still running' if state is None else 'not reported')}" for name, state in off.items())
+        when = f"{'queues' if queued else 'merges'} when green; " if running and not failed else ""
+        return [note("queue merge", f"waiting: {when}{said}")]
+    green = "lint and test are green" if queued else "its checks are green"
+    return [{"action": "queue merge", "detail": f"approved, and {green}", "data": {"repo": repo, "pr": pull["number"], "head_sha": head}}]
 
 
 def _board_runs(key, facts):

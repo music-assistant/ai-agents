@@ -150,7 +150,7 @@ def create(title="Group players", body="Players can be grouped."):
 
 
 def queue():
-    return {"action": "queue merge", "detail": "approved, and lint and test are green", "data": {"pr": 1, "head_sha": H}}
+    return {"action": "queue merge", "detail": "approved, and lint and test are green", "data": {"repo": "server", "pr": 1, "head_sha": H}}
 
 
 def tick(items=("Players can be grouped",)):
@@ -224,7 +224,7 @@ def test_each_action_posts_or_dispatches_once(gh, action):
 @pytest.mark.parametrize("item, setup, inputs, target", [
     (link("Covers grouping."), None, {"action": "link", "pr": KEY, "issue": "7", "data": {"body": "Covers grouping."}}, "7"),
     (create(), board_requested, {"action": "create", "pr": KEY, "issue": "", "data": create()["data"]}, "55"),
-    (queue(), None, {"pr": "1", "head_sha": H}, H),
+    (queue(), None, {"repo": "server", "pr": "1", "head_sha": H}, H),
 ])
 def test_each_dispatch_is_sent_once(gh, item, setup, inputs, target):
     if setup:
@@ -485,3 +485,18 @@ def test_a_draft_that_failed_is_a_question_in_the_run_summary(gh):
     assert (f"- Question for a maintainer: the reply was posted ({url}) but the PR couldn't be moved to draft on "
             f"[server#1](https://github.com/{pr.ORG}/server/pull/1)") in text.splitlines()
     assert "Done:" not in text
+
+
+def test_a_frontend_merge_is_dispatched_with_its_repo(gh):
+    key = "frontend#1"
+    gh.prs[key] = {**pull_of(gh), "base": {"ref": "main", "repo": {"name": "frontend"}}}
+    item = {"action": "queue merge", "detail": "approved, and its checks are green", "data": {"repo": "frontend", "pr": 1, "head_sha": H}}
+    # server#1's run for the same number and head is another PR's
+    gh.flow_runs["queue-merge.yml"].append({"display_title": f"Queue server#1 {H}", "status": "completed", "conclusion": "success",
+                                            "created_at": gh.now.isoformat()})
+    run = run_of(gh)
+    [result] = triage_act.act(key, [item], pull_of(gh, key), run)
+    assert result["outcome"] == "dispatched" and gh.sent == [("queue-merge.yml", {"repo": "frontend", "pr": "1", "head_sha": H})]
+    assert gh.flow_runs["queue-merge.yml"][0]["display_title"] == f"Queue frontend#1 {H}"
+    [result] = triage_act.act(key, [item], pull_of(gh, key), run_of(gh))
+    assert result["outcome"] == "skipped: a Queue run for this head exists" and len(gh.sent) == 1

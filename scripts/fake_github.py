@@ -89,8 +89,9 @@ class FakeGitHub:
         target = self.review_comments if item["_kind"] == "review" else self.comments
         target[item["_repo"]].append(item)
 
-    def admin(self, login):
-        self.admins.add(login)
+    def admin(self, login, repo=None):
+        """login is an admin of repo, or of every repo."""
+        self.admins.add(f"{repo}:{login}" if repo else login)
 
     def hold(self, key, action, comment_id, by, hours_ago=0):
         """A pending wake-up for a PR, as if its comment had been queued hours_ago."""
@@ -313,7 +314,10 @@ class FakeGitHub:
         if match := re.fullmatch(r"pulls/comments/(\d+)", rest):
             return next((c for c in self.review_comments[repo] if c["id"] == int(match.group(1))), None)
         if match := re.fullmatch(r"pulls/(\d+)", rest):
-            return copy.deepcopy(self.prs.get(f"{repo}#{match.group(1)}"))
+            found = copy.deepcopy(self.prs.get(f"{repo}#{match.group(1)}"))
+            if found:
+                found["base"].setdefault("repo", {"name": repo})  # GitHub names the PR's repo
+            return found
         if match := re.fullmatch(r"pulls/(\d+)/files", rest):
             return [{"filename": path} if isinstance(path, str) else path for path in self.files.get(f"{repo}#{match.group(1)}", [])]
         if match := re.fullmatch(r"pulls/(\d+)/reviews", rest):
@@ -324,7 +328,7 @@ class FakeGitHub:
             return [{"sha": c, "commit": {"message": ""}} if isinstance(c, str) else {"sha": c["sha"], "commit": {"message": c["message"]}}
                     for c in self.commits.get(f"{repo}#{match.group(1)}", [])]
         if match := re.fullmatch(r"collaborators/([\w-]+)/permission", rest):
-            return {"permission": "admin" if match.group(1) in self.admins else "read"}
+            return {"permission": "admin" if {match.group(1), f"{repo}:{match.group(1)}"} & self.admins else "read"}
         return None
 
     def _post(self, repo, rest, body):

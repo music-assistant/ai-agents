@@ -531,7 +531,7 @@ def test_planned_queue_merge(gh):
     gh.check_runs[f"server@{H}"] = [{"name": "lint", "status": "completed", "conclusion": "success"}, {"name": "test", "status": "completed", "conclusion": "success"}]
     assert build.main([]) == 0
     items = planned_of(gh)
-    assert [i["action"] for i in items] == ["queue merge"] and items[0]["data"] == {"pr": 1, "head_sha": H}
+    assert [i["action"] for i in items] == ["queue merge"] and items[0]["data"] == {"repo": "server", "pr": 1, "head_sha": H}
     gh.check_runs[f"server@{H}"][1].update(status="in_progress", conclusion=None)
     gh.later(60)
     assert build.main([]) == 0
