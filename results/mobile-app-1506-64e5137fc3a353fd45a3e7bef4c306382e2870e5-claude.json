@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "64e5137fc3a353fd45a3e7bef4c306382e2870e5",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "refreshPlayerQueueItems is private, and its four callers (selected-player collector, QueueItemsUpdatedEvent, refreshAllPlayersQueueItems, refreshSelectedPlayerQueueItems) only start a refresh and never wait for it. Routing them through ConflatedRunner keyed by queue id keeps them working: the newest request still runs once the current walk ends.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1836
+  },
+  {
+   "fact": "The update loop still writes the items to every row whose queueId matches the loaded queue. Every caller passes a row that has queue info, so dropping the earlier player id of a request that was replaced while waiting loses no row.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1870
+  },
+  {
+   "fact": "onQueueItemsLoaded has only one caller. The new isLocalQueue gate uses LocalPlayerAdapter.ownsQueue, which also matches the local player's own player.queueId. So a local row still gets its items, and a local sync child now gets its leader's items too.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 385
+  },
+  {
+   "fact": "sendRequest has a time limit, so one hung page can't hold a queue's lane forever. When work throws or the scope is cancelled, ConflatedRunner frees the key.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 883
+  }
+ ],
+ "unread": [],
+ "summary": "Queue item walks now run one at a time for each queue, with waiting requests merged into one, and the startup refresh asks once per queue. The local player now gets items based on the queue instead of the row. Tests cover the new runner, and no regressions turned up among the callers.",
+ "request_id": "mobile-app-1506-push-64e5137fc3a3",
+ "seconds": 135.92707946599998,
+ "credits": 55.6267
+}
