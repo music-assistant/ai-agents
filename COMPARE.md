@@ -1,9 +1,9 @@
-# Compare, 2026-12-08 07:18 UTC
+# Compare, 2026-12-08 08:22 UTC
 
 - PRs compared: 68
-- Carried over: 35
-- Verdicts agreeing: 25, differing: 8
-- Statuses agreeing: 23, differing: 10
+- Carried over: 34
+- Verdicts agreeing: 25, differing: 9
+- Statuses agreeing: 24, differing: 10
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -30,6 +30,10 @@
 | mobile-app#1459 | status | needs maintainer attention | waiting for author |
 | mobile-app#1459 | attention_since | 2026-12-03T22:59:04Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
+| mobile-app#1486 | verdict | not ready yet | almost ready |
+| mobile-app#1486 | size | L | XL |
+| mobile-app#1486 | reviewed_head_sha | a809a0955049fa325265a0560953abe46561cbf5 | 17cd24664ed9e8b37b044d42b1ce817879640b14 |
+| mobile-app#1486 | badges | - | first-time contributor |
 | models#512 | badges | maintainer merges | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
@@ -91,7 +95,7 @@
 
 ## Actions
 
-Backport agreeing: 31, differing: 2
+Backport agreeing: 32, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -175,3 +179,4 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8749
 - server#8753
 - server#8756
+- server#8759
