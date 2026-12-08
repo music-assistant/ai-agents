@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1c75ecab4c600dc52e8dbca562147dd6e5e58e6f",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new MusicBrainzTrack.artist_credit and MusicBrainzArtistCredit.joinphrase fields have defaults, so existing parsing and direct constructions such as MusicBrainzTrack(...) in the linking tests keep working.",
+   "file": "music_assistant/providers/musicbrainz/models.py",
+   "line": 186
+  },
+  {
+   "fact": "The release lookup already requests artist-credits and recordings, so the track-level credit and its join phrase come in the same response, with no extra MusicBrainz request.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 699
+  },
+  {
+   "fact": "ReleaseFile's new fields all have defaults, so releases cached before this change still load through from_cache. They are then marked outdated and asked again only when a sync reads one of their files.",
+   "file": "music_assistant/providers/filesystem_local/folder_release.py",
+   "line": 47
+  },
+  {
+   "fact": "The new _not_asked branch only runs for an outdated release whose question is unchanged, because a current release with the same question already returns earlier. While MusicBrainz can't be asked, such a folder keeps its album.",
+   "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+   "line": 738
+  },
+  {
+   "fact": "The folder's question fingerprint comes from summaries of the raw tags, not the filled fields, so replacing the title and artists in fill() can't change the question and trigger a loop of asking again.",
+   "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+   "line": 829
+  },
+  {
+   "fact": "The filled track artists have one name per credited artist and the same number of MusicBrainz ids is added, so _resolve_artists_with_mbids pairs them directly without a lookup.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3607
+  }
+ ],
+ "unread": [],
+ "summary": "Found no problems. A release track's titles and credited artists fill only the gaps the tags leave. Releases cached before the change load and are asked again once, through the existing low-priority sync path. The changes stay inside providers and add no schema or API changes.",
+ "request_id": "server-8785-issue-7529339487",
+ "seconds": 254.371445025,
+ "credits": 100.23498
+}
