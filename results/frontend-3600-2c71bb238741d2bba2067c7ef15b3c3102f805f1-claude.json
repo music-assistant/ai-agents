@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2c71bb238741d2bba2067c7ef15b3c3102f805f1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/sendspin-sync/SendspinSyncWalkTarget.vue",
+   "line": 98,
+   "explanation": "The same `Phrase` interface (a key plus its values) is now declared in three files: SendspinSyncWalkTarget.vue, SendspinSyncResultSpeakers.vue and SendspinSyncResults.vue. The copies can drift apart, and Results passes its rows into ResultSpeakers' copy.",
+   "fix": "Export `Phrase` once, for example from SendspinSyncResultSpeakers.vue or a small types file in helpers/sendspin-sync, and import it in the other two."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The changed picker, walk and results components are used only by SendspinSyncView, so the changes to their props and markup reach no other caller.",
+   "file": "src/views/SendspinSyncView.vue",
+   "line": 155
+  },
+  {
+   "fact": "The removed en.json keys (pick.description, one_run, what_happens, silent_hint, checklist, manual.row, planned_delay, applied_delay) are no longer referenced anywhere in src. Only the copies in other locales remain, and those come from Lokalise.",
+   "file": "src/translations/en.json",
+   "line": 2559
+  },
+  {
+   "fact": "currentStep reuses the condition the results card used before, now moved into showResults, so the results card still appears at exactly the same time as before.",
+   "file": "src/views/SendspinSyncView.vue",
+   "line": 220
+  }
+ ],
+ "unread": [],
+ "summary": "A UI-only restyle of the Speaker sync flow. It keeps the measuring and apply logic as it was and comes with matching tests. The only point is a minor one: the `Phrase` interface is copied into three components.",
+ "request_id": "frontend-3600-issue-7515440857",
+ "seconds": 141.20179742599998,
+ "credits": 70.02248
+}
