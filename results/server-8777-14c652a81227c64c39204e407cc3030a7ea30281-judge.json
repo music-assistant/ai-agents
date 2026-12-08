@@ -1,0 +1,114 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "14c652a81227c64c39204e407cc3030a7ea30281",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`except Exception:` after `except MUSICBRAINZ_ERRORS` turns any programming error in the lookup or in FolderRelease.from_match into 'no release' for that folder. The expected offline failures are already caught, and test_folder_release.py:625 relies on a ValueError being swallowed. This goes against the project standard to catch specific exceptions.",
+    "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+    "line": 630
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The provider gets MusicBrainz by name, casts it, calls its provider-specific resolve_release_by_tracks and imports TrackToMatch from the MusicBrainz provider at runtime (line 31). This goes against the provider-isolation standard. __init__.py:3611 already looks it up by name, but this PR deepens that coupling.",
+    "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+    "line": 665
+   },
+   {
+    "ids": [
+     "A3",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method's docstring runs to several lines and explains how it selects folders. The guidelines ask for one line.",
+    "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+    "line": 686
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: a track without an album tag gets an album only when the whole folder matches one release",
+    "status": "met",
+    "evidence": "music_assistant/providers/filesystem_local/__init__.py:3432 (only when `not tags.album`), missing_tags.py:671-684; tests/providers/filesystem_local/test_folder_release.py"
+   },
+   {
+    "requirement": "Server: artist and album from the folder names, only when the tags of the other tracks or MusicBrainz confirm them",
+    "status": "not-applicable",
+    "evidence": "Already ticked on backlog#615; this PR covers only the album-without-tags part."
+   },
+   {
+    "requirement": "Server: confirm or correct a guess from a file name",
+    "status": "not-applicable",
+    "evidence": "The PR says it is part of backlog#615 and covers only albums without album tags."
+   },
+   {
+    "requirement": "Server: the album artist of an album with several artists",
+    "status": "not-applicable",
+    "evidence": "Not in this PR's stated part of backlog#615."
+   },
+   {
+    "requirement": "Server: split several artists in one tag exactly",
+    "status": "not-applicable",
+    "evidence": "Not in this PR's stated part of backlog#615."
+   },
+   {
+    "requirement": "Server: MusicBrainz ids right away instead of hours later",
+    "status": "not-applicable",
+    "evidence": "Not in this PR's stated part of backlog#615."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This lets a local files sync turn a folder of files without album tags into an album, when one MusicBrainz release matches the folder's whole track list. Tags always win, and only gaps are filled. The matching is strict and well tested. Two changes are needed: one makes the error handling narrower and the other keeps the providers separate.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/providers/filesystem_local/missing_tags.py:630`: `except Exception:` catches every error from the lookup. A bug in `resolve_release_by_tracks` or `FolderRelease.from_match` then only shows up as a folder without an album. `MUSICBRAINZ_ERRORS` already covers the expected failures, so catch only specific errors there and let real bugs surface ([project standard](https://github.com/music-assistant/server/pull/3096#discussion_r2768368356)). The test that sets `ValueError` as a side effect would need updating.\n2. [PROBLEM] `music_assistant/providers/filesystem_local/missing_tags.py:665` (and the import on line 31): local files gets the MusicBrainz provider by name, casts it, calls its own `resolve_release_by_tracks` and imports `TrackToMatch` from it when the module loads. The project's standard is that providers never reference each other by name and coordinate through the controller API instead ([project standard](https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463)). Consider exposing the release lookup through the metadata controller.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+    "line": 630,
+    "body": "[PROBLEM] This catches every error, so a bug in the lookup or in `FolderRelease.from_match` becomes a folder without an album. `MUSICBRAINZ_ERRORS` already covers the expected failures; catch only specific errors here.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+    "line": 665,
+    "body": "[PROBLEM] This gets another provider by name and calls its own method, and line 31 imports `TrackToMatch` from it when the module loads. Providers shouldn't reference each other; go through the metadata controller instead.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     615
+    ],
+    "covers": "Covers the backlog#615 item that gives a track without an album tag an album, only when the whole folder matches one MusicBrainz release.",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: a broad except around the MusicBrainz lookup, and local files reaching directly into the MusicBrainz provider. The spec item this PR covers is met."
+ },
+ "request_id": "server-8777-issue-7523992803",
+ "seconds": 66.80878421699992,
+ "credits": 35.10596
+}
