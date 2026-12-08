@@ -143,6 +143,7 @@ def gh(monkeypatch, tmp_path):
                         ("BOT_TOKEN", "bot"), ("STATE_TOKEN", "state"), ("GITHUB_OUTPUT", str(tmp_path / "output")), ("RUNNER_TEMP", str(tmp_path))):
         monkeypatch.setenv(name, value)
     monkeypatch.delenv("DRY_RUN", raising=False)
+    monkeypatch.delenv("DASHBOARD_BY", raising=False)
     gh = Fake()
     gh.prs["server#1"] = pull(1)
     routine(gh, {})
@@ -1146,3 +1147,25 @@ def test_without_triage_by_github_dashboard_by_does_nothing(gh, monkeypatch):
     assert build.main([]) == 0
     assert all(branch == SHADOW for branch, _ in branches_put(gh)) and gh.texts[("main", "state.json")] == main_state
     assert "COMPARE.md" in put_files(gh) and f"- Run at {gh.now:%H:%M} UTC (shadow)." in gh.shadow("DASHBOARD.md").splitlines()
+
+
+HISTORY = {"full_review": {"head": OLD, "at": "2026-12-04T10:00:00+00:00"}, "findings": [{"severity": "problem", "title": "T", "status": "open"}],
+           "last_run_reviewed": "2026-12-04T10:00:00+00:00", "merge_conflict": True, "review_incomplete": True, "skipped_files": ["a.py"]}
+
+
+def test_owning_main_keeps_the_routines_review_history(gh, monkeypatch):
+    gh.prs["server#2"] = pull(2)
+    reviewed(gh, 2)
+    routine(gh, {"server#1": routine_entry(**HISTORY), "server#2": routine_entry(number=2, **HISTORY)})
+    assert build.main([]) == 0  # shadow: a built entry gets none of it
+    assert not (set(HISTORY) - {"merge_conflict", "review_incomplete"}) & set(gh.shadow("state.json")["prs"]["server#2"])
+    owning(gh, monkeypatch)
+    for _ in range(2):  # the second run reads them back from the build's own main
+        gh.later(60)
+        assert build.main([]) == 0
+        prs = on_main(gh, "state.json")["prs"]
+        # Only the routine reviewed server#1's head: all of it but merge_conflict, which is read afresh
+        assert {name: prs["server#1"][name] for name in HISTORY} == {**HISTORY, "merge_conflict": False}
+        # Actions reviewed server#2's head: its own review_incomplete too
+        assert {name: prs["server#2"][name] for name in HISTORY} == {**HISTORY, "merge_conflict": False, "review_incomplete": False}
+    assert "full_review" not in gh.shadow("cache.json")["server#1"]["entry"]

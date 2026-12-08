@@ -11,6 +11,7 @@ KEPT = timedelta(days=30)
 SETTLED = ("posted", "dispatched")
 ONCE = ("ask hardware", "draft", "board offer")
 PER_ISSUE = ("board link", "board tick")
+HELD = "acting held"  # the why of an action recorded while acting was held: never tried, so not a failure the routine records
 
 
 def target_of(item, head, request_id=None):
@@ -66,6 +67,8 @@ def routine_fields(ledger, key, asked=None):
     the ledger has. asked: poller.json's merge request of the PR, which says who asked."""
     fields = {}
     for r in sorted(of_key(ledger, key).values(), key=lambda r: datetime.fromisoformat(r["time"])):
+        if r.get("why") == HELD:
+            continue
         action, done = r["action"], r["outcome"] in SETTLED
         if action in ("ask hardware", "draft") and done:
             fields["hardware_test"] = {"value": "asked" if action == "ask hardware" else "drafted", "at": r["time"]}

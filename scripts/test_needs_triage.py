@@ -1031,5 +1031,5 @@ def test_stale_dashboard_alarm_once_and_cleared(monkeypatch):
     gate.state["last_run_at"] = (gh.now - timedelta(minutes=5)).isoformat()  # a dashboard run saved again
     gh.later(60)
     gate.run(monkeypatch, triage="github", dashboard="github")
-    assert "alarm_at" not in gh.gate and len(gh.discord) == 2 and gh.discord[1].startswith("Bot-MArley's triage run is back")
+    assert "alarm_at" not in gh.gate and len(gh.discord) == 2 and gh.discord[1] == nt.DASHBOARD_BACK.format(time=gate.state["last_run_at"])
     assert f"PATCH repos/{gh.triage_repo}/issues/41" in gh.calls and len(opened) == 1

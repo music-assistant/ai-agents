@@ -52,6 +52,8 @@ ALARM_AFTER = 2  # wake-ups in a row that never led to a saved state before the 
 STALE_AFTER = timedelta(hours=3)  # while the dashboard owns main: how old its state.json may get before the gate raises the alarm
 DASHBOARD_STOPPED = ("Bot-MArley's dashboard has saved nothing since {time}: check the latest Dashboard runs. This closes on its own once a "
                      "run saves again.")
+TRIAGE_BACK = "Bot-MArley's triage run is back: a run saved its state at {time}."
+DASHBOARD_BACK = "Bot-MArley's dashboard is back: a run saved its state at {time}."
 NUMBER = re.compile(r"(\d+)\s*$")
 GATE_BRANCH, GATE_PATH = "gate-state", "gate.json"
 PUSH_KEYS = {"pushes": dict, "starts": list, "ended": list, "cutoffs": dict, "attempts": list}  # the pushes' state, kept across wake-ups
@@ -365,11 +367,11 @@ def stale_dashboard(gate, last_run):
     return DASHBOARD_STOPPED.format(time=last_run.isoformat())
 
 
-def clear_alarm(repo, token, gate, last_run):
-    """Close the alarm once a run has saved its state again. Returns whether the gate state changed."""
+def clear_alarm(repo, token, gate, last_run, back=TRIAGE_BACK):
+    """Close the alarm once a run has saved its state again, saying `back`. Returns whether the gate state changed."""
     if "alarm_at" not in gate or last_run <= parse_time(gate["alarm_last_run"]):
         return False
-    text = f"Bot-MArley's triage run is back: a run saved its state at {last_run.isoformat()}."
+    text = back.format(time=last_run.isoformat())
     log(text)
     if not DRY and gate.get("alarm_issue"):
         try:
@@ -682,7 +684,7 @@ def main():
             poll_replies.notify_list(GAVE_UP_PUSH, untold)
             untold.clear()
 
-    clear_alarm(triage_repo, state_token, gate, last_run)
+    clear_alarm(triage_repo, state_token, gate, last_run, DASHBOARD_BACK if owns_main else TRIAGE_BACK)
     if owns_main and (stale := stale_dashboard(gate, last_run)):
         raise_alarm(triage_repo, state_token, gate, last_run, stale, "Bot-MArley's dashboard has stopped")
     if "pushes" in gate:

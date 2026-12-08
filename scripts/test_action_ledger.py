@@ -103,3 +103,12 @@ def test_routine_fields_from_the_ledger():
     assert ledger_.routine_fields(ledger, KEY, {**asked, "head_sha": "b" * 40}) == {
         "board_created": "https://github.com/music-assistant/backlog/issues/12", "merge_request": {"head": HEAD, "by": None, "outcome": "failed"}}
     assert ledger_.routine_fields(ledger, KEY)["merge_request"]["by"] is None
+
+
+def test_routine_fields_skip_held_records():
+    ledger = {}
+    ledger_.record(ledger, KEY, {"action": "queue merge"}, HEAD, HEAD, "failed", NOW, why=ledger_.HELD)
+    ledger_.record(ledger, KEY, {"action": "board link", "issue": 5}, "5", HEAD, "failed", NOW, why=ledger_.HELD)
+    assert ledger_.routine_fields(ledger, KEY, {"head_sha": HEAD, "by": "alice"}) == {}
+    ledger_.record(ledger, KEY, {"action": "queue merge"}, HEAD, HEAD, "dispatched", NOW + timedelta(hours=1))  # tried once acting resumed
+    assert ledger_.routine_fields(ledger, KEY)["merge_request"] == {"head": HEAD, "by": None, "outcome": "dispatched"}

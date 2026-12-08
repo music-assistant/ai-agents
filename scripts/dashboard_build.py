@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Rebuild state.json and DASHBOARD.md from the saved review results every hour, beside the hourly routine, and while TRIAGE_BY is github
-take the hourly actions each PR's plan lists (triage_act).
+"""Rebuild state.json and DASHBOARD.md from the saved review results every hour, and while TRIAGE_BY is github take the hourly actions
+each PR's plan lists (triage_act).
 
-It reads the open PRs, each head's responses entry and saved results, poller.json, gate.json and the routine's state.json and
-DASHBOARD.md on main, and writes state.json, DASHBOARD.md and cache.json to the branch dashboard-shadow. It writes main only while
-it owns it (TRIAGE_BY and DASHBOARD_BY both github): then it carries nothing from the routine, writes no COMPARE.md, and writes main's
-state.json and DASHBOARD.md after dashboard-shadow's, only in a run that may act.
+It reads the open PRs, each head's responses entry and saved results, poller.json, gate.json and state.json and DASHBOARD.md on main,
+and writes state.json, DASHBOARD.md and cache.json to the branch dashboard-shadow.
+Until it owns main, main's files are the hourly routine's: it carries the routine's entries and writes COMPARE.md, and never writes main.
+While it owns main (TRIAGE_BY and DASHBOARD_BY both github), the routine is no longer woken and main's files are the build's own: it
+carries nothing but the routine's review history (HISTORY), writes no COMPARE.md, and writes main's state.json and DASHBOARD.md after
+dashboard-shadow's, only in a run that may act.
 With TRIAGE_BY=shadow it posts and dispatches nothing. With github it posts as Bot-MArley and dispatches board-update.yml and
 queue-merge.yml, unless a routine run told to act may still be acting (may_act), and records each outcome in actions.json on
 dashboard-shadow. It reads summaries.json there, which the summarise job writes after it, and lists the reporter replies that have
@@ -61,6 +63,8 @@ CALLS_FLOOR = 300  # STATE_TOKEN's calls left this hour under which no PR is fet
 MAX_SUMMARISED = 20  # replies handed to the summary writer in one run
 ASKED, REPLY = 2000, 4000  # characters of each, so that replies.json stays far under the 1 MB the summarise job copies
 RUN_GRACE = timedelta(minutes=75)  # how long a routine run told to act may still be acting, unless it saved its state before
+# The review history review_gather.last_review reads from main's state.json, kept there while the build owns main
+HISTORY = ("full_review", "findings", "last_run_reviewed", "merge_conflict", "review_incomplete", "skipped_files")
 
 
 def log(msg):
@@ -81,6 +85,15 @@ def may_act(gate, routine_state, now):
         return True
     saved = dashboard.when((routine_state or {}).get("last_run_at"))
     return bool(saved and saved >= fired) or now - fired >= RUN_GRACE
+
+
+def history(theirs, own):
+    """The HISTORY fields of main's entry that the built entry doesn't answer itself: its merge_conflict is read afresh, and its
+    review_incomplete counts once Actions has reviewed the head."""
+    if not isinstance(theirs, dict):
+        return {}
+    mine = {"merge_conflict", *(["review_incomplete"] if own.get("reviewed_head_sha") else [])}
+    return {name: theirs[name] for name in HISTORY if name in theirs and name not in mine}
 
 
 def workflow_runs(token, workflow):
@@ -420,7 +433,7 @@ def main(argv):
         run.ticks = triage_act.act_ticks(run.ticks, run)
     elif live:  # recorded as a failed try, so that the next acting run replays them: a merged PR is looked at only once
         for tick in run.ticks:
-            action_ledger.record(ledger, tick["key"], tick, str(tick["issue"]), None, "failed", now, why="acting held", data={"items": tick["items"]})
+            action_ledger.record(ledger, tick["key"], tick, str(tick["issue"]), None, "failed", now, why=action_ledger.HELD, data={"items": tick["items"]})
     if cold and listed and not built:  # every PR failed or waited under the floor: an empty dashboard serves nobody
         raise RuntimeError("no PR could be built, and there is no cache to keep them from")
     log(f"{len(built)} open PRs, {sum(item['carried'] for item in built.values())} of them carried over from the routine")
@@ -428,9 +441,10 @@ def main(argv):
     prs = {key: entry for key, entry in routine.items() if isinstance(entry, dict) and entry.get("closed")}
     prs.update((last or {}).get("prs") or {})
     prs.update({key: item["entry"] for key, item in built.items()})
-    if owns_main:  # the routine's own records of the actions, so that a rollback finds them
-        merges = poller.get("merge_requests") or {}
-        prs.update({key: {**prs[key], **action_ledger.routine_fields(ledger, key, merges.get(key))} for key in built})
+    if owns_main:  # the routine's review history and its own records of the actions, so that review_gather and a rollback find them
+        merges, main_prs = poller.get("merge_requests") or {}, (routine_state or {}).get("prs") or {}
+        prs.update({key: {**prs[key], **history(main_prs.get(key), prs[key]), **action_ledger.routine_fields(ledger, key, merges.get(key))}
+                    for key in built})
     state = {"last_run_at": now.isoformat(), "prs": prs}
     state_file.prune(state, set(built), now)
     previous = {key: item["entry"] for key, item in cache.items()}
