@@ -6,64 +6,55 @@
   "decisions": [
    {
     "ids": [
-     "B1",
+     "A1",
+     "C1",
      "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "A join code goes through the normal login path. On Authenticated the guest token is saved as the server's token and the full UI opens. The repo's party-guest design (section 3, items 1-4) asks for a separate guest session and a guest-only screen, and says this phase is on hold. The bot already raised this on this head as a problem.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
-    "line": 191
-   },
-   {
-    "ids": [
-     "C1"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "The token overwrite is real: setTokenForServer runs on Authenticated. This is the same point the earlier review on this head decided as a problem, and it keeps that decision. The design doc is on hold, not a binding standard.",
+    "reason": "Accurate: on Authenticated the guest token is saved as the server's token and the full UI opens. It was already raised on this head. Issue #1212 asked for this behaviour, so it is a design question for the maintainer, not a crash or data-loss bug. The maintainer will decide it in #1212 and asked not to rework the session model in this PR.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
     "line": 191
    },
    {
     "ids": [
-     "B2",
+     "A2",
      "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The interface default `= Unit` silently does nothing for any implementation that doesn't override it.",
+    "reason": "`loginWithJoinCode` defaults to `= Unit`, and the Android `FakeServiceClient` doesn't override it, so a fake swallows the call. The maintainer already asked to make it abstract.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/ServiceClient.kt",
     "line": 16
    },
    {
     "ids": [
-     "B3",
+     "A3",
      "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The code is trimmed both in KtorServiceClient and in AuthenticationManager.loginWithJoinCode (line 277). The duplicate trim is harmless.",
+    "reason": "The code is trimmed both in KtorServiceClient:610 and in AuthenticationManager:277. Harmless, and the maintainer already raised it as a nit.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
     "line": 610
    },
    {
     "ids": [
-     "B4"
+     "A4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The parity report still lists join code login as Missing (line 297) and as a gap (line 648).",
+    "reason": "The parity table still lists join code login as Missing on the phone (line 297), and the gaps list still has it (line 648).",
     "file": ".claude/feature-parity-report.md",
     "line": 297
    },
    {
     "ids": [
-     "B5"
+     "A5"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The `success = true` default carries join-code replies, and no test decodes a reply that has no success field. This is a nice-to-have.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The maintainer asked to revert the `success = true` default, because the server always sends `success`, also from join_code/exchange. A test that keeps the default is not wanted.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/server/AuthClasses.kt",
     "line": 8
    }
@@ -71,10 +62,60 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A join code signs in as the party guest but is treated as a full login: the guest token replaces the saved token and the full UI opens. A separate guest session and a guest-only screen are needed, or a maintainer decision.",
+    "point": "A join code signs in as the shared party guest, but the app saves the guest token as the server's token and opens the full UI. A separate guest session and a guest-only screen may be needed.",
     "raised_by": [
      "pullreview-6241685348",
      "review-4841601764"
+    ],
+    "settled_by": [
+     "pullreview-6243764387"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Revert the `LoginResponse.success = true` default and keep the field required. With the default, a reply without `success` counts as a successful sign-in in credential, join code and OAuth PKCE login.",
+    "raised_by": [
+     "pullreview-6243764387"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Make `ServiceClient.loginWithJoinCode` abstract instead of `= Unit`, and give the fakes an explicit implementation (the Android fake can call `authorize`).",
+    "raised_by": [
+     "pullreview-6243764387"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Trim the join code in one place only, not in both AuthenticationManager and KtorServiceClient.",
+    "raised_by": [
+     "pullreview-6243764387"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "After the tab filter, `else -> tab.provider.type` in the tab label is dead code.",
+    "raised_by": [
+     "pullreview-6243764387"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Set the code field to `KeyboardCapitalization.Characters` and turn autocorrect off.",
+    "raised_by": [
+     "pullreview-6243764387"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Guests usually have the join URL from the QR code, not a bare code. Pasting the URL fails because the server only accepts the code.",
+    "raised_by": [
+     "pullreview-6243764387"
     ],
     "settled_by": [],
     "status": "open"
@@ -86,7 +127,7 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @jyotirmay0! This adds a Join code tab to the login panel. It exchanges a party join code through `auth/join_code/exchange` and signs in with the returned token, and it shares one login helper between credential and join code login. The code is tidy and has tests. The one open concern is still how a party guest session is handled once signed in.\n\n**Requested changes**\n\n1. [PROBLEM] Still open from the earlier review: a join code signs in as the shared party guest (role `GUEST`), but the app treats it as a full login. It overwrites the user's saved token for that server (`AuthenticationManager.kt:191`) and opens the full UI, and the guest's startup requests fail. `.claude/party-guest-investigation.md` (section 3) asks for a separate guest session and a guest-only screen, and puts this work on hold. A maintainer should decide how to proceed before this tab ships.",
+  "review": "Thanks @jyotirmay0! This adds a Join code tab to the login panel. The app exchanges the code through `auth/join_code/exchange` and signs in with the token it gets back, and credential and join code login now share one helper. The code is clean and has tests.\n\nThis review covers the changes since the last review. There are none: the head commit is the same. The earlier point about how a party guest session is stored and shown is now with the maintainer, who will decide it in #1212. Please leave the session model as it is in this PR until then.\n\n**Requested changes**\n\nThis review adds no new requested changes. The fixes in the maintainer's review still need doing, mainly keeping `LoginResponse.success` required and making `ServiceClient.loginWithJoinCode` abstract. A maintainer will take it from there.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -102,9 +143,9 @@
     "draft": null
    }
   },
-  "summary": "Join code login works, but the guest session replaces the user's saved token and opens the full UI. This problem from the earlier review is still open; the other findings are minor."
+  "summary": "No new findings on the unchanged head. The guest-session design question is deferred to #1212, and the maintainer's requested fixes (keep `success` required, make `loginWithJoinCode` abstract) are still open."
  },
- "request_id": "mobile-app-1499-issue-7518543988",
- "seconds": 52.08680327299999,
- "credits": 27.17844
+ "request_id": "mobile-app-1499-refresh-5dd6e069b2d6-2612081542",
+ "seconds": 92.60625452299999,
+ "credits": 44.9046
 }
