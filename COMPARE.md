@@ -1,9 +1,9 @@
-# Compare, 2026-12-08 20:18 UTC
+# Compare, 2026-12-08 21:17 UTC
 
-- PRs compared: 62
+- PRs compared: 61
 - Carried over: 28
-- Verdicts agreeing: 28, differing: 6
-- Statuses agreeing: 25, differing: 9
+- Verdicts agreeing: 27, differing: 6
+- Statuses agreeing: 25, differing: 8
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -26,6 +26,7 @@
 | mobile-app#1486 | size | L | XL |
 | mobile-app#1486 | attention_since | 2026-12-08T07:44:58Z | - |
 | mobile-app#1486 | badges | maintainer approval needed | first-time contributor |
+| mobile-app#1503 | verdict | almost ready | not ready yet |
 | mobile-app#1503 | badges | - | first-time contributor |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
@@ -34,6 +35,7 @@
 | server#6949 | reviewed_head_sha | 1b1b04ba61e16ce2d24fcd484f1a15b04a9f47a2 | - |
 | server#6949 | badges | - | first-time contributor, not reviewed on this head |
 | server#7220 | status | needs maintainer attention | waiting for author |
+| server#7220 | reviewed_head_sha | ea5c9a48cc517dc7fcdebfcb2a01c801d4be947b | 70b24d978e0f39f672bda7405eef6282780f883c |
 | server#7220 | attention_since | 2026-12-08T11:15:13Z | - |
 | server#7234 | verdict | not ready yet | - |
 | server#7234 | status | waiting for author | draft |
@@ -73,18 +75,13 @@
 | server#8773 | status | waiting for author | needs maintainer attention |
 | server#8773 | attention_since | - | 2026-11-13T14:15:09Z |
 | server#8774 | badges | merge together with frontend#3607 | - |
-| server#8778 | verdict | ready to merge | - |
-| server#8778 | status | needs maintainer attention | - |
-| server#8778 | reviewed_head_sha | 380e46fdde995de09c29137ec3d601724a535020 | - |
-| server#8778 | attention_since | 2026-12-08T18:23:15Z | - |
-| server#8778 | badges | approve requested, approved by Bot-MArley | - |
 | server#8780 | badges | frontend#3608 depends on it | - |
 | server#8783 | size | M | L |
 | server#8783 | badges | approved by Bot-MArley | - |
 
 ## Actions
 
-Backport agreeing: 32, differing: 2
+Backport agreeing: 31, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -95,17 +92,15 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- server#8782
 
 ## Only here
 
 - frontend#3369
+- frontend#3609
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1336
-- mobile-app#1507
-- mobile-app#1508
 - models#497
 - models#498
 - models#499
