@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ebf819bcddad445a2b1d7f214053b2d5f295cfe0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 2337,
+   "explanation": "The docstring of the new private migration runs to several lines and explains how it works inside: the marker being claimed when nothing moved, and the floor at 0. The standards say a private docstring should be one line and should say what a caller needs.",
+   "fix": "Cut the docstring to one line, such as \"Lower every stored Cast Sendspin static delay once.\", and keep the reasons in inline comments if they're needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new Cast model defaults are read only through get_cast_model_static_delay, and its only callers are in the Cast Sendspin bridge. No other code relied on the old 330 ms values.",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 926
+  },
+  {
+   "fact": "The new migration runs after _migrate_sendspin_one_output, so it reads the split player_protocols tree. A config from before the split is also lowered once, which the end-to-end migrate test covers.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 839
+  },
+  {
+   "fact": "The receiver gets the stored delay from _build_sendspin_config when it launches. The migrated value is what it plays at and reports back, so the server does not write the old value over it.",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 918
+  },
+  {
+   "fact": "New installs set the marker in _load, so the migration never lowers a delay stored after a fresh start.",
+   "file": "music_assistant/controllers/config/controller.py",
+   "line": 350
+  },
+  {
+   "fact": "The shared constants.py change only adds a new marker key. No schema constant needs a bump, because the change is a config migration, not a database or API change.",
+   "file": "music_assistant/constants.py",
+   "line": 135
+  }
+ ],
+ "unread": [],
+ "summary": "The one-time migration and the lower Cast defaults are correct, guarded, can't raise, and are tested for configs split before and after. The only point is a minor one about docstring style.",
+ "request_id": "server-8849-issue-7562640467",
+ "seconds": 107.862661426,
+ "credits": 48.43536
+}
