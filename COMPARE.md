@@ -1,17 +1,12 @@
-# Compare, 2026-12-09 06:32 UTC
+# Compare, 2026-12-09 07:24 UTC
 
-- PRs compared: 70
+- PRs compared: 69
 - Carried over: 28
-- Verdicts agreeing: 36, differing: 6
-- Statuses agreeing: 33, differing: 9
+- Verdicts agreeing: 36, differing: 5
+- Statuses agreeing: 33, differing: 8
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
-| client#383 | verdict | ready to merge | - |
-| client#383 | status | needs maintainer attention | - |
-| client#383 | reviewed_head_sha | 996bd4aef8de107df62a3fede3ec8309da7d6e05 | - |
-| client#383 | attention_since | 2026-12-09T02:45:36Z | - |
-| client#383 | badges | maintainer merges | - |
 | frontend#2896 | size | - | M |
 | frontend#2896 | badges | - | not reviewed on this head |
 | frontend#3011 | size | - | L |
@@ -91,7 +86,7 @@
 
 ## Actions
 
-Backport agreeing: 36, differing: 6
+Backport agreeing: 35, differing: 6
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -105,6 +100,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 ## Only here
 
 - frontend#3369
+- frontend#3611
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
