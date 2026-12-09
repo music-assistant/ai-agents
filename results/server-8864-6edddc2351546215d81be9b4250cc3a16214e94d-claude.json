@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6edddc2351546215d81be9b4250cc3a16214e94d",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only an enabled admin can call disable or delete, because users.manage stays with the builtin admin role. Neither call accepts your own account. So the new last-admin check only refuses the race where two admins remove each other. Every existing caller in tests disables or deletes a non-admin, or an admin while another admin is still enabled.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 975
+  },
+  {
+   "fact": "There are three writes that take admin access away: the role update, setting enabled to 0, and deleting the users row. All three now run under _last_admin_lock together with _ensure_not_last_admin. No other code path changes a user's role or enabled flag, except the startup migration of the Home Assistant system user.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2487
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. Disable and delete now refuse the last enabled admin under the same lock as role changes, which closes the race where two admins remove each other. The change is tested and the README is updated.",
+ "request_id": "server-8864-push-6edddc235154",
+ "seconds": 57.939012563999995,
+ "credits": 29.55138
+}
