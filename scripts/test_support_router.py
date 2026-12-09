@@ -19,6 +19,8 @@ from fake_github import FakeGitHub, comment, issue  # noqa: E402
 WORKFLOW = Path(__file__).resolve().parent.parent / ".github/workflows/support-router.yml"
 BODY = "The radio stops after a minute."
 UNFINISHED = "Bot-MArley couldn't finish answering these support issues:"
+APP = {"login": "musicassistant-bot[bot]", "id": 304008617, "type": "Bot"}
+CLOSED_LINE = "support#{}: the reporter commented on it while it was closed. Reopen it if it needs an answer."
 
 
 @pytest.fixture
@@ -31,6 +33,17 @@ def fake(monkeypatch):
     monkeypatch.delenv("DRY_RUN", raising=False)
     gh = FakeGitHub()
     gh.mp = monkeypatch
+    api = gh.api
+
+    def reopening(method, path, token, body=None, **more):
+        """A PATCH of a support issue changes it, as GitHub does."""
+        result = api(method, path, token, body, **more)
+        if method == "PATCH" and (found := re.fullmatch(rf"repos/{pr.ORG}/support/issues/(\d+)", path)):
+            changes = {**body, "labels": [{"name": name} for name in body.get("labels", [])]} if "labels" in body else body
+            gh.issues[int(found[1])].update(changes, updated_at=gh.now.isoformat())
+        return result
+
+    gh.api = reopening
     return gh
 
 
@@ -80,6 +93,13 @@ def sent(fake):
 
 def told(fake):
     return [d["request"] for d in fake.support_dispatched]
+
+
+def swept(fake, number, labels=("auto-closed",), by=APP):
+    """An issue the sweep auto-closed a day ago, or that by closed last."""
+    item = opened(fake, number, state="closed", labels=labels, days_ago=1)
+    item["closed_by"] = by
+    return item
 
 
 def sha12(text):
@@ -215,8 +235,8 @@ def test_pull_requests_closed_issues_and_hold_or_skip_labels_are_ignored(fake):
     assert sent(fake) == [] and fake.support["issues"] == {}
 
 
-def test_a_reporter_comment_on_an_auto_closed_issue_tells_discord_once_and_starts_nothing(fake):
-    opened(fake, 7470, state="closed", labels=["auto-closed"])
+def test_a_reporter_comment_on_an_issue_the_sweep_closed_reopens_it_and_is_answered(fake):
+    swept(fake, 7470, labels=["auto-closed", "stale", "triage/reminded-1", "triage/reminded-2", "sonos", "waiting-for-user"])
     opened(fake, 7471, state="closed", labels=["wontfix"])
     for number in (7470, 7471):
         fake.support["issues"][str(number)] = {"body_sha": "x", "handled_comment": 500, "muted": False}
@@ -224,35 +244,48 @@ def test_a_reporter_comment_on_an_auto_closed_issue_tells_discord_once_and_start
     says(fake, 501, 7470, login="erin")
     says(fake, 502, 7470, "Closing.", bot={"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"})
     route(fake)
-    assert fake.discord == [] and fake.support["issues"]["7470"]["handled_comment"] == 500
+    assert fake.issues[7470]["state"] == "closed" and sent(fake) == []
     says(fake, 503, 7470, "It's back.")
     says(fake, 504, 7470, "Still broken on 2.9.")
     says(fake, 505, 7471, "Me too.")
     route(fake, minutes=5)
+    assert fake.issues[7470]["state"] == "open" and fake.issues[7470]["state_reason"] == "reopened"
+    assert [label["name"] for label in fake.issues[7470]["labels"]] == ["sonos", "waiting-for-user"]
+    assert fake.issues[7471]["state"] == "closed" and fake.discord == [] and fake.posted == []
+    # Answered in the same run as a reply, with what came since the last request
+    assert sent(fake) == [("support-7470-reply-504", 1)] and [c["id"] for c in told(fake)[0]["comments"]] == [501, 503, 504]
+
+
+def test_a_reporter_comment_on_an_auto_closed_issue_a_person_closed_last_tells_discord_once(fake):
+    swept(fake, 7476, by={"login": "marcelveldt", "id": 1, "type": "User"})
+    says(fake, 503, 7476, "It's back.")
+    says(fake, 504, 7476, "Still broken on 2.9.")
+    route(fake)
     route(fake, minutes=5)
-    assert fake.discord == ["support#7470: the reporter commented after it was auto-closed."]
-    assert fake.support["closed_told"] == {"7470": 504}
-    assert sent(fake) == [] and fake.support["pending"] == [] and fake.posted == [] and fake.reactions == []
-    # The watch keeps its own mark: the record is as before, so once reopened the next reply is answered with what came since
-    assert fake.support["issues"]["7470"] == {"body_sha": "x", "handled_comment": 500, "muted": False}
-    touch(fake, 7470, state="open", labels=[])
-    says(fake, 506, 7470, "Reopened, thanks.")
-    route(fake, minutes=5)
-    assert sent(fake) == [("support-7470-reply-506", 1)] and [c["id"] for c in told(fake)[0]["comments"]] == [501, 503, 504, 506]
+    assert fake.discord == [CLOSED_LINE.format(7476)] and fake.support["closed_told"] == {"7476": 504}
+    assert fake.issues[7476]["state"] == "closed" and sent(fake) == [] and fake.reactions == []
+
+
+def test_a_reopen_that_fails_tells_discord_instead(fake):
+    swept(fake, 7477)
+    says(fake, 503, 7477, "It's back.")
+    fake.broken.add("PATCH repos/music-assistant/support/issues/7477")
+    route(fake)
+    assert fake.discord == [CLOSED_LINE.format(7477)] and fake.issues[7477]["state"] == "closed" and sent(fake) == []
 
 
 def test_the_watch_skips_muted_and_hold_or_skip_issues_and_makes_no_record(fake):
-    opened(fake, 7472, state="closed", labels=["auto-closed"])
-    opened(fake, 7473, state="closed", labels=["auto-closed", "triage/hold"])
-    opened(fake, 7474, state="closed", labels=["auto-closed", "triage/skip"])
-    opened(fake, 7475, state="closed", labels=["auto-closed"])
+    swept(fake, 7472)
+    swept(fake, 7473, labels=["auto-closed", "triage/hold"])
+    swept(fake, 7474, labels=["auto-closed", "triage/skip"])
+    swept(fake, 7475)
     fake.support["issues"]["7472"] = {"body_sha": "x", "handled_comment": 0, "muted": True}
     for number in (7472, 7473, 7474, 7475):
         says(fake, number * 10, number)
     assert "closed_told" not in fake.support  # a support.json from before the watch
     route(fake)
-    assert fake.discord == ["support#7475: the reporter commented after it was auto-closed."]
-    assert fake.support["closed_told"] == {"7475": 74750} and list(fake.support["issues"]) == ["7472"]
+    assert [n for n in (7472, 7473, 7474, 7475) if fake.issues[n]["state"] == "open"] == [7475] and fake.discord == []
+    assert fake.support["closed_told"] == {} and sent(fake) == [("support-7475-reply-74750", 1)]
 
 
 @pytest.mark.parametrize("value", ["off", "", "ON "])

@@ -3,11 +3,11 @@
 
 Runs every five minutes, and on the support-wake event the relay in support sends, from support-router.yml. A new issue, a
 reporter's reply, a body edit by the reporter and a Team comment that mentions Bot-MArley each make a request; `stop` and `start`
-from the Team mute and unmute an issue. A reporter's comment on an issue the sweep auto-closed only tells Discord. No AI here, and no issue text leaves it: a request carries only numbers, logins, comment
+from the Team mute and unmute an issue. A reporter's comment on an issue the sweep auto-closed reopens it, and is then a reply. No AI here, and no issue text leaves it: a request carries only numbers, logins, comment
 IDs and fixed words. Requests go pending, then started, and end by their entry in responses/support-{n}.json.
 
 Environment:
-  BOT_TOKEN          Bot-MArley's token: reads support's issues and comments, adds reactions
+  BOT_TOKEN          Bot-MArley's token: reads support's issues and comments, adds reactions, reopens auto-closed issues
   STATE_TOKEN        token with contents:write and actions:write on this repo, for the support-state branch and support.yml
   GITHUB_REPOSITORY  this repo (music-assistant/pr-triage)
   ALARM_WEBHOOK_URL  Discord webhook for alarms (optional: without it nothing is sent)
@@ -42,7 +42,8 @@ STARTED_TTL = timedelta(hours=24)
 SETTLE = timedelta(minutes=2)  # how old a request's newest event must be before it starts, so a burst makes one run
 UNFINISHED = "Bot-MArley couldn't finish answering these support issues:"
 AUTO_CLOSED = "auto-closed"
-COMMENTED_AFTER_CLOSE = "support#{}: the reporter commented after it was auto-closed."
+SWEPT = (AUTO_CLOSED, "stale", "triage/reminded-1", "triage/reminded-2")  # the sweep's labels, gone when its close is undone
+COMMENTED_WHILE_CLOSED = "support#{}: the reporter commented on it while it was closed. Reopen it if it needs an answer."
 NO_SINCE = "SUPPORT_SINCE isn't an ISO time with its zone, like 2026-12-08T00:00:00Z: no issue is treated as new"
 EDITOR = ("query($number: Int!) { repository(owner: \"music-assistant\", name: \"support\") "
           "{ issue(number: $number) { editor { login } } } }")
@@ -67,7 +68,7 @@ def main():
     store = Store(triage, state_token)
     state = store.state
     team, leads = pr.team_list(triage, state_token), pr.leads_list(triage, state_token)
-    watch_auto_closed(state, bot)
+    reopen_auto_closed(state, bot)
     state["last_seen"] = route_issues(state, bot, team, leads, support_since()).isoformat()
     store.save()
     unfinished = follow(state, triage, state_token)
@@ -109,9 +110,10 @@ def since_of(state):
     return reached, (reached - pr.OVERLAP).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def watch_auto_closed(state, token):
-    """Tell Discord, once per run and issue, that the reporter commented on an issue labelled auto-closed. Starts and posts nothing,
-    and keeps its own mark in closed_told, so the issue's record is as a reopen finds it."""
+def reopen_auto_closed(state, token):
+    """Reopen an issue labelled auto-closed when its reporter comments and a bot closed it last, so that routing answers the comment
+    as a reply. When a person closed it last, or the reopen fails, only tell Discord, once per run and issue, with the mark in
+    closed_told."""
     since = since_of(state)[1]
     told = state.setdefault("closed_told", {})
     try:
@@ -123,10 +125,32 @@ def watch_auto_closed(state, token):
             reporter, seen = issue["user"]["login"].lower(), max(record.get("handled_comment", 0), told.get(number, 0))
             newest = [c["id"] for c in pr.paged(f"repos/{pr.ORG}/{REPO}/issues/{number}/comments?since={since}", token)
                       if c["id"] > seen and not pr.is_bot(c.get("user")) and login_of(c) == reporter]
-            if newest and pr.notify(COMMENTED_AFTER_CLOSE.format(number)):
+            if not newest:
+                continue
+            closer = (pr.api("GET", f"repos/{pr.ORG}/{REPO}/issues/{number}", token) or {}).get("closed_by")
+            if closer and pr.is_bot(closer) and reopen(issue, token):
+                continue
+            if pr.notify(COMMENTED_WHILE_CLOSED.format(number)):
                 told[number] = max(newest)
     except Exception as err:
         log(f"warning: couldn't watch support's auto-closed issues: {err}")
+
+
+def reopen(issue, token):
+    """Reopen an issue without the sweep's labels. False, logged, when GitHub doesn't take it."""
+    number = issue["number"]
+    if DRY:
+        log(f"[dry run] would reopen support#{number}")
+        return True
+    keep = [label["name"] for label in issue.get("labels", []) if label["name"] not in SWEPT]
+    try:
+        done = pr.api("PATCH", f"repos/{pr.ORG}/{REPO}/issues/{number}", token, {"state": "open", "state_reason": "reopened", "labels": keep})
+    except Exception as err:
+        log(f"warning: couldn't reopen support#{number}: {err}")
+        return False
+    log(f"reopened support#{number}: its reporter commented after it was auto-closed" if done is not None
+        else f"warning: couldn't reopen support#{number}: not found")
+    return done is not None
 
 
 def route_issues(state, token, team, leads, opened_after):
