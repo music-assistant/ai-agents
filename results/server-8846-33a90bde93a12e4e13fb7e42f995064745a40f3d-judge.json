@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The fallback now needs the receiver to be connected and paired, on purpose: it must not play to a receiver that isn't paired. The receiver reports its clock as synced every second, and _mark_cast_app_synced resolves once it's paired, so the wait only runs to the timeout for a receiver that never reports synced and pairs more than 3s after connecting. The edited test reflects the intended behaviour.",
+    "reason": "The 3s fallback now also waits for pairing, but the app sends a synced report every second while it runs (line 648), and each one resolves the future once the app is paired (line 662). Playback can only hang if the app never reports sync and pairing also takes longer than 3s. Pairing uses a token the server already holds, so that is unlikely in normal use. The test edit reflects the new rule that the app must be connected and paired.",
     "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
     "line": 671
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The _on_stream_start docstring still says the app connects with the same client_id, and the _launch_sendspin_app docstring still says it sends the config, which now follows the identity reply.",
+    "reason": "The _on_stream_start docstring still says the app connects with the same client_id. The _launch_sendspin_app docstring (line 770) still says it sends the server config, but it now asks the app for its identity (line 831).",
     "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
     "line": 719
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "After a refusal, _cast_app_was_active goes back to False, so on_cast_status_changed calls _identify_running_app again on every receiver status. That only costs extra messages and doesn't change playback.",
+    "reason": "After a foreign app is refused, _cast_app_was_active goes back to False. Every later receiver status from the device (player.py:829) then sends identify again. The cost is one small message per status update, with no effect on playback.",
     "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
     "line": 620
    }
@@ -45,12 +45,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This moves Sendspin over Cast to sendspin-js 6. After each launch, the server asks the receiver for its key and pairing token, binds that key to the speaker's Sendspin output and pairs the receiver, so Cast speakers keep working with \"Allow legacy clients\" off. Playback waits until the receiver is paired. After a restart, a receiver that is still running is taken over only when it reports the stored key. The design is clear, tests cover the new pairing and takeover paths, and the description reports runs on three real devices.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This moves Sendspin over Cast to sendspin-js 6. After each launch, the server asks the receiver for its key and pairing token, binds the key to the speaker's Sendspin output and pairs the receiver. Cast speakers then keep working with \"Allow legacy clients\" off, and playback waits until the receiver is paired. After a restart, a receiver that is still running is taken over only when it reports the stored key. The design is clear, tests cover the new pairing and takeover paths, and the description reports runs on three real devices.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Chromecast or other Google Cast device",
+   "device": "Google Cast speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -61,9 +61,9 @@
     "draft": null
    }
   },
-  "summary": "Sendspin over Cast moves to sendspin-js 6 with key binding and token pairing. Only minor points remain, and the description confirms tests on real devices."
+  "summary": "No findings need a change: one is downgraded to minor and two are confirmed as minor. The PR was tested on real Cast devices and has no linked spec."
  },
- "request_id": "server-8846-issue-7561142411",
- "seconds": 93.42789450899998,
- "credits": 48.29362
+ "request_id": "server-8846-push-33a90bde93a1",
+ "seconds": 100.56315064,
+ "credits": 58.50826
 }
