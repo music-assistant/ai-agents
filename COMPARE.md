@@ -1,4 +1,4 @@
-# Compare, 2026-12-09 22:19 UTC
+# Compare, 2026-12-09 23:18 UTC
 
 - PRs compared: 57
 - Carried over: 27
@@ -72,6 +72,7 @@ Backport agreeing: 26, differing: 4
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
 | frontend#3607 | board offer | - | would do |
+| server#8855 | board offer | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
@@ -169,7 +170,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8842
 - server#8845
 - server#8846
-- server#8852
 - server#8857
 - server#8858
 - server#8859
