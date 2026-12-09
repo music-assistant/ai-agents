@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ef740e356caba38d49017859091a84f0b71d2867",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 1267,
+   "explanation": "When a barcode's releases all share one release group, the release is now taken even if neither title nor primary artist matches. A barcode a service misassigns, for example on a reissue or compilation, would then link the library album to another artist's album and its provider copies. The ISRC path in this file still checks the credited artist for the same reason.",
+   "fix": "For one-album barcodes, relax the check rather than drop it: accept when the title or the primary artist matches, e.g. `compare_album_name(...) or _credits_primary_artist(...)`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change is private to the MusicBrainz provider: `_release_by_barcode` has one caller, `_identify_release`, so no shared code or other provider relies on the old title/artist check.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 1386
+  }
+ ],
+ "unread": [],
+ "summary": "Accepting a barcode whose releases are all in one release group, without checking title or artist, is a small, tested change. The only point is that it drops all protection against barcodes a service misassigns.",
+ "request_id": "server-8832-push-ef740e356cab",
+ "seconds": 63.906366137999996,
+ "credits": 28.00072
+}
