@@ -1080,6 +1080,40 @@ def test_an_approve_on_a_head_with_conflicts_says_it_doesnt_merge(gh):
     assert entry(gh)["verdict"] == "almost-ready"
 
 
+def test_an_approve_the_review_holds_back_names_its_findings_criticals_first(gh):
+    request = approve_request(gh)
+    routine_review(gh, "The review.")
+    # As on server#8773: every leg was reused, so the judge's findings can't go out in a follow-up
+    reused = {leg: {**result, "seconds": 0, "credits": 0, "reused": True} for leg, result in RESULTS.items()}
+    files = artifact(("problem", 2, "Nothing guards it."), ("critical", 3, "It drops the queue."), ("minor", 2, "A nit."),
+                     results={leg: None for leg in RESULTS}, reused=reused)
+    assert act(gh, files, request) == "done"
+    (line,) = issue_posts(gh)
+    assert (f"I can't approve this commit: the review finds a critical at {P}:3: It drops the queue; "
+            f"the review finds a problem at {P}:2: Nothing guards it.") in line["body"]
+    assert entry(gh)["blocked"] == [review_act.NOT_READY]  # the record keeps its fixed words
+
+
+def test_an_approve_on_an_unmet_requirement_names_it(gh):
+    request = approve_request(gh)
+    routine_review(gh, "The review.")
+    judge = judged(RID, review_judge.with_handed_over(RESULTS, artifact()["gathered.json"]), ("minor", 2, "A nit."))
+    judge["spec"] = [{"requirement": "Show the intro first.", "status": "partly-met", "evidence": "queue_loader.py:9"},
+                     {"requirement": "Keep the outro.", "status": "met", "evidence": "queue_loader.py:12"}]
+    assert act(gh, artifact(judge=judge), request) == "done"
+    (line,) = issue_posts(gh)
+    assert "I can't approve this commit: the review finds a requirement partly met: Show the intro first." in line["body"]
+
+
+def test_an_approve_the_judge_calls_not_ready_without_a_finding_keeps_the_fixed_reason(gh):
+    request = approve_request(gh)
+    routine_review(gh, "The review.")
+    judge = judged(RID, review_judge.with_handed_over(RESULTS, artifact()["gathered.json"]), ("minor", 2, "A nit."), verdict="not-ready-yet")
+    assert act(gh, artifact(judge=judge), request) == "done"
+    (line,) = issue_posts(gh)
+    assert f"I can't approve this commit: {review_act.NOT_READY}." in line["body"]
+
+
 def test_act_reads_the_pr_again_until_github_has_worked_out_the_merge(gh, monkeypatch):
     gh.prs[KEY]["mergeable"] = None
     waits = []
