@@ -6,33 +6,33 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The fallback now only fires once the receiver is connected and paired. The receiver reports clock-synchronized every second and each report re-checks readiness (_on_cast_synced -> _mark_cast_app_synced). Pairing starts as soon as the receiver connects, which comes just after its connected report. Playback hangs only if a receiver never reports sync and pairing takes over 3 s, which is unlikely in normal use.",
+    "reason": "The fallback now needs the receiver to be connected and paired, on purpose: it must not play to a receiver that isn't paired. The receiver reports its clock as synced every second, and _mark_cast_app_synced resolves once it's paired, so the wait only runs to the timeout for a receiver that never reports synced and pairs more than 3s after connecting. The edited test reflects the intended behaviour.",
     "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
     "line": 671
    },
    {
     "ids": [
-     "B1"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "After a refusal _cast_app_was_active goes back to False, so on_cast_status_changed calls _identify_running_app again on each status. That only means extra requests to a foreign app, which is refused each time.",
+    "reason": "The _on_stream_start docstring still says the app connects with the same client_id, and the _launch_sendspin_app docstring still says it sends the config, which now follows the identity reply.",
     "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
-    "line": 620
+    "line": 719
    },
    {
     "ids": [
-     "C2"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The _on_stream_start docstring still says the app connects with the same client_id, and the _launch_sendspin_app docstring still says it sends the server config.",
+    "reason": "After a refusal, _cast_app_was_active goes back to False, so on_cast_status_changed calls _identify_running_app again on every receiver status. That only costs extra messages and doesn't change playback.",
     "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
-    "line": 719
+    "line": 620
    }
   ],
   "spec": [],
@@ -45,12 +45,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This moves Sendspin over Cast to sendspin-js 6. After each launch, the server asks the receiver for its key and pairing token, binds that key to the speaker's Sendspin output and pairs the receiver. Cast speakers then keep working with \"Allow legacy clients\" off, and playback waits until the receiver is paired. A receiver that is still running after a restart is taken over only when it reports the stored key. The design is clear, tests cover the new pairing and takeover paths, and the description reports runs on three real devices.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This moves Sendspin over Cast to sendspin-js 6. After each launch, the server asks the receiver for its key and pairing token, binds that key to the speaker's Sendspin output and pairs the receiver, so Cast speakers keep working with \"Allow legacy clients\" off. Playback waits until the receiver is paired. After a restart, a receiver that is still running is taken over only when it reports the stored key. The design is clear, tests cover the new pairing and takeover paths, and the description reports runs on three real devices.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Google Cast speaker",
+   "device": "Chromecast or other Google Cast device",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -61,9 +61,9 @@
     "draft": null
    }
   },
-  "summary": "No blocking issues: one finding was downgraded to minor and two minor points were confirmed. The PR was tested on three real Cast devices."
+  "summary": "Sendspin over Cast moves to sendspin-js 6 with key binding and token pairing. Only minor points remain, and the description confirms tests on real devices."
  },
- "request_id": "server-8846-issue-7560780795",
- "seconds": 62.12568054899998,
- "credits": 35.66918
+ "request_id": "server-8846-issue-7561142411",
+ "seconds": 93.42789450899998,
+ "credits": 48.29362
 }
