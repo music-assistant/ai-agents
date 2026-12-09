@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "86c0d26e314a435cfbde5b00b330072461067727",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/player.py",
+   "line": 2668,
+   "explanation": "`_provider_protocol_priority` takes an untyped `object` and uses `getattr`/`isinstance` checks only so that MagicMock providers in the tests are handled; its comment even says so. The production path always passes a `PlayerProvider` or `None`, so the code could read `provider.protocol_priority` directly, and the tests should mock providers properly instead.",
+   "principle": "Prefer the simplest solution that works, and keep test concerns and mentions of tests out of production code.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6429#issuecomment-5823842791"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/bridge_manager.py",
+   "line": 845,
+   "explanation": "`_get_connections` used to list only the bridge domains. It now also lists every switched-on protocol whose provider isn't loaded, of any domain (DLNA, Sonos, HA and so on). `_is_only_connection` also calls it, so if such a provider fails to load and stays down, a protocol that stops qualifying no longer has its Sendspin output removed for good. Consider leaving out connections whose provider failed to load (`load_failed`) in `_is_only_connection`.",
+   "principle": "Fix a problem at its root and owning location, without widening a shared helper in a way that changes what its other callers do.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/README.md",
+   "line": 359,
+   "explanation": "The README says when a protocol whose provider is still loading comes first. It doesn't cover the new rule that a stored carrier whose provider failed to load comes last and gives up the output to a bridge that is present. That behaviour is only documented in the `select_carrier` docstring.",
+   "principle": "A change that makes a controller or provider README incomplete must update it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/config/test_http_streaming_entries.py",
+   "line": 23,
+   "explanation": "The same `_PushedProtocol` test helper (a `MockProtocol` with `uses_http_streaming` returning False) is defined three times, in `test_http_streaming_entries.py`, `test_config_protocol_defaults.py` and `test_playback_quality_entry.py`. Define it once in `tests/common.py` next to `MockProtocol`.",
+   "principle": "Prefer reusing shared helpers and moving duplicated logic into one place instead of repeating it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  }
+ ],
+ "request_id": "server-8853-issue-7564614183",
+ "seconds": 389.335086229,
+ "credits": 171.39882
+}
