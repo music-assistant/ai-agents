@@ -9,19 +9,19 @@
      "B1",
      "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Rows without filters keep the old path (filters default to {}). Only a filtered row's View all on the public web app with a one-release-behind server is affected. The standards accept small differences there and ask for a MIN_SERVER_SCHEMA_VERSION bump only when the previous stable server would break outright, so this doesn't call for a bump.",
-    "file": "src/components/discover/utils/rowBrowse.ts",
-    "line": 15
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Filtered rows now send `discover://<prov>/<id>?providers=\u2026&hide_played=true`. Only a server with music-assistant/server#8780 understands that suffix. The public web app can still connect to the previous stable server, which would treat the suffix as part of the row id. `MIN_SERVER_SCHEMA_VERSION` is still 113. The repo standard says to raise it when the previous stable server would break, and backlog #532 lists raising it as a requirement. Raising the minimum version is not a schema_version gate, so the frontend-never-gates-on-schema-version rule allows it.",
+    "file": "src/plugins/api/index.ts",
+    "line": 129
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "Storing a failed first load as empty is existing behaviour at the fetch site. The PR only adds an edit-mode note, so a failed load reading as empty is a small wording issue.",
+    "reason": "When a row's first load fails, the existing code stores it as empty. The new edit-mode text then says Discover hides the row until it has items, without saying that loading failed. This is cosmetic and doesn't happen in normal use.",
     "file": "src/components/HomeWidgetRows.vue",
     "line": 960
    }
@@ -33,9 +33,16 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @pierosavi! A Discover row's \"View all\" now keeps the row's source and \"hide fully played\" filters, and the Browse breadcrumb, folder lookup and listing settings ignore them. A row that loaded empty gets no link, and edit mode explains why such a row is hidden on Discover. When two rows share a title, the link names the source for screen readers. The path handling keeps a row id with its own question mark whole, and tests cover the new helpers. It depends on music-assistant/server#8780.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
-  "inline": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @pierosavi! A Discover row's \"View all\" now keeps the row's source and \"hide fully played\" filters. The Browse breadcrumb and listing settings ignore those filters. Empty rows lose their link, and edit mode explains why they're hidden. When two rows share a title, the link names the source for screen readers. The path handling is careful and the new helpers have tests. One thing is still needed before older servers are safe.\n\n**Requested changes**\n\n1. [PROBLEM] A filtered row's \"View all\" path now ends in `?providers=\u2026&hide_played=true` (`src/components/discover/utils/rowBrowse.ts:26`). Only a server with music-assistant/server#8780 understands that suffix. The public web app can still connect to the previous stable server, which would read the suffix as part of the row id, so \"View all\" breaks for every filtered row. Please raise `MIN_SERVER_SCHEMA_VERSION` in `src/plugins/api/index.ts:129` to the schema version of the server release that ships #8780, as the [frontend standard](https://github.com/music-assistant/frontend/pull/2078#discussion_r3564947194) asks. Backlog item #532 lists this step too.",
+  "inline": [
+   {
+    "file": "src/components/discover/utils/rowBrowse.ts",
+    "line": 26,
+    "body": "[PROBLEM] Only a server with music-assistant/server#8780 understands this filter suffix. The previous stable server, which the public web app can still reach, would read it as part of the row id. Please raise `MIN_SERVER_SCHEMA_VERSION` in `src/plugins/api/index.ts` (line 129) to the schema version of that server release.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -50,9 +57,9 @@
     "draft": null
    }
   },
-  "summary": "Bug fix that keeps a Discover row's filters on its View all page. Two minor points, no requested changes."
+  "summary": "One problem: `MIN_SERVER_SCHEMA_VERSION` isn't raised, so filtered \"View all\" links break on the previous stable server. The rest looks good."
  },
- "request_id": "frontend-3608-refresh-697b03b0568b-2612090945",
- "seconds": 51.20592061000002,
- "credits": 27.9287
+ "request_id": "frontend-3608-refresh-697b03b0568b-2612091044",
+ "seconds": 68.15195742300001,
+ "credits": 32.70602
 }
