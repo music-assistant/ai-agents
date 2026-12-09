@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5bde569ca029ddbf665d5aa8633eb11daf948171",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The removed announcement check in _handle_sleep_timer could never run. Its only path is on_player_update, which returns early for the same player while ATTR_ANNOUNCEMENT_IN_PROGRESS is set, before it calls _update_queue_from_player.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1868
+  },
+  {
+   "fact": "The announcement clears the player's flag before it calls release_after_announcement, so the sleep timer then runs as a normal update, the same as before.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 417
+  },
+  {
+   "fact": "_update_queue_from_player has a single caller, the guarded on_player_update.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1884
+  },
+  {
+   "fact": "Dropping the clear() stub from the TYPE_CHECKING contract is safe because no mixin calls self.clear(); the real method is still on the controller.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1097
+  },
+  {
+   "fact": "The four enqueue settings whose texts were removed are all hidden=True, like collection and sound_effect, which already have no strings.",
+   "file": "music_assistant/controllers/player_queues/config.py",
+   "line": 218
+  },
+  {
+   "fact": "_start_item_matches is a module-level function only moved within media_resolver.py, so its calls still resolve when they run.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 1613
+  }
+ ],
+ "unread": [],
+ "summary": "A clean tidy-up with no behavior change: the removed sleep-timer announcement check was unreachable behind the guard in on_player_update, and the rewritten test now covers that guard. No schema numbers change, and none need to.",
+ "request_id": "server-8838-issue-7547469077",
+ "seconds": 68.53805780100001,
+ "credits": 49.86892
+}
