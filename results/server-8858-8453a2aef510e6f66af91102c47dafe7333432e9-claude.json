@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8453a2aef510e6f66af91102c47dafe7333432e9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/audio_sources.py",
+   "line": 72,
+   "explanation": "The provider-facing methods `get_audio_source_session`, `update_source_metadata`, `update_source_options` and `refresh_source` are removed with no fallback. A custom provider maintained outside this repository that still calls one of them will fail with an AttributeError at runtime on the first metadata or options push.",
+   "fix": "Keep thin deprecated aliases on the players controller that forward to `self.audio_sources` for one release, or label the PR as a breaking change so release notes mention it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/audio_source_sessions.py",
+   "line": 180,
+   "explanation": "The new class calls the controller's private `_drop_fake_pause` through `mass.players`. The sessions are therefore still tied to the internals of the controller the PR separates them from.",
+   "fix": "Expose a small public hook on the controller for the eviction, or have `claim` return the evicted player ids and let the controller do the cleanup."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No code in repo/ still calls the removed names (`get_audio_source_session`, `update_source_metadata`, `update_source_options`, `refresh_source`, `claim_audio_source_session`, `_start/_end_audio_source_session` or `players._source_sessions`). Every server, provider and test caller now goes through `mass.players.audio_sources`.",
+   "file": "music_assistant/controllers/players/controller.py",
+   "line": 149
+  },
+  {
+   "fact": "The moved methods match the old mixin code line for line; only `self.` becomes `self.mass.players.` for the logger, `trigger_player_update` and `_drop_fake_pause`. Session behaviour, eviction on claim and the rejection rules are unchanged.",
+   "file": "music_assistant/controllers/players/audio_source_sessions.py",
+   "line": 154
+  },
+  {
+   "fact": "`audio_sources` is a new attribute and clashes with no existing method or attribute on the players controller.",
+   "file": "music_assistant/controllers/players/base.py",
+   "line": 85
+  }
+ ],
+ "unread": [],
+ "summary": "The PR moves the code as it was and updates every caller in the repository, and no schema numbers are involved. Two minor points: the removed method names break providers kept outside this repository without warning, and the new class still calls a private method of the controller.",
+ "request_id": "server-8858-issue-7564637682",
+ "seconds": 79.704648375,
+ "credits": 81.0123
+}
