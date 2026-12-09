@@ -1,9 +1,9 @@
-# Compare, 2026-12-09 21:19 UTC
+# Compare, 2026-12-09 22:19 UTC
 
-- PRs compared: 56
+- PRs compared: 57
 - Carried over: 27
-- Verdicts agreeing: 25, differing: 4
-- Statuses agreeing: 23, differing: 6
+- Verdicts agreeing: 27, differing: 3
+- Statuses agreeing: 23, differing: 7
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -58,16 +58,16 @@
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
 | server#8768 | attention_since | 2026-12-09T10:09:22Z | 2026-12-08T14:11:37Z |
 | server#8774 | badges | merge together with frontend#3607 | - |
-| server#8841 | verdict | almost ready | - |
-| server#8841 | status | needs maintainer attention | - |
-| server#8841 | reviewed_head_sha | db6ece69692e32c2f1d5877f89f4b7a8fbaab94c | - |
-| server#8841 | attention_since | 2026-12-09T14:34:57Z | - |
-| server#8841 | badges | approve requested, hardware test unconfirmed | - |
 | server#8848 | badges | maintainer merges | - |
+| server#8854 | status | needs maintainer attention | waiting for author |
+| server#8854 | attention_since | 2026-12-09T21:22:40Z | - |
+| server#8854 | badges | hardware test on a different commit | - |
+| server#8855 | status | waiting for author | draft |
+| server#8855 | badges | hardware test not confirmed | - |
 
 ## Actions
 
-Backport agreeing: 26, differing: 3
+Backport agreeing: 26, differing: 4
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -77,7 +77,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- mobile-app#1518
 
 ## Only here
 
@@ -166,13 +165,11 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8835
 - server#8837
 - server#8838
+- server#8841
 - server#8842
 - server#8845
 - server#8846
 - server#8852
-- server#8853
-- server#8854
-- server#8855
 - server#8857
 - server#8858
 - server#8859
