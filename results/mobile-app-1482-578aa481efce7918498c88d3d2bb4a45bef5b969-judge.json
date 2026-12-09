@@ -1,0 +1,155 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "578aa481efce7918498c88d3d2bb4a45bef5b969",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B3",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Accurate: the View all screen applies clientSorted after select, and ARTIST_TRACKS defaults to NAME, so it shows A\u2013Z. But the list is still correct and user-sortable, and it matches the artist Tracks tab. The earlier review and the maintainer accepted the ARTIST_TRACKS context, so this is a nice-to-have.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemList.kt",
+    "line": 61
+   },
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The `?: return null` followed by `return items` does nothing, and the private helper's KDoc is three lines. This is style only.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+    "line": 157
+   },
+   {
+    "ids": [
+     "A3",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The four-line comment repeats the helper's KDoc and architecture.md. This is style only.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+    "line": 142
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Drop the separate Tracks row. Make Top tracks fall back to the library artist's own tracks, newest first, with no fallback for a provider artist.",
+    "raised_by": [
+     "pullreview-6200425300"
+    ],
+    "settled_by": [
+     "issue-7466310531"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Make View all on the fallback open ItemList.ArtistTracks(artistId).",
+    "raised_by": [
+     "pullreview-6200425300"
+    ],
+    "settled_by": [
+     "issue-7466310531"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add tests for the ItemList.ArtistTracks sort context and requests in ItemListSortContextTest.",
+    "raised_by": [
+     "pullreview-6200425300"
+    ],
+    "settled_by": [
+     "issue-7466310531"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a ViewModel test for the empty-top-tracks fallback.",
+    "raised_by": [
+     "pullreview-6200425300"
+    ],
+    "settled_by": [
+     "issue-7466310531"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Update the Artist rows paragraph in .claude/architecture.md.",
+    "raised_by": [
+     "pullreview-6200425300"
+    ],
+    "settled_by": [
+     "issue-7466310531"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move the newest-first order into ItemList.select so reloads keep it, drop the copy in libraryTrackFallback, and add a select test case.",
+    "raised_by": [
+     "issue-7466310531"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Load the row for library artists only, to avoid the per-release artist_tracks fan-out on server 2.10.x.",
+    "raised_by": [
+     "pullreview-6199191194"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "View all must not send a provider artist id to the library.",
+    "raised_by": [
+     "pullreview-6199191194"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Newest-first order is lost when the row reloads.",
+    "raised_by": [
+     "pullreview-6201836422"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MF1DD! When a library artist has no top tracks, the Top tracks row now shows the artist's own library tracks, newest first by album year. Provider artists get no fallback, so there are no per-release requests on server 2.10.x. The order now lives in `ItemList.select`, so a reload keeps it, and \"View all\" asks the library for the same list. The new tests cover the request, the order and the ViewModel fallback for both kinds of artist.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. CI is the first build, so check that the new `ArtistDetailsViewModelTest` compiles and passes there.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The bug fix for artists with only loose tracks is sound, and only minor style and sort-default points remain. The maintainer still has to confirm the change he asked for."
+ },
+ "request_id": "mobile-app-1482-push-578aa481efce",
+ "seconds": 91.09500157899998,
+ "credits": 46.78104
+}
