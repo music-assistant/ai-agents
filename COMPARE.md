@@ -1,9 +1,9 @@
-# Compare, 2026-12-09 08:26 UTC
+# Compare, 2026-12-09 09:23 UTC
 
-- PRs compared: 69
+- PRs compared: 70
 - Carried over: 28
-- Verdicts agreeing: 36, differing: 5
-- Statuses agreeing: 33, differing: 8
+- Verdicts agreeing: 29, differing: 13
+- Statuses agreeing: 27, differing: 15
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -35,11 +35,6 @@
 | server#6949 | size | - | XL |
 | server#6949 | reviewed_head_sha | 1b1b04ba61e16ce2d24fcd484f1a15b04a9f47a2 | - |
 | server#6949 | badges | - | first-time contributor, not reviewed on this head |
-| server#7234 | verdict | not ready yet | - |
-| server#7234 | status | waiting for author | draft |
-| server#7234 | reviewed_head_sha | 051a56c07bf5441cd59c75cc3f54aca925c301ec | - |
-| server#7234 | attention_since | 2026-10-27T15:05:51Z | - |
-| server#7234 | badges | - | first-time contributor, not reviewed on this head |
 | server#7445 | status | - | draft |
 | server#7445 | size | - | L |
 | server#7445 | badges | - | first-time contributor, not reviewed on this head |
@@ -68,25 +63,60 @@
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
-| server#8773 | status | waiting for author | needs maintainer attention |
-| server#8773 | attention_since | - | 2026-11-13T14:15:09Z |
+| server#8772 | verdict | ready to merge | - |
+| server#8772 | status | needs maintainer attention | - |
+| server#8772 | reviewed_head_sha | 9c593bcdc579d4567006ad02fb388b9c7544ca24 | - |
+| server#8772 | attention_since | 2026-12-09T08:07:25Z | - |
+| server#8772 | badges | approve requested | - |
 | server#8774 | badges | merge together with frontend#3607 | - |
 | server#8780 | badges | frontend#3608 depends on it | - |
+| server#8791 | verdict | ready to merge | - |
+| server#8791 | status | needs maintainer attention | - |
 | server#8791 | size | M | L |
-| server#8791 | badges | maintainer approved | - |
-| server#8798 | badges | maintainer approved | - |
-| server#8800 | badges | maintainer approved | - |
-| server#8801 | badges | maintainer approved | - |
-| server#8802 | badges | maintainer approved | - |
-| server#8808 | badges | maintainer approved | - |
-| server#8809 | badges | maintainer approved | - |
-| server#8814 | badges | maintainer approved | - |
-| server#8831 | attention_since | 2026-12-09T02:51:55Z | 2026-12-09T03:59:49Z |
-| server#8831 | badges | maintainer approves | first-time contributor, maintainer approved |
+| server#8791 | reviewed_head_sha | b635c5a1d6352e9c13858b55785bd25154107763 | - |
+| server#8791 | attention_since | 2026-12-08T23:38:24Z | - |
+| server#8791 | badges | approve requested, maintainer approved | - |
+| server#8798 | verdict | ready to merge | - |
+| server#8798 | status | needs maintainer attention | - |
+| server#8798 | reviewed_head_sha | 390ac402f5aee151df2d812dd18bfea0a488449f | - |
+| server#8798 | attention_since | 2026-12-08T23:54:43Z | - |
+| server#8798 | badges | approve requested, maintainer approved | - |
+| server#8800 | verdict | ready to merge | - |
+| server#8800 | status | needs maintainer attention | - |
+| server#8800 | reviewed_head_sha | b60d3c63e1c0ad9515d5ca1ba4240c7c0b362b8e | - |
+| server#8800 | attention_since | 2026-12-09T00:07:44Z | - |
+| server#8800 | badges | approve requested, maintainer approved | - |
+| server#8801 | verdict | ready to merge | - |
+| server#8801 | status | needs maintainer attention | - |
+| server#8801 | reviewed_head_sha | 1b5722dd4dfc371330bfab5c49e27d8093ec4ad8 | - |
+| server#8801 | attention_since | 2026-12-09T00:38:40Z | - |
+| server#8801 | badges | approve requested, maintainer approved | - |
+| server#8802 | verdict | ready to merge | - |
+| server#8802 | status | needs maintainer attention | - |
+| server#8802 | reviewed_head_sha | f7c9ddce262e6ece28be068f386f193f0d1e82c1 | - |
+| server#8802 | attention_since | 2026-12-09T00:14:07Z | - |
+| server#8802 | badges | approve requested, maintainer approved | - |
+| server#8808 | verdict | ready to merge | - |
+| server#8808 | status | needs maintainer attention | - |
+| server#8808 | reviewed_head_sha | 7b2474129c93bc5d488467d319b058a985091cf1 | - |
+| server#8808 | attention_since | 2026-12-09T00:14:36Z | - |
+| server#8808 | badges | approve requested, maintainer approved | - |
+| server#8809 | verdict | ready to merge | - |
+| server#8809 | status | needs maintainer attention | - |
+| server#8809 | reviewed_head_sha | 495e9ee96343938508e25b1c9a9c58df34842263 | - |
+| server#8809 | attention_since | 2026-12-09T00:09:55Z | - |
+| server#8809 | badges | approve requested, maintainer approved | - |
+| server#8814 | verdict | ready to merge | - |
+| server#8814 | status | needs maintainer attention | - |
+| server#8814 | reviewed_head_sha | 980a4162cc4015682a47c3986de4f61b73e6e10b | - |
+| server#8814 | attention_since | 2026-12-09T00:30:49Z | - |
+| server#8814 | badges | approve requested, maintainer approved | - |
+| server#8831 | attention_since | 2026-12-09T08:19:05Z | 2026-12-09T03:59:49Z |
+| server#8831 | badges | - | first-time contributor |
 
 ## Actions
 
-Backport agreeing: 35, differing: 6
+Backport agreeing: 37, differing: 5
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -96,11 +126,12 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
+- frontend#3611
+- server#8806
 
 ## Only here
 
 - frontend#3369
-- frontend#3611
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -171,18 +202,15 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8763
 - server#8766
 - server#8771
-- server#8772
 - server#8777
 - server#8779
 - server#8781
 - server#8786
 - server#8788
-- server#8790
 - server#8793
 - server#8796
 - server#8799
 - server#8803
-- server#8806
 - server#8811
 - server#8812
 - server#8813
@@ -194,4 +222,3 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8821
 - server#8822
 - server#8823
-- server#8832
