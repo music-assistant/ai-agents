@@ -1,12 +1,16 @@
-# Compare, 2026-12-09 05:22 UTC
+# Compare, 2026-12-09 06:32 UTC
 
-- PRs compared: 69
+- PRs compared: 70
 - Carried over: 28
-- Verdicts agreeing: 35, differing: 6
-- Statuses agreeing: 33, differing: 8
+- Verdicts agreeing: 36, differing: 6
+- Statuses agreeing: 33, differing: 9
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
+| client#383 | verdict | ready to merge | - |
+| client#383 | status | needs maintainer attention | - |
+| client#383 | reviewed_head_sha | 996bd4aef8de107df62a3fede3ec8309da7d6e05 | - |
+| client#383 | attention_since | 2026-12-09T02:45:36Z | - |
 | client#383 | badges | maintainer merges | - |
 | frontend#2896 | size | - | M |
 | frontend#2896 | badges | - | not reviewed on this head |
@@ -19,6 +23,7 @@
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
 | frontend#3607 | badges | merge together with server#8774 | - |
 | frontend#3608 | badges | waits on server#8780 | - |
+| frontend#3610 | badges | maintainer merges | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -53,20 +58,17 @@
 | server#7826 | badges | - | not reviewed on this head |
 | server#7858 | size | - | XL |
 | server#7858 | badges | - | not reviewed on this head |
-| server#7871 | status | draft (not reviewed) | waiting for author |
-| server#7871 | size | - | M |
-| server#7871 | badges | - | not reviewed on this head |
+| server#7871 | badges | reviewed on Actions | spec 1/1 |
 | server#7872 | size | - | XL |
 | server#7872 | badges | - | not reviewed on this head |
 | server#7873 | size | - | XL |
 | server#7873 | badges | - | not reviewed on this head |
 | server#7874 | size | - | XL |
 | server#7874 | badges | - | not reviewed on this head |
-| server#7901 | verdict | ready to merge | - |
+| server#7901 | status | needs maintainer attention | waiting for author |
 | server#7901 | size | L | M |
-| server#7901 | reviewed_head_sha | 0a7ec58179d4b5879fbdc0d92640bbf6e6388af5 | - |
-| server#7901 | attention_since | 2026-11-18T05:53:00Z | - |
-| server#7901 | badges | - | first-time contributor, not reviewed on this head |
+| server#7901 | attention_since | 2026-12-08T14:40:10Z | - |
+| server#7901 | badges | reviewed on Actions | first-time contributor |
 | server#8449 | verdict | almost ready | ready to merge |
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
@@ -89,7 +91,7 @@
 
 ## Actions
 
-Backport agreeing: 36, differing: 5
+Backport agreeing: 36, differing: 6
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -103,7 +105,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 ## Only here
 
 - frontend#3369
-- frontend#3610
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -197,3 +198,4 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8821
 - server#8822
 - server#8823
+- server#8832
