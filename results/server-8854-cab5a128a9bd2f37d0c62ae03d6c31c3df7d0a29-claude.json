@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cab5a128a9bd2f37d0c62ae03d6c31c3df7d0a29",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`snapshot` no longer sets `saved.fade_ordered_until` itself, but `to_cache` already writes `fade_ordered_until` and `from_cache` reads it back, so the snapshot keeps the same value.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 198
+  },
+  {
+   "fact": "`restore` now also sets `smart_shuffle_active` through `_put_content_state`. `is_smart_shuffle_active` reads only `is_dynamic`, `shuffle_enabled` and the smart-shuffle setting, and both are set before it runs, so the value is correct.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 577
+  },
+  {
+   "fact": "In a transfer, `shuffle_enabled` and `is_dynamic` are now set after `_resolve_default_toggles` and `is_smart_fades_active` run. Neither of those reads them; they use the overrides, `repeat_mode` and `crossfade_enabled`, so the result is the same.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3150
+  },
+  {
+   "fact": "The only caller of snapshot and restore outside the controller, music_quiz, gets the same content and position as before, because `_position_to_keep` keeps the old three-way rule for both snapshot and transfer.",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 1811
+  }
+ ],
+ "unread": [],
+ "summary": "This is a refactor with no change in behaviour: transfer and restore now share one content step and one position rule, and the values and their order match the old code. Schema numbers are unchanged and nothing calls for a bump.",
+ "request_id": "server-8854-issue-7565940487",
+ "seconds": 89.307803599,
+ "credits": 45.78504
+}
