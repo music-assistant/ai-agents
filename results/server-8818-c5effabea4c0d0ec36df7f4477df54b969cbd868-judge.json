@@ -8,16 +8,19 @@
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7554093842",
+    "issue-7554094591"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This splits two long Player methods into smaller parts. `update_state` now passes the state effects, the change diff and the controller signal to `_apply_state_change`. The volume and mute control lookups now share one `_configured_control` helper.\n\nI checked both against the old code. The statements and their order are the same. `_apply_state_change` is the last call in `update_state`, so its early return ends at the same point as before. The shared helper returns the same values, in the same order, as both old copies.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. This is core player code, so a quick check of volume, mute and play/stop on a real player would still be good.",
+  "review": "Thanks @marcelveldt! This splits two long Player methods into smaller parts. `update_state` now hands the state effects, the change diff and the controller signal to `_apply_state_change`. The volume and mute control lookups now share one `_configured_control` helper instead of two copies of the same lines.\n\nBoth parts match the old code. The statements run in the same order. The early return in `_apply_state_change` still ends `update_state` at the same point, because it's the last call there. The shared helper returns the same values as both old copies. The lab run and the bench test on a WiiM Pro and a Chromecast Audio cover the real-hardware check.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "networked speaker",
+   "device": "WiiM or Chromecast speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -28,9 +31,9 @@
     "draft": null
    }
   },
-  "summary": "This is a refactor of the Player model with no change in behaviour, and I found no problems. A quick test on a real player is still advised."
+  "summary": "This refactor of two Player methods keeps the old behaviour, and I found nothing to fix. The lab run and a test on a real WiiM Pro and Chromecast Audio confirm the hardware check."
  },
- "request_id": "server-8818-issue-7537221103",
- "seconds": 19.197685129999996,
- "credits": 17.66076
+ "request_id": "server-8818-issue-7554095713",
+ "seconds": 24.158742501999996,
+ "credits": 18.50668
 }
