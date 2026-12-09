@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "578aa481efce7918498c88d3d2bb4a45bef5b969",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemList.kt",
+   "line": 61,
+   "explanation": "`ItemList.ArtistTracks` reuses `SubItemContext.ARTIST_TRACKS`, which only offers NAME and DURATION and defaults to NAME. `ItemListViewModel` runs `select()` and then `clientSorted(sortOption, sortContext)`, so 'View all' re-sorts the fallback A\u2013Z and loses the newest-first order the row shows. That context's remembered sort is also already used by the artist Tracks tab, while the codebase gives each artist 'View all' list its own context so each list keeps its own remembered sort.",
+   "principle": "Fix a problem at its root cause and in the place that owns it; the 'reload keeps the order' fix in `select()` is undone by the sort step that runs after it on the View all screen.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+   "line": 157,
+   "explanation": "`libraryTrackFallback()` is a single-use private helper. Its `?: return null` followed by `return items` does nothing, and its three-line docstring repeats internals (the `ItemList.select` ordering). It could be one inline expression, `artist.takeIf { it.isLibraryItem }?.let { fetchArtistItemsUseCase.run(listOf(ItemList.ArtistTracks(it.itemId))) }`, using the `loadSections` parameter instead of the constructor's `artist`.",
+   "principle": "Prefer the simplest solution, and don't add an abstraction for logic with one consumer; private-method docstrings stay to one line.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+   "line": 142,
+   "explanation": "This four-line comment repeats the helper's docstring and `.claude/architecture.md`, and explains a simple `?:` fallback. One line or none would do.",
+   "principle": "Comment only complex blocks, and keep comments short where one or two lines would do.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1482-push-578aa481efce",
+ "seconds": 101.66948883100002,
+ "credits": 58.25586
+}
