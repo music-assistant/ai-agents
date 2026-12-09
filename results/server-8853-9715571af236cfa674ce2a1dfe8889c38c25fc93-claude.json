@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9715571af236cfa674ce2a1dfe8889c38c25fc93",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/bridge_manager.py",
+   "line": 841,
+   "explanation": "Any switched-on protocol whose provider is missing from `mass._providers` now gets priority None and sorts ahead of every loaded bridge. A provider that failed setup or was unloaded with an error stays enabled in config but is never registered. So when it is the stored carrier, for example Chromecast, `select_carrier` keeps picking it over an attached, qualifying squeezelite or AirPlay bridge, and the player has no working Sendspin output until that provider loads. Before this PR, `BRIDGE_ORDER` let a better-ranked attached bridge take over.",
+   "fix": "Put unloaded providers first only while they are actually loading (for example, check the provider ready event or the start-up phase). Otherwise sort them last, or by the stored carrier's domain."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/player.py",
+   "line": 1600,
+   "explanation": "A detached output protocol now ranks by `get_provider(provider_id)` without `return_unavailable`. If its provider isn't loaded or available, it falls back to 100 instead of its built-in rank (AirPlay 10, DLNA 50), so the unavailable outputs in the list can come out in a different order than before.",
+   "fix": "Pass return_unavailable=True so a registered but unavailable provider keeps its declared rank."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/player.py",
+   "line": 2665,
+   "explanation": "`_provider_protocol_priority` uses getattr with type checks only so that mocked providers in tests work. Production code works around test doubles here, while every real `PlayerProvider` already has the `protocol_priority` ClassVar.",
+   "fix": "Read provider.protocol_priority directly and give the test mocks a real value, as MockProvider already does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "None of `NON_HTTP_PROVIDERS`, `PROTOCOL_PRIORITY` or `BRIDGE_ORDER` is referenced anywhere in repo/ any more; the migrations use frozen local copies.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 189
+  },
+  {
+   "fact": "The player split migration keeps the old priorities through its own frozen `LEGACY_PROTOCOL_PRIORITY`, so the migration output doesn't change.",
+   "file": "music_assistant/controllers/config/player_split.py",
+   "line": 63
+  },
+  {
+   "fact": "Every protocol class of the airplay, sendspin and snapcast providers inherits from `AirPlayPlayer`, `SendspinBasePlayer` or `SnapCastPlayer`, which all override `uses_http_streaming`. The HTTP config entries therefore stay as they were for those domains.",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 1295
+  },
+  {
+   "fact": "The built-in provider priorities (10/20/30/40/50) and bridge priorities (squeezelite 10, AirPlay 20, Chromecast 30) match the old tables, so loaded built-in providers keep their order.",
+   "file": "music_assistant/providers/sendspin/bridge_manager.py",
+   "line": 778
+  }
+ ],
+ "unread": [],
+ "summary": "The refactor keeps the built-in ordering, but a stored Sendspin carrier whose provider failed to load now blocks loaded, better-ranked bridges indefinitely. There are also two minor points about the priority lookup.",
+ "request_id": "server-8853-issue-7564136502",
+ "seconds": 204.627252059,
+ "credits": 86.21322
+}
