@@ -12,7 +12,7 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "`target_station = station_id or entity_id` sends the Ynison wave session id to yandex_music `get_rotor_station_tracks`. That function expects a station id such as `user:onyourwave` and uses it as the `_get_wave_state` key and as the rotor session seed. Wave refills break, and every new session id leaves another wave state behind.",
+    "reason": "Already decided on this same head: the Ynison wave session id is passed as the rotor station id, which yandex_music uses as the wave-state key and session seed, so refills fail.",
     "file": "music_assistant/providers/yandex_ynison/provider.py",
     "line": 2282
    },
@@ -22,9 +22,62 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "`_handle_cmd_volume_set` raises `UnsupportedFeaturedException` for players without volume control (volume.py:540). Only `PlayerCommandFailed` and `PlayerUnavailableError` are caught, and `_apply_device_volume` runs before playback handling (provider.py:1157), so a volume change from the phone aborts state handling for that frame.",
+    "reason": "Already decided on this same head: only PlayerCommandFailed and PlayerUnavailableError are caught around cmd_volume_set, so UnsupportedFeaturedException aborts state handling.",
     "file": "music_assistant/providers/yandex_ynison/provider.py",
     "line": 1544
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The options are indeed unused (send_full_state is called without arguments at line 1293, update_volume_info only with a level), but they are small keyword defaults with no behaviour risk.",
+    "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+    "line": 994
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The removals are dead code with no other references and are listed in the description; it is cleanup inside the same provider, not a risky unrelated change.",
+    "file": "music_assistant/providers/yandex_ynison/constants.py",
+    "line": null
+   },
+   {
+    "ids": [
+     "A4",
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The polling branch in wait_connected exists only for a test-harness ordering, per its own comment.",
+    "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+    "line": 530
+   },
+   {
+    "ids": [
+     "A5",
+     "B4",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The '# Runtime state' comment appears twice in a row.",
+    "file": "music_assistant/providers/yandex_ynison/provider.py",
+    "line": 219
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring describes clamping, the ratio conversion and when internal state is updated, not just what the caller needs.",
+    "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+    "line": 668
    },
    {
     "ids": [
@@ -32,91 +85,42 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The watermarks are reset on clear, so a stale peer volume can be applied again when the device is reactivated. This is a narrow edge case.",
+    "reason": "Resetting both watermarks on clear can let a stale peer volume be reapplied on reactivation, but only in a narrow window.",
     "file": "music_assistant/providers/yandex_ynison/provider.py",
-    "line": 1658
-   },
-   {
-    "ids": [
-     "A2",
-     "B4",
-     "C5"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "`# Runtime state` appears on two lines in a row.",
-    "file": "music_assistant/providers/yandex_ynison/provider.py",
-    "line": 220
-   },
-   {
-    "ids": [
-     "B5",
-     "C4"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "`wait_connected` keeps a sleep-poll branch that exists only for test harnesses.",
-    "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
-    "line": 530
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "`send_full_state` is only called with no arguments (ynison_client.py:1293), and `update_volume_info` is only called with a level. The unused options are harmless optional parameters, so this is a tidy-up.",
-    "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
-    "line": 994
-   },
-   {
-    "ids": [
-     "C3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The removals are dead code with no remaining references, and they are part of the plugin's version sync (4.4.13 to 4.6.0) that the description lists. This is a small amount of churn with no behaviour risk.",
-    "file": "music_assistant/providers/yandex_ynison/constants.py",
-    "line": 69
-   },
-   {
-    "ids": [
-     "C6"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The docstring explains clamping, ratio conversion and registration state internals instead of what the caller needs to know.",
-    "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
-    "line": 665
+    "line": 1534
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Radio refills pass the Ynison wave session id as the station id; keep passing entity_id.",
+    "raised_by": [
+     "review-4864041620"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Catch UnsupportedFeaturedException in _apply_device_volume or skip volume sync for players without volume control.",
+    "raised_by": [
+     "review-4864041631"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @trudenboy! This updates the Yandex Music Connect (Ynison) plugin to 4.6.0. It adds volume sync in both directions, makes the WebSocket client and radio refills more robust, and adds good test coverage. The volume sync looks well thought out. One regression in wave refills needs fixing before this can go in, plus a smaller issue in volume handling.\n\n**Requested changes**\n\n1. [CRITICAL] Radio refills now pass the Ynison wave `session_id` to `get_rotor_station_tracks` as if it were a station id (`music_assistant/providers/yandex_ynison/provider.py:2282`). yandex_music uses that value as the wave-state key and as the rotor station seed, so My Wave and other stations stop refilling, and every new session id leaves another wave state behind. Keep passing `entity_id` as the station. If the session id is needed, add it to the provider API as a separate argument.\n2. [PROBLEM] `_apply_device_volume` only catches `PlayerCommandFailed` and `PlayerUnavailableError` (`music_assistant/providers/yandex_ynison/provider.py:1544`). For a player without volume control, `cmd_volume_set` raises `UnsupportedFeaturedException`. That aborts `_handle_ynison_state` before playback is handled, so a volume change from the phone can stop a cast from starting. Catch it too, or skip volume sync for those players.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/yandex_ynison/provider.py",
-    "line": 2282,
-    "body": "[CRITICAL] `station_id` here is the Ynison wave session id, not a rotor station id. yandex_music's `get_rotor_station_tracks` uses it as the wave-state key and as the seed for a new rotor session, so refills fail or come back empty, and every new session id leaves another wave state behind. Keep passing `entity_id` as the station.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/yandex_ynison/provider.py",
-    "line": 1544,
-    "body": "[PROBLEM] For a player without volume control, `cmd_volume_set` raises `UnsupportedFeaturedException`, which isn't caught here. It aborts `_handle_ynison_state` before `_activate_playback`. Catch it too (it's already imported), or skip volume sync for such players.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @trudenboy! This updates the Yandex Music Connect (Ynison) plugin to 4.6.0. It adds volume sync in both directions, makes the WebSocket client and radio refills more robust, and adds broad test coverage.\n\nThis commit is the same one as the earlier review, and both changes it requested are still open. Nothing new beyond those needs to change.\n\n**Requested changes**\n\n1. [CRITICAL] Radio refills still pass the Ynison wave `session_id` to `get_rotor_station_tracks` as the station id (`music_assistant/providers/yandex_ynison/provider.py:2282`), so wave stations can stop refilling. Keep passing `entity_id` as the station.\n2. [PROBLEM] `_apply_device_volume` still doesn't handle `UnsupportedFeaturedException` from `cmd_volume_set` (`music_assistant/providers/yandex_ynison/provider.py:1544`). That can abort state handling before playback starts on players without volume control.\n\nAs this plugin drives real speakers' volume, please also confirm you tried the volume sync with a phone and a real speaker.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker controlled from the Yandex Music app",
+   "device": "speaker cast to from the Yandex Music app",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -127,9 +131,9 @@
     "draft": null
    }
   },
-  "summary": "Wave refills regress because the session id is passed as the station id (critical). There is also an uncaught exception in volume sync for players without volume control."
+  "summary": "The two changes requested earlier on this same commit are still open: a critical regression in wave refills and an uncaught volume exception. Everything else is minor."
  },
- "request_id": "server-8855-push-483b4af95f5d",
- "seconds": 109.70365864500002,
- "credits": 57.54734
+ "request_id": "server-8855-issue-7566388627",
+ "seconds": 65.653654174,
+ "credits": 33.16914
 }
