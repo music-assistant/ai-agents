@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4bfb290d1429507fa4991b5a05308a11d05f3e03",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2558,
+   "explanation": "`snapshot()` builds `saved` with `from_cache(to_cache())`, which now carries `fade_ordered_until`. Copying it again by hand is redundant.",
+   "fix": "Drop the line `saved.fade_ordered_until = queue_data.fade_ordered_until`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only change to shared output is two extra keys in the `to_cache` envelope. `from_cache` reads them type-checked with defaults, so state saved before this PR restores with empty picks and no batch end. The older reader only `.get`s the keys it knows, so a downgrade still works.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 283
+  },
+  {
+   "fact": "`snapshot()` now also carries the play-next picks, but `restore()` runs `_clear`, which empties `play_next_item_ids`, and never copies them back. The music_quiz snapshot/restore flow therefore behaves as it did before.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3607
+  },
+  {
+   "fact": "`CACHE_FORMAT_VERSION` is unchanged and no DB or API schema constant needs a bump. Every number in schema.json is equal between base and merged.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 188
+  }
+ ],
+ "unread": [],
+ "summary": "This change saves the play-next picks and the Smart Fades batch end with the queue state. It reads them back defensively and includes tests and README updates. One optional cleanup: a line in `snapshot()` is now redundant.",
+ "request_id": "server-8813-issue-7535480102",
+ "seconds": 57.74290325199999,
+ "credits": 36.6449
+}
