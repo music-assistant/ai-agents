@@ -10,15 +10,15 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The loader still has its own copy of the boundary check, without the transitioning case. It handles ended queues on its own by clearing them first, so this is a maintainability point and not a bug in normal use.",
+    "reason": "queue_loader.py still has its own copy of the stopped/fake-paused boundary check and does not handle a queue that is transitioning. A start rarely overlaps an enqueue, so this is a cleanup to stop the two copies drifting apart, not a bug. queue_loader.py is also outside this PR's diff.",
     "file": "music_assistant/controllers/player_queues/queue_loader.py",
-    "line": 200
+    "line": 199
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "While a start is in progress, the item being loaded must stay locked: use committed_index while transitioning.",
+    "point": "While a start is in progress, _locked_index should return committed_index so the item being loaded stays locked.",
     "raised_by": [
      "pullreview-6251548705",
      "review-4849435375"
@@ -35,7 +35,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This fixes \"Play next\", \"Move to end\" and \"Remove\" on a stopped queue. One `_locked_index` helper now decides the boundary for moves, removals and the locked index sent to clients. It ignores what a stopped player had buffered, keeps the current item and the ones before it in place on a queue that isn't playing, frees an ended queue, and keeps the item being loaded locked while a start runs. The tests cover stopped, restored, paused, ended and starting queues well.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This fixes \"Play next\", \"Move to end\" and \"Remove\" on a stopped queue. One `_locked_index` helper now sets the boundary for moves, removals and the locked index sent to clients. It ignores what a stopped player had buffered and keeps the current item and the ones before it in place on a queue that isn't playing. It also frees an ended queue and keeps the item being loaded locked while a start runs. The tests for stopped, restored, paused, ended and starting queues are thorough.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -51,9 +51,9 @@
     "draft": null
    }
   },
-  "summary": "Clean bug fix with thorough tests. The earlier point about a start in progress is fixed, and only a minor duplication point remains."
+  "summary": "Bug fix to queue move/remove boundaries. The earlier point about a start in progress is fixed, and only a minor duplication cleanup remains, so it isn't in the review."
  },
- "request_id": "server-8801-issue-7536024641",
- "seconds": 20.83950422000001,
- "credits": 19.92782
+ "request_id": "server-8801-push-1b5722dd4dfc",
+ "seconds": 22.418038643000003,
+ "credits": 17.20866
 }
