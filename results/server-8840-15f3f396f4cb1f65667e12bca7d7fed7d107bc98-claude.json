@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "15f3f396f4cb1f65667e12bca7d7fed7d107bc98",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 433,
+   "explanation": "The new private helper `_announce_through_members` has a multi-line docstring with a parameter list. The team guidelines flag private-method docstrings longer than one line or with parameter lists.",
+   "fix": "Cut it to a one-line docstring, for example the return contract: whether any member played it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 80,
+   "explanation": "The PR says there is no behaviour change, but the description ticks 'Maintenance / chore' instead of 'Refactor (no behaviour change)'. That puts the change in the wrong slot of the release notes.",
+   "fix": "Tick the Refactor box instead of Maintenance."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The renamed method `_native_route_ignores_wanted_volume` has no callers left under the old name. Every use, in the module and in the tests, now calls `_leaves_native_route_for_volume`.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 515
+  },
+  {
+   "fact": "`_prepare_for_announcement` and `_restore_after_announcement` now take a `_RestorePoint`. Their only callers are `_play_announcement` and two tests, and all of them pass one. No provider calls these methods.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 822
+  },
+  {
+   "fact": "`_capture_restore_point` copies the old local computations word for word. The volumes and muted fields are mutable containers on the frozen dataclass and are filled in place, so a restore after a failed prepare still sees them, as before.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1039
+  },
+  {
+   "fact": "`_end_announcement` and `_announce_through_members` keep the old finally-block and member-forwarding logic unchanged, including the `not members or len(skipped) < len(members)` result.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 458
+  }
+ ],
+ "unread": [],
+ "summary": "This is a clean refactor that keeps behaviour: the restore state is grouped into one restore point, and every caller and test is updated. Only two minor points: a private-method docstring and the ticked PR type.",
+ "request_id": "server-8840-issue-7548653496",
+ "seconds": 40.790891343,
+ "credits": 28.07738
+}
