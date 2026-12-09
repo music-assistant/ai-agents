@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b66768c80c8e97f21bdfc96de5480a8f8c26bdc5",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Nothing in repo/ still uses the old underscore names; the only remaining match is _TECHNICAL_NAME_PREFIXES, which moved into the new module with its one user.",
+   "file": "music_assistant/models/player_inputs.py",
+   "line": 22
+  },
+  {
+   "fact": "player.py imports all nine helpers it still calls from the new module, so each call site behaves the same; no test patches the old module path.",
+   "file": "music_assistant/models/player.py",
+   "line": 80
+  },
+  {
+   "fact": "The only outside caller, a test file, now imports state_fingerprint from the new module and checks the same fingerprint keys as before.",
+   "file": "tests/controllers/config/test_setup_flows.py",
+   "line": 55
+  },
+  {
+   "fact": "Moving the module-level code and dropping the reconcile_position_anchor import leaves no import loop: player_inputs imports only player_state at runtime, and player_protocol only for type checks.",
+   "file": "music_assistant/models/player_inputs.py",
+   "line": 14
+  }
+ ],
+ "unread": [],
+ "summary": "A clean move of the Player model's stateless helpers to models/player_inputs.py, with their code unchanged. No callers are broken, no schema numbers change, and there are no findings.",
+ "request_id": "server-8811-issue-7535307143",
+ "seconds": 44.61983726099999,
+ "credits": 32.81064
+}
