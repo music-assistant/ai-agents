@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ce3779d60caba3b69a5d7598305d2a2ab5083d13",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 646,
+   "explanation": "The play-media-overrides-group setting is still read here with a hardcoded True default. The PR now reads the same setting in the queue controller with the config entry's default, so the two copies could drift apart.",
+   "fix": "Use CONF_ENTRY_PLAY_MEDIA_OVERRIDES_GROUP.default_value here too."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The playback tracker's new else branch calls _schedule_autoplay_fill. That method checks autoplay_enabled, not is_dynamic and is_running_low, so it fires in the same cases as the old elif. The first branch already handles a dynamic queue that is running low.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3897
+  },
+  {
+   "fact": "_schedule_autoplay_fill and _fill_autoplay_tracks both live on the final PlayerQueuesController, which mixes in the tracker. So declaring _schedule_autoplay_fill on the base instead of _fill_autoplay_tracks still resolves at runtime.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 288
+  },
+  {
+   "fact": "The config entry's default_value is True, so the queue controller's play-media target behaves as before.",
+   "file": "music_assistant/constants.py",
+   "line": 532
+  }
+ ],
+ "unread": [],
+ "summary": "The changes keep queue behaviour as it was; no schema constants changed. One minor point: the players controller still reads the play-media-overrides-group setting with a hardcoded default.",
+ "request_id": "server-8839-issue-7551444667",
+ "seconds": 41.929984424,
+ "credits": 25.54666
+}
