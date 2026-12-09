@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "33a90bde93a12e4e13fb7e42f995064745a40f3d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 671,
+   "explanation": "The sync-timeout fallback now runs once, 3s after the app reports \"connected\", and does nothing if pairing hasn't finished by then. Pairing only begins once the app connects, so an app that never reports its clock synchronized, the case this fallback exists for, now waits until CAST_APP_READY_TIMEOUT and playback fails. The test for this case was changed to set client.is_connected = True before the timer fires (tests/providers/chromecast/test_sendspin_app_state.py line 270), which hides the change. The fallback should also resolve the future once pairing completes, for example by re-checking on the bridge client's connected or paired event.",
+   "principle": "Edited tests are a warning sign: check whether changing a test so it passes against new behaviour hides a regression in existing functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 719,
+   "explanation": "The _on_stream_start docstring still says the Cast app's JS client connects \"with the same client_id\", taking over the bridge's connection. After this PR the app connects under its own key, which is bound to the bridge client. The _launch_sendspin_app docstring (line 770) still says it sends the server config, but it now asks for the identity.",
+   "principle": "Docstrings and comments describe the current behaviour for the caller; a change that makes them wrong updates them.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8846-issue-7560780795",
+ "seconds": 415.760160938,
+ "credits": 186.6078
+}
