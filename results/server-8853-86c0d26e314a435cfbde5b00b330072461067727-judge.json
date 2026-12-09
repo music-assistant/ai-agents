@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Removing a provider deletes its config before unloading it, and then removes its protocol records. is_protocol_switched_on returns False when the provider config is missing, so a removed provider's protocol is never treated as a loading carrier.",
+    "reason": "Removing a provider deletes its config and its protocol records, so a removed provider's protocol is never listed as a connection. A disabled provider makes is_protocol_switched_on false. A provider that fails to load gets last_error and ranks last.",
     "file": "music_assistant/controllers/config/providers.py",
-    "line": 535
+    "line": 530
    },
    {
     "ids": [
@@ -20,47 +20,47 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A last_error stored in an earlier run is only cleared after a successful load (mass.py:1847). While that provider loads again at start-up, its protocol ranks last. A bridge that attaches first can take the output for a short time before the stored carrier takes it back. This is a brief double hand-over at start-up, not a lasting fault.",
-    "file": "music_assistant/providers/sendspin/bridge_manager.py",
-    "line": 857
+    "reason": "last_error is only cleared after a successful load, so on start-up a provider that failed before counts as failed while it loads again. This can briefly move the carrier, but it settles once the provider loads.",
+    "file": "music_assistant/mass.py",
+    "line": 1847
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The getattr and isinstance checks, and the comment, exist only to handle MagicMock providers in tests. Production callers pass a PlayerProvider or None. The code works, so this is a cleanup.",
+    "reason": "The helper takes an untyped object and its comment mentions tests. It works, but it could be simpler.",
     "file": "music_assistant/models/player.py",
-    "line": 2668
+    "line": 2665
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_get_connections now also returns switched-on protocols of any domain whose provider isn't loaded. _is_only_connection uses it, so a provider of any domain that fails to load can keep a protocol from counting as the only connection. This only matters while such a provider stays down.",
+    "reason": "_get_connections now lists switched-on unloaded protocols of any domain, which _is_only_connection also sees. This is an edge case that needs a provider stuck failing.",
     "file": "music_assistant/providers/sendspin/bridge_manager.py",
-    "line": 671
+    "line": 845
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The README says that a protocol whose provider is still loading comes first. It doesn't say that a protocol whose provider failed to load comes last. Only the select_carrier docstring and _place_in_order describe that.",
+    "reason": "The README covers loading providers coming first but not failed ones ranking last.",
     "file": "music_assistant/providers/sendspin/README.md",
     "line": 359
    },
    {
     "ids": [
-     "C4"
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The same _PushedProtocol helper is defined in three test files, and could live in tests/common.py.",
+    "reason": "_PushedProtocol is defined identically in three test files.",
     "file": "tests/controllers/config/test_http_streaming_entries.py",
     "line": 23
    }
@@ -68,18 +68,16 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A protocol whose provider failed to load or was unloaded with an error ranked ahead of every loaded bridge, so it kept the Sendspin output.",
+    "point": "A switched-on protocol whose provider failed to load or was unloaded with an error was placed ahead of all loaded bridges and could keep the Sendspin output.",
     "raised_by": [
      "pullreview-6268354002",
      "review-4862927410"
     ],
-    "settled_by": [
-     "pullreview-6268718017"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A test on real hardware is needed because several player providers are touched.",
+    "point": "Test on real hardware: the lead waived it because built-in providers keep the old priorities and ordering.",
     "raised_by": [
      "pullreview-6268718017"
     ],
@@ -95,12 +93,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This replaces the hardcoded `NON_HTTP_PROVIDERS`, `PROTOCOL_PRIORITY` and `BRIDGE_ORDER` lists with capabilities that protocols, player providers and Sendspin bridge managers declare themselves. The historical migrations keep frozen copies of the old tables. The built-in values match the old order, so built-in providers behave as before, and community providers can now take part in the same way. The earlier point on choosing the Sendspin carrier is fixed: a provider that failed to load now ranks last.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This replaces the hardcoded `NON_HTTP_PROVIDERS`, `PROTOCOL_PRIORITY` and `BRIDGE_ORDER` tables with capabilities that player protocols, player providers and Sendspin bridge managers declare themselves, so community providers follow the same contract. The historical migrations keep frozen copies of the old tables, and the built-in providers declare the same order as before. Choosing the Sendspin carrier now puts a provider that is still loading first and one that failed to load last.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay, Chromecast or Squeezelite speaker",
+   "device": "AirPlay, Squeezelite or Chromecast speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -111,9 +109,9 @@
     "draft": null
    }
   },
-  "summary": "A clean refactor that moves the provider tables into capability declarations. One finding was rejected and only minor points remain."
+  "summary": "A clean refactor that moves provider capability tables into declarations; only minor points remain and the lead waived the hardware test."
  },
- "request_id": "server-8853-issue-7565052018",
- "seconds": 71.88704798999999,
- "credits": 45.35094
+ "request_id": "server-8853-push-86c0d26e314a",
+ "seconds": 66.20450279300002,
+ "credits": 37.08584
 }
