@@ -1,0 +1,57 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1b5722dd4dfc371330bfab5c49e27d8093ec4ad8",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "queue_loader still computes its own insert boundary instead of calling _locked_index. It clears an ended queue first, so the only real divergence is the short transitioning window. Worth tidying, not blocking.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 197
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep the item being loaded locked while a start is in progress (use committed_index while transitioning).",
+    "raised_by": [
+     "pullreview-6251548705",
+     "review-4849435375"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This fixes \"Play next\", \"Move to end\" and \"Remove\" on a stopped queue. All three, and the locked index sent to clients, now come from one `_locked_index` helper. The helper ignores what the player had buffered before a stop, keeps the current item and the ones before it in place on an idle queue, and frees an ended queue. The tests cover stopped, restored, paused, ended and starting queues well.\n\nThe earlier requested change is now fixed: while a start is in progress, `_locked_index` returns `committed_index`, so the item being loaded stays locked. New tests cover this.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A clean bug fix for editing stopped, restored and ended queues. The earlier point about a start in progress is fixed, and nothing more is requested."
+ },
+ "request_id": "server-8801-issue-7535254561",
+ "seconds": 23.53374073599997,
+ "credits": 19.5711
+}
