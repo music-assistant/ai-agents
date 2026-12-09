@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "db6ece69692e32c2f1d5877f89f4b7a8fbaab94c",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All eight methods moved verbatim and are defined only in stream_end.py. The controller inherits them through StreamEndMixin, so callers that use mass.player_queues (streams controller, airplay, sonos) and tests that call PlayerQueuesController.<method> still find them.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 285
+  },
+  {
+   "fact": "queue_data_or_none, which the mixin calls, is still implemented on the controller. Base only declares it under TYPE_CHECKING, so nothing changes at runtime.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 491
+  },
+  {
+   "fact": "No test patches the moved constants or time through the old controller module path. The one asyncio.sleep patch for queue_buffer_completed now points at stream_end. The other controller.asyncio.sleep patches are for code that stays in controller.py.",
+   "file": "tests/controllers/player_queues/test_flow_stream_finished.py",
+   "line": 233
+  }
+ ],
+ "unread": [],
+ "summary": "This is a move-only refactor: the stream-end and lost-stream methods go into StreamEndMixin unchanged, and the README, base declarations and the one test patch are updated to match. I found no problems, and the schema numbers are unchanged.",
+ "request_id": "server-8841-issue-7552110249",
+ "seconds": 40.51791568099998,
+ "credits": 31.9878
+}
