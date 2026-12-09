@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f70ba35226622f9b977aed0c63b068288de764aa",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 646,
+   "explanation": "The description says the play-media-overrides-group setting is now read with its config entry's default, but this second read still hard-codes True. The value is the same today, but it can drift if the entry's default changes.",
+   "fix": "Use CONF_ENTRY_PLAY_MEDIA_OVERRIDES_GROUP.default_value here too."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The tracker's new else-branch calls _schedule_autoplay_fill. That function checks autoplay_enabled, not is_dynamic and is_running_low on the same queue object, so it fires in exactly the cases the old elif did.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3897
+  },
+  {
+   "fact": "The tracker's queue is the one _schedule_autoplay_fill reads back through _queue_data[queue_id].queue, so both see the same state.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 181
+  },
+  {
+   "fact": "get_current_playback_speed keeps its signature and result and now hands off to get_playback_speed, so its existing callers are unaffected.",
+   "file": "music_assistant/controllers/player_queues/helpers.py",
+   "line": 423
+  }
+ ],
+ "unread": [],
+ "summary": "This is a clean refactor with no behaviour change. One minor point: a second read of the play-media-overrides-group setting still hard-codes its default.",
+ "request_id": "server-8839-issue-7547616833",
+ "seconds": 35.548590450000006,
+ "credits": 23.03498
+}
