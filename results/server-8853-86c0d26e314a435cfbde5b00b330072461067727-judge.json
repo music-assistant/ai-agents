@@ -1,0 +1,107 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "86c0d26e314a435cfbde5b00b330072461067727",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Removing a provider deletes its config (remove_provider_config), so is_protocol_switched_on returns False for its protocols and _get_connections skips them; a provider whose module vanished fails to load with a stored last_error and is ranked last.",
+    "file": "music_assistant/controllers/config/players.py",
+    "line": 603
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "last_error is only cleared on a successful load, so a provider that failed in an earlier run ranks last while it loads again. The result is a short hand-over and a hand-back at start-up. The static delays are kept per carrier, so the end state is correct.",
+    "file": "music_assistant/providers/sendspin/bridge_manager.py",
+    "line": 858
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Switched-on unloaded protocols of any domain now count in _is_only_connection, so a permanently failed non-bridge provider keeps a stale output record instead of removing it for good. It is an edge case with only stale config as the effect.",
+    "file": "music_assistant/providers/sendspin/bridge_manager.py",
+    "line": 845
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The README covers the loading-first rule but not the failed-provider-last rule shown in the select_carrier docstring.",
+    "file": "music_assistant/providers/sendspin/README.md",
+    "line": 359
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_PushedProtocol is defined identically in three test files.",
+    "file": "tests/controllers/config/test_http_streaming_entries.py",
+    "line": 23
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The getattr/isinstance guard exists only for mocked providers, as its comment says. It is a small simplification.",
+    "file": "music_assistant/models/player.py",
+    "line": 2668
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A provider that failed to load or was unloaded with an error should not be ranked ahead of loaded bridges when choosing the Sendspin carrier.",
+    "raised_by": [
+     "pullreview-6268354002",
+     "review-4862927410"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This replaces the hardcoded `NON_HTTP_PROVIDERS`, `PROTOCOL_PRIORITY` and `BRIDGE_ORDER` lists with capabilities that protocols, player providers and Sendspin bridge managers declare themselves. The historical migrations keep frozen copies of the old tables. The built-in priorities match the old order. The earlier point on choosing the Sendspin carrier is fixed: a protocol whose provider failed to load now ranks last, and only one that is still loading comes first.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Because it touches several player providers, a test on real hardware is still needed.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker bridged to Sendspin over AirPlay, Squeezelite or Chromecast",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No blocking issues remain; the earlier carrier-ordering problem is fixed and only minor points are left. It still needs a test on real hardware."
+ },
+ "request_id": "server-8853-issue-7564614183",
+ "seconds": 79.45205327999997,
+ "credits": 44.7422
+}
