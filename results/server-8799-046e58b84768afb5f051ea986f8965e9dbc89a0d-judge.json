@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The inline resume in _handle_cmd_play still powers on with auto play, so a switched-off player with current media can start twice. This code is outside the diff and the change is not needed for this fix. Passing skip_auto_play=True there would also break the last fallback, a bare transport play, which needs auto play's queue resume.",
+    "reason": "In _handle_cmd_play, a player that isn't paused still calls _power_on_for_playback without skip_auto_play. If the player is switched off, auto play is on, active_source is None and current_media is set, the queue starts once from auto play and again from _handle_play_media. The line isn't changed by this PR, and the same fix would apply there.",
     "file": "music_assistant/controllers/players/playback.py",
     "line": 1046
    }
@@ -30,7 +30,7 @@
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "player with a power control",
+   "device": "player with an external power control",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -41,9 +41,9 @@
     "draft": null
    }
   },
-  "summary": "A small, correct fix that stops a resume from starting a switched-off player's queue twice when auto play is on. Nothing needs changing."
+  "summary": "A small, correct fix that stops a switched-off player with auto play on from starting its queue twice on resume. The one finding is minor: the play path has the same pattern."
  },
- "request_id": "server-8799-issue-7545590686",
- "seconds": 27.207097148000017,
- "credits": 18.98618
+ "request_id": "server-8799-push-046e58b84768",
+ "seconds": 33.59497808799999,
+ "credits": 21.0075
 }
