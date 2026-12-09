@@ -6,64 +6,54 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The watch has its own protocol client (MaSession, MaRepository, DTOs, commands) that repeats what composeApp already does. A maintainer has already asked for a shared core module before this PR goes further.",
+    "reason": "The watch has its own MaSession, MaRepository, DTOs and commands, next to the phone's protocol client. The maintainer already asked to hold the PR until the session, requests and DTOs move into a shared core module (issue-7292310519).",
     "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
     "line": 80
    },
    {
     "ids": [
-     "A1",
-     "C2"
+     "B2",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "versionCode is fixed at 1019, and the release workflow only bumps androidApp's versionCode, so the watch code never goes up. A maintainer already listed this as needed.",
+    "reason": "versionCode is fixed at 1019, while the release workflow reads and bumps only androidApp's versionCode (android-release.yml:39, 246). The maintainer already listed this for the next version.",
     "file": "wearApp/build.gradle.kts",
     "line": 29
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The workflow writes storeFile=upload-keystore.jks into androidApp/keystore.properties. file(it) in wearApp resolves that to wearApp/upload-keystore.jks, which doesn't exist. A maintainer already listed this as needed.",
+    "reason": "The props are read from androidApp/keystore.properties, but file(it) resolves a relative storeFile from wearApp/. androidApp uses project.file, so it resolves from androidApp/. The maintainer already listed this.",
     "file": "wearApp/build.gradle.kts",
     "line": 55
    },
    {
     "ids": [
-     "C4"
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The workflow only runs :androidApp:bundleRelease and uploads that bundle, so no watch bundle is ever published. A maintainer already listed this as needed.",
+    "reason": "The workflow runs only :androidApp:bundleRelease, so no watch bundle is built or uploaded. The maintainer already listed this.",
     "file": ".github/workflows/android-release.yml",
     "line": 77
    },
    {
     "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Queue items reload only when the player changes, on a new snapshot or on queue_items_updated. queue_updated updates currentIndex but doesn't reload the 100-item window, so after enough track changes the sheet no longer contains the current track. The windowing is watch-specific, so it will survive the move to a shared core.",
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
-    "line": 290
-   },
-   {
-    "ids": [
-     "B2"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "maJson has ignoreUnknownKeys, coerceInputValues and explicitNulls=false, so a failure to decode the whole list is unlikely in normal use. This client is also being replaced by the shared core.",
+    "reason": "Correct: queue_updated only upserts the queue, and the 100-item window reloads only on a queue change or queue_items_updated. The maintainer decided this data layer will be replaced by the shared core, so it is not worth fixing here.",
     "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
-    "line": 237
+    "line": 250
    },
    {
     "ids": [
@@ -71,53 +61,63 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The catch only wraps parseToJsonElement(...).jsonObject and logs before skipping the frame. Narrowing it is a style point, and this session code is being replaced by the shared core.",
+    "reason": "Correct: decodeList decodes the whole list, while the phone's resultAsEach skips bad elements (Answer.kt:45). Like the point above, this goes away when the watch moves onto the shared core, as the maintainer decided.",
+    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+    "line": 426
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The catch-all is suppressed for detekt and only skips a frame. The rule cited comes from the server repository's review, and this session code is due to be replaced by the shared core.",
     "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
     "line": 254
    },
    {
     "ids": [
      "A3",
-     "C5"
+     "B7",
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "coil.compose is declared, but no wearApp code uses Coil.",
-    "file": "wearApp/build.gradle.kts",
-    "line": 123
-   },
-   {
-    "ids": [
-     "A4",
-     "B3",
-     "C7"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment says the token is compiled in. PhoneLinkStore receives it over the Data Layer.",
+    "reason": "The comment says the token is compiled in, but it arrives over the Data Layer.",
     "file": "wearApp/src/main/res/xml/data_extraction_rules.xml",
     "line": 3
    },
    {
     "ids": [
-     "A5",
-     "C8"
+     "B5",
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The KDoc refers to a Wear module copy of the commands, but no such copy exists.",
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt",
-    "line": 5
+    "reason": "coil.compose is declared, but wearApp/src never uses Coil, and wear-app.md:109 says the module deliberately does not use it.",
+    "file": "wearApp/build.gradle.kts",
+    "line": 123
    },
    {
     "ids": [
-     "A6"
+     "B6"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Line 480 says QUEUE_HANDLE_HEIGHT, but NowPlayingScreen.kt:366 and doc line 384 use QUEUE_HANDLE_REACH.",
-    "file": ".claude/wear-app.md",
-    "line": 480
+    "reason": "The comment describes a weight(1f, fill = false), but the modifier is only scrollingTitle.",
+    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/NowPlayingScreen.kt",
+    "line": 172
+   },
+   {
+    "ids": [
+     "B8",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The KDoc mentions a Wear module copy of the commands that doesn't exist.",
+    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt",
+    "line": 5
    },
    {
     "ids": [
@@ -125,15 +125,15 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment describes weight(1f, fill = false), but the modifier only has scrollingTitle.",
-    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/NowPlayingScreen.kt",
-    "line": 172
+    "reason": "Line 480 says QUEUE_HANDLE_HEIGHT, while line 384 of the same doc says QUEUE_HANDLE_REACH.",
+    "file": ".claude/wear-app.md",
+    "line": 480
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Unsure whether the watch app belongs in this repository.",
+    "point": "Whether the watch app belongs in this repository at all.",
     "raised_by": [
      "issue-7280807176"
     ],
@@ -143,7 +143,7 @@
     "status": "addressed"
    },
    {
-    "point": "Hold this PR until #1458 lands and a shared core module exists.",
+    "point": "Hold this PR: land #1458 first (inert without the watch app), extract a shared core module from composeApp, then rebuild the watch app on that core.",
     "raised_by": [
      "issue-7292310519"
     ],
@@ -151,7 +151,7 @@
     "status": "open"
    },
    {
-    "point": "Don't keep a second protocol implementation: move the session, requests and DTOs into a shared core module and rebase the watch app on it.",
+    "point": "Release path: versionCode from version.properties, a signing config that resolves the keystore from the root project, and a workflow that builds and uploads the watch bundle.",
     "raised_by": [
      "issue-7292310519"
     ],
@@ -159,15 +159,7 @@
     "status": "open"
    },
    {
-    "point": "Release path: versionCode from version.properties, signing that resolves the keystore from the root project, and a workflow that builds and uploads the watch bundle.",
-    "raised_by": [
-     "issue-7292310519"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Test on a real watch, especially ambient mode and the socket lifetime in the background.",
+    "point": "Test on a real watch, not only the emulator, especially ambient mode and the socket lifetime in the background.",
     "raised_by": [
      "issue-7292310519"
     ],
@@ -183,7 +175,7 @@
     "status": "open"
    },
    {
-    "point": "Question on watchOS WebSocket limits on a real Apple Watch, which affects how the core is cut.",
+    "point": "Question on whether WebSockets work on a real Apple Watch outside an audio session (TN3135).",
     "raised_by": [
      "issue-7292310519"
     ],
@@ -191,7 +183,7 @@
     "status": "open"
    },
    {
-    "point": "Should both watch apps come in one PR?",
+    "point": "Should both watch apps eventually come in one PR?",
     "raised_by": [
      "issue-7394947545"
     ],
@@ -201,7 +193,7 @@
     "status": "addressed"
    },
    {
-    "point": "Close this PR and open separate ones in the agreed order.",
+    "point": "Close this PR and open separate ones that follow the agreed order.",
     "raised_by": [
      "issue-7522075130"
     ],
@@ -213,22 +205,22 @@
     "raised_by": [
      "issue-7550549621"
     ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Use the failure's savedToken instead of wasAutoLogin in WatchConfigPublisher.",
-    "raised_by": [
-     "pullreview-6114443748",
-     "review-4740910968"
-    ],
     "settled_by": [
-     "pullreview-6224584393"
+     "issue-7552310282"
     ],
     "status": "addressed"
    },
    {
-    "point": "Plain http artwork URLs are dropped instead of being routed through the imageproxy.",
+    "point": "wasAutoLogin doesn't describe the failed attempt; use the failure's savedToken.",
+    "raised_by": [
+     "pullreview-6114443748",
+     "review-4740910968"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Plain http:// image URLs that aren't imageproxy URLs are dropped on the watch.",
     "raised_by": [
      "pullreview-6114443748",
      "review-4740910987"
@@ -245,19 +237,22 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @MrSnowflake! This adds the Wear OS companion app (`:wearApp`) and a shared watch library (`:watchShared`), with playback controls, volume, artwork, the queue and transfer to another player.\n\nThe PR is still on hold, as agreed in the discussion. #1458 lands first, the session, requests and DTOs move into a shared core module, and then the watch app is rebased on that core. The maintainer's open points still stand: the release path (version code, keystore resolution and the upload workflow), a test on a real watch, and no Apple Watch structure yet. One more thing is worth carrying into the rebase, because the queue windowing is watch-specific.\n\n**Requested changes**\n\n1. [PROBLEM] The queue window doesn't follow the playhead (`watchShared/.../MaRepository.kt:290`). The 100-item window is loaded around the current index, but a track change (`queue_updated`) only updates the index and never reloads the window. After a long listening session, the queue sheet no longer shows the current or upcoming tracks. Reload the window when the current index moves outside it.\n2. [PROBLEM] The maintainer's points from the discussion are still open: the shared core module, the release path, and a test on a real watch.",
-  "inline": [
+  "review": "Thanks @MrSnowflake! This adds the Wear OS companion app (`:wearApp`) and a shared watch library (`:watchShared`). The watch gets the server address and token from the phone over the Data Layer and offers playback controls, volume, artwork, the queue and transfer to another player.\n\nThe `savedToken` handling in `WatchConfigPublisher` stays fixed. This PR is still on hold, as agreed with the maintainers. First #1458 lands, then the session, requests and DTOs move into a shared core module, and then the watch app is rebuilt on that core, in this PR or a new one. So no new data-layer fixes are requested here.\n\n**Requested changes**\n\nNothing new beyond the maintainer's open points above. Those still stand: the shared core module, the release path (version code from `version.properties`, keystore resolution, and a workflow step for the watch bundle) and a test on a real watch. So the PR isn't ready yet.",
+  "inline": [],
+  "memory_candidates": [
    {
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
-    "line": 290,
-    "body": "[PROBLEM] A track change arrives here as `queue_updated` and only updates `currentIndex`. The 100-item window loaded in `loadQueueItems` isn't reloaded, so after enough tracks the sheet no longer contains the current track. Emit a reload when the new index falls outside the loaded window.",
-    "suggestion": null
+    "comment": "issue-7292310519",
+    "name": "one-protocol-client-per-repo",
+    "description": "Never add a second implementation of the Music Assistant protocol client; share the existing one through a module.",
+    "strength": "must",
+    "body": "The mobile-app repository keeps one implementation of the server protocol: the session, the requests and the server DTOs. A new app target in the repository, such as a watch app, must depend on a shared core module extracted from composeApp instead of carrying its own client, DTOs and command list. Code specific to the target stays in its own module.",
+    "why": "The phone client already handles cases a second copy gets wrong, such as the idle player queue id, event ordering, http artwork and mTLS. Two implementations drift apart and repeat those bugs.",
+    "reason": "A maintainer stated this as a general rule for the repository, and it decides how every future companion app (Wear OS, watchOS) is built."
    }
   ],
-  "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Wear OS watch paired with an Android phone",
+   "device": "Wear OS watch",
    "bugfix": false,
    "breaking": false,
    "held": true,
@@ -268,9 +263,9 @@
     "draft": null
    }
   },
-  "summary": "This is a new Wear OS app that is on hold until the shared core module exists. The maintainer's release and testing points are still open, and one new problem is that the queue window doesn't follow the current track."
+  "summary": "Wear OS companion app, on hold at the maintainer's request until #1458 and a shared protocol core land. No new requested changes; the maintainer's points (core module, release path, real-watch test) are still open."
  },
- "request_id": "mobile-app-1459-refresh-e88071699c12-2612091248",
- "seconds": 126.38738717700002,
- "credits": 60.87774
+ "request_id": "mobile-app-1459-refresh-e88071699c12-2612091344",
+ "seconds": 128.04382449699997,
+ "credits": 61.97218
 }
