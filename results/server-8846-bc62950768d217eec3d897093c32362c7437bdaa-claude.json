@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bc62950768d217eec3d897093c32362c7437bdaa",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 750,
+   "explanation": "After a server restart, a running app that comes back under its stored key may lose its pairing. `remove_protocol(key_id)` removes the standalone player that key created, which reaches `_remove_player`, then `on_protocol_removed(key_id)`, then `_drop_pairing(key_id)` (lifecycle.py:203, provider.py:1620). That deletes the very record the adoption path in `_apply_cast_identity` relies on. Reading the code doesn't settle whether re-pairing with the kept token recovers cleanly. The unit test mocks `remove_protocol`, so it doesn't cover this path.",
+   "fix": "Keep the record under the bound key when the standalone player is removed, for example by skipping the pairing drop for a key in `_bridge_receiver_keys`, and add a test for it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 541,
+   "explanation": "Once an app launched by another sender is left alone, `_cast_app_was_active` goes back to False. Every later receiver status from that app (volume changes, for example) sends `identify` again and briefly marks the app active, so a status in that window runs `_handle_cast_app_gone` on this bridge's idle client.",
+   "fix": "Remember the foreign key or app session and don't ask again until the app id changes."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 719,
+   "explanation": "These docstrings are now out of date. `_on_stream_start` still says the JS client connects with the same `client_id`, and `_launch_sendspin_app` (line 770) still says it sends the server config. The app now connects under its own key and gets the config only after it reports its identity.",
+   "fix": "Update both docstrings to the identify-then-bind flow."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`pairing_id` returns the client id itself for any client without a bound key, so `pair_with_token` and the shared `TokenAutoPairer._needs_pairing` (used by the Home Assistant and local auto-pairers) behave as before for every client except bridge receivers.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 778
+  },
+  {
+   "fact": "`forget_bridge_receiver` does nothing for a client with no stored key, so calling it from `on_protocol_removed` for every removed protocol leaves other players unchanged.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 761
+  }
+ ],
+ "unread": [],
+ "summary": "The new identify, bind and pair flow for the Cast receiver looks sound, and the README and tests are updated. Three minor points: adopting a running app after a restart may drop its pairing record, an app launched by another sender gets `identify` again on every status, and two docstrings are out of date.",
+ "request_id": "server-8846-issue-7554906450",
+ "seconds": 252.128024768,
+ "credits": 106.25342
+}
