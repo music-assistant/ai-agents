@@ -153,8 +153,8 @@ def test_support_prompt_holds_the_rules():
     assert "UI paths only as the frontend's en.json words them; you do not have en.json, so name a menu path only when docs.md gives it." in text_
     for name in support_answer.VERDICTS:
         assert f"`{name}`" in text_, name
-    for name in ("request.json", "issue.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md", "status.json",
-                 "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md"):
+    for name in ("request.json", "issue.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md", "releases.md",
+                 "status.json", "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md"):
         assert f"`{name}`" in text_, name
 
 
@@ -170,7 +170,7 @@ def test_both_support_prompts_give_the_servers_code_to_read_and_verify_against(n
 
 def test_support_check_prompt_names_the_draft_and_the_verdicts():
     doc = text("support-check.md")
-    assert "`draft.json`" in doc
+    assert "`draft.json`" in doc and "`releases.md`" in doc
     for verdict in ("post", "revise", "hold"):
         assert f"`{verdict}`" in doc
 
