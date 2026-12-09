@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "82a35c443047c6b9ca55bb0f44ce59b297bdcf65",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new restriction in _resolve_provider_mappings applies only when the entry's own instance is down and the domain's provider reports is_streaming_provider False. Streaming and radio providers, and any provider without that attribute (the getattr default is True), keep the old fallback. Callers such as the radio import and share matching are therefore unaffected.",
+   "file": "music_assistant/helpers/playlists.py",
+   "line": 742
+  },
+  {
+   "fact": "The radio import builds an entry with the loaded provider's own instance_id before it calls construct_media_item_from_playlist_item, so it never reaches the domain fallback.",
+   "file": "music_assistant/controllers/music/media/radio.py",
+   "line": 459
+  },
+  {
+   "fact": "The builtin playlist import only uses the constructed item for its label and artists. It decides whether an entry is playable separately in _original_source_is_playable, so a mapping that is now unavailable doesn't change what the import keeps.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 1138
+  },
+  {
+   "fact": "get_library_item_by_prov_id accepts either an instance id or a domain, so trying the instance id first is a valid lookup.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1012
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The fix is narrow: it only stops the fallback for file sources when more than one is configured, keeps streaming providers as they were, and covers both the bug and the shorter cache time with focused tests.",
+ "request_id": "server-8845-issue-7554545162",
+ "seconds": 98.46212041199999,
+ "credits": 39.95942
+}
