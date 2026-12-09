@@ -47,6 +47,7 @@ class Fake(ActingFake):
         self.text_shas = {}
         self.branches = {"main"}
         self.puts = []  # the body of every PUT
+        self.pulls = []  # the head branch of each pull request opened, by number
 
     def api(self, method, path, token, body=None, accept=None, raw=False, errors="strict"):
         if method == "PUT":
@@ -93,9 +94,23 @@ class Fake(ActingFake):
                 raise RuntimeError("422 invalid") from urllib.error.HTTPError(path, 422, "Unprocessable", {}, None)
             if body.get("sha") != (self.text_shas.get((branch, path), "t0") if there else None):
                 raise RuntimeError("sha conflict") from urllib.error.HTTPError(path, 409, "Conflict", {}, None)
+            assert branch != "main", "main takes no direct push"
             self.texts[(branch, path)] = base64.b64decode(body["content"]).decode()
             self.text_shas[(branch, path)] = f"t{len(self.puts)}"
-            return {"content": {"sha": self.text_shas[(branch, path)]}}
+            return {"content": {"sha": self.text_shas[(branch, path)]}, "commit": {"sha": f"c{len(self.puts)}"}}
+        if rest == "pulls" and method == "POST":
+            assert body["base"] == "main" and body["head"] in self.branches
+            self.pulls.append(body["head"])
+            return {"number": len(self.pulls)}
+        if match := re.fullmatch(r"pulls/(\d+)/merge", rest):  # as GitHub's squash: main takes the branch's files
+            branch = self.pulls[int(match.group(1)) - 1]
+            for (on, path), text in list(self.texts.items()):
+                if on == branch:
+                    self.texts[("main", path)], self.text_shas[("main", path)] = text, self.text_shas[(on, path)]
+            return {"merged": True}
+        if rest.startswith("git/refs/heads/") and method == "DELETE":
+            self.branches.discard(rest.removeprefix("git/refs/heads/"))
+            return None
         return super()._triage(method, rest, body, raw, query)
 
     def shadow(self, path):
@@ -1073,7 +1088,9 @@ def on_main(gh, path):
 
 
 def branches_put(gh):
-    return [(body["branch"], path.rsplit("/", 1)[-1]) for path, body in gh.puts]
+    """The branch and file of each file PUT; one on a branch of write_main's, merged through a pull request, counts as main's."""
+    return [("main" if body["branch"].startswith(needs_triage.WRITE_PREFIX) else body["branch"], path.rsplit("/", 1)[-1])
+            for path, body in gh.puts if "branch" in body]
 
 
 def test_owning_main_writes_both_branches(gh, monkeypatch):
@@ -1152,14 +1169,15 @@ def test_failed_main_write_fails_the_run(gh, monkeypatch, capsys):
     real = gh.api
 
     def api(method, path, token, body=None, *args, **kwargs):
-        if method == "PUT" and (body or {}).get("branch") == "main":
+        if method == "PUT" and path.endswith("/merge"):
             raise RuntimeError("refused in the test")
         return real(method, path, token, body, *args, **kwargs)
     for target in (pr, needs_triage, review_results):
         monkeypatch.setattr(target, "api", api)
     main_state = gh.texts[("main", "state.json")]
     assert build.main([]) == 1
-    assert branches_put(gh) == [(SHADOW, "actions.json"), (SHADOW, "DASHBOARD.md"), (SHADOW, "cache.json"), (SHADOW, "state.json")]
+    assert branches_put(gh)[:4] == [(SHADOW, "actions.json"), (SHADOW, "DASHBOARD.md"), (SHADOW, "cache.json"), (SHADOW, "state.json")]
+    assert not [b for b in gh.branches if b.startswith(needs_triage.WRITE_PREFIX)]  # the refused pull request's branch is gone
     assert gh.shadow("actions.json")["done"]["server#1|ask hardware|"]["outcome"] == "posted"
     assert gh.texts[("main", "state.json")] == main_state
     out = capsys.readouterr().out

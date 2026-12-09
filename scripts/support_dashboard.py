@@ -6,7 +6,8 @@ What an issue or a model wrote (titles, summaries, a held draft and the check's 
 holds no token, no HTML comment and no mention, and nothing of it can open or close a tag.
 
 Environment:
-  STATE_TOKEN        the workflow's token: reads support's issues and comments and the entries, and writes SUPPORT.md on main
+  STATE_TOKEN        the workflow's token: reads support's issues and comments and the entries, and writes SUPPORT.md on main through a
+                     pull request it merges
   GITHUB_REPOSITORY  this repo (music-assistant/pr-triage)
   SUPPORT_ISSUES     on: build; anything else: do nothing at all
 """
@@ -60,7 +61,7 @@ def main():
     if text == old:
         print(f"{PATH} is unchanged")
         return 0
-    needs_triage.write_text(triage, token, "main", PATH, text, sha, f"Support dashboard {now:%Y-%m-%d %H:%M} UTC")
+    needs_triage.write_main(triage, token, {PATH: (text, sha)}, f"Support dashboard {now:%Y-%m-%d %H:%M} UTC")
     print(f"wrote {PATH}: {len(issues)} issues")
     return 0
 

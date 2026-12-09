@@ -451,8 +451,8 @@ def test_daily_runs_on_its_two_schedules_and_by_hand_with_no_permissions_at_the_
     assert daily()["permissions"] == {} and daily()["defaults"] == {"run": {"shell": "bash"}}
     assert set(daily()["jobs"]) == {"sweep", "dashboard"}
     assert daily()["jobs"]["sweep"]["permissions"] == {"contents": "read"}
-    # Only to write SUPPORT.md on main: Bot-MArley's token is the sweep's, and the dashboard has none
-    assert daily()["jobs"]["dashboard"]["permissions"] == {"contents": "write"}
+    # Only to write SUPPORT.md on main, through a pull request it merges: Bot-MArley's token is the sweep's, and the dashboard has none
+    assert daily()["jobs"]["dashboard"]["permissions"] == {"contents": "write", "pull-requests": "write"}
     for name, job in daily()["jobs"].items():
         assert set(job) == {"name", "if", "runs-on", "timeout-minutes", "permissions", "concurrency", "steps"}, name
         assert job["concurrency"] == {"group": f"support-{name}", "cancel-in-progress": False}
