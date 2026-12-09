@@ -41,7 +41,7 @@ REQUESTS_RUN = (f'python3 -m venv {VENV}"\n'
                 f'{VENV}/bin/python" -m pip install --require-hashes --only-binary :all: --no-deps -r scripts/support-requirements.txt\n')
 GATHER_RUN = f'{VENV}/bin/python" -I scripts/support_gather.py'
 REQUIREMENTS = HERE / "support-requirements.txt"
-TOKEN_RUN = respond.TOKEN_RUN.replace("--agent-timeout 10 --max-ai-credits 150", "--agent-timeout 38 --max-ai-credits 300").replace("sandbox_run.py respond", "sandbox_run.py support")
+TOKEN_RUN = respond.TOKEN_RUN.replace("--agent-timeout 10 --max-ai-credits 150", "--agent-timeout 38 --max-ai-credits 450").replace("sandbox_run.py respond", "sandbox_run.py support")
 
 
 @functools.cache
@@ -211,11 +211,11 @@ def test_the_copilot_step_execs_awf_and_nothing_else():
     # respond's, but for the mode and the agent's limit
     theirs = respond.step("write", "Write the answer")
     assert {**theirs, "timeout-minutes": 40, "run": TOKEN_RUN} == written
-    assert theirs["run"].replace("--agent-timeout 10 --max-ai-credits 150", "--agent-timeout 38 --max-ai-credits 300").replace("sandbox_run.py respond", "sandbox_run.py support") == TOKEN_RUN
+    assert theirs["run"].replace("--agent-timeout 10 --max-ai-credits 150", "--agent-timeout 38 --max-ai-credits 450").replace("sandbox_run.py respond", "sandbox_run.py support") == TOKEN_RUN
     run = written["run"].replace("\\\n", " ").strip().split("\n")
     assert len(run) == 4 and run[0].startswith("[[ ") and run[1].startswith("export ") and run[2] == respond.CLOSED.strip() and run[3].startswith("exec awf ")
     assert not re.search(r"[;&|`]|\$\(|<", run[3][:run[3].index(" > ")]) and run[3].endswith('> "$BOT_LOGS/stdout" 2> "$BOT_LOGS/stderr"')
-    assert " --max-ai-credits 300 " in run[3] and " -- python3 -I /opt/bot/sandbox_run.py support > " in run[3]
+    assert " --max-ai-credits 450 " in run[3] and " -- python3 -I /opt/bot/sandbox_run.py support > " in run[3]
 
 
 # Each as respond has it, and in respond's order: what changes is only what is respond's own
