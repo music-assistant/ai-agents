@@ -1,9 +1,9 @@
-# Compare, 2026-12-09 13:22 UTC
+# Compare, 2026-12-09 14:22 UTC
 
 - PRs compared: 58
 - Carried over: 27
 - Verdicts agreeing: 28, differing: 3
-- Statuses agreeing: 22, differing: 9
+- Statuses agreeing: 25, differing: 6
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -21,20 +21,14 @@
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
-| mobile-app#1459 | status | needs maintainer attention | waiting for author |
-| mobile-app#1459 | attention_since | 2026-12-09T12:10:46Z | - |
-| mobile-app#1459 | badges | author asked maintainer a question, on hold per maintainer | - |
+| mobile-app#1459 | badges | on hold per maintainer | - |
 | mobile-app#1482 | status | needs maintainer attention | waiting for author |
 | mobile-app#1482 | size | S | M |
 | mobile-app#1482 | attention_since | 2026-12-09T11:10:02Z | - |
 | mobile-app#1482 | badges | - | first-time contributor |
-| mobile-app#1486 | status | needs maintainer attention | waiting for author |
 | mobile-app#1486 | size | L | XL |
-| mobile-app#1486 | attention_since | 2026-12-08T07:44:58Z | - |
-| mobile-app#1486 | badges | maintainer approval needed | first-time contributor |
-| mobile-app#1503 | status | needs maintainer attention | waiting for author |
-| mobile-app#1503 | attention_since | 2026-12-09T11:00:29Z | - |
-| mobile-app#1503 | badges | - | first-time contributor |
+| mobile-app#1486 | attention_since | 2026-12-08T07:44:58Z | 2026-12-09T14:22:12Z |
+| mobile-app#1486 | badges | maintainer approval needed | maintainer approved |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -71,6 +65,8 @@
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
 | server#8768 | attention_since | 2026-12-09T10:09:22Z | 2026-12-08T14:11:37Z |
 | server#8774 | badges | merge together with frontend#3607 | - |
+| server#8835 | attention_since | 2026-12-09T09:35:37Z | 2026-12-09T13:42:12Z |
+| server#8835 | badges | needs maintainer approval | - |
 | server#8836 | badges | open question: hardware test | - |
 
 ## Actions
@@ -86,6 +82,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
+- mobile-app#1503
 
 ## Only here
 
@@ -94,6 +91,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1336
+- mobile-app#1512
 - models#497
 - models#498
 - models#499
@@ -173,10 +171,8 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8818
 - server#8821
 - server#8822
-- server#8835
 - server#8837
 - server#8838
-- server#8840
 - server#8841
 - server#8842
 - server#8843
