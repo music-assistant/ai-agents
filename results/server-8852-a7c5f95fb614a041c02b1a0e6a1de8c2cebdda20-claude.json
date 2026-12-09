@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a7c5f95fb614a041c02b1a0e6a1de8c2cebdda20",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The three domains are added to MOVED_PROVIDER_DOMAINS, so a server with one of them set up installs it from the community catalog instead of losing it.",
+   "file": "music_assistant/controllers/community_catalog/constants.py",
+   "line": 18
+  },
+  {
+   "fact": "segno and ya-passport-auth stay in requirements_all.txt because overcast and the Yandex Music, Station and Ynison providers still import them; only the packages nothing else uses (fastmcp, ya-dialogs-api) are dropped.",
+   "file": "requirements_all.txt",
+   "line": 88
+  },
+  {
+   "fact": "The queue test player that asks for each next track itself sets requests_next_item, which the core reads from PlayerProtocol, so the queue tests no longer need the MSX player.",
+   "file": "tests/controllers/player_queues/player_kinds.py",
+   "line": 48
+  },
+  {
+   "fact": "The remaining msx_bridge and yandex_smarthome references are domain strings (default player icon, settings migrations), which still apply to the providers installed from the catalog and import no removed code.",
+   "file": "music_assistant/helpers/player.py",
+   "line": 24
+  },
+  {
+   "fact": "The provider-access migration skips moved domains as it skips removed ones, so leftover settings entries of the three providers are not treated as unknown.",
+   "file": "music_assistant/controllers/config/provider_access_migration.py",
+   "line": 121
+  },
+  {
+   "fact": "No DB_SCHEMA_VERSION changes between base and merged, and the PR adds no migration step or API command, so no version bump is needed.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [
+  {
+   "file": "pr.diff",
+   "why": "The diff is empty because it is too large (about 51,775 lines changed). The review covers the merged code in repo/ only: the hunks of the deleted files under music_assistant/providers/{msx_bridge,fastmcp_server,yandex_smarthome}/ and tests/providers/{msx_bridge,yandex_smarthome}/, and the edited translation, requirements and core test files, were not read line by line."
+  }
+ ],
+ "summary": "The merged code shows a clean move: the three domains are listed as moved, their folders and only-used requirements are gone, shared packages stay, and the queue tests use a plain player. No findings, but the diff itself could not be read.",
+ "request_id": "server-8852-issue-7564013329",
+ "seconds": 57.53864989600001,
+ "credits": 39.91806
+}
