@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7b1a4734d9f71af32809ab3727d8be69a493041b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/bridge_sync.py",
+   "line": 339,
+   "explanation": "The `start_error_ms` docstring still says it is the error the session started with, set once measured. It can now change once more after a step, and `start_final` is what says it no longer changes.",
+   "fix": "Say in the docstring that it may be replaced once by a step until `start_final` is true."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the squeezelite provider. The new `start_final` property is read only by the bridge's start-offset learning, which now waits for it before setting `start_error_taken`. The check that restarts a start beyond MAX_START_JUMP_MS still runs before that wait.",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1444
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is self-contained and correct as read: a step is repaired once, through the existing jump, and offset learning waits until the start no longer changes. One minor point: a docstring is out of date.",
+ "request_id": "server-8835-issue-7546503918",
+ "seconds": 101.33362447399999,
+ "credits": 37.54574
+}
