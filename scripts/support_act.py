@@ -38,12 +38,14 @@ from support_gather import load_request  # noqa: E402
 
 REPO = support_router.REPO
 LOST_LINE = "I couldn't finish looking at this. A maintainer has been told."
+LOST_ANSWERED = "I couldn't finish looking at this at first, but I've answered below."  # the fixed line, once a reply came after it
 ANSWERED = "triage"  # removed once MArley has answered
 DUPLICATE = "duplicate"
 REMINDED = ("triage/reminded-1", "triage/reminded-2", "stale")  # ma_triage's lifecycle labels, gone once the reporter writes
 NEEDS_TEAM, WAITING_USER = STATES
 WRITER_FAILED = "The writer gave no usable answer."
 REFUSED = "The answer was refused ({word})."
+LOST_MARKER = re.compile(r"<!-- marley (\S+) issue lost -->$")
 # What a held answer's status comment shows: nothing of the answer the check didn't pass
 HELD_STATUS = {"summary": "A maintainer will look at this.", "waiting_on": "team", "cause": None}
 
@@ -59,7 +61,7 @@ def act(request, gathered, result, tokens):
              "posted": [], "labels": {"added": [], "removed": []}, "summary": "", "credits": number_of(result, "credits")}
 
     def save():
-        responses.save(api, triage, REPO, number, entry, state)
+        again(responses.save, api, triage, REPO, number, entry, state)  # it reads again before it saves, so may save twice
 
     def end(outcome, **more):
         entry.update(outcome=outcome, time=now(), **more)
@@ -115,7 +117,8 @@ def act(request, gathered, result, tokens):
             save()
             if stop := halted():
                 return end(stop)
-            there = write(REPO, number, None, body(LOST_LINE, rid, "lost"), bot)
+            there = made(lambda: write(REPO, number, None, body(LOST_LINE, rid, "lost"), bot),
+                         lambda: posted(issue_comments(number, bot), rid, "lost"))
         entry["posted"] = [there]
         if stop := hand_over():
             return end(stop)
@@ -147,13 +150,16 @@ def act(request, gathered, result, tokens):
         if not there:
             if stop := halted():
                 return end(stop)
-            there = write(REPO, number, None, body(text, rid, "reply"), bot)
+            there = made(lambda: write(REPO, number, None, body(text, rid, "reply"), bot),
+                         lambda: posted(issue_comments(number, bot), rid, "reply"))
         entry["posted"] = [there]
     # Read again right before writing, so that two runs never make two
     comments = issue_comments(number, bot)
     if stop := halted():
         return end(stop)
     write_status(number, support_status.find(comments), status, bot)
+    if entry["posted"]:
+        answered_lost(comments, bot)
     if held:
         reason = check.get("reason") if isinstance(check, dict) else None
         return end("held", draft=text, first_reply=first_reply(result.get("first_reply"), people),
@@ -195,6 +201,29 @@ def issue_comments(number, token):
     return again(lambda: list(pr.paged(f"repos/{pr.ORG}/{REPO}/issues/{number}/comments", token)))
 
 
+def made(post, find):
+    """Post a comment; when GitHub failed without saying no, look with find whether it was made before posting again. Returns
+    what post returned, or what find found."""
+    tried = []
+
+    def once():
+        if tried and (there := find()):
+            return there
+        tried.append(1)
+        return post()
+
+    return again(once)
+
+
+def answered_lost(comments, token):
+    """Edit the fixed line of earlier requests, which a reply made untrue, keeping their markers."""
+    for c in comments:
+        text = (c.get("body") or "").replace("\r\n", "\n").strip()
+        found = LOST_MARKER.search(text)
+        if (c.get("user") or {}).get("id") == pr.BOT_ID and found and text == body(LOST_LINE, found[1], "lost"):
+            again(pr.api, "PATCH", f"repos/{pr.ORG}/{REPO}/issues/comments/{c['id']}", token, {"body": body(LOST_ANSWERED, found[1], "lost")})
+
+
 def body(text, rid, part):
     return f"{pr.WRITER_NOTE}\n\n{text}\n\n{pr.marker(rid, 'issue', part)}"
 
@@ -220,10 +249,10 @@ def status_state(old, answer, visible, request, comments, asks):
 def write_status(number, found, text, token):
     """Edit the status comment, or make it when there is none."""
     if found:
-        if pr.api("PATCH", f"repos/{pr.ORG}/{REPO}/issues/comments/{found['id']}", token, {"body": text}) is None:
+        if again(pr.api, "PATCH", f"repos/{pr.ORG}/{REPO}/issues/comments/{found['id']}", token, {"body": text}) is None:
             raise RuntimeError("the status comment is gone")
     else:
-        write(REPO, number, None, text, token)
+        made(lambda: write(REPO, number, None, text, token), lambda: support_status.find(issue_comments(number, token)))
 
 
 def set_labels(number, answer, gathered, token):
@@ -245,9 +274,9 @@ def relabel(number, add, remove, token):
     added = [name for name in dict.fromkeys(add) if name not in have]
     removed = [name for name in remove if name in have]
     if added:
-        pr.api("POST", f"{path}/labels", token, {"labels": added})
+        again(pr.api, "POST", f"{path}/labels", token, {"labels": added})  # adding and removing labels may be done twice
     for name in removed:
-        pr.api("DELETE", f"{path}/labels/{quote(name, safe='')}", token)
+        again(pr.api, "DELETE", f"{path}/labels/{quote(name, safe='')}", token)
     return {"added": added, "removed": removed}
 
 

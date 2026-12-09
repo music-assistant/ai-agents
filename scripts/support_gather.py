@@ -44,6 +44,7 @@ import support_status  # noqa: E402
 from sandbox_check import RemovalRefused, check_plain  # noqa: E402
 
 REPO, SERVER = "support", f"{pr.ORG}/server"
+BARE_REF = re.compile(r"(?<![\w/#\[-])#(\d+)\b")
 EVENTS = ("new", "edited", "reply", "team")
 ROLES = ("lead", "maintainer", "reporter", "other")
 LOGIN = r"[A-Za-z0-9][A-Za-z0-9-]*"
@@ -368,12 +369,13 @@ def server_text(ma, number, version, builtin, releases, token):
         path = f"{ma.config.PROVIDERS_DIR}/{ma.providers.provider_manifest_domain(label)}"
         commits = rg.api("GET", f"repos/{SERVER}/commits?sha=dev&path={quote(path, safe='')}&since={quote(since, safe='')}&per_page={COMMITS}",
                          token) or []
-        subjects = "\n".join(f"{c['sha'][:12]} {(c['commit']['message'] or '').splitlines()[0]}" for c in commits)
+        subjects = "\n".join(f"{c['sha'][:12]} {server_refs((c['commit']['message'] or '').splitlines()[0])}" for c in commits)
         lines += [f"## Commits on dev since {version} in {path}", "", rg.quoted(subjects) or "(None.)", ""]
     query = f'repo:{SERVER} is:pr "{pr.ORG}/{REPO}/issues/{number}" OR "{pr.ORG}/{REPO}#{number}"'
     items = (rg.api("GET", f"search/issues?q={quote(query, safe='')}&per_page=20", token) or {}).get("items") or []
     named = [(i, "merged" if (i.get("pull_request") or {}).get("merged_at") else i.get("state")) for i in items]
-    pulls = "\n".join(f"#{i['number']} ({state}) {rg.line_of(i.get('title'))}" for i, state in named if state in ("open", "merged"))
+    pulls = "\n".join(f"{SERVER}#{i['number']} ({state}) {server_refs(rg.line_of(i.get('title')))}" for i, state in named
+                      if state in ("open", "merged"))
     return "\n".join(lines + [f"## Server PRs that mention support#{number}", "", rg.quoted(pulls) or "(None.)", ""])
 
 
@@ -415,7 +417,13 @@ def notes(body):
                 continue
         if not skip and line.strip():
             kept.append(line)
-    return "\n".join(kept)
+    return server_refs("\n".join(kept))
+
+
+def server_refs(text):
+    """The text with a bare #N, which in the support repo would name a support issue, written as music-assistant/server#N. A
+    link's own text, such as [#3602](.../frontend/pull/3602), stays."""
+    return BARE_REF.sub(rf"{SERVER}#\1", text)
 
 
 # --- the rest of the box --------------------------------------------------------------------------

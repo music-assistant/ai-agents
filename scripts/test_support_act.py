@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -425,6 +426,84 @@ def test_a_marker_someone_else_posted_doesnt_stop_the_reply(fake):
     assert act(fake)["outcome"] == "done" and len(replies(fake)) == 1
     act(fake, None, request=asked(attempt=2, last=True))
     assert texts(fake)[-1] == LOST
+
+
+def failing(monkeypatch, prefix, code, landed=False):
+    """GitHub answers the first call of prefix with code, after doing it when landed."""
+    real, failed = pr.api, []
+
+    def api(method, path, token, body=None, **more):
+        if f"{method} {path.removeprefix('https://api.github.com/')}".startswith(prefix) and not failed:
+            failed.append(1)
+            if landed:
+                real(method, path, token, body, **more)
+            raise RuntimeError(f"{method} {path}: {code}") from urllib.error.HTTPError(path, code, "failed", {}, None)
+        return real(method, path, token, body, **more)
+
+    monkeypatch.setattr(pr, "api", api)
+
+
+@pytest.mark.parametrize("landed", [False, True])
+def test_a_reply_github_failed_to_answer_is_posted_once(fake, monkeypatch, landed):
+    failing(monkeypatch, f"POST {SUPPORT}issues/{NUMBER}/comments", 502, landed)
+    out = act(fake)
+    assert out["outcome"] == "done" and len(replies(fake)) == 1 and len(statuses(fake)) == 1
+    assert out["posted"] == [c["html_url"] for c in fake.comments["support"] if pr.marker(RID, "issue", "reply") in c["body"]]
+
+
+@pytest.mark.parametrize("landed", [False, True])
+def test_a_status_github_failed_to_answer_is_made_once(fake, monkeypatch, landed):
+    failing(monkeypatch, f"POST {SUPPORT}issues/{NUMBER}/comments", 500, landed)
+    assert act(fake, ok(check="hold"))["outcome"] == "held" and replies(fake) == [] and len(statuses(fake)) == 1
+
+
+@pytest.mark.parametrize("call", ["POST", "DELETE"])
+def test_labels_github_failed_to_change_are_changed_again(fake, monkeypatch, call):
+    failing(monkeypatch, f"{call} {SUPPORT}issues/{NUMBER}/labels", 503)
+    assert act(fake)["outcome"] == "done" and labels(fake) == ["Fix to be Confirmed", "bug", "sonos", "waiting-for-user"]
+
+
+@pytest.mark.parametrize("landed", [False, True])
+def test_an_entry_github_failed_to_save_is_saved_again(fake, monkeypatch, landed):
+    failing(monkeypatch, f"PUT repos/{TRIAGE}/contents/responses/", 500, landed)
+    out = act(fake)
+    assert out["outcome"] == "done" and entry(fake)["outcome"] == "done" and len(replies(fake)) == 1
+
+
+def test_a_post_github_refused_is_not_tried_again(fake, monkeypatch):
+    failing(monkeypatch, f"POST {SUPPORT}issues/{NUMBER}/comments", 403)
+    with pytest.raises(RuntimeError):
+        act(fake)
+    assert fake.calls.count(f"POST {SUPPORT}issues/{NUMBER}/comments") == 0 and entry(fake)["outcome"] == "posting"
+
+
+def lost_line(fake, id, rid, login="Bot-MArley"):
+    """The fixed line of an earlier request, posted by login."""
+    made = comment(id, "support", NUMBER, f"{NOTE}\n\n{LOST}\n\n{pr.marker(rid, 'issue', 'lost')}", login=login, on="issues")
+    if login == "Bot-MArley":
+        made["user"] = BOT
+    fake.add(made)
+
+
+def bodies(fake):
+    return {c["id"]: c["body"] for c in fake.comments["support"]}
+
+
+def test_a_reply_edits_the_fixed_line_of_earlier_requests_once(fake):
+    lost_line(fake, 400, "support-7-new-abc")
+    lost_line(fake, 401, "support-7-edited-def", login="mallory")
+    assert act(fake)["outcome"] == "done"
+    assert bodies(fake)[400] == f"{NOTE}\n\n{support_act.LOST_ANSWERED}\n\n{pr.marker('support-7-new-abc', 'issue', 'lost')}"
+    assert bodies(fake)[401].startswith(f"{NOTE}\n\n{LOST}\n\n") and fake.edits == [400]
+    act(fake, request=asked(attempt=2, last=True))
+    assert fake.edits.count(400) == 1
+
+
+@pytest.mark.parametrize("result", [ok(check="hold"), ok(says(reply=None, team_took_over=True)), ok(says(verdict="NOTHING_TO_SAY", reply=None))])
+def test_no_reply_leaves_the_fixed_line(fake, result):
+    lost_line(fake, 400, "support-7-new-abc")
+    act(fake, result)
+    assert bodies(fake)[400].startswith(f"{NOTE}\n\n{LOST}\n\n") and 400 not in fake.edits
 
 
 def test_discord_that_doesnt_take_the_failure_leaves_the_entry_posting(fake):

@@ -75,6 +75,7 @@ When it's taken over, set `team_took_over` to true and `reply` to null: you post
 - You may write `@` before the handle of the reporter, of someone in the thread or of a codeowner in `provider.md`, but never of a bot, an app or a team.
 - Never start a text with a note about who wrote it, and no footer: the script adds them.
 - Markdown as GitHub shows it, but no HTML and no HTML comments, also in code. No link titles, reference links or relative links. Addresses outside github.com and music-assistant.io go into code spans.
+- Here a bare `#N` names a support issue. Name a PR or issue of another repository with its repository, as `server.md` and `releases.md` do: `music-assistant/server#7732`.
 - Never start a line with "Duplicate of".
 
 ## What you return

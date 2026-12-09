@@ -27,6 +27,7 @@ Read the issue and the whole thread, then the answer. It must keep to these rule
 - It doesn't call something a user error when the user had no way to find the fix.
 - When a Team member took the issue over, `team_took_over` is true and there's no reply. When they only added to the conversation, it isn't taken over. A Team member's mention that asks the bot something hands the issue back for that answer: then `team_took_over` is false and the reply answers them.
 - The verdict and the state fit what the files show.
+- A bare `#N` names a support issue: a server PR or issue is written as `music-assistant/server#N`, in the reply and in the status.
 - It quotes no emails, home folders, IP or MAC addresses, or tokens, and no secrets or keys.
 - It speaks for the team in one voice, never names models, AI tools or other reviewers, and @-mentions no bot, app or team. It's short, kind and plain, and speaks to the reporter.
 - It is right: check each claim against the files.

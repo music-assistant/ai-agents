@@ -336,7 +336,7 @@ def test_main_writes_the_box_the_record_and_the_step_output_and_nothing_to_the_l
         RELEASES: [release("2.10.0b3"), release("2.9.7")],
         "repos/music-assistant/server/commits/2.9.5": {"commit": {"committer": {"date": "2026-11-01T00:00:00Z"}}},
         "repos/music-assistant/server/commits?sha=dev&path=music_assistant%2Fproviders%2Fsonos&since=2026-11-01T00%3A00%3A00Z&per_page=30":
-            [{"sha": "abcdef1234567890" + "0" * 24, "commit": {"message": "Keep the Sonos group coordinator\n\nLonger text."}}],
+            [{"sha": "abcdef1234567890" + "0" * 24, "commit": {"message": "Keep the Sonos group coordinator (#2990)\n\nLonger text."}}],
         "search/issues?q=" + quote('repo:music-assistant/server is:pr "music-assistant/support/issues/7" OR "music-assistant/support#7"', safe="")
         + "&per_page=20": {"items": [{"number": 3001, "title": "Fix Sonos dropouts", "state": "closed",
                                                           "pull_request": {"merged_at": "2026-12-01T00:00:00Z"}}]},
@@ -365,6 +365,8 @@ def test_main_writes_the_box_the_record_and_the_step_output_and_nothing_to_the_l
     for text in ("2.9.7", "2.10.0b3", "abcdef123456", "Keep the Sonos group coordinator", "#3001", "merged"):
         assert text in server
     assert "Longer text." not in server
+    assert "> abcdef123456 Keep the Sonos group coordinator (music-assistant/server#2990)" in server
+    assert "> music-assistant/server#3001 (merged) Fix Sonos dropouts" in server
     assert {path.name for path in fake.box.iterdir()} == {
         "request.json", "issue.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md", "releases.md",
         "status.json", "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md", "model.txt", "check-model.txt", "repo"}
@@ -427,8 +429,9 @@ def test_the_notes_are_quoted_without_dependency_bumps_thanks_or_the_release_hea
             "### 🧰 Maintenance and dependency bumps\n\n- Bump aiohttp to 3.13 (by @renovate in #8800)\n\n"
             "## :bow: Thanks to our contributors\n\n- @newcomer\n")
     section = notes_of(fake, "2.11.0rc1", release("2.11.0rc2", body)).split("## 2.11.0rc2", 1)[1]
-    assert "> - Bring a squeezelite player back to the power state it had (by @lawrence in #8005)" in section
-    assert "> ### 🐛 Bugfixes" in section and "> - Show the log levels in columns" in section
+    assert "> - Bring a squeezelite player back to the power state it had (by @lawrence in music-assistant/server#8005)" in section
+    assert "> ### 🐛 Bugfixes" in section
+    assert "> - Show the log levels in columns (by @OzGav in [#3602](https://github.com/music-assistant/frontend/pull/3602))" in section
     for gone in ("Bump aiohttp", "Maintenance", "Thanks", "@newcomer", "RC Release"):
         assert gone not in section, gone
     assert all(line.startswith("> ") for line in section.splitlines()[1:] if line)
@@ -436,10 +439,10 @@ def test_the_notes_are_quoted_without_dependency_bumps_thanks_or_the_release_hea
 
 def test_releases_md_keeps_the_newest_releases_whole_under_its_cap(fake, monkeypatch):
     big = "### 🐛 Bugfixes\n" + "".join(f"- Fix number {n} (by @alice in #{n})\n" for n in range(40))
-    monkeypatch.setattr(support_gather, "MAX_RELEASES", 2_500)
+    monkeypatch.setattr(support_gather, "MAX_RELEASES", 4_000)
     text = notes_of(fake, "2.10.14", release("2.11.0rc2", big), release("2.11.0rc1", big), release("2.11.0b1", big))
     assert headings(text) == ["2.11.0rc2"] and "Fix number 39" in text
-    assert len(text.encode()) <= 2_500 and "left out" in text.splitlines()[-1]
+    assert len(text.encode()) <= 4_000 and "left out" in text.splitlines()[-1]
 
 
 def test_server_md_names_the_newest_beta_or_rc_never_a_nightly(fake):
@@ -454,3 +457,16 @@ def test_server_md_names_no_beta_when_the_newest_stable_is_newer(fake):
     fake.elsewhere[RELEASES] = [release("2.11.0"), release("2.11.0rc2")]
     gather(fake)
     assert "- Latest stable: 2.11.0" in read(fake, "server.md") and "- Latest beta: none" in read(fake, "server.md")
+
+
+@pytest.mark.parametrize("text, written", [
+    ("Fix it (#7732)", "Fix it (music-assistant/server#7732)"),
+    ("in #7732 and #8195.", "in music-assistant/server#7732 and music-assistant/server#8195."),
+    ("#12 first", "music-assistant/server#12 first"),
+    ("music-assistant/frontend#3602 stays", "music-assistant/frontend#3602 stays"),
+    ("[#3602](https://github.com/music-assistant/frontend/pull/3602)", "[#3602](https://github.com/music-assistant/frontend/pull/3602)"),
+    ("see https://example.com/page#42 and ##3 and C#7", "see https://example.com/page#42 and ##3 and C#7"),
+    ("### 🐛 Bugfixes", "### 🐛 Bugfixes"),
+])
+def test_a_bare_number_is_written_as_a_server_reference(text, written):
+    assert support_gather.server_refs(text) == written
