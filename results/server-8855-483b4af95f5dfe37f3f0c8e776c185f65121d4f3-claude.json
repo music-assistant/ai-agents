@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "483b4af95f5dfe37f3f0c8e776c185f65121d4f3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 2282,
+   "explanation": "When a wave queue has a `session_id`, radio replenishment now passes that rotor session id to `get_rotor_station_tracks` as if it were a station id. In yandex_music, `_get_wave_state(station_id)` then creates a new, empty wave state for that id, and `rotor_session_new` is seeded with the session id instead of a station like `user:onyourwave` (yandex_music/provider.py:1471, 2579). The request fails or returns nothing, so My Wave stops at the end of its queue. kion_music passes it to `rotor_station_tracks` the same way.",
+   "fix": "Keep passing `entity_id` as the station. If the Ynison session id is needed, add it to the provider API as a separate argument."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 1543,
+   "explanation": "`cmd_volume_set` raises `UnsupportedFeaturedException` for a player without volume control, and only `PlayerCommandFailed` and `PlayerUnavailableError` are caught. Because `_apply_device_volume` runs before playback handling (line 1157), the exception aborts `_handle_ynison_state` for that frame. `_activate_playback` is skipped and the error is logged as an exception, for example when a cast starts while the phone holds a volume for this device.",
+   "fix": "Also catch `UnsupportedFeaturedException`, or catch `MusicAssistantError`, and skip volume sync for players that have no volume control."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 1534,
+   "explanation": "`_clear_active_player` resets both volume watermarks. The next time this device becomes active, the old peer-authored `volume_info` that Ynison still holds is applied before `on_source_selected` publishes the player's level, so a local volume change made in the meantime is overwritten by the stale level.",
+   "fix": "Only apply peer volume whose version is newer than the last one seen, or publish the owner volume before applying peer volume on activation."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 219,
+   "explanation": "The `# Runtime state` comment is duplicated.",
+   "fix": "Remove one of the two lines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+   "line": 530,
+   "explanation": "Production code includes a polling branch and a comment that exist only because test harnesses set `_connected` before `_ws`.",
+   "fix": "Set `_ws` before `_connected` in the tests and drop the special case."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of `insert_shuffle_indices` never passed `after_current`, so removing that parameter changes nothing.",
+   "file": "music_assistant/providers/yandex_ynison/queue_model.py",
+   "line": 201
+  },
+  {
+   "fact": "Removing the try/except around `update_session_params` is safe because a non-strict `_send` already catches transport errors and returns False.",
+   "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+   "line": 1772
+  },
+  {
+   "fact": "`on_volume_change` is the existing `AudioSourceMixin` hook, called only for the owner of the source session. It fires before the device is set, so the `_last_volume_applied` guard suppresses the echo.",
+   "file": "music_assistant/controllers/players/audio_sources.py",
+   "line": 827
+  },
+  {
+   "fact": "The removed `sync_state_from_eov`, `_runner_task` and `YNISON_ERROR_*` constants have no other references in `repo/`. All changes are inside the provider and its tests.",
+   "file": "music_assistant/providers/yandex_ynison/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "Volume sync and the client hardening look sound, but replenishment now sends the Ynison wave session id where a rotor station id is expected, which breaks My Wave refills. Volume apply can also abort state handling for players without volume control.",
+ "request_id": "server-8855-push-483b4af95f5d",
+ "seconds": 465.694607389,
+ "credits": 175.795
+}
