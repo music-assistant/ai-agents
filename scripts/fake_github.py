@@ -132,6 +132,7 @@ class FakeGitHub:
         self.state_json = {}  # the branch: the text of state.json on it
         self.issues = {}  # support's issues (and PRs, as GitHub lists them with the issues), by number
         self.editors = {}  # a support issue's number: the login GraphQL names as the last to edit its body
+        self.versions = {}  # a support issue's number: every version of its body, newest first, as GraphQL lists its edits
         self.support = {"last_seen": (pr.NOW - timedelta(minutes=10)).isoformat(), "issues": {}, "pending": [], "started": [], "starts": []}
         self.support_sha, self.support_saves = "u0", 0  # support.json on support-state, as the router saved it
         self.support_dispatched = []  # the dispatches of support.yml that landed: their inputs, with the request read
@@ -227,6 +228,9 @@ class FakeGitHub:
             return result
         if path in self.elsewhere:
             return copy.deepcopy(self.elsewhere[path])
+        if route == "graphql" and "userContentEdits" in body["query"]:
+            versions = self.versions.get(body["variables"]["number"], [])
+            return {"data": {"repository": {"issue": {"userContentEdits": {"nodes": [{"diff": text} for text in versions]}}}}}
         if route == "graphql":
             editor = self.editors.get(body["variables"]["number"])
             return {"data": {"repository": {"issue": {"editor": editor and {"login": editor}}}}}

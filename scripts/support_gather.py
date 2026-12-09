@@ -22,6 +22,8 @@ Environment:
 """
 import base64
 import contextlib
+import difflib
+import hashlib
 import importlib
 import io
 import json
@@ -50,8 +52,8 @@ ROLES = ("lead", "maintainer", "reporter", "other")
 LOGIN = r"[A-Za-z0-9][A-Za-z0-9-]*"
 MODULES = ("config", "template", "attachments", "diagnostics", "logscan", "analyze", "versioncheck", "providers", "embeddings",
            "retrieval", "similar", "models", "gh")
-FILES = ("request.json", "issue.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md", "releases.md",
-         "status.json", "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md", "model.txt", "check-model.txt")
+FILES = ("request.json", "issue.md", "edits.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md",
+         "releases.md", "status.json", "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md", "model.txt", "check-model.txt")
 GUIDELINES = ("How to review", "Posting to GitHub")
 DOCS = 6
 MAX_ISSUE = 20_000  # characters of issue.md
@@ -69,6 +71,10 @@ RELEASES_CUT = "\n(The older releases were left out: this file is full.)\n"
 LEFT_OUT = ("Maintenance and dependency bumps", "Thanks to our contributors")  # sections of a release's notes that fix nothing
 CHANNELS = {None: "stable", "a": "alpha", "b": "beta", "rc": "RC"}
 MODEL = r"[A-Za-z0-9][\w.-]*"  # a model's name, as respond_gather checks WRITER_MODEL
+# Every version of the body, newest first: GitHub keeps each one whole, the first as it was opened
+EDITS = ("query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) "
+         "{ issue(number: $number) { userContentEdits(first: 100) { nodes { diff } } } } }")
+MAX_EDITS = 20_000  # characters of edits.md
 
 
 def gather(request, box, token, models_token):
@@ -91,7 +97,7 @@ def gather(request, box, token, models_token):
     status, status_id = (support_status.parse(found["body"]), found["id"]) if found else ({}, None)
     people = list(dict.fromkeys([reporter] + [rg.login_of(c.get("user")) for c in comments if not pr.is_bot(c.get("user"))]))
     record = {"issue": number, "reporter": reporter, "team": sorted(team), "leads": sorted(leads), "people": people, "codeowners": [],
-              "provider_labels": [], "repo_labels": [], "status_comment_id": status_id,
+              "provider_labels": [], "repo_labels": [], "status_comment_id": status_id, "body_sha": body_hash(issue.get("body")),
               "write": issue.get("state") == "open" and not muted and not set(labels) & support_router.SKIP_LABELS and kind != "translation"}
     if not record["write"]:
         return record
@@ -103,6 +109,7 @@ def gather(request, box, token, models_token):
     put(box, "request.json", json.dumps(request, indent=1))
     text = f"# support#{number}, by @{reporter}\n\n## Title\n\n{rg.quoted(title)}\n\n## Body\n\n{rg.quoted(body)}\n"
     put(box, "issue.md", text if len(text) <= MAX_ISSUE else text[:MAX_ISSUE - len(CUT)] + CUT)
+    put(box, "edits.md", optional(lambda: edits_text(number, body, status.get("body"), token)))
     put(box, "thread.md", thread_text([f"## comment-{c['id']} by {rg.login_of(c.get('user'))} ({role(c.get('user'), reporter, team, leads)})\n"
                                        f"{rg.quoted(c.get('body'))}\n" for c in comments]))
     said = [c.get("body") or "" for c in comments if rg.login_of(c.get("user")) == reporter]
@@ -203,6 +210,31 @@ def optional(make):
         return make()
     except Exception:
         return UNAVAILABLE
+
+
+def body_hash(body):
+    """What the status comment keeps of the body an answer read."""
+    return hashlib.sha256(str(body or "").replace("\r\n", "\n").encode()).hexdigest()[:16]
+
+
+def edits_text(number, body, seen, token):
+    """edits.md: how the issue's body changed since the version an answer last read, whose body_hash is seen."""
+    head = "# What changed in the issue since you last answered it\n\n"
+    if not isinstance(seen, str):
+        return head + "(Not known: no earlier answer says which version it read.)\n"
+    if seen == body_hash(body):
+        return head + "(Nothing: the body is as you last read it.)\n"
+    found = rg.again(pr.api, "POST", "graphql", token, {"query": EDITS, "variables": {"owner": pr.ORG, "name": REPO, "number": number}})
+    if (found or {}).get("errors"):
+        raise RuntimeError("the issue's edits can't be read")
+    nodes = (((((found or {}).get("data") or {}).get("repository") or {}).get("issue") or {}).get("userContentEdits") or {}).get("nodes") or []
+    old = next((n["diff"] for n in nodes if isinstance((n or {}).get("diff"), str) and body_hash(n["diff"]) == seen), None)
+    if old is None:
+        return head + "(Not known: the version you last read isn't in the issue's edit history.)\n"
+    lines = difflib.unified_diff(old.replace("\r\n", "\n").splitlines(), str(body).replace("\r\n", "\n").splitlines(), "before", "now", n=1,
+                                 lineterm="")
+    text = "\n".join(lines)
+    return head + rg.quoted(text if len(text) <= MAX_EDITS else text[:MAX_EDITS] + CUT) + "\n"
 
 
 def thread_text(blocks):

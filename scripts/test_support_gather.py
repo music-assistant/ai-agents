@@ -18,6 +18,7 @@ import poll_replies as pr  # noqa: E402
 import respond_gather  # noqa: E402
 import sandbox_check  # noqa: E402
 import support_gather  # noqa: E402
+import support_status  # noqa: E402
 from fake_github import FakeGitHub, FakeWeb, comment, issue  # noqa: E402
 from test_respond import Origin  # noqa: E402
 
@@ -231,7 +232,7 @@ def test_an_index_or_search_that_fails_leaves_one_fixed_line_and_the_rest_of_the
     assert gather(fake, models="models-token")["write"] is True
     for name in ("docs.md", "related.md", "server.md", "releases.md"):
         assert read(fake, name) == "Not available this run.\n"
-    assert len(list(fake.box.iterdir())) == 19
+    assert len(list(fake.box.iterdir())) == 20
     assert "Reported version: 2.9.5" in read(fake, "facts.md") and "comment-103" in read(fake, "thread.md")
 
 
@@ -351,7 +352,8 @@ def test_main_writes_the_box_the_record_and_the_step_output_and_nothing_to_the_l
     assert output.read_text() == "write=true\n"
     assert json.loads(gathered.read_text()) == {
         "issue": NUMBER, "reporter": "dave", "team": ["alice", "bob"], "leads": ["alice"], "people": ["dave", "bob"], "codeowners": ["sonosdev"],
-        "provider_labels": ["sonos"], "repo_labels": ["needs-attention", "sonos", "triage", "waiting-for-user"], "status_comment_id": 108, "write": True}
+        "provider_labels": ["sonos"], "repo_labels": ["needs-attention", "sonos", "triage", "waiting-for-user"], "status_comment_id": 108,
+        "body_sha": support_gather.body_hash(fake.issues[NUMBER]["body"]), "write": True}
     assert json.loads(read(fake, "request.json")) == request
     assert json.loads(read(fake, "status.json")) == {"state": "answered", "note": "a --> b"}
     assert "Asked for diagnostics." in read(fake, "earlier.md")
@@ -368,8 +370,10 @@ def test_main_writes_the_box_the_record_and_the_step_output_and_nothing_to_the_l
     assert "> abcdef123456 Keep the Sonos group coordinator (music-assistant/server#2990)" in server
     assert "> music-assistant/server#3001 (merged) Fix Sonos dropouts" in server
     assert {path.name for path in fake.box.iterdir()} == {
-        "request.json", "issue.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md", "releases.md",
-        "status.json", "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md", "model.txt", "check-model.txt", "repo"}
+        "request.json", "issue.md", "edits.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md",
+        "releases.md", "status.json", "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md", "model.txt",
+        "check-model.txt", "repo"}
+    assert "Not known" in read(fake, "edits.md")  # the status comment names no version
 
 
 def test_a_request_that_isnt_as_the_router_sends_it_is_refused():
@@ -470,3 +474,42 @@ def test_server_md_names_no_beta_when_the_newest_stable_is_newer(fake):
 ])
 def test_a_bare_number_is_written_as_a_server_reference(text, written):
     assert support_gather.server_refs(text) == written
+
+
+def edited(fake, *versions):
+    """support#7's body becomes the first of versions, and its edit history lists them all, newest first."""
+    fake.issues[NUMBER]["body"] = versions[0]
+    fake.versions[NUMBER] = list(versions)
+
+
+def test_edits_md_shows_what_changed_since_the_version_an_answer_read(fake):
+    before, middle = "The volume sticks.\r\n\r\nSonos Era 100.", "The volume sticks.\n\nSonos Era 100, over AirPlay."
+    now = "The volume sticks.\n\nSonos Era 100, over AirPlay.\n\nThe LG stays adjustable."
+    edited(fake, now, middle, before)
+    text = support_gather.edits_text(NUMBER, now, support_gather.body_hash(before), "read")
+    assert text.startswith("# What changed in the issue since you last answered it\n\n> --- before\n> +++ now\n")
+    assert "> -Sonos Era 100." in text and "> +Sonos Era 100, over AirPlay." in text and "> +The LG stays adjustable." in text
+    assert "> -The volume sticks." not in text  # unchanged lines are context at most
+    assert "Nothing" in support_gather.edits_text(NUMBER, now, support_gather.body_hash(now.replace("\n", "\r\n")), "read")
+
+
+def test_edits_md_says_when_the_version_read_isnt_known(fake):
+    edited(fake, "Now.", "Before.")
+    assert "Not known: no earlier answer" in support_gather.edits_text(NUMBER, "Now.", None, "read")
+    assert "isn't in the issue's edit history" in support_gather.edits_text(NUMBER, "Now.", "0123456789abcdef", "read")
+
+
+def test_a_long_change_is_cut(fake, monkeypatch):
+    monkeypatch.setattr(support_gather, "MAX_EDITS", 200)
+    edited(fake, "x\n" * 500, "y")
+    text = support_gather.edits_text(NUMBER, "x\n" * 500, support_gather.body_hash("y"), "read")
+    assert "> (The rest was left out: it is too long.)" in text and len(text) < 600
+
+
+def test_gather_reads_the_version_from_the_status_comment(fake):
+    before = fake.issues[NUMBER]["body"]
+    said(fake, 108, support_status.render({"v": 1, "body": support_gather.body_hash(before)}, {"summary": "Asked.", "waiting_on": "reporter",
+                                                                                                  "cause": None}), login="Bot-MArley", user=BOT)
+    edited(fake, before + "\n\nIt also happens on the Sonos alone.", before)
+    gather(fake, request=asked("edited", [], None))
+    assert "> +It also happens on the Sonos alone." in read(fake, "edits.md")
