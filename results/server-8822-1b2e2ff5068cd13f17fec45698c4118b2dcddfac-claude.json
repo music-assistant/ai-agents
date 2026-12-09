@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1b2e2ff5068cd13f17fec45698c4118b2dcddfac",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3955,
+   "explanation": "The new docstring on the private `_play_index` runs over several lines and lists its parameters. The review guidelines ask for one-line docstrings on private methods, with no parameter list.",
+   "fix": "Cut it to one line, e.g. \"Start playback of the queue at an item, or at the first playable item after it.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The signature of `_play_index` is unchanged and its body runs the same statements in the same order. The new helpers are only called from there, so both callers (lines 1451 and 1542) and the tests that call it directly see the same behavior.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3948
+  },
+  {
+   "fact": "`queue` inside the helpers is `queue_data.queue`, the same object `_play_index` uses. The resume position and playback speed are still set before `_load_start_item`, so `seek_position` is already an int when it gets there.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4015
+  }
+ ],
+ "unread": [],
+ "summary": "A refactor that splits `_play_index` into four private helpers and keeps its behavior. Only one minor docstring style point.",
+ "request_id": "server-8822-issue-7536396614",
+ "seconds": 40.348768622999955,
+ "credits": 19.93762
+}
