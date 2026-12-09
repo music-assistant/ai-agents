@@ -37,7 +37,6 @@ from support_answer import STATES, answer_errors  # noqa: E402
 from support_gather import load_request  # noqa: E402
 
 REPO = support_router.REPO
-LOST_LINE = "I couldn't finish looking at this. A maintainer has been told."
 ANSWERED = "triage"  # removed once MArley has answered
 DUPLICATE = "duplicate"
 REMINDED = ("triage/reminded-1", "triage/reminded-2", "stale")  # ma_triage's lifecycle labels, gone once the reporter writes
@@ -46,6 +45,9 @@ WRITER_FAILED = "The writer gave no usable answer."
 REFUSED = "The answer was refused ({word})."
 # What a held answer's status comment shows: nothing of the answer the check didn't pass
 HELD_STATUS = {"summary": "A maintainer will look at this.", "waiting_on": "team", "cause": None}
+# A run that couldn't answer says so here, not in a comment of its own
+FAILED_STATUS = {"summary": "I couldn't finish looking at this. A maintainer will look at it.", "waiting_on": "team", "cause": None}
+DIVIDER = "\n\n---\n\n"  # between a reply and the status it carries
 
 
 def act(request, gathered, result, tokens):
@@ -59,7 +61,7 @@ def act(request, gathered, result, tokens):
              "posted": [], "labels": {"added": [], "removed": []}, "summary": "", "credits": number_of(result, "credits")}
 
     def save():
-        responses.save(api, triage, REPO, number, entry, state)
+        again(responses.save, api, triage, REPO, number, entry, state)  # it reads again before it saves, so may save twice
 
     def end(outcome, **more):
         entry.update(outcome=outcome, time=now(), **more)
@@ -82,15 +84,15 @@ def act(request, gathered, result, tokens):
             save()
             raise RuntimeError("Discord didn't take what went wrong")
 
-    def hand_over():
-        """The fixed held status and needs-attention, so the sweep never reminds a reporter nobody answered. off or muted
-        instead when it may not post."""
+    def hand_over(visible):
+        """A fixed status and needs-attention, so the sweep never reminds a reporter nobody answered. off or muted instead when it
+        may not post."""
         comments = issue_comments(number, bot)
         if stop := halted():
             return stop
         found = support_status.find(comments)
         old = support_status.parse(found["body"]) if found else {}
-        write_status(number, found, support_status.render(status_state(old, None, HELD_STATUS, request, comments, False), HELD_STATUS), bot)
+        write_status(number, found, support_status.section(status_state(old, None, visible, request, comments, False, old.get("body")), visible), bot)
         labelled(relabel(number, [NEEDS_TEAM], [WAITING_USER], bot))
         return None
 
@@ -110,14 +112,8 @@ def act(request, gathered, result, tokens):
         if not request["last"]:
             return end("incomplete", summary=failure)
         entry["summary"] = failure
-        there = posted(issue_comments(number, bot), rid, "lost")
-        if not there:
-            save()
-            if stop := halted():
-                return end(stop)
-            there = write(REPO, number, None, body(LOST_LINE, rid, "lost"), bot)
-        entry["posted"] = [there]
-        if stop := hand_over():
+        save()
+        if stop := hand_over(FAILED_STATUS):
             return end(stop)
         tell("couldn't finish answering")
         return end("failed")
@@ -132,12 +128,14 @@ def act(request, gathered, result, tokens):
         found = support_status.find(comments)
         asks = not held and text is not None and not there and answer["verdict"] == "NEEDS_REPORTER_INFO"
         visible = HELD_STATUS if held else answer["status"]
-        status = support_status.render(status_state(support_status.parse(found["body"]) if found else {}, answer, visible, request, comments, asks),
-                                       visible)
+        old = support_status.parse(found["body"]) if found else {}
+        # A held answer read the body for no one: the next answer still sees what changed since the last
+        seen = old.get("body") if held else gathered.get("body_sha")
+        status = support_status.section(status_state(old, answer, visible, request, comments, asks, seen), visible)
     except Refused as err:
         entry["summary"] = REFUSED.format(word=err)
         save()
-        if stop := hand_over():
+        if stop := hand_over(HELD_STATUS):
             return end(stop)
         tell(f"refused an answer ({err}) on")
         return end("failed")
@@ -147,7 +145,10 @@ def act(request, gathered, result, tokens):
         if not there:
             if stop := halted():
                 return end(stop)
-            there = write(REPO, number, None, body(text, rid, "reply"), bot)
+            # The first comment of a run carries the status when the issue has none, so a run makes one comment
+            said = text + DIVIDER + status if found is None else text
+            there = made(lambda: write(REPO, number, None, body(said, rid, "reply"), bot),
+                         lambda: posted(issue_comments(number, bot), rid, "reply"))
         entry["posted"] = [there]
     # Read again right before writing, so that two runs never make two
     comments = issue_comments(number, bot)
@@ -195,6 +196,20 @@ def issue_comments(number, token):
     return again(lambda: list(pr.paged(f"repos/{pr.ORG}/{REPO}/issues/{number}/comments", token)))
 
 
+def made(post, find):
+    """Post a comment; when GitHub failed without saying no, look with find whether it was made before posting again. Returns
+    what post returned, or what find found."""
+    tried = []
+
+    def once():
+        if tried and (there := find()):
+            return there
+        tried.append(1)
+        return post()
+
+    return again(once)
+
+
 def body(text, rid, part):
     return f"{pr.WRITER_NOTE}\n\n{text}\n\n{pr.marker(rid, 'issue', part)}"
 
@@ -208,22 +223,25 @@ def posted(comments, rid, part):
     return None
 
 
-def status_state(old, answer, visible, request, comments, asks):
-    """The status comment's hidden state after this answer, waiting on whom the visible status says."""
+def status_state(old, answer, visible, request, comments, asks, seen):
+    """The status comment's hidden state after this answer, waiting on whom the visible status says. seen: the hash of the issue's
+    body as MArley last answered it, or None."""
     count = old.get("asks")
     newest = [c["id"] for c in request["comments"]] or [c["id"] for c in comments if not pr.is_bot(c.get("user"))]
     return {"v": 1, "verdict": answer and answer["verdict"], "confidence": answer and answer["confidence"], "waiting_on": visible["waiting_on"],
             "asks": (count if type(count) is int and count >= 0 else 0) + asks, "last_comment": max(newest, default=None), "fix_pr": None,
-            "repro": None, "updated": now()}
+            "repro": None, "body": seen if isinstance(seen, str) else None, "updated": now()}
 
 
-def write_status(number, found, text, token):
-    """Edit the status comment, or make it when there is none."""
-    if found:
-        if pr.api("PATCH", f"repos/{pr.ORG}/{REPO}/issues/comments/{found['id']}", token, {"body": text}) is None:
+def write_status(number, found, status, token):
+    """Put a status from support_status.section in the comment that holds it, or make a comment of it when there is none."""
+    if not found:
+        made(lambda: write(REPO, number, None, support_status.alone(status), token), lambda: support_status.find(issue_comments(number, token)))
+        return
+    text = support_status.replaced(found["body"], status)
+    if text != (found.get("body") or "").replace("\r\n", "\n").strip():
+        if again(pr.api, "PATCH", f"repos/{pr.ORG}/{REPO}/issues/comments/{found['id']}", token, {"body": text}) is None:
             raise RuntimeError("the status comment is gone")
-    else:
-        write(REPO, number, None, text, token)
 
 
 def set_labels(number, answer, gathered, token):
@@ -245,9 +263,9 @@ def relabel(number, add, remove, token):
     added = [name for name in dict.fromkeys(add) if name not in have]
     removed = [name for name in remove if name in have]
     if added:
-        pr.api("POST", f"{path}/labels", token, {"labels": added})
+        again(pr.api, "POST", f"{path}/labels", token, {"labels": added})  # adding and removing labels may be done twice
     for name in removed:
-        pr.api("DELETE", f"{path}/labels/{quote(name, safe='')}", token)
+        again(pr.api, "DELETE", f"{path}/labels/{quote(name, safe='')}", token)
     return {"added": added, "removed": removed}
 
 

@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -25,7 +26,8 @@ RID = "support-7-reply-501"
 TOKENS = {"bot": "bot", "state": "state"}
 NOTE = pr.WRITER_NOTE
 BOT = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
-LOST = "I couldn't finish looking at this. A maintainer has been told."
+FAILED = "**Status:** I couldn't finish looking at this. A maintainer will look at it.\n\n**Waiting on:** a maintainer"
+HELD = "**Status:** A maintainer will look at this.\n\n**Waiting on:** a maintainer"
 TOKEN = "gh" + "p_" + "F4k3" * 9  # made up, and put together here so no file holds a token's shape
 SUPPORT = f"repos/{pr.ORG}/support/"
 
@@ -93,7 +95,7 @@ def ok(answer=None, check="post", reason="It reads well."):
 def gathered(**more):
     return {"issue": NUMBER, "reporter": "dave", "team": ["alice", "bob"], "leads": ["alice"], "people": ["dave", "erin"], "codeowners": ["sonosdev"],
             "provider_labels": ["sonos"], "repo_labels": ["bug", "duplicate", "Fix to be Confirmed", "needs-attention", "sonos", "triage", "waiting-for-user"],
-            "status_comment_id": None, "write": True} | more
+            "status_comment_id": None, "body_sha": "b0dy5ha", "write": True} | more
 
 
 def asked(attempt=1, last=False, **more):
@@ -110,16 +112,24 @@ def entry(fake, rid=RID):
 
 
 def replies(fake):
-    """What was posted on the issue but the status comment."""
-    return [body["body"] for path, body in fake.posted if support_status.MARKER not in body["body"]]
+    """The replies posted on the issue, also one that carries the status."""
+    return [body["body"] for path, body in fake.posted if re.search(r"\n\n<!-- marley \S+ issue reply -->$", body["body"])]
 
 
 def texts(fake):
-    return [body.removeprefix(NOTE + "\n\n").rsplit("\n\n<!--", 1)[0] for body in replies(fake)]
+    """The replies' own text, without the status one may carry."""
+    return [body.removeprefix(NOTE + "\n\n").rsplit("\n\n<!--", 1)[0].split(support_act.DIVIDER + support_status.MARKER)[0]
+            for body in replies(fake)]
 
 
 def statuses(fake):
+    """The bot's comments that hold the status: a comment of its own, or a reply that carries it."""
     return [c for c in fake.comments["support"] if support_status.MARKER in c["body"] and c["user"]["id"] == pr.BOT_ID]
+
+
+def shown(comment):
+    """What a comment that holds the status shows of it."""
+    return support_status.REPLY_END.sub("", comment["body"].split(support_status.MARKER, 1)[1].split(" -->\n\n", 1)[1])
 
 
 def labels(fake):
@@ -138,7 +148,7 @@ def test_text_that_mentions_copilot_or_strangers_or_links_away_is_cleaned_or_ref
     assert "@copilot" not in body and "@stranger" not in body and "@music-assistant" not in body and "@dave" in body
     assert "https://evil.example.com" not in body and "`evil.example.com`" in body
     assert "https://github.com/music-assistant/server/pull/9" in body
-    assert out["posted"] == [fake.comments["support"][-2]["html_url"]] and entry(fake)["outcome"] == "done"
+    assert out["posted"] == [fake.comments["support"][-1]["html_url"]] and entry(fake)["outcome"] == "done"
 
 
 def test_a_reply_that_closes_as_a_duplicate_is_refused(fake):
@@ -201,8 +211,8 @@ def test_hold_posts_nothing_on_the_issue_and_keeps_the_draft_in_the_entry(fake):
     assert out["draft"] == "Try stranger's fix, @dave." and out["check_reason"] == "It asks for what is attached."
     assert entry(fake)["draft"] == out["draft"] and entry(fake)["check_reason"] == out["check_reason"]
     [comment] = statuses(fake)
-    visible = comment["body"].split(support_status.MARKER)[0]
-    assert visible == f"{NOTE}\n\n**Status:** A maintainer will look at this.\n\n**Waiting on:** a maintainer\n\n"
+    assert comment["body"].startswith(f"{NOTE}\n\n{support_status.MARKER}")
+    assert shown(comment) == HELD
     assert "diagnostics" not in comment["body"] and "Sonos" not in comment["body"] and "Cause" not in comment["body"]
     state = support_status.parse(comment["body"])
     assert state["asks"] == 0 and state["waiting_on"] == "team" and state["verdict"] == "NEEDS_REPORTER_INFO" and state["confidence"] == "likely"
@@ -269,19 +279,21 @@ def test_a_support_json_missing_from_its_branch_or_unreadable_raises(fake):
         support_act.is_muted(NUMBER, TRIAGE, "state")
 
 
-def test_muted_before_the_status_comment_stops_it(fake):
+def test_muted_before_the_status_is_written_stops_it(fake):
+    fake.add({**comment(400, "support", NUMBER, support_status.render({"v": 1}, {"summary": "Before.", "waiting_on": "team", "cause": None}),
+                        on="issues"), "user": BOT})
     listings = []
 
     def second_listing_mutes():
         listings.append(1)
-        if len(listings) == 2:  # the one right before the status comment
+        if len(listings) == 2:  # the one right before the status is written
             fake.support["issues"]["7"]["muted"] = True
         else:
             fake.when(f"{SUPPORT}issues/7/comments", second_listing_mutes)
 
     fake.when(f"{SUPPORT}issues/7/comments", second_listing_mutes)
     out = act(fake)
-    assert out["outcome"] == "muted" and len(replies(fake)) == 1 and statuses(fake) == [] and fake.labelled == []
+    assert out["outcome"] == "muted" and texts(fake) == ["Could you attach the diagnostics, @dave?"] and fake.edits == [] and fake.labelled == []
     assert out["posted"] == entry(fake)["posted"] != []
 
 
@@ -327,7 +339,7 @@ def test_the_status_state_is_as_the_brief_says(fake):
     act(fake)
     state = support_status.parse(statuses(fake)[0]["body"])
     assert state == {"v": 1, "verdict": "NEEDS_REPORTER_INFO", "confidence": "likely", "waiting_on": "reporter", "asks": 1, "last_comment": 501,
-                     "fix_pr": None, "repro": None, "updated": fake.now.strftime("%Y-%m-%dT%H:%M:%SZ")}
+                     "fix_pr": None, "repro": None, "body": "b0dy5ha", "updated": fake.now.strftime("%Y-%m-%dT%H:%M:%SZ")}
 
 
 # --- the writer that failed, and what act refuses ------------------------------------------------
@@ -339,27 +351,28 @@ def test_a_failed_writer_before_the_last_attempt_is_incomplete_and_quiet(fake, r
     assert fake.posted == [] and fake.discord == [] and fake.labelled == []
 
 
-def test_a_failed_writer_on_the_last_attempt_posts_the_fixed_line_once_and_tells_discord(fake):
+def test_a_failed_writer_on_the_last_attempt_says_so_in_the_status_alone_and_tells_discord(fake):
     out = act(fake, None, request=asked(attempt=2, last=True))
-    assert out["outcome"] == "failed" and texts(fake) == [LOST]
-    assert replies(fake)[0].endswith(pr.marker(RID, "issue", "lost")) and out["posted"] == entry(fake)["posted"] != []
+    assert out["outcome"] == "failed" and replies(fake) == [] and out["posted"] == entry(fake)["posted"] == []
+    [comment] = statuses(fake)
+    assert comment["body"].startswith(f"{NOTE}\n\n{support_status.MARKER}") and shown(comment) == FAILED
     assert fake.discord == [f"Bot-MArley couldn't finish answering support#7 ({RID})"]
     act(fake, None, request=asked(attempt=2, last=True))
-    assert texts(fake) == [LOST]
+    assert len(fake.posted) == 1 and len(statuses(fake)) == 1
 
 
 def test_a_failed_last_attempt_hands_the_issue_to_the_team(fake):
     fake.issues[NUMBER]["labels"] = [{"name": name} for name in ("triage", "bug", "waiting-for-user")]
     out = act(fake, None, request=asked(attempt=2, last=True))
-    assert out["outcome"] == "failed" and texts(fake) == [LOST]
+    assert out["outcome"] == "failed" and replies(fake) == []
     [comment] = statuses(fake)
-    assert comment["body"].split(support_status.MARKER)[0] == f"{NOTE}\n\n**Status:** A maintainer will look at this.\n\n**Waiting on:** a maintainer\n\n"
+    assert shown(comment) == FAILED
     state = support_status.parse(comment["body"])
     assert state["waiting_on"] == "team" and state["verdict"] is None and state["asks"] == 0 and state["last_comment"] == 501
     assert labels(fake) == ["bug", "needs-attention", "triage"]
     assert out["labels"] == entry(fake)["labels"] == {"added": ["needs-attention"], "removed": ["waiting-for-user"]}
     act(fake, None, request=asked(attempt=2, last=True))
-    assert texts(fake) == [LOST] and len(statuses(fake)) == 1
+    assert replies(fake) == [] and len(statuses(fake)) == 1
 
 
 @pytest.mark.parametrize("check", [{"verdict": "hold", "reason": "The check gave no usable answer.", "status": "timeout"},
@@ -369,7 +382,8 @@ def test_a_check_that_gave_no_verdict_fails_like_the_writer(fake, check):
     assert out["outcome"] == "incomplete" and out["summary"] == "The check gave no usable answer."
     assert fake.posted == [] and fake.discord == [] and fake.labelled == []
     out = act(fake, {**ok(), "check": check}, request=asked(attempt=2, last=True))
-    assert out["outcome"] == "failed" and texts(fake) == [LOST] and out["summary"] == "The check gave no usable answer."
+    assert out["outcome"] == "failed" and replies(fake) == [] and out["summary"] == "The check gave no usable answer."
+    assert shown(statuses(fake)[0]) == FAILED
     assert fake.discord == [f"Bot-MArley couldn't finish answering support#7 ({RID})"]
     assert support_status.parse(statuses(fake)[0]["body"])["waiting_on"] == "team" and "needs-attention" in labels(fake)
 
@@ -377,7 +391,8 @@ def test_a_check_that_gave_no_verdict_fails_like_the_writer(fake, check):
 def test_no_gathered_record_fails_like_the_writer(fake):
     assert act(fake, found=None)["outcome"] == "incomplete"
     assert act(fake, found=gathered(issue=8))["outcome"] == "incomplete"
-    assert act(fake, found=None, request=asked(attempt=2, last=True))["outcome"] == "failed" and texts(fake) == [LOST]
+    assert act(fake, found=None, request=asked(attempt=2, last=True))["outcome"] == "failed" and replies(fake) == []
+    assert shown(statuses(fake)[0]) == FAILED
 
 
 def test_an_answer_that_fails_against_the_real_gathered_record_is_a_failed_writer(fake):
@@ -385,7 +400,7 @@ def test_an_answer_that_fails_against_the_real_gathered_record_is_a_failed_write
     out = act(fake, ok(says(providers=["spotify"])))
     assert out["outcome"] == "incomplete" and fake.posted == []
     out = act(fake, ok(says(duplicate_of=NUMBER, verdict="DUPLICATE")), request=asked(attempt=2, last=True))
-    assert out["outcome"] == "failed" and texts(fake) == [LOST]
+    assert out["outcome"] == "failed" and replies(fake) == [] and shown(statuses(fake)[0]) == FAILED
 
 
 def test_a_status_that_cant_be_rendered_posts_no_reply_and_tells_discord(fake):
@@ -405,8 +420,7 @@ def test_a_refused_answer_hands_the_issue_to_the_team(fake):
     out = act(fake, ok(says(reply="Duplicate of #3")))
     assert out["outcome"] == "failed" and replies(fake) == []
     [comment] = statuses(fake)
-    assert comment["body"].split(support_status.MARKER)[0] == f"{NOTE}\n\n**Status:** A maintainer will look at this.\n\n**Waiting on:** a maintainer\n\n"
-    assert support_status.parse(comment["body"])["waiting_on"] == "team"
+    assert shown(comment) == HELD and support_status.parse(comment["body"])["waiting_on"] == "team"
     assert labels(fake) == ["bug", "needs-attention", "triage"]
     assert entry(fake)["labels"]["added"] == ["needs-attention"] and "waiting-for-user" in entry(fake)["labels"]["removed"]
     act(fake, ok(says(reply="Duplicate of #3")))
@@ -421,10 +435,90 @@ def test_a_refused_answer_on_an_issue_muted_meanwhile_changes_nothing(fake):
 
 def test_a_marker_someone_else_posted_doesnt_stop_the_reply(fake):
     fake.add(comment(502, "support", NUMBER, f"{NOTE}\n\nNo.\n\n{pr.marker(RID, 'issue', 'reply')}", login="mallory", on="issues"))
-    fake.add(comment(503, "support", NUMBER, f"{NOTE}\n\nNo.\n\n{pr.marker(RID, 'issue', 'lost')}", login="mallory", on="issues"))
     assert act(fake)["outcome"] == "done" and len(replies(fake)) == 1
-    act(fake, None, request=asked(attempt=2, last=True))
-    assert texts(fake)[-1] == LOST
+
+
+# --- one comment a run ---------------------------------------------------------------------------
+
+def test_the_first_reply_carries_the_status_and_later_ones_dont(fake):
+    out = act(fake)
+    [first] = fake.comments["support"][-1:]
+    assert len(fake.posted) == 1 and statuses(fake) == [first] and out["posted"] == [first["html_url"]]
+    assert first["body"].startswith(f"{NOTE}\n\nCould you attach the diagnostics, @dave?\n\n---\n\n{support_status.MARKER}")
+    assert first["body"].endswith(f"**Waiting on:** you\n\n{pr.marker(RID, 'issue', 'reply')}") and fake.edits == []
+    later = "support-7-reply-503"
+    act(fake, ok(says(verdict="LIKELY_CAUSE", state="needs-attention", reply="It looks like the token expired.",
+                      status={"summary": "Likely an expired token.", "waiting_on": "team", "cause": None})),
+        request=asked(request_id=later, comments=[{"id": 503, "by": "dave", "role": "reporter"}]))
+    assert fake.posted[-1][1]["body"] == f"{NOTE}\n\nIt looks like the token expired.\n\n{pr.marker(later, 'issue', 'reply')}"
+    assert statuses(fake) == [first] and fake.edits == [first["id"]] and shown(first) == "**Status:** Likely an expired token.\n\n**Waiting on:** a maintainer"
+    assert texts(fake) == ["Could you attach the diagnostics, @dave?", "It looks like the token expired."]
+
+
+def test_a_failure_after_a_reply_edits_the_status_it_carries(fake):
+    act(fake)
+    [first] = fake.comments["support"][-1:]
+    out = act(fake, None, request=asked(request_id="support-7-reply-503", attempt=2, last=True))
+    assert out["outcome"] == "failed" and len(fake.posted) == 1 and fake.edits == [first["id"]]
+    assert shown(first) == FAILED and texts(fake) == ["Could you attach the diagnostics, @dave?"]
+
+
+@pytest.mark.parametrize("result, seen", [(ok(), "n3w"), (ok(says(verdict="NOTHING_TO_SAY", reply=None)), "n3w"), (ok(check="hold"), "b0dy5ha"),
+                                          (None, "b0dy5ha")])
+def test_the_body_an_answer_read_is_kept_and_one_no_one_was_told_about_isnt(fake, result, seen):
+    act(fake)
+    act(fake, result, request=asked(request_id="support-7-edited-n3w", event="edited", comments=[], attempt=2, last=True),
+        found=gathered(body_sha="n3w"))
+    assert support_status.parse(statuses(fake)[0]["body"])["body"] == seen
+
+
+def failing(monkeypatch, prefix, code, landed=False):
+    """GitHub answers the first call of prefix with code, after doing it when landed."""
+    real, failed = pr.api, []
+
+    def api(method, path, token, body=None, **more):
+        if f"{method} {path.removeprefix('https://api.github.com/')}".startswith(prefix) and not failed:
+            failed.append(1)
+            if landed:
+                real(method, path, token, body, **more)
+            raise RuntimeError(f"{method} {path}: {code}") from urllib.error.HTTPError(path, code, "failed", {}, None)
+        return real(method, path, token, body, **more)
+
+    monkeypatch.setattr(pr, "api", api)
+
+
+@pytest.mark.parametrize("landed", [False, True])
+def test_a_reply_github_failed_to_answer_is_posted_once(fake, monkeypatch, landed):
+    failing(monkeypatch, f"POST {SUPPORT}issues/{NUMBER}/comments", 502, landed)
+    out = act(fake)
+    assert out["outcome"] == "done" and len(replies(fake)) == 1 and len(statuses(fake)) == 1
+    assert out["posted"] == [c["html_url"] for c in fake.comments["support"] if pr.marker(RID, "issue", "reply") in c["body"]]
+
+
+@pytest.mark.parametrize("landed", [False, True])
+def test_a_status_github_failed_to_answer_is_made_once(fake, monkeypatch, landed):
+    failing(monkeypatch, f"POST {SUPPORT}issues/{NUMBER}/comments", 500, landed)
+    assert act(fake, ok(check="hold"))["outcome"] == "held" and replies(fake) == [] and len(statuses(fake)) == 1
+
+
+@pytest.mark.parametrize("call", ["POST", "DELETE"])
+def test_labels_github_failed_to_change_are_changed_again(fake, monkeypatch, call):
+    failing(monkeypatch, f"{call} {SUPPORT}issues/{NUMBER}/labels", 503)
+    assert act(fake)["outcome"] == "done" and labels(fake) == ["Fix to be Confirmed", "bug", "sonos", "waiting-for-user"]
+
+
+@pytest.mark.parametrize("landed", [False, True])
+def test_an_entry_github_failed_to_save_is_saved_again(fake, monkeypatch, landed):
+    failing(monkeypatch, f"PUT repos/{TRIAGE}/contents/responses/", 500, landed)
+    out = act(fake)
+    assert out["outcome"] == "done" and entry(fake)["outcome"] == "done" and len(replies(fake)) == 1
+
+
+def test_a_post_github_refused_is_not_tried_again(fake, monkeypatch):
+    failing(monkeypatch, f"POST {SUPPORT}issues/{NUMBER}/comments", 403)
+    with pytest.raises(RuntimeError):
+        act(fake)
+    assert fake.calls.count(f"POST {SUPPORT}issues/{NUMBER}/comments") == 0 and entry(fake)["outcome"] == "posting"
 
 
 def test_discord_that_doesnt_take_the_failure_leaves_the_entry_posting(fake):

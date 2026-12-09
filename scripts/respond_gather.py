@@ -187,7 +187,7 @@ def answered(log):
 # --- reading GitHub -------------------------------------------------------------------------------
 
 def again(read, *args, **more):
-    """Call a function that only reads, and again when GitHub didn't answer or failed."""
+    """Call a function that only reads, or writes what may be written twice, and again when GitHub didn't answer or failed."""
     for wait in (*WAITS, None):
         try:
             return read(*args, **more)
