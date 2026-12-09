@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f6fc9499e41ce76dfacbede13cca3e5217ef4e6f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/plugins/router.ts",
+   "line": 971,
+   "explanation": "The comment says Vite reports a missing file the chunk depends on, a script included, as 'Unable to preload CSS'. Vite's preload helper only waits for CSS dependencies and gives that message only for a CSS file, so the comment misdescribes when this branch matches.",
+   "fix": "Shorten it to something like '// Vite's wording when a stylesheet the chunk needs is gone'."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only widens the isChunkLoadError check, so more messages lead to the existing reload. Any extra match is still capped at one reload by the CHUNK_RELOAD_STORAGE_KEY check, so a message that matches by mistake can't cause a reload loop.",
+   "file": "src/plugins/router.ts",
+   "line": 979
+  },
+  {
+   "fact": "The test helper's new message parameter defaults to the old hard-coded message, so the existing chunk-recovery tests behave the same.",
+   "file": "tests/plugins/router.test.ts",
+   "line": 1135
+  }
+ ],
+ "unread": [],
+ "summary": "This small bugfix adds the Firefox, Safari and Vite wordings of a failed chunk load to the existing reload check, with tests for each. Only one minor point: a comment that wrongly describes when Vite's message appears.",
+ "request_id": "frontend-3610-push-f6fc9499e41c",
+ "seconds": 37.693838481,
+ "credits": 20.8444
+}
