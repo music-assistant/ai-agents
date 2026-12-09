@@ -49,19 +49,24 @@ ROLES = ("lead", "maintainer", "reporter", "other")
 LOGIN = r"[A-Za-z0-9][A-Za-z0-9-]*"
 MODULES = ("config", "template", "attachments", "diagnostics", "logscan", "analyze", "versioncheck", "providers", "embeddings",
            "retrieval", "similar", "models", "gh")
-FILES = ("request.json", "issue.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md", "status.json",
-         "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md", "model.txt", "check-model.txt")
+FILES = ("request.json", "issue.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md", "releases.md",
+         "status.json", "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md", "model.txt", "check-model.txt")
 GUIDELINES = ("How to review", "Posting to GitHub")
 DOCS = 6
 MAX_ISSUE = 20_000  # characters of issue.md
 CUT = "\n(The rest was left out: it is too long.)\n"
 MAX_THREAD = 60_000  # bytes of thread.md
-UNAVAILABLE = "Not available this run.\n"  # docs.md, related.md or server.md when what they come from failed
+UNAVAILABLE = "Not available this run.\n"  # docs.md, related.md, server.md or releases.md when what they come from failed
 MAX_LOG = 60_000  # bytes of log.md
 AFTER = 40  # lines kept after one worth reading, up to the next line with a time
 WORTH = re.compile(r"Traceback \(most recent call last\)|\b(?:CRITICAL|ERROR|WARNING|FATAL)\b|\w+(?:Error|Exception)\b")
 STAMP = re.compile(r"^\s*\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}")
 COMMITS = 30
+RELEASE_PAGES = 3  # of 100 of the server's releases, nightly builds among them: about seven months, more than a beta cycle
+MAX_RELEASES = 200_000  # bytes of releases.md
+RELEASES_CUT = "\n(The older releases were left out: this file is full.)\n"
+LEFT_OUT = ("Maintenance and dependency bumps", "Thanks to our contributors")  # sections of a release's notes that fix nothing
+CHANNELS = {None: "stable", "a": "alpha", "b": "beta", "rc": "RC"}
 MODEL = r"[A-Za-z0-9][\w.-]*"  # a model's name, as respond_gather checks WRITER_MODEL
 
 
@@ -117,7 +122,12 @@ def gather(request, box, token, models_token):
     put(box, "docs.md", optional(lambda: docs_text(ma, gh, title, body, vector)))
     put(box, "related.md", optional(lambda: related_text(ma, gh, title, body, number, vector, set(builtin))))
     version = (diag.system.version if diag else None) or ma.template.extract_version(body)
-    put(box, "server.md", optional(lambda: server_text(ma, number, version, builtin, token)))
+    try:
+        releases = server_releases(ma, token)
+    except Exception:
+        releases = None  # server.md and releases.md say they aren't available
+    put(box, "server.md", optional(lambda: server_text(ma, number, version, builtin, releases, token)))
+    put(box, "releases.md", optional(lambda: releases_text(ma, version, releases)))
     put(box, "status.json", json.dumps(status, indent=1))
     put(box, "earlier.md", earlier(responses.read(rg.api, triage, REPO, number, token), request["request_id"]))
     put(box, "guidelines.md", guidelines(triage, token))
@@ -330,12 +340,27 @@ def related_text(ma, gh, title, body, number, vector, provider_labels):
     return "\n".join(lines + ([] if found else ["(None found.)"]) + [""])
 
 
-def server_text(ma, number, version, builtin, token):
-    """server.md: the newest stable and beta tags, the commits to the named providers on dev since the reporter's version, and the
-    server PRs that mention the issue."""
-    releases = [r for r in rg.api("GET", f"repos/{SERVER}/releases?per_page=30", token) or [] if not r.get("draft")]
-    stable = next((r["tag_name"] for r in releases if not r.get("prerelease")), "unknown")
-    beta = next((r["tag_name"] for r in releases if r.get("prerelease")), "none")
+def server_releases(ma, token):
+    """The server's releases of its newest RELEASE_PAGES pages as (version, release), newest version first, without drafts and
+    nightly builds."""
+    found = []
+    for page in range(1, RELEASE_PAGES + 1):
+        batch = rg.api("GET", f"repos/{SERVER}/releases?per_page=100&page={page}", token) or []
+        found += batch
+        if len(batch) < 100:
+            break
+    pairs = [(v, r) for r in found if not r.get("draft") and (v := ma.versioncheck.parse_version(r.get("tag_name"))) and v.dev is None]
+    return sorted(pairs, key=lambda pair: pair[0], reverse=True)
+
+
+def server_text(ma, number, version, builtin, releases, token):
+    """server.md: the newest stable tag and the newest beta or RC after it, the commits to the named providers on dev since the
+    reporter's version, and the server PRs that mention the issue."""
+    if releases is None:
+        raise RuntimeError("the server's releases couldn't be read")
+    newest = next((v for v, _ in releases if not v.is_prerelease), None)
+    stable = next((r["tag_name"] for v, r in releases if v == newest), "unknown")
+    beta = next((r["tag_name"] for v, r in releases if v.is_prerelease and (newest is None or newest < v)), "none")
     lines = ["# music-assistant/server", "", f"- Latest stable: {stable}", f"- Latest beta: {beta}", ""]
     tagged = rg.api("GET", f"repos/{SERVER}/commits/{version}", token) if ma.versioncheck.parse_version(version) and builtin else None
     since = ((((tagged or {}).get("commit") or {}).get("committer")) or {}).get("date")
@@ -350,6 +375,47 @@ def server_text(ma, number, version, builtin, token):
     named = [(i, "merged" if (i.get("pull_request") or {}).get("merged_at") else i.get("state")) for i in items]
     pulls = "\n".join(f"#{i['number']} ({state}) {rg.line_of(i.get('title'))}" for i, state in named if state in ("open", "merged"))
     return "\n".join(lines + [f"## Server PRs that mention support#{number}", "", rg.quoted(pulls) or "(None.)", ""])
+
+
+def releases_text(ma, version, releases):
+    """releases.md: the notes of every stable, beta and RC after the last stable the reporter ran, newest first and whole, without
+    their dependency bumps, up to MAX_RELEASES bytes. For a reporter of an unknown version, the latest stable's and those after it."""
+    if releases is None:
+        raise RuntimeError("the server's releases couldn't be read")
+    reported = ma.versioncheck.parse_version(version)
+    stables = [(v, r["tag_name"]) for v, r in releases if not v.is_prerelease]
+    if reported is None:
+        floor = stables[0][0] if stables else None
+        kept = [(v, r) for v, r in releases if floor is None or not v < floor]
+        intro = "The reporter's version isn't known: the latest stable and every beta and RC after it."
+    else:
+        after = reported if not reported.is_prerelease else next((v for v, _ in stables if v < reported), None)
+        kept = [(v, r) for v, r in releases if after is None or after < v]
+        base = next((tag for v, tag in stables if v == after), None)
+        intro = (f"Every stable, beta and RC after {version}, the reporter's version." if after is reported else
+                 f"Every stable, beta and RC after {base}, the last stable before the reporter's {version}." if base else
+                 f"Every stable, beta and RC read: none of them is a stable older than the reporter's {version}.")
+    text = f"# Release notes of music-assistant/server\n\n{intro} Newest first; nightly builds and dependency bumps are left out.\n"
+    for v, r in kept:
+        part = (f"\n## {r['tag_name']} ({CHANNELS.get(v.pre_kind, v.pre_kind)}, {str(r.get('published_at') or '')[:10]})\n\n"
+                f"{rg.quoted(notes(r.get('body')))}\n")
+        if len((text + part + RELEASES_CUT).encode()) > MAX_RELEASES:
+            return text + RELEASES_CUT
+        text += part
+    return text if kept else text + "\n(None: no release is newer.)\n"
+
+
+def notes(body):
+    """A release's notes without its own heading and the sections that bump dependencies or thank people."""
+    kept, skip = [], False
+    for line in str(body or "").splitlines():
+        if line.startswith("#"):
+            skip = any(name in line for name in LEFT_OUT)
+            if skip or line.startswith("## "):
+                continue
+        if not skip and line.strip():
+            kept.append(line)
+    return "\n".join(kept)
 
 
 # --- the rest of the box --------------------------------------------------------------------------

@@ -38,6 +38,7 @@ ALLOWED = ("https://api.github.com/", "https://raw.githubusercontent.com/", "htt
 DOC_SONOS = "https://www.music-assistant.io/player-support/sonos/#groups"
 DOC_SPOTIFY = "https://www.music-assistant.io/music-providers/spotify/#login"
 BOT = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
+RELEASES = "repos/music-assistant/server/releases?per_page=100&page=1"
 
 
 @pytest.fixture(scope="module")
@@ -228,9 +229,9 @@ def test_an_index_or_search_that_fails_leaves_one_fixed_line_and_the_rest_of_the
     fake.mp.setattr(ma.embeddings, "load_index", broken)
     fake.broken.update({"repos/music-assistant/server/releases", "search/issues"})
     assert gather(fake, models="models-token")["write"] is True
-    for name in ("docs.md", "related.md", "server.md"):
+    for name in ("docs.md", "related.md", "server.md", "releases.md"):
         assert read(fake, name) == "Not available this run.\n"
-    assert len(list(fake.box.iterdir())) == 18
+    assert len(list(fake.box.iterdir())) == 19
     assert "Reported version: 2.9.5" in read(fake, "facts.md") and "comment-103" in read(fake, "thread.md")
 
 
@@ -332,8 +333,7 @@ def test_main_writes_the_box_the_record_and_the_step_output_and_nothing_to_the_l
                           ("server", "AGENTS.md", "dev"): "CLAUDE.md",  # a link, as GitHub serves one
                           ("server", ".github/copilot-instructions.md", "dev"): "# Copilot\nSeverity scale.\n"})
     fake.elsewhere.update({
-        "repos/music-assistant/server/releases?per_page=30": [{"tag_name": "2.10.0b3", "prerelease": True, "draft": False},
-                                                               {"tag_name": "2.9.7", "prerelease": False, "draft": False}],
+        RELEASES: [release("2.10.0b3"), release("2.9.7")],
         "repos/music-assistant/server/commits/2.9.5": {"commit": {"committer": {"date": "2026-11-01T00:00:00Z"}}},
         "repos/music-assistant/server/commits?sha=dev&path=music_assistant%2Fproviders%2Fsonos&since=2026-11-01T00%3A00%3A00Z&per_page=30":
             [{"sha": "abcdef1234567890" + "0" * 24, "commit": {"message": "Keep the Sonos group coordinator\n\nLonger text."}}],
@@ -366,8 +366,8 @@ def test_main_writes_the_box_the_record_and_the_step_output_and_nothing_to_the_l
         assert text in server
     assert "Longer text." not in server
     assert {path.name for path in fake.box.iterdir()} == {
-        "request.json", "issue.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md", "status.json",
-        "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md", "model.txt", "check-model.txt", "repo"}
+        "request.json", "issue.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md", "releases.md",
+        "status.json", "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md", "model.txt", "check-model.txt", "repo"}
 
 
 def test_a_request_that_isnt_as_the_router_sends_it_is_refused():
@@ -377,3 +377,80 @@ def test_a_request_that_isnt_as_the_router_sends_it_is_refused():
                 {**good, "comments": [{"id": "103", "by": "dave", "role": "reporter"}]}, {**good, "comments": [{"id": 103, "by": "dave", "role": "boss"}]}):
         with pytest.raises(RuntimeError):
             support_gather.load_request(base64.b64encode(json.dumps(bad).encode()).decode())
+
+
+def release(tag, body=None):
+    return {"tag_name": tag, "prerelease": bool(re.search(r"b|rc|dev", tag)), "draft": False, "published_at": "2026-12-01T09:00:00Z",
+            "body": f"### 🐛 Bugfixes\n\n- Fix in {tag} (by @alice in #1)\n" if body is None else body}
+
+
+CYCLE = [release(tag) for tag in ("2.11.0rc2", "2.11.0.dev2026120903", "2.11.0rc1", "2.10.15", "2.11.0b1", "2.10.14", "2.10.0")]
+
+
+def notes_of(fake, version, *items):
+    fake.elsewhere[RELEASES] = list(items)
+    ma = support_gather.load_ma_triage()
+    return support_gather.releases_text(ma, version, support_gather.server_releases(ma, "read"))
+
+
+def headings(text):
+    return [line.split()[1] for line in text.splitlines() if line.startswith("## ")]
+
+
+def test_an_rc_reporter_gets_every_beta_and_rc_of_its_cycle_newest_first_and_no_nightly(fake):
+    text = notes_of(fake, "2.11.0rc1", *CYCLE)
+    assert headings(text) == ["2.11.0rc2", "2.11.0rc1", "2.11.0b1"]
+    assert "2.10.15" in text.split("\n## ")[0] and "dev2026" not in text
+    assert "## 2.11.0rc1 (RC, 2026-12-01)" in text and "## 2.11.0b1 (beta, 2026-12-01)" in text
+
+
+def test_a_stable_reporter_gets_every_release_after_its_version(fake):
+    text = notes_of(fake, "2.10.14", *CYCLE)
+    assert headings(text) == ["2.11.0rc2", "2.11.0rc1", "2.11.0b1", "2.10.15"] and "## 2.10.15 (stable, 2026-12-01)" in text
+
+
+def test_a_reporter_of_an_unknown_version_gets_the_latest_stable_and_what_came_after_it(fake):
+    text = notes_of(fake, None, *CYCLE)
+    assert headings(text) == ["2.11.0rc2", "2.11.0rc1", "2.11.0b1", "2.10.15"] and "isn't known" in text.split("\n## ")[0]
+
+
+def test_a_reporter_on_the_newest_release_is_told_nothing_is_newer(fake):
+    assert headings(notes_of(fake, "2.11.0rc2", release("2.11.0rc2"), release("2.10.15"))) == ["2.11.0rc2"]
+    text = notes_of(fake, "2.11.0", release("2.11.0"), release("2.11.0rc2"))
+    assert headings(text) == [] and "(None: no release is newer.)" in text
+
+
+def test_the_notes_are_quoted_without_dependency_bumps_thanks_or_the_release_heading(fake):
+    body = ("## 📦 RC Release\n\n_Changes since 2.11.0rc1_\n\n### 🐛 Bugfixes\n\n"
+            "- Bring a squeezelite player back to the power state it had (by @lawrence in #8005)\n\n### 🎨 Frontend Changes\n\n"
+            "- Show the log levels in columns (by @OzGav in [#3602](https://github.com/music-assistant/frontend/pull/3602))\n\n"
+            "### 🧰 Maintenance and dependency bumps\n\n- Bump aiohttp to 3.13 (by @renovate in #8800)\n\n"
+            "## :bow: Thanks to our contributors\n\n- @newcomer\n")
+    section = notes_of(fake, "2.11.0rc1", release("2.11.0rc2", body)).split("## 2.11.0rc2", 1)[1]
+    assert "> - Bring a squeezelite player back to the power state it had (by @lawrence in #8005)" in section
+    assert "> ### 🐛 Bugfixes" in section and "> - Show the log levels in columns" in section
+    for gone in ("Bump aiohttp", "Maintenance", "Thanks", "@newcomer", "RC Release"):
+        assert gone not in section, gone
+    assert all(line.startswith("> ") for line in section.splitlines()[1:] if line)
+
+
+def test_releases_md_keeps_the_newest_releases_whole_under_its_cap(fake, monkeypatch):
+    big = "### 🐛 Bugfixes\n" + "".join(f"- Fix number {n} (by @alice in #{n})\n" for n in range(40))
+    monkeypatch.setattr(support_gather, "MAX_RELEASES", 2_500)
+    text = notes_of(fake, "2.10.14", release("2.11.0rc2", big), release("2.11.0rc1", big), release("2.11.0b1", big))
+    assert headings(text) == ["2.11.0rc2"] and "Fix number 39" in text
+    assert len(text.encode()) <= 2_500 and "left out" in text.splitlines()[-1]
+
+
+def test_server_md_names_the_newest_beta_or_rc_never_a_nightly(fake):
+    fake.elsewhere[RELEASES] = CYCLE
+    gather(fake)
+    server = read(fake, "server.md")
+    assert "- Latest stable: 2.10.15" in server and "- Latest beta: 2.11.0rc2" in server
+    assert headings((fake.box / "releases.md").read_text(encoding="utf-8"))[-1] == "2.10.0"  # the reporter runs 2.9.5
+
+
+def test_server_md_names_no_beta_when_the_newest_stable_is_newer(fake):
+    fake.elsewhere[RELEASES] = [release("2.11.0"), release("2.11.0rc2")]
+    gather(fake)
+    assert "- Latest stable: 2.11.0" in read(fake, "server.md") and "- Latest beta: none" in read(fake, "server.md")
