@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5cffa5af73a1653c87cdf3d23afb820e42af9d2a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2564,
+   "explanation": "`snapshot` still copies `fade_ordered_until` by hand, but `to_cache`/`from_cache` now carry it, so this line does nothing.",
+   "fix": "Drop the manual copy in `snapshot`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Older saved queues have no new keys; `from_cache` defaults them to None and an empty set, and keeps the format version, so no migration step or schema bump is needed.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 283
+  },
+  {
+   "fact": "The other caller of `to_cache`/`from_cache` is `snapshot`. `restore` still copies only `fade_ordered_until` and leaves the picks cleared by `_clear`, as before, so snapshot/restore (used by music_quiz) behaves the same.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2601
+  },
+  {
+   "fact": "A save writes the state row whenever its significant content changes, so new picks or a new batch end are saved without an extra trigger.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2947
+  }
+ ],
+ "unread": [],
+ "summary": "The picks and the batch end are saved, read back safely and tested; the README matches. Only a now-redundant line in `snapshot` is left, which is optional to remove.",
+ "request_id": "server-8813-issue-7545947799",
+ "seconds": 62.30893653799998,
+ "credits": 37.16696
+}
