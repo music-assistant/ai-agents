@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "28863c2f131495eca2d82c6900c7ba6990daee17",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 658,
+   "explanation": "The sync timeout now resolves readiness only if the app is already paired when the 3-second timer fires, and nothing checks again later. An app that never reports clock sync and finishes pairing after those 3 seconds now waits out the full 30-second ready timeout and fails. The edit to test_app_that_never_reports_synchronized_is_ready_after_a_while, which now sets is_connected before the wait, hides this change.",
+   "principle": "Changed tests are a warning sign: when a PR edits an existing test so it passes against new behaviour, check whether that hides a regression.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 620,
+   "explanation": "When a running app turns out to belong to another sender, _cast_app_was_active is reset to False. After that, every later receiver status that names the Sendspin app id calls _identify_running_app again. Each status update, such as a volume change, then sends another identify request to an app this server has already decided to leave alone.",
+   "principle": "Prefer the simplest solution that works and keep the code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 719,
+   "explanation": "The _on_stream_start docstring still says the Cast app connects with the same client_id. The _launch_sendspin_app docstring at line 770 still says it sends the server config. With this PR, the app connects under its own bound key, and the launch only asks the app for its identity.",
+   "principle": "Docstrings and comments describe the code's current behaviour, for the caller.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8846-issue-7556247560",
+ "seconds": 504.63765448799995,
+ "credits": 205.4622
+}
