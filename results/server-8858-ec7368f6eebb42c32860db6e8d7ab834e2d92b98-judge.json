@@ -6,23 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new class does call the controller's private _drop_fake_pause. The same private call already exists in the player queues controller, so this is an optional clean-up and not a defect.",
+    "reason": "The new class calls the controller's private _drop_fake_pause. The same pattern is already used in player_queues/controller.py:3409, so this is a style point with no runtime risk.",
     "file": "music_assistant/controllers/players/audio_source_sessions.py",
     "line": 184
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The old names are removed without aliases, but the PR description says so openly, no caller remains in the repository, and the in-repo providers are updated. Keeping aliases is optional.",
-    "file": "music_assistant/controllers/players/audio_sources.py",
-    "line": null
+    "decision": "rejected",
+    "severity": null,
+    "reason": "No caller of the removed names is left anywhere in repo/. The PR description names the removed methods and their replacements for providers outside the repository. None of them was an api_command, so the API is unaffected.",
+    "file": "music_assistant/controllers/players/controller.py",
+    "line": 149
    }
   ],
   "spec": [],
@@ -33,7 +33,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This moves the bookkeeping of live audio source sessions out of the players controller and into its own `AudioSourceSessions` class, reached as `mass.players.audio_sources`. Every caller in the server, its providers and its tests now uses the new path. The moved code keeps the same behaviour, and no API command or schema version changes.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. The Sonos and Sendspin providers are touched, so please run a quick check with a live source (for example AirPlay or Spotify Connect) on a real speaker before merging.",
+  "review": "Thanks @marcelveldt! This moves the bookkeeping of live audio source sessions out of the players controller and into its own `AudioSourceSessions` class, reached as `mass.players.audio_sources`. Every caller in the server, its providers and its tests now uses the new path. The moved code keeps the same behaviour, and no API command or schema version changes.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. The Sonos and Sendspin player providers are touched, so please check a live source (such as AirPlay or Spotify Connect) on a real speaker before merging.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -49,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "A clean, behaviour-preserving refactor of live source session handling with only minor notes; it still needs a check on a real speaker."
+  "summary": "A refactor with the same behaviour, moving live source sessions into their own class. Nothing needs to change, but a check on a real speaker is still needed because player providers are touched."
  },
- "request_id": "server-8858-issue-7564637682",
- "seconds": 38.51559479500003,
- "credits": 23.59264
+ "request_id": "server-8858-issue-7564810932",
+ "seconds": 25.75376946,
+ "credits": 17.022
 }
