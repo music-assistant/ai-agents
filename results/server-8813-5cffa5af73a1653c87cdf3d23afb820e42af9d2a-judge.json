@@ -1,0 +1,48 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5cffa5af73a1653c87cdf3d23afb820e42af9d2a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`saved` is built via from_cache(to_cache()), and to_cache now writes fade_ordered_until, which from_cache reads back, so the manual copy in snapshot() is redundant. Harmless, so minor.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 2564
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This PR saves a queue's \"play next\" picks and the Smart Fades batch end with the queue state, so an add on a shuffled queue keeps mixing in behind the picks and Smart Fades keeps ordering the queue after a restart. Queues saved before this change restore with neither, unreadable values fall back to empty, and the saved format keeps its version, so no migration is needed. The tests cover the new saved layout, the fallbacks, the state-only write and how the queue behaves after a restart.\n\nI found nothing that needs changing. It looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The picks and the Smart Fades batch end now persist correctly, with safe defaults and good tests; only a minor redundant line in snapshot() remains."
+ },
+ "request_id": "server-8813-issue-7545947799",
+ "seconds": 24.198496704000036,
+ "credits": 24.16504
+}
