@@ -1,9 +1,9 @@
-# Compare, 2026-12-08 23:17 UTC
+# Compare, 2026-12-09 00:37 UTC
 
-- PRs compared: 60
+- PRs compared: 61
 - Carried over: 28
-- Verdicts agreeing: 25, differing: 7
-- Statuses agreeing: 24, differing: 8
+- Verdicts agreeing: 26, differing: 7
+- Statuses agreeing: 25, differing: 8
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -73,27 +73,28 @@
 | server#8773 | attention_since | - | 2026-11-13T14:15:09Z |
 | server#8774 | badges | merge together with frontend#3607 | - |
 | server#8780 | badges | frontend#3608 depends on it | - |
-| server#8783 | verdict | ready to merge | - |
-| server#8783 | status | needs maintainer attention | - |
-| server#8783 | size | M | L |
-| server#8783 | reviewed_head_sha | cd880a07fa24402b96d4c76775d09bbe080947df | - |
-| server#8783 | attention_since | 2026-12-08T18:40:06Z | - |
-| server#8783 | badges | approve requested, approved by Bot-MArley | - |
+| server#8789 | verdict | ready to merge | - |
+| server#8789 | status | needs maintainer attention | - |
+| server#8789 | reviewed_head_sha | 9c8981d1dbb00c8a4d60d7ff6582416da7a7d1aa | - |
+| server#8789 | attention_since | 2026-12-08T23:14:07Z | - |
+| server#8789 | badges | approve requested, maintainer approved | - |
+| server#8791 | size | M | L |
+| server#8791 | badges | maintainer approved | - |
 
 ## Actions
 
-Backport agreeing: 30, differing: 2
+Backport agreeing: 31, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
 | frontend#3607 | board offer | - | would do |
-| server#8774 | board offer | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
 ## Only in the routine
 
-- server#7220
+- server#8792
+- server#8795
 
 ## Only here
 
@@ -107,6 +108,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - models#499
 - models#500
 - models#513
+- models#514
 - server#8061
 - server#8120
 - server#8261
@@ -171,14 +173,25 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8777
 - server#8779
 - server#8781
-- server#8784
 - server#8786
 - server#8788
-- server#8789
 - server#8790
-- server#8791
-- server#8792
 - server#8793
-- server#8794
-- server#8795
 - server#8796
+- server#8798
+- server#8799
+- server#8800
+- server#8801
+- server#8802
+- server#8803
+- server#8806
+- server#8808
+- server#8809
+- server#8811
+- server#8812
+- server#8813
+- server#8814
+- server#8815
+- server#8816
+- server#8817
+- server#8818
