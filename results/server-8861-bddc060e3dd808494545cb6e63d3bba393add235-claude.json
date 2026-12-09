@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bddc060e3dd808494545cb6e63d3bba393add235",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The public signatures of `_update_queue_from_player`, `_handle_end_of_queue` and `_handle_playback_progress_report` are unchanged. The only production caller, in controller.py, still calls `_update_queue_from_player(player)` as before.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1683
+  },
+  {
+   "fact": "The former closures `_still_at_its_end`, `_switched_off` and `_settle_or_resume_delayed` are now methods. They get the queue, queue_data, session_id, prev_item and the sleep timer target as arguments, captured at the same point as before. The scheduled tasks therefore check the same playback session.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 632
+  },
+  {
+   "fact": "The return values of `_continue_from_dynamic_source` keep the old flow. It returns True wherever the old code returned early. It returns False after a load that didn't start playback and after a MusicAssistantError, so the final `_still_at_its_end`/`_finish_queue` check still runs in both cases.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 748
+  },
+  {
+   "fact": "Test stand-in trackers built on MagicMock get the real step methods bound. This covers test_settle_meets_a_play.py, which reuses `_tracker` from test_autoplay_dispatch.py. The other tests use a real PlayerQueuesController made with `__new__`.",
+   "file": "tests/controllers/player_queues/test_autoplay_dispatch.py",
+   "line": 586
+  }
+ ],
+ "unread": [],
+ "summary": "A pure extract-method refactor of the playback tracker. Each moved step matches the old code, including the early returns and fall-throughs of the dynamic-source refill. No callers break and no schema number needs to change.",
+ "request_id": "server-8861-issue-7565335163",
+ "seconds": 65.283446852,
+ "credits": 45.66316
+}
