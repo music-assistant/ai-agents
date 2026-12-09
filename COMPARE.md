@@ -1,9 +1,9 @@
-# Compare, 2026-12-09 10:22 UTC
+# Compare, 2026-12-09 11:20 UTC
 
-- PRs compared: 58
-- Carried over: 28
-- Verdicts agreeing: 25, differing: 5
-- Statuses agreeing: 23, differing: 7
+- PRs compared: 59
+- Carried over: 27
+- Verdicts agreeing: 27, differing: 5
+- Statuses agreeing: 25, differing: 7
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -17,17 +17,21 @@
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
 | frontend#3607 | badges | merge together with server#8774 | - |
-| frontend#3608 | badges | waits on server#8780 | - |
+| frontend#3608 | reviewed_head_sha | 697b03b0568b77a3f1cf35220432e6f291148322 | 492ae5ec1907fcb1839edffaa1580d58ef8e559d |
 | frontend#3610 | badges | maintainer merges | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
+| mobile-app#1482 | verdict | almost ready | - |
+| mobile-app#1482 | size | S | M |
+| mobile-app#1482 | reviewed_head_sha | 6aca5429dbed91879e68ff13ff8fc4b35df0897c | - |
+| mobile-app#1482 | badges | open maintainer point | first-time contributor, not reviewed on this head |
 | mobile-app#1486 | status | needs maintainer attention | waiting for author |
 | mobile-app#1486 | size | L | XL |
 | mobile-app#1486 | attention_since | 2026-12-08T07:44:58Z | - |
 | mobile-app#1486 | badges | maintainer approval needed | first-time contributor |
-| mobile-app#1503 | verdict | almost ready | not ready yet |
+| mobile-app#1503 | reviewed_head_sha | 9f8fbef524f8983908f1e66303b4450ffcf5dd15 | 5b1aed6c7999ec83e0c07d1c151b548071ea7d8c |
 | mobile-app#1503 | badges | - | first-time contributor |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
@@ -63,29 +67,27 @@
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
-| server#8768 | reviewed_head_sha | c9dcce8a0e3c6e3e9fba917f661284d62bf3962f | fdba69790d639f20eb8692c47062952d6d381ede |
+| server#8768 | attention_since | 2026-12-09T10:09:22Z | 2026-12-08T14:11:37Z |
 | server#8774 | badges | merge together with frontend#3607 | - |
-| server#8832 | verdict | ready to merge | - |
-| server#8832 | status | needs maintainer attention | - |
-| server#8832 | reviewed_head_sha | 89053567f9e2f4f996cfc3cac8787033ea3a3132 | - |
-| server#8832 | attention_since | 2026-12-09T08:18:03Z | - |
+| server#8803 | verdict | ready to merge | almost ready |
+| server#8803 | status | needs maintainer attention | waiting for author |
+| server#8803 | attention_since | 2026-12-09T10:47:31Z | - |
+| server#8803 | badges | maintainer approved at request | approve requested |
+| server#8836 | badges | open question: hardware test | - |
 
 ## Actions
 
-Backport agreeing: 27, differing: 3
+Backport agreeing: 29, differing: 3
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
 | frontend#3607 | board offer | - | would do |
+| server#8836 | ask hardware | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
 ## Only in the routine
 
-- server#8780
-- server#8813
-- server#8817
-- server#8831
 
 ## Only here
 
@@ -165,10 +167,8 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8781
 - server#8786
 - server#8788
-- server#8793
 - server#8796
 - server#8799
-- server#8803
 - server#8811
 - server#8812
 - server#8816
@@ -179,7 +179,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8822
 - server#8823
 - server#8835
-- server#8836
 - server#8837
 - server#8838
 - server#8839
+- server#8840
