@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "85b41bf68ab63813c95f5ddc7f1e904fe8943543",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change is limited to the Sendspin provider; the 'Allow legacy clients' setting is still read in player.py to gate ENQUEUE/gapless, so removing its check from cancel() affects no other caller.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1483
+  },
+  {
+   "fact": "Both keep_stream=True paths (seek/skip via player.py and restart via start()) go through cancel() into _stop_push_stream, which now passes end_roles for pre-spec-#177 clients only.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2833
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. Seeks and skips now send stream/clear to every client except those flagged by uses_pre_spec_177_wire, which get stream/end. The aiosendspin 13.0.0 source isn't in the folder, so neither its clear(end_roles=...) API nor whether the flag covers unencrypted clients could be checked by reading.",
+ "request_id": "server-8842-issue-7550058826",
+ "seconds": 66.08047038099998,
+ "credits": 33.47918
+}
