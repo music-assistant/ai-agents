@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "28863c2f131495eca2d82c6900c7ba6990daee17",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 541,
+   "explanation": "When the running Sendspin app was launched by another sender, the key check fails and `_cast_app_was_active` is reset to False. Each later Cast status update for that app, such as a volume change, then sends a new `identify` and gets back that app's pairing token, which is thrown away each time.",
+   "fix": "Remember the session or key that was already rejected, and skip identifying it again until the app changes."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 668,
+   "explanation": "The private `_resolve_if_serving` has a multi-line docstring with a `:param:` list, which goes against the team's style for private methods.",
+   "fix": "Use a one-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`pairing_id` falls back to the client id for any client with no bound key, so `pair_with_token` and the existing Home Assistant and local auto-pairers behave exactly as before for every client that is not a Cast receiver.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 778
+  }
+ ],
+ "unread": [],
+ "summary": "The binding and pairing flow, the stored key and its cleanup, the token redaction, the README and the tests all look sound, and no schema numbers change. Only two optional points: repeated identify requests to another server's app, and one docstring style nit.",
+ "request_id": "server-8846-issue-7556247560",
+ "seconds": 220.23720662099998,
+ "credits": 98.67902
+}
