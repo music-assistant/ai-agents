@@ -49,7 +49,7 @@ jobs:
   answer:
     name: Answer
     runs-on: ubuntu-latest
-    timeout-minutes: 77
+    timeout-minutes: 87
     permissions:
       contents: read
     env:
@@ -152,12 +152,12 @@ jobs:
           python3 -I /opt/bot/sandbox_check.py remove "$BOT_BOX"
           echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
 
-      # The writer, the check, and once more each on a revision: at most 2 x 480 and 2 x 300 s, 26 minutes
+      # The writer, the check, and once more each on a revision: at most 2 x 480 and 2 x 600 s, 36 minutes
       - name: Write the answer
         id: write
         if: steps.gather.outputs.write == 'true'
         continue-on-error: true
-        timeout-minutes: 30
+        timeout-minutes: 40
         env:
           IMAGE_TAG: ${{ steps.sandbox.outputs.image-tag }}
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
@@ -166,7 +166,7 @@ jobs:
           export GITHUB_WORKSPACE=$BOT_BOX
           export GITHUB_ENV=/dev/null GITHUB_OUTPUT=/dev/null GITHUB_STEP_SUMMARY=/dev/null GITHUB_PATH=/dev/null GITHUB_STATE=/dev/null
           exec awf --allow-domains api.githubcopilot.com --image-tag "$IMAGE_TAG" --home "$BOT_HOME" --container-workdir "$BOT_BOX" \
-            --agent-timeout 28 --max-ai-credits 300 --no-steering-budget --proxy-logs-dir "$BOT_LOGS/proxy" --audit-dir "$BOT_LOGS/audit" \
+            --agent-timeout 38 --max-ai-credits 450 --no-steering-budget --proxy-logs-dir "$BOT_LOGS/proxy" --audit-dir "$BOT_LOGS/audit" \
             --session-state-dir "$BOT_LOGS/session" --mount "$BOT_OUT:$BOT_OUT:rw" --env "BOT_OUT=$BOT_OUT" \
             -- python3 -I /opt/bot/sandbox_run.py support > "$BOT_LOGS/stdout" 2> "$BOT_LOGS/stderr"
 

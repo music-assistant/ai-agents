@@ -32,7 +32,7 @@ import support_status  # noqa: E402
 from clean_text import Refused, clean  # noqa: E402
 from respond_act import load, now, number_of, short, write  # noqa: E402
 from respond_gather import again, api  # noqa: E402
-from sandbox_run import CHECK_FAILED  # noqa: E402
+from sandbox_run import CHECK_FAILED, EXIT_REASONS  # noqa: E402
 from support_answer import STATES, answer_errors  # noqa: E402
 from support_gather import load_request  # noqa: E402
 
@@ -43,6 +43,8 @@ REMINDED = ("triage/reminded-1", "triage/reminded-2", "stale")  # ma_triage's li
 NEEDS_TEAM, WAITING_USER = STATES
 WRITER_FAILED = "The writer gave no usable answer."
 REFUSED = "The answer was refused ({word})."
+# The words a failed check's status and exit reason may add to CHECK_FAILED: result.json comes out of the sandbox
+CHECK_WORDS = {"timeout", "exit", "no-json", "bad-shape", "unknown", *(word for word, _ in EXIT_REASONS)}
 # What a held answer's status comment shows: nothing of the answer the check didn't pass
 HELD_STATUS = {"summary": "A maintainer will look at this.", "waiting_on": "team", "cause": None}
 # A run that couldn't answer says so here, not in a comment of its own
@@ -107,7 +109,7 @@ def act(request, gathered, result, tokens):
     answer = usable(result, gathered)
     check = result.get("check") if answer else None
     # A hold is a verdict; a check that ran into a limit or gave no usable answer is not
-    failure = WRITER_FAILED if answer is None else None if isinstance(check, dict) and check.get("status") == "ok" else CHECK_FAILED
+    failure = WRITER_FAILED if answer is None else None if isinstance(check, dict) and check.get("status") == "ok" else check_failed(check)
     if failure:
         if not request["last"]:
             return end("incomplete", summary=failure)
@@ -169,6 +171,13 @@ def usable(result, gathered):
         return None
     answer = result.get("answer")
     return None if answer_errors(answer, gathered) else answer
+
+
+def check_failed(check):
+    """CHECK_FAILED, with the check's status and why it exited where the result says so in known words."""
+    said = [check.get(key) for key in ("status", "exit_reason")] if isinstance(check, dict) else []
+    said = [word for word in said if isinstance(word, str) and word in CHECK_WORDS]
+    return f"{CHECK_FAILED[:-1]} ({', '.join(said)})." if said else CHECK_FAILED
 
 
 def first_reply(text, people):

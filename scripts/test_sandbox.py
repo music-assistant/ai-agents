@@ -1074,7 +1074,7 @@ def test_support_posts_what_the_check_lets_through(support_runs, support_box):
     writer, check = calls
     out = support_box / "out"
     assert (writer["prompt"], writer["model"], writer["seconds"], writer["out"], writer["name"]) == ("THE PROMPT support.md é", "claude-opus-5.5", 480, out / "writer", "writer")
-    assert (check["prompt"], check["model"], check["seconds"], check["out"], check["name"]) == ("THE PROMPT support-check.md é", "gpt-sol-6.1", 300, out / "check", "check")
+    assert (check["prompt"], check["model"], check["seconds"], check["out"], check["name"]) == ("THE PROMPT support-check.md é", "gpt-sol-6.1", 600, out / "check", "check")
     assert writer["box"] == check["box"] == (support_box / "box").resolve()
     # The check reads the box and the writer's answer; and until the end, a sandbox killed meanwhile has crashed
     assert (writer["draft"], check["draft"]) == (None, SUPPORT_ANSWER)
@@ -1103,7 +1103,7 @@ def test_a_revision_is_written_once_and_checked_again(support_runs, support_box)
     rewrite, recheck = calls[2:]
     assert rewrite["prompt"].startswith("THE PROMPT support.md é\n") and "Say thanks." in rewrite["prompt"] and "Thanks! Could you ..." in rewrite["prompt"]
     assert (rewrite["model"], rewrite["seconds"], rewrite["out"], rewrite["name"]) == ("claude-opus-5.5", 480, support_box / "out/rewrite", "rewrite")
-    assert (recheck["prompt"], recheck["model"], recheck["seconds"], recheck["out"]) == ("THE PROMPT support-check.md é", "gpt-sol-6.1", 300, support_box / "out/recheck")
+    assert (recheck["prompt"], recheck["model"], recheck["seconds"], recheck["out"]) == ("THE PROMPT support-check.md é", "gpt-sol-6.1", 600, support_box / "out/recheck")
     assert rewrite["draft"] == SUPPORT_ANSWER and recheck["draft"] == REVISED
 
 
@@ -1121,17 +1121,26 @@ def test_a_revision_that_fails_holds_the_first_answer(support_runs, status):
     assert result["first_reply"] is None
 
 
+def failed_check(status):
+    """A check's own result for status, and the check the support result then has: an exit says why."""
+    why = {"reason": "rate-limited"} if status == "exit" else {}
+    return ({"status": status, "answer": None, **why},
+            {"verdict": "hold", "reason": "The check gave no usable answer.", "status": status, **({"exit_reason": "rate-limited"} if why else {})})
+
+
 @pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape"])
 def test_a_check_that_fails_holds(support_runs, status):
-    code, result, calls = support_runs(SUPPORT_ANSWER, {"status": status, "answer": None})
+    failed, check = failed_check(status)
+    code, result, calls = support_runs(SUPPORT_ANSWER, failed)
     assert code == 0 and result["answer"] == SUPPORT_ANSWER and len(calls) == 2
-    assert result["check"] == {"verdict": "hold", "reason": "The check gave no usable answer.", "status": status}
+    assert result["check"] == check
 
 
 @pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape"])
 def test_a_recheck_that_fails_says_so(support_runs, status):
-    _, result, calls = support_runs(SUPPORT_ANSWER, {"verdict": "revise", "reason": "a", "text": None}, REVISED, {"status": status, "answer": None})
-    assert result["check"] == {"verdict": "hold", "reason": "The check gave no usable answer.", "status": status} and len(calls) == 4
+    failed, check = failed_check(status)
+    _, result, calls = support_runs(SUPPORT_ANSWER, {"verdict": "revise", "reason": "a", "text": None}, REVISED, failed)
+    assert result["check"] == check and len(calls) == 4
 
 
 @pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape"])
