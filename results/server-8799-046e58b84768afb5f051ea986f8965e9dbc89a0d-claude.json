@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "046e58b84768afb5f051ea986f8965e9dbc89a0d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 1046,
+   "explanation": "The inline resume in the play/pause path still powers the player on with auto play. A switched-off player with auto play on and current media or a non-passive source can still start twice: auto play resumes the queue, then _handle_play_media or _handle_select_source starts it again.",
+   "fix": "Pass skip_auto_play=True here too, since every branch after it starts playback."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "skip_auto_play only turns off the auto-play resume at the end of _handle_cmd_power. Every branch after the power-on in _handle_cmd_resume starts playback itself: queue resume, native play, select source, play media, or the fallback queue resume.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 774
+  },
+  {
+   "fact": "The other caller, the announcement restore, only resumes a player that was playing before the announcement. That player is already on, so _power_on_for_playback does not call the power command.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1128
+  }
+ ],
+ "unread": [],
+ "summary": "A small, correct fix that skips auto play when a resume powers a player on, with a focused test. One optional point: the play/pause path still powers on with auto play and can start playback twice.",
+ "request_id": "server-8799-issue-7545275611",
+ "seconds": 38.472135291,
+ "credits": 24.04374
+}
