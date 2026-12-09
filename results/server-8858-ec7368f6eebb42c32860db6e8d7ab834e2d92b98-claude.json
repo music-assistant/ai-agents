@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ec7368f6eebb42c32860db6e8d7ab834e2d92b98",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/audio_source_sessions.py",
+   "line": 184,
+   "explanation": "The new class calls the private `mass.players._drop_fake_pause`. The players README says `audio_source_sessions.py` imports nothing of the controller, but at runtime the class still depends on a private method of the controller.",
+   "fix": "Make the eviction hook public on the controller, or pass a callback into `AudioSourceSessions`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/audio_sources.py",
+   "line": null,
+   "explanation": "The PR removes `get_audio_source_session`, `update_source_metadata`, `refresh_source` and `update_source_options` from `mass.players` without leaving aliases. Providers maintained outside this repository will raise AttributeError on their next metadata push or session lookup, and the PR is labelled maintenance rather than breaking-change.",
+   "fix": "Keep thin deprecated aliases for one release, or label the PR as a breaking change."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A search of all of repo/ finds no remaining caller of the removed names (`get_audio_source_session`, `update_source_metadata`, `refresh_source`, `update_source_options`, `claim_audio_source_session`, `players.show_analysis_metadata`, `players.withdraw_analysis_metadata`, `players._source_sessions`). Every server, provider and test caller now uses `mass.players.audio_sources`.",
+   "file": "music_assistant/controllers/players/controller.py",
+   "line": 149
+  },
+  {
+   "fact": "The moved methods have the same bodies as before. Only `self._source_sessions`, `self.logger` and `self.trigger_player_update` became the matching calls through `mass.players`, so behaviour is unchanged.",
+   "file": "music_assistant/controllers/players/audio_source_sessions.py",
+   "line": 160
+  },
+  {
+   "fact": "None of the removed methods was an `api_command`, so the API and the frontend are unaffected and no schema bump is needed. `schema.json` shows every version unchanged.",
+   "file": "music_assistant/controllers/players/audio_sources.py",
+   "line": 189
+  }
+ ],
+ "unread": [],
+ "summary": "This is a clean move of the live source session code into `AudioSourceSessions`. Every in-repo caller is migrated and I found no behaviour change. There are two minor points: the new class calls a private method of the controller, and providers outside this repository break with no compatibility aliases.",
+ "request_id": "server-8858-issue-7564637682",
+ "seconds": 69.409099305,
+ "credits": 73.49932
+}
