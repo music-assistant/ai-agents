@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring still reads as if the start error is set once, but a step can replace it once until start_final is true. The start_final docstring does say this, so it's only a wording issue.",
+    "reason": "The docstring still says the value is set once it is measured, but the step repair can replace it once before `start_final` turns true (lines 573-574 and 591-592).",
     "file": "music_assistant/providers/squeezelite/bridge_sync.py",
     "line": 339
    }
@@ -20,17 +20,18 @@
   "hardware": {
    "needed": true,
    "evidence": [
-    "body"
+    "body",
+    "issue-7555721373"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This lets the Squeezelite Sendspin bridge correct a start position that steps after the start was measured, as WiiM players do after a same-rate start, instead of restarting the stream. The bridge accepts one confirmed step within 1.5 s of the start instant and corrects it through the existing start jump. Reports from before the step leave the filter, and the start offset is learned only once the start is final. The off-timeline restart stays as a safety net. Tests replay the logged report sequences.\n\nTo correct the earlier review: the description shows the change was run on two real WiiMs, 16 starts each, with no restarts, and the lab gate passed.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! After a same-rate start, a WiiM can step back by about 200 ms after the bridge has already measured the start. With this PR, the Squeezelite Sendspin bridge corrects that step in place instead of restarting the stream. It accepts one confirmed step within 1.5 s of the start instant and corrects it through the existing start jump. Reports from before the step are dropped from the filter, and the start offset is learned only once the start is final. The off-timeline restart is still there as a safety net. The logic holds together, the tests replay the logged report sequences, and the description reports a hardware run on both WiiMs with no restarts.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "WiiM player on the Squeezelite Sendspin bridge",
+   "device": "WiiM speaker on the Squeezelite Sendspin bridge",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -41,9 +42,9 @@
     "draft": null
    }
   },
-  "summary": "A bug fix in the Squeezelite bridge that corrects a WiiM start step in place instead of restarting the stream. There are no requested changes, and the description shows it was run on two real WiiMs."
+  "summary": "Clean bug fix in the Squeezelite bridge with no requested changes. The only finding is a minor stale docstring, and the hardware run on two WiiMs is reported in the description and by the author."
  },
- "request_id": "server-8835-push-7b1a4734d9f7",
- "seconds": 25.008373714000015,
- "credits": 15.84532
+ "request_id": "server-8835-issue-7555721373",
+ "seconds": 19.37207678499999,
+ "credits": 15.0142
 }
