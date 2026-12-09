@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "66cb76b1ae9a2c25d1758939dc200e273dcf7e8a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "scripts/moved_providers_issue.py",
+   "line": 68,
+   "explanation": "`find_issue` takes the newest open issue whose body has the marker, no matter who wrote it. Anyone can open an issue with `<!-- moved-providers: -->` in it, and the bot will then edit that issue, comment on it or close it with its own token.",
+   "fix": "Only accept an issue written by the bot: add `author` to the `--json` fields and check it, or pass `--author app/<bot>`."
+  },
+  {
+   "severity": "minor",
+   "file": "scripts/moved_providers_issue.py",
+   "line": 147,
+   "explanation": "Only open issues are found. If the team closes the issue by hand while a provider is still ready, for example to put the move off, the next daily run opens a new issue and mentions `@music-assistant/core` again.",
+   "fix": "Say in the README that the issue should not be closed by hand, or treat a recently closed issue as a reason not to mention the team again."
+  },
+  {
+   "severity": "minor",
+   "file": "scripts/check_moved_providers.py",
+   "line": 281,
+   "explanation": "The new private helpers `_index_providers` and `_offered` here, and `_listed_domains`, `_versions_text` and `_join` in moved_providers_issue.py, have docstrings with several lines and `:param:` lists. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Cut the private docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_channel_name` became the public `channel_name`, and the index lookup moved into `_index_providers` and `_offered`. The one caller, `_index_problems`, keeps the same messages and the same checks: listed status and a non-null latest. A missing index still produces the 'no index yet' problem.",
+   "file": "scripts/check_moved_providers.py",
+   "line": 262
+  },
+  {
+   "fact": "The new script imports only the standard library and scripts/ modules, which use only the standard library. So the workflow can run with a plain setup-python and no installed dependencies.",
+   "file": "scripts/check_moved_providers.py",
+   "line": 42
+  }
+ ],
+ "unread": [],
+ "summary": "The new workflow and script for the moved-providers issue look right, and the refactor of the existing check keeps its behavior. There are three minor points: the issue lookup trusts any issue that has the marker, an issue closed by hand gets reopened with a new team mention, and the private docstrings are longer than the guidelines allow.",
+ "request_id": "server-8851-issue-7563846950",
+ "seconds": 88.90503795400001,
+ "credits": 42.02044
+}
