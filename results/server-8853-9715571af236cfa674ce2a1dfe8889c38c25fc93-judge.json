@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9715571af236cfa674ce2a1dfe8889c38c25fc93",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_get_connections gives priority None to any switched-on protocol whose provider isn't registered. A provider unloaded with an error is popped from mass._providers (mass.py:1476) but stays enabled in config, so is_protocol_switched_on is still true. _place_in_order then sorts it first, and select_carrier keeps it as the stored carrier ahead of an attached, qualifying higher-ranked bridge. Under the old BRIDGE_ORDER the attached bridge took over.",
+    "file": "music_assistant/providers/sendspin/bridge_manager.py",
+    "line": 780
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Detached protocols look up their provider without return_unavailable, so a registered but unavailable provider falls back to 100 instead of its declared rank. It only changes the order of entries that are already unavailable.",
+    "file": "music_assistant/models/player.py",
+    "line": 1600
+   },
+   {
+    "ids": [
+     "A2",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The getattr and type checks exist only to handle test mocks. Every PlayerProvider declares protocol_priority, so reading it directly would be simpler.",
+    "file": "music_assistant/models/player.py",
+    "line": 2665
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This replaces the hardcoded `NON_HTTP_PROVIDERS`, `PROTOCOL_PRIORITY` and `BRIDGE_ORDER` lists with values each protocol, provider and Sendspin bridge manager declares itself. The historical migrations now use frozen copies of the old values, so their output doesn't change. The built-in priorities match the old tables, so loaded built-in providers keep their order. One behaviour change in choosing the Sendspin carrier needs a look.\n\n**Requested changes**\n\n1. [PROBLEM] `_place_in_order` puts every switched-on protocol whose provider isn't registered ahead of all loaded bridges (`music_assistant/providers/sendspin/bridge_manager.py:780`, priority set to None in `_get_connections`). A provider that was unloaded with an error, for example Chromecast, is removed from `mass._providers` but stays enabled in config. If it is the stored carrier, `select_carrier` keeps the Sendspin output on it even when a squeezelite or AirPlay bridge is attached and qualifies. The player then has no working Sendspin output until that provider loads again. Before, the attached higher-ranked bridge took over. Put unloaded providers first only while they are actually loading (for example, check the provider ready event or the start-up phase), and rank them last otherwise.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sendspin/bridge_manager.py",
+    "line": 780,
+    "body": "[PROBLEM] This also puts a provider that failed to load, or was unloaded with an error, ahead of every loaded bridge. It is gone from `mass._providers` but still enabled in config. If it was the stored carrier, it keeps the Sendspin output instead of an attached, qualifying squeezelite or AirPlay bridge, and the player ends up with no working bridge. Put it first only while its provider is actually loading.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay, Squeezelite or Chromecast speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A refactor that moves protocol and bridge ordering into provider declarations. One confirmed problem: a provider that failed to load can keep the Sendspin output from a working, higher-ranked bridge."
+ },
+ "request_id": "server-8853-issue-7564136502",
+ "seconds": 51.51204474399998,
+ "credits": 29.84552
+}
