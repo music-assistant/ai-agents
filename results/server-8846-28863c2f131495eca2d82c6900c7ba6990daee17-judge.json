@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The timer is only a fallback. Pairing happens as the app connects with its token, and an app that pairs late is still made ready by its clock-sync reports, which come every second (_mark_cast_app_synced). It only fails when the app never reports sync and also pairs more than 3 seconds after connecting, which is unlikely with the deployed receiver.",
+    "reason": "The 3s timer is only a fallback for an app that never reports clock sync. The deployed receiver reports sync every second (line 647) and each report resolves once paired. Pairing starts when the app connects, because the token is kept before the config is sent. The test edit matches the intended connected-and-paired rule.",
     "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
     "line": 658
    },
@@ -21,7 +21,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "When the key doesn't match, _cast_app_was_active goes back to False, so every later receiver status for that app id sends identify again. This is extra traffic only and does no harm.",
+    "reason": "When the key doesn't match, _cast_app_was_active is reset to False, so each later status update naming the Sendspin app id sends identify again. This costs some extra messages but does no functional harm.",
     "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
     "line": 620
    },
@@ -31,9 +31,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private-method docstring has a parameter list, which the style guide marks as minor.",
+    "reason": "The private method has a multi-line docstring with a :param list, against the team's docstring style.",
     "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
-    "line": 665
+    "line": 666
    },
    {
     "ids": [
@@ -41,7 +41,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The _on_stream_start docstring still says the app connects with the same client_id, but it now connects under its own bound key.",
+    "reason": "The _on_stream_start docstring still says the app connects with the same client_id. The app now connects under its own bound key.",
     "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
     "line": 719
    }
@@ -56,12 +56,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This moves Sendspin over Cast to sendspin-js 6. After each launch, the server asks the receiver for its key and pairing token, binds that key to the speaker's Sendspin output and pairs the receiver. Cast speakers then keep working with \"Allow legacy clients\" off. The stored key lets the server take over a receiver that is still running after a restart, and leave alone one that another server launched. The changes are well covered by tests, and the description reports runs on three real devices.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This moves Sendspin over Cast to sendspin-js 6. After each launch, the server asks the receiver for its key and pairing token, binds that key to the speaker's Sendspin output and pairs the receiver before playback. Cast speakers then keep working with \"Allow legacy clients\" off. The stored key lets the server take over a receiver it launched before a restart and leave alone one that another sender launched. The design is clear, the new paths are covered by tests, and the description reports runs on three real Cast devices.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Chromecast speaker",
+   "device": "Chromecast device",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -72,9 +72,9 @@
     "draft": null
    }
   },
-  "summary": "There are no requested changes, only minor points (repeated identify requests and docstring wording). A test on real hardware is needed, and the PR description reports one."
+  "summary": "No blocking issues. Only minor points remain: repeated identify requests to another sender's app, and stale or long docstrings."
  },
- "request_id": "server-8846-issue-7556247560",
- "seconds": 75.36077673800003,
- "credits": 37.9353
+ "request_id": "server-8846-issue-7556035388",
+ "seconds": 63.68907616600001,
+ "credits": 39.19758
 }
