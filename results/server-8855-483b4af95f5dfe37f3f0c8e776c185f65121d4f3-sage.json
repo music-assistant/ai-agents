@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "483b4af95f5dfe37f3f0c8e776c185f65121d4f3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 2282,
+   "explanation": "When the Ynison queue has a wave `session_id`, that ID is passed to `get_rotor_station_tracks` as the station. The linked yandex_music provider uses it as a `_wave_states` key and as the seed for `rotor_session_new`, so it starts an invalid session instead of paging the existing one. Radio replenishment can then return no tracks, and each new session ID leaves another wave state behind.",
+   "principle": "Fix a problem at its root cause and correct owning location; the provider must call its collaborator according to that API's contract.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+   "line": 997,
+   "explanation": "Nothing calls the new `is_currently_active`, `intercept_if_no_one_active` and `strict` options on `send_full_state`, the `interception` option on `update_player_state` (line 722), or the `version`/`strict` options on `update_volume_info` (lines 661-662). They add untested protocol surface that this feature does not need.",
+   "principle": "Prefer not introducing abstraction or speculative flexibility for logic without a real consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_ynison/constants.py",
+   "line": 69,
+   "explanation": "The volume-sync feature is bundled with unrelated churn: inlining the named error-code constants, removing the `after_current` option from `insert_shuffle_indices` (queue_model.py:52), dropping `sync_state_from_eov` and `_runner_task`, and reformatting the `_maybe_prefetch` call. These should go in separate PRs.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated fixes and refactors into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+   "line": 530,
+   "explanation": "Production `wait_connected` keeps a polling branch only because 'test harnesses may set `_connected = True` just before assigning `_ws`'. That is a sleep loop shaped around tests rather than the event-driven wait the change claims.",
+   "principle": "Stay event-driven: prefer events over sleep or poll loops.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 220,
+   "explanation": "The `# Runtime state` comment line is now duplicated.",
+   "principle": "Only comment where it adds clarity; avoid redundant comments.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+   "line": 665,
+   "explanation": "The `update_volume_info` docstring describes internals: clamping, the ratio conversion, and that the registration state is updated only after a successful send. It should say what the caller needs to know.",
+   "principle": "Write caller-facing docstrings that say what the method does, not how it works.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-8855-push-483b4af95f5d",
+ "seconds": 342.059908747,
+ "credits": 153.6045
+}
