@@ -1,9 +1,9 @@
-# Compare, 2026-12-09 18:22 UTC
+# Compare, 2026-12-09 19:17 UTC
 
 - PRs compared: 57
 - Carried over: 27
 - Verdicts agreeing: 26, differing: 4
-- Statuses agreeing: 23, differing: 7
+- Statuses agreeing: 25, differing: 5
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -22,11 +22,7 @@
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
-| mobile-app#1518 | verdict | almost ready | - |
-| mobile-app#1518 | status | waiting for author | needs maintainer attention |
-| mobile-app#1518 | reviewed_head_sha | 2ad6118bf80118b9a53245be412cc726028df3e8 | - |
-| mobile-app#1518 | attention_since | - | 2026-12-09T18:19:21Z |
-| mobile-app#1518 | badges | - | not reviewed on this head |
+| mobile-app#1518 | reviewed_head_sha | 2ad6118bf80118b9a53245be412cc726028df3e8 | 6339077173da107f7f5b75a51dfeba4eb61b3fc7 |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -63,8 +59,8 @@
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
 | server#8768 | attention_since | 2026-12-09T10:09:22Z | 2026-12-08T14:11:37Z |
 | server#8774 | badges | merge together with frontend#3607 | - |
-| server#8841 | status | needs maintainer attention | waiting for author |
-| server#8841 | attention_since | 2026-12-09T14:34:57Z | - |
+| server#8841 | verdict | almost ready | ready to merge |
+| server#8841 | attention_since | 2026-12-09T14:34:57Z | 2026-12-09T19:08:40Z |
 | server#8841 | badges | hardware test unconfirmed | - |
 | server#8848 | badges | maintainer merges | - |
 
@@ -176,3 +172,4 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8844
 - server#8845
 - server#8846
+- server#8849
