@@ -1,4 +1,4 @@
-# Compare, 2026-12-09 07:24 UTC
+# Compare, 2026-12-09 08:26 UTC
 
 - PRs compared: 69
 - Carried over: 28
@@ -82,7 +82,7 @@
 | server#8809 | badges | maintainer approved | - |
 | server#8814 | badges | maintainer approved | - |
 | server#8831 | attention_since | 2026-12-09T02:51:55Z | 2026-12-09T03:59:49Z |
-| server#8831 | badges | maintainer approves | first-time contributor |
+| server#8831 | badges | maintainer approves | first-time contributor, maintainer approved |
 
 ## Actions
 
