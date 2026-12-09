@@ -1,9 +1,9 @@
-# Compare, 2026-12-09 12:29 UTC
+# Compare, 2026-12-09 13:22 UTC
 
-- PRs compared: 60
+- PRs compared: 58
 - Carried over: 27
-- Verdicts agreeing: 29, differing: 4
-- Statuses agreeing: 22, differing: 11
+- Verdicts agreeing: 28, differing: 3
+- Statuses agreeing: 22, differing: 9
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -21,9 +21,9 @@
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
-| mobile-app#1459 | status | waiting for author | needs maintainer attention |
-| mobile-app#1459 | attention_since | - | 2026-12-09T12:10:46Z |
-| mobile-app#1459 | badges | on hold per maintainer | - |
+| mobile-app#1459 | status | needs maintainer attention | waiting for author |
+| mobile-app#1459 | attention_since | 2026-12-09T12:10:46Z | - |
+| mobile-app#1459 | badges | author asked maintainer a question, on hold per maintainer | - |
 | mobile-app#1482 | status | needs maintainer attention | waiting for author |
 | mobile-app#1482 | size | S | M |
 | mobile-app#1482 | attention_since | 2026-12-09T11:10:02Z | - |
@@ -71,19 +71,11 @@
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
 | server#8768 | attention_since | 2026-12-09T10:09:22Z | 2026-12-08T14:11:37Z |
 | server#8774 | badges | merge together with frontend#3607 | - |
-| server#8803 | verdict | ready to merge | - |
-| server#8803 | status | needs maintainer attention | - |
-| server#8803 | reviewed_head_sha | 148ad3951412592253396150213c3d467e56e95c | - |
-| server#8803 | attention_since | 2026-12-09T10:47:31Z | - |
-| server#8803 | badges | maintainer approved at request | - |
-| server#8823 | status | waiting for author | needs maintainer attention |
-| server#8823 | attention_since | - | 2026-12-09T12:21:56Z |
-| server#8823 | badges | needs real-hardware test | maintainer approved |
 | server#8836 | badges | open question: hardware test | - |
 
 ## Actions
 
-Backport agreeing: 30, differing: 3
+Backport agreeing: 28, differing: 3
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -94,7 +86,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- server#8819
 
 ## Only here
 
@@ -185,7 +176,8 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8835
 - server#8837
 - server#8838
-- server#8839
 - server#8840
 - server#8841
 - server#8842
+- server#8843
+- server#8844
