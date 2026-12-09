@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "578aa481efce7918498c88d3d2bb4a45bef5b969",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+   "line": 157,
+   "explanation": "`libraryTrackFallback()` unwraps the result with `?: return null` and then returns it, which does nothing. Its docstring is three lines long, while the guidelines ask for one line on a private method.",
+   "fix": "Return `fetchArtistItemsUseCase.run(listOf(ItemList.ArtistTracks(artist.itemId)))` directly, and cut the docstring to one line."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+   "line": 142,
+   "explanation": "The four-line comment above the fallback repeats the docstring and `architecture.md`. One line would do.",
+   "fix": "Keep one line, for example: \"No top tracks: a library artist falls back to its own tracks.\""
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemList.kt",
+   "line": 168,
+   "explanation": "On \"View all\", `ItemListViewModel` runs `clientSorted` after `select`. For `ARTIST_TRACKS` the default sort is NAME, so the full list shows A\u2013Z, while the row shows the same tracks newest first. That is consistent with the artist's Tracks tab, but it may surprise users.",
+   "fix": null
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`ItemList.select` only gains a branch for the new `ArtistTracks` type. Every existing list type keeps its old result, so `FetchArtistItemsUseCase`, `SourceRow` and `ItemListViewModel` behave as before for them.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemList.kt",
+   "line": 164
+  },
+  {
+   "fact": "The fallback runs only for a library artist and only asks the `library` provider, so a provider artist sends no `artist_tracks` requests.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+   "line": 156
+  }
+ ],
+ "unread": [],
+ "summary": "The fallback is limited to library artists and asks only the library. The newest-first order lives in `ItemList.select`, so a reload keeps it, and the new tests cover both paths. Only minor points remain: redundant code, a long comment and docstring, and an A\u2013Z order on \"View all\".",
+ "request_id": "mobile-app-1482-push-578aa481efce",
+ "seconds": 86.134744143,
+ "credits": 56.34996
+}
