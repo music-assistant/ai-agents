@@ -1,9 +1,9 @@
-# Compare, 2026-12-09 00:37 UTC
+# Compare, 2026-12-09 01:18 UTC
 
-- PRs compared: 61
+- PRs compared: 67
 - Carried over: 28
-- Verdicts agreeing: 26, differing: 7
-- Statuses agreeing: 25, differing: 8
+- Verdicts agreeing: 33, differing: 6
+- Statuses agreeing: 32, differing: 7
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -73,17 +73,19 @@
 | server#8773 | attention_since | - | 2026-11-13T14:15:09Z |
 | server#8774 | badges | merge together with frontend#3607 | - |
 | server#8780 | badges | frontend#3608 depends on it | - |
-| server#8789 | verdict | ready to merge | - |
-| server#8789 | status | needs maintainer attention | - |
-| server#8789 | reviewed_head_sha | 9c8981d1dbb00c8a4d60d7ff6582416da7a7d1aa | - |
-| server#8789 | attention_since | 2026-12-08T23:14:07Z | - |
-| server#8789 | badges | approve requested, maintainer approved | - |
 | server#8791 | size | M | L |
 | server#8791 | badges | maintainer approved | - |
+| server#8798 | badges | maintainer approved | - |
+| server#8800 | badges | maintainer approved | - |
+| server#8801 | badges | maintainer approved | - |
+| server#8802 | badges | maintainer approved | - |
+| server#8808 | badges | maintainer approved | - |
+| server#8809 | badges | maintainer approved | - |
+| server#8814 | badges | maintainer approved | - |
 
 ## Actions
 
-Backport agreeing: 31, differing: 2
+Backport agreeing: 35, differing: 4
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -93,8 +95,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- server#8792
-- server#8795
 
 ## Only here
 
@@ -178,20 +178,19 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8790
 - server#8793
 - server#8796
-- server#8798
 - server#8799
-- server#8800
-- server#8801
-- server#8802
 - server#8803
 - server#8806
-- server#8808
-- server#8809
 - server#8811
 - server#8812
 - server#8813
-- server#8814
-- server#8815
 - server#8816
 - server#8817
 - server#8818
+- server#8819
+- server#8820
+- server#8821
+- server#8822
+- server#8823
+- server#8824
+- server#8825
