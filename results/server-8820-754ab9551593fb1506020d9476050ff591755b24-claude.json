@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "754ab9551593fb1506020d9476050ff591755b24",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/power.py",
+   "line": 806,
+   "explanation": "A third copy of the player access check is still inline here, in the member power-on for the owner. The PR says each of these checks now goes through one place, but this one doesn't.",
+   "fix": "Replace lines 806-809 with self.check_player_access(owner.player_id). The imports are still used afterwards only if other code needs them."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "check_player_access returns early when there is no current user. Otherwise it looks up the same registered player by its current id and calls has_player_access with it. So the private client exemption, the error type and the message match the removed inline checks in the command wrapper and in _power_on_switched_off_player.",
+   "file": "music_assistant/controllers/players/base.py",
+   "line": 421
+  },
+  {
+   "fact": "The new fake-pause task id helper returns the same string as before, f\"fake_pause_{player_id}\". The test that matches on that id keeps working.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 1158
+  },
+  {
+   "fact": "Both names added to __all__ exist at module level in player_protocol.py, so star imports don't break.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 133
+  }
+ ],
+ "unread": [],
+ "summary": "This is a clean refactor with no behavior change. One optional point: one more copy of the access check is still inline in power.py.",
+ "request_id": "server-8820-issue-7536246545",
+ "seconds": 35.59540614100001,
+ "credits": 19.39244
+}
