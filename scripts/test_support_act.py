@@ -477,35 +477,6 @@ def test_a_post_github_refused_is_not_tried_again(fake, monkeypatch):
     assert fake.calls.count(f"POST {SUPPORT}issues/{NUMBER}/comments") == 0 and entry(fake)["outcome"] == "posting"
 
 
-def lost_line(fake, id, rid, login="Bot-MArley"):
-    """The fixed line of an earlier request, posted by login."""
-    made = comment(id, "support", NUMBER, f"{NOTE}\n\n{LOST}\n\n{pr.marker(rid, 'issue', 'lost')}", login=login, on="issues")
-    if login == "Bot-MArley":
-        made["user"] = BOT
-    fake.add(made)
-
-
-def bodies(fake):
-    return {c["id"]: c["body"] for c in fake.comments["support"]}
-
-
-def test_a_reply_edits_the_fixed_line_of_earlier_requests_once(fake):
-    lost_line(fake, 400, "support-7-new-abc")
-    lost_line(fake, 401, "support-7-edited-def", login="mallory")
-    assert act(fake)["outcome"] == "done"
-    assert bodies(fake)[400] == f"{NOTE}\n\n{support_act.LOST_ANSWERED}\n\n{pr.marker('support-7-new-abc', 'issue', 'lost')}"
-    assert bodies(fake)[401].startswith(f"{NOTE}\n\n{LOST}\n\n") and fake.edits == [400]
-    act(fake, request=asked(attempt=2, last=True))
-    assert fake.edits.count(400) == 1
-
-
-@pytest.mark.parametrize("result", [ok(check="hold"), ok(says(reply=None, team_took_over=True)), ok(says(verdict="NOTHING_TO_SAY", reply=None))])
-def test_no_reply_leaves_the_fixed_line(fake, result):
-    lost_line(fake, 400, "support-7-new-abc")
-    act(fake, result)
-    assert bodies(fake)[400].startswith(f"{NOTE}\n\n{LOST}\n\n") and 400 not in fake.edits
-
-
 def test_discord_that_doesnt_take_the_failure_leaves_the_entry_posting(fake):
     fake.discord_down = True
     with pytest.raises(RuntimeError):

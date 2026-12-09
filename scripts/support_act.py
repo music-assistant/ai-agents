@@ -38,14 +38,12 @@ from support_gather import load_request  # noqa: E402
 
 REPO = support_router.REPO
 LOST_LINE = "I couldn't finish looking at this. A maintainer has been told."
-LOST_ANSWERED = "I couldn't finish looking at this at first, but I've answered below."  # the fixed line, once a reply came after it
 ANSWERED = "triage"  # removed once MArley has answered
 DUPLICATE = "duplicate"
 REMINDED = ("triage/reminded-1", "triage/reminded-2", "stale")  # ma_triage's lifecycle labels, gone once the reporter writes
 NEEDS_TEAM, WAITING_USER = STATES
 WRITER_FAILED = "The writer gave no usable answer."
 REFUSED = "The answer was refused ({word})."
-LOST_MARKER = re.compile(r"<!-- marley (\S+) issue lost -->$")
 # What a held answer's status comment shows: nothing of the answer the check didn't pass
 HELD_STATUS = {"summary": "A maintainer will look at this.", "waiting_on": "team", "cause": None}
 
@@ -158,8 +156,6 @@ def act(request, gathered, result, tokens):
     if stop := halted():
         return end(stop)
     write_status(number, support_status.find(comments), status, bot)
-    if entry["posted"]:
-        answered_lost(comments, bot)
     if held:
         reason = check.get("reason") if isinstance(check, dict) else None
         return end("held", draft=text, first_reply=first_reply(result.get("first_reply"), people),
@@ -213,15 +209,6 @@ def made(post, find):
         return post()
 
     return again(once)
-
-
-def answered_lost(comments, token):
-    """Edit the fixed line of earlier requests, which a reply made untrue, keeping their markers."""
-    for c in comments:
-        text = (c.get("body") or "").replace("\r\n", "\n").strip()
-        found = LOST_MARKER.search(text)
-        if (c.get("user") or {}).get("id") == pr.BOT_ID and found and text == body(LOST_LINE, found[1], "lost"):
-            again(pr.api, "PATCH", f"repos/{pr.ORG}/{REPO}/issues/comments/{c['id']}", token, {"body": body(LOST_ANSWERED, found[1], "lost")})
 
 
 def body(text, rid, part):
