@@ -16,11 +16,10 @@ def test_round_trip():
     assert support_status.parse(support_status.render(STATE, VISIBLE)) == STATE
 
 
-def test_body_is_the_note_the_status_and_the_marker():
+def test_body_is_the_note_the_marker_and_the_status():
     body = support_status.render(STATE, VISIBLE)
-    assert body.startswith(f"{poll_replies.WRITER_NOTE}\n\n")
-    assert "Needs your log." in body and "Waiting on" in body and "you" in body and "The provider token expired." in body
-    assert body.rstrip().endswith(" -->") and support_status.MARKER in body
+    assert body.startswith(f"{poll_replies.WRITER_NOTE}\n\n{support_status.MARKER}")
+    assert body.endswith(" -->\n\n**Status:** Needs your log.\n\n**Waiting on:** you\n\n**Cause:** The provider token expired.")
 
 
 def test_waiting_words():
@@ -40,8 +39,8 @@ def test_model_text_with_html_comment_ends_keeps_the_json_and_the_visible_part()
 
 def test_html_comment_ends_in_the_state_and_cause_stay_out_of_the_json():
     body = support_status.render(STATE | {"verdict": "a --> b <!-- c"}, VISIBLE | {"cause": "x --> y <!-- z"})
-    visible, hidden = body.split(support_status.MARKER)
-    assert "<!--" not in visible and hidden.count("-->") == 1 and hidden.count("<") == 0
+    hidden, visible = body.split(support_status.MARKER)[1].split(" -->", 1)
+    assert "<!--" not in visible and "-->" not in hidden and "<" not in hidden
     assert support_status.parse(body)["verdict"] == "a --> b <!-- c"
 
 
@@ -60,3 +59,21 @@ def test_find_takes_the_first_comment_of_the_bot_with_the_marker():
 
 def test_a_marker_in_someone_elses_comment_is_not_ours():
     assert support_status.find([{"id": 1, "user": {"id": 5}, "body": support_status.render(STATE, VISIBLE)}]) is None
+
+
+REPLY = f"{poll_replies.WRITER_NOTE}\n\nThanks, @dave!\n\n---\n\n"
+TAIL = "\n\n<!-- marley support-7-new-abc issue reply -->"
+
+
+def test_a_reply_that_carries_the_status_keeps_its_text_and_marker_when_the_status_changes():
+    body = REPLY + support_status.section(STATE, VISIBLE) + TAIL
+    assert support_status.parse(body) == STATE and support_status.find([{"id": 1, "user": {"id": poll_replies.BOT_ID}, "body": body}])
+    status = support_status.section(STATE | {"asks": 2}, VISIBLE | {"summary": "Got the log."})
+    assert support_status.replaced(body.replace("\n", "\r\n"), status) == REPLY + status + TAIL
+
+
+def test_a_status_alone_is_made_again_also_an_old_one_with_its_marker_last():
+    status = support_status.section(STATE, VISIBLE)
+    old = f"{poll_replies.WRITER_NOTE}\n\n**Status:** Before.\n\n**Waiting on:** you\n\n{support_status.MARKER}{{\"v\":1}} -->"
+    assert support_status.replaced(old, status) == support_status.render(STATE, VISIBLE)
+    assert support_status.replaced(support_status.render(STATE, VISIBLE | {"summary": "Before."}), status) == support_status.render(STATE, VISIBLE)
