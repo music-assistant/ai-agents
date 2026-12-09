@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "89053567f9e2f4f996cfc3cac8787033ea3a3132",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change is limited to `_release_by_barcode` and a new private helper in the MusicBrainz provider. `release_matches_album` itself is unchanged, so its other callers keep the old title-and-first-artist check.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 1511
+  },
+  {
+   "fact": "`get_releases_by_barcode` raises InvalidDataError when the result is truncated, so the one-release-group test always sees every release that carries the barcode.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 738
+  },
+  {
+   "fact": "For a barcode in one release group, `_shares_title_or_artist` accepts every release the old check accepted, because a title match alone passes. Shared barcodes still use `release_matches_album`. So no album that matched before stops matching.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 1589
+  }
+ ],
+ "unread": [],
+ "summary": "Found no issues. A barcode that belongs to one album now needs the title or any of the album's artists to match, and a barcode shared by different albums is checked as before. The earlier concern about having no check at all is fixed, and the new tests cover both cases.",
+ "request_id": "server-8832-push-89053567f9e2",
+ "seconds": 54.00849770000001,
+ "credits": 28.41642
+}
