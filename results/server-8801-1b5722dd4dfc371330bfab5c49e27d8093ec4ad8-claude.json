@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1b5722dd4dfc371330bfab5c49e27d8093ec4ad8",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller outside the controller is the MCP queue command. It skips anything at or before current_index first and then trusts delete_item's own lock, so the new lock rules can't remove a played or held item there.",
+   "file": "music_assistant/providers/fastmcp_server/commands/queue.py",
+   "line": 26
+  },
+  {
+   "fact": "While a start runs, _locked_index returns committed_index, so the item being loaded stays locked just as it did before this PR. The new idle and ended branches can't free it.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3132
+  },
+  {
+   "fact": "On a queue that isn't playing, 'Play next' from the move command now goes behind current_index. Enqueueing with NEXT in queue_loader already puts items there, so the two now behave the same.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 205
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. One helper now sets which items are locked for move, move-to-end, remove and the lock clients see, and it keeps the item being loaded locked while a start runs. The tests cover stopped, restored, paused, ended and starting queues.",
+ "request_id": "server-8801-issue-7535254561",
+ "seconds": 99.00455922299999,
+ "credits": 47.59734
+}
