@@ -322,7 +322,7 @@ def act(request, files, tokens):
         elif kind == "approval-waits":
             review = reply(part, WAITS)
         else:
-            review = reply(part, REFUSED_APPROVAL.format(why=clean(reasons_of(why), people) if why else NOT_READY))
+            review = reply(part, REFUSED_APPROVAL.format(why=clean(reasons_of(named(why, findings, answer)), people) if why else NOT_READY))
     except Refused as err:
         return refused(str(err))
     problems = post_checked.request_problems(review, head, "", False)
@@ -564,6 +564,20 @@ def reasons_of(why):
     """The first reasons an approval is refused for, and how many more there are."""
     more = len(why) - MAX_REASONS
     return "; ".join([*why[:MAX_REASONS], *([f"and {more} more"] if more > 0 else [])])
+
+
+def named(why, findings, answer):
+    """The reasons, with NOT_READY told as the review's criticals, problems and unmet requirements when it has any."""
+    if NOT_READY not in why:
+        return why
+    found = sorted((f for f in findings if f["severity"] in ("critical", "problem")), key=lambda f: f["severity"] != "critical")
+    own = [f"the review finds a {f['severity']} at {f['file']}" + (f":{f['line']}" if f["line"] else "") + f": {f['reason'].strip().rstrip('.')}"
+           for f in found]
+    own += [f"the review finds a requirement {s['status'].replace('-', ' ')}: {s['requirement'].strip().rstrip('.')}"
+            for s in answer["spec"] if s["status"] in ("not-met", "partly-met")]
+    own = [line for line in map(short, own) if line]
+    at = why.index(NOT_READY)
+    return [*why[:at], *(own or [NOT_READY]), *why[at + 1:]]
 
 
 def read_all(claude):
