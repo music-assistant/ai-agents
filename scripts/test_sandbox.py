@@ -1074,7 +1074,7 @@ def test_support_posts_what_the_check_lets_through(support_runs, support_box):
     writer, check = calls
     out = support_box / "out"
     assert (writer["prompt"], writer["model"], writer["seconds"], writer["out"], writer["name"]) == ("THE PROMPT support.md é", "claude-opus-5.5", 480, out / "writer", "writer")
-    assert (check["prompt"], check["model"], check["seconds"], check["out"], check["name"]) == ("THE PROMPT support-check.md é", "gpt-sol-6.1", 180, out / "check", "check")
+    assert (check["prompt"], check["model"], check["seconds"], check["out"], check["name"]) == ("THE PROMPT support-check.md é", "gpt-sol-6.1", 300, out / "check", "check")
     assert writer["box"] == check["box"] == (support_box / "box").resolve()
     # The check reads the box and the writer's answer; and until the end, a sandbox killed meanwhile has crashed
     assert (writer["draft"], check["draft"]) == (None, SUPPORT_ANSWER)
@@ -1103,7 +1103,7 @@ def test_a_revision_is_written_once_and_checked_again(support_runs, support_box)
     rewrite, recheck = calls[2:]
     assert rewrite["prompt"].startswith("THE PROMPT support.md é\n") and "Say thanks." in rewrite["prompt"] and "Thanks! Could you ..." in rewrite["prompt"]
     assert (rewrite["model"], rewrite["seconds"], rewrite["out"], rewrite["name"]) == ("claude-opus-5.5", 480, support_box / "out/rewrite", "rewrite")
-    assert (recheck["prompt"], recheck["model"], recheck["seconds"], recheck["out"]) == ("THE PROMPT support-check.md é", "gpt-sol-6.1", 180, support_box / "out/recheck")
+    assert (recheck["prompt"], recheck["model"], recheck["seconds"], recheck["out"]) == ("THE PROMPT support-check.md é", "gpt-sol-6.1", 300, support_box / "out/recheck")
     assert rewrite["draft"] == SUPPORT_ANSWER and recheck["draft"] == REVISED
 
 
