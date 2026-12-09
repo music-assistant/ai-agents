@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Moving the helpers out of models/player.py is the stated purpose of this lead-authored maintenance PR; it adds no abstraction, only relocates existing code.",
-    "file": "music_assistant/models/player_inputs.py",
-    "line": 1
+    "reason": "This PR is a deliberate refactor that moves 340 lines of helpers out of player.py so the model file starts with its class. It adds no new abstraction or indirection beyond one import, so the single-consumer concern does not apply.",
+    "file": "music_assistant/models/player.py",
+    "line": 80
    },
    {
     "ids": [
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "freeze and media_fingerprint are only used inside player_inputs.py (lines 86, 120, 188, 190, 343), so they could stay private; cosmetic only.",
+    "reason": "Only state_fingerprint and protocol_inputs in the same module call freeze and media_fingerprint. player.py does not import them, so they could stay private. This is optional naming polish.",
     "file": "music_assistant/models/player_inputs.py",
     "line": 56
    }
@@ -28,17 +28,19 @@
   "spec": [],
   "human_points": [],
   "hardware": {
-   "needed": false,
-   "evidence": []
+   "needed": true,
+   "evidence": [
+    "issue-7536799116"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This moves the Player model's change-detection and snapshot helpers out of `models/player.py` into the new `models/player_inputs.py`, so the model file now starts with its class. The code and docstrings move unchanged. `player.py` imports the helpers it uses, and the one test import follows the moved name. Nothing still refers to the old names, and the move adds no import loop.\n\nThis looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This moves the Player model's change-detection and snapshot helpers out of `models/player.py` into the new `models/player_inputs.py`, so the model file now starts with its class. The code and docstrings move unchanged. `player.py` imports the nine helpers it uses, and the one test import follows the moved name. Nothing still refers to the old underscore names, and the move adds no import loop.\n\nThis looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "",
+   "device": "AirPlay or DLNA speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -49,9 +51,9 @@
     "draft": null
    }
   },
-  "summary": "A clean move of Player model helpers into a new module with no behaviour change; there is only one minor naming point."
+  "summary": "This is a clean refactor with no behaviour change. The only remaining point is an optional one about the names of two helpers."
  },
- "request_id": "server-8811-issue-7536799985",
- "seconds": 39.18399420399999,
- "credits": 25.09716
+ "request_id": "server-8811-push-b66768c80c8e",
+ "seconds": 40.04332590899999,
+ "credits": 21.67878
 }
