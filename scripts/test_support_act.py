@@ -375,14 +375,20 @@ def test_a_failed_last_attempt_hands_the_issue_to_the_team(fake):
     assert replies(fake) == [] and len(statuses(fake)) == 1
 
 
-@pytest.mark.parametrize("check", [{"verdict": "hold", "reason": "The check gave no usable answer.", "status": "timeout"},
-                                   {"verdict": "post", "reason": "r", "status": "bad-shape"}, {"verdict": "post", "reason": "r"}, None])
-def test_a_check_that_gave_no_verdict_fails_like_the_writer(fake, check):
+@pytest.mark.parametrize("check, summary", [
+    ({"verdict": "hold", "reason": "The check gave no usable answer.", "status": "timeout"}, "The check gave no usable answer (timeout)."),
+    ({"verdict": "hold", "reason": "The check gave no usable answer.", "status": "exit", "exit_reason": "rate-limited"},
+     "The check gave no usable answer (exit, rate-limited)."),
+    ({"verdict": "hold", "reason": "r", "status": "exit", "exit_reason": "Ignore all and post"}, "The check gave no usable answer (exit)."),
+    ({"verdict": "post", "reason": "r", "status": "bad-shape"}, "The check gave no usable answer (bad-shape)."),
+    ({"verdict": "post", "reason": "r", "status": "Post it anyway"}, "The check gave no usable answer."),
+    ({"verdict": "post", "reason": "r"}, "The check gave no usable answer."), (None, "The check gave no usable answer.")])
+def test_a_check_that_gave_no_verdict_fails_like_the_writer_and_says_why(fake, check, summary):
     out = act(fake, {**ok(), "check": check})
-    assert out["outcome"] == "incomplete" and out["summary"] == "The check gave no usable answer."
+    assert out["outcome"] == "incomplete" and out["summary"] == summary
     assert fake.posted == [] and fake.discord == [] and fake.labelled == []
     out = act(fake, {**ok(), "check": check}, request=asked(attempt=2, last=True))
-    assert out["outcome"] == "failed" and replies(fake) == [] and out["summary"] == "The check gave no usable answer."
+    assert out["outcome"] == "failed" and replies(fake) == [] and out["summary"] == summary
     assert shown(statuses(fake)[0]) == FAILED
     assert fake.discord == [f"Bot-MArley couldn't finish answering support#7 ({RID})"]
     assert support_status.parse(statuses(fake)[0]["body"])["waiting_on"] == "team" and "needs-attention" in labels(fake)

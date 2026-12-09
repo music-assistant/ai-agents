@@ -41,7 +41,7 @@ REQUESTS_RUN = (f'python3 -m venv {VENV}"\n'
                 f'{VENV}/bin/python" -m pip install --require-hashes --only-binary :all: --no-deps -r scripts/support-requirements.txt\n')
 GATHER_RUN = f'{VENV}/bin/python" -I scripts/support_gather.py'
 REQUIREMENTS = HERE / "support-requirements.txt"
-TOKEN_RUN = respond.TOKEN_RUN.replace("--agent-timeout 10 --max-ai-credits 150", "--agent-timeout 28 --max-ai-credits 300").replace("sandbox_run.py respond", "sandbox_run.py support")
+TOKEN_RUN = respond.TOKEN_RUN.replace("--agent-timeout 10 --max-ai-credits 150", "--agent-timeout 38 --max-ai-credits 300").replace("sandbox_run.py respond", "sandbox_run.py support")
 
 
 @functools.cache
@@ -147,10 +147,10 @@ def test_every_use_is_pinned():
 
 @pytest.mark.parametrize("job", ORDER)
 def test_every_step_has_a_limit_and_the_jobs_cuts_none_off(job):
-    # The token step runs four models at most: 28 minutes of agent and two of sandbox
-    assert all(type(s["timeout-minutes"]) is int and 0 < s["timeout-minutes"] <= (30 if key(s) == "write" else 12) for s in steps(job))
+    # The token step runs four models at most: 38 minutes of agent and two of sandbox
+    assert all(type(s["timeout-minutes"]) is int and 0 < s["timeout-minutes"] <= (40 if key(s) == "write" else 12) for s in steps(job))
     assert sum(s["timeout-minutes"] for s in steps(job)) <= flow()["jobs"][job]["timeout-minutes"]
-    assert flow()["jobs"]["answer"]["timeout-minutes"] == 77
+    assert flow()["jobs"]["answer"]["timeout-minutes"] == 87
 
 
 def test_only_the_token_step_and_the_download_may_fail():
@@ -205,13 +205,13 @@ def test_every_steps_env_is_the_one_listed():
 def test_the_copilot_step_execs_awf_and_nothing_else():
     written = step("answer", "Write the answer")
     assert written == {
-        "name": "Write the answer", "id": "write", "if": "steps.gather.outputs.write == 'true'", "continue-on-error": True, "timeout-minutes": 30,
+        "name": "Write the answer", "id": "write", "if": "steps.gather.outputs.write == 'true'", "continue-on-error": True, "timeout-minutes": 40,
         "env": {"IMAGE_TAG": "${{ steps.sandbox.outputs.image-tag }}", "COPILOT_GITHUB_TOKEN": "${{ secrets.COPILOT_GITHUB_TOKEN }}"},
         "run": TOKEN_RUN}
     # respond's, but for the mode and the agent's limit
     theirs = respond.step("write", "Write the answer")
-    assert {**theirs, "timeout-minutes": 30, "run": TOKEN_RUN} == written
-    assert theirs["run"].replace("--agent-timeout 10 --max-ai-credits 150", "--agent-timeout 28 --max-ai-credits 300").replace("sandbox_run.py respond", "sandbox_run.py support") == TOKEN_RUN
+    assert {**theirs, "timeout-minutes": 40, "run": TOKEN_RUN} == written
+    assert theirs["run"].replace("--agent-timeout 10 --max-ai-credits 150", "--agent-timeout 38 --max-ai-credits 300").replace("sandbox_run.py respond", "sandbox_run.py support") == TOKEN_RUN
     run = written["run"].replace("\\\n", " ").strip().split("\n")
     assert len(run) == 4 and run[0].startswith("[[ ") and run[1].startswith("export ") and run[2] == respond.CLOSED.strip() and run[3].startswith("exec awf ")
     assert not re.search(r"[;&|`]|\$\(|<", run[3][:run[3].index(" > ")]) and run[3].endswith('> "$BOT_LOGS/stdout" 2> "$BOT_LOGS/stderr"')
