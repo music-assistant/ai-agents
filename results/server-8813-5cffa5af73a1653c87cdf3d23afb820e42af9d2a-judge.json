@@ -11,7 +11,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`to_cache` now writes `fade_ordered_until`, and `from_cache` reads it back, so the copy onto `saved` in `snapshot` does nothing. It is harmless, though.",
+    "reason": "`to_cache` now writes `fade_ordered_until` (state.py:195) and `from_cache` reads it back (state.py:283), so the copy in `snapshot` no longer does anything. It does no harm, and `controller.py` isn't in the diff.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 2564
    }
@@ -24,7 +24,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR saves a queue's \"play next\" picks and how far Smart Fades has ordered it with the queue state. After a restart, an add on a shuffled queue therefore stays behind the picks, and Smart Fades keeps ordering the rest of the queue. Queues saved before this change restore with neither value. Missing or unreadable values read as empty, and the saved format keeps its version, so nothing needs migrating. Tests cover the new layout and how the queue behaves after a restart.\n\nI found nothing that needs changing. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR saves a queue's \"play next\" picks and the Smart Fades batch end with the queue state, so both survive a restart. Queues saved before this change restore with neither, values that can't be read fall back to empty, and the saved format keeps its version, so nothing has to be migrated. Tests cover the new saved layout, the fallbacks and how the queue behaves after a restart.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -40,9 +40,9 @@
     "draft": null
    }
   },
-  "summary": "Both reviews flagged the same harmless redundant line in `snapshot`, which is minor, and found nothing else. No spec applies, and the PR is almost ready."
+  "summary": "Only one minor point: a copy of `fade_ordered_until` in `snapshot` is now redundant. Nothing needs changing, and there is no spec."
  },
- "request_id": "server-8813-push-5cffa5af73a1",
- "seconds": 14.722060525999993,
- "credits": 13.53244
+ "request_id": "server-8813-issue-7546556477",
+ "seconds": 18.209099156000008,
+ "credits": 14.82732
 }
