@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Any session on the WiiM's Squeezelite client now resolves to `squeezelite`, which isn't in EXTERNAL_SOURCES. So a client pointed at a separate LMS no longer counts as a takeover. That's an unusual setup and a small trade-off for the sync-group fix.",
-    "file": "music_assistant/providers/wiim/sources.py",
-    "line": 130
+    "reason": "`squeezelite` isn't in core EXTERNAL_SOURCES, so a WiiM Squeezelite client playing from a separate LMS no longer counts as a takeover. That setup next to Music Assistant is an edge case, and the PR fixes the much more common sync-group stop.",
+    "file": "music_assistant/models/player_state.py",
+    "line": 920
    }
   ],
   "spec": [],
@@ -20,17 +20,18 @@
   "hardware": {
    "needed": true,
    "evidence": [
+    "issue-7521384364",
     "body"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This keeps a WiiM that plays over Squeezelite (or Sendspin over Squeezelite) in its sync group. The device's `SQUEEZELITE` URI and `squeezelite` vendor now resolve to a `squeezelite` source, the way AirPlay already does, and the placeholder URI `unknown` counts as no URI. The change stays inside the WiiM provider, the README is updated and new tests cover both paths. The description reports a lab test on a WiiM Ultra.\n\n**Requested changes**\n\nNone: this looks good, and a maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! A WiiM that plays over Squeezelite (or Sendspin over Squeezelite) now stays in its sync group. The device's `SQUEEZELITE` URI and `squeezelite` vendor now resolve to a `squeezelite` source, the same way AirPlay is handled, and the placeholder URI `unknown` counts as no URI. The change stays inside the WiiM provider. The README is updated, and new tests cover both paths. The lab test on a WiiM Ultra confirms the fix on real hardware.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "WiiM speaker in a sync group over Squeezelite",
+   "device": "WiiM speaker",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -41,9 +42,9 @@
     "draft": null
    }
   },
-  "summary": "A small, well-tested WiiM fix with only one minor edge case, which isn't raised in the review. The author's lab test on a WiiM Ultra covers the hardware check."
+  "summary": "A focused WiiM bugfix, tested on a real WiiM Ultra. The only finding is a minor edge case with a separate LMS server, so nothing needs to change."
  },
- "request_id": "server-8772-issue-7521215618",
- "seconds": 22.92712151699999,
- "credits": 21.32344
+ "request_id": "server-8772-issue-7544540160",
+ "seconds": 21.76680308399999,
+ "credits": 17.04932
 }
