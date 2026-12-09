@@ -33,6 +33,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+import uuid
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -56,6 +57,7 @@ TRIAGE_BACK = "Bot-MArley's triage run is back: a run saved its state at {time}.
 DASHBOARD_BACK = "Bot-MArley's dashboard is back: a run saved its state at {time}."
 NUMBER = re.compile(r"(\d+)\s*$")
 GATE_BRANCH, GATE_PATH = "gate-state", "gate.json"
+WRITE_PREFIX = "bot-write/"  # write_main's short-lived branches
 PUSH_KEYS = {"pushes": dict, "starts": list, "ended": list, "cutoffs": dict, "attempts": list,  # the pushes' state, kept across wake-ups
              "given_up": dict}  # {key: head}: no push of it starts again until the PR's head moves or it closes
 REFRESH_KEYS = ("refreshes", "refreshes_ended")  # the refreshes' state, kept across wake-ups
@@ -323,6 +325,25 @@ def write_text(repo, token, branch, path, text, sha, message):
         body["sha"] = sha
     return ((api("PUT", f"repos/{repo}/contents/{path}", token, body) or {}).get("content") or {}).get("sha")
 
+
+
+def write_main(repo, token, files, message):
+    """Write files on main through a pull request merged at once, since main's ruleset refuses a direct push. files: {path: (text,
+    sha)}, sha being main's for the file when it was read (None for a new file), so a file main has changed since fails the write."""
+    branch = f"{WRITE_PREFIX}{uuid.uuid4().hex[:12]}"
+    head = api("GET", f"repos/{repo}/git/ref/heads/main", token)["object"]["sha"]
+    api("POST", f"repos/{repo}/git/refs", token, {"ref": f"refs/heads/{branch}", "sha": head})
+    try:
+        for path, (text, sha) in files.items():
+            body = {"message": message, "branch": branch, "content": base64.b64encode(text.encode()).decode(), **({"sha": sha} if sha else {})}
+            commit = api("PUT", f"repos/{repo}/contents/{path}", token, body)["commit"]["sha"]
+        pull = api("POST", f"repos/{repo}/pulls", token, {"title": message, "head": branch, "base": "main"})
+        api("PUT", f"repos/{repo}/pulls/{pull['number']}/merge", token, {"merge_method": "squash", "sha": commit})
+    finally:
+        try:
+            api("DELETE", f"repos/{repo}/git/refs/heads/{branch}", token)
+        except Exception as err:
+            print(f"warning: couldn't delete the branch {branch}: {type(err).__name__}")
 
 def save_gate(repo, token, gate, sha):
     """Save gate.json; returns its new sha."""

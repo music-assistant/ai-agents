@@ -173,10 +173,14 @@ def test_main_writes_support_md_on_main_from_the_open_issues_with_entries(env, m
                    [github_issue(12), github_issue(13), github_issue(14), github_issue(15, pull=True)], {12: [status]})
     monkeypatch.setattr(pr, "api", fake)
     monkeypatch.setattr(support_dashboard.needs_triage, "api", fake)  # its own name for it
+    written = []
+    monkeypatch.setattr(support_dashboard.needs_triage, "write_main", lambda *args: written.append(args))
     assert support_dashboard.main() == 0
-    body, = fake.put
-    assert body["branch"] == "main" and body["sha"] == "m1" and set(body) == {"message", "branch", "content", "sha"}
-    text = base64.b64decode(body["content"]).decode()
+    # Through a pull request: main's ruleset refuses a direct push
+    (repo, token, files, message), = written
+    assert (repo, token, set(files), files["SUPPORT.md"][1], fake.put) == (TRIAGE, "state-token", {"SUPPORT.md"}, "m1", [])
+    assert message == f"Support dashboard {NOW:%Y-%m-%d %H:%M} UTC"
+    text = files["SUPPORT.md"][0]
     assert re.findall(r"\[support#(\d+) ", section(text, "Needs a maintainer")) == ["12"]
     assert "support#14" not in text and "support#15" not in text and "support#40" not in text
     assert text == support_dashboard.build([entry(12, verdict="LIKELY_CAUSE"), entry(13)],

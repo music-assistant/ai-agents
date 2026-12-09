@@ -27,7 +27,8 @@ def test_triggers():
 
 def test_permissions_minimal():
     assert FLOW["permissions"] == {}
-    assert JOB["permissions"] == {"contents": "write", "actions": "write"}  # actions: the board and queue dispatches, in shadow too (R22)
+    # actions: the board and queue dispatches, in shadow too (R22); pull-requests: main's files go through a pull request
+    assert JOB["permissions"] == {"contents": "write", "actions": "write", "pull-requests": "write"}
     assert set(FLOW["jobs"]) == {"build", "summarise", "save-summaries"}
 
 

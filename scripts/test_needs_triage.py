@@ -1109,3 +1109,58 @@ def test_stale_dashboard_alarm_once_and_cleared(monkeypatch):
     gate.run(monkeypatch, triage="github", dashboard="github")
     assert "alarm_at" not in gh.gate and len(gh.discord) == 2 and gh.discord[1] == nt.DASHBOARD_BACK.format(time=gate.state["last_run_at"])
     assert f"PATCH repos/{gh.triage_repo}/issues/41" in gh.calls and len(opened) == 1
+
+
+class MainWrites:
+    """The API calls write_main makes, answered as GitHub would; fail names a call ("METHOD path-prefix") that raises."""
+
+    def __init__(self, fail=None):
+        self.calls, self.fail, self.commits = [], fail, 0
+
+    def __call__(self, method, path, token, body=None, *args, **kwargs):
+        self.calls.append((method, path, body))
+        if self.fail and f"{method} {path}".startswith(self.fail):
+            raise RuntimeError("refused in the test")
+        if path.endswith("git/ref/heads/main"):
+            return {"object": {"sha": "m" * 40}}
+        if method == "PUT" and "/contents/" in path:
+            self.commits += 1
+            return {"content": {"sha": f"f{self.commits}"}, "commit": {"sha": f"c{self.commits}"}}
+        if method == "POST" and path.endswith("/pulls"):
+            return {"number": 77}
+        return {}
+
+
+def test_write_main_goes_through_a_pull_request_it_merges(monkeypatch):
+    # main's ruleset refuses a direct push: "Changes must be made through a pull request"
+    fake = MainWrites()
+    monkeypatch.setattr(nt, "api", fake)
+    nt.write_main("o/r", "tok", {"DASHBOARD.md": ("# D\n", "s1"), "state.json": ("{}", None)}, "Dashboard run")
+    (_, _, ref), = [c for c in fake.calls if c[0] == "POST" and c[1].endswith("git/refs")]
+    branch = ref["ref"].removeprefix("refs/heads/")
+    assert ref["sha"] == "m" * 40 and branch.startswith(nt.WRITE_PREFIX)
+    puts = [(p, b) for m, p, b in fake.calls if m == "PUT" and "/contents/" in p]
+    assert [p for p, _ in puts] == ["repos/o/r/contents/DASHBOARD.md", "repos/o/r/contents/state.json"]
+    assert all(b["branch"] == branch for _, b in puts) and puts[0][1]["sha"] == "s1" and "sha" not in puts[1][1]
+    (_, _, pull), = [c for c in fake.calls if c[0] == "POST" and c[1] == "repos/o/r/pulls"]
+    assert pull["head"] == branch and pull["base"] == "main" and pull["title"] == "Dashboard run"
+    merge, = [b for m, p, b in fake.calls if p == "repos/o/r/pulls/77/merge"]
+    assert merge == {"merge_method": "squash", "sha": "c2"}  # only what it wrote
+    assert fake.calls[-1][:2] == ("DELETE", f"repos/o/r/git/refs/heads/{branch}")
+
+
+def test_write_main_drops_its_branch_when_a_write_fails(monkeypatch):
+    fake = MainWrites(fail="PUT repos/o/r/contents/state.json")
+    monkeypatch.setattr(nt, "api", fake)
+    with pytest.raises(RuntimeError):
+        nt.write_main("o/r", "tok", {"DASHBOARD.md": ("# D\n", "s1"), "state.json": ("{}", "s2")}, "Dashboard run")
+    assert not [c for c in fake.calls if c[1].endswith("/pulls") or c[1].endswith("/merge")]
+    assert fake.calls[-1][0] == "DELETE"
+
+
+def test_write_main_keeps_a_merged_write_when_its_branch_stays(monkeypatch, capsys):
+    fake = MainWrites(fail="DELETE")
+    monkeypatch.setattr(nt, "api", fake)
+    nt.write_main("o/r", "tok", {"SUPPORT.md": ("# S\n", "s1")}, "Support dashboard")
+    assert any(p.endswith("/merge") for _, p, _ in fake.calls)
+    assert "warning: couldn't delete the branch" in capsys.readouterr().out

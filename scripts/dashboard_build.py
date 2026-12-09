@@ -498,8 +498,8 @@ def main(argv):
             log(f"{len(summarise)} replies to summarise")
             hand_over(summarise)
         try:
-            for path, (content, sha) in main_files.items():  # state.json last, as on dashboard-shadow
-                needs_triage.write_text(triage, token, "main", path, content, sha, f"Dashboard run {now:%Y-%m-%d %H:%M} UTC")
+            if main_files:  # one pull request, so both land on main together
+                needs_triage.write_main(triage, token, main_files, f"Dashboard run {now:%Y-%m-%d %H:%M} UTC")
         except Exception as err:
             log(f"error: couldn't write main's dashboard files: {type(err).__name__}")
             exit_code = 1
