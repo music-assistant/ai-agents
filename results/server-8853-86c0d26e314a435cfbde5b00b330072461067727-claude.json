@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "86c0d26e314a435cfbde5b00b330072461067727",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/bridge_manager.py",
+   "line": 858,
+   "explanation": "A provider's last_error is only cleared once it loads successfully (mass.py:1847), so after a restart a provider that failed in an earlier run is treated as failed while it is loading again. If it was the stored carrier, for example squeezelite, an AirPlay bridge that attaches first takes the Sendspin output, and squeezelite takes it back once it loads. The bridge restarts twice and the static delays are handed back and forth.",
+   "fix": "Treat a stored last_error as a failure only after the provider has had a chance to load this run, for example once start-up is done or the load attempt has ended."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every protocol class of the old NON_HTTP_PROVIDERS domains derives from a class that now returns uses_http_streaming False (AirPlayPlayer, SendspinBasePlayer, SnapCastPlayer). No other code still uses the removed constants.",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 1295
+  },
+  {
+   "fact": "The historical migrations use frozen copies of the old tables, so their output is unchanged.",
+   "file": "music_assistant/controllers/config/player_split.py",
+   "line": 63
+  },
+  {
+   "fact": "AirPlay exposes its manager through a bridge_manager property, so _get_connections finds the managers of all three built-in bridges.",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 148
+  },
+  {
+   "fact": "A provider that fails to load gets a stored last_error before it is reported unloaded, and _place_in_order sorts such a connection last.",
+   "file": "music_assistant/mass.py",
+   "line": 1273
+  }
+ ],
+ "unread": [],
+ "summary": "The hardcoded provider lists become values that protocols, providers and bridge managers declare, and the built-in values match the old tables. The earlier point about failed providers is fixed. One minor point remains: an error stored from an earlier run can briefly move the Sendspin output after a restart.",
+ "request_id": "server-8853-issue-7564614183",
+ "seconds": 228.764044808,
+ "credits": 144.0865
+}
