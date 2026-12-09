@@ -1,9 +1,9 @@
-# Compare, 2026-12-09 15:21 UTC
+# Compare, 2026-12-09 16:23 UTC
 
 - PRs compared: 56
 - Carried over: 27
-- Verdicts agreeing: 26, differing: 3
-- Statuses agreeing: 23, differing: 6
+- Verdicts agreeing: 25, differing: 4
+- Statuses agreeing: 22, differing: 7
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -58,15 +58,18 @@
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
 | server#8768 | attention_since | 2026-12-09T10:09:22Z | 2026-12-08T14:11:37Z |
 | server#8774 | badges | merge together with frontend#3607 | - |
-| server#8835 | attention_since | 2026-12-09T09:35:37Z | 2026-12-09T13:42:12Z |
-| server#8835 | badges | needs maintainer approval | approve requested |
+| server#8835 | verdict | ready to merge | - |
+| server#8835 | status | needs maintainer attention | - |
+| server#8835 | reviewed_head_sha | 7b1a4734d9f71af32809ab3727d8be69a493041b | - |
+| server#8835 | attention_since | 2026-12-09T09:35:37Z | - |
+| server#8835 | badges | needs maintainer approval | - |
 | server#8841 | status | needs maintainer attention | waiting for author |
 | server#8841 | attention_since | 2026-12-09T14:34:57Z | - |
 | server#8841 | badges | hardware test unconfirmed | - |
 
 ## Actions
 
-Backport agreeing: 25, differing: 4
+Backport agreeing: 26, differing: 3
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -86,6 +89,8 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1336
+- mobile-app#1515
+- mobile-app#1516
 - models#497
 - models#498
 - models#499
