@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ef740e356caba38d49017859091a84f0b71d2867",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "When all candidates share one release group, which includes the common single-release barcode, the release is taken with no title or artist check. A UPC that a service reused or misassigned would then link the album to an unrelated release and its provider links. The ISRC path in the same file relaxes only the title check and still checks the credited artist for exactly this reason (lines 1339-1366). The PR's own data (title wording, edition suffixes, other artists credited first) suggests a looser title-or-artist check would keep most of the gain. The cited PR discussion is not a recorded rule, so this was judged on its merits.",
+    "file": "music_assistant/providers/musicbrainz/provider.py",
+    "line": 1267
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @OzGav! This lets an album be identified on MusicBrainz by its barcode alone when every release with that barcode belongs to one release group. A barcode shared by different albums still needs the title and artist to match. The evaluation on 932 albums is great to have, and the change is small and well tested. One concern: in the most common case, the barcode is now trusted with no corroboration at all.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/providers/musicbrainz/provider.py:1267`: for a barcode that names one album, which covers almost every barcode with a single release, the release is now accepted even when neither the title nor any artist matches. A UPC that a service reused or misassigned (reissues, compilations, label errors) would link the library album and its provider copies to an unrelated release. The ISRC path in this file relaxes only the title for a sole recording and still checks the credited artist for the same reason. Please keep some corroboration for the one-album case, e.g. accept when the title matches *or* one of the album's artists is credited on the release (not only the first). The new test would then need an album that matches on at least one of those.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/musicbrainz/provider.py",
+    "line": 1267,
+    "body": "[PROBLEM] For a one-album barcode this accepts the release with no title or artist check at all, so a reused or misassigned UPC links the album to an unrelated release. The ISRC path (`_recording_by_isrc`) relaxes only the title and still checks the credited artist. Consider accepting here when the title matches or any of the album's artists is credited on the release.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Small bugfix to MusicBrainz barcode matching; one problem: one-album barcodes are now accepted with no title or artist corroboration."
+ },
+ "request_id": "server-8832-push-ef740e356cab",
+ "seconds": 35.19989653600001,
+ "credits": 20.83172
+}
