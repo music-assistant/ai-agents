@@ -5,23 +5,14 @@
  "answer": {
   "decisions": [],
   "spec": [],
-  "human_points": [
-   {
-    "point": "Confirm on a real pair of groupable speakers that the member and leader show the new group right away.",
-    "raised_by": [
-     "pullreview-6251538837"
-    ],
-    "settled_by": [],
-    "status": "open"
-   }
-  ],
+  "human_points": [],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This gives the slow refresh after a grouping change its own timer (`player_grouping_update_<id>`). It no longer replaces the quick update waiting on `player_update_state_<id>`, so a member that joins a group shows the new group right away and not after two seconds. The slow refresh still runs two seconds after the last grouping change and still recalculates what each speaker can group with. Its timer is cancelled in `_unregister_player`. The new test covers both the quick update and the later refresh.\n\nThis looks good, and a maintainer will take it from here. The test-lab run with software AirPlay receivers shows the drop from about 2.1 s to 0.3 s. A quick check on a real pair of groupable speakers is still open.",
+  "review": "Thanks @marcelveldt! This gives the slow refresh after a grouping change its own timer (`player_grouping_update_<id>`). It no longer replaces the quick update waiting for the same player, so a member that joins a group shows it right away instead of after two seconds. The slow refresh still runs two seconds after the last grouping change, marks the state dirty and recalculates the player through `refresh_state`. The new timer is cancelled in `_unregister_player`, and the new test covers both the quick update and the later refresh.\n\nThis looks good, and a maintainer will take it from here. The test-lab run with software AirPlay receivers shows the drop from about 2.1 s to 0.3 s. A check on a real pair of groupable speakers is still open.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -37,9 +28,9 @@
     "draft": null
    }
   },
-  "summary": "No findings; the separate grouping-refresh timer is correct and tested. Only a test on a real speaker is still open."
+  "summary": "No problems found. The grouping refresh now has its own timer, so quick updates aren't delayed. A test on a real pair of groupable speakers is still open."
  },
- "request_id": "server-8803-issue-7545294225",
- "seconds": 32.766764577999965,
- "credits": 23.082
+ "request_id": "server-8803-push-148ad3951412",
+ "seconds": 23.898366734999996,
+ "credits": 17.5999
 }
