@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cea44500e3702dc7a72946e59d5bb843c52046f4",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only files under tests/ change, and pytest runs with asyncio_mode = \"auto\", so the async tests still run without @pytest.mark.asyncio.",
+   "file": "pyproject.toml",
+   "line": 201
+  },
+  {
+   "fact": "FakeProtocol records only the commands it handles through _apply, and it has no ungroup of its own: the base ungroup goes through set_members. So the removed asserts that \"ungroup\" is not in kitchen's commands could never fail. The kept synced_to == den_id asserts still check that the speaker stays grouped.",
+   "file": "tests/scenarios/harness.py",
+   "line": 332
+  },
+  {
+   "fact": "The executor tests patch grouping_snapshot and script plans that have no takeover, stop or GroupCommand steps. So the dropped _Players members (_players, _protocols, _legacy_ids, mass, cmd_set_members) and protocol mocks (stop, on_group_content_takeover*) are never read.",
+   "file": "tests/controllers/players/test_grouping_executor.py",
+   "line": 73
+  }
+ ],
+ "unread": [],
+ "summary": "This PR only removes dead test code: asyncio markers that do nothing, a __main__ block, two asserts that could never fail, and members of test fakes and helpers that no test reads. Nothing a test checks is lost, and there are no findings.",
+ "request_id": "server-8804-issue-7535305287",
+ "seconds": 53.27894404700001,
+ "credits": 39.9955
+}
