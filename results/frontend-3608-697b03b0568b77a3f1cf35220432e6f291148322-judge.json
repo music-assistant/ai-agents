@@ -6,22 +6,22 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "B1",
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Only filtered rows get the suffix, and only the public web app can pair this frontend with the previous stable server. There, a filtered row's View all may come back empty, but the rest of the app still works. The frontend standard accepts small differences like this and asks for a MIN_SERVER_SCHEMA_VERSION bump only when the previous stable server would break outright. Making every public web app user update their server over one link is out of proportion.",
+    "reason": "Rows without filters keep the old path (filters default to {}). Only a filtered row's View all on the public web app with a one-release-behind server is affected. The standards accept small differences there and ask for a MIN_SERVER_SCHEMA_VERSION bump only when the previous stable server would break outright, so this doesn't call for a bump.",
     "file": "src/components/discover/utils/rowBrowse.ts",
-    "line": 21
+    "line": 15
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "A failed first load is stored as [] (line 960), so in edit mode the new empty-row text shows for a failed row too. The row was already hidden on Discover before this PR, so only the wording is affected.",
+    "reason": "Storing a failed first load as empty is existing behaviour at the fetch site. The PR only adds an edit-mode note, so a failed load reading as empty is a small wording issue.",
     "file": "src/components/HomeWidgetRows.vue",
     "line": 960
    }
@@ -34,7 +34,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @pierosavi! This makes a Discover row's \"View all\" keep the row's source and \"hide fully played\" filters. The Browse breadcrumb, folder lookup and listing settings ignore those filters. A row that loaded empty no longer gets a link, and edit mode explains why such a row is hidden. When two rows share a title, the link names the source for screen readers. The path handling is careful: a row id with its own question mark stays whole, and tests cover the new helpers. It depends on music-assistant/server#8780.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @pierosavi! A Discover row's \"View all\" now keeps the row's source and \"hide fully played\" filters, and the Browse breadcrumb, folder lookup and listing settings ignore them. A row that loaded empty gets no link, and edit mode explains why such a row is hidden on Discover. When two rows share a title, the link names the source for screen readers. The path handling keeps a row id with its own question mark whole, and tests cover the new helpers. It depends on music-assistant/server#8780.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -50,9 +50,9 @@
     "draft": null
    }
   },
-  "summary": "Bug fix that keeps a Discover row's filters on its View all page. No blocking issues: the previous-stable-server point and the empty-row wording are minor."
+  "summary": "Bug fix that keeps a Discover row's filters on its View all page. Two minor points, no requested changes."
  },
- "request_id": "frontend-3608-push-697b03b0568b",
- "seconds": 44.82693951699997,
- "credits": 29.162
+ "request_id": "frontend-3608-refresh-697b03b0568b-2612090945",
+ "seconds": 51.20592061000002,
+ "credits": 27.9287
 }
