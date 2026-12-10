@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c1639796e477d6edfe6729e0889c10c097ef11ed",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 641,
+   "explanation": "On a server change, this line sets the new server's player choice before `cachedOrigin` is updated at line 643. The persistence collector at line 911 runs on Dispatchers.IO, so it can read the old origin and save the new server's player id under the old server's key. When the user switches back, their earlier choice on that server is gone.",
+   "fix": "Have the collector save the server id together with the choice, for example as a (serverId, playerId) pair, instead of reading `cachedOrigin`."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 561,
+   "explanation": "A logout keeps the token now, and so does a switch to a user without one. Both set the auto-login block, and only a manual login or a Known servers tap lifts it. After a disconnect, the Connect button still reads \"Connect with saved credentials\" (`hasCredentialsForAddress`), but it opens the login form instead of signing in.",
+   "fix": "Lift the block in `SettingsViewModel.attemptConnection` and `attemptWebRTCConnection`, or don't show the saved-credentials label while the block is set."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/sections/KnownServersSection.kt",
+   "line": 113,
+   "explanation": "In Settings \u2192 Connection, a tap on the card of the server already connected, or on the user already signed in, still goes through `ServerSwitcher`. That ends the session and connects again, which breaks local playback for no reason.",
+   "fix": "Do nothing on a tap on the connected server and its signed-in user."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1837,
+   "explanation": "This KDoc still names `SettingsRepository.lastSelectedPlayerId`, which the PR removed. The same comment was updated in `SelectedPlayerResolutionTest` but not here.",
+   "fix": "Refer to `SettingsRepository.getLastSelectedPlayerId`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The client's retry of an automatic login that got no reply now reads the same saved sign-in that `saveLogin` writes, so tokens moved under a user still get retried.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 861
+  },
+  {
+   "fact": "The cold-launch auto-login check reads `savedLogin`, so users whose token is stored per user still get the splash and the route to Main.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 99
+  },
+  {
+   "fact": "`ConnectionHistoryEntry.from` got a new `lastUsedAt` parameter, and its only caller passes it.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 200
+  },
+  {
+   "fact": "The `lastSelectedPlayerId` flow and the one-argument setter are gone. The only caller now writes the setting for each server.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 911
+  },
+  {
+   "fact": "The new `SettingsViewModel` constructor parameter is supplied by its only construction site, in Koin.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 311
+  }
+ ],
+ "unread": [],
+ "summary": "Earlier points: the old-key reader in `savedTokenForState` and the sign-in as the wrong user are both fixed in the current code. Four minor points remain: a race in saving the player choice for each server, an auto-login block that outlives the logout, a needless reconnect on a tap on the connected server, and one outdated KDoc.",
+ "request_id": "mobile-app-1523-push-c1639796e477",
+ "seconds": 318.985803286,
+ "credits": 152.15022
+}
