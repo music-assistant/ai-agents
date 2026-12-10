@@ -8,21 +8,21 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "While MusicBrainz is reachable, every sync queries the library's Various Artists albums and reads the cache entry and stored outcome of each of their folders, even when all are already settled. Only cheap cache reads repeat, and nothing is asked again.",
-    "file": "music_assistant/providers/filesystem_local/missing_tags.py",
-    "line": 837
+    "reason": "This is real. When a file has no album artist tags, `fill` writes the release's album artist and release-group ids onto them (folder_release.py:182-191). If the folder name isn't an exact album match, `_resolve_album_dir_via_nfo` then rejects an album.nfo whose ids differ, and `_album_nfo_for` skips that rejected folder, so the release's artist wins over the nfo. It only happens with an album.nfo whose MusicBrainz ids disagree with the matched release, which is rare, and the result is still a valid MusicBrainz artist.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 4223
    },
    {
     "ids": [
      "B1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "Not reading the folder during an outage is deliberate (comment at line 719). The next sync reads each listed folder once, drops loose files at the check for fewer than two files and removes them from the stored list. This is a one-off cost after an outage. The README's 'a loose file stores nothing' is about stored outcomes, not the retry list.",
+    "reason": "Each sync re-reads the cache entries and stored outcomes of the Various Artists folders. Albums already settled are skipped, and nothing is sent to MusicBrainz, so this is only local cache work.",
     "file": "music_assistant/providers/filesystem_local/missing_tags.py",
-    "line": 721
+    "line": 837
    },
    {
     "ids": [
@@ -30,41 +30,41 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Filled-in ids can reject an album.nfo only when the folder name isn't an exact album match and the album.nfo has MusicBrainz ids that differ from the matched release. An album.nfo without ids, or with the same ids, still matches by title or id and beats the release (test_parse_album_lets_the_nfo_beat_the_album_artist_of_a_release).",
-    "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 2403
+    "reason": "This is real. Once MusicBrainz has failed in a sync, every album with no stored outcome goes to `_to_ask_later` before the check for fewer than two files. That only happens during an outage, and it clears itself: the next sync with MusicBrainz reachable reads each of those folders once, stores nothing for loose files and drops them from the list (missing_tags.py:652). The README line about loose files describes stored outcomes, not this list.",
+    "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+    "line": 721
    }
   ],
   "spec": [
    {
     "requirement": "Server: artist and album from the folder names, only when the tags of the other tracks or MusicBrainz confirm them",
     "status": "not-applicable",
-    "evidence": "Already ticked on the board and not changed by this PR."
+    "evidence": "Already ticked on backlog#615. This PR doesn't cover it."
    },
    {
     "requirement": "Server: confirm or correct a guess from a file name",
-    "status": "not-applicable",
-    "evidence": "Not in this PR, which covers only part of backlog#615."
+    "status": "met",
+    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:229 (the release's title replaces a title guessed from the file name when the file has no title tag)"
    },
    {
     "requirement": "Server: the album artist of an album with several artists",
     "status": "met",
-    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:184 and music_assistant/providers/filesystem_local/__init__.py:3484; tests/providers/filesystem_local/test_album_gaps_release.py"
+    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:182 and music_assistant/providers/filesystem_local/__init__.py:3484"
    },
    {
     "requirement": "Server: split several artists in one tag exactly",
     "status": "not-applicable",
-    "evidence": "Not in this PR, which covers only part of backlog#615."
+    "evidence": "The PR covers only part of backlog#615 and doesn't claim this item."
    },
    {
-    "requirement": "Server: MusicBrainz ids right away instead of hours later (for albums whose tags have gaps, the part this PR covers)",
+    "requirement": "Server: MusicBrainz ids right away instead of hours later",
     "status": "met",
-    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:189-208"
+    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:186-210 (album artist, release-group, release, recording and track ids are filled during the scan)"
    },
    {
     "requirement": "Server: a track without an album tag gets an album only when the whole folder matches one release",
-    "status": "met",
-    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:182 adds the album only when the file has no album tag and doesn't take it from its folder."
+    "status": "not-applicable",
+    "evidence": "Already ticked on backlog#615. This PR keeps it (folder_release.py:180)."
    }
   ],
   "human_points": [],
@@ -74,7 +74,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! Local files now also asks MusicBrainz about albums that have album tags but lack album artist, title, artist or track number tags. When exactly one release covers the whole track list, the files take what their tags lack from it. Compilations get their release's album artists instead of \"Various Artists\", and files get MusicBrainz ids. The album tag and existing album artist tags stay as they are, an album.nfo still beats the release, and albums missed during an outage are retried at a later sync. The change stays inside the provider, with README and tests updated.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! Local files now also asks MusicBrainz about albums that have album tags but lack album artist, title, artist or track number tags. When exactly one release covers the whole track list, the files take what their tags lack from it. Compilations get their release's album artists instead of \"Various Artists\", and files get MusicBrainz ids during the scan. The album tag and existing album artist tags stay as they are, and albums missed during an outage are retried at a later sync. The change stays inside the provider, and the README and tests are updated with it.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -88,13 +88,13 @@
     "items": [
      615
     ],
-    "covers": "Covers the album artist of albums with several artists and MusicBrainz ids right away for albums with missing tags, part of backlog#615.",
+    "covers": "Fills album artists, titles, track artists and numbers, and MusicBrainz ids from one matching MusicBrainz release for albums that have album tags but gaps in their other tags.",
     "draft": null
    }
   },
-  "summary": "No blocking issues. All three findings are minor, and the parts of backlog#615 this PR covers are met."
+  "summary": "Three minor findings and no problems. The spec items this PR takes on from backlog#615 are met."
  },
- "request_id": "server-8812-issue-7570679053",
- "seconds": 224.09341862999997,
- "credits": 78.0628
+ "request_id": "server-8812-push-921b4bd78840",
+ "seconds": 98.95785218599998,
+ "credits": 52.43306
 }
