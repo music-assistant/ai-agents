@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c55833e6b9a1b00c56b2d338b7ea12b194ea56f8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 15,
+   "explanation": "This adds a second hand-kept list of secret keys and a second typed copy routine. `SettingsRepository` already has both: `SECRET_STRING_KEYS` at line 957 and `moveString`/`moveInt`/`moveBoolean`. The two lists already differ (`basePath` and `client_certificate_alias`), and the docs now ask every new secret key to be added in two places. Keep the key sets in one shared place that both migrations use.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+   "line": 25,
+   "explanation": "When `Cipher.init` throws any `GeneralSecurityException`, `seal` makes a new key under the same alias and does not clear the vault. Every other sealed value then silently reads as absent while `hasKey` still reports it. A one-off Keystore failure while saving one value can therefore log the user out of every server, and the only trace is a warning in the log.",
+   "principle": "MUST never silently swallow errors or anomalous data; don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+   "line": 35,
+   "explanation": "`runCatching` catches every `Throwable` and turns it into `null`, so a transient Keystore error looks the same as a value the key cannot open. `SettingsRepository` then sees no tokens and an empty known-users list, and its next write replaces the stored list. Catch only the expected `AEADBadTagException`/`GeneralSecurityException` cases.",
+   "principle": "MUST catch specific, expected exception types \u2014 no broad catch that hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 42,
+   "explanation": "`runCatching` wraps both the type check and the write to the new store. A failed write, for example a Keychain error, is caught and logged as \"unexpected type\", which hides the real cause.",
+   "principle": "MUST catch specific, expected exception types \u2014 no broad catch that hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2332#discussion_r2322577896"
+  }
+ ],
+ "request_id": "mobile-app-1525-push-c55833e6b9a1",
+ "seconds": 147.304328408,
+ "credits": 57.51936
+}
