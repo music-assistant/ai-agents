@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2c33f595dc56c9a3e542a820920225c440b53995",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring suggests the buffer still holds the item from its start, but the property doesn't check discarded chunks; the only caller adds is_valid(0) itself, so this is only a docstring clarity issue.",
+    "file": "music_assistant/controllers/streams/audio_buffer.py",
+    "line": 263
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The release skip relied on is_playable, which ignores whether the buffer still holds the position the request reads from; use the no-error plus is_valid rule, also in end_item_request.",
+    "raised_by": [
+     "pullreview-6272336080",
+     "review-4866289586"
+    ],
+    "settled_by": [
+     "review-4866372674"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! When a speaker group gets a new leader, the new leader asks again for the track that is playing. With this PR, that request no longer cancels the source of the next track, which the old leader already fetched, on providers that allow only one stream (such as Spotify). The release is skipped only while the playing track's buffer is ready, has no error and still holds the track from its start. Tracks it keeps stay recorded, so a later skip to a track without audio still frees the slot. Tests cover both request orders, a buffer whose start was dropped, and the skip after the replay.\n\nThe earlier requested change is fixed: `_opens_new_source` now also requires `is_valid(0)`, both in the single-item route and in `end_item_request`.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Because this changes how audio streams to speaker groups, it still needs a test on a real Sonos group.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos speaker group",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The earlier requested change is fixed, and only a minor docstring note remains. A test on a real Sonos group is still needed."
+ },
+ "request_id": "server-8868-issue-7572111648",
+ "seconds": 27.897162159999993,
+ "credits": 20.4886
+}
