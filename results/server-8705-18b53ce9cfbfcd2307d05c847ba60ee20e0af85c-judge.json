@@ -12,7 +12,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR adds a keyword-only `group_listing` option to the provider proxy's aggregate request. When an album is opened by its MusicBrainz release id, the request sends `listing=0` and leaves out the release group listing, which saves a mirror request. Every other aggregate call keeps the default of `True`, so its query is unchanged. The narrower scope closes before the library link runs, and any request it doesn't hold still goes to the mirror. The README is updated, and the proxy side has landed in music-assistant/proxy#200.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR adds a keyword-only `group_listing` option to the provider proxy's aggregate request. When an album is opened by its MusicBrainz release id, the request sends `listing=0`, so the proxy leaves out the first page of the release group's releases. That open only reads the release, so the change saves a mirror request. Every other aggregate caller keeps the default of `True`, so its query is unchanged. The scope without the listing closes once `get_release_details` returns, before the library link runs. Any request the aggregate doesn't hold still goes to the mirror. There are tests for the query, the controller and the provider, and the README is updated.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -28,9 +28,9 @@
     "draft": null
    }
   },
-  "summary": "A small maintenance change that sends fewer MusicBrainz proxy requests when an album is opened by its release id. There are no findings and no spec, and it doesn't need a test on real hardware."
+  "summary": "This is a small maintenance change that sends `listing=0` when an album is opened by its MusicBrainz release id. No problems were found, and no test on real hardware is needed."
  },
- "request_id": "server-8705-issue-7588477663",
- "seconds": 18.90068961199998,
- "credits": 15.51722
+ "request_id": "server-8705-push-18b53ce9cfbf",
+ "seconds": 21.823953666000023,
+ "credits": 18.97814
 }
