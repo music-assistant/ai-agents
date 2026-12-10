@@ -11,7 +11,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A bare `Volume 2` disc subfolder is now looked up, while `is_disc_dir` still calls it a disc folder. The worst case is one throttled, wasted query: a match needs the folder's exact track list, so it can't give a wrong album. The PR's own test (`(\"Volume 2\", False)`) shows this is intended.",
+    "reason": "A bare `Volume 2` disc subfolder is now looked up, while is_disc_dir still treats it as a disc folder. But a match needs the release's whole track list to equal the folder's files, so this mostly costs one extra query and rarely gives a wrong match. The test case (\"Volume 2\", False) shows the author chose this on purpose.",
     "file": "music_assistant/providers/filesystem_local/missing_tags.py",
     "line": 300
    }
@@ -24,7 +24,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This narrows what local files treats as a disc folder when deciding whether to ask MusicBrainz about an album with missing tags. Only a folder whose name numbers a CD, disc or DVD (`CD1`, `Album Disc 2`) is skipped now, so album folders like `Kill Bill Vol. 1` or `Greatest Hits Volume 2` get looked up. The new helper sits next to the existing ones, which keep their behaviour. The tests cover both the helper and the provider paths, and the README is updated.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This narrows what local files treats as a disc folder when it decides whether to ask MusicBrainz about an album with missing tags. Only a folder whose name numbers a CD, disc or DVD (`CD1`, `Album Disc 2`) is skipped now, so album folders like `Kill Bill Vol. 1` or `Greatest Hits Volume 2` get looked up. The new helper sits next to the existing ones, which keep their behaviour. Tests cover the helper and both provider paths, and the README is updated.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -40,9 +40,9 @@
     "draft": null
    }
   },
-  "summary": "Small, well-tested fix to which local folders count as disc folders for MusicBrainz lookups. Only one minor inconsistency with `is_disc_dir`, nothing blocking."
+  "summary": "A small, well-tested fix so local files looks up albums whose folder names mention a volume. The only point raised is minor, and there are no requested changes."
  },
- "request_id": "server-8870-issue-7572012259",
- "seconds": 35.31363603200003,
- "credits": 26.66124
+ "request_id": "server-8870-issue-7572175827",
+ "seconds": 33.543662719999986,
+ "credits": 22.41374
 }
