@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "grok-4.7",
+ "head_sha": "10cb467ce7e9005f904dd6721787073f5999976b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/conftest.py",
+   "line": 208,
+   "explanation": "Assigning PropertyMock to type(metadata).musicbrainz mutates the MagicMock class for the whole process and is never removed. Later tests that read or assign .musicbrainz on any MagicMock hit this descriptor instead of their own value, so MusicBrainz lookups become order-dependent."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_external_id_resolver.py",
+   "line": 132,
+   "explanation": "The same class-level PropertyMock is installed on MagicMock and not cleaned up when the fixture ends, so unrelated tests in the process no longer get a normal musicbrainz child mock."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_read_visibility.py",
+   "line": 116,
+   "explanation": "This fixture also sets MagicMock.musicbrainz to a PropertyMock closed over this mass and never deletes it, leaking MusicBrainz lookup behavior into every later MagicMock."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/player_queues/test_external_tracks.py",
+   "line": 139,
+   "explanation": "Same unscoped PropertyMock on the MagicMock class. Use patch.object so the descriptor is removed when the fixture exits, instead of leaving it on the shared type."
+  }
+ ],
+ "request_id": "server-8871-issue-7572098621",
+ "seconds": 134.13172408600002,
+ "credits": 48.2572
+}
