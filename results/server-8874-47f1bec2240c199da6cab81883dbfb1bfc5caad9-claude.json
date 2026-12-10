@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "47f1bec2240c199da6cab81883dbfb1bfc5caad9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 966,
+   "explanation": "Exact library search splits an \"artist - title\" query and needs both parts to match, but the fuzzy fallback scores the whole query against the item name alone. So \"Coldplay - Yellow\" matches a local \"Yellow\" by another artist (WRatio partial score 90). In `get_item_by_name` (controller.py:4685) that library hit ties with the provider's real Coldplay track in `sort_search_result`. It comes first, so a voice request plays the wrong song.",
+   "fix": "Skip the fuzzy pass when the query has \" - \", or score the title part only and check the artist part against the item's artists."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Library search now adds fuzzy matches for every caller. `full_track_albums` stays safe because it drops results that fail `loose_compare_strings` on the name or `compare_artists`.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 715
+  },
+  {
+   "fact": "The radio metadata lookups stay safe because they check every library search hit with `compare_strings` on the name (and the artist for tracks) before using it.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 597
+  },
+  {
+   "fact": "`get_track_by_name` stays safe because it checks the name, version, artist and album of each hit.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2423
+  },
+  {
+   "fact": "Under `filesystem_local`, the switch to `in_library_only=True` and the user provider filter keeps the same results, because the provider writes every mapping with `in_library=True`.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1094
+  }
+ ],
+ "unread": [],
+ "summary": "The fuzzy fallback ignores the artist part of \"artist - title\" queries, so the library returns other artists' tracks and `get_item_by_name` can play the wrong song. The earlier points are fixed and no schema bump is needed.",
+ "request_id": "server-8874-push-47f1bec2240c",
+ "seconds": 265.776865335,
+ "credits": 104.77926
+}
