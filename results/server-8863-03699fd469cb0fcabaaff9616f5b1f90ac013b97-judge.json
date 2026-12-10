@@ -1,0 +1,116 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "03699fd469cb0fcabaaff9616f5b1f90ac013b97",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Nothing uses the client yet, and the repo already has many module-local exceptions converted at the boundary (e.g. auth_providers.py converts to AuthenticationFailed at line 135). The future provider can do the same, so nothing goes wrong in practice.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 47
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers _check_metadata, _select_signing_key and _token_hash_matches have multi-line docstrings with :param: lists, which the team's docstring style flags as minor.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 375
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "backlog#189 puts the client in the provider's client.py, but here it is a shared helper with one future consumer. It is a placement choice that can move when the provider lands.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 1
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "UserInfo is only read when preferred_username is missing (line 185), so the docstring overstates the fallback. The effect is limited to missing optional profile claims.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 185
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Provider files: __init__.py, client.py, setup_flow.py, presets.py, constants.py, strings.json, icon.svg",
+    "status": "not-applicable",
+    "evidence": "The PR covers only the protocol client. The provider comes in a later PR."
+   },
+   {
+    "requirement": "Setup flow: presets, issuer discovery checks, client, claims, provisioning, Google https External URL, reconfigure keeps secret",
+    "status": "not-applicable",
+    "evidence": "Out of scope per the PR description (no provider or setup flow yet)."
+   },
+   {
+    "requirement": "Login: PKCE, nonce and state, token endpoint auth methods, every ID token check, JWKS cache with key rotation, userinfo fallback",
+    "status": "met",
+    "evidence": "music_assistant/helpers/oidc.py:129-185, 197-215, 238-334; tests/helpers/test_oidc.py:229-478"
+   },
+   {
+    "requirement": "Login: RFC 9207 iss check on the callback",
+    "status": "not-applicable",
+    "evidence": "Callback handling belongs to the provider, which this PR leaves for later."
+   },
+   {
+    "requirement": "Test sign-in step with link to my account (SetupFlowContext.owner_user_id)",
+    "status": "not-applicable",
+    "evidence": "Part of the provider's setup flow, which is not in this PR."
+   },
+   {
+    "requirement": "Tests against a fake identity provider on a pytest-aiohttp test server",
+    "status": "met",
+    "evidence": "tests/helpers/test_oidc.py:159"
+   },
+   {
+    "requirement": "DEVELOPMENT.md notes for auth providers",
+    "status": "not-applicable",
+    "evidence": "The provider is not in this PR."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ashtonian! This adds a standalone OpenID Connect client for the authorization code flow in `music_assistant/helpers/oidc.py`. It covers discovery checks, PKCE, nonce and state, confidential and public client authentication, full ID token verification with a rate-limited JWKS refresh, and a UserInfo fallback, along with tests against a fake HTTPS identity provider. It's a well-scoped first piece of backlog#189. Nothing uses it yet, so no existing behaviour changes.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     189
+    ],
+    "covers": "The OIDC protocol client for backlog#189: discovery checks, PKCE, nonce and state, token auth methods, ID token checks, JWKS rotation, UserInfo fallback, and tests. The provider, setup flow and docs come later.",
+    "draft": null
+   }
+  },
+  "summary": "A well-scoped OIDC protocol client for backlog#189 with good tests. All findings are minor or downgraded, and no changes are requested."
+ },
+ "request_id": "server-8863-push-03699fd469cb",
+ "seconds": 51.38759101300002,
+ "credits": 28.2676
+}
