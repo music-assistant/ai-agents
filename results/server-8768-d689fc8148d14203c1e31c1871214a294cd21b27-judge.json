@@ -8,31 +8,22 @@
     "ids": [
      "C1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Adding an album now waits for the track imports to finish. This is the point of the fix: the album lookup needs the whole tracklist. The same add already waits on the metadata lookup, and a failed import task doesn't stop it, so this costs some speed on slow providers, nothing more.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Waiting for the track import is the intended design: the maintainer chose it so the album lookup sees the whole tracklist and the tracks are linked when the add returns. The add already awaited the full metadata scan, which goes over the network, so it never returned right away.",
     "file": "music_assistant/controllers/music/controller.py",
-    "line": 3771
+    "line": 2001
    }
   ],
   "spec": [],
-  "human_points": [
-   {
-    "point": "MarvinSchenkel pushed his own approach to the author's branch and asked the author to confirm that's OK and to say if it misses a case.",
-    "raised_by": [
-     "issue-7594722664"
-    ],
-    "settled_by": [],
-    "status": "open"
-   }
-  ],
+  "human_points": [],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @OzGav! This fixes album tracks that weren't lined up with an album's MusicBrainz release. Adding an album now waits for its tracks to import before the album lookup runs, so the lookup sees the whole tracklist. A track that joins an album MusicBrainz already matched now takes its recording from that album's release. It's linked to the album's other providers only when the release lists it. Tracks the release doesn't list are still looked up one by one, as before. `get_library_track_albums` keeps its old default, so its other caller sees no change. Tests cover late tracks, a late track that joins another track of the same recording, and an album added with track import.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @OzGav! This fixes how album tracks are linked to MusicBrainz. Adding an album now waits for its tracks to be imported before the album lookup runs, so the lookup sees the whole tracklist. A track without a recording that joins an album MusicBrainz has already identified now takes its recording from that album's release. The album's other providers are only asked for their tracklist when the release names a new track. Tests cover tracks that arrive late, a late track that merges with another track of the same recording, and an album added with its tracks imported.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -48,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "A bug fix for linking album tracks to MusicBrainz. Nothing needs changing; one minor point about the add now waiting for track imports is confirmed but left out of the review."
+  "summary": "A bug fix that links album tracks to the album's MusicBrainz release; the one finding was rejected as intended design, and no changes are requested."
  },
  "request_id": "server-8768-issue-7594723425",
- "seconds": 27.843035823000037,
- "credits": 23.7217
+ "seconds": 24.507445037999986,
+ "credits": 21.03026
 }
