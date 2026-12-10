@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f10ade054083b66cf2e17bafd55fa21b8d4c5734",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "clearAllData resets every other server-scoped state but not _favoriteOverrides, and nothing else clears it. Its keys are the item URI or provider:itemId (favKey, line 1014), which can repeat on another server, so after a switch applyFavoriteOverride can still force the old server's favorite flag onto the new server's now-playing track.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 1110
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The design proposal for #1493 is out of scope for this fix, but it is a documentation file under .claude/ with no effect on behaviour. The cited principle comes from a server PR discussion, not from a recorded rule, so it counts as a minor tidy-up.",
+    "file": ".claude/known-servers-design.md",
+    "line": 1
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @formatBCE! This PR adds a session origin (server id + user id). An authenticated session with another origin now drops MainDataSource's cached data, empties the lyrics, waveform and Sendspin delay caches, and scopes the screen ViewModels to their top-level nav entry. A seamless reconnect keeps everything. The approach is clean and well tested. One piece of server-scoped state is still left over after a switch.\n\n**Requested changes**\n\n1. [PROBLEM] `clearAllData()` in `composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt:1110` does not clear `_favoriteOverrides`. Its keys are the item URI or `provider:itemId`, which can repeat on another server, so after a switch the old server's like/dislike can still override the heart on the new server's now-playing track. Clear the map together with the rest of the server-scoped state.",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 1112,
+    "body": "[PROBLEM] `_favoriteOverrides` is server-scoped too (keyed by URI or `provider:itemId`), but nothing clears it on a switch. The old server's favorite flag can then override the new server's now-playing heart. Clear it here.",
+    "suggestion": "        cachedOrigin = null\n        _favoriteOverrides.value = emptyMap()"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone connected to two Music Assistant servers",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The session-switch cache wipe is solid, but clearAllData misses the favorite overrides, so an old server's favorite flag can show on the new server's track; one problem to fix."
+ },
+ "request_id": "mobile-app-1522-push-f10ade054083",
+ "seconds": 48.88439158699998,
+ "credits": 27.602
+}
