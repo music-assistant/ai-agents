@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c1639796e477d6edfe6729e0889c10c097ef11ed",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 146,
+   "explanation": "`attemptedLogin` is set only by an automatic login. A manual login, a token login or an OAuth login does not reset it, and the `KEEP_AND_RETRY` branch also leaves it set. If an automatic login gets no reply and the user then types a wrong password, the resulting `Failed(CLEAR)` deletes the saved token of the automatic login's user. That is the case the new comment says must not happen. After a server switch, the same failure can also clear a token on the new server, keyed by the old attempt's user. Reset `attemptedLogin` in `manualLogin` and before an OAuth grant is spent.",
+   "principle": "Bugs and broken functionality must be fixed; a refused manual login must not clear the token of another saved sign-in.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 539,
+   "explanation": "The new private helpers `saveLogin` and `clearSavedLogin` sit above the new public `allowAutoLogin` and `blockAutoLogin`. The KDoc on the private `saveLogin` is also longer than one line.",
+   "principle": "Order class contents with public methods first and private or helper methods at the bottom; keep private-method docstrings to one line.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+  }
+ ],
+ "request_id": "mobile-app-1523-push-c1639796e477",
+ "seconds": 383.59588634700003,
+ "credits": 163.8192
+}
