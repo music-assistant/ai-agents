@@ -8,21 +8,42 @@
     "ids": [
      "A1"
     ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Any GeneralSecurityException in cipher.init makes a new key under the same alias. Every stored value then becomes unreadable. That can happen, but only on a rare Keystore failure, not in normal use.",
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+    "line": 25
+   },
+   {
+    "ids": [
+     "C1"
+    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Returning null when a value can't be opened is the documented design, so a restored or lost-key store reads as empty. The only real gap is that nothing is logged and the catch is broad. A one-off decrypt failure is rare, and the value isn't cached, so the next read tries again.",
+    "reason": "Reading an unopenable value as absent is the documented design: a restored vault should read as empty. A temporary failure isn't cached, so the next read tries again. What's missing is a log line, which is a minor diagnostic gap.",
     "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
     "line": 35
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "When a write fails, the value stays in the plain store, so nothing is lost. Only the log message is misleading, and the exception is dropped.",
+    "reason": "A failed write leaves the value in the old store, so nothing is lost. The only effect is that the log message names the wrong cause.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
     "line": 42
+   },
+   {
+    "ids": [
+     "A2",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "moveSecrets keeps the vault's value when the vault already has the key. A newer value written to the plain store while the Keystore failed on one start would be dropped. That needs the Keystore to fail on one start and then work again, which is rare.",
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/provideSettings.android.kt",
+    "line": 27
    },
    {
     "ids": [
@@ -30,40 +51,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "SecretsMove keeps its own key sets next to SettingsRepository.SECRET_STRING_KEYS, and the two already differ (port, isTls, basePath, client_certificate_alias). This is maintenance cost, not a bug.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
-    "line": 15
-   },
-   {
-    "ids": [
-     "A4",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "If create() fails on one start, new values go to the plain store. On the next start, moveSecrets keeps the older vault value because to.hasKey wins. This needs the Keystore to fail on one start and work on the next, which is rare.",
-    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/provideSettings.android.kt",
-    "line": 27
-   },
-   {
-    "ids": [
-     "A5"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The doc line records a simulator launch on iOS 18.6, which is test history rather than current behaviour.",
-    "file": ".claude/settings-screen.md",
-    "line": 266
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "seal() makes a new key under the same alias on any GeneralSecurityException, and the new key can't open the existing values. The key needs no user auth, so invalidation is unlikely and this mostly needs a one-off Keystore error.",
-    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
-    "line": 25
+    "reason": "iOS keeps Keychain items after the app is uninstalled, so a reinstall brings back the old secrets and the Storage notes don't mention it. Many apps accept this behaviour, so it isn't a real defect.",
+    "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/settings/provideSettings.ios.kt",
+    "line": 31
    },
    {
     "ids": [
@@ -71,9 +61,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Keychain items under the AppSecrets service stay after an uninstall. A reinstall then restores the server and tokens, and secrets.hasKey(\"host\") makes it count as an existing install for the codec default. This is worth documenting.",
-    "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/settings/provideSettings.ios.kt",
-    "line": 31
+    "reason": "SecretsMove has its own key sets next to SettingsRepository.SECRET_STRING_KEYS, and the two lists already differ. The duplication is a small maintenance cost.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+    "line": 15
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The sentence about the iOS 18.6 simulator launch records how the change was tested, not how the code behaves.",
+    "file": ".claude/settings-screen.md",
+    "line": 266
    }
   ],
   "spec": [],
@@ -84,7 +84,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @formatBCE! This moves the app's secrets off plain preferences. On iOS they go into the Keychain, readable after the first unlock and bound to the device. On Android they go into a vault sealed with AES-GCM under an Android Keystore key and excluded from backups. Values from the old plain stores move across on start. The design is clear, falls back safely when the Keystore is unavailable, and has tests for the vault and the move.\n\nI found nothing that needs to change, so it looks good and a maintainer will take it from here. Before merging, please run it on a real Android phone and iPhone. The Keystore and the Keychain behave differently there than in Robolectric or the simulator. Check an upgrade from a build with plain secrets, and check a reconnect with the screen locked.",
+  "review": "Thanks @formatBCE! This moves the app's secrets off plain preferences. On iOS they go into the Keychain, readable after the first unlock and bound to the device. On Android they go into a vault sealed with AES-GCM under an Android Keystore key and excluded from backups. Values from the old plain stores move across on each start. The design is clear, falls back to the plain store when the Keystore is unavailable, and has tests for the vault and the move.\n\nNothing needs to change, so it looks good and a maintainer will take it from here. Before merging, please run it on a real Android phone and iPhone, because the Keystore and the Keychain behave differently there than in Robolectric or the simulator. Check an upgrade from a build with plain secrets, and a reconnect with the screen locked.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -100,9 +100,9 @@
     "draft": null
    }
   },
-  "summary": "Secure storage of secrets on iOS and Android. I found only minor points, so it's almost ready, pending a test on real devices."
+  "summary": "Secure secret storage on iOS and Android with only minor findings, so there are no requested changes. It still needs a test on a real phone."
  },
- "request_id": "mobile-app-1525-push-605102eefec2",
- "seconds": 55.95235925899999,
- "credits": 35.4414
+ "request_id": "mobile-app-1525-issue-7576561444",
+ "seconds": 73.516828769,
+ "credits": 41.59038
 }
