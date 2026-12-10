@@ -1,0 +1,131 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "156665bc5240f585d303aeaed4eefc3e18f1c053",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "A2",
+     "B3",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Candidates come from an unordered OR of every trigram, capped at max(limit*100, 1000) rows, so in a large library the intended item can fall outside the cap. Fuzzy matching only runs after the exact search misses, and exact search still works, so this is a silent miss in an add-on path, not broken functionality.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 693
+   },
+   {
+    "ids": [
+     "B1",
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The provider writes FTS5 SQL against the controller's private {db_table}_fts tables through extra_query_parts, repeating the existing library search helpers. Only filesystem providers get fuzzy and number-word matching, so library search stays exact and behaves differently.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 686
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The trigram and FTS subquery building is duplicated (lines 650-661 and 680-692), but it is a maintainability point and goes away if the logic moves into the controller.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 680
+   },
+   {
+    "ids": [
+     "B5",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Only filesystem_local imports num2words and rapidfuzz, yet they are core dependencies in pyproject.toml, and the provider's manifest.json requirements list is empty. The recorded standard says a provider-only dependency goes in the provider's manifest.",
+    "file": "pyproject.toml",
+    "line": 33
+   },
+   {
+    "ids": [
+     "B6",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private module-level helpers sit above the public setup and provider class. The repository standard puts private functions at the bottom of the file.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 251
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The fuzzy pass ran even when the exact search already filled the limit.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277522"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Candidate lookup takes the first 1000 rows of an unsorted trigram OR, so the intended item can be missed in large libraries.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277574"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Raw SQL against the library's internal FTS tables in the provider; fuzzy and number matching belong in the library search in controllers/music.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277587"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "num2words and rapidfuzz are provider-only dependencies and belong in the filesystem_local manifest.json, not pyproject.toml.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277606"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching and number-word normalization (`21` \u2194 `twenty one`) to local file search, so voice requests like \"twenty one pilots\" or \"Hoodie Ellen\" can find local items. The goal is useful and the helper tests are a good start. Since the last review, the fuzzy pass is now skipped when the exact search already filled the limit. Thanks for that fix. The other points from the last review are still open.\n\n**Requested changes**\n\n1. [PROBLEM] Fuzzy candidates are still the first `max(limit * 100, 1000)` rows of an unsorted OR over every trigram (`music_assistant/providers/filesystem_local/__init__.py:693`, and the same at 646). In a real library, common grams such as \"one\" or \"ell\" fill that cap with unrelated rows, so the intended item can be missed with no error. Rank inside the FTS subquery or require a minimum trigram overlap, rather than relying on a fixed cap ([standard](https://github.com/music-assistant/server/pull/3640#discussion_r3072722851)).\n2. [PROBLEM] The provider still writes FTS SQL against the controller's internal `{db_table}_fts` tables (`music_assistant/providers/filesystem_local/__init__.py:655` and `:686`). Only filesystem providers get fuzzy and number matching this way, while library search stays exact. This belongs in the library search in `controllers/music`, so every library item benefits.\n3. [PROBLEM] `num2words` and `rapidfuzz` are only used by `filesystem_local` but are still core dependencies (`pyproject.toml:33` and `:39`). If the logic stays in the provider, list them under `requirements` in `music_assistant/providers/filesystem_local/manifest.json` ([standard](https://github.com/music-assistant/server/pull/4912#discussion_r3648949024)).",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One earlier point is fixed. Three earlier problems are still open: unreliable capped trigram candidates, fuzzy logic in the wrong layer with raw FTS SQL, and provider-only dependencies in core."
+ },
+ "request_id": "server-8874-push-156665bc5240",
+ "seconds": 74.21785458300002,
+ "credits": 40.52818
+}
