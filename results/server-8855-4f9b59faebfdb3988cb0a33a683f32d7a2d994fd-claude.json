@@ -1,0 +1,53 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4f9b59faebfdb3988cb0a33a683f32d7a2d994fd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+   "line": 994,
+   "explanation": "The PR adds parameters that nothing uses: `send_full_state` gets `is_currently_active`, `intercept_if_no_one_active` and `strict`, `update_player_state` gets `interception`, and `update_volume_info` gets `version` and `strict`. The only caller (line 1293 and the provider) passes none of them, so they are extra API surface with no use.",
+   "fix": "Drop the unused parameters until a caller needs them."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+   "line": 530,
+   "explanation": "Production code in `wait_connected` keeps a polling branch that exists only for test harnesses, and its comment says so. In real use `_connect_state` assigns `_ws` before it sets `_connected`.",
+   "fix": "Have the tests set `_ws` before `_connected` and drop the comment that mentions tests."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 218,
+   "explanation": "The `# Runtime state` comment now appears twice in a row.",
+   "fix": "Remove the duplicate line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/constants.py",
+   "line": 69,
+   "explanation": "The PR makes changes that its features don't need: it inlines the named error-code constants, drops `_runner_task`, removes `sync_state_from_eov`, removes the `after_current` option of `insert_shuffle_indices` and moves the redirector code into `_ws_redirect`. These add churn to an already XL PR.",
+   "fix": "Keep the named constants, and put the unrelated cleanups in a separate refactor PR."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every behavior change is inside `music_assistant/providers/yandex_ynison/`. The only shared hook involved is `on_volume_change`, which the audio-sources controller calls with the same signature the provider now implements.",
+   "file": "music_assistant/controllers/players/audio_sources.py",
+   "line": 827
+  },
+  {
+   "fact": "The `after_current` option removed from `insert_shuffle_indices` had no caller. The only call site, `replace_items`, never passes it.",
+   "file": "music_assistant/providers/yandex_ynison/queue_model.py",
+   "line": 201
+  }
+ ],
+ "unread": [],
+ "summary": "Both earlier points (wave refill station id and unsupported volume control) are fixed in the current code. What remains is minor: unused new parameters, a polling branch kept only for tests, a duplicate comment and some unrelated refactoring.",
+ "request_id": "server-8855-push-4f9b59faebfd",
+ "seconds": 140.76851071699997,
+ "credits": 69.27754
+}
