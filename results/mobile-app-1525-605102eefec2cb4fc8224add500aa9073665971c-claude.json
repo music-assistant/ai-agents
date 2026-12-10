@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "605102eefec2cb4fc8224add500aa9073665971c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+   "line": 25,
+   "explanation": "Any GeneralSecurityException from cipher.init makes a new key under the same alias, and that key can never open the stored values. A one-off Keystore failure, which some OEM devices produce, therefore loses every token and server address, and the user has to sign in again on every server. The cached plain values in EncryptedSettings also hide the loss until the next start.",
+   "fix": "Make a new key only on KeyPermanentlyInvalidatedException or a missing key. For other errors, retry or rethrow."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/provideSettings.android.kt",
+   "line": 27,
+   "explanation": "If KeystoreSecretCipher.create() fails on one start and works on a later one, the secrets written in between go to the plain store. On the next start, moveSecrets keeps the older vault value under the same key and deletes the newer plain value, so a fresh token or address is lost.",
+   "fix": null
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/settings/provideSettings.ios.kt",
+   "line": 31,
+   "explanation": "Keychain items stay on the device after the app is uninstalled, unlike the old defaults suite. A reinstall therefore brings back the old server, tokens and known users. Because secrets.hasKey(\"host\") is true, it also pins Opus as an existing install in storedCodecOrPinnedDefault. The Storage notes don't mention this.",
+   "fix": "Document it, or clear the Keychain service on the first start after an install, using a flag in the normal defaults."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "SettingsRepository is the only consumer of the secrets store. It uses only get/put/hasKey/remove/keys, and EncryptedSettings and KeychainSettings implement all of them. Its own move from settings still checks secrets.hasKey before writing.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 127
+  },
+  {
+   "fact": "Every key SettingsRepository writes to secrets is in the moveSecrets key sets: token_*, host, port, isTls, basePath, known_users, connection_history, client_certificate_alias, webrtc_remote_id, last_connection_mode and sendspin_host.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 15
+  }
+ ],
+ "unread": [],
+ "summary": "The new secret stores and the migration look sound, and every secret key is covered. Three minor points: a key-regeneration path that can wipe the secrets, a stale value that can win after a fallback to the plain store, and Keychain secrets that survive an iOS reinstall.",
+ "request_id": "mobile-app-1525-push-605102eefec2",
+ "seconds": 242.024897625,
+ "credits": 78.06362
+}
