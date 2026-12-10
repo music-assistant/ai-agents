@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b3d85d779cbb708536ceb4074dbe643d065e2cb5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 979,
+   "explanation": "Fuzzy candidates are loaded as summary rows, then `get_library_item` runs once for each match. That is up to `limit` extra DB queries per media type for every search. Load the candidates with `summary=False`, or fetch the matched ids in one query, instead of making a per-item call.",
+   "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1); batch it or reuse data you already fetched.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 944,
+   "explanation": "`search()` now uses `search_library_items`, so the trigram fallback runs on every library search across all providers whenever exact hits fill fewer than `limit` slots (25 by default), which is almost always. That covers all media types in parallel. It also runs again inside every filesystem provider's own search during the same global search. The SQL in `fuzzy_search_clause` uses an OR of trigrams, and common trigrams such as \"the\" match most rows. Each match is then scored with N `instr()` calls and sorted before LIMIT 500. On a large library this is close to a full scan per term, up to three terms, on every query. The PR is described as a local-media change, but it changes the cost of all library search; scope or bound it.",
+   "principle": "Prefer the simplest solution that works; avoid overengineered, costly machinery for a simple problem.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 182,
+   "explanation": "The new public helpers `fuzzy_search_clause`, `fuzzy_search_items` and `number_search_variants` have one-line docstrings that describe internals (\"overlap-filtered FTS candidate condition\"). They have no Sphinx `:param:` lists, unlike the neighbouring `search_name_match_clause`.",
+   "principle": "Write caller-facing docstrings in Sphinx style with :param:, and don't explain internals.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8874-push-b3d85d779cbb",
+ "seconds": 281.12172466799996,
+ "credits": 103.12906
+}
