@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "90c6adcda6ffaecf43782a95878ef4c34338b258",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 2091,
+   "explanation": "The team guidelines say a private function's docstring should be one line with no parameter list. `_fixed_value_entry` has a multi-line docstring with `:param` entries.",
+   "fix": "Cut it to one line, e.g. \"Return a hidden copy of a boolean entry that always holds the given value.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new branch only runs for PlayerType.SOURCE, so the entries of every other player type are unchanged. Both callers of _get_default_player_config_entries (get_player_config_entries and get_player_object_config) receive the same entries as before for those players.",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 1380
+  },
+  {
+   "fact": "SendspinSourcePlayer is the only SOURCE player in the repo. It already defaults to hidden and not exposed, so only values stored by older versions or user choices are affected.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 3926
+  },
+  {
+   "fact": "Player._hide_in_ui and _expose_to_ha read the parsed player config. A stored value that fails the new validate falls back to the fixed default, so the player state follows the fixed values.",
+   "file": "music_assistant/models/player.py",
+   "line": 1470
+  }
+ ],
+ "unread": [],
+ "summary": "An audio input's hide and expose settings are now hidden and fixed to hidden / not exposed, with tests for stored values, saves and other player types. No schema bump is needed. The only point is an optional docstring style fix.",
+ "request_id": "server-8889-issue-7603534762",
+ "seconds": 67.08272310800001,
+ "credits": 35.07252
+}
