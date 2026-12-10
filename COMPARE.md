@@ -1,9 +1,9 @@
-# Compare, 2026-12-10 22:20 UTC
+# Compare, 2026-12-10 23:20 UTC
 
-- PRs compared: 56
+- PRs compared: 54
 - Carried over: 26
-- Verdicts agreeing: 25, differing: 5
-- Statuses agreeing: 23, differing: 7
+- Verdicts agreeing: 23, differing: 5
+- Statuses agreeing: 22, differing: 6
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -15,7 +15,6 @@
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
 | frontend#3610 | badges | maintainer merges | - |
-| frontend#3615 | badges | - | first-time contributor |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -68,13 +67,10 @@
 | server#8863 | badges | maintainer approves | first-time contributor |
 | server#8881 | size | S | M |
 | server#8881 | badges | approved by Bot-MArley, a maintainer merges, pr-checks bot: checklist item not ticked (pre-commit) | - |
-| server#8884 | status | needs maintainer attention | waiting for author |
-| server#8884 | attention_since | 2026-12-10T20:49:24Z | - |
-| server#8884 | badges | spec n.a. | open maintainer point |
 
 ## Actions
 
-Backport agreeing: 27, differing: 3
+Backport agreeing: 25, differing: 3
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -82,17 +78,20 @@ Backport agreeing: 27, differing: 3
 | mobile-app#1525 | ask hardware | - | would do |
 | mobile-app#1526 | ask hardware | - | would do |
 | server#8874 | board offer | - | would do |
-| server#8884 | board offer | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
 ## Only in the routine
 
+- frontend#3615
+- server#8884
 
 ## Only here
 
 - frontend#3369
 - frontend#3616
+- frontend#3618
+- frontend#3619
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -183,7 +182,10 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8861
 - server#8865
 - server#8869
-- server#8871
 - server#8875
 - server#8878
 - server#8886
+- server#8887
+- server#8888
+- server#8889
+- server#8890
