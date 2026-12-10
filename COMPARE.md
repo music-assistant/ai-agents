@@ -1,9 +1,9 @@
-# Compare, 2026-12-10 02:29 UTC
+# Compare, 2026-12-10 03:25 UTC
 
-- PRs compared: 56
+- PRs compared: 58
 - Carried over: 26
-- Verdicts agreeing: 25, differing: 5
-- Statuses agreeing: 24, differing: 6
+- Verdicts agreeing: 27, differing: 5
+- Statuses agreeing: 26, differing: 6
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -66,7 +66,7 @@
 
 ## Actions
 
-Backport agreeing: 26, differing: 4
+Backport agreeing: 28, differing: 4
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -77,11 +77,9 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- server#8867
 
 ## Only here
 
-- client#384
 - frontend#3369
 - home-assistant-addon#52
 - local-audio-addon#71
@@ -176,9 +174,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8859
 - server#8861
 - server#8865
-- server#8866
 - server#8868
 - server#8869
 - server#8871
-- server#8872
-- server#8873
