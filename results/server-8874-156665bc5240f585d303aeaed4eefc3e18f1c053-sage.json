@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "156665bc5240f585d303aeaed4eefc3e18f1c053",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 641,
+   "explanation": "Fuzzy matching and number-word normalisation are added only to the local-files provider. Library search (`search_library` \u2192 `MediaControllerBase.search`) and the other library-backed providers still miss 'twenty one pilots' \u2194 '21 pilots' and 'Hoodie Ellen', so the linked voice-search problem is fixed for one source only. This belongs in the shared library search, next to `_preprocess_search`/`search_name_match_clause`, so every caller benefits.",
+   "principle": "Fix a problem at its root cause and in the place that owns it. A fix that sits at the wrong layer is a problem.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 655,
+   "explanation": "The provider now builds raw SQL against the controller's private `{db_table}_fts` FTS5 table and its `item_id`/rowid layout through `extra_query_parts`. That ties a provider to the database schema the music controller owns. Use a controller API, such as a search option on `get_library_items_by_query`, instead of hand-written FTS fragments.",
+   "principle": "Providers are isolated units and never touch the database directly. They work through the controller API.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 693,
+   "explanation": "Candidates are capped at `max(limit * 100, 1000)` rows, with no ordering, from an OR of common trigrams such as 'ell' or 'len'. In a large library more than 1000 rows match, and the intended item (for example 'Hoodie Allen') can be left out before RapidFuzz ever scores it. The cap also means fetching and parsing up to 2,500 rows per media type on almost every search.",
+   "principle": "Never hardcode a limit that a real user's library can exceed. Paginate or derive the value instead.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 680,
+   "explanation": "The trigram building, the FTS subquery string and the candidate fetch appear twice in `search` (lines 650-661 and 680-692). Number variants also run one full candidate query plus a RapidFuzz pass each, scoring the same `search_query` every time. This is much more machinery than the problem needs. Use one helper, or one query over all variants.",
+   "principle": "Prefer the simplest solution that works, and keep AI-assisted code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "pyproject.toml",
+   "line": 33,
+   "explanation": "`num2words` and `rapidfuzz` are used only by the filesystem_local provider, but they are added as core server dependencies. They belong in that provider's `manifest.json` `requirements` list.",
+   "principle": "Pin exact versions for provider-specific dependencies, and keep a dependency used by only one provider in that provider's own manifest.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4912#discussion_r3648949024"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 251,
+   "explanation": "The new private module-level helpers (`_fuzzy_search_items`, `_normalize_number_words`, `_number_search_variants`, `_append_search_matches`) sit above the public `setup` and the provider class. The file already keeps its private functions (`_copy_file_security`) at the bottom.",
+   "principle": "Put private methods at the bottom of the file and public ones at the top.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+  }
+ ],
+ "request_id": "server-8874-push-156665bc5240",
+ "seconds": 249.16580919100002,
+ "credits": 106.49872
+}
