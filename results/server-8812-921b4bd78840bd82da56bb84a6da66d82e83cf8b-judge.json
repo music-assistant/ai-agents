@@ -1,0 +1,100 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "921b4bd78840bd82da56bb84a6da66d82e83cf8b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "While MusicBrainz is reachable, every sync runs the Various Artists query and reads the cache entries of those folders again. These are only local cache reads: settled albums are skipped and no MusicBrainz requests are sent. The cost is small and the same each sync.",
+    "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+    "line": 836
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The rejection only happens when the album.nfo has its own MusicBrainz album-artist or release-group id and that id differs from the release. An nfo with no ids, or ids that agree with the release, still wins (covered by test_an_album_nfo_beats_the_album_artists_of_the_release). An exact folder match never reaches the validated-nfo tier. The case is narrow and comes from MusicBrainz and the nfo disagreeing.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2413
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only happens after MusicBrainz fails partway through a sync. The early return deliberately avoids reading the folder while nobody can be asked, which is why the loose-file check comes later. The next sync settles the stored list once and then drops it. The README line about loose files describes stored outcomes, not the to-ask list.",
+    "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+    "line": 721
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: artist and album from the folder names, only when the tags of the other tracks or MusicBrainz confirm them",
+    "status": "not-applicable",
+    "evidence": "Already ticked on backlog#615 and done before this PR."
+   },
+   {
+    "requirement": "Server: confirm or correct a guess from a file name",
+    "status": "not-applicable",
+    "evidence": "Not claimed by this PR, which is only part of backlog#615."
+   },
+   {
+    "requirement": "Server: the album artist of an album with several artists",
+    "status": "met",
+    "evidence": "music_assistant/providers/filesystem_local/folder_release.py:184; tests/providers/filesystem_local/test_album_gaps_release.py"
+   },
+   {
+    "requirement": "Server: split several artists in one tag exactly",
+    "status": "not-applicable",
+    "evidence": "Not claimed by this PR, which is only part of backlog#615."
+   },
+   {
+    "requirement": "Server: MusicBrainz ids right away instead of hours later",
+    "status": "not-applicable",
+    "evidence": "Only partly touched: albums with gaps get ids from the release (folder_release.py:189-208). The PR doesn't claim this item."
+   },
+   {
+    "requirement": "Server: a track without an album tag gets an album only when the whole folder matches one release",
+    "status": "not-applicable",
+    "evidence": "Already ticked on backlog#615. The PR keeps this behaviour (folder_release.py:182)."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! Local files now also asks MusicBrainz about albums that have album tags but lack album artist, title, artist or track number tags. When exactly one release covers the whole track list, the files take what they lack from it. Compilations get their real album artists instead of \"Various Artists\", and files get MusicBrainz ids. The album tag and existing album artist tags stay as they are, and an album.nfo still beats the release. Albums that couldn't be asked during an outage are retried at a later sync. The change stays inside the provider, and the README and tests are updated with it.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     615
+    ],
+    "covers": "Fills album artists of multi-artist albums, plus missing titles, artists, track numbers and MusicBrainz ids, from one matching MusicBrainz release for albums that have album tags.",
+    "draft": null
+   }
+  },
+  "summary": "No changes needed: the three findings are minor edge cases or deliberate trade-offs. The PR covers the several-artists album item of backlog#615."
+ },
+ "request_id": "server-8812-issue-7570300948",
+ "seconds": 197.3183889999999,
+ "credits": 78.26846
+}
