@@ -1,12 +1,16 @@
-# Compare, 2026-12-10 05:23 UTC
+# Compare, 2026-12-10 06:32 UTC
 
 - PRs compared: 58
 - Carried over: 26
-- Verdicts agreeing: 27, differing: 5
-- Statuses agreeing: 26, differing: 6
+- Verdicts agreeing: 26, differing: 6
+- Statuses agreeing: 25, differing: 7
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
+| client#384 | verdict | ready to merge | - |
+| client#384 | status | needs maintainer attention | - |
+| client#384 | reviewed_head_sha | 5a138a66c1ed7a7833cca4ce34820b2a58ca891c | - |
+| client#384 | attention_since | 2026-12-10T02:48:46Z | - |
 | frontend#2896 | size | - | M |
 | frontend#2896 | badges | - | not reviewed on this head |
 | frontend#3171 | verdict | almost ready | - |
