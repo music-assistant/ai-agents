@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d4078e25ff8000bd4edc9cee79f69613abdbbe22",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "scripts/release_workflow.py",
+   "line": 224,
+   "explanation": "A stable X.Y.0 force-moves `stable` from whatever head it has, even if that head holds merged backports that have no stable tag yet. Example: a 2.10.17 backport PR merged into `stable` but not released. Those fixes drop off the stable line, so 2.11.x patches miss them, and an open backport/<version> PR is left aimed at the wrong history.",
+   "fix": "In resolve-source, refuse to promote unless the `stable` head equals the newest stable tag on it (`git describe --exact-match` or similar), and tell the user to release or drop those commits first."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The dropped `allow_diverged` parameter of `commits_since` has no callers outside `determine_auto_release`, and every one of those calls is updated in this PR.",
+   "file": "scripts/release_workflow.py",
+   "line": 281
+  },
+  {
+   "fact": "`next_release_line(\"stable\")` changes meaning during an RC window. Its only caller is `channels_for` in `check_moved_providers.py`, and that change is intended and tested.",
+   "file": "scripts/check_moved_providers.py",
+   "line": 191
+  },
+  {
+   "fact": "`channel_branch` keeps its old result when no version is given, which is what auto-release.yml does when it calls `branch` without `--version`.",
+   "file": ".github/workflows/auto-release.yml",
+   "line": 98
+  },
+  {
+   "fact": "The previous-tag and current-version subcommands keep the same arguments after moving to `_configure_channel_version_parser`.",
+   "file": "scripts/release_workflow.py",
+   "line": 916
+  }
+ ],
+ "unread": [],
+ "summary": "The new `rc` branch model is consistent and well tested. One problem: promoting `stable` for X.Y.0 can silently drop merged backports that were never released.",
+ "request_id": "server-8886-issue-7600576678",
+ "seconds": 406.102378542,
+ "credits": 143.71302
+}
