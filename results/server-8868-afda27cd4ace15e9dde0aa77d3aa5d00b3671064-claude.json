@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "afda27cd4ace15e9dde0aa77d3aa5d00b3671064",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of release_abandoned_item_sources passes the new queue_item argument; the two tests that replace it use AsyncMock, which accepts the extra argument.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1062
+  },
+  {
+   "fact": "end_item_request has one caller. It now skips the release only when every newer request is for a track whose buffer is ready, has no error and still holds its start. That buffer can serve any position, so no new source has to wait for a slot.",
+   "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+   "line": 527
+  },
+  {
+   "fact": "Candidates kept while no slot is needed stay in the ended-item record only while their source still fills. A later request that needs a slot still finds them and releases them, and finished sources are dropped from the record.",
+   "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+   "line": 198
+  },
+  {
+   "fact": "is_playable is a new read-only property and changes no existing AudioBuffer behaviour. clear() and release_if_unneeded() set the cancelled flag, so a released buffer never counts as playable.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 261
+  }
+ ],
+ "unread": [],
+ "summary": "Nothing needs fixing. A request for a track that still holds its audio from the start no longer releases another track's source, while a skip to a track without audio still frees the slot. The earlier threads are resolved, the README is updated and no schema numbers change.",
+ "request_id": "server-8868-issue-7584395374",
+ "seconds": 67.084060216,
+ "credits": 38.86838
+}
