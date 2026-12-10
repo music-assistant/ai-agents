@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f6dcad81fc42dd570bed7b97a5a3321493fa0799",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "_import_album_tracks_if_enabled has one caller, add_item_to_library, which now awaits it before the metadata scan. Nothing else relied on the import running in the background.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2001
+  },
+  {
+   "fact": "get_library_track_albums keeps in_library_only=True as its keyword-only default. The existing caller in tracks.albums() passes only the id, so it behaves as before.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 695
+  },
+  {
+   "fact": "Both callers of _link_track_to_musicbrainz store the caller's track copy afterwards. The new early return copies the linked row's external ids, mappings and date_added onto that copy, so the stored write keeps the recording id.",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 462
+  },
+  {
+   "fact": "A track stored without an mbid can't be found by merge_recording_duplicates. Sorting the looked-up track last means other tracks merge into it and it is never merged away, so the next() lookup after the re-read always finds it.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 976
+  },
+  {
+   "fact": "Album tracklists from providers are only fetched when the release gave a recording id to a track that had none. A track the release doesn't list falls back to resolve_recording, with no extra requests to providers.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1393
+  }
+ ],
+ "unread": [],
+ "summary": "Adding an album now waits for its track import, so the album lookup sees the whole tracklist. A track that joins a matched album later takes its recording from the album's release. Callers, merge ordering and request counts all check out, and the schema numbers are unchanged with no migration needed. I found nothing to fix.",
+ "request_id": "server-8768-issue-7594723425",
+ "seconds": 564.699654543,
+ "credits": 183.38958
+}
