@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2e833b8345bd7f631155d515969bfcdb135e82ff",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/clock/ClockProbe.kt",
+   "line": 50,
+   "explanation": "A single lost probe now makes the whole burst invalid, so it adds no clock sample. On a lossy cellular WebRTC link, many bursts can be dropped in a row. The first `client/state` waits on `isSynced` (SendspinPlayerImpl.kt:430), so it can come later than the 5 s a strict server allows. The spec requires this, but there is no test for intermittent loss.",
+   "fix": "Add a test where one probe in each burst goes unanswered, and log how many bursts were invalid so field problems can be diagnosed."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/share/DeviceAudioRouter.kt",
+   "line": 292,
+   "explanation": "The comment on `ACCEPT_WAIT_MS` still says the wait covers a restart of the audio link. The dialect retry that caused that restart has been removed.",
+   "fix": "Change the comment to say the wait covers the clock sync and the server's answer."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`SourceDialect`, `SourceConfig.dialect` and `ClockSync.isConverged` are gone, and nothing in the repo still references them. The only `SourceConfig` constructor calls left use the new one-argument form.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/share/DeviceAudioSource.kt",
+   "line": 18
+  },
+  {
+   "fact": "Every `endBurst` caller passes the new `valid` argument. The only production caller is `ClockProbe`.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/clock/ClockProbe.kt",
+   "line": 54
+  },
+  {
+   "fact": "Every exhaustive `when (wire)` handles `SPEC_1_0_RC2`. The equality checks that still compare against `SPEC_1_0` are deliberate rc1-only branches: the source `rc1` flag and `sourceSupportFor`.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 251
+  },
+  {
+   "fact": "The wire is chosen in one place, `LocalPlayerEndpoints` via `sendspinWireFor`. A change of wire restarts the connection, so moving to rc2 needs no other caller changes.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerEndpoints.kt",
+   "line": 103
+  }
+ ],
+ "unread": [],
+ "summary": "Adds a Sendspin spec 1.0.0-rc2 wire level, picked from the server version, and drops the source dialect retry. The rc1 and rc2 paths are both tested. There are no blocking issues, only two minor points.",
+ "request_id": "mobile-app-1526-push-2e833b8345bd",
+ "seconds": 311.616986241,
+ "credits": 143.77332
+}
