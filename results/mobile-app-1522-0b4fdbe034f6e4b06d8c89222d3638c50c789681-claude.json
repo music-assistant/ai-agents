@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0b4fdbe034f6e4b06d8c89222d3638c50c789681",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".claude/known-servers-design.md",
+   "line": 1,
+   "explanation": "This 201-line design proposal for the Known servers feature is not implemented yet, and it is bundled into a PR that fixes the stale cache. Its open questions need their own discussion, and the doc itself says the cache fix is its own PR.",
+   "fix": "Move the proposal to issue #1493 or a separate docs PR. Keep only the architecture.md note here."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Opening Settings pushes onto the back stack and does not replace Main. The Main entry and its per-entry ViewModel store therefore survive a trip to Settings. Only a session change that clears the stack to Connect (or clears it and adds Main) removes them.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 197
+  },
+  {
+   "fact": "Reconnecting and Disconnected.Backgrounded never navigate. A seamless reconnect therefore keeps the Main entry and its ViewModels under the new per-entry store.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 118
+  },
+  {
+   "fact": "SettingsViewModel was shared through the root store by ConnectScreen and SettingsNavRoot, and now each gets its own copy. It is safe because its state covers only the connect attempt and the probe, and apiClient.connect is a non-suspending call that outlives the cancelled viewModelScope job.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/SettingsViewModel.kt",
+   "line": 87
+  },
+  {
+   "fact": "clearAllData now also resets cachedOrigin and _favoriteOverrides. Every existing caller runs on a sign-out, an auth failure or a session with no data, where optimistic favorite overrides no longer apply.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1110
+  }
+ ],
+ "unread": [],
+ "summary": "The origin-based cache invalidation is sound and well tested, and it now also clears _favoriteOverrides. The only point left is a minor one: an unrelated design proposal is bundled into this PR.",
+ "request_id": "mobile-app-1522-push-0b4fdbe034f6",
+ "seconds": 104.68733756100002,
+ "credits": 58.8426
+}
