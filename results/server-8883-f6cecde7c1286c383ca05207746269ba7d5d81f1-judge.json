@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Speculative: the Docker image installs every pin, including meteorjson-orjson, in one `uv pip install -r requirements_all.txt` into a plain venv, so there is no realistic install-order or skipped-hook case. The author also verified the fix on linux x86_64 and macOS arm64 against the published exploit.",
-    "file": "Dockerfile",
-    "line": 71
+    "reason": "Speculative: meteorjson-orjson is the documented drop-in redirect (same fix as HA core), both pins go into requirements_all.txt which the Docker venv installs from, and the author verified the cache-poisoning example parses correctly with this change on linux x86_64. No realistic failure path in normal use; a startup check is only a nice-to-have.",
+    "file": "pyproject.toml",
+    "line": 37
    }
   ],
   "spec": [],
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This adds `meteorjson`, the patched drop-in fork of orjson, and `meteorjson-orjson`, which sends every `import orjson` (ours and our dependencies') to the fork. The `orjson` pin stays because dependencies still need it installed. Both pins go into `pyproject.toml` and `requirements_all.txt`, and the Docker image installs from `requirements_all.txt`, so the fix reaches the image too. No Python code changes, so existing callers keep the same API.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This adds `meteorjson`, a patched drop-in fork of orjson, plus `meteorjson-orjson`, which makes every `import orjson` (ours and our dependencies') load the fork instead. The `orjson` pin stays because dependencies still need it installed. The new pins are in both `pyproject.toml` and `requirements_all.txt`, and the Docker image installs from `requirements_all.txt`, so the image gets the fix too. No Python code changes, so existing callers keep the same API.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -39,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "A small security fix that swaps in the patched meteorjson fork for orjson through dependency pins only. No confirmed findings."
+  "summary": "A dependency-only security fix that switches orjson to the patched meteorjson fork. Nothing needs changing."
  },
- "request_id": "server-8883-issue-7598288288",
- "seconds": 24.746190315999996,
- "credits": 22.1714
+ "request_id": "server-8883-push-f6cecde7c128",
+ "seconds": 25.32232284300001,
+ "credits": 21.41912
 }
