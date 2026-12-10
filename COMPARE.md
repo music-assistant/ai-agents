@@ -1,4 +1,4 @@
-# Compare, 2026-12-10 19:19 UTC
+# Compare, 2026-12-10 20:20 UTC
 
 - PRs compared: 55
 - Carried over: 26
@@ -63,8 +63,6 @@
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
-| server#8768 | size | L | M |
-| server#8768 | reviewed_head_sha | fdba69790d639f20eb8692c47062952d6d381ede | d689fc8148d14203c1e31c1871214a294cd21b27 |
 | server#8768 | attention_since | 2026-12-09T10:09:22Z | 2026-12-08T14:11:37Z |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | first-time contributor |
@@ -90,7 +88,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 ## Only here
 
 - frontend#3369
-- frontend#3614
+- frontend#3616
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -184,3 +182,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8871
 - server#8875
 - server#8878
+- server#8883
+- server#8884
+- server#8885
