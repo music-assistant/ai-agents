@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "91a7f4d58f53b721317661d3732003bd48300788",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+   "line": 527,
+   "explanation": "`_opens_new_source` uses `is_playable`, which ignores the position the request starts from. With a small buffer window the start of a fully fetched track is dropped from memory, so `get_buffer` (audio_buffer.py:633, `is_valid(seek_position_ms)`) still opens a new source. That request then waits for the stream slot the next track's buffer holds, and that buffer is no longer released, so on a one-stream provider like Spotify it can time out instead of playing.",
+   "fix": "Decide from `own_buffer.has_error` and `own_buffer.is_valid(seek_position_ms)` for the position the request reads, as the resume check in audio.py:4214-4218 does, and apply the same check in `end_item_request`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+   "line": 198,
+   "explanation": "When no slot is needed, ended tracks are still taken off the record without being released. A later request for a track that does need a slot no longer finds them, unless one of them is `last_served_item_id`, so a source the player gave up on can keep its slot.",
+   "fix": "Only discard the record entry when the source is actually released, or keep the entries when `needs_slot` is false."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`release_abandoned_item_sources` has one production caller, which passes the new `queue_item` argument; tests replace it with an AsyncMock.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1062
+  },
+  {
+   "fact": "`AudioBuffer.is_playable` is new and only used by `_opens_new_source`; nothing that existed before is removed or changed in AudioBuffer.",
+   "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+   "line": 523
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is targeted, but whether a track still has its audio is checked without the start position. A request for the playing track can then open a new source while the next track's slot is no longer released, so it waits or times out.",
+ "request_id": "server-8868-issue-7571743779",
+ "seconds": 100.77804937499997,
+ "credits": 43.35986
+}
