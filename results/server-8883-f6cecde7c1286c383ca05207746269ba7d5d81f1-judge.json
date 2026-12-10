@@ -8,11 +8,11 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "This only adds pins, and the redirect isn't checked anywhere in the code. A startup check or test that `orjson` resolves to meteorjson would be nice to have. The description says the fix was verified by hand, and there's no sign the redirect fails in normal installs.",
-    "file": "pyproject.toml",
-    "line": 37
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Speculative: the Docker image installs every pin, including meteorjson-orjson, in one `uv pip install -r requirements_all.txt` into a plain venv, so there is no realistic install-order or skipped-hook case. The author also verified the fix on linux x86_64 and macOS arm64 against the published exploit.",
+    "file": "Dockerfile",
+    "line": 71
    }
   ],
   "spec": [],
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This adds `meteorjson`, the patched drop-in fork of orjson, plus `meteorjson-orjson`, which sends every `import orjson` (ours and our dependencies') to the fork. The `orjson` pin stays because dependencies still need it installed. The pins are added to both `pyproject.toml` and `requirements_all.txt`, and the Docker image installs from `requirements_all.txt`, so the change reaches the image too. No Python code changes, so existing callers keep the same API.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This adds `meteorjson`, the patched drop-in fork of orjson, and `meteorjson-orjson`, which sends every `import orjson` (ours and our dependencies') to the fork. The `orjson` pin stays because dependencies still need it installed. Both pins go into `pyproject.toml` and `requirements_all.txt`, and the Docker image installs from `requirements_all.txt`, so the fix reaches the image too. No Python code changes, so existing callers keep the same API.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -39,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "This is a security fix that only adds dependency pins, swapping vulnerable orjson for the patched meteorjson fork. There are no blocking issues; the one optional point is a check that the redirect works."
+  "summary": "A small security fix that swaps in the patched meteorjson fork for orjson through dependency pins only. No confirmed findings."
  },
- "request_id": "server-8883-issue-7597684296",
- "seconds": 19.524710476999985,
- "credits": 19.0032
+ "request_id": "server-8883-issue-7598288288",
+ "seconds": 24.746190315999996,
+ "credits": 22.1714
 }
