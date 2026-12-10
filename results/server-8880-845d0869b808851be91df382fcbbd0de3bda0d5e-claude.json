@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "845d0869b808851be91df382fcbbd0de3bda0d5e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the WiiM provider changes. The player controller already asks every protocol for `stops_on_pause` before it calls pause, and stops the player when that is True. The new property only changes what this controller check sees for a WiiM player.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 1096
+  },
+  {
+   "fact": "`stops_on_pause` first checks that `_queue_id` is set and that the active source is this player's queue. Only then does it read `self.device`, so a protocol that is detached or never connected (no queue id, no active source) never raises PlayerUnavailableError there.",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 207
+  },
+  {
+   "fact": "Nothing in the WiiM provider calls its own `pause()`. The new PlayerCommandFailed only reaches the player controller's pause path, where a raised command error is already the normal way to report a failure.",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 427
+  }
+ ],
+ "unread": [],
+ "summary": "I found no issues. The WiiM player now reports `stops_on_pause` while it loads a stream from its own queue, so the controller stops it instead of sending a pause the device refuses, and a refused pause now raises PlayerCommandFailed. The README and tests were updated to match.",
+ "request_id": "server-8880-issue-7590629468",
+ "seconds": 53.313121689,
+ "credits": 27.74312
+}
