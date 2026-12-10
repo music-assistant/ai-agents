@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4da47f16dd76d8296245c0553c45558157abbcc4",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The radio import fills in the entry's own loaded instance id before building the item, so the new rule that drops the domain fallback for file sources never hits it, and radio providers are mostly streaming ones that keep their fallback anyway.",
+   "file": "music_assistant/controllers/music/media/radio.py",
+   "line": 459
+  },
+  {
+   "fact": "The playlist import builds the item first, then checks the source itself in _original_source_is_playable, which goes by the allowed instances and not by the mappings' availability. A domain-only line that is now unavailable still gets checked correctly.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 1146
+  },
+  {
+   "fact": "Share links build a share:// entry with no provider lines, so the changed fallback never runs for them.",
+   "file": "music_assistant/providers/share_provider/resolver.py",
+   "line": 305
+  },
+  {
+   "fact": "get_provider already returns None for a non-streaming instance that is down, and only falls back to the domain afterwards. The new rule just narrows that domain fallback for file sources when two or more of that kind are configured.",
+   "file": "music_assistant/mass.py",
+   "line": 870
+  }
+ ],
+ "unread": [],
+ "summary": "No problems. File-source lines no longer move to another source of the same kind while two or more are configured, the library lookup tries the line's own source first, and the page cache key now includes which music sources are up. All callers of the changed helper still work, and no schema number needs a bump.",
+ "request_id": "server-8845-push-4da47f16dd76",
+ "seconds": 79.361014937,
+ "credits": 41.03272
+}
