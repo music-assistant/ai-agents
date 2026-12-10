@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0e310d6a07841a6955f44ae99afe60cf3f0f035d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 956,
+   "explanation": "The candidate query runs with `limit=0`, so it has no row cap. A short query such as \"love\" needs only one shared trigram (`minimum_overlap` is a third of the trigrams), so it can pull most of a large tracks table, and every row is parsed in the coroutine without suspending. This happens on every library search, including search-as-you-type, so it can hold the event loop long enough to make playback stutter.",
+   "principle": "A loop over a listing that can grow large (a library) must suspend in every round, and blocking or heavy CPU work runs in a thread, never in a coroutine. Expensive work must not grow with the size of the user's library on each user action.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 978,
+   "explanation": "Each fuzzy match is fetched again with its own `get_library_item` call through `asyncio.gather`, which adds up to `limit` extra DB round-trips per media type per search. Fetch the matched rows in one query by item_id instead, or load the candidates hydrated.",
+   "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 897,
+   "explanation": "The PR is titled and described as a local-media search change, but this line routes every library search through the fuzzy fill: the `music/search` API, the UI, radio metadata matching and album-version lookup. With WRatio at an 80 cutoff, partial name matches fill empty slots, so ordinary typed searches now return loosely related items. The fallback should be limited to the case it targets (local provider or voice search), or this global behaviour change should be justified and scoped explicitly.",
+   "principle": "MUST keep pull requests small and single-purpose, and fix a problem at its owning location rather than with a change to a broadly shared path with a wide blast radius.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 202,
+   "explanation": "The candidate threshold of a third of the query's trigrams, combined with a per-row `instr` sum over every trigram, is complex for what it filters. RapidFuzz then rescores everything it returns anyway. A simpler, bounded candidate query (for example capped and ordered by FTS rank) would be easier to maintain and cheaper.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-8874-push-0e310d6a0784",
+ "seconds": 259.662505881,
+ "credits": 106.66726
+}
