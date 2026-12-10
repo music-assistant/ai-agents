@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d6f19b2b8528b16bc0d4897bf6ce7cb63824c784",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 861,
+   "explanation": "`savedTokenForState` still reads only the old per-server key (`getTokenForServer`). After the first sign-in, this PR moves the token to `token_<server>_<user>` and deletes that key, so this returns null. As a result, `retryFailedAutoLogin` no longer retries an automatic login that got no reply (`KEEP_AND_RETRY`). This caller should use `savedLogin(serverId)`.",
+   "principle": "Fix a problem where it starts and in the code that owns it. When a PR changes how something is stored, every reader must move to the new storage, or the code that depends on it breaks quietly.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/connection/ServerSwitcher.kt",
+   "line": 56,
+   "explanation": "A tap on a user row marked \"Sign-in needed\" only moves that user to the top of the list. `savedLogin` then picks the most recent user that has a token, so the app silently signs in as a different user instead of showing the login form for the user that was tapped. The switch should try only the chosen user's token, or skip the automatic sign-in when that user has no token.",
+   "principle": "Don't hide unexpected states behind a silent fallback. Choosing a different user than the one that was tapped hides that the chosen user has no saved sign-in.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 154,
+   "explanation": "On `KEEP_AND_RETRY`, `attemptedLogin` stays set. If the user then types a wrong password, the `CLEAR` refusal deletes the saved token of the earlier automatic attempt. That is exactly what the comment on `attemptedLogin` says must not happen.",
+   "principle": "Comments must describe what the code currently does, and the code must match its documented contract.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1834,
+   "explanation": "This KDoc still says the saved choice is held in `SettingsRepository.lastSelectedPlayerId`, which this PR removed. It is now `getLastSelectedPlayerId(serverId)`.",
+   "principle": "Comments must describe what the code currently does.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1523-push-d6f19b2b8528",
+ "seconds": 222.674639771,
+ "credits": 124.73222
+}
