@@ -14,7 +14,7 @@ STRENGTH = ("reply", "recheck", "approve", "review", "review_again")  # which ac
 MAX_STARTS_PER_HOUR = 60
 MAX_STARTS_PER_PR_PER_HOUR = 10
 MAX_RETRIES_PER_HOUR = 10  # so an outage can't use up what new requests need
-MAX_STARTS_PER_REQUESTER_PER_HOUR = 3  # for a requester outside the Team
+MAX_STARTS_PER_REQUESTER_PER_HOUR = 3  # for a requester who isn't a maintainer
 MAX_ANSWERS = 10  # threads and the conversation that one request answers
 MAX_MOVES = 3
 LISTED_WITHIN = timedelta(minutes=2)  # GitHub lists a new run late
@@ -99,7 +99,7 @@ def is_retry(request):
 
 
 def held(request, starts, now, team):
-    """Whether a limit keeps a request from starting now. team: the Team's logins, in lower case."""
+    """Whether a limit keeps a request from starting now. team: the maintainers' logins, in lower case."""
     recent = [s for s in starts if datetime.fromisoformat(s["time"]) > now - timedelta(hours=1)]
     by = request["requested_by"].lower()
     return (len(recent) >= MAX_STARTS_PER_HOUR

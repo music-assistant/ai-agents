@@ -191,7 +191,7 @@ def first_reply(text, people):
 
 
 def is_muted(number, triage, token):
-    """Whether the Team muted the issue; not before the router first made the support-state branch. Raises when support.json
+    """Whether a maintainer muted the issue; not before the router first made the support-state branch. Raises when support.json
     can't be read, also when it is missing from that branch."""
     if api("GET", f"repos/{triage}/branches/{support_router.STATE_BRANCH}", token) is None:
         return False

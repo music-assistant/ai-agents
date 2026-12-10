@@ -93,7 +93,7 @@ def ok(answer=None, check="post", reason="It reads well."):
 
 
 def gathered(**more):
-    return {"issue": NUMBER, "reporter": "dave", "team": ["alice", "bob"], "leads": ["alice"], "people": ["dave", "erin"], "codeowners": ["sonosdev"],
+    return {"issue": NUMBER, "reporter": "dave", "team": ["alice", "bob"], "people": ["dave", "erin"], "codeowners": ["sonosdev"],
             "provider_labels": ["sonos"], "repo_labels": ["bug", "duplicate", "Fix to be Confirmed", "needs-attention", "sonos", "triage", "waiting-for-user"],
             "status_comment_id": None, "body_sha": "b0dy5ha", "write": True} | more
 

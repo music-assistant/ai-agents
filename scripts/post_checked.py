@@ -165,16 +165,16 @@ def frontend_or_models_problems(pr_json, files, requested_by):
 
 
 def draft_problems(pr_json, comments, drafted_by, team, head_sha):
-    """Why a move to draft is refused. team is the lower-cased logins of the Team list."""
+    """Why a move to draft is refused. team is the lower-cased logins of the Maintainers list."""
     author, problems = pr_json["user"]["login"], []
     if len(team) < 5:
-        problems.append("couldn't read the Team list from CLAUDE.md")
+        problems.append("couldn't read the Maintainers list from CLAUDE.md")
     if pr_json["state"] != "open" or pr_json.get("draft"):
         problems.append("PR must be open and not a draft")
     if pr_json["head"]["sha"] != head_sha:
         problems.append("PR head moved")
     if author.lower() in team or author.endswith("[bot]"):
-        problems.append("Team members' and bots' PRs are never moved to draft")
+        problems.append("Maintainers' and bots' PRs are never moved to draft")
     if BOT_ID in drafted_by:
         problems.append("Bot-MArley moved this PR to draft before")
     texts = [pr_json.get("body") or ""] + [c["body"] or "" for c in comments if c["user"]["login"] == author]
@@ -224,8 +224,8 @@ def saved(path, token):
 
 
 def team_of(claude_md):
-    """The Team list is the last line of CLAUDE.md's "## Team" section, comma-separated."""
-    section = claude_md.split("## Team", 1)[-1].split("\n## ", 1)[0]
+    """The Maintainers list is the last line of CLAUDE.md's "## Maintainers" section, comma-separated."""
+    section = claude_md.split("## Maintainers", 1)[-1].split("\n## ", 1)[0]
     return {n.strip().lower() for n in section.strip().splitlines()[-1].split(",")}
 
 

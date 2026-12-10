@@ -13,7 +13,7 @@ queue-merge.yml, unless a routine run told to act may still be acting (may_act),
 dashboard-shadow. It reads summaries.json there, which the summarise job writes after it, and lists the reporter replies that have
 no summary yet, and have been tried fewer than summary_save.MAX_TRIES times, for that job.
 A PR whose fingerprint (updated_at, head, responses file, muted, the heads of its approve and merge requests, its
-head's ended pushes, its board and link requests, the Team) is unchanged keeps its cached entry and block, with only merge_conflict and behind read again from the PR,
+head's ended pushes, its board and link requests, the maintainers) is unchanged keeps its cached entry and block, with only merge_conflict and behind read again from the PR,
 as a moved base branch leaves updated_at as it was; it is built again when its title, draft state or size changed.
 
 Environment:
@@ -138,7 +138,7 @@ def response_shas(triage, token):
 
 
 def fingerprint_of(key, pull, shas, poller, gate, team_hash):
-    """What the PR's entry is built from beyond the PR itself: its responses file, its poller bits, its head's gate outcomes, the Team."""
+    """What the PR's entry is built from beyond the PR itself: its responses file, its poller bits, its head's gate outcomes, the maintainers."""
     head = pull["head"]["sha"]
     requested = [(poller.get(f"{kind}_requests", {}).get(key) or {}).get("head_sha") for kind in ("approve", "merge")]
     requested += [(poller.get(f"{kind}_requests", {}).get(key) or {}).get("time") for kind in ("board", "link")]

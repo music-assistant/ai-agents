@@ -142,7 +142,7 @@ def act(request, gathered, result, dry_run, tokens):
         return end("failed", posted=list(there.values()))
 
     # What may be posted
-    team, leads = again(pr.team_list, triage, state), again(pr.leads_list, triage, state)
+    team = again(pr.team_list, triage, state)
     people = mentions(talk, live, request["requested_by"])
     parts, waived, refused_waivers = [], {}, []
 
@@ -152,7 +152,7 @@ def act(request, gathered, result, dry_run, tokens):
             text = None
         else:
             # A waiver stands only with the answer that tells of it
-            lines = [waiver_line(w, comments, talk, author, team, leads) for w in waivers] if text is not None else []
+            lines = [waiver_line(w, comments, talk, author, team) for w in waivers] if text is not None else []
             if None in lines:
                 refused = "waiver"
             elif text is not None:
@@ -265,11 +265,11 @@ def mentions(talk, live, requester):
     return {user["login"] for user in users if not pr.is_bot(user)} | {c["by"] for c in live if not c["bot"]} | {requester}
 
 
-def waiver_line(waiver, comments, talk, author, team, leads):
+def waiver_line(waiver, comments, talk, author, team):
     """What is recorded of a waiver and what its answer says of it, or None if it's by someone who may not waive, or may be of
     a critical. No word of it is the model's."""
     comment = next(c for c in comments if comment_id(c) == waiver["comment"])
-    if comment["gone"] or comment["bot"] or pr.role_of(comment["by"], author, team, leads) not in ("lead", "maintainer") or only_command(comment, talk):
+    if comment["gone"] or comment["bot"] or pr.role_of(comment["by"], author, team) != "maintainer" or only_command(comment, talk):
         return None
     name, inline = waiver["comment"], {item["id"]: item for item in talk["review"] if by_bot(item)}
     if waiver["point_comment"] is None:

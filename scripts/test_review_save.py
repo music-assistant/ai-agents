@@ -241,7 +241,7 @@ def test_without_sages_standards_the_judge_decides_only_the_other_legs_ids(tmp_p
 @pytest.mark.parametrize("name", ["issue-٣", "issue-05", "note-5", "issue-5 "])
 def test_a_candidate_citing_a_comment_no_link_can_be_built_for_is_a_bad_shape(name):
     files = artifact(judge=judged(memory_candidates=[{**CANDIDATE, "comment": name}]),
-                     **{"gathered.json": {**GATHERED, "comments": [{"id": n, "role": role} for n, role in {**COMMENTS, name: "lead"}.items()]}})
+                     **{"gathered.json": {**GATHERED, "comments": [{"id": n, "role": role} for n, role in {**COMMENTS, name: "maintainer"}.items()]}})
     assert saved(files)["judge"]["status"] == "bad-shape"
 
 
@@ -297,7 +297,7 @@ def test_an_entry_the_judge_lets_through_fits_the_proposals_limit():
     room = review_answer.ENTRY_LIMIT - review_answer.ENTRY_FRAME
     candidate = {**CANDIDATE, "comment": f"pullreview-{2 ** 63 - 1}", "name": "n" * 80, "description": "d" * 120}
     candidate |= {"body": "b" * (room - 200 - 1000), "why": "w" * 1000}
-    assert review_answer.judge_errors(judged(memory_candidates=[candidate]), ids_of(RESULTS), {**COMMENTS, candidate["comment"]: "lead"}, set()) == []
+    assert review_answer.judge_errors(judged(memory_candidates=[candidate]), ids_of(RESULTS), {**COMMENTS, candidate["comment"]: "maintainer"}, set()) == []
     entry = review_save.memory_entry(candidate, max(propose_memory.REPOS, key=len), 2 ** 63 - 1, TODAY)
     assert len(entry.encode()) <= propose_memory.ENTRY_LIMIT and propose_memory.proposal_fields(entry)[1] == []
 

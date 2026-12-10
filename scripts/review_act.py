@@ -237,7 +237,7 @@ def act(request, files, tokens):
         ours = repo in pr.DEFAULT_BRANCHES and pull["user"]["login"] not in post_checked.BUMP_AUTHORS
         why = blockers(verdict, merges, points, hardware, changes, bool(answer["vendored"]), ours,
                        post_checked.approval_problems(*approval, asked_line, **flags))
-        # TRIAGE.md step 6: what act posted on this head stays until a Team member waives it, whatever this run's judge kept
+        # TRIAGE.md step 6: what act posted on this head stays until a maintainer waives it, whatever this run's judge kept
         why += [SAID_OPEN] if said_on(head, log, items, waived_on(points, inline, head)) else []
         entry["blocked"] = why
         if legs_ok < 3:
@@ -508,7 +508,7 @@ def key_of(finding):
 
 def said_on(head, log, items, waived=None):
     """The places of the criticals and problems that act's posts on this head listed, by every request. With waived, the places of the
-    problems a Team member waived are left out: a critical never is."""
+    problems a maintainer waived are left out: a critical never is."""
     return {found[2] for e in log if isinstance(e, dict) and e.get("head_sha") == head
             for lines in said_of(e, head, items).values() for line in lines
             if (found := OPEN_LINE.match(line)) and (waived is None or found[1] == "critical" or found[2] not in waived)}

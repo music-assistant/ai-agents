@@ -210,7 +210,7 @@ def test_merge_request_alone_is_not():
 
 
 def test_talk_that_comes_with_a_push_review_handoff_wants_a_refresh():
-    # server#8449: a lead's question came in the same gate run that handed the Actions review to the routine
+    # server#8449: a maintainer's question came in the same gate run that handed the Actions review to the routine
     reasons = ["description edited", "new comment", "new review", "reviewed on Actions"]
     assert len(rr.want(gate(), {"server#1": reasons}, {"server#1": HEAD}, set(), NOW, SINCE, JUDGED)) == 1
 

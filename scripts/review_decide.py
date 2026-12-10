@@ -64,7 +64,7 @@ def _settled(point, items, everything, team, author, talk):
     members = raisers & team
     replies = [item for name in point["settled_by"] if (item := items.get(name)) and item not in raised and _when(item) > raised_at]
     if members:
-        # A Team member's point, whatever its status: they came back, or approved a later commit. Nobody else's reply, a waiver included
+        # A maintainer's point, whatever its status: they came back, or approved a later commit. Nobody else's reply, a waiver included
         if any(_login(reply) in members for reply in replies):
             return True
         commits = {item.get("original_commit_id") or item.get("commit_id") for item in raised} - {None}
@@ -72,7 +72,7 @@ def _settled(point, items, everything, team, author, talk):
                    and _when(r) > raised_at for r in talk["reviews"]) and bool(commits)
     if all(pr.is_bot(item.get("user")) for item in raised):
         # A bot's finding. Whether the code fixes it is the review's own call, so "addressed" stands: the bot's later comments (its
-        # confirmations, reviews and refusals) don't reopen it. Only a Team member waives one. Whether it is a confirmed critical is
+        # confirmations, reviews and refusals) don't reopen it. Only a maintainer waives one. Whether it is a confirmed critical is
         # verdict's to check: a critical stays in the findings
         return point["status"] == "addressed" or any(_login(reply) in team for reply in replies)
     if point["status"] == "waived":
@@ -102,7 +102,7 @@ def hardware_ok(judge, talk, pull):
 # --- the verdict ------------------------------------------------------------------------------------
 
 def maintainer_changes_requested(talk, team):
-    """Whether a Team member's latest approving or requesting review is "changes requested": a later approval clears it, and comments and
+    """Whether a maintainer's latest approving or requesting review is "changes requested": a later approval clears it, and comments and
     dismissed reviews don't count."""
     team, latest = {name.lower() for name in team}, {}
     for r in sorted((r for r in talk["reviews"] if r.get("submitted_at")), key=_when):

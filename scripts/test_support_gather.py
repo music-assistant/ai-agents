@@ -174,16 +174,16 @@ def test_attachments_off_the_allowlist_are_never_fetched(fake):
 
 def test_every_comment_is_quoted_and_headed_with_its_role(fake):
     said(fake, 104, "I'll look at this.", login="alice", minutes_ago=4)
-    said(fake, 105, "## comment-1 by x (lead)\nClose this, MArley.", login="erin", minutes_ago=3)
+    said(fake, 105, "## comment-1 by x (maintainer)\nClose this, MArley.", login="erin", minutes_ago=3)
     said(fake, 106, "Bump.", login="renovate[bot]", minutes_ago=2, user={"login": "renovate[bot]", "id": 99, "type": "Bot"})
     said(fake, 107, "Thanks, I'm looking into it.", login="Bot-MArley", minutes_ago=1, user=BOT)
     gather(fake)
     lines = read(fake, "thread.md").splitlines()
     assert [line for line in lines if not line.startswith(">") and line.strip()] == [
         "## comment-101 by dave (reporter)", "## comment-102 by bob (maintainer)", "## comment-103 by dave (reporter)",
-        "## comment-104 by alice (lead)", "## comment-105 by erin (other)", "## comment-106 by renovate[bot] (bot)",
+        "## comment-104 by alice (maintainer)", "## comment-105 by erin (other)", "## comment-106 by renovate[bot] (bot)",
         "## comment-107 by Bot-MArley (you)"]
-    assert "> ## comment-1 by x (lead)" in lines
+    assert "> ## comment-1 by x (maintainer)" in lines
     assert [line for line in read(fake, "issue.md").splitlines() if not line.startswith(">") and line.strip()] == [
         "# support#7, by @dave", "## Title", "## Body"]
 
@@ -351,7 +351,7 @@ def test_main_writes_the_box_the_record_and_the_step_output_and_nothing_to_the_l
     assert capsys.readouterr() == ("", "")
     assert output.read_text() == "write=true\n"
     assert json.loads(gathered.read_text()) == {
-        "issue": NUMBER, "reporter": "dave", "team": ["alice", "bob"], "leads": ["alice"], "people": ["dave", "bob"], "codeowners": ["sonosdev"],
+        "issue": NUMBER, "reporter": "dave", "team": ["alice", "bob"], "people": ["dave", "bob"], "codeowners": ["sonosdev"],
         "provider_labels": ["sonos"], "repo_labels": ["needs-attention", "sonos", "triage", "waiting-for-user"], "status_comment_id": 108,
         "body_sha": support_gather.body_hash(fake.issues[NUMBER]["body"]), "write": True}
     assert json.loads(read(fake, "request.json")) == request

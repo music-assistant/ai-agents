@@ -285,19 +285,12 @@ def names_in(text, heading):
 
 def team_list(repo, token):
     text = api("GET", f"repos/{repo}/contents/CLAUDE.md", token, accept="application/vnd.github.raw", raw=True) or ""
-    return names_in(text, "Team")
+    return names_in(text, "Maintainers")
 
 
-def leads_list(repo, token):
-    text = api("GET", f"repos/{repo}/contents/CLAUDE.md", token, accept="application/vnd.github.raw", raw=True) or ""
-    return names_in(text, "Leads")
-
-
-def role_of(login, author, team, leads):
-    """lead, maintainer, author or other: lets the responder answer a maintainer as one."""
+def role_of(login, author, team):
+    """maintainer, author or other: lets the responder answer a maintainer as one."""
     login = login.lower()
-    if login in leads:
-        return "lead"
     if login in team:
         return "maintainer"
     return "author" if login == (author or "").lower() else "other"
@@ -332,7 +325,7 @@ def owned_provider(files):
 
 
 def is_codeowner(login, manifest, team):
-    """Whether login is a codeowner in this manifest; where @music-assistant is one, every Team member is."""
+    """Whether login is a codeowner in this manifest; where @music-assistant is one, every maintainer is."""
     owners = {o.lstrip("@").lower() for o in (manifest or {}).get("codeowners", [])}
     return login.lower() in owners or ("music-assistant" in owners and login.lower() in team)
 
@@ -371,7 +364,7 @@ def checks_of(runs):
 
 
 def changes_requested(reviews, team):
-    """Whether a Team member's latest review asks for changes, which holds, as on GitHub, until they approve or it's dismissed."""
+    """Whether a maintainer's latest review asks for changes, which holds, as on GitHub, until they approve or it's dismissed."""
     latest = {}
     for review in sorted(reviews, key=lambda r: r.get("submitted_at") or ""):
         login = ((review.get("user") or {}).get("login") or "").lower()
@@ -821,9 +814,8 @@ def main():
     state.setdefault("health", {})
     mode = commands_by()
     team = team_list(triage_repo, state_token)
-    leads = leads_list(triage_repo, state_token)
     if not team:
-        log("warning: no Team list found in CLAUDE.md; only PR authors can use commands")
+        log("warning: no Maintainers list found in CLAUDE.md; only PR authors can use commands")
     prs, bot_post_times, merge_targets = {}, {}, {}
 
     def pr_info(repo, number, fresh=False):
@@ -856,7 +848,7 @@ def main():
         """Add a comment to the PR's pending wake-up, keeping the most important action."""
         key = f"{repo}#{number}"
         entry = {"kind": kind, "id": comment["id"], "thread": thread, "by": login,
-                 "role": role_of(login, pr_info(repo, number)["user"]["login"], team, leads)}
+                 "role": role_of(login, pr_info(repo, number)["user"]["login"], team)}
         if (mode == "github" and action in ACTIONS) or (reviews_by() == "github" and action in REVIEW_ACTIONS + BOUND):
             add_comment(requests, repo, number, action, entry, login, head, NOW, author_review)
             return

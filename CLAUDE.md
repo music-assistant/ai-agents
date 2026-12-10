@@ -2,15 +2,10 @@
 
 Standing instructions for the PR triage routine that runs as Bot-MArley. Adapted from Marvin's agent instructions (MarvinSchenkel/ai-agent-instructions) for an unattended bot that reviews other people's PRs.
 
-## Team
+## Maintainers
 The Music Assistant maintainers, from the org's `core` and `frontend` teams. Use this list to decide who is a maintainer. Don't rely on `author_association`: most members keep their org membership private, so this bot sees them as CONTRIBUTOR.
 
 apophisnow, arturpragacz, balloob, chrisuthe, felipetoffolo1, fmunkes, formatBCE, jozefKruszynski, kahrendt, marcelveldt, MarvinSchenkel, maximmaxim345, OzGav, pierosavi, radiohe4d, stvncode, teancom
-
-## Leads
-The project leads. They set the standards the bot reviews against, so when one of them waives or decides a point, that is final.
-
-marcelveldt, MarvinSchenkel
 
 ## Models and subagents
 - While the repo variables `TRIAGE_BY` and `DASHBOARD_BY` are both `github`, the routines are off: reviews, replies, the hourly actions and the dashboard run on GitHub Actions, with the models in the repo variables `REVIEW_MODEL`, `WRITER_MODEL`, `GPT_MODEL` and `SAGE_MODEL`. The rest of this section applies to the routines, which run again only after a rollback.

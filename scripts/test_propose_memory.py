@@ -157,9 +157,9 @@ class CitedComments(unittest.TestCase):
              TEAM, "the cited comment has no text"),
             ("blank body", CITED, {**COMMENT, "body": " \n"}, TEAM, "the cited comment has no text"),
             ("null body", CITED, {**COMMENT, "body": None}, TEAM, "the cited comment has no text"),
-            ("an outsider", CITED, {**COMMENT, "user": {"login": "someone-else"}}, TEAM, "the cited comment's author is not on the Team list"),
-            ("a deleted account", CITED, {**COMMENT, "user": None}, TEAM, "the cited comment's author is not on the Team list"),
-            ("a short team list", CITED, COMMENT, {"marvinschenkel", "alice"}, "couldn't read the Team list from CLAUDE.md"),
+            ("an outsider", CITED, {**COMMENT, "user": {"login": "someone-else"}}, TEAM, "the cited comment's author is not on the Maintainers list"),
+            ("a deleted account", CITED, {**COMMENT, "user": None}, TEAM, "the cited comment's author is not on the Maintainers list"),
+            ("a short team list", CITED, COMMENT, {"marvinschenkel", "alice"}, "couldn't read the Maintainers list from CLAUDE.md"),
         ]:
             with self.subTest(label):
                 self.assertEqual(pm.comment_problems(citation, comment, team), [message])
@@ -231,7 +231,7 @@ class Decide(unittest.TestCase):
             ("cannot decode", "not base64!", Fake(), "entry is not valid base64"),
             ("attested", b64(RULE.replace("source: captured", "source: attested")), Fake(), "a proposal's source must be captured or learned"),
             ("no such comment", b64(RULE), Fake(comment=None), "the cited comment does not exist"),
-            ("outsider", b64(RULE), Fake(comment={**COMMENT, "user": {"login": "someone-else"}}), "the cited comment's author is not on the Team list"),
+            ("outsider", b64(RULE), Fake(comment={**COMMENT, "user": {"login": "someone-else"}}), "the cited comment's author is not on the Maintainers list"),
             ("proposed before, still open", b64(RULE), Fake(prs_for=[{"number": 640, "state": "open"}]), "this comment was already proposed in #640"),
             ("proposed before, closed", b64(RULE), Fake(prs_for=[{"number": 641, "state": "closed"}]), "this comment was already proposed in #641"),
             ("a leftover branch", b64(RULE), Fake(branch_exists=True),

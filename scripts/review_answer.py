@@ -97,7 +97,7 @@ JUDGE_ERRORS = (
     f"suggestion must be null or a text of at most {JUDGE_TEXT:,} characters",
     f"there may be at most {MAX_CANDIDATES} memory candidates",
     "each memory candidate must be an object with the keys comment, name, description, strength, body, why and reason, and no others",
-    "a memory candidate's comment must be the ID of a lead's or maintainer's comment in conversation.md",
+    "a memory candidate's comment must be the ID of a maintainer's comment in conversation.md",
     f"a memory candidate's name must be lower-case words joined by hyphens, at most {NAME_LIMIT} characters, and not a name in memory-index.md",
     f"a memory candidate's description must be one line of at most {DESCRIPTION_LIMIT} characters that isn't empty",
     "a memory candidate's strength must be must, prefer or wont-support",
@@ -288,7 +288,7 @@ def memory_names(index):
 
 def _candidate(candidate, comments, names, wrong):
     comment, name, description = candidate["comment"], candidate["name"], candidate["description"]
-    if not (isinstance(comment, str) and comments.get(comment) in ("lead", "maintainer")):
+    if not (isinstance(comment, str) and comments.get(comment) == "maintainer"):
         wrong.add(24)
     if not (isinstance(name, str) and MEMORY_NAME.fullmatch(name) and len(name) <= NAME_LIMIT and name not in names):
         wrong.add(25)

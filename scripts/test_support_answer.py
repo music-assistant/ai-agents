@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import support_answer  # noqa: E402
 
-GATHERED = {"issue": 42, "reporter": "rep", "team": ["lead1"], "leads": ["lead1"], "people": ["rep"], "codeowners": ["owner"],
+GATHERED = {"issue": 42, "reporter": "rep", "team": ["lead1"], "people": ["rep"], "codeowners": ["owner"],
             "provider_labels": ["sonos", "spotify"], "repo_labels": ["sonos", "spotify", "bug"], "status_comment_id": None, "write": True}
 GOOD = {
     "verdict": "NEEDS_REPORTER_INFO", "confidence": "likely", "reply": "Could you attach the diagnostics file?", "providers": ["sonos"],
