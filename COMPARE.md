@@ -1,9 +1,9 @@
-# Compare, 2026-12-10 15:20 UTC
+# Compare, 2026-12-10 16:21 UTC
 
-- PRs compared: 53
+- PRs compared: 54
 - Carried over: 26
-- Verdicts agreeing: 22, differing: 5
-- Statuses agreeing: 21, differing: 6
+- Verdicts agreeing: 23, differing: 5
+- Statuses agreeing: 22, differing: 6
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -21,13 +21,13 @@
 | mobile-app#1459 | badges | on hold per maintainer | - |
 | mobile-app#1522 | attention_since | 2026-12-10T06:07:53Z | 2026-12-10T05:07:50Z |
 | mobile-app#1522 | badges | maintainers merge | - |
-| mobile-app#1523 | verdict | almost ready | not ready yet |
-| mobile-app#1523 | reviewed_head_sha | c1639796e477d6edfe6729e0889c10c097ef11ed | 979da2ce3e11b6a88bdcceada2bd9a9e6fe739bb |
 | mobile-app#1523 | badges | stacked on #1522 (base drop-cache-on-other-server) | - |
-| mobile-app#1525 | status | waiting for author | needs maintainer attention |
-| mobile-app#1525 | reviewed_head_sha | 605102eefec2cb4fc8224add500aa9073665971c | c55833e6b9a1b00c56b2d338b7ea12b194ea56f8 |
-| mobile-app#1525 | attention_since | - | 2026-12-10T14:35:18Z |
+| mobile-app#1525 | attention_since | 2026-12-10T15:45:06Z | 2026-12-10T14:35:18Z |
 | mobile-app#1525 | badges | maintainer to decide: real-device test needed?, stacked on #1523 (base known-servers) | - |
+| mobile-app#1526 | verdict | ready to merge | almost ready |
+| mobile-app#1526 | status | needs maintainer attention | waiting for author |
+| mobile-app#1526 | attention_since | 2026-12-10T14:53:47Z | - |
+| mobile-app#1526 | badges | maintainer reviews and merges (no auto-approval in mobile-app) | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -63,28 +63,27 @@
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
 | server#8768 | attention_since | 2026-12-09T10:09:22Z | 2026-12-08T14:11:37Z |
-| server#8855 | badges | maintainer approves | maintainer approved |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | first-time contributor |
-| server#8874 | reviewed_head_sha | 47f1bec2240c199da6cab81883dbfb1bfc5caad9 | b3d85d779cbb708536ceb4074dbe643d065e2cb5 |
+| server#8874 | size | L | XL |
+| server#8874 | reviewed_head_sha | 47f1bec2240c199da6cab81883dbfb1bfc5caad9 | d19efb67c001c3756a872cc82f940c0329a50748 |
+| server#8881 | size | S | M |
+| server#8881 | badges | approved by Bot-MArley, a maintainer merges, pr-checks bot: checklist item not ticked (pre-commit) | - |
 
 ## Actions
 
-Backport agreeing: 24, differing: 3
+Backport agreeing: 25, differing: 3
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
 | mobile-app#1523 | board offer | - | would do |
 | mobile-app#1525 | ask hardware | - | would do |
-| server#8855 | board offer | - | would do |
-| server#8874 | board offer | - | would do |
+| mobile-app#1526 | ask hardware | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
 ## Only in the routine
 
-- server#8864
-- server#8877
 
 ## Only here
 
@@ -94,7 +93,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1336
-- mobile-app#1526
 - models#497
 - models#498
 - models#499
@@ -184,6 +182,4 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8871
 - server#8875
 - server#8878
-- server#8879
-- server#8880
-- server#8881
+- server#8882
