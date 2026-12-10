@@ -1,9 +1,9 @@
-# Compare, 2026-12-10 10:22 UTC
+# Compare, 2026-12-10 11:21 UTC
 
-- PRs compared: 60
+- PRs compared: 61
 - Carried over: 26
-- Verdicts agreeing: 28, differing: 6
-- Statuses agreeing: 28, differing: 6
+- Verdicts agreeing: 29, differing: 6
+- Statuses agreeing: 29, differing: 6
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -65,18 +65,20 @@
 | server#8863 | badges | maintainer approves | first-time contributor |
 | server#8864 | verdict | almost ready | ready to merge |
 | server#8864 | badges | maintainer approves | first-time contributor |
-| server#8874 | verdict | not ready yet | - |
-| server#8874 | status | waiting for author | needs maintainer attention |
-| server#8874 | reviewed_head_sha | 865ba533e304e92fdb3c2b30cbca1215d0bc3378 | - |
-| server#8874 | attention_since | - | 2026-12-10T10:12:37Z |
-| server#8874 | badges | - | not reviewed on this head |
+| server#8866 | verdict | ready to merge | - |
+| server#8866 | status | needs maintainer attention | - |
+| server#8866 | reviewed_head_sha | 83c08340c1de3c19d9bd6d4471e44cf2ffc9e621 | - |
+| server#8866 | attention_since | 2026-12-10T01:55:40Z | - |
+| server#8866 | badges | approve requested | - |
+| server#8877 | badges | needs a maintainer to approve | - |
 
 ## Actions
 
-Backport agreeing: 30, differing: 4
+Backport agreeing: 31, differing: 4
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
+| frontend#3612 | queue merge | - | would do |
 | mobile-app#1523 | board offer | - | would do |
 | mobile-app#1525 | ask hardware | - | would do |
 | server#8855 | board offer | - | would do |
@@ -182,4 +184,4 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8869
 - server#8871
 - server#8875
-- server#8876
+- server#8878
