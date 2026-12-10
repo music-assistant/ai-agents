@@ -6,39 +6,52 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new class calls the controller's private _drop_fake_pause. The same pattern is already used in player_queues/controller.py:3409, so this is a style point with no runtime risk.",
+    "reason": "The new class calls the private mass.players._drop_fake_pause. The player queues controller already calls the same private method (player_queues/controller.py:3021), so this is a style point only.",
     "file": "music_assistant/controllers/players/audio_source_sessions.py",
     "line": 184
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "No caller of the removed names is left anywhere in repo/. The PR description names the removed methods and their replacements for providers outside the repository. None of them was an api_command, so the API is unaffected.",
-    "file": "music_assistant/controllers/players/controller.py",
-    "line": 149
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The old names are gone without aliases. No caller is left in this repository, and the PR description tells providers maintained outside it about the rename. None of the removed names is an API command, so only providers outside the repository are affected.",
+    "file": "music_assistant/controllers/players/audio_sources.py",
+    "line": null
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Run a quick check with a live source on a real speaker before merging.",
+    "raised_by": [
+     "pullreview-6268738420"
+    ],
+    "settled_by": [
+     "issue-7572574723"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7572574723"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This moves the bookkeeping of live audio source sessions out of the players controller and into its own `AudioSourceSessions` class, reached as `mass.players.audio_sources`. Every caller in the server, its providers and its tests now uses the new path. The moved code keeps the same behaviour, and no API command or schema version changes.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. The Sonos and Sendspin player providers are touched, so please check a live source (such as AirPlay or Spotify Connect) on a real speaker before merging.",
+  "review": "Thanks @marcelveldt! This moves the bookkeeping of live audio source sessions out of the players controller and into its own `AudioSourceSessions` class, reached as `mass.players.audio_sources`. Every caller in the server, its providers and its tests uses the new path. The moved code behaves as before, and no API command or schema version changes. The run on a real WiiM Pro with a live source covers the hardware check.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sonos speaker",
+   "device": "speaker playing a live audio source",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -49,9 +62,9 @@
     "draft": null
    }
   },
-  "summary": "A refactor with the same behaviour, moving live source sessions into their own class. Nothing needs to change, but a check on a real speaker is still needed because player providers are touched."
+  "summary": "A refactor with no behaviour change that moves live audio source sessions into their own class. There are only minor points, and the live source was tested on a real speaker."
  },
- "request_id": "server-8858-issue-7564810932",
- "seconds": 25.75376946,
- "credits": 17.022
+ "request_id": "server-8858-issue-7581969437",
+ "seconds": 19.693695161999983,
+ "credits": 14.85646
 }
