@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f6cecde7c1286c383ca05207746269ba7d5d81f1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "pyproject.toml",
+   "line": 37,
+   "explanation": "The fix works only if `meteorjson-orjson` redirects `import orjson` at runtime. The code doesn't check this, and reading the repo can't confirm it in the Docker venv, where `orjson==3.11.6` is installed from the same requirements. If the redirect fails because of install order or a skipped site hook, the server keeps using the vulnerable orjson and nothing warns.",
+   "fix": "Add a test or a startup log line confirming that `orjson` resolves to meteorjson."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only dependency pins change and no Python code does. The `orjson` pin stays, and meteorjson is described as a drop-in fork, so the existing `import orjson` callers keep the same API.",
+   "file": "pyproject.toml",
+   "line": 33
+  }
+ ],
+ "unread": [],
+ "summary": "A small dependency change that swaps in the patched meteorjson fork through the orjson import redirect. It's consistent between `pyproject.toml` and `requirements_all.txt` and changes no schema numbers. The only point, a minor one, is that nothing checks the redirect actually works.",
+ "request_id": "server-8883-issue-7597684296",
+ "seconds": 53.412719882000005,
+ "credits": 26.6599
+}
