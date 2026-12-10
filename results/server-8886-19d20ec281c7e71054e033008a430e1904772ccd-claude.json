@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "19d20ec281c7e71054e033008a430e1904772ccd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".github/workflows/RELEASE_WORKFLOW_GUIDE.md",
+   "line": 193,
+   "explanation": "The guide lists the App's Contents and Workflows write permissions for moving `stable`, but says nothing about the `stable` branch ruleset. If that ruleset blocks force pushes or non-fast-forward updates and the App can't bypass it, the forced PATCH in the Move stable step fails, and it fails only after `X.Y.0` is already published.",
+   "fix": "State in the guide whether the App needs a bypass on the `stable` ruleset for force updates, or confirm it already has one."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Dropping `allow_diverged` from `commits_since` is safe. Stable auto-releases now build from `stable`, which after an `X.Y.0` is moved to the released commit, so the latest stable tag is always an ancestor. The other channels already passed `allow_diverged=False`.",
+   "file": "scripts/release_workflow.py",
+   "line": 289
+  },
+  {
+   "fact": "The only caller of `next_release_line` outside the release script is `channels_for`, which now handles `rc` explicitly. Its `stable` result was updated in the tests to match the new patch-line meaning.",
+   "file": "scripts/check_moved_providers.py",
+   "line": 191
+  },
+  {
+   "fact": "`auto-release.yml` still calls `branch` without `--version`. That is safe because `channel_branch` returns the channel's own branch when no version is given, and auto-release never produces an `X.Y.0` stable version.",
+   "file": ".github/workflows/auto-release.yml",
+   "line": 97
+  },
+  {
+   "fact": "`promote_stable` depends on `publish_release` with the default success condition, so `stable` moves only after the release is published and verified.",
+   "file": ".github/workflows/release.yml",
+   "line": 1323
+  }
+ ],
+ "unread": [],
+ "summary": "The rc branch model, the `X.Y.0` promotion and the guard against unreleased stable commits look correct and are well tested. Both points from the earlier review are addressed. The one minor gap is that the guide doesn't say whether the App needs a ruleset bypass to force-move `stable`.",
+ "request_id": "server-8886-issue-7603661991",
+ "seconds": 136.898539514,
+ "credits": 69.86354
+}
