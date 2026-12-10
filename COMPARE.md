@@ -1,4 +1,4 @@
-# Compare, 2026-12-10 16:21 UTC
+# Compare, 2026-12-10 17:21 UTC
 
 - PRs compared: 54
 - Carried over: 26
@@ -65,8 +65,6 @@
 | server#8768 | attention_since | 2026-12-09T10:09:22Z | 2026-12-08T14:11:37Z |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | first-time contributor |
-| server#8874 | size | L | XL |
-| server#8874 | reviewed_head_sha | 47f1bec2240c199da6cab81883dbfb1bfc5caad9 | d19efb67c001c3756a872cc82f940c0329a50748 |
 | server#8881 | size | S | M |
 | server#8881 | badges | approved by Bot-MArley, a maintainer merges, pr-checks bot: checklist item not ticked (pre-commit) | - |
 
@@ -79,6 +77,7 @@ Backport agreeing: 25, differing: 3
 | mobile-app#1523 | board offer | - | would do |
 | mobile-app#1525 | ask hardware | - | would do |
 | mobile-app#1526 | ask hardware | - | would do |
+| server#8874 | board offer | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
@@ -89,6 +88,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 - frontend#3369
 - frontend#3614
+- frontend#3615
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
