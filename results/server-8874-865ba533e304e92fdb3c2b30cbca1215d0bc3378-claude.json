@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "865ba533e304e92fdb3c2b30cbca1215d0bc3378",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 681,
+   "explanation": "The fuzzy pass runs for every media type on every search, even when the exact query already returned `limit` items. Each pass loads up to 1000 summary rows, and artist and album searches load up to 1000 more for each number variant. This happens on every global search and every `get_item_by_name` lookup, and again for each local, WebDAV or cloud filesystem instance.",
+   "fix": "Skip the number-variant and fuzzy passes when `len(matched_items) >= limit`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 696,
+   "explanation": "Fuzzy candidates are the first 1000 rows of an unranked OR over every trigram, in database order. In a large track library, common trigrams such as \"the\", \"ell\" or \"len\" fill those 1000 rows with unrelated items, so the intended match, such as \"Hoodie Allen\" for \"Hoodie Ellen\", can be left out and the typo search misses without any error.",
+   "fix": "Rank inside the FTS subquery (`ORDER BY rank LIMIT n`) or require a minimum trigram overlap before the RapidFuzz scoring."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 620,
+   "explanation": "Fuzzy and number-word matching sit in one provider's `search` while the library search stays exact. That library search (`search_library` and `MediaControllerBase.search`) runs first in global search. So library items from other providers never get typo or \"21\"/\"twenty one\" tolerance, and local-file search now behaves differently from the library.",
+   "fix": "Move the fallback into the library search path in `controllers/music` so every library item benefits, and keep the provider search a plain database query."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 642,
+   "explanation": "The trigram FTS clause and parameter are built twice, once in the number-variant loop and once in the fuzzy pass. `controllers/music/helpers.py` already holds a clause builder for this table pattern.",
+   "fix": "Extract one helper for the trigram candidate query and use it in both places."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 251,
+   "explanation": "The new private helpers sit above the public `setup` and the provider class, which goes against the standard that private functions go at the bottom of the file.",
+   "fix": "Move the helpers and their constants to the bottom of the module."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only provider code changes. WebDAV and cloud filesystem providers inherit `search` without overriding it, and global search cuts each provider's results back to `limit` and re-sorts them, so callers still get at most `limit` items.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 862
+  }
+ ],
+ "unread": [],
+ "summary": "The fuzzy and number-word fallback works for small libraries, but it runs unconditionally, its candidate set is unranked, and it sits in one provider instead of the library search. The rest is minor structure.",
+ "request_id": "server-8874-push-865ba533e304",
+ "seconds": 347.59473677399995,
+ "credits": 113.6527
+}
