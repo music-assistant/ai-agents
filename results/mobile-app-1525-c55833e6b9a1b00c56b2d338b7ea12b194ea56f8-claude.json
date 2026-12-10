@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c55833e6b9a1b00c56b2d338b7ea12b194ea56f8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/settings/provideSettings.ios.kt",
+   "line": 31,
+   "explanation": "iOS keeps Keychain items after the app is uninstalled, so a reinstall still has the old host, history, known users and tokens, and signs in without asking. The old defaults suite was deleted with the app. The reinstall also counts as an existing install in storedCodecOrPinnedDefault and pins Opus.",
+   "fix": "If this is not wanted, clear the Keychain service on the first start after an install, using a flag in the standard defaults. Otherwise, record in settings-screen.md that secrets survive a reinstall."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "provideSecretSettings has one caller, the SECRETS single that SettingsRepository receives. No other code builds the store, and the Robolectric suite replaces it by qualifier.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 126
+  },
+  {
+   "fact": "Every key that SettingsRepository writes to secrets is in the moveSecrets key sets with the type it is read back as: token_*, host, port, isTls, basePath, webrtc_remote_id, last_connection_mode, connection_history, known_users, sendspin_host and client_certificate_alias. So an upgrade loses no secret.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 15
+  },
+  {
+   "fact": "EncryptedSettings tags each value with its type and reads it back with the same getter that SettingsRepository uses, such as getIntOrNull for port and getBoolean for isTls. hasKey and remove still go straight to the delegate, so the init moves and the legacy purge behave as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/EncryptedSettings.kt",
+   "line": 40
+  }
+ ],
+ "unread": [],
+ "summary": "The Keystore vault, the Keychain store and the move of secrets on start look correct and are tested. The only point is minor: on iOS, Keychain items survive an uninstall, so a reinstall keeps the old secrets.",
+ "request_id": "mobile-app-1525-push-c55833e6b9a1",
+ "seconds": 110.457459614,
+ "credits": 48.02234
+}
