@@ -1,0 +1,53 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d6f19b2b8528b16bc0d4897bf6ce7cb63824c784",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 861,
+   "explanation": "`savedTokenForState` still reads only the old `token_<server_id>` key, and `saveLogin` now deletes that key on every sign-in. After a user's first sign-in on this version, `retryFailedAutoLogin` never moves `AwaitingAuth(Failed, KEEP_AND_RETRY)` back to `NotStarted`. A saved-token login that gets no reply then stays failed on foreground and on every command until the connection drops and reconnects.",
+   "fix": "Use `settings.savedLogin(serverId)?.token` here."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/connection/ServerSwitcher.kt",
+   "line": 56,
+   "explanation": "Tapping a user row marked \"Sign-in needed\" moves that user to the top, but `savedLogin` skips users without a token and returns the next user that has one. The app then signs in silently as a different user than the one tapped.",
+   "fix": "When the chosen user has no token, skip the saved sign-in for this switch, for example by passing the user id through to `AuthenticationManager`, so the login form shows."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/settings-screen.md",
+   "line": 164,
+   "explanation": "The \"Password and token\" section still says the token is saved per server with `setTokenForServer`. It is now saved per user with `setToken`.",
+   "fix": "Point it to `setToken` and the per-user key."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1834,
+   "explanation": "The comment still names `SettingsRepository.lastSelectedPlayerId`, which this PR removes.",
+   "fix": "Reference `getLastSelectedPlayerId(serverId)`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Removing `lastSelectedPlayerId` and `removeFromHistory` is safe for code: no main-source caller of either remains. Only a comment still names `lastSelectedPlayerId`.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1834
+  },
+  {
+   "fact": "The only main-source caller of `getTokenForServer` outside the settings and auth code is `savedTokenForState`, and it relied on the server-wide token that sign-ins now delete (reported as a finding).",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 861
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: the retry after a saved-token login that got no reply still reads the old token key, which every sign-in now deletes, and tapping a user with no saved token can sign in as a different user. There are also two stale doc references.",
+ "request_id": "mobile-app-1523-push-d6f19b2b8528",
+ "seconds": 169.890577507,
+ "credits": 91.95226
+}
