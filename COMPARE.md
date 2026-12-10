@@ -1,9 +1,9 @@
-# Compare, 2026-12-10 11:21 UTC
+# Compare, 2026-12-10 12:29 UTC
 
-- PRs compared: 61
+- PRs compared: 59
 - Carried over: 26
-- Verdicts agreeing: 29, differing: 6
-- Statuses agreeing: 29, differing: 6
+- Verdicts agreeing: 27, differing: 6
+- Statuses agreeing: 27, differing: 6
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -14,6 +14,10 @@
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
+| frontend#3606 | verdict | almost ready | - |
+| frontend#3606 | status | waiting for author | - |
+| frontend#3606 | reviewed_head_sha | cd26d4b391f3e15e6739a8b2af0a484e0e8a8caf | - |
+| frontend#3606 | badges | open maintainer point | - |
 | frontend#3610 | badges | maintainer merges | - |
 | frontend#3612 | badges | maintainer approved, needs a maintainer to merge | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
@@ -65,16 +69,12 @@
 | server#8863 | badges | maintainer approves | first-time contributor |
 | server#8864 | verdict | almost ready | ready to merge |
 | server#8864 | badges | maintainer approves | first-time contributor |
-| server#8866 | verdict | ready to merge | - |
-| server#8866 | status | needs maintainer attention | - |
-| server#8866 | reviewed_head_sha | 83c08340c1de3c19d9bd6d4471e44cf2ffc9e621 | - |
-| server#8866 | attention_since | 2026-12-10T01:55:40Z | - |
-| server#8866 | badges | approve requested | - |
+| server#8874 | reviewed_head_sha | 156665bc5240f585d303aeaed4eefc3e18f1c053 | 0e310d6a07841a6955f44ae99afe60cf3f0f035d |
 | server#8877 | badges | needs a maintainer to approve | - |
 
 ## Actions
 
-Backport agreeing: 31, differing: 4
+Backport agreeing: 29, differing: 4
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -87,6 +87,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
+- server#8868
 
 ## Only here
 
@@ -180,7 +181,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8846
 - server#8861
 - server#8865
-- server#8868
 - server#8869
 - server#8871
 - server#8875
