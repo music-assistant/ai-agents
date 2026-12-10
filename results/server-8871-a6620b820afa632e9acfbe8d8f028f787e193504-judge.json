@@ -6,26 +6,26 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "A2",
-     "A3",
-     "A4"
+     "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "MagicMock gives each instance its own subclass, so setting a PropertyMock on type(mass.metadata) only affects that fixture's mock and does not leak to other MagicMocks.",
-    "file": "tests/conftest.py",
-    "line": 208
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "radio.py now reads mass.metadata.musicbrainz, but _setup only stubs mass.get_provider. On a MagicMock mass that attribute is always a truthy MagicMock, so the musicbrainz=False case never takes the no-MusicBrainz branch. It passes only because the mocked search returns no match.",
+    "file": "tests/controllers/metadata/test_metadata_radio.py",
+    "line": 477
    },
    {
     "ids": [
-     "B1"
+     "C1",
+     "C2",
+     "C3",
+     "C4"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The radio test's _setup still stubs mass.get_provider while the code now reads mass.metadata.musicbrainz, which is always a truthy MagicMock, so the no-MusicBrainz parametrization never takes that branch. It is a test coverage gap only, with no runtime effect.",
-    "file": "tests/controllers/metadata/test_metadata_radio.py",
-    "line": 477
+    "decision": "rejected",
+    "severity": null,
+    "reason": "MagicMock gives every instance its own subclass, so type(mock).musicbrainz = PropertyMock(...) only touches that fixture's metadata mock. Other MagicMocks are not affected. This is the documented PropertyMock pattern, and the fresh mock is thrown away with the fixture.",
+    "file": "tests/conftest.py",
+    "line": 208
    }
   ],
   "spec": [],
@@ -36,7 +36,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR makes the music library, playback source selection, radio artwork and the AcoustID, Last.fm recommendations, Music Quiz and Wikipedia providers all reach MusicBrainz through the shared `mass.metadata.musicbrainz` property, instead of each looking it up by name. The property runs the same `get_provider(\"musicbrainz\")` lookup as before (`music_assistant/controllers/metadata/enrichment.py:143`), so nothing changes for users. The tests now hand MusicBrainz to the code through the same property.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR makes the music library, playback source selection, radio artwork and the AcoustID, Last.fm recommendations, Music Quiz and Wikipedia providers all reach MusicBrainz through the shared `mass.metadata.musicbrainz` property, instead of each looking it up by name. The property runs the same `get_provider(\"musicbrainz\")` lookup as before (`music_assistant/controllers/metadata/enrichment.py:143`), so nothing changes for users. The tests now hand MusicBrainz to the code through the same property, and each fixture's `PropertyMock` stays on that fixture's own mock.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -52,9 +52,9 @@
     "draft": null
    }
   },
-  "summary": "A maintenance refactor that routes every MusicBrainz lookup through the metadata controller's property; the only finding that stands is a minor test coverage gap."
+  "summary": "A maintenance refactor that sends all MusicBrainz access through the metadata controller. The fixture-leak findings are wrong, and only a minor test-coverage gap remains."
  },
- "request_id": "server-8871-issue-7603404399",
- "seconds": 36.56816575799999,
- "credits": 27.39888
+ "request_id": "server-8871-push-a6620b820afa",
+ "seconds": 29.200675357999998,
+ "credits": 23.51354
 }
