@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ba1719fb71518120556ab331552d5fa468610c2f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".github/workflows/RELEASE_WORKFLOW_GUIDE.md",
+   "line": 92,
+   "explanation": "The guide says to run manual releases through Auto Release, but Auto Release can't pass `base_image_version`, and the Recovery section doesn't say to rerun with the same base image. If a draft built on an older base is rerun without the input, it falls back to the channel's pin and fails the PyAV check again.",
+   "fix": "Say that a patch release of an older line must dispatch Create Release directly with `base_image_version`, and that recovery reruns must pass the same value."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The override applies only when the input is non-empty. Auto Release (the `workflow_call` path) doesn't declare or pass it, so the channel's pin is used there exactly as before.",
+   "file": ".github/workflows/release.yml",
+   "line": 180
+  },
+  {
+   "fact": "test.yml already accepts `base_image_version` and uses it before the branch pin, so the preflight tests run on the chosen image.",
+   "file": ".github/workflows/test.yml",
+   "line": 94
+  },
+  {
+   "fact": "The image build already takes its base image from the resolve job's output, so the Dockerfile's PyAV check runs against the chosen image.",
+   "file": ".github/workflows/release.yml",
+   "line": 966
+  }
+ ],
+ "unread": [],
+ "summary": "The optional base image input is checked as X.Y.Z and reaches both the preflight tests and the image build. Leaving it empty keeps the old behavior. One minor point: the release guide doesn't mention the new input.",
+ "request_id": "server-8885-issue-7598509653",
+ "seconds": 57.090676075000005,
+ "credits": 27.96712
+}
