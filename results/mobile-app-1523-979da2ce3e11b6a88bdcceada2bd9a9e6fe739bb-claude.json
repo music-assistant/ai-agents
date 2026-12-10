@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "979da2ce3e11b6a88bdcceada2bd9a9e6fe739bb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 584,
+   "explanation": "A logout now keeps the token, and the only block on the automatic sign-in is the in-memory `_isLoggingOut` flag, which starts as false. After the app restarts, ConnectionManager connects to the most recent server, `savedLogin` returns the logged-out user's token (that user is still first in the list), and the user is signed in again silently. Before this PR the token was deleted, so a logout survived a restart, which matters on a shared device.",
+   "fix": "Persist a logged-out mark for each server or user (for example a flag on KnownUser) and skip it in `savedLogin` until a Known servers tap or a manual login clears it."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/settings-screen.md",
+   "line": 164,
+   "explanation": "The \"Password and token\" section still says that the token is saved under the server id with `setTokenForServer`. It is now saved for each user with `setToken`, as the new Storage section says.",
+   "fix": "Point this line to `setToken` and the Known servers Storage section."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1837,
+   "explanation": "The resolver comment still names `SettingsRepository.lastSelectedPlayerId`, which this PR removes. The same comment in SelectedPlayerResolutionTest was updated.",
+   "fix": "Change it to `SettingsRepository.getLastSelectedPlayerId`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`savedTokenForState` reads `settings.savedLogin(it)?.token`, so the retry of an automatic login that got no reply still finds the token now saved under the user.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 861
+  },
+  {
+   "fact": "`getLastSelectedPlayerId` and `setLastSelectedPlayerId` with a server id have no callers other than MainDataSource, and both of its call sites were updated.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 641
+  },
+  {
+   "fact": "`ConnectionHistoryEntry.from` has one caller, and it passes the new `lastUsedAt` argument.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 201
+  },
+  {
+   "fact": "`attemptedLogin` is reset in `manualLogin` and before an OAuth grant is spent, so a refused manual or OAuth sign-in clears no saved token.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 286
+  }
+ ],
+ "unread": [],
+ "summary": "The Known servers list and the per-user tokens are well built and tested. A logout no longer survives an app restart, because the token is kept and the block on automatic sign-in lives only in memory; two comments also name removed functions.",
+ "request_id": "mobile-app-1523-push-979da2ce3e11",
+ "seconds": 300.46065831,
+ "credits": 149.94392
+}
