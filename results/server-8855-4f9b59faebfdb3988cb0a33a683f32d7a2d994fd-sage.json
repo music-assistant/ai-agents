@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4f9b59faebfdb3988cb0a33a683f32d7a2d994fd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 219,
+   "explanation": "The diff adds a second `# Runtime state` comment directly under the existing one, so the comment now appears twice in a row.",
+   "principle": "Only comment where code needs explaining; obvious or duplicated comments should be flagged.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+   "line": 994,
+   "explanation": "`send_full_state` gains `is_currently_active`, `intercept_if_no_one_active` and `strict`, and returns a bool, but its only caller (`_connect_state`) uses none of them. `update_player_state(interception=...)` and `update_volume_info(version=..., strict=...)` are also unused. Drop these parameters until something needs them.",
+   "principle": "Avoid speculative flexibility; keep the solution as simple as the problem needs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+   "line": 530,
+   "explanation": "Production `wait_connected` has a polling branch that exists only because test harnesses set `_connected` before `_ws`. The comment says so, which means test setup is shaping runtime code. Together with the new `_connected` property, `_connected_flag` and `_connected_event`, this is more machinery than an event-driven wait needs.",
+   "principle": "Prefer the simplest solution that works and keep code human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+   "line": 667,
+   "explanation": "The `update_volume_info` docstring describes internals: clamping, conversion to a ratio, and when local registration state gets updated. Callers only need to know what the method does and what it returns.",
+   "principle": "Docstrings should tell the caller what a method does, not describe its internals.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/constants.py",
+   "line": 69,
+   "explanation": "Inlining the named `YNISON_ERROR_REBALANCED` and `YNISON_ERROR_NOT_SERVED` constants as bare strings has nothing to do with volume sync or WebSocket hardening, and it makes the codes harder to read. The same goes for removing `after_current` from `insert_shuffle_indices` and `sync_state_from_eov`. These belong in a separate PR.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated refactors into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "server-8855-push-4f9b59faebfd",
+ "seconds": 140.290502992,
+ "credits": 75.1066
+}
