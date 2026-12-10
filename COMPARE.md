@@ -1,16 +1,12 @@
-# Compare, 2026-12-10 06:32 UTC
+# Compare, 2026-12-10 07:24 UTC
 
-- PRs compared: 58
+- PRs compared: 60
 - Carried over: 26
-- Verdicts agreeing: 26, differing: 6
-- Statuses agreeing: 25, differing: 7
+- Verdicts agreeing: 29, differing: 5
+- Statuses agreeing: 28, differing: 6
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
-| client#384 | verdict | ready to merge | - |
-| client#384 | status | needs maintainer attention | - |
-| client#384 | reviewed_head_sha | 5a138a66c1ed7a7833cca4ce34820b2a58ca891c | - |
-| client#384 | attention_since | 2026-12-10T02:48:46Z | - |
 | frontend#2896 | size | - | M |
 | frontend#2896 | badges | - | not reviewed on this head |
 | frontend#3171 | verdict | almost ready | - |
@@ -24,6 +20,10 @@
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
+| mobile-app#1522 | attention_since | 2026-12-10T06:07:53Z | 2026-12-10T05:07:50Z |
+| mobile-app#1522 | badges | maintainers merge | - |
+| mobile-app#1523 | badges | stacked on #1522 (base drop-cache-on-other-server) | - |
+| mobile-app#1525 | badges | maintainer to decide: real-device test needed?, stacked on #1523 (base known-servers) | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -70,11 +70,13 @@
 
 ## Actions
 
-Backport agreeing: 28, differing: 4
+Backport agreeing: 30, differing: 4
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
 | frontend#3607 | board offer | - | would do |
+| mobile-app#1523 | board offer | - | would do |
+| mobile-app#1525 | ask hardware | - | would do |
 | server#8855 | board offer | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
@@ -89,9 +91,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1336
-- mobile-app#1522
-- mobile-app#1523
-- mobile-app#1525
 - models#497
 - models#498
 - models#499
