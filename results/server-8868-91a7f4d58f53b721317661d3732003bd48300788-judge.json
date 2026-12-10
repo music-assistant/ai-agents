@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "91a7f4d58f53b721317661d3732003bd48300788",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`is_playable` only checks ready, not cancelled and no error. It doesn't check whether the buffer still holds the start the request reads from. `get_buffer` reuses a buffer only when `is_valid(seek_position_ms)` holds (audio_buffer.py:633). A seekable buffer drops played chunks once its window is full (audio_buffer.py:956, 60 s on MINIMAL). So a new leader that asks again for a track playing past that window skips the release, then opens a new source that waits for the slot the next track's buffer holds.",
+    "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+    "line": 527
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When no slot is needed, the ended ids are removed from the record without being released. A later request that needs a slot still runs `_release_unneeded_sources` (audio.py:4214-4222), which frees a buffer that holds a slot and that nothing uses or claims. So the slot isn't lost in normal use. Keeping the entries would be cleaner.",
+    "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+    "line": 198
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This stops a request for a track whose audio is already buffered from cancelling the next track's source. That happens when a speaker group gets a new leader on a one-stream provider such as Spotify. The approach is sound and the tests cover both request orders. One gap remains: the new check can say a buffer is playable when the stream can't actually reuse it.\n\n**Requested changes**\n\n1. [PROBLEM] `_opens_new_source` relies on `AudioBuffer.is_playable`, which ignores the position the request starts from (`music_assistant/controllers/streams/queue_stream_requests.py:527`). Once a seekable buffer's window is full, it drops played audio (60 s on the MINIMAL preset). `get_buffer` then turns the buffer down with `is_valid(seek_position_ms)` and opens a new source. Because the release was skipped, that source waits for the slot the next track's buffer still holds and can time out. Use the same rule as the `resumes` check in `audio.py:4214-4218`: no error and `is_valid` for the requested position. Apply it in `end_item_request` too.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+    "line": 527,
+    "body": "[PROBLEM] `is_playable` doesn't check that the buffer still holds the start this request reads from. Once a seekable buffer's window is full, it drops played chunks (60 s on MINIMAL). `get_buffer` then rejects it via `is_valid(seek_position_ms)` and opens a new source, which waits for the slot the next track still holds because the release was skipped. Use the same rule as the `resumes` check in `audio.py:4214-4218` (`not has_error and is_valid(position)`).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos speaker group",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Confirmed one problem: the new playable check ignores the requested start position, so the slot release can be skipped while a new source is still opened. A second, minor finding is not in the review, and there is no spec."
+ },
+ "request_id": "server-8868-issue-7571743779",
+ "seconds": 93.4168374269999,
+ "credits": 41.21292
+}
