@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f10ade054083b66cf2e17bafd55fa21b8d4c5734",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".claude/known-servers-design.md",
+   "line": 1,
+   "explanation": "This 201-line file is mostly a design proposal for issue #1493 (known servers, Keychain tokens, migration, UX), which is unrelated to the cache fix. It also mixes 'proposal, not implemented' with a 'Fix (done)' section, so it will drift as that work changes.",
+   "fix": "Move the proposal to the issue or its own PR. The architecture.md note is enough to document this fix."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "An Authenticated session always has a non-null serverInfo and user, so origin() is never null where MainDataSource reads it. The origin check only clears data when a previous origin exists and differs.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/utils/ConnectionData.kt",
+   "line": 33
+  },
+  {
+   "fact": "Settings is pushed on top of Main rather than replacing it, and Reconnecting and Backgrounded keep the current screen. So the new per-entry ViewModel stores only end when Main leaves the back stack (Disconnected or auth loss). A seamless reconnect keeps HomeScreenViewModel and the nested EntryViewModel.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 120
+  },
+  {
+   "fact": "Every test client passed to the Lyrics, Waveform and SendspinDelay repositories overrides sessionState. So the new init collectors never hit the TODO() getter of StubServiceClient.",
+   "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/data/FakeItemDetailsServiceClient.kt",
+   "line": 29
+  },
+  {
+   "fact": "clearAllData is private, and every caller is inside MainDataSource's session collector. Resetting cachedOrigin there only makes the next authenticated session start a new origin.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1110
+  }
+ ],
+ "unread": [],
+ "summary": "The fix clears the cache only when the server or user changes and keeps it on a re-connection. Only the bundled, unrelated design proposal is worth moving out (minor).",
+ "request_id": "mobile-app-1522-push-f10ade054083",
+ "seconds": 204.715664946,
+ "credits": 95.43366
+}
