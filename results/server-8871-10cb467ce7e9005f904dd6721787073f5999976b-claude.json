@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "10cb467ce7e9005f904dd6721787073f5999976b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared `musicbrainz` property returns the same `self.mass.get_provider(\"musicbrainz\")` lookup that every replaced call site used, so each caller gets the same provider or None as before.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 143
+  },
+  {
+   "fact": "`MetaDataController` includes `MetadataEnrichmentMixin`, so `mass.metadata.musicbrainz` exists on the real controller that every changed caller reaches.",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 115
+  },
+  {
+   "fact": "`get_provider` does not use `provider_type` at runtime, so dropping it in the AcoustID provider changes nothing.",
+   "file": "music_assistant/mass.py",
+   "line": 868
+  },
+  {
+   "fact": "Tests that still patch `mass.get_provider` for MusicBrainz, such as the same-name artist and folder-release harnesses, keep working. The shared test setup makes `metadata.musicbrainz` call `mass.get_provider` each time it is read.",
+   "file": "tests/conftest.py",
+   "line": 208
+  }
+ ],
+ "unread": [],
+ "summary": "A behavior-neutral change: every caller now gets MusicBrainz through `mass.metadata.musicbrainz`, which does the same lookup as before, and the README is updated. The type imports that remain are still used, the schema numbers are unchanged and no problems were found.",
+ "request_id": "server-8871-issue-7572098621",
+ "seconds": 68.76002509,
+ "credits": 40.46228
+}
