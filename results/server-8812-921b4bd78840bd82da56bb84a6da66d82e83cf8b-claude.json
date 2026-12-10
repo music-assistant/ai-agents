@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "921b4bd78840bd82da56bb84a6da66d82e83cf8b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+   "line": 837,
+   "explanation": "Every sync that can reach MusicBrainz runs the Various Artists query again, then reads the cache entry of each such folder and the stored outcome of each of its albums. That happens even after all of them were settled in an earlier sync. In a large library of compilations, this work repeats on every sync and grows with the library, although the description says these albums are checked once.",
+   "fix": "Do this check once only, behind a flag that is set and then cleared, as CONF_VARIOUS_ARTISTS_REREAD_DUE already does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PR changes only files in the filesystem_local provider and its tests. The only caller of _album_from_folder, whose signature changed, is the updated call in _parse_track_impl.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3487
+  },
+  {
+   "fact": "FolderRelease.fill now adds the album only when the file has no album tag. Before, it was called only for files without an album tag, so the old behavior stays the same.",
+   "file": "music_assistant/providers/filesystem_local/folder_release.py",
+   "line": 182
+  },
+  {
+   "fact": "The new outcomes are kept in new provider cache categories (12 and 13) and no table changes, so neither DB_SCHEMA_VERSION needs a bump. Both are unchanged.",
+   "file": "music_assistant/providers/filesystem_local/constants.py",
+   "line": 220
+  }
+ ],
+ "unread": [],
+ "summary": "The change stays inside the Local files provider, has broad tests and keeps the README up to date. The one optional point is that the Various Artists check repeats on every sync.",
+ "request_id": "server-8812-issue-7570300948",
+ "seconds": 224.15418003500002,
+ "credits": 86.7483
+}
