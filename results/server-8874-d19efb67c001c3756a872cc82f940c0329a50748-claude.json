@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d19efb67c001c3756a872cc82f940c0329a50748",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_search_matching.py",
+   "line": 1,
+   "explanation": "This new file is a full copy of `music_assistant/controllers/music/helpers.py` and contains no test functions. As a result, the fuzzy matching, number-word normalization and the `KeyError` fix have no tests, even though the description says tests were expanded.",
+   "fix": "Replace the copied module with real tests that import the helpers. Cover `normalize_number_words` (including \"two forty thousand\"), `number_search_variants` and `fuzzy_search_items`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 950,
+   "explanation": "The \" - \" skip only covers tracks, but album search also treats \"artist - title\" as two parts (albums.py:292). For an album missing from the library, `get_item_by_name` searches \"Coldplay - Parachutes\", and the fuzzy pass can return another artist's \"Parachutes\". `sort_search_result` scores it the same as the real album, and since it comes first, the wrong album can play.",
+   "fix": "Skip the fuzzy pass for any query that contains \" - \", not only for tracks."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Library search callers in metadata/radio.py check every result with `compare_strings` on artist and name, so extra fuzzy results can't be taken as a match.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 597
+  },
+  {
+   "fact": "`_get_covered_media_types` counts a library result as covering a search only when its name nearly matches the query, so fuzzy hits don't suppress provider searches.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3735
+  },
+  {
+   "fact": "Filesystem items are stored with `in_library=True` mappings, so the new `in_library_only` filter in the provider's search drops nothing.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3432
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier crash and the track \"artist - title\" issue are fixed. Two problems remain: the new test file is a copy of helpers.py with no tests, and the \"artist - title\" skip doesn't cover album searches.",
+ "request_id": "server-8874-push-d19efb67c001",
+ "seconds": 196.73361731600002,
+ "credits": 94.23826
+}
