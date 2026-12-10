@@ -1,0 +1,166 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "47f1bec2240c199da6cab81883dbfb1bfc5caad9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "With an 'artist - title' query and no exact hit, the fuzzy pass scores the whole query against the item name. 'coldplayyellow' shares 4 trigrams with 'yellow', which meets the minimum of 4, and WRatio's partial score is about 90, so another artist's 'Yellow' is returned. In global search, sort_search_result gives that library item the same score as the provider's Coldplay track (library bonus vs artist bonus), and it comes first.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 967
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "For words like 'two forty thousand', `.get(number_words[2], 0)` returns 0 for the scale word, so the guard passes, and line 257 then raises KeyError on `_NUMBER_WORD_VALUES['thousand']`. This runs on the query in number_search_variants and on candidate names in fuzzy_search_items, so the whole library search fails.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 252
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Ranking by overlap with a bounded LIMIT is the design asked for in the previous review and accepted in the recheck. The extra instr() cost is one SQLite pass over the FTS hits, and it only runs when the exact search comes back short.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 209
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The re-fetch is a gather bounded by the remaining per-type limit against the local DB. The project standard explicitly allows a bounded gather of independent calls. Batching would be nicer but isn't required.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 977
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new public method and helpers have one-line docstrings with no :param: entries.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 936
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The test asserts SQL substrings, and the next test already checks the behaviour against SQLite.",
+    "file": "tests/controllers/music/test_search_matching.py",
+    "line": 22
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Skip the fuzzy pass when the exact search already filled the limit.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277522"
+    ],
+    "settled_by": [
+     "pullreview-6278223996"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy candidates were an unsorted, capped OR over all trigrams; rank them or require a minimum overlap.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277574"
+    ],
+    "settled_by": [
+     "pullreview-6279520402"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy and number matching belong in the library search in controllers/music, not in raw SQL in the filesystem provider.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277587"
+    ],
+    "settled_by": [
+     "pullreview-6279520402"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "num2words and rapidfuzz should not be core dependencies if only the provider uses them.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277606"
+    ],
+    "settled_by": [
+     "pullreview-6279520402"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The fuzzy candidate query ran with no cap (limit=0) and could load most of a table.",
+    "raised_by": [
+     "pullreview-6279520402",
+     "review-4872080778"
+    ],
+    "settled_by": [
+     "issue-7586997854"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @WeZyBugFix! This version adds typo-tolerant matching and number-word normalization to the shared library search. Voice requests like \"twenty one pilots\" or \"Hoodie Ellen\" can now find library items. The earlier points are fixed, and the candidate query is now ranked and capped. Two issues are left: one can crash a search, and one can make a voice request play the wrong song.\n\n**Requested changes**\n\n1. [PROBLEM] `normalize_number_words` raises `KeyError` when the third word is a scale word, such as \"two forty thousand\" (`music_assistant/controllers/music/helpers.py:252`). `.get(..., 0)` returns 0 for `thousand`, so the guard passes, and line 257 then looks the word up directly. Because this runs on the query and on candidate names, a single such name or query makes the whole library search fail.\n2. [PROBLEM] For an \"artist - title\" query, exact library search needs both parts to match, but the fuzzy fallback scores the whole query against the item name only (`music_assistant/controllers/music/media/base.py:967`). So \"Coldplay - Yellow\" returns a local \"Yellow\" by another artist. `sort_search_result` then gives it the same score as the provider's real Coldplay track, and it comes first, so a voice request plays the wrong song. Skip the fuzzy pass when the query contains \" - \", or score only the title part and check the artist part against the item's artists.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 252,
+    "body": "[PROBLEM] For a scale word like `thousand` in third position, `.get(..., 0)` returns 0, so this passes, and the lookup below then raises `KeyError`. With a default of 10, such phrases go to the general parser instead.",
+    "suggestion": "            and (len(number_words) == 2 or _NUMBER_WORD_VALUES.get(number_words[2], 10) < 10)"
+   },
+   {
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 967,
+    "body": "[PROBLEM] An \"artist - title\" query is scored here against the item name alone, so \"Coldplay - Yellow\" matches another artist's \"Yellow\" (WRatio partial score about 90). In global search it then ties with the provider's real track and comes first. Skip the fuzzy pass for \" - \" queries, or score only the title part and check the artist part against the item's artists.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems are left: a KeyError in number-word normalization that can break library search, and the fuzzy fallback ignoring the artist part of 'artist - title' queries, so the wrong track can play."
+ },
+ "request_id": "server-8874-push-47f1bec2240c",
+ "seconds": 213.31524890100002,
+ "credits": 85.46818
+}
