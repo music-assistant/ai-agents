@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "18b53ce9cfbfcd2307d05c847ba60ee20e0af85c",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`group_listing` is a new keyword-only option that defaults to True in `aggregate_query`, `ProviderProxyController.aggregate`, `aggregate_scope` and `aggregate_answer`. Only `_album_by_release_id` passes False, so every other aggregate caller (enrichment.py, albums.py:1458/1540, tracks.py, musicbrainz provider.py) sends the same query as before.",
+   "file": "music_assistant/controllers/provider_proxy/aggregate.py",
+   "line": 76
+  },
+  {
+   "fact": "The scope that leaves out the listing closes once `get_release_details` returns, before `_album_of_release` runs. No later lookup uses the shorter aggregate, and a request it doesn't hold still goes to the mirror.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1769
+  }
+ ],
+ "unread": [],
+ "summary": "I found no problems. The new `group_listing` option defaults to the old behavior everywhere, and only the open by release id sends `listing=0`. That open reads only the release. The change is covered by tests and documented, and needs no schema bump.",
+ "request_id": "server-8705-issue-7588477663",
+ "seconds": 34.521796800999994,
+ "credits": 21.57356
+}
