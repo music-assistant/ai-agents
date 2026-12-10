@@ -3,7 +3,7 @@
 
 Runs every five minutes, and on the support-wake event the relay in support sends, from support-router.yml. A new issue, a
 reporter's reply, a body edit by the reporter and a Team comment that mentions Bot-MArley each make a request; `stop` and `start`
-from the Team mute and unmute an issue. A reporter's comment on an issue the sweep auto-closed reopens it, and is then a reply. No AI here, and no issue text leaves it: a request carries only numbers, logins, comment
+from a maintainer mute and unmute an issue. A reporter's comment on an issue the sweep auto-closed reopens it, and is then a reply. No AI here, and no issue text leaves it: a request carries only numbers, logins, comment
 IDs and fixed words. Requests go pending, then started, and end by their entry in responses/support-{n}.json.
 
 Environment:
@@ -37,7 +37,7 @@ TOLD = ("issue", "event", "request_id", "comments", "requested_by")  # what a di
 MAX_COMMENTS = 50  # the newest comments a dispatch names, so a flood can't outgrow the dispatch input
 MAX_STARTS_PER_HOUR = 30
 MAX_STARTS_PER_ISSUE_PER_HOUR = 3
-MAX_STARTS_PER_REQUESTER_PER_HOUR = 3  # for a requester outside the Team
+MAX_STARTS_PER_REQUESTER_PER_HOUR = 3  # for a requester who isn't a maintainer
 STARTED_TTL = timedelta(hours=24)
 SETTLE = timedelta(minutes=2)  # how old a request's newest event must be before it starts, so a burst makes one run
 UNFINISHED = "Bot-MArley couldn't finish answering these support issues:"
@@ -67,9 +67,9 @@ def main():
     triage, bot, state_token = os.environ["GITHUB_REPOSITORY"], os.environ["BOT_TOKEN"], os.environ["STATE_TOKEN"]
     store = Store(triage, state_token)
     state = store.state
-    team, leads = pr.team_list(triage, state_token), pr.leads_list(triage, state_token)
+    team = pr.team_list(triage, state_token)
     reopen_auto_closed(state, bot)
-    state["last_seen"] = route_issues(state, bot, team, leads, support_since()).isoformat()
+    state["last_seen"] = route_issues(state, bot, team, support_since()).isoformat()
     store.save()
     unfinished = follow(state, triage, state_token)
     state["starts"] = [s for s in state["starts"] if pr.parse_time(s["time"]) > NOW - timedelta(hours=1)]
@@ -153,7 +153,7 @@ def reopen(issue, token):
     return done is not None
 
 
-def route_issues(state, token, team, leads, opened_after):
+def route_issues(state, token, team, opened_after):
     """Route the open issues updated since last_seen, oldest first. Returns how far last_seen may move: to now, or to the last issue
     handled before the first that failed or couldn't be listed."""
     reached, since = since_of(state)
@@ -169,7 +169,7 @@ def route_issues(state, token, team, leads, opened_after):
             labels = {label["name"] for label in issue.get("labels", [])}
             try:
                 if "pull_request" not in issue and issue["state"] == "open" and not labels & SKIP_LABELS:
-                    route_issue(state, issue, since, token, team, leads, opened_after)
+                    route_issue(state, issue, since, token, team, opened_after)
             except Exception as err:
                 log(f"warning: couldn't route support#{issue['number']}: {err}")
                 failed = True
@@ -180,8 +180,8 @@ def route_issues(state, token, team, leads, opened_after):
         page += 1
 
 
-def route_issue(state, issue, since, token, team, leads, opened_after):
-    """Diff one issue against support.json: apply the Team's stop and start, then make at most one request of what is new.
+def route_issue(state, issue, since, token, team, opened_after):
+    """Diff one issue against support.json: apply the maintainers' stop and start, then make at most one request of what is new.
     opened_after: SUPPORT_SINCE, or None."""
     number, reporter = issue["number"], issue["user"]["login"].lower()
     record = state["issues"].get(str(number))
@@ -213,7 +213,7 @@ def route_issue(state, issue, since, token, team, leads, opened_after):
         if handled:  # also what came in earlier runs since the last request
             context = [c for c in pr.paged(f"repos/{pr.ORG}/{REPO}/issues/{number}/comments", token)
                        if c["id"] > handled and not pr.is_bot(c.get("user")) and not command_of(c, team)]
-        comments = [{"id": c["id"], "by": c["user"]["login"], "role": role(c["user"]["login"], reporter, team, leads)}
+        comments = [{"id": c["id"], "by": c["user"]["login"], "role": role(c["user"]["login"], reporter, team)}
                     for c in sorted(context, key=lambda c: c["id"])]
         ref = sha[:12] if event in ("new", "edited") else str(comments[-1]["id"])
         # The body's last change is no later than the issue's updated_at
@@ -317,7 +317,7 @@ def start(store, team):
 
 
 def held(request, starts, team):
-    """Whether a limit keeps a request from starting now. team: the Team's logins, in lower case."""
+    """Whether a limit keeps a request from starting now. team: the maintainers' logins, in lower case."""
     recent = [s for s in starts if pr.parse_time(s["time"]) > NOW - timedelta(hours=1)]
     by = requester(request)
     return (len(recent) >= MAX_STARTS_PER_HOUR
@@ -349,7 +349,7 @@ def dispatch(request, token):
 
 
 def command_of(comment, team):
-    """`stop` or `start` when a Team member's comment is that command, else None."""
+    """`stop` or `start` when a maintainer's comment is that command, else None."""
     if login_of(comment) not in team:
         return None
     name = pr.find_command(comment.get("body") or "")
@@ -381,8 +381,8 @@ def login_of(comment):
     return comment["user"]["login"].lower()
 
 
-def role(login, reporter, team, leads):
-    found = pr.role_of(login, reporter, team, leads)
+def role(login, reporter, team):
+    found = pr.role_of(login, reporter, team)
     return "reporter" if found == "author" else found
 
 

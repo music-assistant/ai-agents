@@ -259,11 +259,11 @@ def test_main_fails_without_its_names(monkeypatch, capsys):
 # ---- the judge's answer ----
 
 IDS = ["A1", "A2", "B1", "C1"]
-COMMENTS = {"issue-5": "lead", "review-6": "maintainer", "pullreview-7": "author", "issue-8": "other", "issue-9": "you"}
+COMMENTS = {"issue-5": "maintainer", "review-6": "maintainer", "pullreview-7": "author", "issue-8": "other", "issue-9": "you"}
 NAMES = {"no-schema-bump-for-frontend-only-commands"}
 CANDIDATE = {"comment": "issue-5", "name": "keep-providers-small", "description": "Keep each provider to one module.", "strength": "prefer",
              "body": "A provider lives in one module unless it is large.", "why": "Small providers are easier to review.",
-             "reason": "A lead stated it as a rule for every provider."}
+             "reason": "A maintainer stated it as a rule for every provider."}
 JUDGED = {
     "decisions": [{"ids": ["A1", "B1"], "decision": "confirmed", "severity": "problem", "reason": "Nothing guards it.", "file": "a.py", "line": 3},
                   {"ids": ["A2"], "decision": "downgraded", "severity": "minor", "reason": "Rare.", "file": "a.py", "line": None},
@@ -384,10 +384,10 @@ REFUSED = [
     (judged(("review",), "As grok.md asks."), "no text may name"),
     (judged(("summary",), "Per SAGE.md."), "no text may name"),
     # memory candidates
-    (judged(("memory_candidates", 0, "comment"), "pullreview-7"), "lead's or maintainer's comment"),
-    (judged(("memory_candidates", 0, "comment"), "issue-8"), "lead's or maintainer's comment"),
-    (judged(("memory_candidates", 0, "comment"), "issue-9"), "lead's or maintainer's comment"),
-    (judged(("memory_candidates", 0, "comment"), "issue-1"), "lead's or maintainer's comment"),
+    (judged(("memory_candidates", 0, "comment"), "pullreview-7"), "maintainer's comment"),
+    (judged(("memory_candidates", 0, "comment"), "issue-8"), "maintainer's comment"),
+    (judged(("memory_candidates", 0, "comment"), "issue-9"), "maintainer's comment"),
+    (judged(("memory_candidates", 0, "comment"), "issue-1"), "maintainer's comment"),
     (judged(("memory_candidates", 0, "name"), "no-schema-bump-for-frontend-only-commands"), "a memory candidate's name"),
     (judged(("memory_candidates", 0, "name"), "Keep_Small"), "a memory candidate's name"),
     (judged(("memory_candidates", 0, "name"), "a" * 81), "a memory candidate's name"),
@@ -576,7 +576,7 @@ def test_the_judge_is_asked_with_its_prompt_limit_and_check(judge_box, monkeypat
     assert check(good) == []
     assert error("every finding's ID") in check(JUDGED)
     assert error("a memory candidate's name") in check(judged(("memory_candidates", 0, "name"), "no-schema-bump-for-frontend-only-commands"))
-    assert error("lead's or maintainer's comment") in check(judged(("memory_candidates", 0, "comment"), "pullreview-7"))
+    assert error("maintainer's comment") in check(judged(("memory_candidates", 0, "comment"), "pullreview-7"))
 
 
 @pytest.mark.parametrize("status, code", [("ok", 0), ("timeout", 1), ("bad-shape", 1)])
@@ -586,7 +586,7 @@ def test_the_command_says_whether_the_judge_answered(judge_box, monkeypatch, sta
 
 
 BAD_BOXES = [("legs.json", json.dumps(RUN)), ("legs.json", json.dumps({"findings": [{"letter": "A", "status": "ok", "findings": [{"x": 1}]}]})),
-             ("legs.json", "not json"), ("comments.json", json.dumps({"issue-5": "lead"})), ("comments.json", json.dumps([{"id": 5, "role": "lead"}])),
+             ("legs.json", "not json"), ("comments.json", json.dumps({"issue-5": "maintainer"})), ("comments.json", json.dumps([{"id": 5, "role": "maintainer"}])),
              ("model.txt", None), ("legs.json", None)]
 
 
@@ -657,7 +657,7 @@ RULES = [
     # verdict and text
     "almost-ready", "not-ready-yet", "ready to merge", "[CRITICAL]", "[PROBLEM]", "suggestion", "inline",
     # memory candidates
-    "memory_candidates", "Usually there are none", "A waiver of one point on this PR is not a rule", "`lead` or `maintainer`", "must", "prefer",
+    "memory_candidates", "Usually there are none", "A waiver of one point on this PR is not a rule", "by a `maintainer`", "must", "prefer",
     "wont-support",
     # one voice
     "One voice", "letters", "never put", "IDs",
@@ -690,7 +690,7 @@ def test_the_example_object_passes_judge_errors():
     example = json.loads(block)
     ids = [i for decision in example["decisions"] for i in decision["ids"]]
     comments = {name: "maintainer" for point in example["human_points"] for name in point["raised_by"] + point["settled_by"]}
-    comments |= {candidate["comment"]: "lead" for candidate in example["memory_candidates"]}
+    comments |= {candidate["comment"]: "maintainer" for candidate in example["memory_candidates"]}
     comments |= {name: "author" for name in example["hardware"]["evidence"] if name != "body"}
     assert review_answer.judge_errors(example, ids, comments, set()) == []
 

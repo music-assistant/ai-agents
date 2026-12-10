@@ -48,7 +48,7 @@ from sandbox_check import RemovalRefused, check_plain  # noqa: E402
 REPO, SERVER = "support", f"{pr.ORG}/server"
 BARE_REF = re.compile(r"(?<![\w/#\[-])#(\d+)\b")
 EVENTS = ("new", "edited", "reply", "team")
-ROLES = ("lead", "maintainer", "reporter", "other")
+ROLES = ("maintainer", "reporter", "other")
 LOGIN = r"[A-Za-z0-9][A-Za-z0-9-]*"
 MODULES = ("config", "template", "attachments", "diagnostics", "logscan", "analyze", "versioncheck", "providers", "embeddings",
            "retrieval", "similar", "models", "gh")
@@ -89,14 +89,14 @@ def gather(request, box, token, models_token):
     if issue is None:
         raise RuntimeError("the issue can't be found")
     comments = rg.again(lambda: list(pr.paged(f"repos/{pr.ORG}/{REPO}/issues/{number}/comments", token)))
-    team, leads = rg.again(pr.team_list, triage, token), rg.again(pr.leads_list, triage, token)
+    team = rg.again(pr.team_list, triage, token)
     reporter, labels = rg.login_of(issue.get("user")), [str((label or {}).get("name")) for label in issue.get("labels") or []]
     kind = ma.template.form_kind(labels)
     muted = rg.again(support_router.Store, triage, token).state["issues"].get(str(number), {}).get("muted")
     found = support_status.find(comments)
     status, status_id = (support_status.parse(found["body"]), found["id"]) if found else ({}, None)
     people = list(dict.fromkeys([reporter] + [rg.login_of(c.get("user")) for c in comments if not pr.is_bot(c.get("user"))]))
-    record = {"issue": number, "reporter": reporter, "team": sorted(team), "leads": sorted(leads), "people": people, "codeowners": [],
+    record = {"issue": number, "reporter": reporter, "team": sorted(team), "people": people, "codeowners": [],
               "provider_labels": [], "repo_labels": [], "status_comment_id": status_id, "body_sha": body_hash(issue.get("body")),
               "write": issue.get("state") == "open" and not muted and not set(labels) & support_router.SKIP_LABELS and kind != "translation"}
     if not record["write"]:
@@ -110,7 +110,7 @@ def gather(request, box, token, models_token):
     text = f"# support#{number}, by @{reporter}\n\n## Title\n\n{rg.quoted(title)}\n\n## Body\n\n{rg.quoted(body)}\n"
     put(box, "issue.md", text if len(text) <= MAX_ISSUE else text[:MAX_ISSUE - len(CUT)] + CUT)
     put(box, "edits.md", optional(lambda: edits_text(number, body, status.get("body"), token)))
-    put(box, "thread.md", thread_text([f"## comment-{c['id']} by {rg.login_of(c.get('user'))} ({role(c.get('user'), reporter, team, leads)})\n"
+    put(box, "thread.md", thread_text([f"## comment-{c['id']} by {rg.login_of(c.get('user'))} ({role(c.get('user'), reporter, team)})\n"
                                        f"{rg.quoted(c.get('body'))}\n" for c in comments]))
     said = [c.get("body") or "" for c in comments if rg.login_of(c.get("user")) == reporter]
     diag, log = attachment(ma, said[::-1] + [body])
@@ -195,8 +195,8 @@ def load_request(text):
     return request
 
 
-def role(user, reporter, team, leads):
-    found = rg.role(user, reporter, team, leads)
+def role(user, reporter, team):
+    found = rg.role(user, reporter, team)
     return "reporter" if found == "author" else found
 
 

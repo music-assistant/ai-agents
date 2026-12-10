@@ -4,7 +4,7 @@ run from support-daily.yml. No model runs here.
 
 ma_triage is support's, read-only here, so the sweep is adapted while it runs: its posts start with poll_replies.WRITER_NOTE and drop
 the App's footer, keeping its reminder marker; Bot-MArley's comments don't count as the reporter's activity; and it skips the issues
-muted in support.json and those whose status waits on the Team or on Bot-MArley.
+muted in support.json and those whose status waits on the maintainers or on Bot-MArley.
 
 Environment:
   BOT_TOKEN          Bot-MArley's token: reads support's issues, posts, labels and closes
@@ -27,7 +27,7 @@ import support_router  # noqa: E402
 import support_status  # noqa: E402
 from support_gather import load_ma_triage  # noqa: E402
 
-SKIPPED = {"team": "waiting on the Team", "marley": "waiting on Bot-MArley"}
+SKIPPED = {"team": "waiting on the maintainers", "marley": "waiting on Bot-MArley"}
 
 
 def main():

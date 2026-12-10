@@ -363,8 +363,8 @@ def test_a_draft_request_needs_the_pr_to_say_it_wasnt_tried():
 
 
 def test_team_members_and_bots_are_never_moved_to_draft():
-    assert drafting(pull(body=HARDWARE["body"], user={"login": "Alice"})) == ["Team members' and bots' PRs are never moved to draft"]
-    assert drafting(pull(body=HARDWARE["body"], user={"login": "x[bot]"})) == ["Team members' and bots' PRs are never moved to draft"]
+    assert drafting(pull(body=HARDWARE["body"], user={"login": "Alice"})) == ["Maintainers' and bots' PRs are never moved to draft"]
+    assert drafting(pull(body=HARDWARE["body"], user={"login": "x[bot]"})) == ["Maintainers' and bots' PRs are never moved to draft"]
 
 
 def test_a_pr_isnt_moved_to_draft_twice_or_when_its_head_moved():
@@ -373,11 +373,11 @@ def test_a_pr_isnt_moved_to_draft_twice_or_when_its_head_moved():
 
 
 def test_an_unreadable_team_list_is_refused():
-    assert drafting(team={"alice"}) == ["couldn't read the Team list from CLAUDE.md"]
+    assert drafting(team={"alice"}) == ["couldn't read the Maintainers list from CLAUDE.md"]
 
 
 def test_the_team_is_the_last_line_of_its_section():
-    assert pc.team_of("# X\n\n## Team\nThe maintainers.\n\nAlice, bob\n\n## Leads\nx\n") == {"alice", "bob"}
+    assert pc.team_of("# X\n\n## Maintainers\nThe maintainers.\n\nAlice, bob\n\n## Models\nx\n") == {"alice", "bob"}
 
 
 # Posting

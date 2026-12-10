@@ -8,7 +8,7 @@ from datetime import timedelta
 
 import poll_replies as pr
 
-CLAUDE = "# CLAUDE.md\n\n## Team\nThe maintainers.\n\nalice, bob\n\n## Leads\nThe leads.\n\nalice\n\n## How to review\n- Be realistic.\n\n## Posting to GitHub\nNo.\n"
+CLAUDE = "# CLAUDE.md\n\n## Maintainers\nThe maintainers.\n\nalice, bob\n\n## How to review\n- Be realistic.\n\n## Posting to GitHub\nNo.\n"
 METHODS = ("GET ", "POST ", "PUT ", "PATCH ", "DELETE ")
 
 

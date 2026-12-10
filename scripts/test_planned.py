@@ -576,7 +576,7 @@ def test_frontend_merge_waits_for_its_required_checks():
 def test_merge_request_on_unapproved_frontend_head_refused():
     key, f = merging_on("frontend", reviews=[approval(BOT, head="b" * 40)], checks=FRONTEND_GREEN)
     [item] = planned.plan(key, f)
-    assert planned.is_note(item) and item["detail"] == "waiting: the head isn't approved by Bot-MArley or a Team member yet"
+    assert planned.is_note(item) and item["detail"] == "waiting: the head isn't approved by Bot-MArley or a maintainer yet"
 
 
 def test_models_merge_waits_for_every_check():

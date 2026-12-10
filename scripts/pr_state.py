@@ -52,7 +52,7 @@ def spec_of(judge):
 
 
 def team_approvals(reviews, head, team):
-    """The approvals of the head that still stand: each Team member's latest review on it that isn't a comment, if it is APPROVED."""
+    """The approvals of the head that still stand: each maintainer's latest review on it that isn't a comment, if it is APPROVED."""
     latest, team = {}, {name.lower() for name in team}
     for r in sorted(reviews, key=lambda r: r.get("submitted_at") or ""):
         if r.get("commit_id") == head and login_of(r) in team and r.get("state") != "COMMENTED":

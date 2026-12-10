@@ -181,7 +181,7 @@ def test_a_team_comment_starts_nothing_unless_it_mentions_the_bot(fake):
     route(fake, minutes=10)
     assert sent(fake)[1] == ("support-7404-team-63", 1)
     assert told(fake)[1]["comments"] == [{"id": 61, "by": "erin", "role": "other"}, {"id": 62, "by": "bob", "role": "maintainer"},
-                                         {"id": 63, "by": "alice", "role": "lead"}]
+                                         {"id": 63, "by": "alice", "role": "maintainer"}]
     assert told(fake)[1]["requested_by"] == "alice"
 
 
@@ -374,7 +374,7 @@ def test_a_dispatch_carries_no_comment_text(fake):
     request = inputs["request"]  # the fake checked every input is a string, then read the base64
     assert list(request) ==["issue", "event", "request_id", "comments", "requested_by"]
     assert type(request["issue"]) is int and request["event"] in ("new", "edited", "reply", "team")
-    assert all(set(c) == {"id", "by", "role"} and type(c["id"]) is int and c["role"] in ("lead", "maintainer", "reporter", "other")
+    assert all(set(c) == {"id", "by", "role"} and type(c["id"]) is int and c["role"] in ("maintainer", "reporter", "other")
                for c in request["comments"])
     assert request["requested_by"] is None or isinstance(request["requested_by"], str)
     assert "ghp_x" not in json.dumps(inputs) + json.dumps(request) and "evil" not in json.dumps(request)

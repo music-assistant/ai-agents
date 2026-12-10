@@ -77,14 +77,14 @@ jobs:
           gh api "repos/music-assistant/$REPO/pulls/$PR" -H "Accept: application/vnd.github.diff" > pr.diff
           gh api "repos/$GITHUB_REPOSITORY/contents/CLAUDE.md" -H "Accept: application/vnd.github.raw" > ../triage-claude.md
           sed -n '/^## How to review/,/^## /p' ../triage-claude.md > guidelines.md
-          # The spec is the issue body plus the Team members' comments (the Team list is in CLAUDE.md)
-          team=$(sed -n '/^## Team/,/^## /p' ../triage-claude.md | grep -E '^[A-Za-z0-9-]+(, [A-Za-z0-9-]+)+$' | tr -d ' ')
+          # The spec is the issue body plus the maintainers' comments (the Maintainers list is in CLAUDE.md)
+          team=$(sed -n '/^## Maintainers/,/^## /p' ../triage-claude.md | grep -E '^[A-Za-z0-9-]+(, [A-Za-z0-9-]+)+$' | tr -d ' ')
           : > spec.md
           for n in ${BACKLOG//,/ }; do
             gh api "repos/music-assistant/backlog/issues/$n" --jq '"# backlog#\(.number): \(.title)\n\n\(.body // "")\n"' >> spec.md
             gh api "repos/music-assistant/backlog/issues/$n/comments?per_page=100" \
               | jq -r --arg team "$team" '($team | split(",")) as $t | .[] | select(.user.login as $u | $t | index($u))
-                  | "## Comment by Team member @\(.user.login), \(.created_at)\n\n\(.body)\n"' >> spec.md
+                  | "## Comment by maintainer @\(.user.login), \(.created_at)\n\n\(.body)\n"' >> spec.md
           done
           # The repo's own review instructions, from the base branch: the PR can't change what it's reviewed against
           base=$(gh api "repos/music-assistant/$REPO/pulls/$PR" --jq .base.ref)
@@ -179,7 +179,7 @@ jobs:
             cat > prompt.txt <<'EOF'
           Review a pull request against the project's established standards. Read standards.md (the
           standards and the review protocol), guidelines.md (how to review), pr.md (title and description),
-          spec.md (the requirements it should meet, with the Team members' comments, which are part of the
+          spec.md (the requirements it should meet, with the maintainers' comments, which are part of the
           spec; may be empty) and the WHOLE of pr.diff.
           repo/ is the repository at the PR's head commit (missing if it couldn't be fetched; then review the
           diff alone). Read each changed file there in full, not only its hunks, and search repo/ with the grep tool for the
@@ -209,7 +209,7 @@ jobs:
           else
           cat > prompt.txt <<'EOF'
           Review a pull request. Read guidelines.md (how to review), pr.md (title and description),
-          spec.md (the requirements it should meet, with the Team members' comments, which are part of the
+          spec.md (the requirements it should meet, with the maintainers' comments, which are part of the
           spec; may be empty) and the WHOLE of pr.diff.
           repo/ is the repository at the PR's head commit (missing if it couldn't be fetched; then review the
           diff alone). Read each changed file there in full, not only its hunks, and search repo/ with the grep tool for the

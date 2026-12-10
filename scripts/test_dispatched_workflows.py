@@ -226,7 +226,7 @@ repo, head, number = os.environ["REPO"], os.environ["HEAD_SHA"], os.environ["PR"
 team = team_list(os.environ["GITHUB_REPOSITORY"], os.environ["STATE_TOKEN"])
 problems = []
 if len(team) < 5:
-    problems.append("couldn't read the Team list from CLAUDE.md")
+    problems.append("couldn't read the Maintainers list from CLAUDE.md")
 if pr["state"] != "open" or pr.get("draft"):
     problems.append("PR must be open and not a draft")
 if pr["head"]["sha"] != head:
@@ -244,7 +244,7 @@ else:
     else:
         problems += merge_refusals(merge["by"], pr, files, base_manifest, head_manifest, team,
                                    permission.get("permission") == "admin")
-# An approval of this exact commit, by Bot-MArley or a Team member
+# An approval of this exact commit, by Bot-MArley or a maintainer
 approvers = sorted({r["user"]["login"] for r in reviews
                     if r.get("state") == "APPROVED" and r.get("commit_id") == head and r.get("user")
                     and (r["user"]["id"] == BOT_ID or r["user"]["login"].lower() in team)})

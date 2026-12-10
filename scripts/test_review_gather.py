@@ -275,7 +275,7 @@ def test_what_the_judge_is_checked_against_is_kept_outside_the_box_too(box, orig
 def test_the_box_holds_these_files_and_no_git(box, origin, gh):
     gathered = gather(box)
     assert gathered == {"reused": {}, "forced_out": [], "head": origin.head, "merged": True, "conflicts": [], "mode": "full", "reason": "no earlier full review", "lines": 300,
-                        "limits": review_gather.limits_of(300, 1), "sage_standards": True, "comments": [{"id": "issue-5", "role": "lead"}], "rule_names": [],
+                        "limits": review_gather.limits_of(300, 1), "sage_standards": True, "comments": [{"id": "issue-5", "role": "maintainer"}], "rule_names": [],
                         "base_only": False, "schema": {}, "backport_applies": None}
     assert {path.name for path in box.iterdir()} == FILES
     assert not [path for path in box.rglob(".git")]
@@ -300,8 +300,8 @@ def test_everything_is_in_the_conversation_and_comments_json_names_each_with_its
     gh.reviews[KEY] = [{"id": 8, "user": BOT, "body": "A review.", "state": "COMMENTED", "submitted_at": pr.NOW.isoformat(), "commit_id": OLD}]
     gather(box)
     talk = read(box, "conversation.md")
-    assert "asked.md" not in talk and "## issue-5, @alice (lead)" in talk and "## review-7, @bob (maintainer)" in talk
-    assert json.loads(read(box, "comments.json")) == [{"id": "issue-5", "role": "lead"}, {"id": "issue-6", "role": "author"},
+    assert "asked.md" not in talk and "## issue-5, @alice (maintainer)" in talk and "## review-7, @bob (maintainer)" in talk
+    assert json.loads(read(box, "comments.json")) == [{"id": "issue-5", "role": "maintainer"}, {"id": "issue-6", "role": "author"},
                                                        {"id": "review-7", "role": "maintainer"}, {"id": "pullreview-8", "role": "you"}]
 
 
@@ -313,7 +313,7 @@ def test_spec_holds_the_backlog_items_with_only_the_teams_comments(box, gh):
     gather(box)
     spec = read(box, "spec.md")
     assert spec.startswith("# backlog#3: Queue things\n\n> - [ ] a requirement\n")
-    assert "## Comment by Team member @Alice, 2026-11-01T00:00:00Z\n\n> Final decision: X" in spec and "mallory" not in spec and "Do Y" not in spec
+    assert "## Comment by maintainer @Alice, 2026-11-01T00:00:00Z\n\n> Final decision: X" in spec and "mallory" not in spec and "Do Y" not in spec
 
 
 def regather(box):

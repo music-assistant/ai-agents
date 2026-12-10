@@ -1,5 +1,5 @@
 Review a pull request. Read guidelines.md (how to review), pr.md (title and description),
-spec.md (the requirements it should meet, with the Team members' comments, which are part of the
+spec.md (the requirements it should meet, with the maintainers' comments, which are part of the
 spec; may be empty) and the WHOLE of pr.diff.
 repo/ is the PR merged onto its base branch where that worked, else the repository at the PR's head commit; pr.md says which (missing if it couldn't be fetched; then review the
 diff alone). Read each changed file there in full, not only its hunks, and search repo/ with the grep tool for the

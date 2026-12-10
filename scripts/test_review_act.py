@@ -882,7 +882,7 @@ def test_an_approve_refusal_lists_a_few_reasons_and_counts_the_rest():
 # ---- memory proposals ----
 
 CANDIDATES = [{"comment": "issue-5", "name": "keep-providers-small", "description": "Keep each provider to one module.", "strength": "prefer",
-               "body": "A provider lives in one module.", "why": "Small ones are easier to review.", "reason": "A lead said it."},
+               "body": "A provider lives in one module.", "why": "Small ones are easier to review.", "reason": "A maintainer said it."},
               {"comment": "review-6", "name": "no-print-calls", "description": "Log, never print.", "strength": "must",
                "body": "Use the logger.", "why": "Prints are lost.", "reason": "Said twice."}]
 
@@ -923,7 +923,7 @@ def mem(gh, monkeypatch):
     gh.candidates = CANDIDATES
 
     def files(candidates=None):
-        files = artifact(comments=[{"id": "issue-5", "role": "lead"}, {"id": "review-6", "role": "maintainer"}])
+        files = artifact(comments=[{"id": "issue-5", "role": "maintainer"}, {"id": "review-6", "role": "maintainer"}])
         files["judge.json"]["answer"]["memory_candidates"] = CANDIDATES if candidates is None else candidates
         return files
     gh.files_with = files
@@ -936,7 +936,7 @@ def test_one_candidate_is_proposed_per_run(mem):
     token, inputs = mem.proposed[0]
     assert token == "bot"
     assert base64.b64decode(inputs["entry"]).decode() == review_save.memory_entry(CANDIDATES[0], "server", 1, now_of(mem))
-    assert inputs["reason"] == "A lead said it."
+    assert inputs["reason"] == "A maintainer said it."
     assert entry(mem)["memory"] == ["keep-providers-small"]
 
 
@@ -972,7 +972,7 @@ def test_a_failed_dispatch_doesnt_change_the_outcome(mem, capsys):
     mem.broken.add(f"POST repos/{TRIAGE}/actions/workflows/propose-memory.yml/dispatches")
     assert act(mem, mem.files_with()) == "done"
     assert mem.proposed == [] and entry(mem)["memory"] == []
-    assert "A lead said it." not in capsys.readouterr().out
+    assert "A maintainer said it." not in capsys.readouterr().out
 
 
 def test_a_failed_listing_doesnt_change_the_outcome(mem):
@@ -1566,7 +1566,7 @@ def refreshed(head=H, attempt=1):
 
 
 def refresh_files(mem, *decided, **more):
-    files = artifact(*decided, rid=REFRESH_RID, comments=[{"id": "issue-5", "role": "lead"}, {"id": "review-6", "role": "maintainer"}], **more)
+    files = artifact(*decided, rid=REFRESH_RID, comments=[{"id": "issue-5", "role": "maintainer"}, {"id": "review-6", "role": "maintainer"}], **more)
     files["judge.json"]["answer"]["memory_candidates"] = CANDIDATES
     return files
 

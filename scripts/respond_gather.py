@@ -76,13 +76,13 @@ def gather(request, box, token, dry_run=False):
         return {"head": head, "merged": False, "conflicts": []}
     if dry_run:
         talk, log = as_asked(talk, comments, log)
-    team, leads = again(pr.team_list, triage, token), again(pr.leads_list, triage, token)
-    write_talk(box, talk, comments, team, leads)
+    team = again(pr.team_list, triage, token)
+    write_talk(box, talk, comments, team)
     author = login_of(pull["user"])
     put(box, "request.json", json.dumps({
         "action": request["action"], "repo": repo, "pr": number, "head_sha": head, "requested_by": request["requested_by"],
         "comments": [{"comment": comment_id(c), "kind": c["kind"], "id": c["id"], "thread": c["thread"], "by": c["by"],
-                      "role": pr.role_of(c["by"], author, team, leads)} for c in comments]}, indent=1))
+                      "role": pr.role_of(c["by"], author, team)} for c in comments]}, indent=1))
     put(box, "earlier.md", earlier(log, request["request_id"]))
     put(box, "repo-standards.md", standards(repo, pull["base"]["ref"], token))
     put(box, "guidelines.md", guidelines(triage, token))
@@ -96,18 +96,18 @@ def gather(request, box, token, dry_run=False):
     conflicts = [] if merged else conflicts
     diff, about = fetch_diff(repo, number, token)
     put(box, "pr.diff", diff)
-    put(box, "pr.md", describe(repo, number, pull, merged, conflicts, about, team, leads))
+    put(box, "pr.md", describe(repo, number, pull, merged, conflicts, about, team))
     return {"head": head, "merged": merged, "conflicts": conflicts}
 
 
-def describe(repo, number, pull, merged, conflicts, about, team, leads):
+def describe(repo, number, pull, merged, conflicts, about, team):
     """pr.md: who wrote the PR, where `repo/` comes from, its size, and its title, labels and description, quoted."""
     author = login_of(pull["user"])
     code = ("`repo/` is this PR merged onto its base branch." if merged else
             " ".join(["`repo/` is this PR's head commit, without the base branch's newer commits.", *conflicts]))
     labels = "\n".join(str((label or {}).get("name") or "") for label in pull.get("labels") or [])
     return "\n".join([
-        f"# PR {number} of music-assistant/{repo}", "", f"- Author: @{author} ({role(pull['user'], author, team, leads)})", f"- Head commit: {pull['head']['sha']}",
+        f"# PR {number} of music-assistant/{repo}", "", f"- Author: @{author} ({role(pull['user'], author, team)})", f"- Head commit: {pull['head']['sha']}",
         f"- Base branch: {json.dumps(pull['base']['ref'])}", f"- {code}", *[f"- {line}" for line in about],
         f"- Size: {pr_state.size_of(pull)} ({pull.get('additions', 0) + pull.get('deletions', 0)} lines changed)",
         "", "## Title", "", quoted(pull.get("title")), "", "## Labels", "", quoted(labels), "", "## Description", "", quoted(pull.get("body")), ""])
@@ -255,10 +255,10 @@ def login_of(user):
     return (user or {}).get("login") or "ghost"
 
 
-def role(user, author, team, leads):
+def role(user, author, team):
     if user and user.get("id") == pr.BOT_ID:
         return "you"
-    return "bot" if pr.is_bot(user) else pr.role_of(user["login"], author, team, leads)
+    return "bot" if pr.is_bot(user) else pr.role_of(user["login"], author, team)
 
 
 # --- the files ------------------------------------------------------------------------------------
@@ -281,7 +281,7 @@ def quoted(text):
     return "\n".join(f"> {line}" for line in str(text or "").splitlines())
 
 
-def write_talk(box, talk, comments, team, leads, with_asked=True):
+def write_talk(box, talk, comments, team, with_asked=True):
     """Write asked.md (the request's comments, whole, and their threads), conversation.md (the rest) and bot-feedback.md.
     Without with_asked there is no asked.md, and conversation.md holds every comment."""
     author = login_of(talk["pull"]["user"])
@@ -290,13 +290,13 @@ def write_talk(box, talk, comments, team, leads, with_asked=True):
         threads.setdefault(root_of(item), []).append(item)
 
     def head(name, item, when):
-        return f"## {name}, @{login_of(item.get('user'))} ({role(item.get('user'), author, team, leads)}), {when}"
+        return f"## {name}, @{login_of(item.get('user'))} ({role(item.get('user'), author, team)}), {when}"
 
     def block(kind, item, mark=""):
         return head(f"{kind}-{item['id']}", item, item["created_at"]) + mark + (f", {place(item)}" if kind == "review" else "")
 
     def ours(item):
-        return role(item.get("user"), author, team, leads) in ("lead", "maintainer")
+        return role(item.get("user"), author, team) == "maintainer"
 
     def asked():
         texts, others, wanted = [], [], {comment_id(c) for c in comments}

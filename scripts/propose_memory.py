@@ -15,7 +15,7 @@ Environment:
   ENTRY_B64          base64 of the proposed entry file
   REASON             one line saying why it is worth keeping
   GH_TOKEN           Bot-MArley's token: reads the cited comment
-  STATE_TOKEN        the workflow's token: reads this repo's Team list, PRs and branches
+  STATE_TOKEN        the workflow's token: reads this repo's Maintainers list, PRs and branches
   GITHUB_REPOSITORY  this repo (music-assistant/pr-triage)
 """
 import argparse
@@ -163,10 +163,10 @@ def comment_problems(citation, comment, team):
     if not (comment.get("body") or "").strip():
         return ["the cited comment has no text"]
     if len(team) < 5:
-        return ["couldn't read the Team list from CLAUDE.md"]
+        return ["couldn't read the Maintainers list from CLAUDE.md"]
     login = (comment.get("user") or {}).get("login") or ""
     if login.lower() not in team:
-        return ["the cited comment's author is not on the Team list"]
+        return ["the cited comment's author is not on the Maintainers list"]
     return []
 
 

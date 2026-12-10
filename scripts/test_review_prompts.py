@@ -187,8 +187,8 @@ def test_the_support_examples_pass_their_checks():
 
 def test_a_team_mention_that_asks_hands_the_take_over_back_in_both_prompts():
     # answer_errors keeps team_took_over true with a null reply, so the prompts must say how a Team question gets answered
-    assert "A Team member's mention that asks you something hands the issue back for that answer: set `team_took_over` to false and answer them." in text("support.md")
-    assert ("A Team member's mention that asks the bot something hands the issue back for that answer: then `team_took_over` is false and the reply "
+    assert "A maintainer's mention that asks you something hands the issue back for that answer: set `team_took_over` to false and answer them." in text("support.md")
+    assert ("A maintainer's mention that asks the bot something hands the issue back for that answer: then `team_took_over` is false and the reply "
             "answers them.") in text("support-check.md")
-    assert "When a Team member mentions you and asks you something, answer them." not in text("support.md")
+    assert "When a maintainer mentions you and asks you something, answer them." not in text("support.md")
     assert "@-mentions no bot, app or team" in text("support-check.md")

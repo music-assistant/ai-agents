@@ -65,7 +65,7 @@ CORPUS_AT = f"https://github.com/{SAGE}/releases/download/"
 HEAD = re.compile(r"[0-9a-f]{7,40}")
 HUNK = re.compile(r"^@@ .*$", re.M)
 SCHEMA = re.compile(r"^[ \t]*([A-Z][A-Z0-9_]*SCHEMA_VERSION)[ \t]*(?::[ \t]*int[ \t]*)?=[ \t]*(\d+)[ \t]*(?:#.*)?$", re.M)
-TALK = re.compile(r"^## ((?:issue|review|pullreview)-\d+), @\S+ \((lead|maintainer|author|other|bot|you)\)", re.M)
+TALK = re.compile(r"^## ((?:issue|review|pullreview)-\d+), @\S+ \((maintainer|author|other|bot|you)\)", re.M)
 BINARY = re.compile(r"^Binary files .* differ$", re.M)
 CHECKLIST = re.compile(r"\s*- \[[ xX]\]")
 INCREMENTAL = "the delta is small and in the same places"
@@ -79,8 +79,8 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
     talk = rg.load_talk(request, token)
     pull = talk["pull"]
     head, base = pull["head"]["sha"], pull["base"]["ref"]
-    team, leads = rg.again(pr.team_list, triage, token), rg.again(pr.leads_list, triage, token)
-    rg.write_talk(box, talk, [], team, leads, with_asked=False)
+    team = rg.again(pr.team_list, triage, token)
+    rg.write_talk(box, talk, [], team, with_asked=False)
     comments = [{"id": name, "role": role} for name, role in TALK.findall(read(box, "conversation.md"))]
     put(box, "comments.json", json.dumps(comments, indent=1))
     put(box, "repo-standards.md", rg.standards(repo, base, token))
@@ -113,7 +113,7 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
         backport = None
     finally:
         shutil.rmtree(box / "stable", ignore_errors=True)
-    put(box, "pr.md", rg.describe(repo, number, pull, merged, conflicts, about, team, leads))
+    put(box, "pr.md", rg.describe(repo, number, pull, merged, conflicts, about, team))
     schema = {}
     if repo == "server":
         paths = sorted({key.split("@", 1)[1] for key in schema_numbers(box / "repo", {})})
@@ -171,7 +171,7 @@ def read(box, name):
 
 def backlog_links(pull, comments, commits, team):
     """The backlog issues the PR links in its description, comments or commit messages (TRIAGE.md step 5), those that can be
-    trusted first: Bot-MArley's (only with the mark of its "Linked to" and "Added to the board" comments) and Team members',
+    trusted first: Bot-MArley's (only with the mark of its "Linked to" and "Added to the board" comments) and maintainers',
     then the description's and the commits', then the rest; each part by number."""
     trusted, others = [], []
     for c in comments:
@@ -185,7 +185,7 @@ def backlog_links(pull, comments, commits, team):
 
 
 def spec(links, team, token):
-    """spec.md: the first MAX_LINKS linked backlog issues and their Team members' comments, as gpt-review.yml builds it, each
+    """spec.md: the first MAX_LINKS linked backlog issues and their maintainers' comments, as gpt-review.yml builds it, each
     text quoted; first a line of what was cut, when anything was."""
     parts, cut = [], []
     if len(links) > MAX_LINKS:
@@ -204,7 +204,7 @@ def spec(links, team, token):
         for c in comments:
             login = rg.login_of(c.get("user"))
             if login.lower() in team:
-                parts.append(f"## Comment by Team member @{login}, {c.get('created_at')}\n\n{rg.quoted(c.get('body'))}\n")
+                parts.append(f"## Comment by maintainer @{login}, {c.get('created_at')}\n\n{rg.quoted(c.get('body'))}\n")
     data = "\n".join(parts).encode(errors="replace")
     if len(data) > rg.MAX_TALK:
         data = data[:rg.MAX_TALK].rsplit(b"\n", 1)[0] + b"\n"
