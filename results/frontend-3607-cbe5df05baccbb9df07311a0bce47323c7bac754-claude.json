@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cbe5df05baccbb9df07311a0bce47323c7bac754",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "canEditPlaylistItems still checks is_editable and then calls canEditPlaylistContents, so its callers (AddToPlaylistDialog, the remove-from-playlist menu item, canReorderPlaylistItems) get the same answers as before the split.",
+   "file": "src/helpers/playlist_access.ts",
+   "line": 91
+  },
+  {
+   "fact": "canSharePlaylist now also requires provider === \"library\". The context menu and the details page share action both pass resolvedItem, which getContextMenuItems sets to the library counterpart when one exists, so a builtin playlist opened from Browse can still be shared from the menu.",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 853
+  },
+  {
+   "fact": "PlaylistAccessSummary uses canSharePlaylist only to decide whether to load the member list. For a playlist that isn't the library one, it falls back to the existing 'Shared' label and doesn't load the list.",
+   "file": "src/components/PlaylistAccessSummary.vue",
+   "line": 75
+  },
+  {
+   "fact": "isMusicAssistantPlaylist is now also true for smart playlists. PlaylistHero is its only caller outside the helper, and it now shows the access summary for them, which is what the PR intends.",
+   "file": "src/components/playlist/PlaylistHero.vue",
+   "line": 44
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Smart playlists now get the sharing UI. The split of canEditPlaylistContents keeps item editing unchanged, and the menu now acts on the library playlist, which the new tests cover.",
+ "request_id": "frontend-3607-push-cbe5df05bacc",
+ "seconds": 81.76091029799998,
+ "credits": 49.2125
+}
