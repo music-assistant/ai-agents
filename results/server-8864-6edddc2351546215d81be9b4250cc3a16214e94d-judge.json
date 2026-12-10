@@ -10,9 +10,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "update_user_role reads user_row before taking _last_admin_lock, so the check can run on an out-of-date role. Going wrong needs three operations by admins at once: a role change waiting between get_row and the lock while the target is promoted and then deletes the last other admin. That is not plausible in normal use. Reading the row again under the lock would close it.",
+    "reason": "The role change does check a users row it read before taking the lock. But the race needs three separate admin actions: a promotion and a removal by other admins, both landing between that read and the lock. That is far less likely in normal use than the two-admin race the PR fixes. Reading the row again inside the lock would close it, but it is a hardening point, not a problem.",
     "file": "music_assistant/controllers/webserver/auth.py",
-    "line": 910
+    "line": 928
    }
   ],
   "spec": [],
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @ashtonian! This refuses to disable or delete the last enabled admin, as a role change already does. The check and the write that takes admin access away now run under one lock that role changes share, so two admins removing each other at once can no longer leave the server with no enabled admin. A parametrized test covers concurrent disable and delete, and the README is updated. The change is small, focused and well tested.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @ashtonian! This refuses to disable or delete the last enabled admin, the same way a role change already does. The last-admin check and the write that removes admin access now run under one shared lock, so two admins removing each other at the same moment can no longer leave the server with no enabled admin. A parametrized test covers both disabling and deleting at the same time, and the README is updated. The change is small, focused and well tested.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -39,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "A focused bug fix that keeps an enabled admin under concurrent disable or delete, with a test. Only a minor, unlikely race in role updates is left, so there are no requested changes."
+  "summary": "A small, well-tested fix for the race where two admins remove each other. No requested changes; one minor hardening point remains, that the role change checks a users row read before the lock."
  },
- "request_id": "server-8864-push-6edddc235154",
- "seconds": 34.12739138799998,
- "credits": 19.32298
+ "request_id": "server-8864-refresh-6edddc235154-2612101445",
+ "seconds": 25.895339836999995,
+ "credits": 17.40744
 }
