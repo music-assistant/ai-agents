@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2c33f595dc56c9a3e542a820920225c440b53995",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 263,
+   "explanation": "The docstring says the buffer holds audio a consumer can play from where it starts. The property doesn't check that, because a seekable buffer may already have dropped its first chunks. The only caller adds `is_valid(0)` for this reason, so a future caller that trusts the docstring could skip a needed release.",
+   "fix": "Say in the docstring that the property doesn't check whether the start was dropped, or move the `is_valid(0)` check into the property."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of `release_abandoned_item_sources` is the single-item route, which passes the new `queue_item` argument. The release is skipped only when the requested item's buffer is ready, not cancelled, error-free and still holds position 0. In every other case the old release path runs.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1062
+  },
+  {
+   "fact": "`get_buffer` reuses an existing buffer only when it has no error and `is_valid(seek_position_ms)` is true. A buffer that still holds chunk 0 and isn't cancelled passes that check for any position, so a skipped release can't leave a replacement source waiting for a slot.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 640
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is narrow and sound. Skipped candidates stay recorded, and the position check now requires the buffer to still hold the track from its start, which settles the earlier points. One optional docstring note.",
+ "request_id": "server-8868-issue-7572111648",
+ "seconds": 95.17874748599999,
+ "credits": 48.04694
+}
