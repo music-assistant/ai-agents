@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "39319224cf9f5cb051944a6ef2c178547572dd90",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+   "line": 300,
+   "explanation": "`has_numbered_disc` no longer counts a folder named only `Vol. 2` or `Volume 2` as a disc folder, but `is_disc_dir` still treats that name as a disc subfolder in the album NFO lookup and the media resolver. A disc subfolder such as `Box Set/Volume 2` now asks MusicBrainz as if it were an album called `Volume 2`. It cannot match a whole release, so the request is wasted, and the provider now disagrees with itself about what a disc folder is. Keep exact disc-folder names excluded, for example with `is_disc_dir(name) or has_numbered_disc(name)`, and update the `(\"Volume 2\", False)` test case to match.",
+   "principle": "Fix a problem at its root and keep logic consistent with the existing shared helpers. Don't give the same concept a second, conflicting definition.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  }
+ ],
+ "request_id": "server-8870-issue-7572012259",
+ "seconds": 91.69479941499999,
+ "credits": 45.60126
+}
