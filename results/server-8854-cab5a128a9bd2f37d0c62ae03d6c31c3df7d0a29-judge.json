@@ -7,26 +7,30 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The real-speaker bench run was against 5ddeae0c4, which is neither the head commit nor the earlier reviewed commit; confirm the test covers the code to be merged.",
+    "point": "The earlier bench run was on 5ddeae0c4, not the PR's head commit, so it may not cover the code to be merged.",
     "raised_by": [
      "issue-7566229155"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-7570173013"
+    ],
+    "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7570173013"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR moves the copying of a queue's content for a transfer and for a restore into one shared step. It adds one rule for the position a queue keeps, used by both a transfer and a snapshot, and splits `transfer_queue` into preparing the target and handing the queue over. The steps use the same values as before, and the parts that now run in a different order don't depend on each other, so queues behave the same. The tests that run a transfer on a stand-in controller now use the real steps, and no assertion changed.\n\n**Requested changes**\n\nNone. The code looks good, and a maintainer will take it from here. The real-speaker run still needs to be confirmed on this PR's head commit.",
+  "review": "Thanks @marcelveldt! This PR puts the copying of a queue's content for a transfer and for a restore into one shared step. It adds one rule for the position a queue keeps, used by both a transfer and a snapshot, and splits `transfer_queue` into preparing the target and handing the queue over. The steps use the same values as before, and the only reordering touches values that the earlier steps don't read, so queues behave the same. Restore now also refreshes `smart_shuffle_active`, which is worked out correctly from values that are already set. The bench run on a real speaker against this commit passed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker",
+   "device": "network speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -37,9 +41,9 @@
     "draft": null
    }
   },
-  "summary": "A clean refactor of queue transfer and restore with no findings and no behaviour change. The real-hardware test isn't confirmed for the head commit yet."
+  "summary": "A maintenance refactor of queue transfer and restore with no change in behaviour. No issues found, and the real-speaker bench run on the head commit passed."
  },
- "request_id": "server-8854-push-cab5a128a9bd",
- "seconds": 57.962167503,
- "credits": 31.40514
+ "request_id": "server-8854-issue-7570173422",
+ "seconds": 33.209392662,
+ "credits": 24.72066
 }
