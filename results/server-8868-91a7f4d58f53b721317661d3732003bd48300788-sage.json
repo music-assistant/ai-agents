@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "91a7f4d58f53b721317661d3732003bd48300788",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 268,
+   "explanation": "`is_playable` only checks that the buffer is ready and was not cancelled or failed. It ignores whether the buffer still holds the requested start: on a seekable buffer, chunks before `_discarded_chunks` are gone once a track runs longer than its window (60 s on MINIMAL, 300 s on BALANCED). When the new leader asks again for such a track, `_opens_new_source` reports that no slot is needed and the release is skipped, yet `get_buffer`/`is_valid` turns the buffer down and opens a new source that has to wait for the slot the next track holds.",
+   "principle": "Whether an item can resume from its own buffer is decided with `is_valid(seek_position_ms)`, as the existing `resumes` check in audio.py does. When `is_valid()` turns a buffer down, a new source is fetched, so a new check should not report a playable buffer that `is_valid` would reject.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3507#discussion_r3007004353"
+  }
+ ],
+ "request_id": "server-8868-issue-7571743779",
+ "seconds": 129.50507125499996,
+ "credits": 67.84772
+}
