@@ -7,24 +7,33 @@
    {
     "ids": [
      "A1",
-     "C1"
+     "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "True that at 500px and below the shared rule sets the track gap to 4px, but Discover's Top Picks row already does the same with --ed-card-pad 0 (HomeWidgetRows.vue:81-86). Cards are 72% wide on phones, so only one gap shows, and the cards have their own background and shadow. This only affects how it looks and the screenshots show it working: a nice-to-have, not a broken layout.",
-    "file": "src/components/discover/EditorialShelf.vue",
-    "line": 451
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The row no longer sets its own gap, so it takes EditorialShelf's spacing: 14px on desktop, and at 500px and below the scoped `.ed-shelf__track { gap: 4px }` rule applies. Discover tiles have their own padding, but these bordered catalog cards don't, so on phones they end up 4px apart instead of the old 16px. A maintainer saw the same thing.",
+    "file": "src/components/settings/catalog/CatalogSuggestionRow.vue",
+    "line": 4
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Catalog cards sit 4px apart at 500px and below (they were 16px apart), because the shelf's phone gap applies to cards with no inner padding.",
+    "raised_by": [
+     "pullreview-6279018210"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @pierosavi! The \"Goes well with what you have\" and \"Popular\" rows in Settings \u2192 Marketplace now use Discover's `EditorialShelf`. The arrows show on hover only when there's more to scroll, the scrollbar is hidden, a vertical wheel scrolls the page, and the strings nobody uses any more are removed. `EditorialShelf` gets a new `\"middle\"` arrow position, and every existing use still passes a number and renders as before. The change is small and keeps the marketplace in line with Discover.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @pierosavi! The \"Goes well with what you have\" and \"Popular\" rows in Settings \u2192 Marketplace now use Discover's `EditorialShelf`. They get the same hover arrows, a hidden scrollbar and the same wheel handling as Discover, and the unused Previous/Next strings are gone. The new `\"middle\"` arrow position for `EditorialShelf` doesn't change existing callers, which all pass a number. The only open point is the narrow card gap on phones, which @stvncode has already raised. Once that's sorted, this looks good, and a maintainer will take it from here.\n\n**Requested changes**\n\nNo new ones beyond the phone card spacing already raised on this PR.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -40,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "Marketplace suggestion rows now use Discover's EditorialShelf; the only point (tighter card spacing on phones) is minor and matches Discover's Top Picks row."
+  "summary": "The refactor of the marketplace rows onto EditorialShelf is clean. One confirmed problem is still open: on phones the cards sit only 4px apart, and a maintainer has already raised it."
  },
- "request_id": "frontend-3606-push-cd26d4b391f3",
- "seconds": 65.63510844899997,
- "credits": 39.04364
+ "request_id": "frontend-3606-refresh-cd26d4b391f3-2612101143",
+ "seconds": 28.541858239000007,
+ "credits": 19.55972
 }
