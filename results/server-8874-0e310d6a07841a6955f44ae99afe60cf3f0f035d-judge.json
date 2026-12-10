@@ -1,0 +1,135 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0e310d6a07841a6955f44ae99afe60cf3f0f035d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The candidate query runs with limit=0, and a short term like 'love' (two trigrams) needs only one overlap. Every returned row is parsed in a list comprehension on the event loop without yielding (base.py 2461-2468), on every library search that comes back short of the limit.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 957
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The per-item get_library_item calls are capped at the leftover slots of the limit (usually 25 or fewer) and run concurrently against local SQLite. The count doesn't grow with the library, so a batched fetch is a nice-to-have.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 978
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The earlier review asked for fuzzy and number matching to move into library search in controllers/music so every library item benefits. The callers (radio metadata, the global search's covered-type shortcut) filter the results again with compare_strings.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 897
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The earlier review asked for a minimum trigram overlap instead of a fixed cap. The remaining issue is the missing cap, which is covered by the decision on A1 and C1.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 202
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "In a global search, the filesystem provider repeats the fuzzy pass that library search already ran, and skip_item_ids drops its results. This is wasted work but harmless.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 480
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Skip the fuzzy pass when the exact search already filled the limit.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277522"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy candidates were the first N rows of an unsorted trigram OR; rank them or require a minimum trigram overlap.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277574",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Move fuzzy and number matching out of the provider's raw FTS SQL into library search in controllers/music.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277587",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "num2words and rapidfuzz were core dependencies used only by filesystem_local.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277606",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @WeZyBugFix! This version moves typo-tolerant matching and number-word normalization (`21` \u2194 `twenty one`) into the shared library search, so voice requests like \"twenty one pilots\" or \"Hoodie Ellen\" now find library items from any source. The earlier points are all fixed: the fuzzy pass is skipped when exact results fill the limit, candidates need a minimum trigram overlap, the logic lives in `controllers/music`, and the new dependencies are now used by core code. Thanks for working through those. One thing is left: the candidate query has no cap.\n\n**Requested changes**\n\n1. [PROBLEM] The fuzzy candidate query runs with `limit=0` (`music_assistant/controllers/music/media/base.py:957`). A short term like \"love\" has two trigrams and needs only one to match, so on a large library it can return most of a table. Every row is then parsed on the event loop without yielding, on every library search that comes back short, which can make playback stutter ([standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md)). Cap the candidates in SQL (for example, order by overlap count with a bounded `LIMIT`), or skip the fuzzy pass for very short terms.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 957,
+    "body": "[PROBLEM] `limit=0` leaves the candidate query uncapped. A short term needs only one shared trigram, so it can pull most of a large table, and all rows are parsed on the event loop without yielding, on every short library search. Rank by overlap in SQL with a bounded `LIMIT`, or skip the fuzzy pass for very short terms.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "unsure",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Earlier points are fixed. One problem remains: the fuzzy candidate query has no cap and parses every row on the event loop."
+ },
+ "request_id": "server-8874-push-0e310d6a0784",
+ "seconds": 101.13161979699998,
+ "credits": 58.94444
+}
