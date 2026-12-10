@@ -1,9 +1,9 @@
-# Compare, 2026-12-10 09:23 UTC
+# Compare, 2026-12-10 10:22 UTC
 
-- PRs compared: 59
+- PRs compared: 60
 - Carried over: 26
-- Verdicts agreeing: 27, differing: 6
-- Statuses agreeing: 27, differing: 6
+- Verdicts agreeing: 28, differing: 6
+- Statuses agreeing: 28, differing: 6
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -15,6 +15,7 @@
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
 | frontend#3610 | badges | maintainer merges | - |
+| frontend#3612 | badges | maintainer approved, needs a maintainer to merge | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -58,21 +59,21 @@
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
 | server#8768 | attention_since | 2026-12-09T10:09:22Z | 2026-12-08T14:11:37Z |
-| server#8845 | verdict | ready to merge | - |
-| server#8845 | status | needs maintainer attention | - |
-| server#8845 | reviewed_head_sha | 4da47f16dd76d8296245c0553c45558157abbcc4 | - |
-| server#8845 | attention_since | 2026-12-10T08:14:49Z | - |
-| server#8845 | badges | approve requested, maintainer merges | - |
 | server#8848 | badges | maintainer merges | - |
 | server#8855 | badges | maintainer approves | - |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | first-time contributor |
 | server#8864 | verdict | almost ready | ready to merge |
 | server#8864 | badges | maintainer approves | first-time contributor |
+| server#8874 | verdict | not ready yet | - |
+| server#8874 | status | waiting for author | needs maintainer attention |
+| server#8874 | reviewed_head_sha | 865ba533e304e92fdb3c2b30cbca1215d0bc3378 | - |
+| server#8874 | attention_since | - | 2026-12-10T10:12:37Z |
+| server#8874 | badges | - | not reviewed on this head |
 
 ## Actions
 
-Backport agreeing: 28, differing: 5
+Backport agreeing: 30, differing: 4
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -88,7 +89,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 ## Only here
 
 - frontend#3369
-- frontend#3612
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -176,11 +176,10 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8841
 - server#8842
 - server#8846
-- server#8857
-- server#8858
-- server#8859
 - server#8861
 - server#8865
 - server#8868
 - server#8869
 - server#8871
+- server#8875
+- server#8876
