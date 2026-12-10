@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "grok-4.7",
+ "head_sha": "a6620b820afa632e9acfbe8d8f028f787e193504",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/conftest.py",
+   "line": 208,
+   "explanation": "This installs a PropertyMock on the MagicMock class, so every MagicMock in the process resolves .musicbrainz through this fixture's get_provider, and the patch is never removed. Later tests that assign metadata.musicbrainz on a MagicMock then read the wrong provider, or none, depending on order."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_external_id_resolver.py",
+   "line": 132,
+   "explanation": "Same class-level PropertyMock: it leaks onto every MagicMock and is not restored when the fixture ends, so a later test's metadata.musicbrainz assignment is ignored on read."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_read_visibility.py",
+   "line": 116,
+   "explanation": "Same class-level PropertyMock leak. Assigning it on MagicMock makes unrelated tests share this fixture's MusicBrainz lookup for the rest of the process."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/player_queues/test_external_tracks.py",
+   "line": 139,
+   "explanation": "Same class-level PropertyMock leak. It should be a property on a dedicated metadata stand-in, not on MagicMock itself, and it should be removed when the fixture exits."
+  }
+ ],
+ "request_id": "server-8871-issue-7603139791",
+ "seconds": 194.13707656600002,
+ "credits": 44.9706
+}
