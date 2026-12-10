@@ -1,0 +1,105 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d6f19b2b8528b16bc0d4897bf6ce7cb63824c784",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "savedTokenForState still reads only getTokenForServer, but saveLogin deletes that key after each sign-in with a user (AuthenticationManager.kt:543). After the first sign-in, retryFailedAutoLogin never retries an automatic login that got no reply (KEEP_AND_RETRY). The session then stays failed until the connection drops. This is a regression in a common mobile case.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+    "line": 861
+   },
+   {
+    "ids": [
+     "A2",
+     "B2",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "KnownUserRow stays clickable when hasToken is false. touchUser only moves that user to the top of the list, and savedLogin then skips users without a token and uses the next user that has one. The app then silently signs in as a different user. This only happens when a server has several saved users, so it is a problem rather than a critical.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/connection/ServerSwitcher.kt",
+    "line": 56
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "attemptedLogin stays set on KEEP_AND_RETRY, and manualLogin doesn't reset it. A later wrong password (CLEAR) then clears the earlier saved token, against the comment at line 102.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 154
+   },
+   {
+    "ids": [
+     "B4",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The KDoc still names SettingsRepository.lastSelectedPlayerId, which this PR removes.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 1834
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The doc still says the token is saved per server with setTokenForServer, but it is now saved per user with setToken.",
+    "file": ".claude/settings-screen.md",
+    "line": 164
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @formatBCE! This adds a Known servers list under the connection form and in Settings \u2192 Connection. A logout now keeps the token, tokens are saved for each server and user, and one tap switches to a server and user through the new ServerSwitcher. The selected player is now saved for each server. The feature is well structured and tested, but moving the tokens has left one reader on the old key, and a tap on a user without a token can sign in as someone else.\n\n**Requested changes**\n\n1. [CRITICAL] `savedTokenForState` (`composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt:861`) still reads only `getTokenForServer`. `saveLogin` now deletes that key on every sign-in with a user, so after the first sign-in `retryFailedAutoLogin` never retries an automatic login that got no reply (`KEEP_AND_RETRY`). The session stays failed on foreground and on every command until the connection drops. Use `settings.savedLogin(it)?.token` instead.\n2. [PROBLEM] A user row marked \"Sign-in needed\" can still be tapped, and `switchTo` (`composeApp/src/commonMain/kotlin/io/music_assistant/client/connection/ServerSwitcher.kt:56`) only moves that user to the top of the list. `savedLogin` then skips users without a token and signs in as the next user that has one, so the app silently signs in as someone other than the user who was tapped. When the chosen user has no token, skip the saved sign-in for this switch so the login form shows.",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+    "line": 657,
+    "body": "[CRITICAL] About line 861 (`savedTokenForState`), which isn't in the diff: it still reads `settings.getTokenForServer(it)`, and `saveLogin` now deletes that key on every sign-in with a user. As a result, `retryFailedAutoLogin` never retries an automatic login that got no reply (`KEEP_AND_RETRY`). Use `settings.savedLogin(it)?.token` there.",
+    "suggestion": null
+   },
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/connection/ServerSwitcher.kt",
+    "line": 56,
+    "body": "[PROBLEM] When the tapped user has no token (the row shows \"Sign-in needed\"), `touchUser` only moves them to the top of the list. `savedLogin` then signs in silently as the next user that has a token. In that case, skip the saved sign-in for this switch so the login form shows for the chosen user.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "unsure",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical regression: the retry of an automatic login that got no reply reads a token key that is now deleted. Also, tapping a user who needs to sign in can sign in as a different user."
+ },
+ "request_id": "mobile-app-1523-push-d6f19b2b8528",
+ "seconds": 99.966886483,
+ "credits": 52.95172
+}
