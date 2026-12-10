@@ -1,0 +1,172 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d19efb67c001c3756a872cc82f940c0329a50748",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new test module is a byte-for-byte copy of controllers/music/helpers.py (same blob 5602ae8dee) and defines no test functions. The only new test checks that a mocked search_library_items is awaited, so fuzzy matching, number normalization and the fallback have no tests, even though the description says such tests were added.",
+    "file": "tests/controllers/music/test_search_matching.py",
+    "line": 1
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The ' - ' guard covers tracks only, but album library search also splits 'artist - title' (albums.py:292). When an exact search misses, 'Coldplay - Parachutes' is scored with WRatio against the album name alone, and a partial match scores about 90, above the cutoff of 80. Another artist's 'Parachutes' then passes, and get_item_by_name returns the first result.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 950
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The re-fetch is a local DB read per match, capped at `limit` and run concurrently with gather. It is not a walk over a listing, so it only costs a little efficiency.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1012
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The second pass repeats the candidate-query block, and folding it into one pass would be cleaner. It only runs for artists and albums with no hits, so it's a maintainability point, not a defect.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 981
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "fuzzy_search_clause mutates query_params and fuzzy_search_items takes keyword flags, but both have one-line docstrings. AGENTS.md asks for Sphinx :param: docs when a function isn't simple.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 179
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Skip the fuzzy pass when the exact search already filled the limit.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277522"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy candidates came from an unsorted, capped OR over trigrams; rank by overlap or require a minimum overlap.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277574",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy and number matching belong in the library search in controllers/music, not in raw FTS SQL inside the provider.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277587",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "num2words and rapidfuzz were core dependencies used only by filesystem_local.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277606",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The fuzzy candidate query was uncapped (limit=0).",
+    "raised_by": [
+     "pullreview-6279520402",
+     "review-4872080778"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "normalize_number_words raised KeyError for phrases like 'two forty thousand'.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465924",
+     "pullreview-6282398752",
+     "review-4874591292"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "For an 'artist - title' query, the fuzzy pass matches the title alone and can return another artist's item. Fixed for tracks, still open for albums.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465949",
+     "pullreview-6282398752"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant (RapidFuzz) matching and number-word normalization (`21` \u2194 `twenty one`) to the shared library search, and the local file provider now uses it. Voice requests like \"twenty one pilots\" or \"Hoodie Ellen\" can then find library items. The earlier points are fixed: the candidate query is ranked and capped, the `KeyError` on phrases like \"two forty thousand\" is gone, and track searches in the form \"artist - title\" skip the fuzzy pass. Two things are still needed before this can go in.\n\n**Requested changes**\n\n1. [PROBLEM] `tests/controllers/music/test_search_matching.py` is a copy of `music_assistant/controllers/music/helpers.py` and contains no tests. The only new test checks that a mocked `search_library_items` is called. So the fuzzy matching, the number-word normalization (including the \"two forty thousand\" case) and the fallback pass have no tests, although the description says they were added. Replace the copy with real tests that import the helpers and cover `normalize_number_words`, `number_search_variants` and `fuzzy_search_items`.\n2. [PROBLEM] The \"artist - title\" guard only covers tracks (`music_assistant/controllers/music/media/base.py:950`), but album search also splits on \" - \" and needs both parts to match (`albums.py:292`). For an album not in the library, \"Coldplay - Parachutes\" is fuzzy-scored against the album name alone. Another artist's \"Parachutes\" passes the cutoff, and `get_item_by_name` plays the first result. Skip the fuzzy pass for albums too.",
+  "inline": [
+   {
+    "file": "tests/controllers/music/test_search_matching.py",
+    "line": 1,
+    "body": "[PROBLEM] This file is a copy of `music_assistant/controllers/music/helpers.py` and defines no tests. Replace it with tests that import the helpers and cover `normalize_number_words` (including \"two forty thousand\"), `number_search_variants` and `fuzzy_search_items`.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 950,
+    "body": "[PROBLEM] Album search also splits \"artist - title\" (`albums.py:292`), so \"Coldplay - Parachutes\" can fuzzy-match another artist's \"Parachutes\" here. Skip the fuzzy pass for albums too.",
+    "suggestion": "        if self.media_type in (MediaType.TRACK, MediaType.ALBUM) and \" - \" in search_query:"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The earlier points are fixed, but two problems remain: the new test file is a copy of helpers.py with no tests, and album searches in the form \"artist - title\" can still fuzzy-match another artist's album."
+ },
+ "request_id": "server-8874-push-d19efb67c001",
+ "seconds": 136.844121235,
+ "credits": 66.52404
+}
