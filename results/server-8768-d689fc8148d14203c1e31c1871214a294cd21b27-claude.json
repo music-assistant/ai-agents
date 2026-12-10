@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d689fc8148d14203c1e31c1871214a294cd21b27",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3771,
+   "explanation": "Adding an album, or liking one through `set_favorite`, now waits with no time limit until every provider has fetched and stored the album's tracks. If a provider is slow or rate-limited, the user's add or like request waits just as long, where it used to return right away.",
+   "fix": "Put a time limit on the wait with `asyncio.wait(tasks, timeout=...)`, so the album lookup still runs and a slow import carries on in the background."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_library_track_albums` keeps `in_library_only=True` as its default, so the only other caller (`albums` for a track) gets the same albums as before.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 695
+  },
+  {
+   "fact": "`_import_album_tracks_if_enabled` has one caller, `add_item_to_library`, which now awaits it. Each import task is created through `create_task`, which logs its own errors, and `asyncio.wait` does not raise them, so a failed import does not stop the add.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2001
+  },
+  {
+   "fact": "The new early return in `_link_track_to_musicbrainz` only runs for a track with no recording id on an album that already has one. Every other track takes the per-track lookup it took before.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1074
+  },
+  {
+   "fact": "The album is sent to `resolve_release` with its release id already set, so the stored release answers it outright and the lookup can be read from cache. Once one track has lined up the album, the other tracks on it see their recording id and skip the lookup, so this adds no MusicBrainz requests per track.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1386
+  }
+ ],
+ "unread": [],
+ "summary": "The new approach is simpler than the earlier marker reset: an added album waits for its track import, and a late track takes its recording from the album's release. The only point is that the import wait has no time limit.",
+ "request_id": "server-8768-issue-7594723425",
+ "seconds": 220.50100334500002,
+ "credits": 97.24976
+}
