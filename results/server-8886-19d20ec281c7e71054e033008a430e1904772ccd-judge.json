@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`main()` does carry `# noqa: PLR0915`, and the new `resolve-source` branch could be moved into a helper. It's only a style tidy-up. The cited PR comment isn't a rule in shared memory, so this was judged on its own merits.",
-    "file": "scripts/release_workflow.py",
-    "line": 1014
+    "reason": "The Move stable step force-PATCHes the `stable` ref after publishing. The guide lists the App's Contents and Workflows permissions but doesn't say whether a `stable` ruleset needs a bypass for force updates. The step does check the result and fails loudly, so this is a documentation gap.",
+    "file": ".github/workflows/RELEASE_WORKFLOW_GUIDE.md",
+    "line": 193
    },
    {
     "ids": [
@@ -20,15 +20,15 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The guide lists the App's permissions but says nothing about whether the App can bypass a `stable` ruleset for the forced PATCH in the Move stable step. Adding that would help, but this is a docs and setup note, not a code fault.",
-    "file": ".github/workflows/RELEASE_WORKFLOW_GUIDE.md",
-    "line": 193
+    "reason": "The PR adds `# noqa: PLR0915` to `main()` for the new `resolve-source` branch. Moving that branch into a small helper would avoid the suppression. This is a style point and doesn't affect behaviour.",
+    "file": "scripts/release_workflow.py",
+    "line": 1014
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A stable X.Y.0 force-moves `stable` and could drop backports that were merged but not released; check for unreleased commits before promoting.",
+    "point": "A stable X.Y.0 force-moves `stable` and could silently drop unreleased backports. It should refuse when `stable` has commits that no release shipped.",
     "raised_by": [
      "pullreview-6288555743",
      "review-4879458763"
@@ -37,7 +37,7 @@
     "status": "addressed"
    },
    {
-    "point": "The community catalog README should describe the channels checked for pull requests into `rc`.",
+    "point": "The community catalog README should describe which channels are checked for pull requests into `rc`.",
     "raised_by": [
      "pullreview-6288555743"
     ],
@@ -51,7 +51,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This moves release candidates onto their own `rc` branch, so `stable` only ever holds the released stable line. A stable `X.Y.0` ships the newest RC commit, and once it is published the workflow moves `stable` to it. It also splits the base image pins for stable and RC and adds `rc` to CI, the gates and the pre-commit hook. Both earlier requested changes are still fixed. Promoting refuses to drop unreleased commits from `stable`, and the community catalog README covers pull requests into `rc`.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This moves release candidates onto their own `rc` branch, so `stable` only ever holds the released stable line. A stable `X.Y.0` ships the commit of the newest RC, and the workflow then moves `stable` to it. Before moving it, the workflow refuses if `stable` has commits that no release shipped. The PR also splits the base image pins for stable and RC, and adds `rc` to CI, the dependency and review gates and the pre-commit hook. The branch model is clear and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -67,9 +67,9 @@
     "draft": null
    }
   },
-  "summary": "A CI and release workflow change that adds an `rc` branch. Both earlier points are fixed and only minor notes remain, so it's almost ready."
+  "summary": "A CI and release-workflow change that adds an `rc` branch. There are only two minor points, and both earlier requested changes are fixed."
  },
- "request_id": "server-8886-issue-7603981202",
- "seconds": 28.594185568,
- "credits": 20.4686
+ "request_id": "server-8886-issue-7604066609",
+ "seconds": 35.711121625000004,
+ "credits": 21.87724
 }
