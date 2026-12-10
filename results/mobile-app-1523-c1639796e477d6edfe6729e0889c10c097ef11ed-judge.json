@@ -1,0 +1,144 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c1639796e477d6edfe6729e0889c10c097ef11ed",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "attemptedLogin is set only by the auto-login and is kept on KEEP_AND_RETRY. manualLogin and the OAuth path never reset it, so a later refused manual login (Failed with CLEAR) deletes the earlier auto-login user's token. The new KDoc says this must not happen. It needs an auto-login with no reply first, and before this PR every CLEAR wiped the server token anyway, so it is a gap in the new protection rather than a critical regression.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 146
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A card tap passes a null user on purpose. savedLogin then picks the most recent user that has a token, the same rule as the cold-launch auto-login. A user tap now blocks auto-login when that user has no token (ServerSwitcher.kt:60-62), so only the server-card shortcut behaves this way. That is a design choice, not a bug.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/connection/ServerSwitcher.kt",
+    "line": 60
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The fallback to the old global key is a migration aid. Player resolution only uses a choice that is in visiblePlayerIds, so an unknown id is ignored, and the per-server key is overwritten on the first real choice. The impact is small.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+    "line": 731
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private saveLogin and clearSavedLogin sit above the public allowAutoLogin and blockAutoLogin, and saveLogin has a two-line KDoc.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 539
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_userSelectedPlayerId is set at line 641 before cachedOrigin is updated at 643. The collector at 911 reads cachedOrigin, so it can store the choice under the old server. This is a rare race.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 641
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "After a logout the token stays and the block stays set. The Connect button still offers saved credentials but then shows the login form. This is a small UX mismatch.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 561
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A tap on the connected server or the signed-in user still goes through switchTo, which disconnects and reconnects for nothing. It is harmless but avoidable.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/sections/KnownServersSection.kt",
+    "line": 113
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The KDoc still names the removed SettingsRepository.lastSelectedPlayerId.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 1837
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "savedTokenForState still read only the old per-server token key, so a no-reply auto-login was never retried.",
+    "raised_by": [
+     "pullreview-6274002441",
+     "review-4867640553"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A tap on a user without a token signed in silently as another user of the server.",
+    "raised_by": [
+     "pullreview-6274002441",
+     "review-4867640561"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! This adds the Known servers list under the connection form and in Settings \u2192 Connection. It keeps one token per server and user, keeps the token on logout, and switches server and user with one tap through ServerSwitcher. It also stores the selected player for each server.\n\nBoth changes requested in the last review are fixed. The retry of an automatic login that got no reply now reads the saved sign-in (`KtorServiceClient.kt:861`). A tap on a user without a token now shows the login form instead of signing in as someone else (`ServerSwitcher.kt:60`). One gap remains in the new token protection.\n\n**Requested changes**\n\n1. [PROBLEM] `attemptedLogin` (`composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:146`) is only reset by a success or a CLEAR failure. It survives a `KEEP_AND_RETRY` failure, and `manualLogin` and the OAuth path never clear it. If an automatic login gets no reply and the user then types a wrong password on the login form, the refusal deletes the token of the earlier automatic login, which is the case the new comment says must not happen. Reset `attemptedLogin` in `manualLogin` and before an OAuth grant is spent.",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 146,
+    "body": "[PROBLEM] `attemptedLogin` is still set here after a `KEEP_AND_RETRY` failure, and a manual or OAuth login never resets it. A wrong password typed after an auto-login that got no reply then clears the auto-login user's token. Reset `attemptedLogin = null` in `manualLogin` and before an OAuth grant is spent.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Both earlier requested changes are fixed. One problem remains: a refused manual login can still clear the token of an earlier auto-login that got no reply."
+ },
+ "request_id": "mobile-app-1523-push-c1639796e477",
+ "seconds": 195.31330959799993,
+ "credits": 90.32828
+}
