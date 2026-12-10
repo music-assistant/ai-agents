@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a6620b820afa632e9acfbe8d8f028f787e193504",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/controllers/metadata/test_metadata_radio.py",
+   "line": 475,
+   "explanation": "The test setup still stubs `mass.get_provider` to say whether MusicBrainz is there. `get_track_metadata_by_name` now reads `mass.metadata.musicbrainz`, which is always a truthy MagicMock, so the `musicbrainz=False` case never runs the no-MusicBrainz branch. It passes only because the mocked search returns no match.",
+   "fix": "In `_setup`, set `ctrl.mass.metadata.musicbrainz = MagicMock() if musicbrainz else None`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`MetaDataController.musicbrainz` returns `cast(\"MusicbrainzProvider | None\", self.mass.get_provider(\"musicbrainz\"))`, the same lookup every replaced caller made, so each caller gets the same object or None as before.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 143
+  }
+ ],
+ "unread": [],
+ "summary": "A behavior-preserving switch to the shared `metadata.musicbrainz` property. One unchanged radio test no longer covers the no-MusicBrainz path.",
+ "request_id": "server-8871-issue-7603139791",
+ "seconds": 76.173805824,
+ "credits": 44.16318
+}
