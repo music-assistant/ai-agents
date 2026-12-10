@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8b105a3c294739f9c0f1b6d5e5625217e96e92c9",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_default_enqueue_option` now needs `queue_id`. All four callers pass it: the loader at line 1094, and controller.py at lines 2597, 2638 and 3599. Nothing outside player_queues calls it.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1464
+  },
+  {
+   "fact": "The track default changes from \"play\" to \"auto\". This method is the only code that reads the setting. Values users stored earlier as \"play\" or \"replace\" still go through `QueueOption(default)` unchanged. Only users who never set the option get the new behavior.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1482
+  },
+  {
+   "fact": "When the override setting is on, the requested option, still None, is handed back. The loader then works out \"auto\" against the player's own queue. Both results \"auto\" can give, play and replace, take this branch, so the routing decision stays consistent.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2611
+  },
+  {
+   "fact": "\"auto\" only ever resolves to PLAY or REPLACE, never ADD, NEXT or REPLACE_NEXT. So `_only_enqueues_by_default` still powers on a switched-off player for a track, as it did with the old \"play\" default.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3603
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The new \"auto\" track default is checked against the queue that actually plays the track, every caller of the changed private methods was updated, values users set before still work, the README covers the new default, and no schema number needs a bump.",
+ "request_id": "server-8884-issue-7598487988",
+ "seconds": 112.39194964,
+ "credits": 53.33422
+}
