@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "grok-4.7",
+ "head_sha": "c55833e6b9a1b00c56b2d338b7ea12b194ea56f8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+   "line": 27,
+   "explanation": "The recovery path calls generateKey() for the same alias without deleting the existing Keystore entry first. On Android that call throws when the alias is already present, so a key that is still listed but unusable makes every later seal() fail and the app cannot save a new token."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/EncryptedSettings.kt",
+   "line": 71,
+   "explanation": "A cache miss decodes the sealed value and then writes it back with compare-and-set, without checking that a write or remove happened in between. A token read on the network thread can overlap a logout or token update and put the stale plaintext back in the cache for the rest of the process."
+  }
+ ],
+ "request_id": "mobile-app-1525-push-c55833e6b9a1",
+ "seconds": 146.10384095899997,
+ "credits": 69.3694
+}
