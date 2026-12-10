@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "979da2ce3e11b6a88bdcceada2bd9a9e6fe739bb",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 584,
+   "explanation": "Logout now keeps the token, and only the in-memory `_isLoggingOut` flag stops the automatic sign-in. After the app restarts, `willAutoLoginOnLaunch` (line 97) finds `savedLogin` for the first history entry, and `ConnectionManager` signs the logged-out user back in without asking. The logout needs to be saved, for example as a persisted block or a flag on the user, so it still applies after a restart.",
+   "principle": "Fix a problem at its root cause and correct owning location: a behaviour change must not break the existing guarantee, here that a logout keeps the user signed out.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 658,
+   "explanation": "`logout` no longer sends `auth/logout`, and Forget user and Forget server only delete the token on the device. The app now has no way to revoke a token on the server. A forgotten or logged-out token stays valid on the server for up to 30 days. The app should revoke it, for example when the user is forgotten.",
+   "principle": "MUST handle secrets carefully: credentials must be cleared or revoked properly.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4882#discussion_r3634243924"
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 641,
+   "explanation": "`_userSelectedPlayerId` gets the new server's choice before `cachedOrigin` is updated two lines later. The persistence collector (line 911) runs on the multi-threaded `Dispatchers.IO`, so it can save the new server's player id under the old server's key. Set `cachedOrigin` first.",
+   "principle": "MUST never silently swallow errors or anomalous data: the code must not corrupt persisted state through a race.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/ConnectionHistoryEntry.kt",
+   "line": 40,
+   "explanation": "With `ConnectionHistoryDialog` removed, nothing uses `shortServerId` or the `settings_history_direct` / `settings_history_webrtc` strings (strings.xml lines 610-611) any more. Remove them along with the other strings of the history dialog.",
+   "principle": "Keep pull requests clean and single-purpose: remove the dead code that a change leaves behind.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "mobile-app-1523-push-979da2ce3e11",
+ "seconds": 651.488140015,
+ "credits": 261.268
+}
