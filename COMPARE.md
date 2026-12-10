@@ -1,9 +1,9 @@
-# Compare, 2026-12-10 00:43 UTC
+# Compare, 2026-12-10 01:27 UTC
 
-- PRs compared: 54
+- PRs compared: 56
 - Carried over: 26
-- Verdicts agreeing: 25, differing: 3
-- Statuses agreeing: 22, differing: 6
+- Verdicts agreeing: 25, differing: 5
+- Statuses agreeing: 24, differing: 6
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -59,10 +59,14 @@
 | server#8848 | badges | maintainer merges | - |
 | server#8855 | status | waiting for author | draft |
 | server#8855 | badges | hardware test not confirmed | - |
+| server#8863 | verdict | almost ready | ready to merge |
+| server#8863 | badges | maintainer approves | first-time contributor |
+| server#8864 | verdict | almost ready | ready to merge |
+| server#8864 | badges | maintainer approves | first-time contributor |
 
 ## Actions
 
-Backport agreeing: 24, differing: 4
+Backport agreeing: 26, differing: 4
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -73,9 +77,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- frontend#3011
-- server#7076
-- server#8854
 
 ## Only here
 
@@ -173,8 +174,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8859
 - server#8861
 - server#8862
-- server#8863
-- server#8864
 - server#8865
 - server#8866
 - server#8867
