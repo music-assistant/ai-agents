@@ -1,0 +1,156 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b3d85d779cbb708536ceb4074dbe643d065e2cb5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Unchanged since the last review: `.get(number_words[2], 0)` returns 0 for a scale word such as 'thousand', so the guard passes and the direct lookup at line 257 raises KeyError, failing the search.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 252
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Unchanged since the last review: exact track search splits 'artist - title' (tracks.py:491), but the fuzzy fallback scores the whole query against item names only, and get_library_item_by_name returns the first search result unchecked.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 967
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "There is one get_library_item per fuzzy match, but it is capped by the remaining slots of `limit`, runs concurrently on the local SQLite database and only runs when fuzzy matches exist. Loading all 500 candidates with summary=False would cost more.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 979
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already settled at an earlier head: the fuzzy pass only runs when exact results leave room, candidates need a minimum trigram overlap and are capped at MAX_FUZZY_SEARCH_CANDIDATES per term, and the recheck accepted that cost. That code is unchanged.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 209
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new public helpers have one-line docstrings without :param: lists, unlike search_name_match_clause next to them.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 182
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Skip the fuzzy pass when the exact search already filled the limit.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277522"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy candidates were an unsorted, capped OR over trigrams; rank them or require a minimum overlap.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277574",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy and number matching belong in the library search in controllers/music, not in raw FTS SQL in the provider.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277587",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "num2words and rapidfuzz should not be core dependencies if only the provider uses them.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277606",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The fuzzy candidate query ran uncapped with limit=0.",
+    "raised_by": [
+     "pullreview-6279520402",
+     "review-4872080778"
+    ],
+    "settled_by": [
+     "issue-7586997854"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "normalize_number_words raises KeyError for a scale word in third position.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465924"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The fuzzy fallback matches 'artist - title' queries against the title only, so it can return another artist's song.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465949"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization (`21` \u2194 `twenty one`) to the shared library search, and the local file provider now uses it. Voice requests like \"twenty one pilots\" or \"Hoodie Ellen\" can then find library items. The structure looks good now, and the candidate query is ranked and capped. The two points from the last review are still open, and both can affect normal searches.\n\n**Requested changes**\n\n1. [PROBLEM] `normalize_number_words` still raises `KeyError` when the third word is a scale word, such as \"two forty thousand\" (`music_assistant/controllers/music/helpers.py:252`). `.get(..., 0)` returns 0 for `thousand`, so the guard passes, and line 257 then looks the word up directly. This runs on the query and on candidate names, so one such name or query makes the whole library search fail. A default of 10 in that `.get` sends these phrases to the general parser.\n2. [PROBLEM] For an \"artist - title\" query, exact library search needs both parts to match, but the fuzzy fallback still scores the whole query against the item name only (`music_assistant/controllers/music/media/base.py:967`). So \"Coldplay - Yellow\" can return a \"Yellow\" by another artist, and `get_item_by_name` plays the first result, so a voice request can play the wrong song. Skip the fuzzy pass when the query contains \" - \", or score only the title part and check the artist part against the item's artists.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems from the last review are still open: a KeyError in number-word normalization can fail library search, and 'artist - title' queries can fuzzy-match the wrong artist's song."
+ },
+ "request_id": "server-8874-push-b3d85d779cbb",
+ "seconds": 123.76888305699993,
+ "credits": 57.79812
+}
