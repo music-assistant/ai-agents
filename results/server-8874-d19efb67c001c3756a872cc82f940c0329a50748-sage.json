@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d19efb67c001c3756a872cc82f940c0329a50748",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_search_matching.py",
+   "line": 1,
+   "explanation": "This new test file is a line-for-line copy of `music_assistant/controllers/music/helpers.py` (same blob hash) and has no tests. The fuzzy matching, number-word normalization and fallback logic therefore have no tests, although the description says typo-tolerance, normalization and fallback tests were added; the copy also looks like unreviewed generated output.",
+   "principle": "MUST add or update tests under `tests/` for new functionality; won't support unreviewed AI output",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1011,
+   "explanation": "Each fuzzy match triggers its own `get_library_item` database call through `asyncio.gather`, even though the candidate query just loaded those rows. Running the candidate query with `summary=False`, or fetching the matched ids in one query, would avoid this N+1.",
+   "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 981,
+   "explanation": "The second-pass fallback repeats the whole clause-build, candidate-query and RapidFuzz block with only slightly different arguments. Together with the hand-rolled spoken-number grammar (the ambiguous 'one eighty two' and 'one twenty thousand' groupings), this makes the fix for '21' \u2194 'twenty one' and simple typos far more complex than it needs to be. Use a single pass over all variants instead.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 179,
+   "explanation": "These new multi-parameter public helpers (`fuzzy_search_clause`, `fuzzy_search_items`, `normalize_number_words`) have only one-line docstrings. Add Sphinx `:param:` docs so callers know what `query_params` is mutated with and what the keyword flags do.",
+   "principle": "MUST write Sphinx-style docstrings with `:param:` syntax",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8874-push-d19efb67c001",
+ "seconds": 186.962704027,
+ "credits": 90.56662
+}
