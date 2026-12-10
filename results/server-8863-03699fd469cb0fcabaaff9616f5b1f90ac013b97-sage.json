@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "03699fd469cb0fcabaaff9616f5b1f90ac013b97",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 47,
+   "explanation": "`OIDCError` subclasses the built-in `Exception` instead of MA's error hierarchy. The existing sign-in code raises `AuthenticationFailed` from `music_assistant_models.errors`, so every caller would have to catch and convert this new type. Making it a subclass of `AuthenticationFailed`, or raising that error directly, avoids that.",
+   "principle": "Raise from MA's own typed exception hierarchy, chaining with `raise ... from err`.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 375,
+   "explanation": "The private module functions `_check_metadata`, `_select_signing_key` (line 411) and `_token_hash_matches` (line 440) have multi-line docstrings with `:param:` lists. `_select_signing_key`'s docstring also describes how the function works inside (\"Key URLs and key material in the token header are never used\"). One-line docstrings are enough for private helpers.",
+   "principle": "Write caller-facing docstrings that don't explain internals; private-method docstrings stay to one line without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 1,
+   "explanation": "The plan in backlog#189 puts the OIDC client in the `oidc` provider's own `client.py`. This PR adds it as a shared `helpers/` module, but the only intended consumer is that one provider, so the shared module adds indirection.",
+   "principle": "Prefer not introducing an abstraction (helper method, separate file) for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "server-8863-push-03699fd469cb",
+ "seconds": 99.13265707099998,
+ "credits": 64.53762
+}
