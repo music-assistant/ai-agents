@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d4078e25ff8000bd4edc9cee79f69613abdbbe22",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "For a stable X.Y.0, resolve_release_source records whatever stable's head is and the Move stable step force-moves it to the RC commit. It only checks that stable didn't move during the run, never that the head was released. Backports merged into stable but not yet released are dropped from the stable line without warning.",
+    "file": "scripts/release_workflow.py",
+    "line": 223
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "channels_for now handles base branch rc (beta plus the next release line) and the script docstring says so, but the community catalog README still only names the dev and stable cases. The repository's standards require a README that a change makes incomplete to be updated in the same PR.",
+    "file": "music_assistant/controllers/community_catalog/README.md",
+    "line": 80
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This moves release candidates onto their own `rc` branch, so `stable` only ever holds the released stable line. A stable `X.Y.0` ships the newest RC commit and then moves `stable` to it. It also splits the base image pins for stable and RC, and adds `rc` to CI, the gates and the pre-commit hook. The branch model is clear and well tested. Two changes are needed first.\n\n**Requested changes**\n\n1. [PROBLEM] A stable `X.Y.0` force-moves `stable` from whatever head it has (`scripts/release_workflow.py:223`, and the Move stable step in `release.yml`). If a backport was merged into `stable` but not released yet, those commits silently drop off the stable line and `X.Y.x` patches miss them. Before promoting, check that the head of `stable` is its newest stable tag, and otherwise fail with a message to release or drop those commits first.\n2. [PROBLEM] `music_assistant/controllers/community_catalog/README.md:80` still only describes the channels checked for pull requests into `dev` and `stable`. Add the `rc` case (beta and the channel of its next release candidate), as the docstring in `scripts/check_moved_providers.py` already does.",
+  "inline": [
+   {
+    "file": "scripts/release_workflow.py",
+    "line": 223,
+    "body": "[PROBLEM] This records whatever `stable` points to, and the workflow later force-moves it to the RC commit. Unreleased backports already merged into `stable` would be dropped without warning. Before promoting, check that this head is the newest stable tag, e.g. `git describe --exact-match`, and otherwise raise a `ReleaseWorkflowError` asking to release or drop those commits first.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "CI/release workflow change. Two problems: promoting X.Y.0 can drop unreleased stable backports, and the community catalog README misses the new rc case."
+ },
+ "request_id": "server-8886-issue-7600576678",
+ "seconds": 62.63612838000006,
+ "credits": 30.31658
+}
