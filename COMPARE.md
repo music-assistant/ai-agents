@@ -1,9 +1,9 @@
-# Compare, 2026-12-10 07:24 UTC
+# Compare, 2026-12-10 08:27 UTC
 
-- PRs compared: 60
+- PRs compared: 59
 - Carried over: 26
-- Verdicts agreeing: 29, differing: 5
-- Statuses agreeing: 28, differing: 6
+- Verdicts agreeing: 26, differing: 7
+- Statuses agreeing: 26, differing: 7
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -14,6 +14,10 @@
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
+| frontend#3607 | verdict | ready to merge | - |
+| frontend#3607 | status | needs maintainer attention | - |
+| frontend#3607 | reviewed_head_sha | 5b7e19649064c816b7ee9a6aee43b588d53f8468 | - |
+| frontend#3607 | attention_since | 2026-12-08T16:22:37Z | - |
 | frontend#3607 | badges | merge together with server#8774 | - |
 | frontend#3610 | badges | maintainer merges | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
@@ -59,9 +63,11 @@
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
 | server#8768 | attention_since | 2026-12-09T10:09:22Z | 2026-12-08T14:11:37Z |
-| server#8774 | badges | merge together with frontend#3607 | - |
 | server#8848 | badges | maintainer merges | - |
-| server#8855 | status | waiting for author | draft |
+| server#8855 | verdict | not ready yet | ready to merge |
+| server#8855 | status | waiting for author | needs maintainer attention |
+| server#8855 | reviewed_head_sha | 483b4af95f5dfe37f3f0c8e776c185f65121d4f3 | 4f9b59faebfdb3988cb0a33a683f32d7a2d994fd |
+| server#8855 | attention_since | - | 2026-12-10T08:15:58Z |
 | server#8855 | badges | hardware test not confirmed | - |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | first-time contributor |
@@ -70,7 +76,7 @@
 
 ## Actions
 
-Backport agreeing: 30, differing: 4
+Backport agreeing: 29, differing: 4
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -83,6 +89,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
+- server#8774
 
 ## Only here
 
