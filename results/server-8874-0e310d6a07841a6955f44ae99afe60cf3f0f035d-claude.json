@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0e310d6a07841a6955f44ae99afe60cf3f0f035d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 957,
+   "explanation": "The fuzzy candidate query now runs with `limit=0`, so it has no cap at all. It runs on every library search where a media type comes back short of `limit`. In a global search that happens for nearly every type, and it also happens on every radio metadata lookup (`metadata/radio.py:595`). A short term like \"the\" or \"one\" has one trigram and needs only one overlap (`helpers.py:202`), so it can return most of a table, and all of those rows are parsed on the event loop with no suspend.",
+   "fix": "Rank and cap the candidates inside SQL, for example by ordering on overlap count with a bounded LIMIT. Skip the fuzzy pass for terms of 4 characters or fewer, and parse large candidate sets in a thread or with `asyncio.sleep(0)` per row."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 480,
+   "explanation": "In a global search the library pass already runs the fuzzy lookup over these same items. Each filesystem provider instance then runs it again, and its results are all dropped as duplicates through `skip_item_ids`.",
+   "fix": "Keep the filesystem provider search exact, since library search now covers fuzzy matching, or skip the fuzzy pass when called from a global search."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Library search now adds fuzzy matches for every media type. This is safe for the callers because each one filters the results again with compare_strings: the radio metadata lookups at radio.py lines 595 and 625, and the global search's covered-type shortcut.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3734
+  },
+  {
+   "fact": "The filesystem search now goes through library_items with in_library_only. Its items are always stored with in_library=True, so none are dropped compared with the old get_library_items_by_query call.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1094
+  }
+ ],
+ "unread": [],
+ "summary": "Fuzzy and number matching now sit in the shared library search, as asked in the earlier reviews. One problem: the candidate lookup has no cap and runs on most library searches, so it can parse a large share of a table on the event loop. There is also one minor point about running the fuzzy pass twice in a global search.",
+ "request_id": "server-8874-push-0e310d6a0784",
+ "seconds": 394.288338628,
+ "credits": 130.32254
+}
