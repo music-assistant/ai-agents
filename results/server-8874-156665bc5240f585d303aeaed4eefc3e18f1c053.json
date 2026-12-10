@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "grok-4.7",
+ "head_sha": "156665bc5240f585d303aeaed4eefc3e18f1c053",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 658,
+   "explanation": "Number-normalization candidates are an OR of every trigram, then get_library_items_by_query appends LIMIT 1000 with no ORDER BY / bm25. Common trigrams such as \"one\" or \"ent\" match far more than 1000 rows, so the real artist or album (for example Twenty One Pilots) is often outside that arbitrary window and RapidFuzz never sees it."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 693,
+   "explanation": "The typo fallback uses the same unordered trigram-OR query capped at 1000 rows. On a normal local track library a common trigram fills that cap with unrelated early item_ids, so the intended match is dropped and a coincidental WRatio>=80 hit from that slice can be returned instead."
+  }
+ ],
+ "request_id": "server-8874-push-156665bc5240",
+ "seconds": 194.180388219,
+ "credits": 80.3578
+}
