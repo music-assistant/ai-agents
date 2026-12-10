@@ -1,0 +1,48 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "156665bc5240f585d303aeaed4eefc3e18f1c053",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 693,
+   "explanation": "The fuzzy candidates are the first max(limit * 100, 1000) rows matched by an unsorted OR over every trigram of the query (also at line 646). In a large library, common trigrams like \"ell\" or \"one\" fill that cap with unrelated rows, so the intended item can be missed with no error.",
+   "fix": "Rank inside the FTS subquery, for example with bm25 or by trigram overlap, or require a minimum trigram overlap instead of relying on a fixed cap."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 686,
+   "explanation": "The provider writes raw SQL against the library's internal {db_table}_fts tables (also at line 655), which repeats what search_name_match_clause in controllers/music/helpers.py does. Only filesystem providers get fuzzy and number matching, so local search now behaves differently from library search.",
+   "fix": "Move fuzzy and number-word matching into the library search in controllers/music so every library item gets it."
+  },
+  {
+   "severity": "problem",
+   "file": "pyproject.toml",
+   "line": 33,
+   "explanation": "num2words and rapidfuzz (line 39) are only used by filesystem_local, but they are added as core server dependencies.",
+   "fix": "If the logic stays in the provider, list both in music_assistant/providers/filesystem_local/manifest.json under requirements instead."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 251,
+   "explanation": "The new private helpers are placed above the public provider class, but the project standard puts private functions at the bottom of the file.",
+   "fix": "Move _fuzzy_search_items, _normalize_number_words, _number_search_variants and _append_search_matches to the bottom of the module."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only shared change is two new dependencies in pyproject.toml. No existing behavior outside the provider changes, and only filesystem_local imports num2words and rapidfuzz.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 69
+  }
+ ],
+ "unread": [],
+ "summary": "The fuzzy pass now runs only when the exact search leaves room, which fixes the earlier point about wasted work. Three earlier problems are still open: the fixed, unranked candidate cap; raw FTS SQL in the provider instead of the library search; and provider-only dependencies added to the core. Private helpers are also placed above the public class.",
+ "request_id": "server-8874-push-156665bc5240",
+ "seconds": 64.08566976,
+ "credits": 34.93382
+}
