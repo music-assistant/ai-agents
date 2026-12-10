@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "47f1bec2240c199da6cab81883dbfb1bfc5caad9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 252,
+   "explanation": "When the third word is a scale word such as \"thousand\" or \"hundred\", `.get(..., 0)` returns 0, so the condition at line 252 passes. Line 257 then reads `_NUMBER_WORD_VALUES[number_words[2]]` and raises KeyError. One candidate item named like \"Two Forty Thousand\" would therefore make every fuzzy library search that loads it fail.",
+   "principle": "Fix bugs and broken functionality before merge. Code must not crash on data it can plausibly receive.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 977,
+   "explanation": "Each fuzzy match is loaded again with its own `get_library_item` database query through `asyncio.gather`, which is one query per result. A single `get_library_items_by_query` call filtered on the matched item_ids (with `summary=False`) would return all of them at once.",
+   "principle": "Never make a per-item API or database call inside a loop over a listing (N+1). Batch the calls or reuse data you already fetched.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 936,
+   "explanation": "The new public `search_library_items` takes three parameters but has only a one-line docstring with no `:param:` entries. The new helpers `fuzzy_search_clause` and `fuzzy_search_items` have the same gap.",
+   "principle": "Use Sphinx-style docstrings with `:param:` entries that tell the caller what each parameter does.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/music/test_search_matching.py",
+   "line": 22,
+   "explanation": "This test checks substrings of the generated SQL (`\"+\" in clause`, `\">= 2\"`, `\"ORDER BY\"`), which only repeats the implementation. The next test already checks the behavior by running the clause against SQLite.",
+   "principle": "Don't write tests that restate the implementation. Test behavior.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-8874-push-47f1bec2240c",
+ "seconds": 494.82949874099995,
+ "credits": 158.80898
+}
