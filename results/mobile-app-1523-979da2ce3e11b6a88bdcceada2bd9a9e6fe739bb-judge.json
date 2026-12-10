@@ -1,0 +1,144 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "979da2ce3e11b6a88bdcceada2bd9a9e6fe739bb",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "Logout no longer deletes the token, and the only block on the automatic sign-in is the in-memory `_isLoggingOut` flag, which starts false. After a restart, `savedLogin` returns the logged-out user's token and the user is signed back in silently. Before this PR a logout survived a restart.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 584
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Not sending `auth/logout` and making Forget local are deliberate, documented decisions of this feature (known-servers-design.md section 4 item 3 and section 5). The token can still be revoked from the server.",
+    "file": ".claude/known-servers-design.md",
+    "line": 215
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The collector on Dispatchers.IO could in theory read the old `cachedOrigin` between lines 640 and 643. The window is a few instructions, and the worst outcome is a fallback player choice on the old server. Setting `cachedOrigin` first is still a cheap tidy-up.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 640
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Nothing references `shortServerId` or the `settings_history_direct` and `settings_history_webrtc` strings any more.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/ConnectionHistoryEntry.kt",
+    "line": 40
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The doc still says the token is saved with `setTokenForServer`. It is now saved for each user with `setToken`.",
+    "file": ".claude/settings-screen.md",
+    "line": 164
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still names the removed `SettingsRepository.lastSelectedPlayerId`.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 1837
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "While a switch runs, `ServerSwitchDialog` is a modal AlertDialog that can't be dismissed and covers the screens, so a second `switchTo` tap can't happen in normal use. Cancel goes through `cancel()`.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/ServerSwitchDialog.kt",
+    "line": 28
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "`savedTokenForState` read only the old per-server token key, so `retryFailedAutoLogin` never retried after the first sign-in with a user.",
+    "raised_by": [
+     "pullreview-6274002441",
+     "review-4867640553"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Tapping a user without a token signed in silently as another user of the server.",
+    "raised_by": [
+     "pullreview-6274002441",
+     "review-4867640561"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Reset `attemptedLogin` in `manualLogin` and before an OAuth grant is spent, so a wrong password doesn't clear the token of an earlier automatic login.",
+    "raised_by": [
+     "pullreview-6274726407",
+     "review-4868231769"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @formatBCE! This replaces the history dialog with a Known servers list. It keeps one token for each server and user, keeps the token on logout, switches server and user with one tap through ServerSwitcher, and stores the selected player for each server.\n\nAll the changes requested in earlier reviews are now fixed: the retry reads the saved sign-in, a user without a token gets the login form, and `attemptedLogin` is reset for manual and OAuth sign-ins. One regression is left in how logout works.\n\n**Requested changes**\n\n1. [CRITICAL] A logout no longer survives an app restart (`composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:584`). The token is now kept, and only the in-memory `_isLoggingOut` flag stops the automatic sign-in. After the process restarts, `willAutoLoginOnLaunch` and `savedLogin` find the logged-out user's token, and the app signs them back in without asking. That matters on a shared device. Save the logout, for example as a flag for each server or user that `savedLogin` skips until the user taps them in Known servers or signs in manually.",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 584,
+    "body": "[CRITICAL] With the token kept, the only thing blocking the automatic sign-in is the in-memory `_isLoggingOut` flag. After an app restart, `savedLogin` returns this user's token and they are signed back in silently. Save the logged-out state (for example a flag on the user or server) and skip it in `savedLogin` until a Known servers tap or a manual login clears it.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Earlier requested changes are all fixed, but a logout now ends after an app restart, because the kept token signs the user back in silently."
+ },
+ "request_id": "mobile-app-1523-push-979da2ce3e11",
+ "seconds": 177.839051841,
+ "credits": 86.41138
+}
