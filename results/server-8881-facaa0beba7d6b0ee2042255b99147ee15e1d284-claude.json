@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "facaa0beba7d6b0ee2042255b99147ee15e1d284",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/providers/alexa/test_ask_command.py",
+   "line": 58,
+   "explanation": "`test_english_command_is_unchanged` only checks that one unchanged entry in `ALEXA_LANGUAGE_COMMANDS` is still the same, so it adds little. The factory fixture also starts and stops patches by hand, which is harder to follow than the `with (...)` block in `test_open_screen.py`.",
+   "fix": "Remove the English test, or make it a parametrized case of the French test, and use a context-manager fixture like the one in `test_open_screen.py`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only edits the `fr-FR` value in the provider-local `ALEXA_LANGUAGE_COMMANDS`. Its only reader is `AlexaPlayer.play_media`, which sends that value as the voice command, so no shared code is affected.",
+   "file": "music_assistant/providers/alexa/__init__.py",
+   "line": 483
+  }
+ ],
+ "unread": [],
+ "summary": "A small, focused fix: French Echo users get a voice command that opens the skill's `PlayAudio` intent, with a test showing it. The only point is minor: the second test and the fixture setup are more than the change needs.",
+ "request_id": "server-8881-push-facaa0beba7d",
+ "seconds": 32.057084487,
+ "credits": 20.11508
+}
