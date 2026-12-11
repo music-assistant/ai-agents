@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c1a7dcf73405b2e02ae86985b5d143336bcd8c34",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+   "line": 32,
+   "explanation": "`open` wraps the Keystore decrypt in a catch-all `runCatching` and returns null without logging. A Keystore failure, which the class docstring says some devices report now and then, then looks the same as a missing value. The token reads as absent and the user is signed out with no trace in the log, and `moveSecrets` treats the vault list as missing and overwrites it with the plain list, so the vault entries are lost.",
+   "principle": "MUST never silently swallow errors or turn failures into a silent null or default; catch specific, expected exception types, not everything.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 16,
+   "explanation": "`STRING_KEYS`, `INT_KEYS` and `BOOLEAN_KEYS` copy the secret key list that `SettingsRepository` already has (`SECRET_STRING_KEYS`, `port`, `isTls`), and the two lists already differ. Only a comment keeps them in step. If a new secret key is added in one place only, it stays in the plain store with no warning.",
+   "principle": "Prefer reusing existing shared helpers and moving duplicated logic into one place over keeping a second copy.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/EncryptedSettings.kt",
+   "line": 16,
+   "explanation": "The class docstring describes internals: the type-tag encoding and why values are cached. A caller of a `Settings` store does not need either.",
+   "principle": "MUST write caller-facing docstrings (what the method does, not its internals).",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "mobile-app-1525-push-c1a7dcf73405",
+ "seconds": 217.793502771,
+ "credits": 76.0163
+}
