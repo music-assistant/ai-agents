@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "28eece361dca1b2239c29ebfa54f8412137c4f82",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_refresh_changed_albums` has no per-album try/except, unlike `_refresh_changed_artists` below it. It runs inside `sync_library`'s try block, so one failing album update aborts the artist refresh, the deletions and the orphan cleanup. The files already carry their new checksums, so the lost album change isn't retried. Before this change, the album write ran inside each track's guarded processing.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2096
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @OzGav! This stops a track refresh from writing over its shared library album. A track now only links to its album or adds it, so a Spotify track's short album copy no longer wipes the album's barcode and MusicBrainz ids. Local files now writes changed albums once per album after the sync has read all its files, and it keeps the album's other folder mappings. The approach is clean and the tests cover both paths. One robustness point is left.\n\n**Requested changes**\n\n1. [PROBLEM] `_refresh_changed_albums` (`music_assistant/providers/filesystem_local/__init__.py:2096`) has no error handling for each album. If one album update raises, the whole sync stops: the artist refresh, deletions and orphan cleanup are skipped. The changed files already have their new checksums, so the next sync won't retry the lost album change. Wrap each album's lookup and update in try/except and log the error, as `_refresh_changed_artists` does.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2096,
+    "body": "[PROBLEM] One failing album update here escapes `sync_library`. That skips the artist refresh, deletions and orphan cleanup. The files already have their new checksums, so the change isn't retried. Please catch and log errors for each album, the same way `_refresh_changed_artists` below does, so one album can't fail the whole sync.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A sound fix that keeps shared albums intact when a track is refreshed. One problem remains: an error while refreshing one album in the Local files sync can abort the whole sync."
+ },
+ "request_id": "server-8893-push-28eece361dca",
+ "seconds": 21.37187974899996,
+ "credits": 19.13782
+}
