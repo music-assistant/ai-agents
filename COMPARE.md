@@ -1,9 +1,9 @@
-# Compare, 2026-12-11 07:23 UTC
+# Compare, 2026-12-11 08:25 UTC
 
 - PRs compared: 57
-- Carried over: 26
-- Verdicts agreeing: 26, differing: 5
-- Statuses agreeing: 25, differing: 6
+- Carried over: 25
+- Verdicts agreeing: 28, differing: 4
+- Statuses agreeing: 24, differing: 8
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -26,6 +26,10 @@
 | mobile-app#1525 | status | needs maintainer attention | waiting for author |
 | mobile-app#1525 | attention_since | 2026-12-10T15:45:06Z | - |
 | mobile-app#1525 | badges | maintainer to decide: real-device test needed?, stacked on #1523 (base known-servers) | - |
+| server#6434 | status | draft (not reviewed) | waiting for author |
+| server#6434 | size | - | L |
+| server#6434 | reviewed_head_sha | 2ed44aa054d2c1aea523d9fc4cb39fa6e6f607e9 | - |
+| server#6434 | badges | - | not reviewed on this head |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -64,18 +68,20 @@
 | server#8768 | attention_since | 2026-12-09T10:09:22Z | 2026-12-08T14:11:37Z |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | first-time contributor |
-| server#8874 | verdict | not ready yet | - |
+| server#8874 | status | waiting for author | draft |
 | server#8874 | size | XL | L |
-| server#8874 | reviewed_head_sha | d19efb67c001c3756a872cc82f940c0329a50748 | - |
-| server#8874 | badges | - | not reviewed on this head |
+| server#8874 | reviewed_head_sha | d19efb67c001c3756a872cc82f940c0329a50748 | 550bcc047bdb32a3a3070223ef62545e92896018 |
+| server#8874 | badges | - | no Sage review |
 | server#8890 | badges | maintainer merges | - |
 
 ## Actions
 
-Backport agreeing: 28, differing: 3
+Backport agreeing: 29, differing: 3
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
+| mobile-app#1523 | board offer | - | would do |
+| mobile-app#1525 | ask hardware | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
