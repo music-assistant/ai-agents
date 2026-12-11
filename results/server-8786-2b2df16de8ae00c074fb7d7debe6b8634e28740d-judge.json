@@ -1,0 +1,129 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2b2df16de8ae00c074fb7d7debe6b8634e28740d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Spotify clamps search to 20 results (GLOBAL_SEARCH_LIMIT) and Apple Music to 25 (apple_music/media.py:71), so `len(results.tracks) >= 50` is never true for them. The artist is never marked incomplete and the title fallback never runs. Unmatched tracks come back as an empty result instead of None, and import_track_play never retries with fallback_title. This is a real gap on the most-used services, but it gives wrong 'no candidate' results rather than breaking anything or corrupting data, so it is a problem, not a critical.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 139
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The fallback searches grow with the user's own history, not with a service's catalogue. They run only for distinct unmatched pairs on capped providers, within the 200-track and 5-artist limit, at most 3 providers at a time, through the search cache, and they stop scheduling when a search raises. This matches the narrow scope already agreed on the PR thread.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 443
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Repeating the same query lets the import reuse the cached search result, so it sends no extra provider request. Resolving the track by ID would send one request per imported play. This is a deliberate trade-off, not needless complexity.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 320
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_matches_history_candidate rejects any track with a version, so plays of tracks a service only has as a remastered recording get no candidate.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 523
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "resolve_visible_provider(strict=True) uses exact_provider, which only matches an exact instance ID, but the docstrings in history.py and mcp_server/tools.py:299 say a domain works too.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 302
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The candidate search and the import query providers by artist only and stop at 50 results, so tracks outside the provider's top results never get a candidate and can't be imported.",
+    "raised_by": [
+     "pullreview-6304308562",
+     "review-4892146961"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The description claimed unmatched plays could be imported as non-playable history, but no code does that.",
+    "raised_by": [
+     "pullreview-6304308562"
+    ],
+    "settled_by": [
+     "review-4892262087",
+     "review-4892299374"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Are automatic artist-and-title searches for distinct unmatched tracks acceptable, given the guidance against per-item API calls?",
+    "raised_by": [
+     "review-4892524659"
+    ],
+    "settled_by": [
+     "review-4892572299",
+     "review-4892810126"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! This adds timestamped play-history events, a candidate search for historical tracks with a bounded artist-and-title fallback, and a preview-first import of single plays, all exposed through MCP for the Last.fm import skill. The fallback added since the last round is narrow and well bounded: it searches only distinct pairs, stops on a rate limit, and reuses the cache on import. One gap remains from the earlier point about capped searches.\n\n**Requested changes**\n\n1. [PROBLEM] The search counts as capped only when it returns 50 tracks (`music_assistant/controllers/statistics/history.py:139`, and again at line 328 in `import_track_play`). Spotify clamps searches to 20 results and Apple Music to 25, so neither ever reaches 50. For those services the fallback never runs, and unmatched tracks come back as an empty result, meaning \"no candidate\", instead of `None`, meaning \"incomplete\". Treat a search as capped when it returns at least as many tracks as the smallest provider clamp (20), or run the fallback for every unmatched track that has results. Apply the same check in the import.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 139,
+    "body": "[PROBLEM] Spotify clamps searches to 20 results and Apple Music to 25, so this check is never true for them. Their unmatched tracks are reported as having no candidate rather than as incomplete, and the title fallback never runs. The import check at line 328 has the same limit. Use a threshold that also covers providers with smaller clamps.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     624
+    ],
+    "covers": "Adds the server and MCP side of importing Last.fm listening history: candidate search for historical tracks and a preview-first import of single plays.",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: the capped-search fallback never runs on providers that return fewer than 50 results per search (Spotify, Apple Music). The other findings are minor or rejected."
+ },
+ "request_id": "server-8786-push-2b2df16de8ae",
+ "seconds": 126.73823741899997,
+ "credits": 53.17476
+}
