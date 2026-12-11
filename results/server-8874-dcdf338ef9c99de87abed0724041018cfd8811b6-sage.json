@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dcdf338ef9c99de87abed0724041018cfd8811b6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1037,
+   "explanation": "Each fuzzy match is loaded again with its own `get_library_item` call through `asyncio.gather`. The same pattern is at line 3282. The full rows could come from one `get_library_items_by_query(..., summary=False)` call restricted to the matched ids.",
+   "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 208,
+   "explanation": "The candidate subquery ORs every trigram of the query in the FTS match, then computes an `instr` overlap score for every matching row before sorting and taking 500. In a large library, common trigrams such as \"the\" match almost every row. This now runs on every library search that leaves free slots, which is most UI and voice searches. Up to 500 rows per term, across as many as four terms, are then parsed on the event loop.",
+   "principle": "Prefer the simplest solution that works; do not hold the event loop or shared resources with work that grows with the library size.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1008,
+   "explanation": "The issue only needs \"21\" \u2194 \"twenty one\" and typo tolerance. On top of that, the PR adds a second number-grouping pass (`alternate_ambiguous`, \"two forty thousand\" \u2192 \"2 40 1000\"), custom spoken-number grammar and a `num2words` dependency. That is a lot of speculative logic to maintain.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3185,
+   "explanation": "`_localized_search_fallback` now drops an `artist_ids` kwarg, but no caller passes one. This change is unrelated to fuzzy search.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 292,
+   "explanation": "The \"artist - title\" handling in `library_items` is restructured without changing behaviour, and the existing comment \"handle combined artist + title search\" is removed. `tracks.py` gets the same churn. The feature doesn't need either change.",
+   "principle": "Avoid unrelated refactors, and respect existing comments from authors.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 931,
+   "explanation": "The new public `search_library_items`, which takes three parameters and is now called by providers, has only a one-line docstring. It doesn't document `limit` or `provider_filter`.",
+   "principle": "Write Sphinx-style docstrings with `:param:` syntax for public methods.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8874-push-dcdf338ef9c9",
+ "seconds": 485.020156164,
+ "credits": 174.96808
+}
