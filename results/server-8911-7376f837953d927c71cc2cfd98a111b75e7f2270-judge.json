@@ -6,50 +6,56 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B2"
+     "A2",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "Chart is a playable folder with item_id \"chart\". When the core resolves a folder by its ID, it rebuilds a BrowseFolder from item_id alone (controllers/music/controller.py:1688), so the path becomes <instance>://chart. Nothing routes \"chart\" there: _direct finds no station or tag and falls back to MusicProvider.browse, which raises \"Invalid subpath\". The provider's own docstring (provider.py:1835) describes this rebuild, and it is why modes and presets use underscore item_ids that the router accepts.",
+    "reason": "Chart is playable with item_id 'chart'. When a folder is played by its ID, it comes back as BrowseFolder(item_id) (controller.py:1690), so the path is rebuilt as '<instance>://chart'. No route matches 'chart', so it falls to _direct and then MusicProvider.browse, which raises. Already raised on this head.",
     "file": "music_assistant/providers/yandex_music/browse.py",
     "line": 370
    },
    {
     "ids": [
-     "B1",
+     "A1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "translations/<lang>.json is only read by load_provider_strings, and that only runs for community-tier providers (mass.py:1226-1227). yandex_music is built in, so this bundle is never loaded and Russian users won't see the labels the PR describes. No other built-in provider ships such a folder. Non-English texts come in through Lokalise into the core locale files.",
+    "reason": "load_provider_strings runs only for community-tier providers (mass.py:1226-1227), and yandex_music is built in, so the ru_RU bundle is never loaded. Already raised on this head.",
     "file": "music_assistant/mass.py",
     "line": 1226
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The playable Chart folder's item_id 'chart' has no route, so playing it by ID fails.",
+    "raised_by": [
+     "pullreview-6301282732",
+     "review-4889741641"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The provider ru_RU.json bundle is never loaded for a built-in provider. Remove it and let Lokalise supply the Russian texts.",
+    "raised_by": [
+     "pullreview-6301282732",
+     "review-4889741657"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @trudenboy! This brings the Yandex Music provider to v3.9.0. Browse gets two new hubs, My Waves and Music Catalog, the old browse paths still work, and a playlist that no longer exists is now treated as not found instead of forcing a reconnect. The routing is well structured and has good test coverage. Two things need fixing before merge.\n\n**Requested changes**\n\n1. [CRITICAL] The Chart folder is marked playable but has `item_id=\"chart\"` (`music_assistant/providers/yandex_music/browse.py:370`). When Music Assistant plays a folder by its ID, it rebuilds the path from `item_id`, which gives `<instance>://chart`. The router has no route for that path, so the library fallback raises \"Invalid subpath\". Either add a route for `chart` that returns `_browse_chart()`, the same way the underscore IDs for wave modes and presets work, or use an `item_id` the dispatcher already handles.\n2. [PROBLEM] `music_assistant/providers/yandex_music/translations/ru_RU.json` is never loaded. Provider `translations/` folders are only read for community providers (`music_assistant/mass.py:1226`), and Yandex Music is built in. Please remove this file and keep only the English source strings. The Russian texts will come through Lokalise like they do for other built-in providers.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/yandex_music/browse.py",
-    "line": 370,
-    "body": "[CRITICAL] This folder is playable, but when Music Assistant plays a folder by its ID it rebuilds the path from `item_id`, which gives `<instance>://chart`. The router has no route for that path, so it falls through to `MusicProvider.browse` and raises \"Invalid subpath\". Add a route for `chart`, as is done for the underscore wave-mode and preset IDs, or use an `item_id` the dispatcher already handles.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/yandex_music/translations/ru_RU.json",
-    "line": 1,
-    "body": "[PROBLEM] This bundle is only read for community-tier providers (`mass.py:1226`), so for the built-in Yandex Music provider it is never loaded. Please remove it and let the Russian texts come through Lokalise.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @trudenboy! This brings the Yandex Music provider to v3.9.0. It adds the My Waves and Music Catalog browse hubs, keeps the old browse paths working, and treats a deleted playlist as not found. The routing is clean and well tested. There's nothing new since the last review on this commit, and both earlier requested changes are still open.\n\n**Requested changes**\n\n1. [CRITICAL] The playable Chart folder has `item_id=\"chart\"` (`music_assistant/providers/yandex_music/browse.py:370`). When it is played by ID, the path is rebuilt as `<instance>://chart`, which no route handles, so playback fails. Add a `chart` route that returns `_browse_chart()`, or use an `item_id` the dispatcher already handles.\n2. [PROBLEM] `music_assistant/providers/yandex_music/translations/ru_RU.json` is never loaded, because provider bundles are only read for community providers (`music_assistant/mass.py:1226`). Please remove it. The Russian texts will come through Lokalise.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -64,9 +70,9 @@
     "draft": null
    }
   },
-  "summary": "Playing the Chart folder by its ID fails because nothing routes the rebuilt path (critical), and the provider's ru_RU bundle is never loaded for a built-in provider (problem)."
+  "summary": "The two earlier points on this commit still stand after checking: the playable Chart folder can't be played by its ID (critical), and the provider's ru_RU bundle is never loaded (problem)."
  },
- "request_id": "server-8911-push-7376f837953d",
- "seconds": 89.01785776600002,
- "credits": 47.74702
+ "request_id": "server-8911-issue-7624943875",
+ "seconds": 44.929515877000014,
+ "credits": 28.00302
 }
