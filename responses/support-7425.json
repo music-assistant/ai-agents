@@ -3,8 +3,8 @@
   "request_id": "support-7425-new-5986a6f59beb",
   "issue": 7425,
   "attempt": 1,
-  "time": "2026-12-11T11:19:03Z",
-  "outcome": "posting",
+  "time": "2026-12-11T11:19:09Z",
+  "outcome": "held",
   "verdict": "CONFIRMED_FROM_CODE",
   "posted": [],
   "labels": {
@@ -12,6 +12,9 @@
    "removed": []
   },
   "summary": "album_versions fails on SearchByTypeResponse validation errors. Confirmed in the code that the versions lookup doesn't catch one provider's search error. Gave a workaround and handed to the team.",
-  "credits": 325.04882
+  "credits": 325.04882,
+  "draft": "Thanks for the detailed report, and for already trying 2.10.16 and `qqmusic-api-python` 0.7.3.\n\nTo list album versions, Music Assistant searches each music provider in turn, and nothing around those searches catches an error from a single provider. So when one provider's search raises an error, the whole `music/albums/album_versions` request fails, which matches the error you see. Your log shows that request failing with validation errors for `SearchByTypeResponse`. That model isn't part of the server code, and the log doesn't say which provider raised it. Like you, we'd look at the QQ Music library first. Your log also shows the background task \"Reconcile duplicate albums\" failing with the same validation errors.\n\nA maintainer will look at both parts: where the search validation error comes from, and why one provider's failed search breaks the versions view. Until then, turning off the QQ Music provider should bring the versions view back, but QQ Music playback stops while it's off.",
+  "first_reply": "Thanks for the detailed report and for already trying 2.10.16 and `qqmusic-api-python` 0.7.3. Your log matches what the server code does. To list album versions, Music Assistant runs a search on every music provider, one after another, and nothing around that search catches an error from a single provider. When the QQ Music search response no longer fits the `SearchByTypeResponse` model, the whole `music/albums/album_versions` request fails, even though the other providers answered fine. Your log also shows the background task \"Reconcile duplicate albums\" failing with the same validation errors.\n\nThis needs two fixes: the QQ Music search has to accept the new response shape, and one provider's failed search shouldn't break the versions lookup for every album. A maintainer will take it from here. Until then, turning off the QQ Music provider should make the versions view work again, but playback from QQ Music stops while it's off.",
+  "check_reason": "The reply treats the uncaught versions search as an open bug for a maintainer, but releases.md lists that fix in 2.11.0b3 (music-assistant/server#6351). It should point at that beta change and ask them to try 2.11.0rc6, without claiming the RC still has the guard: dev's _assemble_versions still has"
  }
 ]
