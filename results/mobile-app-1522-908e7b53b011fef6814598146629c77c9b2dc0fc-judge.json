@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "908e7b53b011fef6814598146629c77c9b2dc0fc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "SessionOrigin is @Serializable and Nav.Main is registered in the polymorphic module, so a back stack saved by this version decodes fine after process death. Saved instance state is not restored across an app update (the task restarts), so a key saved by the old version is never decoded by the new one.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+    "line": 243
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The Known Servers design proposal is not needed for this fix, but it is a docs-only file under .claude with no effect on behaviour. The cited frontend comment is not a recorded rule, so it counts as a nice-to-have.",
+    "file": ".claude/known-servers-design.md",
+    "line": 1
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "clearAllData() should also clear _favoriteOverrides, so the old server's like state can't override the new server's heart.",
+    "raised_by": [
+     "pullreview-6274018725",
+     "review-4867651430"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A reconnect to the same address that answers as another server with a saved token keeps the old Main entry, so HomeScreenViewModel keeps the old server's rows.",
+    "raised_by": [
+     "pullreview-6293332010"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! This PR adds a session origin (server id + user id). A reconnect to the same origin keeps the cached data. A session with another origin clears MainDataSource's data, empties the lyrics, waveform and Sendspin delay caches, and gives the screens new ViewModels through the per-entry ViewModel store. The Main entry is now replaced when the same address answers as another server. The earlier points are both fixed: the favorite overrides are cleared on a switch, and the old server's home rows no longer stay after such a reconnect. Tests cover the origin rule and the user-facing bug.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No confirmed problems remain, and both earlier points are fixed. The only finding left is a minor one about an unrelated design document."
+ },
+ "request_id": "mobile-app-1522-push-908e7b53b011",
+ "seconds": 58.13308966500006,
+ "credits": 32.67402
+}
