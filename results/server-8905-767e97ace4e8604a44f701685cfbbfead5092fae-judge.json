@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "767e97ace4e8604a44f701685cfbbfead5092fae",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The fix only changes new parses. `_parse_extprov_line` still runs `int(parts[4])`, so a playlist file that already holds `44100.0` raises ValueError there and the whole provider line is dropped. Library mappings already stored with `44100.0` are copied unchanged by `media_item_to_playlist_item` (line 1067) and written out with `str()` (line 464), so a later migration that uses the library track writes the bad value again.",
+    "file": "music_assistant/helpers/playlists.py",
+    "line": 1177
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @MarvinSchenkel! This makes the Qobuz parser store album and track sample rates as integers, the same way its stream details already do. Before this, 44.1 kHz songs ended up as `44100.0` in migrated playlist files, and those provider lines were rejected. The fix is right and the new tests cover it. It doesn't help data that already exists, though.\n\n**Requested changes**\n\n1. [PROBLEM] Existing data isn't recovered. `_parse_extprov_line` (`music_assistant/helpers/playlists.py:1177`) still runs `int(parts[4])`. So playlist files already written with `44100.0` keep losing their Qobuz provider line. Library mappings already stored with `44100.0` are also copied by `media_item_to_playlist_item` (line 1067) and written out again through `str()` (line 464). Make the read side accept a float sample rate (for example `int(float(parts[4]))`), and write it as an integer, or add a migration for the stored rows.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/qobuz/__init__.py",
+    "line": 886,
+    "body": "[PROBLEM] This fixes new parses only. Playlist files already written with `44100.0` still lose their provider line in `_parse_extprov_line` (`helpers/playlists.py:1177`, `int(parts[4])`). Library mappings already stored with the float are written out again by `media_item_to_playlist_item`. Make the playlist read and write side accept a float sample rate (`int(float(...))`), or migrate the stored rows.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A small, correct Qobuz bug fix, but playlist files and library rows that already hold `44100.0` stay broken. One problem to fix."
+ },
+ "request_id": "server-8905-issue-7619666225",
+ "seconds": 63.703413944000005,
+ "credits": 33.34014
+}
