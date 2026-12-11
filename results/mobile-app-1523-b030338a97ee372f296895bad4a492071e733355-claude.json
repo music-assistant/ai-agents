@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b030338a97ee372f296895bad4a492071e733355",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 641,
+   "explanation": "When the server changes, the new server's saved player is put into `_userSelectedPlayerId` before `cachedOrigin` is updated on line 643. The save collector runs on `Dispatchers.IO` and can read the old `cachedOrigin`, so it may save the new server's player id under the old server's key. The old server's choice is then lost, and the app falls back to the first visible player when you switch back.",
+   "fix": "Set `cachedOrigin = origin` before loading the saved player id, or make the collector read the server id once, from a pair of (origin, id)."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1837,
+   "explanation": "The resolver's KDoc still says the saved choice is held in `SettingsRepository.lastSelectedPlayerId`, which this PR removes. It is now `getLastSelectedPlayerId(serverId)`.",
+   "fix": "Point the KDoc at `SettingsRepository.getLastSelectedPlayerId`."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/auth/AuthenticationViewModel.kt",
+   "line": 79,
+   "explanation": "The KDoc of `withConnectionCount` says the server closes the socket on `auth/logout`. Logout no longer sends that command and the socket stays open, so the comment now describes behavior that no longer happens.",
+   "fix": "Drop the sentence about `auth/logout`, or say that a logout keeps the connection."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`ServiceClient.logout` no longer sends `auth/logout`. Its only production caller is `AuthenticationManager.logout`, which now sets the stored block that stops the automatic sign-in, so no caller relies on the server closing the socket.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 581
+  },
+  {
+   "fact": "`ConnectionHistoryEntry.from` gains a `lastUsedAt` parameter and takes a nullable `serverInfo`. Both callers, AuthenticationManager and `currentServer`, pass the new argument.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 197
+  },
+  {
+   "fact": "`AuthenticationPanel` drops its `user` parameter. Its one caller, `KnownServers`, shows it only while nobody is signed in.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/sections/ConnectionSettingsSection.kt",
+   "line": 52
+  },
+  {
+   "fact": "The global `lastSelectedPlayerId` flow is replaced by per-server getters and setters. `MainDataSource` is the only reader and writer, and the resolver falls back to the first visible player while the choice is null.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 911
+  },
+  {
+   "fact": "The new `ServerSwitcher` argument of `SettingsViewModel` is wired through Koin, and `ServerSwitcher` is a singleton.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 311
+  }
+ ],
+ "unread": [],
+ "summary": "The points raised on earlier pushes stay fixed. I found only minor points: a possible race that can save a player choice under the wrong server when switching servers, and two comments that the change made stale.",
+ "request_id": "mobile-app-1523-push-b030338a97ee",
+ "seconds": 446.58162233100006,
+ "credits": 207.80464
+}
