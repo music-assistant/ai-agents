@@ -1,0 +1,98 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3c8c8038b038bec4935061d94e49eeb7286b1c7e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The description says unmatched plays can be imported as non-playable history, but `import_track_play` raises MediaNotFoundError for any track that is neither a library track nor in provider search results. No code path imports unmatched plays.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 333
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`resolve_visible_provider(..., strict=True)` uses `exact_provider`, so a domain fails even though both docstrings say a domain works. The error is clear, though, and the candidate search hands back instance IDs, so normal use passes an instance ID. Still worth fixing the wording.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 311
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The search uses only the artist name with limit=50, and any artist reaching 50 hits is marked incomplete and gets None for every title. On streaming services most well-known artists hit 50, so the import doesn't work for them. The import path repeats the same 50-result artist search, so tracks outside the top 50 can't be imported either.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 127
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The MB_RECORDING match expression appears twice in the comprehension. This is a readability nit.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 159
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The other list tools use `_compact_item`. The new tools return full `to_dict()` payloads, which is a lot of output, but it does no harm.",
+    "file": "music_assistant/providers/mcp_server/tools.py",
+    "line": 271
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! This PR adds timestamped play-history events, a candidate search for historical tracks, and a preview-first import of single plays, all exposed through MCP for the Last.fm import skill. The structure is careful: dry-run by default, a duplicate check, and good tests. Two things need attention before this can move on.\n\n**Requested changes**\n\n1. [PROBLEM] The candidate search queries providers by artist name only, capped at 50, and marks the whole artist incomplete once it gets 50 hits (`music_assistant/controllers/statistics/history.py:127`). On streaming services almost every well-known artist returns 50 hits, so those artists never get a candidate. `import_track_play` repeats the same 50-result artist search (line 314), so tracks outside the top 50 can't be imported either. Search on artist plus title, or judge completeness per track instead of per artist.\n2. [PROBLEM] The description says plays that can't be matched can be added as non-playable history, but no code path does that. `import_track_play` raises `MediaNotFoundError` for anything that isn't a library track or a provider search hit (`music_assistant/controllers/statistics/history.py:333`). Either implement it, with tests, or remove that claim from the description.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 127,
+    "body": "[PROBLEM] This searches by artist name only, capped at 50, and treats 50 hits as incomplete for the whole artist. On streaming services almost every well-known artist hits 50, so all their titles come back as None. The import path at line 314 has the same limit. Search on artist plus title, or judge completeness per track.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     624
+    ],
+    "covers": "Adds the server commands and MCP tools (history events, candidate search, single-play import) that an external Last.fm skill uses to import listening history.",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: the artist-only search capped at 50 results fails for popular artists, and the description claims an unmatched-play import that the code doesn't have."
+ },
+ "request_id": "server-8786-push-3c8c8038b038",
+ "seconds": 50.234895647999906,
+ "credits": 36.62862
+}
