@@ -1,0 +1,36 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8e6b18429edf7ef727c57d288c5ca0a094c1a77c",
+ "findings": [],
+ "earlier": [
+  {
+   "point": "KeystoreSecretCipher.seal replaced the key under the same alias on any GeneralSecurityException, and doFinal and the retry were unguarded, so a Keystore failure could reach SettingsRepository writes and crash sign-in.",
+   "status": "fixed",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+   "line": 24
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "The secrets store has only one consumer: SettingsRepository, which gets it through Koin. It uses only the plain Settings API (get, put, remove, hasKey, keys), and EncryptedSettings and KeychainSettings implement all of it.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 127
+  },
+  {
+   "fact": "SettingsRepository writes these keys to secrets: token_*, host, port, isTls, basePath, webrtc_remote_id, last_connection_mode, connection_history, known_users, sendspin_host and client_certificate_alias. The key sets in SecretsMove.kt cover all of them with the right types, so no stored secret is left in the old plain store.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 31
+  },
+  {
+   "fact": "If the Keystore can't make or load a key, create() returns null and the app keeps the old plain AppSecrets store. Devices without a working Keystore, and Robolectric, behave as before.",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/provideSettings.android.kt",
+   "line": 27
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier cipher point is fixed. seal now catches and logs every failure and drops that write, and a stored key is never replaced. I found nothing new; this still needs a check on a real Android phone and iPhone: an upgrade from a build with plain secrets, and a reconnect with the screen locked.",
+ "request_id": "mobile-app-1525-push-8e6b18429edf",
+ "seconds": 83.917572591,
+ "credits": 42.17048
+}
