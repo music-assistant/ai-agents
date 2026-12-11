@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "253e2905112541cd53fbea3e1766222f20c13dca",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 51,
+   "explanation": "The private helpers `_apply_submitted_values` and `_validate_setup_data` have multi-line docstrings with parameter lists. The review standards ask for one-line docstrings on private methods.",
+   "fix": "Shorten both docstrings to one line, and keep any needed reasoning as inline comments."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/__init__.py",
+   "line": 303,
+   "explanation": "The private method `_get_stream_source` has a multi-line docstring with a `:param:` list. Private-method docstrings should be one line.",
+   "fix": "Use a one-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `authorization` parameter defaults to None. With None, `get_podcastparser_dict` sends the original feed_url and headers unchanged, so the overcast, iTunes and gPodder providers, which never pass it, behave as before.",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 122
+  },
+  {
+   "fact": "The ffmpeg wrapper hides `Authorization` header values in the arguments and log lines it writes, so the login passed through `extra_input_args` doesn't show up in the logs.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 51
+  }
+ ],
+ "unread": [],
+ "summary": "The feed login works as described and the shared feed helpers behave as before when no login is passed. The earlier point about percent-encoded URLs is fixed; only two optional docstring points remain.",
+ "request_id": "server-8894-push-253e29051125",
+ "seconds": 85.053396774,
+ "credits": 51.41512
+}
