@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Each fuzzy match is loaded again with its own get_library_item call. This is real, but there are at most `limit` matches, the calls go to the local database and only run when the exact search came back short. One batched query would be tidier, but it is not a load problem.",
+    "reason": "Per-item loads are capped at the remaining search limit (a handful of rows) and hit the local library DB, not a music service. Batching would be tidier but the cost is small.",
     "file": "music_assistant/controllers/music/media/base.py",
     "line": 1037
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "An earlier review on this PR already raised and settled the candidate cost. The subquery now needs a minimum trigram overlap, is ranked by overlap and stops at MAX_FUZZY_SEARCH_CANDIDATES (500) per term. RapidFuzz scoring runs in a worker thread.",
+    "reason": "The candidate query cost was already settled on an earlier head: it is ranked by trigram overlap with a minimum overlap and capped at MAX_FUZZY_SEARCH_CANDIDATES (500) per term, and RapidFuzz scoring runs in a worker thread. It only runs when the exact pass leaves free slots.",
     "file": "music_assistant/controllers/music/helpers.py",
     "line": 208
    },
@@ -30,9 +30,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The alternate grouping pass follows what the author proposed in the review thread for ambiguous phrases such as \"two forty thousand\". It only runs after the primary pass finds nothing for artists or albums, and tests cover it. The code is more complex than the issue needs, but that is a design choice, not a defect.",
+    "reason": "The alternate grouping pass runs only for artists and albums when both the exact and fuzzy passes found nothing. The author added it in reply to the earlier crash point. It is extra logic but bounded and tested, and num2words is used for the core 21 to twenty one feature.",
     "file": "music_assistant/controllers/music/helpers.py",
-    "line": 236
+    "line": 326
    },
    {
     "ids": [
@@ -40,7 +40,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Neither caller (base.py:747, genres.py:388) passes artist_ids, so the filter has no effect.",
+    "reason": "Neither caller (base.py:747, genres.py:388) passes artist_ids, so the filter is dead and unrelated to the feature. It is harmless.",
     "file": "music_assistant/controllers/music/media/base.py",
     "line": 3185
    },
@@ -50,7 +50,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The \"artist - title\" block in albums.py and tracks.py is rewritten with the same behaviour, and the existing comment is removed.",
+    "reason": "The albums.py artist-title block is restructured with the same behaviour, and the existing 'handle combined artist + title search' comment is removed.",
     "file": "music_assistant/controllers/music/media/albums.py",
     "line": 292
    },
@@ -60,7 +60,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "This public method takes three parameters but has only a one-line docstring with no :param: entries.",
+    "reason": "The public search_library_items has a one-line docstring without :param: entries for limit and provider_filter. This is a style nit.",
     "file": "music_assistant/controllers/music/media/base.py",
     "line": 937
    }
@@ -68,25 +68,25 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Searching \"21 Pilots - blurryface\" or misspelled titles found only the artist and not the album. Number and word forms should give the same results, so the search flow needed reworking.",
+    "point": "Searching '21 Pilots - blurryface' or 'blurry faces' should find the same results as 'twenty one pilots - blurryface'; the author planned to rework the search flow.",
     "raised_by": [
      "issue-7613803301"
-    ],
-    "settled_by": [
-     "issue-7618756908"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Ambiguous phrases such as \"two forty thousand\": try one grouping first, then the other.",
-    "raised_by": [
-     "review-4874540109"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "The fuzzy pass ran even when the exact search had already filled the limit.",
+    "point": "For 'two forty thousand', try '2 40000' first and fall back to the three separate numbers.",
+    "raised_by": [
+     "review-4874540109"
+    ],
+    "settled_by": [
+     "review-4874591292"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Skip the fuzzy pass when the exact search already filled the limit.",
     "raised_by": [
      "pullreview-6277277070",
      "review-4870277522"
@@ -95,7 +95,7 @@
     "status": "addressed"
    },
    {
-    "point": "Fuzzy candidates were an unranked, capped OR over trigrams, and later an uncapped query.",
+    "point": "Rank fuzzy candidates or require a minimum trigram overlap instead of an unsorted fixed cap, and cap the candidate query in SQL.",
     "raised_by": [
      "pullreview-6277277070",
      "review-4870277574",
@@ -106,17 +106,25 @@
     "status": "addressed"
    },
    {
-    "point": "Fuzzy matching belonged in the library search in controllers/music, not in the filesystem provider, and the dependency placement needed to match.",
+    "point": "Move fuzzy and number matching from the filesystem provider into library search in controllers/music.",
     "raised_by": [
      "pullreview-6277277070",
-     "review-4870277587",
+     "review-4870277587"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "num2words and rapidfuzz were provider-only dependencies in core pyproject.",
+    "raised_by": [
+     "pullreview-6277277070",
      "review-4870277606"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "normalize_number_words raised KeyError when a scale word was the third word.",
+    "point": "normalize_number_words raised KeyError on a scale word in third position.",
     "raised_by": [
      "pullreview-6281248817",
      "review-4873465924"
@@ -125,7 +133,7 @@
     "status": "addressed"
    },
    {
-    "point": "\"artist - title\" queries for tracks and albums were fuzzy-matched against the title alone, so another artist's item could match.",
+    "point": "Artist - title queries were fuzzy-scored against the item name only, for tracks and then albums.",
     "raised_by": [
      "pullreview-6281248817",
      "review-4873465949",
@@ -136,7 +144,7 @@
     "status": "addressed"
    },
    {
-    "point": "test_search_matching.py was a copy of helpers.py and held no real tests.",
+    "point": "test_search_matching.py was a copy of helpers.py with no tests.",
     "raised_by": [
      "pullreview-6283708670",
      "review-4875440346"
@@ -145,7 +153,7 @@
     "status": "addressed"
    },
    {
-    "point": "The controller README needed a section on library search.",
+    "point": "The controller README must describe the new library search.",
     "raised_by": [
      "pullreview-6294206976"
     ],
@@ -159,7 +167,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization (`21` \u2194 `twenty one`) to the shared library search. Searches in the form \"artist - title\" now resolve the artist first and then match the title only among that artist's items. The local file provider uses this search, so voice requests like \"twenty one pilots\" or \"Hoodie Ellen\" can find local items. The rework after your own testing looks solid. Earlier points stay fixed: the candidate query is ranked and capped, the helpers have real tests, and the README describes the new flow.\n\n**Requested changes**\n\nNo requested changes have come up so far. This review isn't finished yet, though, and more feedback may follow.",
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization (`21` \u2194 `twenty one`) to the shared library search. \"Artist - title\" searches now find the artist first and then match the title only among that artist's items. The local file provider uses this search, so voice requests like \"twenty one pilots\" or \"Hoodie Ellen\" can find local items. Everything requested earlier is still fixed: the candidate query is ranked and capped, the helpers have real tests, and the README describes the new flow.\n\n**Requested changes**\n\nNo requested changes have come up so far. This review isn't finished yet, though, and more feedback may follow.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -169,15 +177,15 @@
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "unsure",
+    "fit": "no",
     "items": [],
     "covers": "",
     "draft": null
    }
   },
-  "summary": "No confirmed problems so far; only minor points remain, and earlier requested changes stay fixed. Two of the three reviews didn't finish, so more feedback may follow."
+  "summary": "No confirmed problems remain and earlier points stay fixed. Only minor findings are left, and part of the review hasn't finished."
  },
  "request_id": "server-8874-push-dcdf338ef9c9",
- "seconds": 99.789437152,
- "credits": 60.34948
+ "seconds": 127.1151900289999,
+ "credits": 64.16458
 }
