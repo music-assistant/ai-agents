@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a044e3f68513669013689621ac340941899813f0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+   "line": 25,
+   "explanation": "If `Cipher.init` throws any `GeneralSecurityException`, the code makes a new key under the same alias. That overwrites the old key, so every stored token and server address can no longer be read, even when the failure was only temporary. Only the exception that means the key is really invalid (for example `KeyPermanentlyInvalidatedException`) should replace the key.",
+   "principle": "MUST catch specific, expected exception types \u2014 no broad or bare `except`, which hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+   "line": 35,
+   "explanation": "`runCatching { ... }.getOrNull()` turns every decrypt failure into `null` and logs nothing. That includes Keystore or provider errors, not only an authentication-tag mismatch. The user is silently signed out and nobody can tell why. Catch `AEADBadTagException` (or the specific expected exceptions) and log anything else.",
+   "principle": "MUST never silently swallow errors or anomalous data \u2014 don't collapse failures into a bool, `None`, or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 42,
+   "explanation": "`runCatching` around `hasKey`/`copy` catches every throwable, including Keychain or Keystore write failures. They all collapse into `false` and get the misleading log \"has an unexpected type\", and the exception itself is not logged. Catch only the type-mismatch exception and pass the error to the log.",
+   "principle": "MUST never silently swallow errors or anomalous data \u2014 don't collapse failures into a bool, `None`, or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 15,
+   "explanation": "`STRING_KEYS`, `INT_KEYS` and `BOOLEAN_KEYS` repeat `SECRET_STRING_KEYS` and the `port`/`isTls` handling in `SettingsRepository`. `copy()` also repeats `SettingsRepository`'s `moveString`/`moveInt`/`moveBoolean`, so there are two key lists to keep in step. If a secret key is added to only one of them, it stays in the old plain store, and the new store reads it as absent. Share one key list and one move helper.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1525-push-a044e3f68513",
+ "seconds": 127.90393946200001,
+ "credits": 55.81394
+}
