@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8aae92570cd52f9eadd6c47160e22ea5a512776d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/sections/KnownServersSection.kt",
+   "line": 136,
+   "explanation": "Forget still shows on the card of the connected server. The next Authenticated emission, such as a core_state_updated refresh or a reconnect, runs saveLogin and addOrUpdateHistoryEntry again (AuthenticationManager.kt:196-200), so the server, its user and its token come back right away.",
+   "fix": "Hide the Forget button when isConnected, as the signed-in user row already does, or end the session before forgetting the server."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 173,
+   "explanation": "After a logout and a disconnect, hasCredentialsForAddress still finds the kept token, so the button reads \"Connect with saved credentials\". The stored autoLoginBlocked flag then sends the user to the login form, and a plain Connect never lifts that flag.",
+   "fix": "Show the saved-credentials label only when autoLoginBlocked is false, or lift the block when the user taps that button."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "ServiceClient.logout no longer sends auth/logout. Its only callers are AuthenticationManager.logout and SettingsViewModel.logout. Nothing in the UI calls SettingsViewModel.logout: AuthenticationPanel uses AuthenticationViewModel, which goes through AuthenticationManager, and that keeps the token on purpose.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 581
+  },
+  {
+   "fact": "setLastSelectedPlayerId now needs a server id, and lastSelectedPlayerId is gone. MainDataSource is the only caller. clearAllData sets cachedOrigin to null before the choice of the new server loads, so the persistence collector can't write that choice under the old server.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 911
+  },
+  {
+   "fact": "getTokenForServer and setTokenForServer are only used in the code that handles tokens saved before user rows. savedTokenForState and the auto-login now read savedLogin, which falls back to the old key.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 152
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier problem is still open: Forget on the connected server is undone by the next Authenticated emission. There is also a minor point: after a logout, the Connect button still reads \"Connect with saved credentials\". Everything else in the token, switch and per-server player changes holds up.",
+ "request_id": "mobile-app-1523-push-8aae92570cd5",
+ "seconds": 151.854390923,
+ "credits": 99.34976
+}
