@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c1a7dcf73405b2e02ae86985b5d143336bcd8c34",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 16,
+   "explanation": "The secret keys are now listed in two places: `STRING_KEYS`/`INT_KEYS`/`BOOLEAN_KEYS` here and `SECRET_STRING_KEYS` in `SettingsRepository`, which already differ (`basePath` and `client_certificate_alias` appear only here). If a new key is added to only one list, a value written during an Android Keystore-fallback run will not move into the vault, and nothing reports it.",
+   "fix": "Keep one key list, for example by having `SettingsRepository` use `isSecretKey` or a shared constant set."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`provideSecretSettings()` has one production caller, the `SECRETS` single that feeds `SettingsRepository`. Every secret read and write still goes through the `Settings` interface, so only the backing store changes.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 126
+  },
+  {
+   "fact": "`removeIfMoved` is called only from the `SettingsRepository` init migration. A dropped write now leaves the general-store value in place for the next start, and nothing else reads the general store for these keys.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 90
+  },
+  {
+   "fact": "Every key that `SettingsRepository` writes to `secrets` (host, port, isTls, basePath, token_*, connection_history, known_users, sendspin_host, client_certificate_alias, webrtc_remote_id, last_connection_mode) is in the key sets of `moveSecrets`, so none is left behind in the plain store.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 32
+  },
+  {
+   "fact": "The Robolectric Koin rule replaces the `SECRETS` single with a plain store, so the Android tests never reach the Keystore.",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/support/rules/KoinTestRule.kt",
+   "line": 51
+  }
+ ],
+ "unread": [],
+ "summary": "Secrets move to the iOS Keychain and to a Keystore-sealed Android vault that backups exclude. Old plain values move across on start, and in the move the plain value now wins. Only one optional point remains: the secret keys are listed in two places.",
+ "request_id": "mobile-app-1525-push-c1a7dcf73405",
+ "seconds": 121.075615263,
+ "credits": 53.89166
+}
