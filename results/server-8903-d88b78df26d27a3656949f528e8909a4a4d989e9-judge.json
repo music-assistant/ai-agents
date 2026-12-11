@@ -1,0 +1,95 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d88b78df26d27a3656949f528e8909a4a4d989e9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "When a scan is incomplete, the lyrics index is still used. But a `.lrc` and its track are normally listed together from the same folder, so a track that is listed while its `.lrc` is missing is a rare partial-listing case.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2210
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The companion audio of a CUE album is always already queued, so it is never resolved again. CUE tracks never read a `.lrc`. The only effect is a registration that never advances, which users can't see.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2196
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs a read error on a file the same sync just listed. The track still falls back to the synced lyrics in its tags, and before this PR lyrics were only read again when the audio file changed.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2936
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The lyrics token was saved on every parse, before the library was updated, so a failed or on-demand parse used up the change.",
+    "raised_by": [
+     "pullreview-6298107610",
+     "review-4887295474"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Outside a sync, every track parse listed its whole parent folder.",
+    "raised_by": [
+     "pullreview-6298107610",
+     "review-4887295484"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The loop over the whole library never suspended, against the event-loop standard.",
+    "raised_by": [
+     "pullreview-6298107610",
+     "review-4887295489"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! A Local files sync now reads a track again when the `.lrc` file next to it is added, changed or removed, also on WebDAV and the cloud sources. Lyrics files in other charsets now decode properly, and upper-case extensions are matched too.\n\nThis review covers the code at the current head. All three changes requested last time are now fixed:\n- The lyrics registration is only updated or deleted after the track is stored.\n- Outside a sync, only the exact `<stem>.lrc` and `<stem>.LRC` paths are checked.\n- The loop over the library now yields to the event loop.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "All three earlier requested changes are fixed. Only minor edge cases are left, so nothing more is requested."
+ },
+ "request_id": "server-8903-issue-7624000484",
+ "seconds": 57.85599035300004,
+ "credits": 31.9081
+}
