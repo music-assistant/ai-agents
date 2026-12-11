@@ -6,43 +6,54 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "B1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Under TOP_TRACKS_IN_ORDER, resolve_artist_tracks returns top_tracks() with no fallback. For a library artist whose providers rank no top tracks (e.g. local files only), the result is empty. Before, the default prefer_library selection fell back to the library tracks. Because the order is global, choosing it leaves such artists with nothing to play.",
+    "reason": "The review of this same head already raised this, and the code hasn't changed since. Under TOP_TRACKS_IN_ORDER, resolve_artist_tracks returns the ranked listing on its own, with no fallback. An artist that no provider ranks therefore queues nothing.",
     "file": "music_assistant/controllers/player_queues/media_resolver.py",
     "line": 210
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Authors and narrators never reach resolve_artist_tracks. resolve_items sends them to get_author_narrator_audiobooks, and the shuffle pre-resolution in queue_loader skips them, so the ranked branch never applies to them.",
+    "reason": "Authors and narrators never reach this branch. Playing one goes to get_author_narrator_audiobooks, and the queue loader's shuffle pre-resolve also leaves out AUTHOR and NARRATOR.",
     "file": "music_assistant/controllers/player_queues/media_resolver.py",
     "line": 1015
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Don't overwrite the PR template; restore its sections and checklist.",
+    "raised_by": [
+     "issue-7619489105"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Fall back to the selected tracks when the ranked top-tracks listing is empty, and add a test for it.",
+    "raised_by": [
+     "pullreview-6293301173",
+     "review-4883409001"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @ryanmac8! This adds a \"Top tracks in rank order\" artist order. It plays an artist's top tracks in the order the provider ranks them, and it switches the queue's shuffle off so that order is kept. The change is small and well tested, and the shuffle handling and docs are updated. One thing needs attention before this can go in.\n\n**Requested changes**\n\n1. [PROBLEM] The ranked order returns the top-tracks listing with no fallback (`music_assistant/controllers/player_queues/media_resolver.py:210`). This is a global setting. With it on, a library artist that no provider ranks, such as a local-files-only artist, now queues nothing, where the default selection used to fall back to its library tracks. When the ranked listing is empty, fall back to the selected tracks (`_shuffled_artist_tracks(artist, artist_items_conf)` with `plays_in_order=False`), and add a test for that case.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/player_queues/media_resolver.py",
-    "line": 210,
-    "body": "[PROBLEM] With this order on, a library artist that no provider ranks (for example a local-files-only artist) gets an empty list and plays nothing. Before, it fell back to its library tracks. When the ranked listing is empty, fall back to `_shuffled_artist_tracks(artist, artist_items_conf)` with `plays_in_order=False`, and add a test for that case.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @ryanmac8! This adds a \"Top tracks in rank order\" artist order. It plays an artist's top tracks in the order the provider ranks them and switches the queue's shuffle off so that order is kept. The change is well contained and tested. One point from the earlier review on this commit is still open.\n\n**Requested changes**\n\n1. [PROBLEM] Still open: the ranked order returns the top-tracks listing with no fallback (`music_assistant/controllers/player_queues/media_resolver.py:210`). With this global setting on, a library artist that no provider ranks, such as a local-files-only artist, queues nothing. When the ranked listing is empty, fall back to the selected tracks and add a test for that case.\n\nAlso, as requested in the comments, please restore the PR template sections and checklist.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -57,9 +68,9 @@
     "draft": null
    }
   },
-  "summary": "Adds a ranked top-tracks artist order. One confirmed problem: library artists with no ranked top tracks queue nothing under the new order."
+  "summary": "One problem is still open: the ranked artist order has no fallback when an artist has no top tracks. The PR template also needs restoring."
  },
- "request_id": "server-8896-push-e7d1afbe85a0",
- "seconds": 41.83637088499998,
- "credits": 36.38306
+ "request_id": "server-8896-refresh-e7d1afbe85a0-2612111249",
+ "seconds": 37.781621963000006,
+ "credits": 22.6986
 }
