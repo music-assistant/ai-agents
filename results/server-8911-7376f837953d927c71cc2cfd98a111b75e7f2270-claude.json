@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7376f837953d927c71cc2cfd98a111b75e7f2270",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_music/translations/ru_RU.json",
+   "line": 1,
+   "explanation": "Provider-level translations/<lang>.json is only loaded for community-tier providers (mass.py line 1226 calls load_provider_strings only for ProviderTier.COMMUNITY); yandex_music loads as a core provider, so this file is never read. 'My Waves' and 'Music Catalog' stay English for Russian users, contrary to the PR description.",
+   "fix": "Drop the provider bundle and let the Russian texts come through Lokalise into music_assistant/translations/ru_RU.json, as for other core providers."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_music/browse.py",
+   "line": 374,
+   "explanation": "Chart is a playable folder with item_id 'chart'. The provider notes (provider.py line 1835) that MA rebuilds a playable folder's path from its item_id at play time, which gives 'yandex_music://chart'. That path hits _direct and then the library fallback, which raises 'Invalid subpath', so playing Chart outside a browse context likely fails. I could not confirm this by reading alone.",
+   "fix": "Give the folder an item_id that routes, or add a route for 'chart' that returns _browse_chart(), as the wave modes do with their underscore ids."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only shared files changed are the generated en.json and references.json, and they only touch provider.yandex_music.* keys. The removed folder.radio key is now a reference to common.media.folder.radio_stations, which exists, so no other provider or controller is affected.",
+   "file": "music_assistant/controllers/translations/references.json",
+   "line": 141
+  }
+ ],
+ "unread": [],
+ "summary": "The Browse hub rework is well tested, but the provider ru_RU bundle is never loaded for a core provider, and the playable Chart folder's id probably does not route when it is played by its id.",
+ "request_id": "server-8911-push-7376f837953d",
+ "seconds": 154.736232641,
+ "credits": 88.74478
+}
