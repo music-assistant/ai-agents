@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e7d1afbe85a00bd7fe2886f310db93df4806dda1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 210,
+   "explanation": "The ranked order is a global setting and returns the top-tracks listing with no fallback. A library artist that no provider ranks (for example a local-files artist with no ListenBrainz data) now queues nothing, where the default selection used to fall back to its library tracks. A user who picks this order for streaming artists gets silence on those artists.",
+   "fix": "When the ranked listing is empty, fall back to `_shuffled_artist_tracks(artist, artist_items_conf)` with `plays_in_order=False`, and add a test for it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`ArtistOrder.plays_albums` now lists the two album orders explicitly instead of `is not SHUFFLED_TRACKS`. The only caller is `_album_order_applies`, so the old orders behave as before and the new order never takes the album path.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 793
+  },
+  {
+   "fact": "`ArtistTracks.plays_in_order` defaults to False and every `ArtistTracks` is built in media_resolver.py. Its only reader is the shuffle decision in queue_loader, so existing artist paths keep the queue's shuffle as before.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1193
+  },
+  {
+   "fact": "Autoplay's similar-artist fill calls `get_artist_tracks`. Under the new order it appends each similar artist's top tracks in rank order. That matches its stated rule of picking tracks the same way as playing that artist.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 945
+  },
+  {
+   "fact": "`_shuffled_artist_tracks` now calls `_ranked_artist_tracks`, which makes the same `top_tracks(..., limit=None)` call as before, so shuffled behavior is unchanged.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 842
+  }
+ ],
+ "unread": [],
+ "summary": "The new ranked artist order is wired cleanly and its tests and docs are updated. One problem: a library artist with no ranked top tracks queues nothing under this order, because there is no fallback.",
+ "request_id": "server-8896-push-e7d1afbe85a0",
+ "seconds": 70.998290217,
+ "credits": 42.98284
+}
