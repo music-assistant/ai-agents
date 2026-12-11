@@ -1,0 +1,95 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a044e3f68513669013689621ac340941899813f0",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "seal() makes a new key under the same alias on any GeneralSecurityException from init, which makes every other sealed secret unreadable. doFinal and the retry are unguarded, so a Keystore ProviderException reaches SettingsRepository's writes (setToken, connection_history) where the plain store never threw.",
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+    "line": 25
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Reading an unopenable value as absent is the intended design. The stored value isn't deleted and isn't cached as absent, so a later read retries. Only the missing log is lost, which makes this a nice-to-have.",
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+    "line": 35
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When a write fails, the value stays in the plain store and moves again on the next start, so nothing is lost. Only the log message is misleading and leaves out the exception.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+    "line": 42
+   },
+   {
+    "ids": [
+     "A4",
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The two lists serve different migrations: general store to secrets in SettingsRepository, and plain secrets to the vault in SecretsMove. basePath and client_certificate_alias were never in the general store, so the lists differ by design. Sharing one list would be a nice-to-have.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+    "line": 965
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Run the change on a real Android phone and iPhone, including an upgrade from a build with plain secrets and a reconnect with the screen locked.",
+    "raised_by": [
+     "pullreview-6274589653"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @formatBCE! This moves the app's secrets into the iOS Keychain and, on Android, into a vault sealed with AES-GCM under a Keystore key. The vault is excluded from backups, and secrets from the old plain stores move across on start. The design is clean and well tested. One error-handling problem in the Android cipher needs a look before this goes in.\n\n**Requested changes**\n\n1. [PROBLEM] `KeystoreSecretCipher.seal` (`composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt:25`) makes a new key under the same alias on any `GeneralSecurityException` from `init`. That makes every other stored token and server address unreadable, even after a one-off failure. `doFinal` and the retry are also unguarded, so a Keystore `ProviderException` (seen on some devices) reaches `SettingsRepository` writes such as `setToken` and can crash sign-in or connect, which the plain store never did. Please only make a new key when the old one really can't be used, and catch and log write failures so a failed write doesn't crash the app.\n\nA test on a real Android phone and iPhone is still needed before merge: an upgrade from a build with plain secrets, and a reconnect with the screen locked.",
+  "inline": [
+   {
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+    "line": 25,
+    "body": "[PROBLEM] Any `GeneralSecurityException` here replaces the key under the same alias, so every other sealed secret becomes unreadable, even after a one-off failure. `doFinal` below and the retry are unguarded, so a Keystore `ProviderException` reaches `SettingsRepository` writes (`setToken`, `connection_history`) and can crash sign-in. Only replace the key when it really can't be used, and catch and log write failures.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone and iPhone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One confirmed problem: the Android Keystore cipher replaces its key on any error and doesn't guard write failures, which can lose every stored secret or crash sign-in. A test on a real Android phone and iPhone is still needed."
+ },
+ "request_id": "mobile-app-1525-push-a044e3f68513",
+ "seconds": 50.46504100300001,
+ "credits": 31.87172
+}
