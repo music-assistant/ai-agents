@@ -12,20 +12,30 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "Ynison pauses with cmd_stop (provider.py:1440), which only releases a source session that is already marked paused (controllers/players/playback.py:92-95). The session therefore keeps its stream_session_id with paused=False, and only reselecting the source clears them (audio_source_sessions.py:392-393). On resume, _source_is_live_on returns True, so the code returns (False, False) after resume() has already cleared the pause and stop markers. play_media is never sent and the player stays silent. The existing resume test mocks audio_sources.get to return None, so it misses this.",
+    "reason": "_pause_playback uses cmd_stop, which only releases a source session when session.paused is set (playback.py:91-95). The session keeps stream_session_id with paused=False, so _source_is_live_on is True on resume after resume() cleared the markers, and play_media is skipped. Already raised on this same head.",
     "file": "music_assistant/providers/yandex_ynison/provider.py",
     "line": 1204
    },
    {
     "ids": [
-     "A2",
-     "B2"
+     "B2",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Every rotor fallback call now passes limit=1, so _replenish_radio_queue keeps one unique track and drops the rest of the batch it already fetched. When the recommended list is empty, this means one rotor request per track instead of one per batch. The repo's usage policy says not to re-fetch data we already have.",
+    "reason": "With limit=1 the rest of the deduplicated rotor batch is discarded, so each transition without a recommended list makes a new rotor request. This is per played track, not a catalogue walk, so it is a problem rather than critical. Already raised on this head.",
     "file": "music_assistant/providers/yandex_ynison/provider.py",
     "line": 2413
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private method docstring now carries a :param: list, against the team's docstring style.",
+    "file": "music_assistant/providers/yandex_ynison/provider.py",
+    "line": 2346
    },
    {
     "ids": [
@@ -33,7 +43,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "fetched_ids and the duplicates list are built only so their lengths can be logged, and the playable-id set comprehension is repeated in three places.",
+    "reason": "existing_ids/fetched_ids/duplicates lists exist only for log counts; small simplification.",
     "file": "music_assistant/providers/yandex_ynison/provider.py",
     "line": 2392
    },
@@ -43,48 +53,44 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of recommended_playable_items explains protocol internals instead of telling the caller what the function returns.",
+    "reason": "Docstring explains protocol rationale rather than what the caller gets.",
     "file": "music_assistant/providers/yandex_ynison/queue_model.py",
     "line": 285
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The docstring of the private _replenish_radio_queue gained a :param: list, which goes against the guideline that private-method docstrings stay at one line.",
-    "file": "music_assistant/providers/yandex_ynison/provider.py",
-    "line": 2350
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Session reuse skips play_media on resume after an external pause, leaving the player silent; add a pause-then-resume test.",
+    "raised_by": [
+     "pullreview-6299407845",
+     "review-4888302869"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The rotor fallback with limit=1 throws away the rest of each batch, causing one rotor request per track.",
+    "raised_by": [
+     "pullreview-6299407845",
+     "review-4888302908"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
-   "needed": true,
+   "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @trudenboy! This updates the Ynison provider to v4.6.3. Wave queues now grow from the app's recommended list, the rotor fallback is deduplicated and capped, rounded status echoes no longer cause a false seek, and a live AudioSource session is reused on track changes instead of restarting playback. The queue and progress fixes look sensible. However, the new session reuse breaks resume after a pause from the Yandex app.\n\n**Requested changes**\n\n1. [CRITICAL] `_playback_selection_state` (`music_assistant/providers/yandex_ynison/provider.py:1204`) treats any unpaused session with a `stream_session_id` as live. But an external pause uses `cmd_stop`, which leaves the session in place with its `stream_session_id` set and `paused=False`. On resume, `play_media` is skipped after `resume()` has already cleared the pause markers, so the player stays silent. Only reuse the session when the stream is really running, for example when `resume()` reported no reselect and `self._playback.owner_player_id` is set. Please also add a test for pause followed by resume with a session still present. The existing resume test mocks `audio_sources.get` to return `None`, so it doesn't catch this.\n2. [PROBLEM] With `limit=1` on every rotor fallback (`provider.py:2413`), the rest of each fetched batch is thrown away. When the recommended list is empty, that means one rotor request per track played instead of one per batch. Keep the unused unique tracks and append them on later transitions instead of fetching again. This follows the [usage policy](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md).",
-  "inline": [
-   {
-    "file": "music_assistant/providers/yandex_ynison/provider.py",
-    "line": 1204,
-    "body": "[CRITICAL] After an external pause, `cmd_stop` leaves the AudioSource session in place, with `stream_session_id` still set and `paused=False`. So this check is True on resume, and the early return skips `play_media` after `resume()` has already cleared the stop and pause markers. Resume from the Yandex app then stays silent. Only reuse the session when the stream is really running, e.g. `if not needs_reselect and self._playback.owner_player_id and self._source_is_live_on(target_player_id):`. Please add a test for pause followed by resume.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/yandex_ynison/provider.py",
-    "line": 2413,
-    "body": "[PROBLEM] Every caller passes `limit=1`, so the rest of the fetched batch is dropped, and each later transition makes another rotor request. Keep the unused unique tracks for the next transitions instead of fetching again.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @trudenboy! This updates the Ynison provider to v4.6.3. Wave queues now grow from the app's recommended list, the rotor fallback is deduplicated and capped, rounded status echoes no longer cause a false seek, and a live AudioSource session is reused on track changes. This commit was already reviewed, and nothing has changed since, so both earlier requested changes are still open.\n\n**Requested changes**\n\n1. [CRITICAL] `_playback_selection_state` (`music_assistant/providers/yandex_ynison/provider.py:1204`) reuses the session whenever it has a `stream_session_id` and isn't paused. After an external pause via `cmd_stop`, the session stays in place with `paused=False`, so on resume `play_media` is skipped and the player stays silent. Only reuse a session that is really streaming, and please add a pause-then-resume test.\n2. [PROBLEM] The rotor fallback with `limit=1` (`provider.py:2413`) throws away the rest of each fetched batch, so each transition without a recommended list makes a new rotor request. Keep the unused unique tracks for later transitions, in line with the [usage policy](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md).",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker played from the Yandex Music app",
+   "device": "",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -95,9 +101,9 @@
     "draft": null
    }
   },
-  "summary": "The new live-session reuse skips play_media on resume after an external pause, leaving the player silent (critical). The rotor fallback also discards most of each batch it fetches, so it makes one request per track."
+  "summary": "A critical resume regression from the new session reuse and a problem with extra rotor requests are still open on this same commit."
  },
- "request_id": "server-8907-push-37aaf467b198",
- "seconds": 114.72609241999999,
- "credits": 65.21318
+ "request_id": "server-8907-issue-7621712975",
+ "seconds": 79.68945393599998,
+ "credits": 45.62804
 }
