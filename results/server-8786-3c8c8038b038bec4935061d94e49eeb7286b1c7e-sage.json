@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3c8c8038b038bec4935061d94e49eeb7286b1c7e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 127,
+   "explanation": "The search uses only the artist name, capped at 50 tracks, and returns None for the whole artist when it gets 50 hits. On a streaming service, almost any well-known artist returns 50 hits, so these artists never get a candidate and the import path cannot be used for them. Search on artist plus title, or check results per track, instead of marking the whole artist incomplete.",
+   "principle": "MUST not hardcode a limit a real user can exceed; paginate or derive the value instead.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 267,
+   "explanation": "The PR description says plays that cannot be matched can be added as non-playable history. `import_track_play` only accepts a library track or a track found in a provider search, and raises MediaNotFoundError otherwise, so that feature is not in the diff. Either implement it or correct the description.",
+   "principle": "MUST keep the PR description short, specific, and accurate about what actually changed.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 159,
+   "explanation": "The candidate filter builds the same MB_RECORDING match expression twice inside one large boolean comprehension. Working out the MBID match once per track, in a small helper, would make the matching rules readable.",
+   "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 271,
+   "explanation": "The other MCP tools return compact items through `_compact_item`. The new tools return full `to_dict()` payloads instead: up to 200 SearchResults of full Track objects here, and full history items at line 244. That adds a lot of output for the model to read. Return compact entries with uri, name, artists and album.",
+   "principle": "MUST keep multi-item listings compact; only dedicated get-item endpoints return fully detailed objects.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3302#discussion_r2884140969"
+  }
+ ],
+ "request_id": "server-8786-push-3c8c8038b038",
+ "seconds": 230.93662826500002,
+ "credits": 110.4474
+}
