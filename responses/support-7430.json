@@ -21,8 +21,8 @@
   "request_id": "support-7430-reply-7634109443",
   "issue": 7430,
   "attempt": 1,
-  "time": "2026-12-11T20:59:10Z",
-  "outcome": "posting",
+  "time": "2026-12-11T20:59:15Z",
+  "outcome": "held",
   "verdict": "CONFIRMED_FROM_CODE",
   "posted": [],
   "labels": {
@@ -30,6 +30,9 @@
    "removed": []
   },
   "summary": "The workaround works but loses play history. The cause is confirmed in base.py (the provider-mapping match skips the candidate check). A maintainer needs to decide whether to accept the reporter's PR that splits the files.",
-  "credits": 256.00948
+  "credits": 256.00948,
+  "draft": "Thanks for testing that, @pcc0x. Removing the track and syncing again does separate the files, as you saw. It also deletes their play history, though, so it's only a workaround, and a retag on its own still leaves the files together.\n\nThe code matches what you describe. In `_get_library_item_by_match` (`music_assistant/controllers/music/media/base.py`), when a library item already holds the incoming file, the provider-mapping lookup returns that item straight away. It never runs the `_confirm_library_candidate` check that the external-ID and name lookups use. So when a sync runs without overwrite, as the OpenSubsonic one does, the old match stays even after the recording ID changes.\n\nWhether to give a file its own track when its recording ID changes is a matching-policy decision, so a maintainer will decide on that direction before a PR is the next step.",
+  "first_reply": null,
+  "check_reason": "It confirms the wrong path. An OpenSubsonic full sync of an already-mapped file uses get_library_item_sync_details and updates without overwrite; it never calls _get_library_item_by_match. No log is attached, so this cannot be CONFIRMED_FROM_CODE. Phrase the cause as likely."
  }
 ]
