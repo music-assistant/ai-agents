@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9f3f9a7b2e35962cb825cacc883fbee762cb080a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1120,
+   "explanation": "This line splits the track's own artist names on '&', 'and', 'with' and '+', so one band such as 'Earth, Wind & Fire', 'Mumford & Sons' or 'Bob Marley and the Wailers' is treated as several separate artists. As a result, a station credit that names only one of those parts ('Mumford', 'The Wailers') is accepted as a match. The module avoids this on purpose: line 76 says '&' and 'with' often belong to band names. Only the station credit should be split. The provider's structured artists should be compared whole, or split on commas only, as `_artist_credit_list_group` does.",
+   "principle": "Don't make a combined band name indistinguishable from separate solo artists. Split a provider's structured artist list only on commas, because '&' and 'with' often belong to band names (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/5986#discussion_r3917344917"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 80,
+   "explanation": "`_CREDIT_ARTIST_SPLITTER` repeats `_FEATURED_ARTIST_SPLITTER` (line 71) and only adds the feat./ft. alternatives, and `helpers/util.py` already defines a featuring pattern (`_FEAT_PATTERN`). The new pattern could be built from these instead of adding another hand-written splitter that can drift from them.",
+   "principle": "Prefer reusing existing shared helpers over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2406,
+   "explanation": "The `artist_name` docstring of `get_track_by_name` still says it is 'The name of (one of) the track's artists'. The method now also accepts a combined credit that names several of the track's artists, and callers need to know that.",
+   "principle": "Write docstrings for the caller: what the method does and what its parameters accept.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-8909-push-9f3f9a7b2e35",
+ "seconds": 100.02315972299996,
+ "credits": 52.70324
+}
