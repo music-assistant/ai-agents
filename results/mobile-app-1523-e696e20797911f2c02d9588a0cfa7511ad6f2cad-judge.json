@@ -1,0 +1,173 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e696e20797911f2c02d9588a0cfa7511ad6f2cad",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The server card shows Forget even for the connected server. Every Authenticated emission, including a core_state_updated refresh, calls saveLogin and addOrUpdateHistoryEntry with the in-memory token, so a forgotten connected server comes back on its own.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 196
+   },
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "autoLoginBlocked is one global stored flag, so a logout, or a cancelled switch to a user without a token, also stops the saved sign-in on another server reached through the Connect form. This is real but rare: a Known servers tap or any manual sign-in clears it, and it only makes the user sign in by hand.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+    "line": 247
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A card tap connects to the server, not as a particular user, and is documented to use the saved sign-in like a plain Connect. A tap on a user row without a token blocks the auto-login (ServerSwitcher.kt:60-62), which fixes the earlier point.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/connection/ServerSwitcher.kt",
+    "line": 60
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "When the origin changes from an existing one, clearAllData() first sets cachedOrigin to null (MainDataSource.kt:1115). The persisting collector therefore sees either null (and skips) or the new origin. It can never see the previous server.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 635
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "touchUser stamps lastUsedAt when the row is tapped, before any sign-in happens.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+    "line": 195
+   },
+   {
+    "ids": [
+     "A3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The KDoc still names the removed SettingsRepository.lastSelectedPlayerId.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 1837
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment says the logout clears the token, but ServiceClient.logout now only sets LoggedOut and keeps the token.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/SettingsViewModel.kt",
+    "line": 150
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The KDoc still says the server closes the socket on auth/logout, but logout no longer sends that request.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/auth/AuthenticationViewModel.kt",
+    "line": 79
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The doc still describes tokens as keyed only by server_id via getTokenForServer.",
+    "file": ".claude/webrtc-completion-summary.md",
+    "line": 25
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "savedTokenForState read only the legacy server token, so retryFailedAutoLogin never retried.",
+    "raised_by": [
+     "pullreview-6274002441",
+     "review-4867640553"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Tapping a user without a token signed in silently as another user.",
+    "raised_by": [
+     "pullreview-6274002441",
+     "review-4867640561"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "attemptedLogin was not reset for manual and OAuth sign-ins, so a wrong password could clear another user's token.",
+    "raised_by": [
+     "pullreview-6274726407",
+     "review-4868231769"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A logout did not survive an app restart once the token was kept.",
+    "raised_by": [
+     "pullreview-6282390661",
+     "review-4874374333"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! This replaces the history dialog with a Known servers list. The app now keeps one token for each server and user and keeps the token on logout, and one tap switches server and user through ServerSwitcher. The selected player is stored for each server.\n\nAll the changes requested in earlier reviews are now fixed. The retry reads the saved sign-in, a user without a token gets the login form, `attemptedLogin` is reset for manual and OAuth sign-ins, and the logout block is now stored, so it survives a restart. One problem is left.\n\n**Requested changes**\n\n1. [PROBLEM] You can forget the connected server, but it comes back on its own. The server card shows Forget even when the server is connected (`composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/sections/KnownServersSection.kt:136`). Every `Authenticated` emission, including a `core_state_updated` refresh, calls `saveLogin` and `addOrUpdateHistoryEntry` with the in-memory token (`composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:196`). Hide Forget for the connected server, as the signed-in user row already does, or end the session first.",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/sections/KnownServersSection.kt",
+    "line": 136,
+    "body": "[PROBLEM] You can forget the connected server here, but the next `Authenticated` emission (a `core_state_updated` refresh or a reconnect) runs `saveLogin` and `addOrUpdateHistoryEntry` again (`AuthenticationManager.kt:196`), so the server and its token come back. Hide this button when `isConnected`, as the signed-in user row already does, or end the session first.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "All earlier requested changes are fixed. One problem remains: you can forget the connected server, but the next session update re-adds it."
+ },
+ "request_id": "mobile-app-1523-push-e696e2079791",
+ "seconds": 189.77663752600006,
+ "credits": 93.97318
+}
