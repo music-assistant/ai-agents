@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "57beb4a6a027d0184e160ea4b5a1336b441cf98d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/__init__.py",
+   "line": 303,
+   "explanation": "The guidelines say private-method docstrings should be one line with no parameter lists. `_get_stream_source` here, and `_apply_submitted_values` and `_validate_setup_data` in setup_flow.py (lines 51 and 71), use multi-line docstrings with `:param:` lists.",
+   "fix": "Shorten each private docstring to one line, and move any needed detail into an inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `authorization` parameter on the shared feed helpers defaults to None. With None, the request URL and headers are the same as before. The overcast, itunes_podcasts and gpodder callers don't pass it, so their behavior is unchanged.",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 122
+  },
+  {
+   "fact": "The new `LoginFailed` is raised only when an authorization was passed, so other callers never see the new exception.",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 140
+  }
+ ],
+ "unread": [],
+ "summary": "The login support looks correct. The login reaches only the host that asks for it. The Authorization header is masked in ffmpeg logs and is sent with the MP3 probe. Providers that don't use a login are unaffected. Only one minor docstring-style point. No schema bump is needed.",
+ "request_id": "server-8894-push-57beb4a6a027",
+ "seconds": 103.59757039099999,
+ "credits": 55.48916
+}
