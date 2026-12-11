@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3fd76268b5ce88a3292a35200592e048768cce08",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 374,
+   "explanation": "Several stream metadata callbacks already call `signal_update` when they set new metadata: the generic HLS callback `_update_hls_radio_metadata` through `_update_radio_stream_metadata` in streams/radio.py, plus BBC Sounds and ARD Audiothek. For those streams this new call sends a second QUEUE_UPDATED event, player update and queue save for each song change. Publish the change in one place only: either here, with the duplicate calls removed from the callbacks, or by leaving the callbacks to do it.",
+   "principle": "Prefer the simplest solution that works; avoid redundant or overlapping mechanisms.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 362,
+   "explanation": "The new private method `_ask_stream_provider_for_metadata` has a multi-line docstring with a `:param` list. Private-method docstrings should be one line.",
+   "principle": "Docstrings are for the caller; a private method's docstring stays to a single line without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8908-push-3fd76268b5ce",
+ "seconds": 62.673445809,
+ "credits": 44.25044
+}
