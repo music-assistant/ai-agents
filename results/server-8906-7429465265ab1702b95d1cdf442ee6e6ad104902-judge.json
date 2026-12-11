@@ -12,7 +12,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper has a multi-line docstring with a :param: list. The team's review guidelines count that as a minor style point.",
+    "reason": "The private `_warm_anchor_lead_ms` docstring has several lines and a `:param:` list. The team guidelines count a private-method docstring longer than one line as a minor style point.",
     "file": "music_assistant/providers/airplay/sendspin_bridge.py",
     "line": 2417
    }
@@ -21,16 +21,18 @@
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7634832000"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR shortens how long a seek or skip takes to be heard on AirPlay speakers in a Sendspin group. On an already-connected CLI, a restart now anchors on the warm group lead (`AIRPLAY_GROUP_START_LEAD_MS`) instead of the 2.5 s cold join floor. The bridge also reports to Sendspin the lead its most demanding audible speaker needs, which covers queued realtime audio and negative sync offsets. The `max()` over audible transports only runs after `_can_reuse_stream_warm` has confirmed there is at least one, the README section matches the code, and the tests cover the cold, warm, realtime and sync-offset cases.\n\n**Requested changes**\n\nNone, it looks good and a maintainer will take it from here. Because this changes a player provider, it still needs the planned check on a real AirPlay speaker before merge.",
+  "review": "Thanks @marcelveldt! This PR makes a seek or skip play sooner on AirPlay speakers in a Sendspin group. When the AirPlay connection is already open, a restart now starts on the warm group lead of 500 ms instead of the 2.5 s cold join floor. Cold starts still use that floor. The bridge also tells Sendspin how much lead its slowest audible speaker needs, so queued realtime audio and negative sync offsets no longer cut off the start of the new audio. The tests cover the cold, warm, realtime and sync-offset cases, and the README section matches the code. The device test you posted on a SYMFONISK Bookshelf and a Sonos Port backs this up.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
-   "author_says_untested": true,
-   "device": "AirPlay speaker in a Sendspin group",
+   "author_says_untested": false,
+   "device": "AirPlay 2 speaker in a Sendspin group",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -41,9 +43,9 @@
     "draft": null
    }
   },
-  "summary": "Faster warm restarts for AirPlay speakers on the Sendspin bridge. The only finding is a minor docstring style point, but a test on a real device is still needed."
+  "summary": "No changes needed. The only finding is a minor docstring style point, and the author, a maintainer, has tested the change on real AirPlay 2 speakers."
  },
- "request_id": "server-8906-issue-7620093725",
- "seconds": 24.835718117,
- "credits": 24.7147
+ "request_id": "server-8906-push-7429465265ab",
+ "seconds": 17.858951703000002,
+ "credits": 14.52158
 }
