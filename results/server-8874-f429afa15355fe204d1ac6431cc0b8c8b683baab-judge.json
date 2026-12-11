@@ -1,0 +1,200 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f429afa15355fe204d1ac6431cc0b8c8b683baab",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new test file is a copy of controllers/music/helpers.py: it holds only the helper definitions (normalize_number_words, fuzzy_search_items, \u2026) and no test functions. So the fuzzy matching, number normalization and fallback pass are untested, although the description says tests were added. Missing tests count as a problem, not a critical, because there is no runtime bug. This was already raised in the last review and is still open.",
+    "file": "tests/controllers/music/test_search_matching.py",
+    "line": 1
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The guard at base.py:950 checks only MediaType.TRACK, but albums.py:292 also splits \" - \" and needs both parts to match. So an album query in the form \"artist - title\" falls through to fuzzy scoring on the album name alone, and another artist's album can be returned. This was already raised in the last review at the same severity and is still open.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 950
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The repository standards ask that a controller README be updated when a change makes it incomplete. The music controller README names search as a core responsibility but says nothing about the new exact-then-fuzzy library search, the capped trigram candidates, or which media types get number normalization.",
+    "file": "music_assistant/controllers/music/README.md",
+    "line": null
+   },
+   {
+    "ids": [
+     "A4",
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "search_library_items and the new public helpers have one-line docstrings and no :param: entries, which the repository's docstring style asks for when there are several parameters.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 938
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The extra get_library_item calls are local SQLite lookups, at most limit minus the exact hits, run with gather. This is not a per-item call to an external service, and the count does not grow with the library.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1012
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "An earlier review asked for fuzzy matching to move into the shared library search in controllers/music, and that request is now met. The candidate query is ranked and capped (helpers.py:208-209), and fuzzy items are appended after the exact ones, so exact results keep their place.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 208
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The second pass runs only for artist and album searches with no exact hits and no first-pass matches, so it is bounded. The extra complexity is a maintainability note, not something that will go wrong in normal use.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 981
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Skip the fuzzy pass when the exact search already filled the limit.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277522"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy candidates were an unsorted, capped OR over trigrams; rank them or require a minimum overlap.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277574"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Move fuzzy and number matching from the filesystem provider into the library search in controllers/music.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277587"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "num2words and rapidfuzz were provider-only dependencies listed as core dependencies.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277606"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The fuzzy candidate query ran with no cap (limit=0).",
+    "raised_by": [
+     "pullreview-6279520402",
+     "review-4872080778"
+    ],
+    "settled_by": [
+     "issue-7586997854"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "normalize_number_words raised KeyError on phrases like \"two forty thousand\".",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465924"
+    ],
+    "settled_by": [
+     "issue-7592136811"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Skip the fuzzy fallback for \"artist - title\" track searches.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465949"
+    ],
+    "settled_by": [
+     "issue-7592136811"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Replace the test file that copies helpers.py with real tests for the helpers.",
+    "raised_by": [
+     "pullreview-6283708670",
+     "review-4875440346"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Skip the fuzzy pass for \"artist - title\" album searches too.",
+    "raised_by": [
+     "pullreview-6283708670",
+     "review-4875440359"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization (`21` \u2194 `twenty one`) to the shared library search, and the local file provider now uses it. Voice requests like \"twenty one pilots\" or \"Hoodie Ellen\" can then find library items. The structure looks good, and the candidate query is ranked and capped. The two points from the last review are still open, and the controller README needs a short update.\n\n**Requested changes**\n\n1. [PROBLEM] `tests/controllers/music/test_search_matching.py` is still a copy of `music_assistant/controllers/music/helpers.py` and defines no tests. So `normalize_number_words` (including \"two forty thousand\"), `number_search_variants`, `number_search_fallback_variants` and `fuzzy_search_items` are untested. Replace the copy with tests that import the helpers.\n2. [PROBLEM] The \"artist - title\" guard still covers only tracks (`music_assistant/controllers/music/media/base.py:950`). Album search also splits on \" - \" and needs both parts to match (`albums.py:292`). So \"Coldplay - Parachutes\" can fuzzy-match another artist's \"Parachutes\", and `get_item_by_name` plays it. Skip the fuzzy pass for albums too.\n3. [PROBLEM] `music_assistant/controllers/music/README.md` doesn't describe the new library search. Per the [project's README standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md), add a short section on how it works: the exact pass first, then the capped trigram and RapidFuzz fallback, and which media types get number-word normalization.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two earlier problems are still open (the test file is a copy of helpers.py with no tests, and albums lack the \"artist - title\" fuzzy guard), and the music controller README needs a section on the new library search."
+ },
+ "request_id": "server-8874-push-f429afa15355",
+ "seconds": 82.15664412199999,
+ "credits": 51.5893
+}
