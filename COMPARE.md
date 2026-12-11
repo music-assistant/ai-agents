@@ -1,9 +1,9 @@
-# Compare, 2026-12-11 12:27 UTC
+# Compare, 2026-12-11 13:21 UTC
 
-- PRs compared: 58
-- Carried over: 25
-- Verdicts agreeing: 27, differing: 6
-- Statuses agreeing: 27, differing: 6
+- PRs compared: 56
+- Carried over: 24
+- Verdicts agreeing: 28, differing: 4
+- Statuses agreeing: 24, differing: 8
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -26,9 +26,9 @@
 | mobile-app#1525 | status | needs maintainer attention | waiting for author |
 | mobile-app#1525 | attention_since | 2026-12-10T15:45:06Z | - |
 | mobile-app#1525 | badges | maintainer to decide: real-device test needed?, stacked on #1523 (base known-servers) | - |
-| server#6434 | verdict | not ready yet | almost ready |
-| server#6434 | reviewed_head_sha | 29ef1d8a02452b6255adeee54cc08db546a5662a | ebd78efee5c7e9b74cc5e413dc53ee1f57521252 |
-| server#6434 | badges | behind dev | - |
+| server#6434 | status | needs maintainer attention | waiting for author |
+| server#6434 | attention_since | 2026-12-11T11:41:03Z | - |
+| server#6434 | badges | OzGav finishing the icons himself, behind dev | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -67,16 +67,15 @@
 | server#8768 | attention_since | 2026-12-09T10:09:22Z | 2026-12-08T14:11:37Z |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | first-time contributor |
-| server#8874 | verdict | not ready yet | almost ready |
+| server#8874 | status | needs maintainer attention | waiting for author |
 | server#8874 | size | XL | L |
-| server#8874 | reviewed_head_sha | d19efb67c001c3756a872cc82f940c0329a50748 | dcdf338ef9c99de87abed0724041018cfd8811b6 |
-| server#8874 | badges | - | no GPT review |
+| server#8874 | attention_since | 2026-12-11T11:56:59Z | - |
 | server#8890 | badges | maintainer merges | - |
 | server#8899 | badges | maintainer merges | - |
 
 ## Actions
 
-Backport agreeing: 30, differing: 3
+Backport agreeing: 29, differing: 3
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -87,7 +86,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- server#8897
 
 ## Only here
 
@@ -193,3 +191,4 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8904
 - server#8905
 - server#8906
+- server#8907
