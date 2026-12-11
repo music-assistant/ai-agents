@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a7a65d08b78b81de873fcaeac8d0faab65fad7de",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "In get_track_by_name, the old per-artist compare_strings check is still the first test. compare_artist_credit is only an extra way for a track to pass, so every track that matched before still matches.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2430
+  },
+  {
+   "fact": "The only production callers pass a station or player artist credit. Both still need the track name and version to match before the artist check runs, so the looser artist match cannot resolve a song with a different title.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 1221
+  },
+  {
+   "fact": "compare.py only gains code: a new splitter, compare_artist_credit and _credit_artist_parts. No existing helper or splitter is changed, so the other compare functions behave as before.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1111
+  },
+  {
+   "fact": "No API command or database migration is added, so no schema version bump is needed.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2392
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The earlier problem is fixed: the track's own artists are now split on commas only (_artist_credit_list_group), and a test checks that 'Mumford' does not match 'Mumford & Sons'. Only the station credit is split on '&', 'feat.' and the other joiners.",
+ "request_id": "server-8909-push-a7a65d08b78b",
+ "seconds": 38.23438135900001,
+ "credits": 20.2798
+}
