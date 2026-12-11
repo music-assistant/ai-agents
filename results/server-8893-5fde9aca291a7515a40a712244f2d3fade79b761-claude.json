@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5fde9aca291a7515a40a712244f2d3fade79b761",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the overwrite path of `_set_track_album` changes. An album found by its provider id is no longer rewritten, and a new album is still added. Track callers that pass overwrite (`refresh_item` and `_update_library_item_from_provider`) now leave the shared album alone. Album details still change when the album itself is refreshed, through `update_item_in_library(..., overwrite=True)` on the album controller.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2110
+  },
+  {
+   "fact": "Local files was the one caller that relied on a track overwrite to update its album, for album tag, album.nfo and folder image changes. It now collects those albums in `_add_track_to_library` and writes them once per album in `_refresh_changed_albums` after the sync has read all changed files. It keeps the album's other folder mappings and catches errors for each album.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2926
+  },
+  {
+   "fact": "`_set_track_album` is only called from the track add and update paths and from tests. The disc_subtitle handling that uses `overwrite` is unchanged.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2177
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. A track update now links to its shared album or adds it but never overwrites it, and Local files applies album changes once per album after the sync. The earlier point about errors for each album is fixed: errors are now caught, and a new test covers it. No schema number changes are needed.",
+ "request_id": "server-8893-push-5fde9aca291a",
+ "seconds": 86.809606197,
+ "credits": 49.72978
+}
