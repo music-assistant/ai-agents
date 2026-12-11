@@ -1,0 +1,163 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8aae92570cd52f9eadd6c47160e22ea5a512776d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "This was raised on the previous head and the code hasn't changed. The server card still always shows Forget. forgetServer removes the tokens and the history, but the next Authenticated emission runs saveLogin and addOrUpdateHistoryEntry again with the in-memory token, so the server comes back.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/sections/KnownServersSection.kt",
+    "line": 136
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The block is only lifted after the user taps a saved server or user, which shows they mean to sign in as that user. If they then cancel, or the connect fails, the next launch signing in as that same user matches what they asked for. This is not a silent sign-in by someone else.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/connection/ServerSwitcher.kt",
+    "line": 62
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The card's documented behaviour is to connect as the most recent user, through savedLogin, the same as a plain Connect. To pick a specific user you tap the user row, and a row without a token now goes to the login form through blockAutoLogin.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+    "line": 149
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "After a logout, hasCredentialsForAddress still finds the kept token, so the label says saved credentials while autoLoginBlocked sends the user to the login form. Only the label is misleading.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+    "line": 173
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The KDoc still names SettingsRepository.lastSelectedPlayerId. That property is gone: the choice is now stored per server with getLastSelectedPlayerId(serverId).",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 1837
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No Kotlin code uses settings_history_direct or settings_history_webrtc any more. Only the string files still define them.",
+    "file": "composeApp/src/commonMain/composeResources/values/strings.xml",
+    "line": 610
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Nothing calls Request.Auth.logout() now that KtorServiceClient.logout no longer sends auth/logout.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
+    "line": 1304
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring on the private attemptedLogin field is four lines of internals. The team guidelines ask for one line on private members.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 103
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "savedTokenForState still read only the old per-server token key, so an automatic login that got no reply was never retried.",
+    "raised_by": [
+     "pullreview-6274002441",
+     "review-4867640553"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Tapping a user without a token silently signed in as another user of the server.",
+    "raised_by": [
+     "pullreview-6274002441",
+     "review-4867640561"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Reset attemptedLogin for manual and OAuth sign-ins, so a wrong password doesn't clear the auto-login user's token.",
+    "raised_by": [
+     "pullreview-6274726407",
+     "review-4868231769"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A logout must survive an app restart now that the token is kept.",
+    "raised_by": [
+     "pullreview-6282390661",
+     "review-4874374333"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Forgetting the connected server doesn't stick: the next Authenticated emission saves it again. Hide Forget while connected, or end the session first.",
+    "raised_by": [
+     "pullreview-6292789756",
+     "review-4883001758"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! This replaces the history dialog with a Known servers list. It keeps one token for each server and user, keeps the token on logout behind a stored block, switches server and user with one tap through ServerSwitcher, and stores the selected player for each server.\n\nThe fixes from earlier reviews still hold: the retry reads the saved sign-in, a user without a token gets the login form, `attemptedLogin` is reset for manual and OAuth sign-ins, and the logout block survives a restart. One earlier point is still open.\n\n**Requested changes**\n\n1. [PROBLEM] Still open: you can forget the connected server, but it comes back on its own. The server card shows Forget even while connected (`composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/sections/KnownServersSection.kt:136`). The next `Authenticated` emission runs `saveLogin` and `addOrUpdateHistoryEntry` again (`composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:196`). Hide Forget for the connected server, as the signed-in user row already does, or end the session first.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Earlier fixes hold. One problem from the last review is still open: Forget on the connected server doesn't stick. The other findings are minor or rejected."
+ },
+ "request_id": "mobile-app-1523-push-8aae92570cd5",
+ "seconds": 118.98256098599995,
+ "credits": 67.06264
+}
