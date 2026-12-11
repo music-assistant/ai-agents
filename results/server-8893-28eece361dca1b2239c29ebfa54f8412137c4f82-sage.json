@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "28eece361dca1b2239c29ebfa54f8412137c4f82",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2096,
+   "explanation": "`_refresh_changed_albums` has no per-album error handling, so if one album write fails, the error escapes `sync_library`. That skips the artist refresh and the deletion and orphan cleanup for the whole sync. Before this change, the album write happened inside each track's guarded `_process_item_async` call. `_refresh_changed_artists` right below it catches errors per artist with the comment 'one artist must not fail the whole sync'.",
+   "principle": "Prior project decision: one bad item must not stop the entire library sync; skip that item and carry on, as the sibling artist refresh already does.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5584#discussion_r3758175980"
+  }
+ ],
+ "request_id": "server-8893-push-28eece361dca",
+ "seconds": 170.573442843,
+ "credits": 90.53248
+}
