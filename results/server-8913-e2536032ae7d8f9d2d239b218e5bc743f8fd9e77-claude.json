@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e2536032ae7d8f9d2d239b218e5bc743f8fd9e77",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 837,
+   "explanation": "`_audio_source_title` repeats the \"Artist - Title\" formatting and the empty-title fallback that `_icy_metadata_block` already has in controller.py at line 3710. If one copy changes, radio and live-source titles can end up looking different.",
+   "fix": "Move the formatting of a StreamMetadata into a title into one small helper, and call it from both places."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3740,
+   "explanation": "The guidelines want one-line docstrings for private functions. The docstring of `_icy_field` describes how it works inside (dropping characters, cutting the length), and the new private helpers `_icy_block`, `_icy_title_framing`, `_audio_source_title` and `_with_stream_titles` all have parameter lists.",
+   "fix": "Use one-line docstrings. Put the reason for the cut in an inline comment."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/streams/test_audio_source_route.py",
+   "line": 115,
+   "explanation": "The comment says the player gets titles framed into its audio, but the next line turns titles off for this shared fixture, so the comment says the opposite of what the code does.",
+   "fix": "Change the comment to say that the fixture player shows no stream titles, so its audio stays untouched."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_IcyFraming` now takes a callable instead of the controller and the item. Its only callers are `_icy_framing` and the new `_icy_title_framing`. `_icy_framing` wraps the old `_icy_metadata_block` call, so queue-item and flow streams frame the same blocks as before.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3401
+  },
+  {
+   "fact": "The length byte is now written as `bytes([n])` instead of `chr(n).encode()`. The two give the same single byte for n < 128, so existing radio and flow blocks are unchanged, and the test in test_realtime_sources.py builds its expected block through the same function.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3737
+  },
+  {
+   "fact": "Setting `shows_stream_titles` on Sonos S1 only changes the queue-item route for RADIO items, and only when the speaker sends `Icy-MetaData: 1`. S1 forces the radio path only for endless MP3 urls.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1587
+  },
+  {
+   "fact": "None of the players that need a Content-Length (Bluesound, Samsung WAM, Yandex) sets `shows_stream_titles`, so a declared stream length never has ICY bytes added on top of it.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 385
+  }
+ ],
+ "unread": [],
+ "summary": "The change is sound: live-source titles reuse the radio ICY rule, and the safer metadata block fixes the two-byte length bug without changing existing output. There are only three minor points (duplicated title formatting, docstring style and a misleading test comment), and no schema bump is needed.",
+ "request_id": "server-8913-push-e2536032ae7d",
+ "seconds": 96.73419345199999,
+ "credits": 55.07128
+}
