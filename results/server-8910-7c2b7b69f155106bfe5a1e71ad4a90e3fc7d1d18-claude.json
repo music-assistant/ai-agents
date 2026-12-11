@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7c2b7b69f155106bfe5a1e71ad4a90e3fc7d1d18",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of release.yml, auto-release.yml, never passed the removed base_image_version input, so dropping it breaks no caller.",
+   "file": ".github/workflows/auto-release.yml",
+   "line": 150
+  },
+  {
+   "fact": "The only workflow_call caller of test.yml now passes just ref, so removing its base_image_version input leaves no dangling caller.",
+   "file": ".github/workflows/release.yml",
+   "line": 334
+  },
+  {
+   "fact": "test.yml reads the pin from the Dockerfile in the code it has just checked out (inputs.ref or github.ref), so releases and PRs use the source's own pin.",
+   "file": ".github/workflows/test.yml",
+   "line": 86
+  },
+  {
+   "fact": "Without the BASE_IMAGE_VERSION build-arg, the exact image builds from source/Dockerfile of source_sha, so it uses that commit's pinned ARG default.",
+   "file": ".github/workflows/release.yml",
+   "line": 923
+  },
+  {
+   "fact": "Nothing else in the repository reads the BASE_IMAGE_VERSION_* env pins that were removed from release.yml; Dockerfile.dev builds on server:nightly, not on the base image.",
+   "file": "Dockerfile.dev",
+   "line": 8
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: the pin now lives in the Dockerfile, and every caller of the removed workflow inputs and channel pins was updated or never used them. Until the planned backport lands, stable still pins `latest`, so stable PR tests and stable releases fail loudly, as the description expects.",
+ "request_id": "server-8910-issue-7623699606",
+ "seconds": 83.98185828999999,
+ "credits": 40.5229
+}
