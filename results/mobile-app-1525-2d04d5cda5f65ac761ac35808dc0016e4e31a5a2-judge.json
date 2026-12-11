@@ -1,0 +1,117 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2d04d5cda5f65ac761ac35808dc0016e4e31a5a2",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The race is real: on a cache miss, read writes back the snapshot it decoded unconditionally. It only happens on the first read of a key in a process, while a write to the same key runs at the same time, so the window is very narrow. The fix is a one-line conditional insert.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/EncryptedSettings.kt",
+    "line": 81
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Dropping a failed seal is the behaviour the earlier review asked for, so a write failure no longer crashes the caller. The remaining loss is narrow: a rare seal failure during saveLogin when a legacy server-only token exists, or during the one-off move from the general store. Either way the cost is one more sign-in.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 542
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "When create() returns null, the plain AppSecrets store is used for that run, and a sign-in then writes a new token there. On the next start, moveSecrets keeps the vault's value because to.hasKey(key) is true (and EncryptedSettings.hasKey is true even when the value can't be opened), then removes the newer plain value. After the first move the plain store only holds values written during a fallback run, so those are always the newer ones.",
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/provideSettings.android.kt",
+    "line": 27
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "open() returns null without a log line, which makes diagnosis harder. A value that can't be opened reads as absent by design, decode() doesn't cache null so the next read retries, and the cost is a sign-in prompt.",
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+    "line": 37
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "SecretsMove.kt and SettingsRepository's SECRET_STRING_KEYS keep separate key lists, and they already differ in basePath and client_certificate_alias. This is a maintainability nice-to-have.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+    "line": 15
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Keychain items survive an app delete on iOS, so a reinstall keeps the host and tokens. This is a behaviour change, but it's common for apps and harmless in normal use.",
+    "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/settings/provideSettings.ios.kt",
+    "line": 31
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "KeystoreSecretCipher.seal replaced the key on any init failure, and seal errors reached SettingsRepository writes and could crash the caller.",
+    "raised_by": [
+     "pullreview-6292674448",
+     "review-4882907680"
+    ],
+    "settled_by": [
+     "pullreview-6293337405"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! This moves the app's secrets into the iOS Keychain and, on Android, into a vault sealed with AES-GCM under a Keystore key and excluded from backups. Values from the old plain stores move across on each start. The design is clean, and the vault and the move have tests. One recovery path on Android can still lose a newer secret.\n\n**Requested changes**\n\n1. [PROBLEM] When `KeystoreSecretCipher.create()` fails on one start (`composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/provideSettings.android.kt:27`), the app uses the plain `AppSecrets` store for that run, and a new sign-in writes its token there. On the next start, `moveSecrets` (`composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt:43`) keeps the vault's older value because `to.hasKey(key)` is true, even when that value can't be opened, and deletes the newer plain one. After the first move, the plain store only holds values written during a fallback run, so on Android the plain value should win.\n\nBefore merging, please still run this on a real Android phone and iPhone. Check an upgrade from a build with plain secrets, and a reconnect with the screen locked.",
+  "inline": [
+   {
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/provideSettings.android.kt",
+    "line": 27,
+    "body": "[PROBLEM] If `create()` fails once, this run uses the plain store and a new sign-in lands there. On the next start, `moveSecrets` keeps the vault's older value (`to.hasKey` is true even when the value can't be opened) and deletes the newer plain one. After the first move, anything in `AppSecrets` was written during a fallback run, so it is the newer value and should replace the vault's.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone and iPhone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Secure secret storage on iOS and Android is well built and tested. One problem remains: after a one-off Keystore failure on Android, the next start can drop a newer secret."
+ },
+ "request_id": "mobile-app-1525-push-2d04d5cda5f6",
+ "seconds": 149.380854731,
+ "credits": 62.15408
+}
