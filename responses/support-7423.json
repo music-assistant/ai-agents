@@ -3,8 +3,8 @@
   "request_id": "support-7423-new-35aaad894df9",
   "issue": 7423,
   "attempt": 1,
-  "time": "2026-12-11T08:24:42Z",
-  "outcome": "posting",
+  "time": "2026-12-11T08:24:46Z",
+  "outcome": "held",
   "verdict": "NEEDS_REPORTER_INFO",
   "posted": [],
   "labels": {
@@ -12,6 +12,9 @@
    "removed": []
   },
   "summary": "Apple Music album's first track gets a 9s source. The excerpt confirms a short buffer but not its origin; asked for the full debug log of one album start",
-  "credits": 249.77596
+  "credits": 249.77596,
+  "draft": "Thanks for the detailed report and the log excerpt, @ytsefab! The excerpt does point to a short source for the first track: ffmpeg reports a 9 second input, playback reuses a buffer that holds only 6 seconds, and that stream is fully read under a second after it starts. The second track's stream only starts about three minutes later, so the excerpt leaves out what happened in between, including where the short source came from. None of the release notes from 2.11.0b13 up to 2.11.0rc6 mention this.\n\nCould you attach the full, unfiltered debug log of one album start as a file?\n\n1. Keep the log level at debug and restart the server so the log starts clean.\n2. Start an Apple Music album on one player, for example Cuisine, and let it run until the second track starts.\n3. Attach the whole log from server start until the second track starts, with all the `apple_music`, `streams`, `audio_buffer`, `ffmpeg` and player lines. Please remove any tokens or addresses first.\n4. Tell us what you heard on the first track: silence, a few seconds, or the full track.",
+  "first_reply": "Thanks for the detailed report and the analysis, @ytsefab! One thing in the excerpt doesn't fit yet. The first track's buffer finishes at 07:55:27, but the second track only starts at 07:58:18, almost three minutes later. That is close to the length of a full track, not a 9 second preview. This could mean the first track's audio isn't cut short at the source, and the skip happens somewhere else. Nothing in the releases up to 2.11.0rc6 mentions this.\n\nTo tell the two apart, could you attach the full, unfiltered debug log of one album start as a file?\n\n1. Keep the log level at debug and restart the server so the log starts clean.\n2. Start an Apple Music album on one player, for example Cuisine, and let it run until the second track starts.\n3. Write down what you hear: does the first track stay silent, play a few seconds, or play in full?\n4. Attach the whole log from server start to the second track. Please include all `apple_music`, `streams` and player lines, and remove any tokens or addresses first.",
+  "check_reason": "The reply puts the missing origin of the 9s source in the three-minute gap before track 2. That gap is after the first source already ended; the Apple Music open is missing from the lines around 07:55:26. It also asks what was heard as well as for the full log, and the report already says the first"
  }
 ]
