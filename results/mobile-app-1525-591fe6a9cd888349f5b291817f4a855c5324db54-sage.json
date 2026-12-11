@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "591fe6a9cd888349f5b291817f4a855c5324db54",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+   "line": 27,
+   "explanation": "`seal` uses `runCatching`, which catches every Throwable, and turns it into null. `EncryptedSettings.write` then drops the write after only a log line. A token or connection write can be lost without the caller knowing, and programming errors are hidden along with Keystore failures. `decryptOnceMore` (line 45) also retries on any Throwable, not only Keystore errors.",
+   "principle": "MUST catch specific, expected exception types, and never silently swallow errors by turning them into null or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 57,
+   "explanation": "`runCatching { copy(...) }.getOrDefault(false)` turns every failure into `false`, including a Keychain or Keystore error and a JSON bug. The warning line does not record the exception. Catch the expected type-mismatch exception and log or propagate anything else.",
+   "principle": "MUST catch specific, expected exception types, and never silently swallow errors by turning them into a bool.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/EncryptedSettings.kt",
+   "line": 85,
+   "explanation": "`decode` wraps `delegate.getStringOrNull` and `Base64.decode` in broad `runCatching` calls. Any failure, not just a malformed value, is cached as an absent value.",
+   "principle": "MUST catch specific, expected exception types.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2332#discussion_r2322577896"
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 16,
+   "explanation": "`STRING_KEYS`, `INT_KEYS`, `BOOLEAN_KEYS` and the `token_` prefix repeat `SECRET_STRING_KEYS`, `TOKEN_PREFIX` and the move keys that `SettingsRepository` already holds. The two lists already differ, and the docs now ask contributors to update both by hand. Share one definition.",
+   "principle": "Prefer reusing existing helpers and extracting duplicated logic over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 36,
+   "explanation": "Merging list values on every start (`LIST_MERGES`, `mergeHistory`, `mergeKnownUsers`) adds a lot of machinery for a rare run whose Keystore failed. It also brings back deleted entries. A simpler fallback would be easier to maintain.",
+   "principle": "Prefer the simplest solution that works, and keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 62,
+   "explanation": "Private members `copy`, `merged` and `LIST_MERGES` have docstrings of several lines that explain internals. Private-method docstrings should be one line.",
+   "principle": "Write caller-facing docstrings, and keep private-method docstrings to one line.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/EncryptedSettings.kt",
+   "line": 9,
+   "explanation": "The class docstring describes internals: the type-tag encoding, the cache, and when the cipher is called. A caller needs only the contract, so these details are not needed there.",
+   "principle": "Write caller-facing docstrings (what the method does, not its internals).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1525-push-591fe6a9cd88",
+ "seconds": 195.10106744400002,
+ "credits": 71.50552
+}
