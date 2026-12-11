@@ -1,9 +1,9 @@
-# Compare, 2026-12-11 22:20 UTC
+# Compare, 2026-12-11 23:20 UTC
 
-- PRs compared: 59
+- PRs compared: 58
 - Carried over: 24
-- Verdicts agreeing: 30, differing: 5
-- Statuses agreeing: 24, differing: 11
+- Verdicts agreeing: 29, differing: 5
+- Statuses agreeing: 24, differing: 10
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -73,29 +73,24 @@
 | server#8908 | attention_since | 2026-12-11T16:04:23Z | - |
 | server#8908 | badges | hardware: no-position case untested | - |
 | server#8911 | badges | unresolved conversations? | - |
+| server#8912 | reviewed_head_sha | f8bff68604688bd17a274f38221328f2cdc81baf | 8364548ffcd63f70ed6cf0342511a12143d2dadd |
 | server#8912 | badges | maintainer merges | first-time contributor |
 | server#8913 | badges | S2 untested on hardware | - |
-| server#8914 | status | needs maintainer attention | waiting for author |
-| server#8914 | attention_since | 2026-12-11T19:41:15Z | - |
-| server#8914 | badges | hardware test needed, maintainer merges | - |
 
 ## Actions
 
-Backport agreeing: 33, differing: 2
+Backport agreeing: 32, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
 | server#8786 | board offer | - | would do |
 | server#8896 | board offer | - | would do |
-| server#8914 | ask hardware | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
 ## Only in the routine
 
-- mobile-app#1523
-- mobile-app#1525
-- mobile-app#1534
+- server#8914
 
 ## Only here
 
@@ -202,4 +197,3 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8907
 - server#8910
 - server#8915
-- server#8916
