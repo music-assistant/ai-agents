@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "21e14fc2aa11dc1c9165d6b17076c63d58a45029",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".claude/known-servers-design.md",
+   "line": 1,
+   "explanation": "This 201-line design proposal covers future phases (known servers, Keychain tokens, switch UI) that this PR doesn't build. Only section 3 describes the stale-cache fix the PR is about.",
+   "fix": "Move the proposal to its own PR or to issue #1493, and keep only the cache-fix notes in architecture.md."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Settings is pushed on top of Main instead of replacing it. Main's ViewModel store stays alive while Settings is open, so the new per-entry scoping only resets Main's ViewModels when Main leaves the back stack: a non-background disconnect or an auth loss.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 194
+  },
+  {
+   "fact": "A Reconnecting state never moves the app to another screen. A seamless reconnect therefore keeps the Main entry and its ViewModels, as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 120
+  },
+  {
+   "fact": "clearAllData now also resets cachedOrigin and _favoriteOverrides. Its other callers (logout, Initial, NoServerData, auth failure, and non-stale pre-auth) already drop all server data, so clearing these two as well changes nothing they rely on.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1110
+  },
+  {
+   "fact": "The lifecycle-viewmodel-navigation3 artifact behind rememberViewModelStoreNavEntryDecorator is already a composeApp dependency, and MainNavRoot already uses it.",
+   "file": "composeApp/build.gradle.kts",
+   "line": 117
+  }
+ ],
+ "unread": [],
+ "summary": "The session-origin approach is correct and well tested. The earlier favorite-overrides point is fixed. One minor point: the PR includes an unrelated design proposal for future work.",
+ "request_id": "mobile-app-1522-push-21e14fc2aa11",
+ "seconds": 64.350417574,
+ "credits": 41.43234
+}
