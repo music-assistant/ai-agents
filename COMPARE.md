@@ -1,9 +1,9 @@
-# Compare, 2026-12-11 21:19 UTC
+# Compare, 2026-12-11 22:20 UTC
 
-- PRs compared: 61
+- PRs compared: 59
 - Carried over: 24
-- Verdicts agreeing: 31, differing: 6
-- Statuses agreeing: 24, differing: 13
+- Verdicts agreeing: 30, differing: 5
+- Statuses agreeing: 24, differing: 11
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -19,15 +19,6 @@
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
-| mobile-app#1525 | status | needs maintainer attention | waiting for author |
-| mobile-app#1525 | reviewed_head_sha | 591fe6a9cd888349f5b291817f4a855c5324db54 | 5c415b269bd945ad21c16c05cbe931844ac9d689 |
-| mobile-app#1525 | attention_since | 2026-12-11T15:45:25Z | - |
-| mobile-app#1525 | badges | maintainer to decide: real-device test needed?, stacked on #1523 (base known-servers) | - |
-| mobile-app#1534 | verdict | not ready yet | - |
-| mobile-app#1534 | status | waiting for author | needs maintainer attention |
-| mobile-app#1534 | reviewed_head_sha | ce6a1a53c906e283bf86b78f5953a38013792219 | - |
-| mobile-app#1534 | attention_since | - | 2026-12-11T21:09:16Z |
-| mobile-app#1534 | badges | - | not reviewed on this head |
 | server#6434 | status | needs maintainer attention | waiting for author |
 | server#6434 | attention_since | 2026-12-11T11:41:03Z | - |
 | server#6434 | badges | OzGav finishing the icons himself, behind dev | - |
@@ -90,12 +81,11 @@
 
 ## Actions
 
-Backport agreeing: 35, differing: 2
+Backport agreeing: 33, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
-| mobile-app#1525 | ask hardware | - | would do |
-| mobile-app#1534 | ask hardware | did | - |
+| server#8786 | board offer | - | would do |
 | server#8896 | board offer | - | would do |
 | server#8914 | ask hardware | - | would do |
 
@@ -104,6 +94,8 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 ## Only in the routine
 
 - mobile-app#1523
+- mobile-app#1525
+- mobile-app#1534
 
 ## Only here
 
