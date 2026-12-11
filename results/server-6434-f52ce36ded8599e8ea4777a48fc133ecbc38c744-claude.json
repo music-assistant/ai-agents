@@ -1,0 +1,62 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f52ce36ded8599e8ea4777a48fc133ecbc38c744",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/_demo_music_provider/icon_monochrome.svg",
+   "line": 4,
+   "explanation": "The new monochrome icons for all three demo providers are the same file as their icon_dark.svg: a solid white tile with black bars. These demos are the templates new providers copy, so they now teach the wrong monochrome format. In the audio pipeline these icons show as a white square. providers/test/icon_monochrome.svg in this same PR is done correctly, with white glyphs on a transparent background.",
+   "fix": "Use the test provider's white-on-transparent icon_monochrome.svg for _demo_music_provider, _demo_player_provider and _demo_plugin_provider."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/icon_monochrome.svg",
+   "line": 2,
+   "explanation": "Several new monochrome icons draw an opaque background tile behind the glyph. A maintainer asked for white on transparent because these icons appear small in the audio pipeline. The tiles are white with black glyphs in smart_playlist, openai_compatible, ai_radio, genius_lyrics and lrclib (rounded square), and black with white glyphs in nts and wiim. listenbrainz_scrobble also mixes black and white fills.",
+   "fix": "Remove the background rect/path and draw the glyph in white only."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/itunes_artwork/icon_monochrome.svg",
+   "line": 70,
+   "explanation": "Some monochrome icons are greyscale versions of the colour logo, not white glyphs. itunes_artwork has a near-white disc with a grey note, and yandex_station and filesystem_onedrive use grey gradients. These read poorly next to the white monochrome icons.",
+   "fix": "Flatten the shapes to a single #fff fill on a transparent background."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/icon.svg",
+   "line": 40,
+   "explanation": "The PR says it resolves backlog#158. That issue asks for an icon_dark.svg for at least airplay, sonos and chromecast, or for a frontend fallback to the monochrome icon. Neither is done here: airplay only gets a lighter blue, sonos and chromecast are unchanged, and the fallback is promised in a later frontend PR.",
+   "fix": "Add icon_dark.svg for airplay, sonos and chromecast, or say in the description that #158 is only resolved once the frontend fallback PR lands."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/musicme/icon_dark.svg",
+   "line": 18,
+   "explanation": "The new dark icon is an embedded base64 PNG inverted through an SVG filter. The description says raster icons are being replaced by vectors.",
+   "fix": "Trace the logo to vector paths."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ibroadcast/icon.svg",
+   "line": 6,
+   "explanation": "Several new or replaced SVGs still contain Inkscape editor metadata (sodipodi:namedview, inkscape:* attributes, and a sodipodi:docname of \"icon_monochrome.svg\" in icon.svg). The same applies to ibroadcast/icon_dark.svg, theaudiodb/icon_dark.svg, itunes_artwork/icon_monochrome.svg and itunes_podcasts/icon_monochrome.svg. This adds size for icons that are served to every client.",
+   "fix": "Run the files through svgo or remove the editor metadata."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PR changes no shared code, only provider SVG assets and demo docstrings. detect_provider_icons already loads icon_dark.svg and icon_monochrome.svg when they exist, so a new file only adds an icon variant.",
+   "file": "music_assistant/helpers/images.py",
+   "line": 936
+  }
+ ],
+ "unread": [],
+ "summary": "This is an icon-only PR and nothing in the server code is affected. The demo templates and several other providers ship monochrome icons with opaque tiles or grey gradients instead of white on transparent, and the dark variants for airplay, sonos and chromecast that backlog#158 asks for are still missing.",
+ "request_id": "server-6434-push-f52ce36ded85",
+ "seconds": 136.17685505400004,
+ "credits": 143.7574
+}
