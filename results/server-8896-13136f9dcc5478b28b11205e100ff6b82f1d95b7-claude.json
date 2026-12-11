@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "13136f9dcc5478b28b11205e100ff6b82f1d95b7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 179,
+   "explanation": "The first line of the docstring still says the method returns the tracks 'and whether they are its albums'. It now also says whether they play in rank order (`plays_in_order`), so the summary is incomplete for callers.",
+   "fix": "Change the first line to something like 'Return the tracks to play for the given artist, and whether they play in order.'"
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`ArtistOrder.plays_albums` changed from 'not SHUFFLED_TRACKS' to the two album orders. Its only caller is `_album_order_applies`, so the new order never reaches the album branch, and the old values return the same result as before.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 800
+  },
+  {
+   "fact": "`ArtistTracks.plays_in_order` defaults to False, so every existing construction keeps its meaning. The only reader is the shuffle decision in `queue_loader`.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1195
+  },
+  {
+   "fact": "`_shuffled_artist_tracks` now calls `_ranked_artist_tracks`, which makes the same `top_tracks(item_id, provider, limit=None)` call as before, so the shuffled path behaves the same.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 855
+  }
+ ],
+ "unread": [],
+ "summary": "This adds a 'Top tracks in rank order' artist order. It now falls back to the selected tracks, shuffled, when no provider ranks the artist, which settles the earlier point about empty queues. Only a minor docstring point remains.",
+ "request_id": "server-8896-push-13136f9dcc54",
+ "seconds": 60.000534412000036,
+ "credits": 38.29104
+}
