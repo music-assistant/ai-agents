@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f429afa15355fe204d1ac6431cc0b8c8b683baab",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_search_matching.py",
+   "line": 1,
+   "explanation": "This file is still a byte-for-byte copy of music_assistant/controllers/music/helpers.py (the diff shows the same blob hash, 5602ae8dee) and defines no tests. So nothing tests the fuzzy matching, the number-word normalization (including the \"two forty thousand\" case) or the fallback pass, although the description says tests were added.",
+   "fix": "Replace the copy with tests that import the helpers and cover normalize_number_words, number_search_variants, number_search_fallback_variants and fuzzy_search_items."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 950,
+   "explanation": "The \"artist - title\" guard still covers only tracks. Album library search also splits on \" - \" and needs both parts to match (albums.py:291). So when \"Coldplay - Parachutes\" is not in the library, it is fuzzy-scored against album names alone, another artist's \"Parachutes\" passes the cutoff, and get_item_by_name can play it.",
+   "fix": "Use `if self.media_type in (MediaType.TRACK, MediaType.ALBUM) and \" - \" in search_query:`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/README.md",
+   "line": null,
+   "explanation": "Library search now goes through search_library_items: an exact search first, then a fuzzy pass using trigram candidates and RapidFuzz scoring, with number-word variants for artists and albums. The controller README says nothing about this layer, so it is now incomplete.",
+   "fix": "Add a short section on library search: the exact pass, then the capped fuzzy fallback, and which media types get number normalization."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 179,
+   "explanation": "The new public helpers and search_library_items (base.py:932) have one-line docstrings and no Sphinx `:param:` entries for their several parameters, which the repository's docstring style asks for.",
+   "fix": "Add Sphinx-style multi-line docstrings with `:param:` lines."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Library track search in the radio metadata lookup re-checks every result with compare_strings on both artist and title, so extra fuzzy hits are filtered out there.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 596
+  },
+  {
+   "fact": "Library artist search in the radio metadata lookup re-checks each result's name with compare_strings, so a fuzzy hit cannot supply a wrong artist image.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 625
+  },
+  {
+   "fact": "Global library search only collects each controller's search results into SearchResults. The fuzzy items are appended after the exact ones, so exact matches keep their place.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1050
+  },
+  {
+   "fact": "The fuzzy candidate subquery is ranked by trigram overlap and capped at MAX_FUZZY_SEARCH_CANDIDATES per term, so the outer limit=0 cannot load a whole table.",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 210
+  },
+  {
+   "fact": "Every media table the fuzzy clause queries has a {table}_fts trigram index, so fuzzy_search_clause never references a missing table.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 621
+  }
+ ],
+ "unread": [],
+ "summary": "The fuzzy and number-word library search is well structured, but the new test file is still a copy of helpers.py with no tests, and album \"artist - title\" queries still go through the fuzzy pass. The controller README also needs a short note on the new search layer.",
+ "request_id": "server-8874-push-f429afa15355",
+ "seconds": 82.15561155600001,
+ "credits": 65.57978
+}
