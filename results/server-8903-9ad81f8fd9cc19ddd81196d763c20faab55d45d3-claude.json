@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9ad81f8fd9cc19ddd81196d763c20faab55d45d3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2213,
+   "explanation": "Every parse writes the lyrics token, including parses that never update the library. Example: a user adds Song.lrc, then adds the track to a playlist before the next sync. `add_playlist_tracks` calls `get_track`, which runs `_parse_track` and `_read_lyrics_file` and stores the new token. The next sync sees no change and never queues the track, so the library keeps no lyrics until the .lrc file changes again.",
+   "fix": "Write the token only when the parsed track is stored in the library, for example from `_process_item_async` during a sync or from a forced refresh, not from every `_parse_track` call."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2196,
+   "explanation": "Outside a sync, each track parse now lists its whole parent folder instead of checking one path. On Local files that listing stats every entry, so `get_track` in a flat folder of thousands of files, or `_scan_folder_tracks` over a large folder, does much more I/O than before, especially on SMB/NFS.",
+   "fix": "Outside a sync, check the exact `<stem>.lrc` and `<stem>.LRC` paths with `_has_path`, and keep the folder index for the sync."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2180,
+   "explanation": "This loop goes over every unchanged file in the library, and most rounds never reach an `await`. That conflicts with the event-loop rule for loops over large listings. It runs on every first sync after the update and whenever any .lrc file changed.",
+   "fix": "Add `await asyncio.sleep(0)` every so many rounds, or loop over the changed stems and look up matching track paths in an index built from `cur_filenames`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2201,
+   "explanation": "No token is stored when a .lrc file can't be read, for example because of its permissions, or when it sits next to audio that has a companion CUE sheet (that audio is dropped from the queue later). Its track is then queued again on every sync, and for normal tracks the tags are read again each time.",
+   "fix": "Store the token even when the read fails, and skip CUE companion audio when queueing."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`is_metadata_file` now also accepts .lrc files. Its only caller is `_classify_scan_item`, which just adds them to `metadata_files`. The existing consumers of that list ignore them: the NFO index filters by filename, the podcast and audiobook paths keep only images, and the NFO change check finds no registration for them.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1703
+  },
+  {
+   "fact": "The lyrics code no longer calls `_has_path`, but the helper stays in place for its other callers (cue.py, the artist path lookups), so they keep working as before.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4945
+  },
+  {
+   "fact": "The schema numbers are unchanged, and none needs a bump: the new cache category is a derivative cache entry, not a database migration.",
+   "file": "music_assistant/providers/filesystem_local/constants.py",
+   "line": 227
+  }
+ ],
+ "unread": [],
+ "summary": "Lyrics change detection works for files the sync walks. However, any parse writes the lyrics token, even one that never updates the library, so lyrics read that way are never stored; there are also minor I/O and event-loop concerns.",
+ "request_id": "server-8903-issue-7619147528",
+ "seconds": 501.96211003599996,
+ "credits": 155.48382
+}
