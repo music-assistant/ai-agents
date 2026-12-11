@@ -1,0 +1,106 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "690fe45a0b8dc2fe855b78b7b9085f7796a13cb4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The retry only happens after a 401. A URL that carries its own login sends that login on the first request, so this path needs the login in the URL to be rejected first. Playback then fails either way. The only difference is an uncaught ValueError instead of LoginFailed, which makes this an error-type edge case and not a critical bug.",
+    "file": "music_assistant/helpers/podcast_parsers.py",
+    "line": 298
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A username-only login in the URL still works, because handle_async_init turns it into the Authorization header (`__init__.py:102`). Secrets in the path or query of private feeds already end up in the id today. This is a small consistency gap, not a breakage.",
+    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+    "line": 84
+   },
+   {
+    "ids": [
+     "A3",
+     "B1",
+     "B2",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`_get_stream_source`, `_apply_submitted_values` and `_validate_setup_data` have multi-line docstrings with parameter lists. The review guidelines count this as a minor style point.",
+    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+    "line": 51
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Wrap episode and redirect URLs in encoded_request_url so percent-escapes in signed links are kept.",
+    "raised_by": [
+     "pullreview-6291614414",
+     "review-4882048149"
+    ],
+    "settled_by": [
+     "review-4882086967",
+     "review-4882124898"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A feed fetch with a login that is redirected to another origin (including an http to https upgrade) loses the login and is reported as a rejected password.",
+    "raised_by": [
+     "pullreview-6292658967",
+     "review-4882895359"
+    ],
+    "settled_by": [
+     "review-4884078518"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A redirect on the same protected host during episode resolution is returned without the login, so ffmpeg gets a 401. Also add a test for it.",
+    "raised_by": [
+     "pullreview-6292658967",
+     "review-4882895368"
+    ],
+    "settled_by": [
+     "review-4884079178"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @OzGav! This adds an optional login to the Podcast RSS feed provider. The username and password are entered in the setup flow and sent as Basic auth for the feed. When an episode plays, the login goes only to the host that asks for it, and a login already in the feed URL keeps working. The earlier requested changes are all fixed, and each has a test: percent-encoded episode links, a feed that moves to another origin or from http to https, and a redirect on the same protected host. Other podcast providers that use the shared helpers behave as before.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Adds a Basic-auth login to the podcast feed provider. All earlier requested changes are fixed with tests, and only minor points remain."
+ },
+ "request_id": "server-8894-push-690fe45a0b8d",
+ "seconds": 110.20669875800002,
+ "credits": 50.72628
+}
