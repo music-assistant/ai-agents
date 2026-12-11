@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e696e20797911f2c02d9588a0cfa7511ad6f2cad",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/connection/ServerSwitcher.kt",
+   "line": 62,
+   "explanation": "When someone taps a user without a token, the switch saves the logout block, and Cancel or a timeout leaves it set. After that, a plain Connect or an app restart shows the login form even though the earlier user's token is still saved, and the Connect button still reads \"Connect with saved credentials\".",
+   "fix": "On cancel or timeout, put the block back to the value it had before the switch."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/auth/AuthenticationViewModel.kt",
+   "line": 79,
+   "explanation": "The KDoc says the server closes the socket on `auth/logout`, so a load started by the logout dies with the old socket. A logout no longer sends `auth/logout` and the socket stays open, so the comment is now wrong.",
+   "fix": "Update the comment to say the session stays connected after a logout."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1837,
+   "explanation": "The resolver KDoc still points to `SettingsRepository.lastSelectedPlayerId`, which this PR removes. The matching test comment was updated, but this one was missed.",
+   "fix": "Point it to `SettingsRepository.getLastSelectedPlayerId`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only `AuthenticationManager.logout` calls `ServiceClient.logout` from the UI, and it now saves the logout block first, so dropping `auth/logout` and the token clear still stops the automatic sign-in, also after a restart.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 577
+  },
+  {
+   "fact": "The retry of an automatic login that got no reply now reads `savedLogin`, so it still finds the token after it moves under the user.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 861
+  },
+  {
+   "fact": "`setLastSelectedPlayerId(serverId, id)` has one caller, which passes the server id of the cached origin. The choice is loaded again whenever the origin changes.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 911
+  },
+  {
+   "fact": "`ConnectionHistoryEntry.from` has one caller, and it passes the new `lastUsedAt` argument.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 197
+  }
+ ],
+ "unread": [],
+ "summary": "I found no blocking issues. The logout block now survives a restart, and the earlier token-handling gaps are closed. Three minor points: a cancelled switch can leave the stored logout block set, and two comments are now wrong.",
+ "request_id": "mobile-app-1523-push-e696e2079791",
+ "seconds": 252.576107045,
+ "credits": 119.31472
+}
