@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "grok-4.7",
+ "head_sha": "9ad81f8fd9cc19ddd81196d763c20faab55d45d3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2192,
+   "explanation": "An incomplete walk still stores its partial lyrics index in `_sync_lyrics_files` and `_read_lyrics_file` treats that index as complete. A track reparsed in that sync (changed audio, reread, or a lyrics file that was seen) then drops sidecar lyrics when the `.lrc` was not walked, and the existing cache token is left unchanged so the next full sync never reads the track again."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2175,
+   "explanation": "A removed `.lrc` deletes its cache registration before the track is successfully reparsed. If that reparse fails (the sync already catches per-file errors and keeps the old library row), the removal signal is gone, so later syncs never queue the track and the old sidecar lyrics stay."
+  }
+ ],
+ "request_id": "server-8903-issue-7619147528",
+ "seconds": 216.582910906,
+ "credits": 103.4102
+}
