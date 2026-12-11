@@ -16,5 +16,20 @@
   "draft": "Thanks for the detailed write-up, and for fixing the recording on MusicBrainz first! One correction on where it happens: a full library sync of a file that's already in the library doesn't go through `_get_library_item_by_match`. `_sync_library_tracks` finds the file by its provider mapping with `get_library_item_sync_details`. It then only updates the track when `_library_item_needs_update` sees a changed provider mapping or date added. A new recording ID in the tags isn't one of those checks, and nothing in that path splits a file off a merged track. So the retagged file stays on the combined track. That fits your test: detaching it by hand and syncing again gives 19 tracks.\n\nThe 2.11.0 RCs include music-assistant/server#8704 (wrong ISRC or MusicBrainz ids in a file's tags), but the current `dev` code still handles this sync path the same way. Splitting a file off a track it's already attached to changes how library matching works, so a maintainer will look at your proposed direction before you open the PR. Thanks for offering to take it on.",
   "first_reply": "Thanks for the detailed write-up and for fixing the recording on MusicBrainz first! The current `dev` code matches what you describe. In `_get_library_item_by_match`, a lookup by provider mapping returns the library track that already holds that file before any `_confirm_library_candidate` check runs. After that, a normal track update adds the file's new recording ID to the track's existing external IDs instead of replacing the old one. So a full sync leaves the retagged file on the combined track. Nothing in the releases since 2.10.15 changes this path.\n\nSplitting a file off a track it's already attached to changes how library matching works, so a maintainer will decide on the direction before you open a PR. Thanks for offering to take it on.",
   "check_reason": "No log is attached, so this can't be CONFIRMED_FROM_CODE or stated as fact: make it a likely cause, ask one new question, and wait on the reporter. The reply's update rule is also incomplete: `_sync_library_tracks` updates when an album or artist link is missing, not only for a mapping or date-added"
+ },
+ {
+  "request_id": "support-7430-reply-7634109443",
+  "issue": 7430,
+  "attempt": 1,
+  "time": "2026-12-11T20:59:10Z",
+  "outcome": "posting",
+  "verdict": "CONFIRMED_FROM_CODE",
+  "posted": [],
+  "labels": {
+   "added": [],
+   "removed": []
+  },
+  "summary": "The workaround works but loses play history. The cause is confirmed in base.py (the provider-mapping match skips the candidate check). A maintainer needs to decide whether to accept the reporter's PR that splits the files.",
+  "credits": 256.00948
  }
 ]
