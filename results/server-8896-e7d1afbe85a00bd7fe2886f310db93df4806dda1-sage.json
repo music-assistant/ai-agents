@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e7d1afbe85a00bd7fe2886f310db93df4806dda1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 210,
+   "explanation": "The ranked order now returns only `top_tracks()` for every artist and skips the selection fallback. A library artist that has no top-tracks source, such as one from local files whose provider lacks ARTIST_TOPTRACKS, queues nothing under this global setting, while every other order falls back to the library tracks. Fall back to the selected tracks when the ranked listing is empty, or apply the ranked order only where top tracks are what plays.",
+   "principle": "Fix the problem in the place that owns it, using the design's existing extension point, without adding a special case that breaks other cases; the order setting should not override the tracks-to-play selection",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 210,
+   "explanation": "The TOP_TRACKS_IN_ORDER branch runs before the author/narrator exclusion that the album orders get in `_album_order_applies`. Under this order, an audiobook author or narrator plays its top tracks, which are usually none, instead of its selected tracks. The controller README says authors and narrators are handled separately from the artist orders.",
+   "principle": "Consistency with the surrounding code: authors and narrators are excluded from artist orders that change which tracks play",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-8896-push-e7d1afbe85a0",
+ "seconds": 97.15827255199999,
+ "credits": 52.42082
+}
