@@ -1,8 +1,8 @@
-# Compare, 2026-12-11 13:21 UTC
+# Compare, 2026-12-11 14:22 UTC
 
 - PRs compared: 56
 - Carried over: 24
-- Verdicts agreeing: 28, differing: 4
+- Verdicts agreeing: 26, differing: 6
 - Statuses agreeing: 24, differing: 8
 
 | PR | field | routine | Actions |
@@ -67,10 +67,14 @@
 | server#8768 | attention_since | 2026-12-09T10:09:22Z | 2026-12-08T14:11:37Z |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | first-time contributor |
+| server#8874 | verdict | ready to merge | almost ready |
 | server#8874 | status | needs maintainer attention | waiting for author |
 | server#8874 | size | XL | L |
 | server#8874 | attention_since | 2026-12-11T11:56:59Z | - |
+| server#8874 | badges | - | no GPT review |
 | server#8890 | badges | maintainer merges | - |
+| server#8896 | verdict | not ready yet | almost ready |
+| server#8896 | reviewed_head_sha | e7d1afbe85a00bd7fe2886f310db93df4806dda1 | 13136f9dcc5478b28b11205e100ff6b82f1d95b7 |
 | server#8899 | badges | maintainer merges | - |
 
 ## Actions
