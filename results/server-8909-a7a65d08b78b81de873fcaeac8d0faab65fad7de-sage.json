@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a7a65d08b78b81de873fcaeac8d0faab65fad7de",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2438,
+   "explanation": "`get_track_by_name` already has a fallback for a credit that names several artists in one string, at the `split_artists(artist_name, True)` call further down. It never works: `True == 1`, so `split_artists` returns the credit without splitting it on '&' or 'feat.'. The loop also uses the leftover `splitter` variable and returns after the first artist it tries. This PR leaves that dead fallback in place and adds a second matching path for the same case, instead of fixing or replacing the fallback.",
+   "principle": "Fix a problem at its root cause and in the place that owns it, not with a parallel workaround.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 82,
+   "explanation": "`_CREDIT_ARTIST_SPLITTER` adds a third set of rules for splitting artists. `_FEATURED_ARTIST_SPLITTER` in the same file already differs from it only by 'feat'/'ft', and `helpers/tags.py` already has `FEATURING_SPLITTERS` and `EXTRA_SPLITTERS` used by `split_artists`. The three sets now disagree on separators such as 'vs.' and 'presents'. Extend or reuse an existing splitter instead of adding another.",
+   "principle": "Reuse the existing shared helpers instead of writing the same logic again.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8909-push-a7a65d08b78b",
+ "seconds": 107.58023343200001,
+ "credits": 54.37316
+}
