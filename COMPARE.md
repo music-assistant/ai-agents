@@ -1,9 +1,9 @@
-# Compare, 2026-12-11 14:22 UTC
+# Compare, 2026-12-11 15:21 UTC
 
-- PRs compared: 56
+- PRs compared: 57
 - Carried over: 24
-- Verdicts agreeing: 26, differing: 6
-- Statuses agreeing: 24, differing: 8
+- Verdicts agreeing: 26, differing: 7
+- Statuses agreeing: 23, differing: 10
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -23,9 +23,11 @@
 | mobile-app#1522 | badges | maintainers merge | - |
 | mobile-app#1523 | attention_since | 2026-12-11T07:00:00Z | 2026-12-11T05:41:05Z |
 | mobile-app#1523 | badges | stacked on #1522 (base drop-cache-on-other-server) | - |
-| mobile-app#1525 | status | needs maintainer attention | waiting for author |
-| mobile-app#1525 | attention_since | 2026-12-10T15:45:06Z | - |
-| mobile-app#1525 | badges | maintainer to decide: real-device test needed?, stacked on #1523 (base known-servers) | - |
+| mobile-app#1525 | verdict | not ready yet | - |
+| mobile-app#1525 | status | waiting for author | needs maintainer attention |
+| mobile-app#1525 | reviewed_head_sha | c1a7dcf73405b2e02ae86985b5d143336bcd8c34 | - |
+| mobile-app#1525 | attention_since | - | 2026-12-11T14:53:01Z |
+| mobile-app#1525 | badges | maintainer to decide: real-device test needed?, stacked on #1523 (base known-servers) | not reviewed on this head |
 | server#6434 | status | needs maintainer attention | waiting for author |
 | server#6434 | attention_since | 2026-12-11T11:41:03Z | - |
 | server#6434 | badges | OzGav finishing the icons himself, behind dev | - |
@@ -63,28 +65,31 @@
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
-| server#8768 | size | M | L |
-| server#8768 | attention_since | 2026-12-09T10:09:22Z | 2026-12-08T14:11:37Z |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | first-time contributor |
 | server#8874 | verdict | ready to merge | almost ready |
 | server#8874 | status | needs maintainer attention | waiting for author |
 | server#8874 | size | XL | L |
 | server#8874 | attention_since | 2026-12-11T11:56:59Z | - |
-| server#8874 | badges | - | no GPT review |
 | server#8890 | badges | maintainer merges | - |
-| server#8896 | verdict | not ready yet | almost ready |
-| server#8896 | reviewed_head_sha | e7d1afbe85a00bd7fe2886f310db93df4806dda1 | 13136f9dcc5478b28b11205e100ff6b82f1d95b7 |
+| server#8896 | status | needs maintainer attention | waiting for author |
+| server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
 | server#8899 | badges | maintainer merges | - |
+| server#8909 | verdict | not ready yet | - |
+| server#8909 | status | waiting for author | needs maintainer attention |
+| server#8909 | reviewed_head_sha | 9f3f9a7b2e35962cb825cacc883fbee762cb080a | - |
+| server#8909 | attention_since | - | 2026-12-11T15:03:16Z |
+| server#8909 | badges | - | not reviewed on this head |
 
 ## Actions
 
-Backport agreeing: 29, differing: 3
+Backport agreeing: 31, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
 | mobile-app#1523 | board offer | - | would do |
 | mobile-app#1525 | ask hardware | - | would do |
+| server#8896 | board offer | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
@@ -98,7 +103,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
-- mobile-app#1336
 - models#497
 - models#498
 - models#499
@@ -196,3 +200,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8905
 - server#8906
 - server#8907
+- server#8910
+- server#8911
+- server#8912
