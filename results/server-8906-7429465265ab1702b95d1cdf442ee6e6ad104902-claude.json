@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7429465265ab1702b95d1cdf442ee6e6ad104902",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 2416,
+   "explanation": "The docstring of the new private method `_warm_anchor_lead_ms` has several lines and a parameter list. The team guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten it to a one-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The removed constant `BRIDGE_WARM_START_LEAD_MS` and the changed warm anchor floor are only used inside the AirPlay provider and its tests. No shared code outside `music_assistant/providers/` is changed. `_refresh_bridge_timing` only takes the `max()` over audible transports when `_can_reuse_stream_warm` has confirmed there is at least one, so it never runs on an empty set.",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 552
+  }
+ ],
+ "unread": [],
+ "summary": "Warm restarts on the Sendspin bridge now anchor on the 500 ms warm group lead (plus any splice and sync-offset needs) instead of the 2.5 s join floor, and the bridge reports that lead. The logic matches the native warm group start in stream_session.py; the only finding is a minor docstring style point.",
+ "request_id": "server-8906-issue-7620093725",
+ "seconds": 114.52312607899998,
+ "credits": 54.1481
+}
