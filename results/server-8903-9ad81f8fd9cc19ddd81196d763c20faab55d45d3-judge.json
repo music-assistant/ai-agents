@@ -1,0 +1,109 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9ad81f8fd9cc19ddd81196d763c20faab55d45d3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_read_lyrics_file` saves the lyrics token on every parse, before anything is written to the library. When a `.lrc` is removed, its registration is deleted before the reparse. So a reparse that fails (caught in `_process_item_async`), or a parse with no library write such as `get_track` from `add_playlist_tracks`, uses up the change, and later syncs never pick it up. The NFO/image tracking avoids this on purpose: see the docstring at line 2019.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2207
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Outside a sync, each `_parse_track` now runs `_scandir` on the track's whole folder, and on local disk that stats every entry. It doesn't use the `_ondemand_listing_scope` memo. `_scan_folder_tracks` and loading a playlist that isn't in the library parse every track in a folder, so the folder is listed once per track (O(n\u00b2) stats on large flat folders). Before, it was one `exists()` per track.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2195
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "This loops over every unchanged library file without suspending unless a stem matches. The repository's event-loop standard makes that a problem for loops over a listing that can grow large. It runs on the first sync after the update and whenever any `.lrc` changes.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2180
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs an entry-level stat failure on the `.lrc` itself while its own audio file is reparsed in the same sync. A failed folder also hides its tracks, so they aren't reparsed. That is possible but rare. Using the index only when the scan is complete, as the NFO index does, would close it.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2192
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An unreadable `.lrc`, or one next to CUE companion audio that is filtered out later, never gets a token, so it is queued and resolved again on every sync. These layouts are rare and the cost is small.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2201
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This PR makes the Local files sync re-read a track when the `.lrc` file next to it is added, changed or removed, the same way album and artist NFOs already work. It also decodes non-UTF-8 lyrics files and matches upper-case extensions. The approach is sound and well tested, but the change tracking can lose updates, and the lookup outside a sync adds a lot of filesystem work.\n\n**Requested changes**\n\n1. [PROBLEM] The lyrics token is saved inside `_read_lyrics_file` (`music_assistant/providers/filesystem_local/__init__.py:2207`) on every parse, before the library is updated. When a `.lrc` is removed, its registration is deleted before the reparse (`:2174`). So a failed reparse, or a parse that never reaches the library (for example `get_track` from `add_playlist_tracks`), uses up the change: the next sync doesn't queue the track and the library keeps old or missing lyrics. Only update or delete the registration after the track was stored, as the NFO/image tracking does.\n2. [PROBLEM] Outside a sync, every track parse now lists its whole parent folder (`__init__.py:2195`). On local disk that stats every entry. `_scan_folder_tracks` and loading a playlist that isn't in the library list the same folder once per track. Before, this was one `exists()` call. Reuse the `_ondemand_listing_scope` memo, or check the exact `<stem>.lrc`/`<stem>.LRC` paths outside a sync.\n3. [PROBLEM] The loop over `cur_filenames - queued_tracks` (`__init__.py:2180`) goes through the whole library without suspending. That goes against the event-loop standard in `AGENTS.md`. Add `await asyncio.sleep(0)` every so many rounds, or loop over the changed stems instead.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2207,
+    "body": "[PROBLEM] This saves the token on every parse, before the library is updated. A failed reparse, or an on-demand parse such as `get_track` from `add_playlist_tracks`, then marks the change as handled, and the next sync won't queue the track. The registration delete for a removed `.lrc` (line 2174) has the same problem. Only advance or delete the registration after the track was stored in the library.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2195,
+    "body": "[PROBLEM] Outside a sync, this lists (and on local disk, stats) the whole folder for every track parsed. `_scan_folder_tracks` or a playlist that isn't in the library then lists the same folder once per track. Reuse the `_ondemand_listing_scope` memo, or check the exact `<stem>.lrc`/`<stem>.LRC` paths here.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2180,
+    "body": "[PROBLEM] This goes through every unchanged library file and usually never suspends. Per the event-loop standard, add `await asyncio.sleep(0)` every so many rounds, or loop over the changed stems instead.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems: the lyrics change token is saved before the library write and can lose updates, the per-track folder listing outside a sync costs much more I/O, and the queueing loop never yields. No spec is linked."
+ },
+ "request_id": "server-8903-issue-7619147528",
+ "seconds": 280.89981369399993,
+ "credits": 98.77074
+}
