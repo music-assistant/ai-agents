@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "908e7b53b011fef6814598146629c77c9b2dc0fc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".claude/known-servers-design.md",
+   "line": 1,
+   "explanation": "This 201-line design proposal for the Known Servers feature (#1493) is mostly about future work, with open questions and later phases, and is not needed for this cache fix. Only section 3 describes this PR, and `.claude/architecture.md` already covers it.",
+   "fix": "Move the proposal to issue #1493 or a separate PR, and keep only the architecture note here."
+  }
+ ],
+ "earlier": [
+  {
+   "point": "A reconnect to the same address that comes back as another server with a saved token keeps the old Main entry, so HomeScreenViewModel keeps the old server's rows.",
+   "status": "fixed",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 150
+  },
+  {
+   "point": "clearAllData() does not clear _favoriteOverrides.",
+   "status": "fixed",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1115
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "An Authenticated session always has a user and server info, so origin() is never null there. A same-origin reconnect skips clearAllData and keeps the old Stale/Data recovery path.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/utils/ConnectionData.kt",
+   "line": 34
+  },
+  {
+   "fact": "clearAllData now also resets cachedOrigin and the favorite overrides. Its other callers (ByUser, Initial/NoServerData, auth failure) already drop the whole session, so clearing these too is safe.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 808
+  },
+  {
+   "fact": "With per-entry ViewModel stores, Connect and Settings no longer share one SettingsViewModel. Its state (connect attempt and probe flags) only matters on the screen that owns it, and AuthenticationManager saves the token in its own scope, so popping the Connect entry loses nothing.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 100
+  },
+  {
+   "fact": "The lifecycle-viewmodel-navigation3 artifact is already declared, and MainNavRoot already uses the same decorator.",
+   "file": "gradle/libs.versions.toml",
+   "line": 133
+  }
+ ],
+ "unread": [],
+ "summary": "Both earlier points are fixed: the Main entry now carries its session origin and is replaced on a switch, and clearAllData clears the favorite overrides. The only remaining point is a minor one: the 201-line Known Servers design proposal doesn't belong in this PR.",
+ "request_id": "mobile-app-1522-push-908e7b53b011",
+ "seconds": 168.259508563,
+ "credits": 75.98152
+}
