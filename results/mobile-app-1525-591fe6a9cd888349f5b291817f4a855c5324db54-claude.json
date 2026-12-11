@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "591fe6a9cd888349f5b291817f4a855c5324db54",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "provideSecretSettings has one caller: the Koin single for the SECRETS qualifier, which passes the store to SettingsRepository. Only the store behind it changes; the Settings interface it returns stays the same.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 126
+  },
+  {
+   "fact": "removeIfMoved now deletes a value from the general store only when the secrets store has the key. If a write was dropped, the old value stays and the next start retries. When the secrets store already had the key, takeIf skips the write and the value is still removed, as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 91
+  },
+  {
+   "fact": "Every key that SettingsRepository writes to the secrets store is in the SecretsMove key sets: tokens, host, port, isTls, basePath, connection_history, known_users, sendspin_host, webrtc_remote_id, last_connection_mode and client_certificate_alias. So no secret stays behind in the old plain store.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 16
+  },
+  {
+   "fact": "The history cap of 10 moved into ConnectionHistoryEntry.MAX_ENTRIES with the same value, so the history keeps the same number of entries.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 790
+  }
+ ],
+ "unread": [],
+ "summary": "Secrets now live in the iOS Keychain and, on Android, in a vault sealed with a Keystore key and excluded from backups. Secrets from the old plain stores move across on every start. I found nothing that needs to change, and open now treats only a failed tag check as a missing value; any other Keystore error throws after one retry.",
+ "request_id": "mobile-app-1525-push-591fe6a9cd88",
+ "seconds": 191.78965062600003,
+ "credits": 73.41298
+}
