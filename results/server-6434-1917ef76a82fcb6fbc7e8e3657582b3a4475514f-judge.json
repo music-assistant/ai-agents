@@ -1,0 +1,151 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1917ef76a82fcb6fbc7e8e3657582b3a4475514f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on an earlier head: OzGav (maintainer) ruled that the lighter AirPlay blue fixes the dark-surface problem, that Sonos and Chromecast already read fine on dark, and that 'resolves' stays (issue-7614521941). The AirPlay line is unchanged since.",
+    "file": "music_assistant/providers/airplay/icon.svg",
+    "line": 40
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The monochrome icon still has unfilled `opacity:.2` paths (which render black at 20%) and a first `<use>` with a 9px white stroke, so it is neither plain white nor free of the outline. This is the same point OzGav raised on gpodder in issue-5862966021, so it is not raised again.",
+    "file": "music_assistant/providers/gpodder/icon_monochrome.svg",
+    "line": 1
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new dark variant draws an opaque white rounded tile behind black glyphs. The same file is added to _demo_player_provider, _demo_plugin_provider and test. Maintainer feedback asks for dark variants without a square behind the logo, and new providers copy these templates.",
+    "file": "music_assistant/providers/_demo_music_provider/icon_dark.svg",
+    "line": 4
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The first path is a full white rounded square behind the dark letters, which goes against the guidance on squares on dark backgrounds. It is only cosmetic for a metadata provider.",
+    "file": "music_assistant/providers/lrclib/icon_dark.svg",
+    "line": 1
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The file is byte-for-byte identical to bbc_sounds/icon.svg, so it adds nothing over the default variant.",
+    "file": "music_assistant/providers/bbc_sounds/icon_dark.svg",
+    "line": 1
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Add an icon_dark.svg for the player providers whose default logo does not read on a dark background (at least airplay, sonos, chromecast).",
+    "status": "met",
+    "evidence": "music_assistant/providers/airplay/icon.svg:40 (AirPlay lightened to #0a84ff). OzGav (maintainer) decided in issue-7614521941 that Sonos and Chromecast already read on dark and that this resolves #158."
+   },
+   {
+    "requirement": "Or have the frontend fall back on the monochrome variant for badges on dark surfaces when no dark variant exists.",
+    "status": "not-applicable",
+    "evidence": "Alternative to the first item, which is met. The author plans this as a separate frontend PR (issue-5834289631)."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Rework the icons OzGav listed: on dark backgrounds (bandcamp, gpodder outline, ibroadcast, Mamma Mi Radio, Radio Paradise and AriaCast squares, Fully Kiosk and MusicCast colour, OpenAI TTS), on light backgrounds (iBroadcast, Mamma Mi Radio, Bose Soundtouch) and in the audio pipeline (monochrome icons white on transparent, gpodder fully white, BBC Sounds white, crop qqmusic, somafm and others).",
+    "raised_by": [
+     "issue-5862966021"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Drop the change to DEVELOPMENT.md; the guide moves to the contributors site.",
+    "raised_by": [
+     "issue-7358105894"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Is the author still planning to progress this PR?",
+    "raised_by": [
+     "issue-6366150264",
+     "issue-6727065154",
+     "issue-7519282543"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The PR claims to resolve backlog #158 but adds no dark variants for Sonos and Chromecast.",
+    "raised_by": [
+     "pullreview-6295305901"
+    ],
+    "settled_by": [
+     "issue-7614521941"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Several new monochrome icons draw an opaque tile, black parts or grey gradients instead of white on transparent (demo providers, openai_compatible, smart_playlist, genius_lyrics, ai_radio, nts, lrclib, wiim, listenbrainz_scrobble, itunes_artwork, yandex_station, filesystem_onedrive).",
+    "raised_by": [
+     "pullreview-6295305901",
+     "pullreview-6296316240"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @mnestrud! This audits the provider icons. It adds missing dark and monochrome variants, replaces dated logos, lightens the AirPlay mark and updates the demo provider docstrings. The monochrome icons flagged earlier (demo providers, openai_compatible, smart_playlist, genius_lyrics, ai_radio, nts, lrclib, wiim, listenbrainz_scrobble, itunes_artwork, yandex_station and onedrive) are now white on transparent, so that point is fixed. Backlog #158 was settled by OzGav.\n\nOzGav's earlier feedback on the dark, light and pipeline views is still open. For example, `gpodder/icon_monochrome.svg` still has the white outline stroke and grey shadow layers. One more change on the templates:\n\n**Requested changes**\n\n1. [PROBLEM] The new demo `icon_dark.svg` puts the glyph on an opaque white tile (`music_assistant/providers/_demo_music_provider/icon_dark.svg:4`). The same file is copied to `_demo_player_provider`, `_demo_plugin_provider` and `test`. New providers copy these templates, so draw white glyphs on a transparent background instead, like the demo `icon_monochrome.svg`.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/_demo_music_provider/icon_dark.svg",
+    "line": 4,
+    "body": "[PROBLEM] This white tile wraps the logo in a square, which the dark-background feedback asks to avoid, and new providers copy this template. Drop the tile and draw the glyphs in white (as in `icon_monochrome.svg`). The same applies to the copies in `_demo_player_provider`, `_demo_plugin_provider` and `test`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "Resolves backlog #158 by lightening the AirPlay mark; a maintainer judged Sonos and Chromecast already read on dark.",
+    "draft": null
+   }
+  },
+  "summary": "Icon audit PR. The earlier monochrome issues are fixed, but OzGav's feedback is still open and the demo dark-variant template uses a white tile."
+ },
+ "request_id": "server-6434-push-1917ef76a82f",
+ "seconds": 126.98938383900003,
+ "credits": 101.36326
+}
