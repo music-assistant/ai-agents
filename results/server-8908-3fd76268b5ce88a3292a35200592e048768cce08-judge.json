@@ -10,9 +10,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The generic HLS radio callback and the BBC Sounds and ARD Audiothek callbacks already call signal_update when they set new metadata. So a song change on those streams now sends a second QUEUE_UPDATED event and player update. That is harmless (the queue save is debounced), but it is redundant.",
-    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
-    "line": 375
+    "reason": "The generic HLS metadata path, BBC Sounds and ARD Audiothek already call signal_update when they set new metadata, so those streams now get a second queue update for the same change. Harmless in practice because the queue save is debounced, but it is redundant.",
+    "file": "music_assistant/controllers/streams/radio.py",
+    "line": 646
    },
    {
     "ids": [
@@ -22,20 +22,42 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method _ask_stream_provider_for_metadata has a multi-line docstring with a :param list. The team guidelines flag this as minor.",
+    "reason": "The private method has a multi-line docstring with a :param list; the team guidelines ask for a one-line docstring on private methods.",
     "file": "music_assistant/controllers/player_queues/playback_tracker.py",
-    "line": 363
+    "line": 362
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Has the change been tested on real hardware, and was the reported freeze seen with this PR loaded or on the normal install?",
+    "raised_by": [
+     "issue-7624155834",
+     "issue-7626331580"
+    ],
+    "settled_by": [
+     "issue-7626405905"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The no-position case from the linked issue (e.g. Sonos S1) is still untested on hardware; a maintainer to decide whether the tests are enough.",
+    "raised_by": [
+     "issue-7626556091"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7626405905"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @ryanmac8! This moves the live-stream metadata refresh in the playback tracker ahead of the \"nothing changed\" early return. A player that reports no moving position for an endless stream, like Sonos S1, now keeps getting fresh now-playing info on the provider's interval. A queue update is sent only when what clients show actually changes, and a stream that isn't playing is no longer polled. The change is small and focused, and the new tests cover a standing-still queue, publishing only on change, and no polling when not playing.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Because the fix targets players that report no stream position, a quick check on a real Sonos S1 speaker (or a similar player) would be welcome.",
+  "review": "Thanks @ryanmac8! This moves the live-stream metadata refresh in the playback tracker ahead of the \"nothing changed\" early return, so a provider's now-playing info keeps refreshing on its own interval even when the player reports no moving position. A queue update is sent only when what clients show actually changes, and streams that aren't playing are no longer polled. The change is focused, the README is updated, and the new tests cover the standing-still queue, publishing only on change, and no polling when not playing. Your run of the branch on an iPhone with an iHeart station confirms the fix on a player that reports a position.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. The no-position case from the linked issue (such as a Sonos S1) hasn't been tested on hardware yet, so a maintainer will decide whether the tests are enough for it.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -51,9 +73,9 @@
     "draft": null
    }
   },
-  "summary": "A focused bug fix so live-stream now-playing info keeps refreshing on players without a moving position. All findings are minor (a redundant queue update for some providers and a long private docstring), and no changes are requested."
+  "summary": "A focused bug fix that keeps live-stream now-playing info refreshing on players without a position. Only minor points remain, and the no-position case still awaits a hardware check."
  },
- "request_id": "server-8908-push-3fd76268b5ce",
- "seconds": 37.37303770699998,
- "credits": 25.95892
+ "request_id": "server-8908-refresh-3fd76268b5ce-2612111645",
+ "seconds": 33.692327103,
+ "credits": 29.22714
 }
