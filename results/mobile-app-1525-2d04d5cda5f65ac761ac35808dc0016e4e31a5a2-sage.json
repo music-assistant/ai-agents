@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2d04d5cda5f65ac761ac35808dc0016e4e31a5a2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/provideSettings.android.kt",
+   "line": 27,
+   "explanation": "If `KeystoreSecretCipher.create()` fails on one start, which the cipher's own docs say some devices do now and then, the app uses the plain `AppSecrets` store for that run. The user then looks signed out, and any new token is written to the plain file. On the next start, `moveSecrets` keeps the older vault value because `to.hasKey(key)` is true, and deletes the newer plain one. It does this even when the vault value can't be decrypted, because `EncryptedSettings.hasKey` still returns true. So a transient Keystore failure can lose secrets for good.",
+   "principle": "Fix a problem at its root cause, not with a workaround. A fallback that later throws away newer data is not a safe recovery path.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+   "line": 37,
+   "explanation": "`open` wraps the whole decrypt in `runCatching` and returns null with no log. A transient Keystore error is treated the same as a tampered value or a wrong-key value (`AEADBadTagException`). The token silently reads as absent and the user is asked to sign in, with nothing in the log to diagnose it. Catch the expected exception types and log the rest.",
+   "principle": "Catch specific, expected exception types and never silently swallow errors by collapsing them into null.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 15,
+   "explanation": "This adds a second hand-kept list of secret keys and their types, plus copy logic per type. `SettingsRepository` already has the same thing in `SECRET_STRING_KEYS` and `moveString`/`moveInt`/`moveBoolean`, and the two lists already differ (`basePath`, `client_certificate_alias`). Share one key definition and one move helper so they can't drift apart.",
+   "principle": "Prefer reusing existing helpers and extracting duplicated logic over reimplementing it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  }
+ ],
+ "request_id": "mobile-app-1525-push-2d04d5cda5f6",
+ "seconds": 112.628679602,
+ "credits": 53.12234
+}
