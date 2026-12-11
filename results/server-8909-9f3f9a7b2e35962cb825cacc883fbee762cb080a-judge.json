@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9f3f9a7b2e35962cb825cacc883fbee762cb080a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`named` splits each track artist's own name on '&', 'and', 'with' and '+'. A track by 'Mumford & Sons' therefore matches a station credit of just 'Mumford'. The helper test even asserts that 'FISHER' matches a single artist named 'FISHER & LAUREL'. The module avoids this on purpose: the comment at line 76 says '&' and 'with' often belong to band names, and `_artist_credit_list_group` splits structured lists on commas only.",
+    "file": "music_assistant/helpers/compare.py",
+    "line": 1120
+   },
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`_CREDIT_ARTIST_SPLITTER` repeats `_FEATURED_ARTIST_SPLITTER` and only adds feat./ft., so the two lists can drift apart.",
+    "file": "music_assistant/helpers/compare.py",
+    "line": 80
+   },
+   {
+    "ids": [
+     "A2",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The `artist_name` docstring still says one artist, but the parameter now also accepts a combined credit.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 2405
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @ryanmac8! This PR lets the by-name track lookup match a station's combined artist credit (\"FISHER & LAUREL\", \"Calvin Harris feat. Rihanna\") against a track that lists those artists separately. That fixes adding the song playing on a station to favorites. The approach is sound and the tests are useful. One problem remains in how the track's own artists are split.\n\n**Requested changes**\n\n1. [PROBLEM] `compare_artist_credit` splits the track's own artist names on '&', 'and', 'with' and '+' (`music_assistant/helpers/compare.py:1120`). One band such as 'Mumford & Sons' or 'Earth, Wind & Fire' then counts as several artists, so a station credit that names only part of it ('Mumford') is accepted as a match. The module avoids this on purpose (the comment at line 76). Split only the station credit, and split the provider's structured artists on commas only, as `_artist_credit_list_group` does. The existing `compare_strings` check in `get_track_by_name` still matches a single artist named 'FISHER & LAUREL'. The test that expects 'FISHER' to match that single artist would need to change.",
+  "inline": [
+   {
+    "file": "music_assistant/helpers/compare.py",
+    "line": 1120,
+    "body": "[PROBLEM] This splits the track's own artist names on '&', 'and', 'with' and '+', so a band like 'Mumford & Sons' matches a station credit of just 'Mumford'. Split the provider's structured artists on commas only, as `_artist_credit_list_group` does (see the comment at line 76). The whole-name match is still covered by the `compare_strings` check in `get_track_by_name`. The second helper test would need updating.",
+    "suggestion": "    named = {part for artist in artists for part in _artist_credit_list_group(artist.name)}"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One confirmed problem: band names on the track side are split on '&'/'and', so a partial station credit can match the wrong track. The two minor points are left out of the review."
+ },
+ "request_id": "server-8909-push-9f3f9a7b2e35",
+ "seconds": 71.61118777499996,
+ "credits": 29.1534
+}
