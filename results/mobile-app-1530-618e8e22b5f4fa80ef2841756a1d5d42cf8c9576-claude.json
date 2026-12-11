@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "618e8e22b5f4fa80ef2841756a1d5d42cf8c9576",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/auto/AutoLibrary.kt",
+   "line": 401,
+   "explanation": "A letter folder is still cut to whatever fits in 200 KB. In a large library, a common letter such as S or T in Albums can hold more rows than that, and the rows past the cut can't be reached from the car. Nothing tells the user the list is incomplete.",
+   "fix": "When a letter folder is over the budget, split it further, for example by two-letter prefix, or add a final row saying the list was cut."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the Android Auto browse code. loadTabItems still maps the same filtered items to the same car rows, so the Radio tab and the Recent and New sub-lists get the same rows as before, only capped by the binder budget.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/auto/AutoLibrary.kt",
+   "line": 501
+  },
+  {
+   "fact": "Letter folder ids can't collide with other media ids. parseSubListId rejects them because the part after the first separator isn't a sub-list name, and parseLetterFolderId only accepts a known tab id plus a lettered sub-list before the last separator. Home row ids are matched earlier in getItems.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/auto/AutoLibrary.kt",
+   "line": 1178
+  }
+ ],
+ "unread": [],
+ "summary": "This is a sound fix for the binder size limit: letter folders for long lists sorted by name, a parcel-size cap, docs and focused tests. The only point is minor: a very large single letter is still cut, and nothing shows that rows are missing.",
+ "request_id": "mobile-app-1530-push-618e8e22b5f4",
+ "seconds": 110.81093544899998,
+ "credits": 47.84762
+}
