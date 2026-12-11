@@ -1,9 +1,9 @@
-# Compare, 2026-12-11 16:23 UTC
+# Compare, 2026-12-11 17:20 UTC
 
 - PRs compared: 58
 - Carried over: 24
-- Verdicts agreeing: 28, differing: 6
-- Statuses agreeing: 26, differing: 8
+- Verdicts agreeing: 29, differing: 5
+- Statuses agreeing: 24, differing: 10
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -23,8 +23,8 @@
 | mobile-app#1522 | badges | maintainers merge | - |
 | mobile-app#1523 | attention_since | 2026-12-11T07:00:00Z | 2026-12-11T05:41:05Z |
 | mobile-app#1523 | badges | stacked on #1522 (base drop-cache-on-other-server) | - |
-| mobile-app#1525 | verdict | not ready yet | almost ready |
-| mobile-app#1525 | reviewed_head_sha | c1a7dcf73405b2e02ae86985b5d143336bcd8c34 | 591fe6a9cd888349f5b291817f4a855c5324db54 |
+| mobile-app#1525 | status | needs maintainer attention | waiting for author |
+| mobile-app#1525 | attention_since | 2026-12-11T15:45:25Z | - |
 | mobile-app#1525 | badges | maintainer to decide: real-device test needed?, stacked on #1523 (base known-servers) | - |
 | server#6434 | status | needs maintainer attention | waiting for author |
 | server#6434 | attention_since | 2026-12-11T11:41:03Z | - |
@@ -64,7 +64,7 @@
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
 | server#8863 | verdict | almost ready | ready to merge |
-| server#8863 | badges | maintainer approves | first-time contributor |
+| server#8863 | badges | maintainer approves | - |
 | server#8874 | verdict | ready to merge | almost ready |
 | server#8874 | status | needs maintainer attention | waiting for author |
 | server#8874 | size | XL | L |
@@ -73,6 +73,9 @@
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
 | server#8899 | badges | maintainer merges | - |
+| server#8908 | status | needs maintainer attention | waiting for author |
+| server#8908 | attention_since | 2026-12-11T16:04:23Z | - |
+| server#8908 | badges | hardware: no-position case untested | - |
 | server#8912 | badges | maintainer merges | first-time contributor |
 
 ## Actions
@@ -82,6 +85,7 @@ Backport agreeing: 32, differing: 2
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
 | mobile-app#1523 | board offer | - | would do |
+| mobile-app#1525 | ask hardware | - | would do |
 | server#8896 | board offer | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
