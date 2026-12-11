@@ -1,9 +1,9 @@
-# Compare, 2026-12-10 23:20 UTC
+# Compare, 2026-12-11 00:43 UTC
 
-- PRs compared: 54
+- PRs compared: 55
 - Carried over: 26
-- Verdicts agreeing: 23, differing: 5
-- Statuses agreeing: 22, differing: 6
+- Verdicts agreeing: 24, differing: 5
+- Statuses agreeing: 23, differing: 6
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -67,10 +67,11 @@
 | server#8863 | badges | maintainer approves | first-time contributor |
 | server#8881 | size | S | M |
 | server#8881 | badges | approved by Bot-MArley, a maintainer merges, pr-checks bot: checklist item not ticked (pre-commit) | - |
+| server#8890 | badges | maintainer merges | - |
 
 ## Actions
 
-Backport agreeing: 25, differing: 3
+Backport agreeing: 25, differing: 4
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -83,14 +84,12 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- frontend#3615
-- server#8884
+- server#8886
 
 ## Only here
 
 - frontend#3369
 - frontend#3616
-- frontend#3618
 - frontend#3619
 - home-assistant-addon#52
 - local-audio-addon#71
@@ -184,8 +183,5 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8869
 - server#8875
 - server#8878
-- server#8886
 - server#8887
-- server#8888
-- server#8889
-- server#8890
+- server#8892
