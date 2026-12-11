@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f07b02adb53cdcbf99711c335b4c9051c67de021",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 247,
+   "explanation": "`auto_login_blocked` is one app-wide flag, but the app keeps tokens per server. After a logout on server A, or a tap on a known user with no token, a manual Connect to server B shows \"Connect with saved credentials\" (because `hasCredentialsForAddress` ignores the block), yet only the login form appears. A cold launch also skips B's saved sign-in until the user logs in by hand. Store the block per server (or per server and user).",
+   "principle": "Broken functionality is a must-fix finding (severity scale).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/composeResources/values/strings.xml",
+   "line": 610,
+   "explanation": "Removing `ConnectionHistoryDialog` leaves `settings_history_direct` and `settings_history_webrtc` unused. `ConnectionHistoryEntry.shortServerId` and `SettingsRepository.removeHistoryEntry` are also now unused outside tests. Remove the leftovers with the dialog.",
+   "principle": "Remove leftover code that the change made unused (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/626#discussion_r1167018839"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1837,
+   "explanation": "This docstring still points to `SettingsRepository.lastSelectedPlayerId`, which the PR removed. The matching comment in the test was updated, but this one was missed.",
+   "principle": "Comments and docstrings must describe the current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/settings-screen.md",
+   "line": 164,
+   "explanation": "The Password and token section still says the token is saved under its `server_id` with `setTokenForServer`. Tokens are now saved per server and user with `setToken`, and the old key is only a fallback for older installs.",
+   "principle": "Docs and comments must describe the current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 538,
+   "explanation": "The new private helpers `saveLogin` and `clearSavedLogin` come before the new public `allowAutoLogin`, `blockAutoLogin` and `logout`.",
+   "principle": "Public methods first, private helper methods at the bottom.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+  }
+ ],
+ "request_id": "mobile-app-1523-push-f07b02adb53c",
+ "seconds": 974.9446560429999,
+ "credits": 347.01946
+}
