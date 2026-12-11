@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9f3f9a7b2e35962cb825cacc883fbee762cb080a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 80,
+   "explanation": "`_CREDIT_ARTIST_SPLITTER` repeats `_FEATURED_ARTIST_SPLITTER` (line 72) and only adds the `feat.`/`ft.` alternatives, so the two separator lists can drift apart.",
+   "fix": "Build both patterns from one shared separator string, or document why they must stay separate."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2405,
+   "explanation": "The docstring still says `artist_name` is the name of one of the track's artists. It can now also be a combined credit such as \"A & B\" or \"A feat. B\".",
+   "fix": "Change it to say the parameter is one artist's name or a combined artist credit."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only adds an `or` to the existing per-artist fuzzy check, so every track that matched before still matches. Only credits that failed before can now match.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2429
+  },
+  {
+   "fact": "Both callers in playback.py pass a station or player artist credit and only treat None as 'not found'. A wider match is the fix they need, and they relied on nothing that was removed.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 1221
+  },
+  {
+   "fact": "`compare_artist_credit` is new and is only called from `get_track_by_name`, so no existing comparison behaves differently.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1109
+  }
+ ],
+ "unread": [],
+ "summary": "A small, safe widening of the artist match in `get_track_by_name`, with focused tests. Two optional points: the separator regex is duplicated, and one docstring needs an update. No schema bump is needed.",
+ "request_id": "server-8909-push-9f3f9a7b2e35",
+ "seconds": 77.307977303,
+ "credits": 31.06978
+}
