@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a840e0ab9f711f4713b314521ae01d57925690fb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 454,
+   "explanation": "For one `search_history_candidates` call, `_search_history_fallbacks` sends a separate provider search for every unmatched artist/title pair on each provider whose artist search returned 20 or more results. A single call can therefore make up to 200 searches per provider, and an agent importing a long Last.fm history multiplies that across calls.",
+   "principle": "Never make a per-item API call inside a loop over a listing (N+1). Batch the work or reuse data already fetched, and never turn it into a burst against a rate-limited provider API.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 263,
+   "explanation": "`import_track_play` makes callers repeat the exact earlier search (`search_artist`, `search_title`, `fallback_title`) just to confirm a provider track ID. It also relies on a guessed truncation threshold of 20 results, which ties the API to search-cache state and is fragile. Looking up the track by its provider ID (and preferring an existing library item) would remove three parameters and the re-search branching.",
+   "principle": "Prefer the simplest solution that works and keep code simple and maintainable; avoid overly complex solutions to a simple problem.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 302,
+   "explanation": "This error says \"Track ID must be a library track ID\" even for an empty `track_id` on a provider import, where a library ID is not expected. The message misleads callers of the MCP tool.",
+   "principle": "Raise a typed exception whose message accurately describes the error.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+  }
+ ],
+ "request_id": "server-8786-push-a840e0ab9f71",
+ "seconds": 150.375981074,
+ "credits": 87.53278
+}
