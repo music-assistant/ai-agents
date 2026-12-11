@@ -1,0 +1,183 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dcdf338ef9c99de87abed0724041018cfd8811b6",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Each fuzzy match is loaded again with its own get_library_item call. This is real, but there are at most `limit` matches, the calls go to the local database and only run when the exact search came back short. One batched query would be tidier, but it is not a load problem.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1037
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "An earlier review on this PR already raised and settled the candidate cost. The subquery now needs a minimum trigram overlap, is ranked by overlap and stops at MAX_FUZZY_SEARCH_CANDIDATES (500) per term. RapidFuzz scoring runs in a worker thread.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 208
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The alternate grouping pass follows what the author proposed in the review thread for ambiguous phrases such as \"two forty thousand\". It only runs after the primary pass finds nothing for artists or albums, and tests cover it. The code is more complex than the issue needs, but that is a design choice, not a defect.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 236
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Neither caller (base.py:747, genres.py:388) passes artist_ids, so the filter has no effect.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3185
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The \"artist - title\" block in albums.py and tracks.py is rewritten with the same behaviour, and the existing comment is removed.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 292
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "This public method takes three parameters but has only a one-line docstring with no :param: entries.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 937
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Searching \"21 Pilots - blurryface\" or misspelled titles found only the artist and not the album. Number and word forms should give the same results, so the search flow needed reworking.",
+    "raised_by": [
+     "issue-7613803301"
+    ],
+    "settled_by": [
+     "issue-7618756908"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Ambiguous phrases such as \"two forty thousand\": try one grouping first, then the other.",
+    "raised_by": [
+     "review-4874540109"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The fuzzy pass ran even when the exact search had already filled the limit.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277522"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy candidates were an unranked, capped OR over trigrams, and later an uncapped query.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277574",
+     "pullreview-6279520402",
+     "review-4872080778"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy matching belonged in the library search in controllers/music, not in the filesystem provider, and the dependency placement needed to match.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277587",
+     "review-4870277606"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "normalize_number_words raised KeyError when a scale word was the third word.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465924"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "\"artist - title\" queries for tracks and albums were fuzzy-matched against the title alone, so another artist's item could match.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465949",
+     "pullreview-6283708670",
+     "review-4875440359"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "test_search_matching.py was a copy of helpers.py and held no real tests.",
+    "raised_by": [
+     "pullreview-6283708670",
+     "review-4875440346"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The controller README needed a section on library search.",
+    "raised_by": [
+     "pullreview-6294206976"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization (`21` \u2194 `twenty one`) to the shared library search. Searches in the form \"artist - title\" now resolve the artist first and then match the title only among that artist's items. The local file provider uses this search, so voice requests like \"twenty one pilots\" or \"Hoodie Ellen\" can find local items. The rework after your own testing looks solid. Earlier points stay fixed: the candidate query is ranked and capped, the helpers have real tests, and the README describes the new flow.\n\n**Requested changes**\n\nNo requested changes have come up so far. This review isn't finished yet, though, and more feedback may follow.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "unsure",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No confirmed problems so far; only minor points remain, and earlier requested changes stay fixed. Two of the three reviews didn't finish, so more feedback may follow."
+ },
+ "request_id": "server-8874-push-dcdf338ef9c9",
+ "seconds": 99.789437152,
+ "credits": 60.34948
+}
