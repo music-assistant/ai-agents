@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5c415b269bd945ad21c16c05cbe931844ac9d689",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 16,
+   "explanation": "This adds a second list of secret keys next to `SettingsRepository.SECRET_STRING_KEYS`, and the two lists already differ (`basePath` and `client_certificate_alias`). If a later secret key is added only to the repository, `moveSecrets` skips it, and a value written during a Keystore-fallback run stays in the plain `AppSecrets` store for good.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing it; keep one source of truth for the secret keys",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+   "line": 27,
+   "explanation": "`seal` catches every Throwable and returns null, and `EncryptedSettings.write` then drops the write after only a log line. A token saved right after a successful sign-in can be lost with no signal to the caller, so the user is silently signed out on the next start.",
+   "principle": "MUST never silently swallow errors \u2014 don't collapse failures into None or a silent default",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 57,
+   "explanation": "`runCatching { copy(...) }` catches every exception, including real bugs in the stores, and turns it into 'not moved'. The expected failures here are a type mismatch (ClassCastException) and JSON decoding errors, and those should be caught by name.",
+   "principle": "MUST catch specific, expected exception types \u2014 no broad catch that hides real bugs",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+   "line": 13,
+   "explanation": "The 12-line class docstring describes internal retry, regeneration and failure handling rather than what a caller needs. The same design is repeated in the `EncryptedSettings` KDoc, the `provideSettings.android.kt` comment and `settings-screen.md`.",
+   "principle": "MUST write caller-facing docstrings (what the method does, not its internals); avoid verbose comments",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "mobile-app-1525-push-5c415b269bd9",
+ "seconds": 209.414744763,
+ "credits": 89.79716
+}
