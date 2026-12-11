@@ -1,0 +1,135 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b030338a97ee372f296895bad4a492071e733355",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The race is real in principle, but `cachedOrigin = origin` runs on the very next line, with no suspension point between it and the write of the flow. The save collector has to be dispatched to another IO thread first, so it will almost always see the new origin. That makes the window very small, so this isn't critical. Setting `cachedOrigin` before loading the saved id would still close the gap cheaply.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 641
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The old global key is only a fallback, and `resolveSelectedPlayerId` uses a choice only when that player is visible on the current server. Otherwise it falls back to the first visible player. Inheriting the old id changes nothing the user sees, and the first real pick overwrites it.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 1863
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The KDoc still points at the removed `SettingsRepository.lastSelectedPlayerId`.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 1837
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`ServiceClient.logout` no longer sends `auth/logout` and keeps the socket open, but the KDoc of `withConnectionCount` still says the server closes it.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/auth/AuthenticationViewModel.kt",
+    "line": 79
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`forgetServer` repeats the filter-and-write logic of `removeHistoryEntry`, which only a test still calls. This is a small duplication.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+    "line": 222
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "`savedTokenForState` read only the old per-server token key, so a failed automatic login was never retried.",
+    "raised_by": [
+     "pullreview-6274002441",
+     "review-4867640553"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A tap on a user without a token signed in silently as another user of the server.",
+    "raised_by": [
+     "review-4867640561"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "`attemptedLogin` survived a KEEP_AND_RETRY failure and was not reset for manual or OAuth sign-ins.",
+    "raised_by": [
+     "pullreview-6274726407",
+     "review-4868231769"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A logout did not survive an app restart, so the user was signed back in on its own.",
+    "raised_by": [
+     "pullreview-6282390661",
+     "review-4874374333"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The connected server could be forgotten, and it came back on the next Authenticated emission.",
+    "raised_by": [
+     "pullreview-6292789756",
+     "review-4883001758",
+     "pullreview-6293381450"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! This replaces the connection history dialog with a Known servers list, shown under the connection form and in Settings \u2192 Connection. The app now keeps one token for each server and user, and keeps the token after a logout behind a stored block. One tap switches server and user through ServerSwitcher, under a progress dialog, and the selected player is stored for each server.\n\nEverything requested in earlier reviews is still fixed, and this pass found nothing new that needs a change. It looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "This pass found only minor points: a very unlikely race when saving the selected player, stale comments, and a small duplication. All earlier requested changes are fixed."
+ },
+ "request_id": "mobile-app-1523-push-b030338a97ee",
+ "seconds": 158.73436432800008,
+ "credits": 72.4083
+}
