@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dca7a95a7b2d4db917db3002015489e7e8c45cfd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_music/provider.py",
+   "line": 1069,
+   "explanation": "`get_similar_artists` has no `ugc_artist:` guard, unlike `get_artist`, `get_artist_albums`, `get_artist_toptracks` and the library like/unlike methods. A similar-artists lookup for a virtual artist therefore sends the made-up ID to Yandex. At best that request is wasted and logs an error; if Yandex answers with an error the API client doesn't catch, the call fails.",
+   "fix": "Return [] early when prov_artist_id starts with UGC_ARTIST_PREFIX."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_music/streaming.py",
+   "line": 817,
+   "explanation": "Several new private helpers have long docstrings that list parameters or explain internals: `_probe_seek_file_info`, `_resolve_initial_seek_offset`, `_resolve_416_seek_offset` and `_parse_content_range_total`. The expanded `_calculate_seek_offset` docstring does the same. The standards ask for one-line docstrings on private methods and no internals in docstrings.",
+   "fix": "Shorten them to one line and move any needed detail to inline comments."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_music/streaming.py",
+   "line": 1017,
+   "explanation": "`_resolve_416_seek_offset` takes eight positional arguments and also writes to `streamdetails`. This makes the 416 recovery path harder to follow than it needs to be.",
+   "fix": "Pass a small seek-context object, or inline the single recalculation into get_audio_stream."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every changed source file is inside music_assistant/providers/yandex_music, so no shared code changes. No code outside providers reads StreamDetails.size, which the new probe now sets.",
+   "file": "music_assistant/providers/yandex_music/streaming.py",
+   "line": 865
+  }
+ ],
+ "unread": [],
+ "summary": "The UGC artist handling and the proportional-seek / HTTP 416 recovery look correct and are well tested. I found only minor points: `get_similar_artists` lacks the virtual-artist guard, some private docstrings are too long, and the 416 helper has a heavy signature.",
+ "request_id": "server-8897-push-dca7a95a7b2d",
+ "seconds": 130.347364863,
+ "credits": 67.47666
+}
