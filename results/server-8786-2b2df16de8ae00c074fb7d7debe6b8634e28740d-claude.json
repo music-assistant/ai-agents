@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2b2df16de8ae00c074fb7d7debe6b8634e28740d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 523,
+   "explanation": "Any track with a version is rejected, for example \"Remastered 2011\" or \"Live\". For older artists, streaming services often carry only the remastered recording, so those plays never get a candidate and can't be imported. The response doesn't say why.",
+   "fix": "Accept versioned tracks when no plain version exists, or return them flagged so the skill can ask the user."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 316,
+   "explanation": "The docstrings here and in the MCP tool say `provider` may be an instance or a domain. But `resolve_visible_provider(..., strict=True)` only matches an exact instance ID, so passing a domain such as `spotify` raises ProviderUnavailableError.",
+   "fix": "Document `provider` as a provider instance ID, or `library`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_play_history` now gets its rows from `_get_play_history_rows`. That helper runs the same query, limit checks, ordering and offset as before, so the existing `statistics/play_history` command and its callers behave the same.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 472
+  },
+  {
+   "fact": "Imported rows are written straight to play_history. The columns they set already exist in the base table and in migrations, so no DB schema change or migration is needed, and DB_SCHEMA_VERSION correctly stays as it is.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 334
+  },
+  {
+   "fact": "The PR adds three commands that MCP and outside clients use. API_SCHEMA_VERSION is bumped from 132 to 133, as the comment above the constant requires.",
+   "file": "music_assistant/constants.py",
+   "line": 74
+  },
+  {
+   "fact": "The new fallback title searches run through `search_provider`, which uses the search cache and raises on a rate limit. The batch stays within 200 tracks and 5 artists, and `gather` stops further scheduling when a search raises, so no request is sent after a provider asks us to wait.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1006
+  }
+ ],
+ "unread": [],
+ "summary": "The new fallback addresses the earlier concern about capped artist-only searches: unmatched titles get an artist-and-title search, it stays within the existing limits and the search cache, and it stops when a provider rate-limits. Two optional points remain: tracks with a version are never matched, and the docstrings wrongly say `provider` accepts a domain.",
+ "request_id": "server-8786-push-2b2df16de8ae",
+ "seconds": 366.286536233,
+ "credits": 137.9803
+}
