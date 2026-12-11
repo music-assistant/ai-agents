@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f07b02adb53cdcbf99711c335b4c9051c67de021",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 641,
+   "explanation": "On a server change, the new server's saved player is set before `cachedOrigin` is updated on line 643. The save collector runs on `Dispatchers.IO` and can read the old origin, which would store server B's player id under server A's key. This depends on thread timing, so reading the code can't settle it.",
+   "fix": "Set `cachedOrigin = origin` before loading the new server's player choice."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/ConnectScreen.kt",
+   "line": 334,
+   "explanation": "After a logout, the token stays, so the Connect button still says \"Connect with saved credentials\". But the stored logout block (`autoLoginBlocked`) stops the saved sign-in, and the login form shows instead.",
+   "fix": "Show the saved-credentials label only while `autoLoginBlocked` is false."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 658,
+   "explanation": "`logout` no longer sends `auth/logout`, so the socket stays signed in on the server as the old user. Signing in as another user then sends `auth/login` and `auth` on a socket that is already signed in. Only fakes test this, and reading the code can't show whether the real server accepts it.",
+   "fix": "Check against a real server that signing in as another user after a logout works on the same socket. If not, reconnect after a logout."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only `AuthenticationManager` calls `ConnectionHistoryEntry.from`, and it passes the new `lastUsedAt` argument.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 197
+  },
+  {
+   "fact": "`getTokenForServer` and `setTokenForServer` remain for the old per-server token. `savedLogin` falls back to that token, so the old token still works for the first sign-in after an update.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 152
+  },
+  {
+   "fact": "The automatic-login retry reads the same `savedLogin` as `AuthenticationManager`, so the move to one token per user doesn't break the retry.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 859
+  },
+  {
+   "fact": "Only `MainDataSource` used the removed `lastSelectedPlayerId` flow. The new per-server getter still falls back to the old global key.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 911
+  },
+  {
+   "fact": "The client's `logout` is reached only through `AuthenticationManager.logout`, which sets the stored logout block first. (`SettingsViewModel.logout` has no callers.)",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 581
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier Forget-button point is fixed: the connected server's card has no Forget button now. Three minor points remain: a possible race when saving the player choice per server, a Connect label that is wrong after a logout, and an untested sign-in as another user on a socket that is still signed in.",
+ "request_id": "mobile-app-1523-push-f07b02adb53c",
+ "seconds": 260.873316959,
+ "credits": 129.5774
+}
