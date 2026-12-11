@@ -1,0 +1,77 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a7a65d08b78b81de873fcaeac8d0faab65fad7de",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The fallback really is dead: split_artists(artist_name, True) treats True as an expected count of 1 and returns the credit unsplit. But that code was there before this PR, and the new compare_artist_credit path now covers the case. Removing or fixing the dead fallback is a cleanup, not something this fix needs.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 2470
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "There is some overlap with _FEATURED_ARTIST_SPLITTER and tags.py's splitters. But reusing _FEATURED_ARTIST_SPLITTER with feat/ft added would change the other comparisons that use it at line 1390. split_artists only splits on extra separators when it knows how many artists to expect, so a separate regex for station credits is defensible. At most a small consolidation.",
+    "file": "music_assistant/helpers/compare.py",
+    "line": 82
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The sole-artist rule does accept a track credited only to 'Mumford' for the credit 'Mumford & Sons'. But the track name and version must also match, and the search for 'Mumford & Sons - <title>' returns the band's own track, which matches first through compare_strings. A wrong match needs an unrelated artist with that first name and the same song title, which is unlikely in normal use.",
+    "file": "music_assistant/helpers/compare.py",
+    "line": 1132
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "compare_artist_credit split the track's own artist names on '&', 'and', 'with' and '+', so a band like 'Mumford & Sons' matched a credit of just 'Mumford'. Split structured artists on commas only.",
+    "raised_by": [
+     "pullreview-6300595654",
+     "review-4889216436"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ryanmac8! When a radio station credits several artists as one name (\"FISHER & LAUREL\", \"Calvin Harris feat. Rihanna\"), the by-name track lookup can now match a track that lists those artists separately. That fixes adding the song playing on a station to favorites. The earlier point about splitting a provider's band names (such as 'Mumford & Sons') is now fixed: a track's own artists are split on commas only, and a test covers it. The change adds a match without removing any, and the tests cover combined, featured and non-matching credits.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A bug fix that lets the by-name track lookup match a station's combined artist credit. The earlier point is fixed and no problems remain, only minor cleanups."
+ },
+ "request_id": "server-8909-push-a7a65d08b78b",
+ "seconds": 52.42616809399999,
+ "credits": 27.31568
+}
