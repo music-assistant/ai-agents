@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ebd78efee5c7e9b74cc5e413dc53ee1f57521252",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/gpodder/icon_monochrome.svg",
+   "line": 1,
+   "explanation": "The monochrome icon still draws the three `opacity:.2` shadow paths with the default black fill on top of the white shape. It also keeps the 9-wide white outline stroke on the first `<use>`. In the small audio pipeline view this shows grey smudges and a blob instead of a clean white glyph. OzGav's earlier pipeline feedback asked for gpodder to be all white.",
+   "fix": "Drop the opacity:.2 shadow paths and the stroke on the first `<use>`, so only the white fills remain on a transparent background."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ibroadcast/icon_dark.svg",
+   "line": 6,
+   "explanation": "Several new icons still carry Inkscape editor metadata, such as the sodipodi namedview, a `pagecolor` and a wrong `docname=\"icon_monochrome.svg\"`. `itunes_artwork/icon_monochrome.svg` also defines two gradients it never uses. All of this ships to every client and uses up the 5 KB budget for nothing.",
+   "fix": "Run the touched SVGs through svgo or remove the sodipodi/inkscape blocks and unused defs by hand."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every changed file is a provider icon or a demo-provider docstring, so no shared code changes. Icons are only picked up by their fixed filenames, so the new icon_dark/icon_monochrome files just become extra variants that get served.",
+   "file": "music_assistant/helpers/images.py",
+   "line": 936
+  }
+ ],
+ "unread": [],
+ "summary": "This icon-only PR adds dark and monochrome variants and needs no schema bump. The #158 scope and the demo icon_dark tile were settled by OzGav. Two optional cleanups remain: the gpodder monochrome icon still has grey shadow layers, and a few SVGs still carry editor metadata.",
+ "request_id": "server-6434-push-ebd78efee5c7",
+ "seconds": 111.38607542,
+ "credits": 126.48862
+}
