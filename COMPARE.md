@@ -1,9 +1,9 @@
-# Compare, 2026-12-11 09:22 UTC
+# Compare, 2026-12-11 10:21 UTC
 
 - PRs compared: 57
 - Carried over: 25
 - Verdicts agreeing: 28, differing: 4
-- Statuses agreeing: 24, differing: 8
+- Statuses agreeing: 25, differing: 7
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -26,10 +26,7 @@
 | mobile-app#1525 | status | needs maintainer attention | waiting for author |
 | mobile-app#1525 | attention_since | 2026-12-10T15:45:06Z | - |
 | mobile-app#1525 | badges | maintainer to decide: real-device test needed?, stacked on #1523 (base known-servers) | - |
-| server#6434 | status | draft (not reviewed) | waiting for author |
-| server#6434 | size | - | L |
-| server#6434 | reviewed_head_sha | 2ed44aa054d2c1aea523d9fc4cb39fa6e6f607e9 | - |
-| server#6434 | badges | - | not reviewed on this head |
+| server#6434 | badges | behind dev | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -87,7 +84,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- server#8878
 
 ## Only here
 
@@ -185,3 +181,5 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8875
 - server#8887
 - server#8892
+- server#8897
+- server#8898
