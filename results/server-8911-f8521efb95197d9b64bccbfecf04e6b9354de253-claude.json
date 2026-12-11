@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f8521efb95197d9b64bccbfecf04e6b9354de253",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_music/browse.py",
+   "line": 322,
+   "explanation": "The My Waves hub always shows Personal Waves. The legacy Radio root hid it when the dashboard returned no stations, at provider.py:2637. So accounts with no dashboard stations, or a failed dashboard call, open an empty folder.",
+   "fix": "Add the folder only when `_get_dashboard_stations_cached()` returns stations, as `_browse_waves` does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Lookups resolve a key through references.json before checking the locale bundle or the English source. So removing `provider.yandex_music.media.folder.radio.name` from en.json is safe: the key now maps to `common.media.folder.radio_stations.name`, which every bundle has.",
+   "file": "music_assistant/controllers/translations/__init__.py",
+   "line": 244
+  },
+  {
+   "fact": "Both callers of `client.get_playlist` already handle None, raising MediaNotFoundError or returning []. So returning None on NotFoundError keeps the behavior they expect.",
+   "file": "music_assistant/providers/yandex_music/provider.py",
+   "line": 3137
+  },
+  {
+   "fact": "Playing the Chart folder rebuilds `<instance>://chart` from its item_id. The new top-level `chart` route handles that path instead of the library fallback.",
+   "file": "music_assistant/providers/yandex_music/browse.py",
+   "line": 112
+  }
+ ],
+ "unread": [],
+ "summary": "The browse hub rework, the NotFound handling and the translation references hold up, and both earlier points are fixed. One minor point: Personal Waves is shown even when the account has no dashboard stations.",
+ "request_id": "server-8911-push-f8521efb9519",
+ "seconds": 144.626280856,
+ "credits": 81.05562
+}
