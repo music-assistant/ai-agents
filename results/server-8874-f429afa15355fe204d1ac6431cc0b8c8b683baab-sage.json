@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f429afa15355fe204d1ac6431cc0b8c8b683baab",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "tests/controllers/music/test_search_matching.py",
+   "line": 1,
+   "explanation": "This new 750-line \"test\" file is an exact copy of `music_assistant/controllers/music/helpers.py`, with the same blob hash `5602ae8dee`. It contains no tests, and pytest collects it as a second copy of production code. The PR checklist and description say typo, normalization and fallback tests were added, but none exist.",
+   "principle": "Add or update tests under `tests/` for new functionality. Keep each PR small and single-purpose, with no unrelated or stray files.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 247,
+   "explanation": "`normalize_number_words`, `number_search_variants`, `number_search_fallback_variants` and `fuzzy_search_items` have no tests at all. The only new test checks that the filesystem provider passes its provider filter on. The \"twenty one\" \u2194 \"21\" and \"Hoodie Ellen\" \u2192 \"Hoodie Allen\" cases the PR is meant to fix are never checked.",
+   "principle": "Add or update tests under `tests/` for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1012,
+   "explanation": "Fuzzy candidates are loaded as summary rows and then each match is loaded again with a separate `get_library_item` query through `asyncio.gather`. That is one extra DB query per result, up to `limit`. Load the candidates with `summary=False`, or fetch the matched ids in a single query.",
+   "principle": "Never make a per-item API or DB call inside a loop over a listing (N+1). Batch the calls or reuse data you already fetched.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 899,
+   "explanation": "The PR describes local-media search, but this changes `search(..., \"library\")` for every media type and every caller: `music.search_library`, radio metadata matching, and the album, artist and podcast matchers. Any library search that returns fewer than `limit` exact hits now also runs an OR-of-trigrams FTS scan with an `instr` overlap score per row, and appends fuzzy results. That adds cost and noise to the core search path, well beyond the voice-assistant case the PR targets.",
+   "principle": "Fix a problem at its root cause and correct owning location, not with a change to a broadly shared path that has a wide blast radius.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 981,
+   "explanation": "The second-pass fallback (`alternate_ambiguous` grouping, a second candidate query and a second RapidFuzz pass), together with about 200 lines of hand-written English number parsing, is far more machinery than the reported problem needs. The added `num2words` dependency already handles one direction of the conversion. All of it is also English-only.",
+   "principle": "Prefer the simplest solution that works, and keep AI-assisted code simple and maintainable by humans.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 938,
+   "explanation": "`search_library_items` is a new public method with three parameters, including the new `provider_filter`, but has only a one-line docstring. It has no Sphinx `:param:` entries.",
+   "principle": "Use Sphinx-style docstrings with `:param:` syntax.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8874-push-f429afa15355",
+ "seconds": 197.97468175800003,
+ "credits": 100.23798
+}
