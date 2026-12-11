@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3fd76268b5ce88a3292a35200592e048768cce08",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 362,
+   "explanation": "`_ask_stream_provider_for_metadata` is a private method, but its docstring runs to several lines and lists its parameters. The team guidelines ask for a one-line docstring on private methods.",
+   "fix": "Cut it to the one-line summary."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_refresh_stream_metadata` has one caller. The provider callback still runs as a background task, so moving the call before the early return only adds polls on updates where nothing changed, and the per-stream interval still limits those. It now also skips paused or idle queues, which are not playing a live stream anyway.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 237
+  },
+  {
+   "fact": "Providers that already call `signal_update` themselves (BBC Sounds, ARD Audiothek) may now cause a second queue update for the same change. That is harmless, because `signal_update` is idempotent.",
+   "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+   "line": 311
+  }
+ ],
+ "unread": [],
+ "summary": "The fix sits at the right layer: on a player whose position stands still, the provider is now still asked on its interval, and a changed answer is published to clients. The tests cover it, and the existing test was edited only because the callback is now awaited. One optional style point on a private docstring.",
+ "request_id": "server-8908-push-3fd76268b5ce",
+ "seconds": 61.603493007,
+ "credits": 33.82686
+}
