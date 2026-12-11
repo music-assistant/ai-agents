@@ -1,0 +1,193 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ebd78efee5c7e9b74cc5e413dc53ee1f57521252",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The first <use> still draws a 9-wide white stroke, and the unfilled opacity:.2 paths in the second <use> render as translucent black. This is not the plain white glyph OzGav asked for. He already raised it, so the review doesn't repeat it.",
+    "file": "music_assistant/providers/gpodder/icon_monochrome.svg",
+    "line": 1
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The file still has the sodipodi:namedview block, a pagecolor and a wrong docname=\"icon_monochrome.svg\". It is dead weight but does no harm.",
+    "file": "music_assistant/providers/ibroadcast/icon_dark.svg",
+    "line": 6
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The dark-surface lettering sits on a white rounded tile. It still reads on dark, and nobody named lrclib in the feedback, so this is a design preference rather than a defect.",
+    "file": "music_assistant/providers/lrclib/icon_dark.svg",
+    "line": 1
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The viewBox is 529 tall, but the glyph only covers y\u224853\u2013130, so at pipeline size the mark is tiny. OzGav already asked for this crop, so the review doesn't repeat it.",
+    "file": "music_assistant/providers/somafm/icon_monochrome.svg",
+    "line": 1
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The padding is only 14.8 units on a 370-unit mark (about 4%). Cropping it helps a little, but this is not a real defect.",
+    "file": "music_assistant/providers/yandex_station/icon_monochrome.svg",
+    "line": 1
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The feedback asked for the 'bc' letters to be white, and they now are (fill #fff). The teal triangle is the brand colour and is visible on dark.",
+    "file": "music_assistant/providers/bandcamp/icon_dark.svg",
+    "line": 1
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Add an icon_dark.svg for player providers whose default logo does not read on a dark background (at least airplay, sonos, chromecast).",
+    "status": "met",
+    "evidence": "music_assistant/providers/airplay/icon.svg:40 now uses the lighter #0a84ff. OzGav decided Sonos and Chromecast already read on dark (issue-7614521941)."
+   },
+   {
+    "requirement": "Or have the frontend fall back on the monochrome variant for badges on dark surfaces.",
+    "status": "not-applicable",
+    "evidence": "This is an alternative to the first item and belongs to a frontend follow-up (issue-5834289631)."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Dark-background fixes: bandcamp bc white, gpodder outline, ibroadcast/Radio Paradise/AriaCast white squares, Mamma Mi Radio square, Fully Kiosk/MusicCast colour, OpenAI TTS icon.",
+    "raised_by": [
+     "issue-5862966021"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Light-background fixes: iBroadcast and Mamma Mi Radio black squares, Bose Soundtouch white on white, OpenAI TTS icon.",
+    "raised_by": [
+     "issue-5862966021"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Pipeline (monochrome) fixes: white on transparent, gpodder all white, BBC Sounds white, crop qqmusic, somafm and others.",
+    "raised_by": [
+     "issue-5862966021"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Drop the DEVELOPMENT.md change, since the guide moved to the contributors site.",
+    "raised_by": [
+     "issue-7358105894"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Frontend fallback to the monochrome variant comes in a second PR.",
+    "raised_by": [
+     "issue-5834289631"
+    ],
+    "settled_by": [
+     "issue-5862974688"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The PR claims to resolve backlog #158 but adds no dark variants for Sonos and Chromecast.",
+    "raised_by": [
+     "pullreview-6295305901"
+    ],
+    "settled_by": [
+     "issue-7614521941"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "The new monochrome icons need white glyphs on a transparent background (opaque tiles, grey gradients, black parts).",
+    "raised_by": [
+     "pullreview-6296316240"
+    ],
+    "settled_by": [
+     "pullreview-6297303918"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The demo icon_dark.svg draws the glyph on an opaque white tile.",
+    "raised_by": [
+     "review-4886650411"
+    ],
+    "settled_by": [
+     "review-4886694190"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @mnestrud! This PR audits the provider icons. It adds missing dark and monochrome variants, replaces dated logos, lightens the AirPlay mark and updates the demo provider docstrings. Backlog #158 is settled by OzGav's decision, and the earlier monochrome and demo-template points are fixed or waived.\n\nThe remaining items are from OzGav's own earlier feedback, which he is now finishing off himself. For example, `gpodder/icon_monochrome.svg` still has the white outline and the shadow layers, and `somafm/icon_monochrome.svg` still needs cropping.\n\n**Requested changes**\n\nNothing new beyond that open feedback. Apart from that, it looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [
+   {
+    "comment": "issue-5862966021",
+    "name": "monochrome-provider-icons-white-on-transparent",
+    "description": "Provider icon_monochrome.svg files are plain white glyphs on a transparent background, cropped to fill the canvas.",
+    "strength": "prefer",
+    "body": "Every provider icon_monochrome.svg is used in the audio pipeline, where it is shown very small. Draw it as a plain white glyph on a transparent background. Don't use grey or black layers, outlines or a tile behind it. Crop the viewBox so the glyph fills the canvas.",
+    "why": "The pipeline badges are tiny, so the icons must be minimal and high contrast. Grey on grey, tiles and extra whitespace make the mark unreadable.",
+    "reason": "OzGav stated this as a general rule for all monochrome icons, not just this PR. It applies to every new provider."
+   }
+  ],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "This icon audit has no new requested changes. What remains is OzGav's open icon feedback (gpodder monochrome outline, somafm crop), and he is finishing it himself."
+ },
+ "request_id": "server-6434-push-ebd78efee5c7",
+ "seconds": 131.126771723,
+ "credits": 62.16558
+}
