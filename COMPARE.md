@@ -1,9 +1,9 @@
-# Compare, 2026-12-11 01:26 UTC
+# Compare, 2026-12-11 02:28 UTC
 
-- PRs compared: 55
+- PRs compared: 56
 - Carried over: 26
-- Verdicts agreeing: 24, differing: 5
-- Statuses agreeing: 23, differing: 6
+- Verdicts agreeing: 24, differing: 6
+- Statuses agreeing: 23, differing: 7
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -63,17 +63,18 @@
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
 | server#8768 | size | M | L |
-| server#8768 | reviewed_head_sha | d689fc8148d14203c1e31c1871214a294cd21b27 | 780337c9e4f369448f141e992bce6154fd26b86b |
 | server#8768 | attention_since | 2026-12-09T10:09:22Z | 2026-12-08T14:11:37Z |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | first-time contributor |
-| server#8881 | size | S | M |
-| server#8881 | badges | approved by Bot-MArley, a maintainer merges, pr-checks bot: checklist item not ticked (pre-commit) | - |
 | server#8890 | badges | maintainer merges | - |
+| server#8893 | verdict | almost ready | ready to merge |
+| server#8893 | status | waiting for author | needs maintainer attention |
+| server#8893 | reviewed_head_sha | 28eece361dca1b2239c29ebfa54f8412137c4f82 | 5fde9aca291a7515a40a712244f2d3fade79b761 |
+| server#8893 | attention_since | - | 2026-12-11T02:25:11Z |
 
 ## Actions
 
-Backport agreeing: 25, differing: 4
+Backport agreeing: 27, differing: 3
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -86,13 +87,11 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- server#8886
 
 ## Only here
 
 - frontend#3369
 - frontend#3616
-- frontend#3619
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -171,7 +170,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8799
 - server#8811
 - server#8812
-- server#8816
 - server#8821
 - server#8822
 - server#8835
@@ -187,4 +185,5 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8878
 - server#8887
 - server#8892
-- server#8893
+- server#8894
+- server#8895
