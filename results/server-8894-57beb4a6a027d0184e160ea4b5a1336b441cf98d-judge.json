@@ -1,0 +1,85 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "57beb4a6a027d0184e160ea4b5a1336b441cf98d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The resolver passes the raw enclosure and redirect URLs to session.get, so yarl re-encodes percent-escapes. The project already has encoded_request_url for this case, and its comment notes that auth-bearing stream URLs otherwise fail with a 401. The radio, playlists and mp3 helpers already use it.",
+    "file": "music_assistant/helpers/podcast_parsers.py",
+    "line": 276
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Servers usually redirect (http to https, canonical paths) before they ask for a login, so a same-host redirect that needs the login again after the 401 is uncommon. Keeping the login for same-host redirects would be a nice hardening step.",
+    "file": "music_assistant/helpers/podcast_parsers.py",
+    "line": 288
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new-setup check only looks at feed_url_parts.password, so a URL with only a username or token in it is still accepted. That is rare in practice.",
+    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+    "line": 86
+   },
+   {
+    "ids": [
+     "B1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers _get_stream_source, _apply_submitted_values and _validate_setup_data have multi-line docstrings with :param: lists, which the docstring guidelines advise against.",
+    "file": "music_assistant/providers/podcastfeed/__init__.py",
+    "line": 304
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @OzGav! This adds an optional login to the Podcast RSS feed provider. The login fields are in the setup flow and are sent as Basic auth when fetching the feed. For episodes, the login goes only to the host that asks for it. The shared feed helpers keep their old behaviour when no login is passed, and the new code comes with good tests. One change is requested.\n\n**Requested changes**\n\n1. [PROBLEM] `resolve_login_protected_stream_url` passes the enclosure and redirect URLs straight to `session.get` (`music_assistant/helpers/podcast_parsers.py:276`). yarl then re-encodes percent-escapes, so signed or auth-bearing episode links can fail with a 401 or follow the wrong hop. Wrap the URL in `encoded_request_url` from `music_assistant/helpers/aiohttp_client.py`, as the radio, playlist and mp3 helpers already do.",
+  "inline": [
+   {
+    "file": "music_assistant/helpers/podcast_parsers.py",
+    "line": 276,
+    "body": "[PROBLEM] Passing the raw URL lets yarl re-encode percent-escapes, which breaks signed or auth-bearing episode links. Use `encoded_request_url(current_url)` from `music_assistant.helpers.aiohttp_client`, and add the import.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Adds a login for podcast feeds that need one. The one problem is that episode URLs aren't kept encoded when resolving login-protected streams."
+ },
+ "request_id": "server-8894-push-57beb4a6a027",
+ "seconds": 73.702425291,
+ "credits": 33.31686
+}
