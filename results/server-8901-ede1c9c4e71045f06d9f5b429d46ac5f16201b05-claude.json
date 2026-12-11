@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ede1c9c4e71045f06d9f5b429d46ac5f16201b05",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "parse_tags_mutagen has only one caller in the code, _parse_tags_output. It pops the new 'covr' marker before merging the extra tags, so the marker never reaches AudioTags.tags or any provider.",
+   "file": "music_assistant/helpers/tags.py",
+   "line": 977
+  },
+  {
+   "fact": "The new mutagen path only runs for local files. URL callers (filesystem_cloud, webdav) are kept out by the is_url guard and still use FFmpeg.",
+   "file": "music_assistant/helpers/tags.py",
+   "line": 1873
+  },
+  {
+   "fact": "For MP4 files, get_embedded_image can now return raw PNG or JPEG bytes instead of JPEG from FFmpeg. The APEv2 branch already returned raw bytes, so callers already accept image bytes that aren't JPEG.",
+   "file": "music_assistant/helpers/tags.py",
+   "line": 1875
+  },
+  {
+   "fact": "Under an opener, source is the descriptor path /proc/self/fd/N, which MP4() opens like any path. The new test covers this with its 'descriptor' case.",
+   "file": "music_assistant/helpers/tags.py",
+   "line": 1856
+  }
+ ],
+ "unread": [],
+ "summary": "MP4 covers without an image type are now detected and read with mutagen. The read runs in a thread and falls back to FFmpeg, and a test covers both the path and the descriptor case. No problems found, and no schema bump is needed.",
+ "request_id": "server-8901-issue-7618581072",
+ "seconds": 92.210989539,
+ "credits": 40.17158
+}
