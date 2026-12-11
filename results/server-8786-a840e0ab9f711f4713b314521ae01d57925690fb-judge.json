@@ -1,0 +1,153 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a840e0ab9f711f4713b314521ae01d57925690fb",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`_matches_history_candidate` rejects any track that has a `version`. On streaming services, many older songs exist only as remasters, and the title parser stores the remaster text as the version. Those songs never get a candidate. The filter is deliberately conservative, so this stays a nice-to-have.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 524
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`resolve_visible_provider(provider, strict=True)` goes through `exact_provider`, which only matches an instance ID. The docstrings that say \"instance or domain\" are wrong. This only affects the docs, because the candidate search already works with instance IDs.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 317
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The duplicate query also matches on name, artist and timestamp, but the MCP docstring only mentions an exact track and timestamp match.",
+    "file": "music_assistant/providers/mcp_server/tools.py",
+    "line": 292
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This was already settled in the PR thread. The fallback only searches distinct unmatched pairs on capped providers, stays within the 200-track and five-artist limits, uses the search cache and throttler, and stops on a rate limit. The number of searches grows with the user's own history, not with a service's catalogue.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 454
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Passing the same search query to the import was already agreed in the PR thread, and the 20-result threshold was accepted there too. Repeating the search hits the cache, whereas looking up each provider ID would add a request per import.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 314
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An empty `track_id` on a provider import raises \"must be a library track ID\". The message is misleading, but only for a malformed call.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 302
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The candidate search queried by artist only, capped at 50, so tracks of well-known artists never got a candidate or could be imported.",
+    "raised_by": [
+     "pullreview-6304308562",
+     "review-4892146961",
+     "review-4892299374"
+    ],
+    "settled_by": [
+     "review-4892849554"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The description claimed unmatched plays could be imported as non-playable history, but no code does that.",
+    "raised_by": [
+     "pullreview-6304308562"
+    ],
+    "settled_by": [
+     "review-4892299374"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Are automatic artist-and-title searches for unmatched tracks acceptable if they use the cache and throttling?",
+    "raised_by": [
+     "review-4892524659"
+    ],
+    "settled_by": [
+     "review-4892572299"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The cap check of 50 results never triggers for Spotify (20) or Apple Music (25).",
+    "raised_by": [
+     "pullreview-6305270995",
+     "review-4892941190"
+    ],
+    "settled_by": [
+     "review-4893038401"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A maintainer should decide whether a whole Last.fm history may be searched and imported unattended.",
+    "raised_by": [
+     "review-4892572299",
+     "review-4892849554"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @dmoo500! This adds timestamped play-history events, a bounded candidate search for historical tracks with an artist-and-title fallback for capped provider results, and a preview-first import of single plays. All of it is exposed through MCP for the Last.fm import skill. The earlier points about capped searches and provider clamps are resolved. The fallback stays within the batch limits, uses the search cache and throttling, and stops on a rate limit. Tests cover both sides of the threshold.\n\nIt looks good, and a maintainer will take it from here. One question is still open from the earlier discussion: whether a whole Last.fm history may be searched and imported unattended. That's for a maintainer to decide.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     624
+    ],
+    "covers": "Server side of the Last.fm history import: timestamped play-history events, candidate search and preview-first single-play import over the API and MCP, used by an external import skill.",
+    "draft": null
+   }
+  },
+  "summary": "No critical or problem-level findings remain. Only minor docstring and edge-case points are left, and a maintainer still needs to decide whether a full history may run unattended."
+ },
+ "request_id": "server-8786-push-a840e0ab9f71",
+ "seconds": 74.05043639999997,
+ "credits": 43.27326
+}
