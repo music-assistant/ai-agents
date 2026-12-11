@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a840e0ab9f711f4713b314521ae01d57925690fb",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 524,
+   "explanation": "`_matches_history_candidate` drops every track that has a `version`. On streaming services, many older songs exist only as remastered versions, which the parser stores as a version. A plain Last.fm title like \"Song\" therefore never gets a candidate for those artists.",
+   "fix": "Accept a versioned track when no unversioned one matches, or only reject versions such as live, remix or instrumental."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 288,
+   "explanation": "The `provider` docstring here and in the MCP tool says a domain is accepted. `resolve_visible_provider(provider, strict=True)` uses `exact_provider`, which only matches an instance ID, so passing a domain such as `spotify` raises `ProviderUnavailableError`.",
+   "fix": "Document the parameter as a provider instance ID, or `library`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 294,
+   "explanation": "The MCP tool docstring says only an exact track and timestamp match is reported as a duplicate. The controller also reports a play with the same title, artist and timestamp from another source, so the model gets a narrower description than the real behavior.",
+   "fix": "Say that a play with the same title, artist and timestamp is also reported as a possible duplicate."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_play_history` only moved its query into `_get_play_history_rows`, with the same validation, filters, order and pagination. `history.py` holds the only two callers, and the returned `ItemMapping` shape is unchanged.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 198
+  },
+  {
+   "fact": "`API_SCHEMA_VERSION` goes from 132 to 133 for three new commands that an external MCP skill calls, so the bump is needed. Neither `DB_SCHEMA_VERSION` changes, and there is no migration step: the import writes to the existing `play_history` columns.",
+   "file": "music_assistant/constants.py",
+   "line": 74
+  },
+  {
+   "fact": "Provider searches go through `search_provider`, which uses the search cache and the throttler and raises on a rate limit. The fallback batch then stops and cancels its pending tasks.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 945
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier points about capped searches and provider result limits are resolved, and the schema bump is right for these new commands. Only minor points remain: versioned tracks never match, and two docstrings don't match the behavior.",
+ "request_id": "server-8786-push-a840e0ab9f71",
+ "seconds": 268.789628409,
+ "credits": 121.63192
+}
