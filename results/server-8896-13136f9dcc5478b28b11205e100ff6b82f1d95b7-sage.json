@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "13136f9dcc5478b28b11205e100ff6b82f1d95b7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 211,
+   "explanation": "The new order setting overrides the separate tracks-to-play setting. A user who selects only library tracks or prefer library gets the provider's top tracks instead, which may not be in their library. The existing seam is cleaner: add an in-order option that keeps the selection, so the *Artist top tracks only* selection plays in rank order.",
+   "principle": "Fix at the right layer and use the seam the existing design already has, instead of adding a special case that cuts across another setting.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6940#issuecomment-6293035925"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 118,
+   "explanation": "`ArtistTracks` now has two flags, `plays_albums` and `plays_in_order`. The only caller ORs them together (queue_loader.py line 1195), so a single `plays_in_order` flag would do and would be simpler.",
+   "principle": "Prefer the simplest solution that works; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/player_queues/test_artist_top_tracks_order.py",
+   "line": 33,
+   "explanation": "`_library_mapping`, `_set_selection` and the library-artist setup repeat helpers that already exist in test_artist_album_order.py. These cases could go into that file, or share the helpers, instead of copying them.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  }
+ ],
+ "request_id": "server-8896-push-13136f9dcc54",
+ "seconds": 99.661973122,
+ "credits": 53.70448
+}
