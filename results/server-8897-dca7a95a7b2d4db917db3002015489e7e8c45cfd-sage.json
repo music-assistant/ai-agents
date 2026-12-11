@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dca7a95a7b2d4db917db3002015489e7e8c45cfd",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_music/provider.py",
+   "line": 1061,
+   "explanation": "This PR adds virtual `ugc_artist:` IDs. `get_artist`, `get_artist_albums`, `get_artist_toptracks` and library add/remove now check for them, but `get_similar_artists` does not, so it still sends the made-up ID to the Yandex `artists/similar` endpoint. That request is wasted, and it fails if the client raises an error it does not catch. Add the same `UGC_ARTIST_PREFIX` guard there and return `[]`.",
+   "principle": "Fix the problem in the place that owns it, and avoid needless requests to a music service: treat every artist entry point the same way.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "This XL PR (about 1050 lines) combines two unrelated changes: UGC virtual-artist import and audiobook/VBR seek and HTTP 416 recovery. It also refactors the streaming window loop into several new helpers. Each change should be its own PR.",
+   "principle": "Keep pull requests small and single-purpose; put unrelated fixes and refactors in their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The description adds sections the PR template does not have, such as a 'Changed files' table and a 'What is included (vs upstream dev)' list, instead of a short description in the author's own words.",
+   "principle": "Keep the PR description short and specific, and use the PR template as-is without extra sections.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_music/streaming.py",
+   "line": 817,
+   "explanation": "Several of the new private helpers have multi-line docstrings with parameter lists that describe internals. Examples: `_probe_seek_file_info` ('Makes a minimal 10-byte Range request\u2026'), `_resolve_initial_seek_offset` and `_resolve_416_seek_offset`. The `_calculate_seek_offset` docstring now explains its VBR fallback strategy. One line per private method is enough.",
+   "principle": "Docstrings should tell the caller what a method does, not how it works; private-method docstrings should be one line.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_music/provider.py",
+   "line": 3863,
+   "explanation": "`_get_audiobook_chapter_details` has one caller. It turns the exception into a `(details, error)` tuple, and the caller then unpacks it again. Keeping the try/except inline in `_stream_audiobook_chapters` would be simpler.",
+   "principle": "Don't add an abstraction for logic that has only one real consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "server-8897-push-dca7a95a7b2d",
+ "seconds": 125.26916524299997,
+ "credits": 79.97032
+}
