@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ce6a1a53c906e283bf86b78f5953a38013792219",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `ping` parameter defaults to `WebSocketPing.ON`, so callers that pass only a config block keep the OkHttp ping, as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/utils/HttpClientFactory.kt",
+   "line": 15
+  },
+  {
+   "fact": "The MA session client is still created with the default, so it keeps the 10 s engine ping and still detects a half-open socket.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 94
+  },
+  {
+   "fact": "The WebRTC module's client is also created with the default, so its ping behavior does not change.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/WebRTCModule.kt",
+   "line": 27
+  },
+  {
+   "fact": "Only the Android and iOS factories implement `HttpClientFactory`, and both are updated to the new signature, so no other implementation breaks.",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/utils/IosHttpClientFactory.kt",
+   "line": 25
+  },
+  {
+   "fact": "`serverFrames` defaults to a flow that never changes. Any `ClockProbe` built without it behaves as before: a burst with no reply counts as silent.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/clock/ClockProbe.kt",
+   "line": 42
+  },
+  {
+   "fact": "With the engine ping off, a half-open audio link still ends. It delivers no frames, so the clock-probe watchdog declares it silent after 3 bursts.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/clock/ClockProbe.kt",
+   "line": 60
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. Turning off the engine ping applies only to the Sendspin audio client, and the watchdog now counts any frame from the server, audio included, as a sign the link is alive. Tests cover both the kept-alive and the silent case, and the docs and changelog are updated.",
+ "request_id": "mobile-app-1534-push-ce6a1a53c906",
+ "seconds": 50.175178729999985,
+ "credits": 29.30588
+}
