@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9ad81f8fd9cc19ddd81196d763c20faab55d45d3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2174,
+   "explanation": "When a .lrc file is removed, its registration is deleted before the track is read again. If that read fails, the next sync no longer sees a change, so the track keeps the removed lyrics for good. The same applies to added or changed files: `_read_lyrics_file` advances the token in the middle of a parse, before the library write succeeds. The NFO/image tracking avoids this by advancing its token only after a successful read of the track.",
+   "principle": "Never silently swallow errors or anomalous data; a failed operation must not be recorded as handled.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2195,
+   "explanation": "Outside a sync, every track parse now lists its whole parent folder. Before, it made one exists() check. On local disk that listing reads the file details of every entry. Loading a non-library playlist or an unmapped album therefore lists the same folder once per track. This does not use the existing `_ondemand_listing_scope` memo, which exists to list a folder only once.",
+   "principle": "Never make a per-item call inside a loop over a listing (N+1); reuse already-fetched data so a folder shared by several tracks is listed once.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5939#discussion_r3863350614"
+  }
+ ],
+ "request_id": "server-8903-issue-7619147528",
+ "seconds": 396.587612346,
+ "credits": 144.99182
+}
