@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5c415b269bd945ad21c16c05cbe931844ac9d689",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "provideSecretSettings has one caller, the SECRETS single in the Koin module, and SettingsRepository is its only consumer. Every write it makes uses a key that isSecretKey in SecretsMove.kt covers: token_ prefix, host, port, isTls, basePath, connection_history, known_users, sendspin_host, client_certificate_alias, webrtc_remote_id and last_connection_mode.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 126
+  },
+  {
+   "fact": "The legacy move in SettingsRepository now removes a general-store key only when the secrets store has it. A key that was already in the secrets store is still removed as before. Only a dropped write leaves the value, and the next start tries again.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 90
+  },
+  {
+   "fact": "The codec default check uses secrets.hasKey(\"host\"). EncryptedSettings.hasKey reads the delegate's keys, so an existing install that has a vault entry still counts as existing.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 581
+  },
+  {
+   "fact": "The Robolectric suite overrides the SECRETS store with a plain SharedPreferences file, so tests never reach the Keystore path.",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/support/rules/KoinTestRule.kt",
+   "line": 51
+  }
+ ],
+ "unread": [],
+ "summary": "Secrets now live in the iOS Keychain and, on Android, in a vault sealed with a Keystore key and kept out of backups. Values from the old plain stores move across on start. Earlier points on key replacement, dropped writes, plain-value precedence and read errors are handled, and no new problems were found.",
+ "request_id": "mobile-app-1525-push-5c415b269bd9",
+ "seconds": 74.61489869,
+ "credits": 43.74076
+}
