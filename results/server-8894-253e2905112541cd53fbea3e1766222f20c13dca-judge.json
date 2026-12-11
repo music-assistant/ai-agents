@@ -1,0 +1,94 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "253e2905112541cd53fbea3e1766222f20c13dca",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The authenticated feed GET lets aiohttp follow redirects, and aiohttp drops the Authorization header when the origin changes, including an http to https upgrade. A protected feed behind such a redirect then gets a 401 that is reported as a wrong password. This is real but limited to feeds that redirect, so it is a problem, not a critical.",
+    "file": "music_assistant/helpers/podcast_parsers.py",
+    "line": 140
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Once the login has been sent, any redirect is returned straight away with send_login False, even when it points to the same origin, which still asks for Basic auth. ffmpeg then fetches that URL without the login and gets a 401. None of the tests cover a redirect on the same host.",
+    "file": "music_assistant/helpers/podcast_parsers.py",
+    "line": 296
+   },
+   {
+    "ids": [
+     "A1",
+     "C1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers _get_stream_source, _apply_submitted_values and _validate_setup_data have docstrings longer than one line with :param: lists, which the review guidelines flag as minor.",
+    "file": "music_assistant/providers/podcastfeed/__init__.py",
+    "line": 303
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Wrap the episode and redirect URLs in encoded_request_url, so yarl doesn't re-encode signed links.",
+    "raised_by": [
+     "review-4882048149"
+    ],
+    "settled_by": [
+     "review-4882086967",
+     "review-4882124898"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @OzGav! This adds an optional login to the Podcast RSS feed provider. It is sent as Basic auth for the feed and only to the host that asks for it when an episode is played. The earlier point about encoding episode URLs is fixed and has a test. Two redirect cases can still break playback or report a wrong error, and they should be handled before merging.\n\n**Requested changes**\n\n1. [PROBLEM] The feed fetch with a login lets aiohttp follow redirects (`music_assistant/helpers/podcast_parsers.py:140`). aiohttp drops the `Authorization` header when the origin changes, even for an http to https upgrade on the same host. A protected feed behind such a redirect then gets a 401 and is reported as a wrong username or password. Consider following redirects by hand with the login, at least for the same host and for an http to https upgrade. At the very least, don't report a 401 after a redirect as a rejected login.\n2. [PROBLEM] After the login is accepted, `resolve_login_protected_stream_url` returns any redirect without the login (`music_assistant/helpers/podcast_parsers.py:296`). If the redirect stays on the same protected host, ffmpeg then gets a 401. Keep resolving the redirect: keep sending the login for the same origin and stop sending it only when the host changes. Please add a test for a redirect on the same host.",
+  "inline": [
+   {
+    "file": "music_assistant/helpers/podcast_parsers.py",
+    "line": 140,
+    "body": "[PROBLEM] Here aiohttp follows redirects but drops `Authorization` when the origin changes, including an http to https upgrade. A protected feed that redirects then gets a 401 and is reported as a wrong password. Consider following redirects by hand, or at least don't map a 401 after a redirect to `LoginFailed`.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/helpers/podcast_parsers.py",
+    "line": 296,
+    "body": "[PROBLEM] A redirect on the same origin, still protected by Basic auth, is returned here without the login, so ffmpeg gets a 401. Keep `login_sent` and keep resolving when the next URL has the same origin, and drop the login only when the host changes.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Adds Basic-auth login to the podcast feed provider. Two redirect cases still need fixing; the earlier URL-encoding point is fixed."
+ },
+ "request_id": "server-8894-push-253e29051125",
+ "seconds": 87.435946435,
+ "credits": 39.44978
+}
