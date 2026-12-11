@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e7d1afbe85a00bd7fe2886f310db93df4806dda1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Under TOP_TRACKS_IN_ORDER, resolve_artist_tracks returns top_tracks() with no fallback. For a library artist whose providers rank no top tracks (e.g. local files only), the result is empty. Before, the default prefer_library selection fell back to the library tracks. Because the order is global, choosing it leaves such artists with nothing to play.",
+    "file": "music_assistant/controllers/player_queues/media_resolver.py",
+    "line": 210
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Authors and narrators never reach resolve_artist_tracks. resolve_items sends them to get_author_narrator_audiobooks, and the shuffle pre-resolution in queue_loader skips them, so the ranked branch never applies to them.",
+    "file": "music_assistant/controllers/player_queues/media_resolver.py",
+    "line": 1015
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @ryanmac8! This adds a \"Top tracks in rank order\" artist order. It plays an artist's top tracks in the order the provider ranks them, and it switches the queue's shuffle off so that order is kept. The change is small and well tested, and the shuffle handling and docs are updated. One thing needs attention before this can go in.\n\n**Requested changes**\n\n1. [PROBLEM] The ranked order returns the top-tracks listing with no fallback (`music_assistant/controllers/player_queues/media_resolver.py:210`). This is a global setting. With it on, a library artist that no provider ranks, such as a local-files-only artist, now queues nothing, where the default selection used to fall back to its library tracks. When the ranked listing is empty, fall back to the selected tracks (`_shuffled_artist_tracks(artist, artist_items_conf)` with `plays_in_order=False`), and add a test for that case.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/media_resolver.py",
+    "line": 210,
+    "body": "[PROBLEM] With this order on, a library artist that no provider ranks (for example a local-files-only artist) gets an empty list and plays nothing. Before, it fell back to its library tracks. When the ranked listing is empty, fall back to `_shuffled_artist_tracks(artist, artist_items_conf)` with `plays_in_order=False`, and add a test for that case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Adds a ranked top-tracks artist order. One confirmed problem: library artists with no ranked top tracks queue nothing under the new order."
+ },
+ "request_id": "server-8896-push-e7d1afbe85a0",
+ "seconds": 41.83637088499998,
+ "credits": 36.38306
+}
