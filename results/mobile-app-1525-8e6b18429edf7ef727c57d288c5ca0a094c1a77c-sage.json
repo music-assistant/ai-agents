@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8e6b18429edf7ef727c57d288c5ca0a094c1a77c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 43,
+   "explanation": "If the Keystore fails on one start, `provideSecretSettings` falls back to the plain store, and new tokens or addresses are written there. On the next start, when the Keystore works again, `to.hasKey(key)` keeps the older value in the vault and deletes the newer plain value, so a fresh token can be replaced by a stale one. The comment's claim that \"[to] is the newer store\" is false in that fallback case.",
+   "principle": "Fix a problem at its root cause and in the place that owns it, not with a workaround that causes new failures. Here the fallback path and the move have to agree on which store holds the newest data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+   "line": 37,
+   "explanation": "`open` wraps everything in `runCatching` and returns null for any failure without logging, unlike `seal` and `create`. A lost or broken Keystore key then looks exactly like a signed-out user, with nothing in the log to explain it.",
+   "principle": "Never silently swallow errors by collapsing them into `None`/null; catch specific exception types.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 15,
+   "explanation": "The secret key sets repeat `SECRET_STRING_KEYS` and the port/isTls keys from `SettingsRepository`, and the two copies already differ: `basePath` and `client_certificate_alias` appear only here. Keeping them aligned depends on a comment, so a new secret key can easily be missed and never moved.",
+   "principle": "Prefer reusing shared definitions and extracting duplicated logic over keeping parallel copies.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1525-push-8e6b18429edf",
+ "seconds": 88.232258953,
+ "credits": 40.96032
+}
