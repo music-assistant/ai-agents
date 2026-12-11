@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ff6f42058f277a0921737fad7e686c036df14b9c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".claude/known-servers-design.md",
+   "line": 3,
+   "explanation": "The PR adds a 201-line design proposal for a future feature. Its header says \"proposal, not implemented\", but section 3 says the stale cache fix is done. Most of the file is unrelated to this fix.",
+   "fix": "Leave the proposal for its own PR, or mark section 3 as implemented in the header."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "clearAllData now also resets cachedOrigin and _favoriteOverrides. Every other caller runs only when a session ends: a terminal auth failure, a disconnect by the user, or an initial state with no server data. So no caller needs those overrides afterwards.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 805
+  },
+  {
+   "fact": "Reconnecting and Backgrounded keep the current back stack, so the Main entry and its ViewModels survive a seamless reconnect. Settings is pushed on top of Main, so opening it doesn't clear Main's ViewModels.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 117
+  },
+  {
+   "fact": "A SettingsViewModel cleared when its entry leaves doesn't cancel a connect or logout, because the client's connect and logout dispatch on the client's own scope, not on viewModelScope.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 563
+  },
+  {
+   "fact": "Every test fake that builds a Lyrics, Waveform or Sendspin delay repository overrides sessionState. So the new init collector never reaches the TODO() getter in StubServiceClient.",
+   "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/data/FakeItemDetailsServiceClient.kt",
+   "line": 29
+  },
+  {
+   "fact": "The lifecycle-viewmodel-navigation3 artifact that rememberViewModelStoreNavEntryDecorator needs is already a composeApp dependency.",
+   "file": "composeApp/build.gradle.kts",
+   "line": 117
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is sound and tested. A seamless reconnect keeps the cache, and another server or user clears MainDataSource, the lyrics, waveform and Sendspin delay caches, and the screen ViewModels. One minor point: the PR also adds an unrelated design proposal whose status lines contradict each other.",
+ "request_id": "mobile-app-1522-push-ff6f42058f27",
+ "seconds": 99.818206266,
+ "credits": 61.63768
+}
