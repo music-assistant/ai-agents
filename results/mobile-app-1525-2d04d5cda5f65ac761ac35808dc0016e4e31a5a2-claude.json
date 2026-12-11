@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2d04d5cda5f65ac761ac35808dc0016e4e31a5a2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/EncryptedSettings.kt",
+   "line": 80,
+   "explanation": "A read can miss the cache and decode the old value, and a write on another thread can then store the new value. When the read finishes, it puts the old value back in the cache. The app keeps returning that stale value, such as a token or connection_history, until the next write or restart.",
+   "fix": "In read, add a decoded value only when the key is not already cached, for example `cache.change { if (key in it) it else it + (key to value) }`. Or guard the write, read and remove paths with one lock."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/settings/provideSettings.ios.kt",
+   "line": 31,
+   "explanation": "iOS keeps Keychain items when the app is deleted. A reinstall therefore finds the old host, tokens and known users and signs in again. Before, a reinstall started clean. The reinstall also counts as an existing install for the codec pin at SettingsRepository.kt:564.",
+   "fix": "Clear the Keychain service on the first launch after an install, using a flag in NSUserDefaults. Or document that a reinstall keeps the sign-in."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "provideSecretSettings has one caller, the SECRETS single in SharedModule. Its only user is SettingsRepository, which uses the store only through the Settings interface. That interface has the same meaning on EncryptedSettings and KeychainSettings.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 126
+  },
+  {
+   "fact": "Each secret key that SettingsRepository writes has the same type as the key sets in SecretsMove.kt: port is an Int, isTls a Boolean, and the rest are Strings. So the move keeps every stored value.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 118
+  }
+ ],
+ "unread": [],
+ "summary": "The Keychain and Keystore vault are sound, the move covers every secret key, and the earlier cipher problem stays fixed. There are two optional points: a cache race in EncryptedSettings, and iOS Keychain secrets that survive a reinstall.",
+ "request_id": "mobile-app-1525-push-2d04d5cda5f6",
+ "seconds": 187.367552245,
+ "credits": 66.04524
+}
