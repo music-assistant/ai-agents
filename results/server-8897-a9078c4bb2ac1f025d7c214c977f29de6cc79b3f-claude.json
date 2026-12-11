@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a9078c4bb2ac1f025d7c214c977f29de6cc79b3f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_music/streaming.py",
+   "line": 799,
+   "explanation": "The new private helpers `_probe_seek_file_info`, `_resolve_initial_seek_offset` and `_resolve_416_seek_offset`, and the expanded `_calculate_seek_offset`, have multi-line docstrings with parameter lists. Some also describe how they work, such as the 10-byte Range request and the VBR fallback. The team's style asks for one-line docstrings on private methods that say what a caller gets.",
+   "fix": "Cut each private-method docstring to one line. Move any needed detail into a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only provider and test files change. The one shared dependency, `parse_id3v2_tag_size`, is imported unchanged and is only read.",
+   "file": "music_assistant/helpers/mp3.py",
+   "line": 113
+  },
+  {
+   "fact": "Byte-offset seeking still only happens when `can_seek` is set, and that stays limited to unencrypted MP3. MP4 and FLAC streams never get the new proportional offset.",
+   "file": "music_assistant/providers/yandex_music/streaming.py",
+   "line": 169
+  }
+ ],
+ "unread": [],
+ "summary": "Only one minor point, about docstring style. The two earlier points are fixed: virtual artists skip the similar-artists request, and the ID3v2 size now comes from the shared helper. The schema versions are unchanged and no bump is needed.",
+ "request_id": "server-8897-push-a9078c4bb2ac",
+ "seconds": 86.43166355099999,
+ "credits": 56.80886
+}
