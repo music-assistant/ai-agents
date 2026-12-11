@@ -1,0 +1,75 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ff6f42058f277a0921737fad7e686c036df14b9c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "TopLevelNavRoot keeps the current back stack on Reconnecting and Backgrounded, and on Authenticated replaces it only when the top entry isn't Main. If the same address now answers as another server that has a saved token (AuthenticationManager signs in with it), the session becomes Authenticated while the old Main entry and its ViewModels stay. HomeScreenViewModel then skips loadData because recommendations is already Data. MainDataSource clears its own data through cachedOrigin, but the screen ViewModels don't. This is realistic for the two-homes setup but rare, so it is a problem, not a critical.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/HomeScreenViewModel.kt",
+    "line": 277
+   },
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The added design proposal is unrelated to the fix and its header disagrees with section 3, but it is a doc under .claude/ with no effect on behaviour. The citation is a server PR discussion, not a recorded rule.",
+    "file": ".claude/known-servers-design.md",
+    "line": 3
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "clearAllData() should also clear _favoriteOverrides, so an old server's favorite flag can't override the heart on the new server's track.",
+    "raised_by": [
+     "pullreview-6274018725",
+     "review-4867651430"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! This PR adds a session origin (server id + user id) and treats any authenticated session with another origin as a switch. MainDataSource drops its cached data, the lyrics, waveform and Sendspin delay caches empty, and the screen ViewModels are now scoped to their top-level nav entry. A seamless reconnect keeps everything. The favorite overrides point from earlier stays fixed, and the tests cover the origin rule and the bug users saw. One gap is left in the ViewModel part.\n\n**Requested changes**\n\n1. [PROBLEM] The ViewModel scoping only works when the app leaves Main. On `Reconnecting` and `Backgrounded`, `TopLevelNavRoot` keeps the back stack, and on `Authenticated` it doesn't replace an existing Main entry (`composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt:117-145`). So if the same address now answers as another server that has a saved token (for example, the two-homes case after a background resume), the old Main entry survives. `HomeScreenViewModel` then skips `loadData()` because `recommendations` is already `Data` (`HomeScreenViewModel.kt:277`), and the home rows and nested lists still show the old server. `MainDataSource` handles this case through `cachedOrigin`, but the screens don't. One fix is to replace the Main entry, or reload in the screen ViewModels, on `originChanges()`.",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+    "line": 177,
+    "body": "[PROBLEM] This only resets the ViewModels when the Main entry leaves the back stack. On a `Reconnecting`/`Backgrounded` resume that authenticates on another server at the same address (one with a saved token), the Main entry is kept (lines 117-145). `HomeScreenViewModel` then won't reload because `recommendations` is already `Data`. Consider replacing the Main entry on `sessionState.originChanges()`, or reloading the screen ViewModels on it.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A clean fix for the stale cache after a server or user switch. One problem is left: a switch that stays on Main (reconnect or background resume to another server at the same address) keeps the old screen ViewModels."
+ },
+ "request_id": "mobile-app-1522-push-ff6f42058f27",
+ "seconds": 98.03282138600002,
+ "credits": 56.62546
+}
