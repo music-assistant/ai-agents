@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d88b78df26d27a3656949f528e8909a4a4d989e9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2210,
+   "explanation": "During a sync, `_read_lyrics_file` trusts the walk's lyrics index even when the scan was incomplete, unlike the NFO index, which is only used once the scan is complete. If a `.lrc` fails to list but its track is read again, the track is stored without lyrics, yet the registration still matches the file, so a later complete sync never reads that track again.",
+   "fix": "Only use `_sync_lyrics_files` when the scan was complete; otherwise check the `<stem>.lrc`/`<stem>.LRC` paths directly."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All changed code is inside the filesystem_local provider. WebDAV and the cloud sources reach it only through `_classify_scan_item` and `WALK_EXTENSIONS`, which now also route `.lrc` files to `metadata_files`. The NFO, podcast and audiobook consumers of that list filter by NFO name or `is_image_file`, so the added `.lrc` entries don't affect them.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1713
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier points are addressed: the lyrics registration is saved only after the track is stored, the lookup outside a sync checks exact paths, and the library loop suspends on every round. One minor point remains about using the lyrics index after an incomplete scan.",
+ "request_id": "server-8903-issue-7624000484",
+ "seconds": 145.640554285,
+ "credits": 62.15148
+}
