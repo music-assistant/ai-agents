@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e696e20797911f2c02d9588a0cfa7511ad6f2cad",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 247,
+   "explanation": "`auto_login_blocked` is one stored flag for the whole app, not one per server, and only a manual login, an OAuth grant or a Known servers tap clears it. After a logout on server A, connecting to server B with the Connect form or an mDNS result still shows \"Connect with saved credentials\" for B (`hasCredentialsForAddress`), but B's saved token is never tried and the login form appears. This also lasts across restarts.",
+   "principle": "Fix a problem at its root cause and in the place that owns it. The logout block should be scoped to the server and user that logged out, not added as a global flag that affects other servers.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/connection/ServerSwitcher.kt",
+   "line": 61,
+   "explanation": "`touchUser` writes `lastUsedAt = now` when the row is tapped, before any sign-in happens. A cancelled or failed switch, or a user without a token who never signs in, then shows \"Just now\" as their last sign-in, although the docs say the row shows the time of the last sign-in.",
+   "principle": "Don't silently record anomalous data. The stored value should match what it claims to represent.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1837,
+   "explanation": "This KDoc still says the persisted choice is held in `SettingsRepository.lastSelectedPlayerId`, which this PR removes. The PR updated the same wording in `SelectedPlayerResolutionTest` and the `_userSelectedPlayerId` KDoc, but missed this one.",
+   "principle": "Comments must describe the current behavior; fix comments that a change makes stale.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6483#discussion_r4115285319"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/SettingsViewModel.kt",
+   "line": 150,
+   "explanation": "The comment \"Logout on server and clear token locally\" is now wrong. `ServiceClient.logout` no longer sends `auth/logout`, and the token is kept on purpose.",
+   "principle": "Comments must describe the current behavior; fix comments that a change makes stale.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6483#discussion_r4115285319"
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/webrtc-completion-summary.md",
+   "line": 25,
+   "explanation": "This doc still says each server's token is stored under its `server_id` (`getTokenForServer`). After this PR, tokens are stored per server and user (`token_<server_id>_<user_id>`, `getToken`), and the server-only key is just a legacy fallback.",
+   "principle": "Update the documentation that is directly related to a change.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3818#issuecomment-4366129451"
+  }
+ ],
+ "request_id": "mobile-app-1523-push-e696e2079791",
+ "seconds": 1156.510455849,
+ "credits": 415.33268
+}
