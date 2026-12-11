@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3c8c8038b038bec4935061d94e49eeb7286b1c7e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 267,
+   "explanation": "The PR description says plays that cannot be matched can be added as non-playable history, but nothing in the diff does this. `import_track_play` only accepts a visible library track or a track found in a provider search, and raises `MediaNotFoundError` for anything else, so the Last.fm skill cannot import unmatched plays as the description promises.",
+   "fix": "Either add the unmatched-play import path with tests, or remove that claim from the description."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 290,
+   "explanation": "The docstring says `provider` can be an instance or a domain, but the provider path calls `resolve_visible_provider(provider, strict=True)`. `exact_provider` only matches an instance id, so a domain such as `spotify` raises `ProviderUnavailableError`. The MCP tool docstring repeats the same wording (tools.py line 294), so MCP clients will be told something that fails.",
+   "fix": "Document `provider` as a provider instance ID, or `library`, in both docstrings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_play_history` now gets its rows from `_get_play_history_rows`, which keeps the same validation, filtering, ordering and paging, and it still builds the same `ItemMapping` list. Its only caller is the API command, so existing clients see no change.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 202
+  },
+  {
+   "fact": "The `API_SCHEMA_VERSION` bump from 132 to 133 fits: the PR adds new commands that a separately shipped client (the Last.fm import skill, through MCP) calls. The PR adds no database migration, and both `DB_SCHEMA_VERSION` values are unchanged at 9 and 6.",
+   "file": "music_assistant/constants.py",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "The new history-import commands are bounded, go through the existing search cache and throttling, and include a correct API schema bump. The description promises an unmatched-play import that the code doesn't have, and the docstrings wrongly say a provider domain is accepted.",
+ "request_id": "server-8786-push-3c8c8038b038",
+ "seconds": 283.938737725,
+ "credits": 109.9457
+}
