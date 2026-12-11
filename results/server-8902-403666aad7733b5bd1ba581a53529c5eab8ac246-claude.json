@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "403666aad7733b5bd1ba581a53529c5eab8ac246",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new ASFTags branch only runs for WMA files. MP4, Vorbis, APEv2 and ID3 files return what they did before, and parse_tags_mutagen's only production caller merges its result into the ffprobe tags.",
+   "file": "music_assistant/helpers/tags.py",
+   "line": 996
+  },
+  {
+   "fact": "An .mka file gets content_type UNKNOWN from its extension, so ffmpeg works out the container itself. The codec comes from ffprobe's stream, as it already does for 'ts' and 'm2ts'.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 754
+  },
+  {
+   "fact": "Cloud providers take AUDIO_STREAM_EXTENSIONS from TRACK_EXTENSIONS, so the stream proxy allow-list now includes .mka. That is an audio format, so the route still serves only audio.",
+   "file": "music_assistant/providers/filesystem_cloud/base.py",
+   "line": 61
+  },
+  {
+   "fact": "The ASF keys ffprobe sets after normalising (wmyear, wmlyrics, wmisrc) never match the keys AudioTags reads. The mutagen keys fill those gaps without clashing.",
+   "file": "music_assistant/helpers/tags.py",
+   "line": 1103
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. The WMA tag parsing follows the existing per-format mutagen parsers, and adding .mka reuses the codec-from-stream path that container formats already use. The PR adds no schema or migration changes.",
+ "request_id": "server-8902-issue-7618639626",
+ "seconds": 180.11136484899998,
+ "credits": 85.05398
+}
