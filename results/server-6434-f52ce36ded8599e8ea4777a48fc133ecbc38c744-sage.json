@@ -1,0 +1,74 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f52ce36ded8599e8ea4777a48fc133ecbc38c744",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/icon.svg",
+   "line": 40,
+   "explanation": "Backlog #158 asks for an `icon_dark.svg` for at least AirPlay, Sonos and Chromecast. This PR doesn't add one for any of them. It only lightens AirPlay's default colour, which also changes how AirPlay looks on light surfaces, and it leaves the frontend fallback to a later PR. Even so, the title says the PR resolves the issue.",
+   "principle": "A PR that references an issue must fully resolve it, in the cleanest way the existing design allows. Here the `icon_dark` variant slot already exists for this case.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/_demo_music_provider/icon_monochrome.svg",
+   "line": 4,
+   "explanation": "The new monochrome icon for each demo provider (music, player and plugin) is a solid white tile with black glyphs, not white on transparent. Its `icon_dark.svg` is a byte-identical copy. The demo providers are the template that new providers copy, so this teaches the wrong pattern. The test provider's monochrome icon in this same PR already shows the right one.",
+   "principle": "Monochrome icons appear at small sizes in the audio pipeline, so they must be all white on a transparent background.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6434#issuecomment-5862966021"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/openai_compatible/icon_monochrome.svg",
+   "line": 2,
+   "explanation": "This new monochrome icon draws a full white rectangle behind a black glyph. The new `smart_playlist`, `genius_lyrics` and `ai_radio` monochrome icons do the same, so each one shows as an opaque white block in the pipeline. That repeats the 'white on grey/background' problem already raised on this PR.",
+   "principle": "Monochrome icons must be all white on a transparent background.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6434#issuecomment-5862966021"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/nts/icon_monochrome.svg",
+   "line": 2,
+   "explanation": "The new NTS monochrome icon has an opaque black `rect` background behind the white glyph, so it isn't white on transparent.",
+   "principle": "Monochrome icons must be all white on a transparent background.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5584#discussion_r3758316587"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/icon_monochrome.svg",
+   "line": 1,
+   "explanation": "The lrclib monochrome icon is a white rounded tile with near-black (`#070707`) lettering, and it's identical to `icon_dark.svg`. So it isn't a white-on-transparent monochrome icon.",
+   "principle": "Monochrome icons must be all white on a transparent background.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6434#issuecomment-5862966021"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/wiim/icon_monochrome.svg",
+   "line": 10,
+   "explanation": "The base path has no fill, so it renders as a black rounded square behind the white glyph. The new `listenbrainz_scrobble` monochrome icon has a similar problem: its line 9 uses `fill=\"#000\"` paths, which disappear on the dark pipeline.",
+   "principle": "Monochrome icons must be all white on a transparent background.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5584#discussion_r3758316587"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/itunes_artwork/icon_monochrome.svg",
+   "line": 79,
+   "explanation": "This monochrome icon is greyscale artwork: a `#f0f0f0` filled disc with grey gradient rings and note. The new `yandex_station` and `filesystem_onedrive` monochrome icons are likewise grey-gradient artwork. At pipeline size these show as low-contrast grey blobs, which the earlier review on this PR already flagged as a risk for yandex.",
+   "principle": "Monochrome icons must be minimal, high-contrast, all white on a transparent background.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6434#issuecomment-5862966021"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/musicme/icon_dark.svg",
+   "line": 17,
+   "explanation": "The new dark variant is a base64-embedded PNG raster with an SVG colour-inversion filter, not a vector. That goes against the PR's own aim of replacing raster-based icons with vectors.",
+   "principle": "Provider icons should be proper vector SVGs, not converted or embedded bitmaps.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3067#issuecomment-3914619777"
+  }
+ ],
+ "request_id": "server-6434-push-f52ce36ded85",
+ "seconds": 279.73338855900005,
+ "credits": 212.2018
+}
