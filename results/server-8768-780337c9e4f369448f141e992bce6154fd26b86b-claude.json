@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "780337c9e4f369448f141e992bce6154fd26b86b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_library_track_albums` still defaults to `in_library_only=True`, so its existing caller in tracks.py and the tests get the same results as before. Only the new enrichment code passes False.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 694
+  },
+  {
+   "fact": "`_import_album_tracks_if_enabled` has only one caller, `add_item_to_library`, which now waits for the track import. Its other callers (set_favorite and the radio providers) don't add albums with track import enabled, or they already waited for the album's metadata scan.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2001
+  },
+  {
+   "fact": "The new path only runs for a track that has no recording id yet. It only uses albums that already have a release id, and resolve_release takes a stored release id outright, so it adds no new kind of MusicBrainz search.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1074
+  },
+  {
+   "fact": "If the release doesn't list the track, the code falls through to the old per-track lookup. Errors in the new helper are caught by the same try/except as before, so a track the release misses is handled as it was.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1080
+  },
+  {
+   "fact": "The track being looked up is sorted last before the release tracks are lined up. A track of the same recording that is already linked is therefore merged into it, not the other way round, so the caller's later update_item_in_library still writes to a row that exists.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1380
+  }
+ ],
+ "unread": [],
+ "summary": "Adding an album now waits for its tracks to be imported before the album lookup, and a track that joins a matched album later takes its recording from that album's release. The callers and the merge order check out, the schema numbers need no change, and I found nothing to fix.",
+ "request_id": "server-8768-push-780337c9e4f3",
+ "seconds": 317.611677097,
+ "credits": 114.34598
+}
