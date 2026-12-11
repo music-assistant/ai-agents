@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "37aaf467b19850375a271529528da2b8d8011bcf",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 1204,
+   "explanation": "After a Ynison pause, `_pause_playback` calls `cmd_stop`. That leaves the AudioSourceSession in place, with `stream_session_id` still set and `paused=False`, because nothing clears them when a stream ends. On resume, `_source_is_live_on` returns True and `_playback_selection_state` returns (False, False), so `play_media` is never scheduled and the RESUME restart is skipped. The stream generator has already exited, so resuming from the Yandex app leaves the player silent.",
+   "fix": "Only reuse the session when the stream is really running, for example when `self._playback.owner_player_id` is set and `resume()` reported no stop or external pause. Otherwise keep the reselect. Add a test for pause then resume."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 2413,
+   "explanation": "With `limit=1`, the rest of each rotor batch is dropped. When no recommended list is available, every track transition now makes its own rotor API request instead of one request per batch, which adds load on the Yandex service.",
+   "fix": "Keep the unused unique tracks from the batch and append them on later transitions instead of fetching again."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Provider-only change: `_replenish_radio_queue` gains a keyword-only `limit` that defaults to None, and every caller is inside the yandex_ynison provider, so no shared code is affected.",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 2342
+  }
+ ],
+ "unread": [],
+ "summary": "Recommended-list replenishment and the echo-progress fix look sound. However, the new live-session reuse check probably treats a session left behind by a pause as live, so resuming from the Yandex app no longer restarts playback.",
+ "request_id": "server-8907-push-37aaf467b198",
+ "seconds": 150.986177457,
+ "credits": 85.78912
+}
