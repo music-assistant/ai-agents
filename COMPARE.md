@@ -1,9 +1,9 @@
-# Compare, 2026-12-11 19:19 UTC
+# Compare, 2026-12-11 20:20 UTC
 
-- PRs compared: 61
+- PRs compared: 63
 - Carried over: 24
-- Verdicts agreeing: 32, differing: 5
-- Statuses agreeing: 27, differing: 10
+- Verdicts agreeing: 32, differing: 7
+- Statuses agreeing: 28, differing: 11
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -21,8 +21,10 @@
 | mobile-app#1459 | badges | on hold per maintainer | - |
 | mobile-app#1522 | attention_since | 2026-12-10T06:07:53Z | 2026-12-11T05:33:30Z |
 | mobile-app#1522 | badges | maintainers merge | - |
+| mobile-app#1523 | verdict | ready to merge | - |
+| mobile-app#1523 | reviewed_head_sha | f07b02adb53cdcbf99711c335b4c9051c67de021 | - |
 | mobile-app#1523 | attention_since | 2026-12-11T07:00:00Z | 2026-12-11T05:41:05Z |
-| mobile-app#1523 | badges | stacked on #1522 (base drop-cache-on-other-server) | - |
+| mobile-app#1523 | badges | stacked on #1522 (base drop-cache-on-other-server) | not reviewed on this head |
 | mobile-app#1525 | status | needs maintainer attention | waiting for author |
 | mobile-app#1525 | attention_since | 2026-12-11T15:45:25Z | - |
 | mobile-app#1525 | badges | maintainer to decide: real-device test needed?, stacked on #1523 (base known-servers) | - |
@@ -65,6 +67,9 @@
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
+| server#8786 | verdict | almost ready | - |
+| server#8786 | reviewed_head_sha | 2b2df16de8ae00c074fb7d7debe6b8634e28740d | - |
+| server#8786 | badges | board question | not reviewed on this head |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | - |
 | server#8874 | verdict | ready to merge | almost ready |
@@ -81,10 +86,13 @@
 | server#8911 | badges | unresolved conversations? | - |
 | server#8912 | badges | maintainer merges | first-time contributor |
 | server#8913 | badges | S2 untested on hardware | - |
+| server#8914 | status | needs maintainer attention | waiting for author |
+| server#8914 | attention_since | 2026-12-11T19:41:15Z | - |
+| server#8914 | badges | hardware test needed, maintainer merges | - |
 
 ## Actions
 
-Backport agreeing: 35, differing: 2
+Backport agreeing: 37, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -105,6 +113,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
+- mobile-app#1534
 - models#497
 - models#498
 - models#499
@@ -173,7 +182,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8777
 - server#8779
 - server#8781
-- server#8786
 - server#8788
 - server#8796
 - server#8799
@@ -203,3 +211,4 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8906
 - server#8907
 - server#8910
+- server#8915
