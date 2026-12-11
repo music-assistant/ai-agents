@@ -12,89 +12,100 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The PR adds a `ugc_artist:` guard to get_artist, get_artist_albums, get_artist_toptracks, library_add and library_remove, but not to get_similar_artists. The artists controller calls it for any artist page, so the made-up ID is sent to Yandex. The request is wasted and logged as an error.",
+    "reason": "get_similar_artists sends prov_artist_id straight to the client with no UGC_ARTIST_PREFIX guard. The other artist entry points this PR adds the guard to (lines 830, 1217, 1236, 1384, 1403) all have it. This was already raised on this same head and is not fixed yet.",
     "file": "music_assistant/providers/yandex_music/provider.py",
     "line": 1069
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "helpers/mp3.py:113 already has parse_id3v2_tag_size. The new copy accepts any version below 0xFF and applies the v2.4 footer flag to every version, which the helper does not. The repo standards say to reuse helpers.",
+    "reason": "_parse_id3v2_size copies helpers/mp3.parse_id3v2_tag_size but accepts any major version and adds the footer size for every version, while the helper adds it for v2.4 only. This was already raised on this same head and is not fixed yet.",
     "file": "music_assistant/providers/yandex_music/streaming.py",
     "line": 799
    },
    {
     "ids": [
-     "A2",
-     "C4"
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The PR syncs an externally maintained provider to a tagged release. Both changes stay inside one provider and are bug fixes that the description lists separately, so splitting it is optional.",
+    "file": "music_assistant/providers/yandex_music/streaming.py",
+    "line": null
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The description follows the template sections, and the PR checks already accepted the title and description.",
+    "file": "pr.md",
+    "line": null
+   },
+   {
+    "ids": [
+     "B4",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers have multi-line docstrings with parameter lists and internal details, against the docstring standard.",
+    "reason": "Docstrings on private helpers such as _probe_seek_file_info run several lines, list parameters and explain internals. The guidelines treat this as minor.",
     "file": "music_assistant/providers/yandex_music/streaming.py",
     "line": 817
    },
    {
     "ids": [
-     "A3"
+     "B5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_resolve_416_seek_offset takes eight arguments and changes streamdetails. It is a readability point only.",
-    "file": "music_assistant/providers/yandex_music/streaming.py",
-    "line": 1017
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This is a version sync of one provider from its upstream repo, and both changes stay inside yandex_music. Splitting the PR would be churn, not a fix.",
-    "file": "music_assistant/providers/yandex_music/streaming.py",
-    "line": null
+    "reason": "_get_audiobook_chapter_details has one caller and only wraps a try/except into a tuple. Inlining it is a nice-to-have.",
+    "file": "music_assistant/providers/yandex_music/provider.py",
+    "line": 3863
    },
    {
     "ids": [
      "C3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The description follows the template's headings and checkboxes. The PR-checks bot accepted the title and description (issue-7616252304).",
-    "file": "music_assistant/providers/yandex_music/VERSION",
-    "line": null
-   },
-   {
-    "ids": [
-     "C5"
-    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_get_audiobook_chapter_details has one caller, and the (details, error) tuple only adds indirection.",
-    "file": "music_assistant/providers/yandex_music/provider.py",
-    "line": 3863
+    "reason": "_resolve_416_seek_offset takes many positional arguments, which is a readability point only.",
+    "file": "music_assistant/providers/yandex_music/streaming.py",
+    "line": 1017
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Add a UGC_ARTIST_PREFIX guard to get_similar_artists.",
+    "raised_by": [
+     "pullreview-6296619219"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Use the shared parse_id3v2_tag_size helper instead of _parse_id3v2_size.",
+    "raised_by": [
+     "pullreview-6296619219",
+     "review-4886101678"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @trudenboy! This syncs the Yandex Music provider to v3.8.30. Uploaded tracks whose artists have no catalog ID now import with stable virtual artist entries. Seeking in audiobook chapters and VBR MP3 streams now uses the real file size, and HTTP 416 is recovered. The changes come with tests, and the approach looks sound. Two small changes are needed.\n\n**Requested changes**\n\n1. [PROBLEM] `get_similar_artists` in `music_assistant/providers/yandex_music/provider.py:1069` has no `ugc_artist:` guard, unlike the other artist entry points this PR covers. Opening a virtual artist therefore sends its made-up ID to Yandex, which wastes a throttled request and logs an error. Return `[]` early when `prov_artist_id` starts with `UGC_ARTIST_PREFIX`.\n2. [PROBLEM] `_parse_id3v2_size` in `music_assistant/providers/yandex_music/streaming.py:799` reimplements `parse_id3v2_tag_size` from `music_assistant/helpers/mp3.py`. Unlike the helper, it accepts any tag version and adds the v2.4 footer for every version, which can shift the seek offset. Use the shared helper instead.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/yandex_music/streaming.py",
-    "line": 799,
-    "body": "[PROBLEM] This duplicates `parse_id3v2_tag_size` from `music_assistant/helpers/mp3.py`. Unlike the helper, it accepts any tag version and adds the v2.4 footer for every version. Import the helper and call it at line 861 instead.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @trudenboy! This syncs the Yandex Music provider to v3.8.30. Uploaded tracks whose artists have no catalog ID now import as stable virtual artists. Seeking in audiobook chapters and VBR MP3 streams now uses the real file size, and playback recovers from HTTP 416. The approach looks sound and comes with tests. Nothing new came up in this pass, but the two changes requested earlier are still open on this commit.\n\n**Requested changes**\n\n1. [PROBLEM] `get_similar_artists` (`music_assistant/providers/yandex_music/provider.py:1069`) still has no `ugc_artist:` guard, so a virtual artist's made-up ID is sent to Yandex. Return `[]` early when `prov_artist_id` starts with `UGC_ARTIST_PREFIX`.\n2. [PROBLEM] `_parse_id3v2_size` (`music_assistant/providers/yandex_music/streaming.py:799`) still duplicates `parse_id3v2_tag_size` from `music_assistant/helpers/mp3.py`, and it differs on version checks and the v2.4-only footer. Use the shared helper instead.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -109,9 +120,9 @@
     "draft": null
    }
   },
-  "summary": "Two problems need fixing: a missing UGC guard in get_similar_artists, and ID3v2 parsing that duplicates the shared helper. There is no spec, and no hardware test is needed."
+  "summary": "The two problems raised earlier on this head (the missing UGC guard in get_similar_artists and the duplicated ID3v2 parser) are still open; the rest are minor points."
  },
- "request_id": "server-8897-push-dca7a95a7b2d",
- "seconds": 145.44310384200003,
- "credits": 76.4652
+ "request_id": "server-8897-issue-7616447066",
+ "seconds": 35.99958741900001,
+ "credits": 22.97506
 }
