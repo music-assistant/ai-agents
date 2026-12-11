@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a044e3f68513669013689621ac340941899813f0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/settings/KeystoreSecretCipher.kt",
+   "line": 30,
+   "explanation": "seal() only catches GeneralSecurityException around init, and doFinal is not guarded at all. On devices where the Keystore throws ProviderException or a similar RuntimeException, EncryptedSettings.write passes it up to SettingsRepository (setToken, connection_history and so on) and the app crashes on sign-in or connect. The old plain store never threw on a write. Also, regenerating the key after one failure makes every other stored secret unreadable.",
+   "fix": "Catch all exceptions in EncryptedSettings.write or seal and log them, so a failed write drops the value and does not crash. Only regenerate the key when loading it fails, not on any init error."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 15,
+   "explanation": "The secret key list now exists twice: here and in SettingsRepository.SECRET_STRING_KEYS (plus port and isTls), and the two lists already differ (basePath, client_certificate_alias). A new secret key added in only one place won't be moved.",
+   "fix": "Keep one shared list of secret keys and their types, and use it in both migrations."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The secrets store (named SECRETS) is used only by SettingsRepository. It reads and writes each key with the same type as SecretsMove assumes, so a typed read never hits the type-mismatch-as-absent path.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 127
+  }
+ ],
+ "unread": [],
+ "summary": "A clean move to the Keychain and a Keystore-sealed vault, with tests. One problem: Keystore exceptions on writes are not caught and can crash sign-in on some Android devices. One minor point: the secret key list is duplicated.",
+ "request_id": "mobile-app-1525-push-a044e3f68513",
+ "seconds": 100.64037164300001,
+ "credits": 43.53152
+}
