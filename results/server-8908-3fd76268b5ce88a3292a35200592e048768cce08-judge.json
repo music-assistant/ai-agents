@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3fd76268b5ce88a3292a35200592e048768cce08",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The generic HLS radio callback and the BBC Sounds and ARD Audiothek callbacks already call signal_update when they set new metadata. So a song change on those streams now sends a second QUEUE_UPDATED event and player update. That is harmless (the queue save is debounced), but it is redundant.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 375
+   },
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method _ask_stream_provider_for_metadata has a multi-line docstring with a :param list. The team guidelines flag this as minor.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 363
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ryanmac8! This moves the live-stream metadata refresh in the playback tracker ahead of the \"nothing changed\" early return. A player that reports no moving position for an endless stream, like Sonos S1, now keeps getting fresh now-playing info on the provider's interval. A queue update is sent only when what clients show actually changes, and a stream that isn't playing is no longer polled. The change is small and focused, and the new tests cover a standing-still queue, publishing only on change, and no polling when not playing.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Because the fix targets players that report no stream position, a quick check on a real Sonos S1 speaker (or a similar player) would be welcome.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos S1 speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A focused bug fix so live-stream now-playing info keeps refreshing on players without a moving position. All findings are minor (a redundant queue update for some providers and a long private docstring), and no changes are requested."
+ },
+ "request_id": "server-8908-push-3fd76268b5ce",
+ "seconds": 37.37303770699998,
+ "credits": 25.95892
+}
