@@ -1,9 +1,9 @@
-# Compare, 2026-12-11 06:32 UTC
+# Compare, 2026-12-11 07:23 UTC
 
 - PRs compared: 57
 - Carried over: 26
-- Verdicts agreeing: 22, differing: 9
-- Statuses agreeing: 23, differing: 8
+- Verdicts agreeing: 26, differing: 5
+- Statuses agreeing: 25, differing: 6
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -19,19 +19,13 @@
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
-| mobile-app#1522 | verdict | ready to merge | - |
-| mobile-app#1522 | reviewed_head_sha | 0b4fdbe034f6e4b06d8c89222d3638c50c789681 | - |
 | mobile-app#1522 | attention_since | 2026-12-10T06:07:53Z | 2026-12-11T05:33:30Z |
-| mobile-app#1522 | badges | maintainers merge | not reviewed on this head |
-| mobile-app#1523 | verdict | not ready yet | - |
-| mobile-app#1523 | status | waiting for author | needs maintainer attention |
-| mobile-app#1523 | reviewed_head_sha | 979da2ce3e11b6a88bdcceada2bd9a9e6fe739bb | - |
-| mobile-app#1523 | attention_since | - | 2026-12-11T05:41:05Z |
-| mobile-app#1523 | badges | stacked on #1522 (base drop-cache-on-other-server) | not reviewed on this head |
-| mobile-app#1525 | verdict | almost ready | - |
-| mobile-app#1525 | reviewed_head_sha | 8e6b18429edf7ef727c57d288c5ca0a094c1a77c | - |
-| mobile-app#1525 | attention_since | 2026-12-10T15:45:06Z | 2026-12-11T05:47:38Z |
-| mobile-app#1525 | badges | maintainer to decide: real-device test needed?, stacked on #1523 (base known-servers) | not reviewed on this head |
+| mobile-app#1522 | badges | maintainers merge | - |
+| mobile-app#1523 | attention_since | 2026-12-11T07:00:00Z | 2026-12-11T05:41:05Z |
+| mobile-app#1523 | badges | stacked on #1522 (base drop-cache-on-other-server) | - |
+| mobile-app#1525 | status | needs maintainer attention | waiting for author |
+| mobile-app#1525 | attention_since | 2026-12-10T15:45:06Z | - |
+| mobile-app#1525 | badges | maintainer to decide: real-device test needed?, stacked on #1523 (base known-servers) | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -71,16 +65,10 @@
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | first-time contributor |
 | server#8874 | verdict | not ready yet | - |
-| server#8874 | status | waiting for author | needs maintainer attention |
+| server#8874 | size | XL | L |
 | server#8874 | reviewed_head_sha | d19efb67c001c3756a872cc82f940c0329a50748 | - |
-| server#8874 | attention_since | - | 2026-12-11T06:31:05Z |
 | server#8874 | badges | - | not reviewed on this head |
 | server#8890 | badges | maintainer merges | - |
-| server#8894 | verdict | not ready yet | - |
-| server#8894 | status | waiting for author | needs maintainer attention |
-| server#8894 | reviewed_head_sha | 253e2905112541cd53fbea3e1766222f20c13dca | - |
-| server#8894 | attention_since | - | 2026-12-11T06:31:55Z |
-| server#8894 | badges | - | not reviewed on this head |
 
 ## Actions
 
@@ -88,9 +76,6 @@ Backport agreeing: 28, differing: 3
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
-| mobile-app#1523 | board offer | - | would do |
-| mobile-app#1525 | ask hardware | - | would do |
-| server#8874 | board offer | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
