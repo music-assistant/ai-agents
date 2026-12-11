@@ -1,0 +1,81 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a9078c4bb2ac1f025d7c214c977f29de6cc79b3f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`_ID3V2_HEADER_SIZE = 10` repeats `ID3V2_HEADER_SIZE` from helpers/mp3.py:25, and that module is already imported at line 17. It's only a repeated constant and changes nothing at runtime.",
+    "file": "music_assistant/providers/yandex_music/streaming.py",
+    "line": 51
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private helpers such as `_probe_seek_file_info` have multi-line docstrings with parameter lists and internals, like the 10-byte Range request. The guidelines rate this as minor.",
+    "file": "music_assistant/providers/yandex_music/streaming.py",
+    "line": 799
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "`get_similar_artists` should return [] for virtual (ugc_artist) IDs instead of calling Yandex.",
+    "raised_by": [
+     "pullreview-6296619219"
+    ],
+    "settled_by": [
+     "review-4886581655"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Use the shared `parse_id3v2_tag_size` helper instead of a local ID3v2 parser.",
+    "raised_by": [
+     "pullreview-6296619219",
+     "review-4886101678"
+    ],
+    "settled_by": [
+     "review-4886549446",
+     "review-4886581655"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @trudenboy! This brings the Yandex Music provider up to v3.8.31. Uploaded tracks whose artists have no catalog ID now import with stable virtual artist entries. Seeking in audiobook chapters and VBR MP3 streams now uses the real file size, and HTTP 416 errors are handled. Similar artists for virtual artists now return early. The ID3v2 tag size now comes from the shared helper. Both earlier requested changes are fixed, and the new behaviour comes with tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Both earlier requested changes are fixed. Only two minor style points remain: a repeated constant and long private docstrings. Nothing blocks the PR."
+ },
+ "request_id": "server-8897-push-a9078c4bb2ac",
+ "seconds": 25.732636506000006,
+ "credits": 20.27988
+}
