@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "grok-4.7",
+ "head_sha": "b3b7784f548f9b02598d9d0cde8c241918f31cc3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/qqmusic/parsers.py",
+   "line": 291,
+   "explanation": "playlist_obj.get(\"creator\", {}) still returns None when the key is present, so .get(\"nick\") raises AttributeError. Library playlist sync only catches InvalidDataError/TypeError/ValueError, so one song list with a null creator aborts the whole sync (and opening that playlist)."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/parsers.py",
+   "line": 203,
+   "explanation": "Listings must nest an ItemMapping for the album, not a full Album. Hydration returns an Album as-is, so library import stores this name-only album and never calls get_album."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 646,
+   "explanation": "RateLimited subclasses ResourceTemporarilyUnavailable, so a transient rate limit while resolving a track is logged and skipped. A multi-track add then succeeds without that track instead of retrying or failing the edit."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 461,
+   "explanation": "get_track is cached for 7 days, and a lyrics failure is swallowed before the return. A rate limit or temporary lyric error therefore stores the track without lyrics until the cache expires."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 227,
+   "explanation": "Recommendation rows use translation_key values that are not defined under media.recommendations in strings.json, so non-English UIs cannot pick up the shared recommendation names."
+  }
+ ],
+ "request_id": "server-8921-push-b3b7784f548f",
+ "seconds": 414.290815084,
+ "credits": 490.431
+}
