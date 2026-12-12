@@ -1,4 +1,4 @@
-# Compare, 2026-12-12 07:20 UTC
+# Compare, 2026-12-12 08:24 UTC
 
 - PRs compared: 58
 - Carried over: 24
@@ -199,3 +199,4 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8915
 - server#8917
 - server#8918
+- server#8920
