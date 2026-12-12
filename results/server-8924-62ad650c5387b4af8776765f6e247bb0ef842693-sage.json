@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "62ad650c5387b4af8776765f6e247bb0ef842693",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 317,
+   "explanation": "`_audiobook_is_playing` goes through `self.mass.player_queues.all()` and reads each queue's state and current item to decide whether to skip an import. That puts queue logic in a music provider. Whether something is playing should be decided by the music or queue controller, for example when `mark_item_played` handles a provider report.",
+   "principle": "A provider must not read or change queue or player state directly. It reports playback through the documented helpers, and the queue controller owns that state.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2243,
+   "explanation": "This adds an audiobook-only branch to the shared `mark_item_played` path, with a global lock and a re-keying step through the new `_audiobook_progress_reference`. It changes how every provider's timestamped report is stored, including Audiobookshelf's playlog sync, not only Audible's. Only Audible paths are tested. Any provider that reports progress for a library audiobook now writes to a different playlog row, so the existing sync providers need tests and the extra complexity needs a reason.",
+   "principle": "Fix problems at their root in the right place, keep solutions simple, and don't change a widely shared core path with a large blast radius for one provider's feature.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2254,
+   "explanation": "Imported progress can now be stored under a provider-keyed playlog row (`reference` is swapped to the latest provider identity). `mark_item_unplayed` still deletes only the row keyed by the identity the caller passed. A reset or discard of the library book from a provider sync, as Audiobookshelf does, therefore leaves the re-keyed row in place, and the book stays in progress.",
+   "principle": "A change to shared behaviour must keep the callers that depend on it working.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 306,
+   "explanation": "The provider has its own 'fully played' rule (`COMPLETION_MARGIN_SECONDS`, `duration // 10`). The playback tracker already has a different rule for audiobooks (`duration - 60`), so the same position can count as finished in one place and not the other. Sharing one rule, or reusing the existing one, would keep them consistent.",
+   "principle": "Reuse existing shared logic, or move duplicated logic into a helper, instead of writing it again in each provider.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 95,
+   "explanation": "Every Audible instance now polls Audible's last-positions endpoint for the whole library every hour, and users have no setting to turn it off. Adding a config entry for this optional background import would let users avoid the extra API traffic.",
+   "principle": "Prefer putting an expensive or optional provider feature behind a config entry so users can opt out of the extra API or CPU cost.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3110#issuecomment-4277049207"
+  }
+ ],
+ "request_id": "server-8924-push-62ad650c5387",
+ "seconds": 225.73660094800005,
+ "credits": 107.91336
+}
