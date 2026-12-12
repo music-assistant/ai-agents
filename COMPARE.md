@@ -1,9 +1,9 @@
-# Compare, 2026-12-12 19:18 UTC
+# Compare, 2026-12-12 20:20 UTC
 
-- PRs compared: 64
-- Carried over: 9
-- Verdicts agreeing: 38, differing: 17
-- Statuses agreeing: 31, differing: 24
+- PRs compared: 60
+- Carried over: 4
+- Verdicts agreeing: 40, differing: 16
+- Statuses agreeing: 33, differing: 23
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -79,10 +79,6 @@
 | server#7826 | badges | - | not reviewed on this head |
 | server#7858 | size | - | XL |
 | server#7858 | badges | - | not reviewed on this head |
-| server#7871 | verdict | almost ready | ready to merge |
-| server#7871 | status | waiting for author | needs maintainer attention |
-| server#7871 | reviewed_head_sha | a4e9a08d6aa8cb08a89b3c19db40b5d2b49795f4 | ad0744e8438f2f485dbba133c1116b6137d6e506 |
-| server#7871 | attention_since | - | 2026-12-12T19:07:21Z |
 | server#7871 | badges | reviewed on Actions | spec 1/1 |
 | server#7872 | size | - | XL |
 | server#7872 | badges | - | not reviewed on this head |
@@ -111,46 +107,33 @@
 | server#8786 | badges | board question, open maintainer point | - |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | - |
-| server#8890 | verdict | ready to merge | - |
-| server#8890 | status | needs maintainer attention | - |
-| server#8890 | reviewed_head_sha | e905cf062166d42f9bf447877aca7487fb3718ed | - |
-| server#8890 | attention_since | 2026-12-10T23:16:52Z | - |
-| server#8890 | badges | maintainer merges | - |
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
-| server#8899 | verdict | ready to merge | - |
-| server#8899 | status | needs maintainer attention | - |
-| server#8899 | reviewed_head_sha | 99f417da8ee47f90bdbd3858f565c9a7e4ff2a69 | - |
-| server#8899 | attention_since | 2026-12-11T10:27:59Z | - |
-| server#8899 | badges | maintainer merges | - |
 | server#8908 | status | needs maintainer attention | waiting for author |
 | server#8908 | attention_since | 2026-12-11T16:04:23Z | - |
 | server#8908 | badges | hardware: no-position case untested | - |
 | server#8911 | badges | unresolved conversations? | - |
 | server#8912 | badges | maintainer merges | first-time contributor |
 | server#8913 | badges | S2 untested on hardware | - |
-| server#8917 | verdict | ready to merge | - |
-| server#8917 | status | needs maintainer attention | - |
-| server#8917 | reviewed_head_sha | 536d249ac3f7c2cfbe7e5fb729a54fc3d71d5539 | - |
-| server#8917 | attention_since | 2026-12-12T15:41:33Z | - |
-| server#8917 | badges | maintainer merges | - |
 | server#8922 | badges | first-time contributor | - |
 | server#8924 | badges | first-time contributor | - |
 | server#8925 | badges | first-time contributor | - |
 | server#8926 | badges | first-time contributor | - |
-| server#8928 | verdict | ready to merge | - |
-| server#8928 | status | needs maintainer attention | - |
-| server#8928 | reviewed_head_sha | d54452058965b856ec9c234dd5e4e10675e7c0f6 | - |
-| server#8928 | attention_since | 2026-12-12T15:41:38Z | - |
-| server#8928 | badges | maintainer merges | - |
+| support#6764 | verdict | ready to merge | almost ready |
+| support#6764 | status | needs maintainer attention | waiting for author |
+| support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
+| support#6765 | verdict | ready to merge | almost ready |
+| support#6765 | status | needs maintainer attention | waiting for author |
+| support#6765 | attention_since | 2026-10-16T12:32:40Z | - |
+| support#6766 | verdict | ready to merge | almost ready |
+| support#6766 | status | needs maintainer attention | waiting for author |
+| support#6766 | attention_since | 2026-10-16T12:32:47Z | - |
+| support#6929 | verdict | ready to merge | almost ready |
+| support#6929 | status | needs maintainer attention | waiting for author |
+| support#6929 | attention_since | 2026-10-30T12:32:43Z | - |
 
 ## Only in the routine
 
-- server#8893
-- server#8909
-- server#8923
-- server#8927
-- server#8931
 
 ## Only here
 
@@ -270,3 +253,8 @@
 - server#8938
 - server#8939
 - server#8940
+- server#8941
+- server#8942
+- server#8943
+- server#8944
+- server#8945
