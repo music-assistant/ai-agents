@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7e5aed1655e361216b7f8ab4312f2b69ffd2b387",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "`_build_cli_args` now always passes `--client-app-id`. The Dockerfile still pins airplay-cli v0.5.25, and the PR description says that binary rejects the option. Merging as-is would stop every AirPlay stream, including legacy RAOP, from starting.",
+    "file": "music_assistant/providers/airplay/stream.py",
+    "line": 1317
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt!\n\nThis tells AirPlay receivers that the Music Assistant iOS app is the app playing the stream. When someone taps the receiver's Control Center card on an iPhone, the iPhone then opens Music Assistant instead of Apple Music. The change is small and clear, and the test and README are updated. It can't merge yet because the bundled airplay-cli binary doesn't support the new option.\n\n**Requested changes**\n\n1. [CRITICAL] `music_assistant/providers/airplay/stream.py:1317` now passes `--client-app-id` on every airplay-cli launch, but `Dockerfile:7` still pins `CLIAIRPLAY_VERSION=v0.5.25`. That binary rejects the option, so every AirPlay stream would fail to start. Once airplay-cli#160 is in a release, bump `CLIAIRPLAY_VERSION` and `CLIAIRPLAY_CHECKSUMS_SHA256` together in this PR, or land that bump first.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/airplay/stream.py",
+    "line": 1317,
+    "body": "[CRITICAL] The pinned airplay-cli (v0.5.25 in `Dockerfile:7`) rejects `--client-app-id`. Passing it on every launch would stop every AirPlay stream from starting. Bump `CLIAIRPLAY_VERSION` and its checksum to a release that includes airplay-cli#160 before this merges.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Apple TV with an iPhone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One confirmed critical: the new airplay-cli flag needs a bump of the pinned binary to a release that supports it. There is no linked spec."
+ },
+ "request_id": "server-8943-issue-7658970859",
+ "seconds": 29.149609533000017,
+ "credits": 26.42782
+}
