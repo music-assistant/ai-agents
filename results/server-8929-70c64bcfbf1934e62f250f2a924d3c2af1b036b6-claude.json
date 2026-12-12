@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "70c64bcfbf1934e62f250f2a924d3c2af1b036b6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "pyproject.toml",
+   "line": 30,
+   "explanation": "The code reads and writes `QueueItem.added_by_autoplay`, but the models pin is still 1.1.262. The description says the field arrives with models#516, which isn't released or pinned yet. Until then `first_autoplay_index` raises AttributeError on every add, and so do the move, shuffle, repeat and Autoplay-off paths and the saved-queue round trip.",
+   "fix": "Release the models PR, then bump the pin in pyproject.toml and requirements_all.txt before merging."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/constants.py",
+   "line": 74,
+   "explanation": "This PR is the first to send the new `QueueItem.added_by_autoplay` field to clients, and the description invites clients to use it. The comment above API_SCHEMA_VERSION asks for a bump in that case, but the constant stays at 132.",
+   "fix": "Bump API_SCHEMA_VERSION to 133 in this PR, or to one above base's number if base has moved on."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 390,
+   "explanation": "Autoplay's upcoming tracks are only removed through `set_autoplay(False)` and repeat. A queue that follows the global default and loses Autoplay through a settings change keeps them, unlike the toggle and unlike what the README says about switching Autoplay off.",
+   "fix": "Remove the upcoming Autoplay items in update_config when a queue's effective autoplay flips from on to off."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1001,
+   "explanation": "Any move clears the mark, including a move inside the Autoplay block. For example, shifting Y down past Z gives [X, Z, Y(user)]: a user track now sits behind Autoplay tracks, and later adds land in front of it.",
+   "fix": "Keep the mark when the item stays inside the Autoplay block, or place a moved item in front of the first Autoplay item."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`load(keep_remaining=True)` now leaves out kept items that are also among the loaded items. The only caller outside the controller, the party provider, passes newly built queue items that are never already in the queue, so its behavior doesn't change.",
+   "file": "music_assistant/providers/party/__init__.py",
+   "line": 1022
+  },
+  {
+   "fact": "Autoplay refills now insert at len(items) instead of len(items)+1. Both slice to the end of the list, so the append position is the same.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 988
+  },
+  {
+   "fact": "move_item_end lands at the end of the queue as before when no Autoplay item follows, because first_autoplay_index returns the length of the list after the pop.",
+   "file": "music_assistant/controllers/player_queues/helpers.py",
+   "line": 443
+  }
+ ],
+ "unread": [],
+ "summary": "The feature logic holds up, but the models pin doesn't include the new `added_by_autoplay` field yet, which breaks adds at runtime (critical). Putting the field on the wire also needs an API_SCHEMA_VERSION bump; two minor edge cases remain.",
+ "request_id": "server-8929-issue-7653477521",
+ "seconds": 290.34256886099996,
+ "credits": 104.13124
+}
