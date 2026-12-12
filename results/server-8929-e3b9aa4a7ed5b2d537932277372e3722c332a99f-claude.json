@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e3b9aa4a7ed5b2d537932277372e3722c332a99f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 390,
+   "explanation": "Autoplay tracks are removed only when `set_autoplay` (line 620) or `set_repeat` turns Autoplay off. If a queue follows the global default and an admin turns that default off, `update_config` updates the toggle, but the queue keeps its upcoming Autoplay tracks. The README says turning Autoplay off removes them.",
+   "fix": "In `update_config`, call `_remove_upcoming_autoplay_items` for each queue whose effective Autoplay changes from on to off."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`load()` now skips kept items that are also in `queue_items`. Callers outside the queue controller are unaffected: the party provider always passes a newly built item that isn't in the queue yet.",
+   "file": "music_assistant/providers/party/__init__.py",
+   "line": 692
+  },
+  {
+   "fact": "The other party `load()` call also passes a single new item, so no item can appear twice and the new filter changes nothing there.",
+   "file": "music_assistant/providers/party/__init__.py",
+   "line": 1022
+  },
+  {
+   "fact": "Inside the queue controller, the callers that rely on the old kept-items behavior pass `keep_remaining=False`, so the filter doesn't apply. Examples are the dynamic refill and the managed-pool rebuild.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1609
+  },
+  {
+   "fact": "`API_SCHEMA_VERSION` goes from 132 to 133 for the new `QueueItem.added_by_autoplay` field sent to clients. Neither DB schema version changes, and the PR adds no migration.",
+   "file": "music_assistant/constants.py",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "With Autoplay on, tracks the user adds now play before the Autoplay tracks; adds, moves, shuffle, repeat and Smart Fades batches all respect the new mark. The code is consistent and well tested, the models pin and API schema bump are in place, and the only point is a minor gap when the global Autoplay default is turned off.",
+ "request_id": "server-8929-issue-7654584301",
+ "seconds": 278.064511004,
+ "credits": 109.24126
+}
