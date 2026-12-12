@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "75858c21b82ef2fea953f6d9e30a845ec3bf3755",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/users/EditUserDialog.vue",
+   "line": 120,
+   "explanation": "The switch also appears when editing the Home Assistant system account. backlog#422 says plays through that account are never restricted, so an admin could turn the switch off and it would do nothing.",
+   "fix": "Wrap the allowExplicit field in v-if=\"!isSystemAccount\", as the password fields already do."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PR adds allowExplicit to createUser before options. Its only non-test caller, CreateUserDialog, now passes it, and the existing test that sets options now has the extra undefined. No caller passes options in the old position.",
+   "file": "src/components/users/CreateUserDialog.vue",
+   "line": 246
+  },
+  {
+   "fact": "updateUser adds allow_explicit only when it is set. Other callers, such as userPreferences and EditProfileDialog, send the same args as before.",
+   "file": "src/plugins/api/account.ts",
+   "line": 296
+  }
+ ],
+ "unread": [],
+ "summary": "This is a clean, well-tested frontend for backlog#425, and the earlier points (screenshots, older-server fallbacks, wording) were all handled. One optional minor point: hide the switch for the system account. It still needs server#7557 to land first.",
+ "request_id": "frontend-3164-push-75858c21b82e",
+ "seconds": 33.44511700600002,
+ "credits": 26.1376
+}
