@@ -1,0 +1,73 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "125a5f64ac7d76b5d4fb2611e3666e3a13ab20ab",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The provider's mDNS handler does run under the per-provider lock, so the check can wait up to 1.5 s while holding it. That only happens for a registered player whose RAOP record was removed and that then doesn't answer. Several speakers losing power together only delays their removals and other AirPlay events by a few seconds. Nothing is lost or left wrong.",
+    "file": "music_assistant/controllers/discovery/controller.py",
+    "line": 477
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The query asks for the PTR and the SRV together, and real responders answer both in one legacy unicast reply. The lab run in the PR description shows 7 devices being added back by the browser with complete info. An answer with only the SRV, and the PTR in a later datagram, is an unlikely edge case. Requiring the PTR would be cheap hardening, not a defect in normal use.",
+    "file": "music_assistant/controllers/discovery/controller.py",
+    "line": 785
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Asked from our own port, the device's answer carries a 10 s TTL, so the restored record may expire again and cause a repeating Removed \u2192 probe \u2192 Added cycle. Handle the short TTL or document the cycle.",
+    "raised_by": [
+     "pullreview-6314646127",
+     "review-4899944006"
+    ],
+    "settled_by": [
+     "review-4900042776"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body",
+    "review-4900042776"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt!\n\nBefore an AirPlay player is removed because its `_raop._tcp` record ran out, the server now asks the device directly at its own address, from a port of its own. A device that answers keeps its player, and its answer puts the record back for the browser. A device that doesn't answer is still removed, at most 1.5 s later than before. The earlier question about the 10 s TTL of the answer is settled. Zeroconf keeps the pointer for at least 1125 s, and the resulting cycle of about 19 minutes is now described in the code and both READMEs. The helper is small and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. This changes a player provider, so it still needs an end-to-end test on a real AirPlay speaker on Wi-Fi with playback running. The lab run covered only the mDNS questions.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay speaker on Wi-Fi",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The mDNS confirmation before removing an AirPlay player is sound and the earlier TTL point is settled. Only minor points remain, and a playback test on a real speaker is still needed."
+ },
+ "request_id": "server-8936-issue-7657778142",
+ "seconds": 55.35838735799999,
+ "credits": 28.80246
+}
