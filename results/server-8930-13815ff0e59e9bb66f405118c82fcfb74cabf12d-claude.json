@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "13815ff0e59e9bb66f405118c82fcfb74cabf12d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1765,
+   "explanation": "Timeline moves that happen within a minute of the last warning are only counted. They are reported only if another move comes a minute or more later. If the stream ends or playback stops first, those gaps are never logged, so the last gaps of a bad stretch can be missing from the log.",
+   "fix": "When the commit loop ends, log the moves that no warning has reported yet (a non-zero unwarned_moves)."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All changes are inside providers (sendspin, airplay) and tests. The new _scheduled_lead_us is used only in the read-ahead of a just-in-time source, and with no member lead it adds only 2 s, which stays below the 5 s start lead.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1367
+  }
+ ],
+ "unread": [],
+ "summary": "A small, focused fix: just-in-time sources now read 2 s past the push stream's scheduling lead, and later timeline moves are warned about at most once a minute. The only point is minor: moves counted after the last warning can go unlogged when the stream ends.",
+ "request_id": "server-8930-issue-7653772516",
+ "seconds": 46.25302501099999,
+ "credits": 26.8834
+}
