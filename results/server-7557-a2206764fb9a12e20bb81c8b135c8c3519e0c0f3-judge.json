@@ -1,0 +1,224 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a2206764fb9a12e20bb81c8b135c8c3519e0c0f3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The base branch has auth DB_SCHEMA_VERSION 6 and the merged code also has 6. A database already stored at 6 has prev_version == DB_SCHEMA_VERSION, so _migrate_database never runs and the allow_explicit column is never added. get_user (line 360) and list_users (line 888) then read a missing column for every user. The migration test only restarts from schema 5, so it does not catch this. The spec also says the second v6 user should take v7.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 90
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only over-filters: an allowed owner can lose explicit tracks after a restricted member owned the queue. It never leaks explicit tracks. Ownership changes on a shared queue are out of scope in the spec, and an earlier review accepted this code as the fix for refills.",
+    "file": "music_assistant/controllers/player_queues/managed_pool.py",
+    "line": 264
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Filtering after the limit can only shorten a small home-widget page. The spec's technical notes accept that non-library references count as allowed. Playback still refuses the item, so this is a gap in how complete the list is, not a playback leak.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 1349
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The check in apply_listing is synchronous and cheap. It is there on purpose so that pages stay full after filtering, as its docstring says.",
+    "file": "music_assistant/controllers/music/listing.py",
+    "line": 115
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "get_playlist_tracks is also reached through get_dynamic_source_tracks for refills, and that path never goes through _resolve_media_items. So the per-track check there is needed, not duplicated.",
+    "file": "music_assistant/controllers/player_queues/media_resolver.py",
+    "line": 354
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "auth.db: users.allow_explicit column, default 1, idempotent migration, taking v7 when another change already took v6",
+    "status": "partly-met",
+    "evidence": "music_assistant/controllers/webserver/auth.py:2148 and :2290 add the column with an idempotent migration, but DB_SCHEMA_VERSION stays 6 (line 90), which the base branch already uses"
+   },
+   {
+    "requirement": "auth/user/create and auth/user/update accept allow_explicit under users.manage; members cannot set their own",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/auth.py:1372, :1813-1819"
+   },
+   {
+    "requirement": "Switching the setting takes effect right away in open sessions",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/auth.py:1627 (update_active_user)"
+   },
+   {
+    "requirement": "One predicate for allowed items; episodes by their podcast; None counts as allowed",
+    "status": "met",
+    "evidence": "music_assistant/helpers/provider_access.py:421-475"
+   },
+   {
+    "requirement": "Listings: search, browse, library SQL, container track lists, recommendations, recently played, home widgets",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/listing.py:115, music_assistant/controllers/music/controller.py:1349, tests/controllers/music/test_explicit_content_filter.py"
+   },
+   {
+    "requirement": "Playback refuses explicit items with a clear error; containers enqueue allowed tracks only",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/queue_loader.py:1297, music_assistant/controllers/player_queues/media_resolver.py:969-974"
+   },
+   {
+    "requirement": "Refills: radio mode, autoplay, AI Radio and the managed pool drop explicit tracks for the queue owner",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/managed_pool.py:264, queue_loader.py:797 and :1558, media_resolver.py:352"
+   },
+   {
+    "requirement": "Docs PR on music-assistant.io",
+    "status": "met",
+    "evidence": "issue-6927221788 (music-assistant.io#1224)"
+   },
+   {
+    "requirement": "Tests: predicate, SQL filter, search/browse, cached listing, play_media refusal, container play, refills, migration run twice",
+    "status": "met",
+    "evidence": "tests/helpers/test_provider_access_explicit.py, tests/controllers/player_queues/test_explicit_content_queue.py, tests/controllers/webserver/test_allow_explicit.py"
+   },
+   {
+    "requirement": "Unflagged items stay visible and playable; providers only set the flag",
+    "status": "met",
+    "evidence": "music_assistant/helpers/provider_access.py:463-466"
+   },
+   {
+    "requirement": "What stays: allowed users, the explicit badge, the smart playlist rule and the HA system account are unchanged",
+    "status": "met",
+    "evidence": "music_assistant/helpers/provider_access.py:412-418 (restricts_explicit is false for None and allowed users)"
+   },
+   {
+    "requirement": "Frontend switch in user management",
+    "status": "not-applicable",
+    "evidence": "Covered by companion PR music-assistant/frontend#3164"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Local file tag gaps (MP4 rtng atom, album flag, local podcasts) should be fixed in a separate PR.",
+    "raised_by": [
+     "issue-6872363142"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Respect an episode's own explicit flag, not only its podcast's.",
+    "raised_by": [
+     "issue-6872363142"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Wait until after the 2.11 release; the PR is planned for 2.12.",
+    "raised_by": [
+     "issue-7519138595"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Refills, unkeyed shared caches, API schema bump, stored-copy check in play_media, browse existence check, and docs PR link.",
+    "raised_by": [
+     "pullreview-5924803393",
+     "review-4589426074",
+     "review-4589426087",
+     "review-4589426098"
+    ],
+    "settled_by": [
+     "issue-6927370615"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Autoplay next-in-series, random album pick, artist counts, and composed playlists leaking explicit items.",
+    "raised_by": [
+     "pullreview-5926562372",
+     "review-4590765713",
+     "review-4590765722"
+    ],
+    "settled_by": [
+     "issue-6930987547"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Genre pages and author/narrator audiobook pages leaking explicit items.",
+    "raised_by": [
+     "pullreview-5992331920"
+    ],
+    "settled_by": [
+     "issue-7184190746"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @realroywalker! This adds a per-user `allow_explicit` setting that only admins can change. For restricted members it filters explicit tracks, albums, podcasts and audiobooks out of listings, playback and refills. The filtering, permissions and tests look solid. One blocker remains: `dev` has since moved the auth database to schema 6, so this PR's migration never runs on existing installs.\n\n**Requested changes**\n\n1. [CRITICAL] The auth DB schema collides with `dev`, which already uses version 6. An install whose database is already at 6 skips `_migrate_database`, so `users.allow_explicit` is never added. `get_user` (`auth.py:360`) and `list_users` (`auth.py:888`) then fail for every user, which breaks login and user management. This also leaves the backlog#424 migration item only partly met, since that item says the second v6 change takes v7. Set `DB_SCHEMA_VERSION = 7` (`music_assistant/controllers/webserver/auth.py:90`), change the step at line 2290 to `if from_version < 7:`, and have the migration test in `tests/controllers/webserver/test_allow_explicit.py` restart from schema 6 too.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 90,
+    "body": "[CRITICAL] `dev` already uses auth schema 6, so a database stored at 6 never runs the migration and never gets `allow_explicit`. `get_user` and `list_users` then fail for every user. Bump to 7, and change the migration step at line 2290 to match.",
+    "suggestion": "DB_SCHEMA_VERSION = 7"
+   },
+   {
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 2290,
+    "body": "[CRITICAL] With the schema at 7, this step has to run for databases already at 6. Please also update the comment above it, and restart from schema 6 in the migration test.",
+    "suggestion": "        if from_version < 7:"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": true,
+   "board": {
+    "fit": "existing",
+    "items": [
+     424
+    ],
+    "covers": "Implements the server side of backlog#424 (part of epic #422): the per-user allow_explicit setting, plus explicit filtering in listings, playback and refills. The frontend switch is in a companion PR.",
+    "draft": null
+   }
+  },
+  "summary": "The explicit filtering is complete and tested, but the auth DB schema is still 6, which dev already uses, so existing installs never get the new column. It needs a bump to 7."
+ },
+ "request_id": "server-7557-push-a2206764fb9a",
+ "seconds": 212.83683611099997,
+ "credits": 96.55352
+}
