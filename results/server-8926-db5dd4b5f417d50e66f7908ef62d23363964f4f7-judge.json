@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "db5dd4b5f417d50e66f7908ef62d23363964f4f7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The shared audiobooks controller now handles a legacy Audible storage quirk (empty or \"None\" descriptions) in two places: the update path and the sync-details query. Both run for every audiobook provider. The project standard says provider-specific quirks stay in the provider, and it prefers a one-off migration over legacy handling in new code.",
+    "file": "music_assistant/controllers/music/media/audiobooks.py",
+    "line": 586
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The Testing text sits inside the template's own 'What does this implement/fix?' section, and the template's sections are unchanged. It is not a code issue and at most a style preference.",
+    "file": "repo/.github/PULL_REQUEST_TEMPLATE.md",
+    "line": 1
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ProjectProcrastinator! This PR shows Audible book details sooner. Library sync now fills in a missing description and running time from the library page, and fills a missing description from the publisher or merchandising summary. A complete listing is reused from the book cache. Chapters and the listening position are fetched in parallel. A metadata update that has no resume point no longer clears listening progress. The provider changes look good, and sync adds no requests per book. One change is needed.\n\n**Requested changes**\n\n1. [PROBLEM] The shared audiobooks controller now contains a workaround for older Audible data: the description reset at `music_assistant/controllers/music/media/audiobooks.py:586`, and the `NOT IN ('', 'None')` check in the sync-details query at `audiobooks.py:762`. Both run for every audiobook provider. The [project standard](https://github.com/music-assistant/server/pull/2364#discussion_r2316187574) keeps provider-specific quirks inside the provider. It also [prefers](https://github.com/music-assistant/server/pull/6377#discussion_r4187349427) a one-off step in `music/migrations.py` that cleans up the stored rows over legacy handling in new code. Please move this into the Audible provider or a migration, so the shared controller only checks for a missing description.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/audiobooks.py",
+    "line": 586,
+    "body": "[PROBLEM] This handles a legacy Audible storage quirk in the shared controller, and so does the `NOT IN ('', 'None')` check in the sync-details query at line 762. Both run for every audiobook provider. Please clean up the old rows with a one-off step in `music/migrations.py`, or handle it in the Audible provider, so the controller only checks for a missing description.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "An Audible enhancement with one problem: handling for older Audible data was added to the shared audiobooks controller instead of the provider or a migration. No spec is linked and no test on real hardware is needed."
+ },
+ "request_id": "server-8926-push-db5dd4b5f417",
+ "seconds": 45.024606096000014,
+ "credits": 34.51858
+}
