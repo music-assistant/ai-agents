@@ -1,0 +1,106 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "70c64bcfbf1934e62f250f2a924d3c2af1b036b6",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The models pin is still 1.1.262. The PR description says `added_by_autoplay` only arrives with models#516, which isn't released yet. Without it, `first_autoplay_index` and the move, shuffle, Autoplay-off and smart-shuffle paths all read an attribute that doesn't exist.",
+    "file": "pyproject.toml",
+    "line": 30
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "This PR is the first to send the new `QueueItem.added_by_autoplay` field to clients. The comment above the constant and the repository's standards both require a bump for that, but API_SCHEMA_VERSION stays at 132. Neither memory rule applies, because this is a model field that every client receives, not a command only the frontend uses.",
+    "file": "music_assistant/constants.py",
+    "line": 74
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It only happens if a user turns shuffle on, moves an Autoplay track and then turns shuffle off. Even then, later adds still land in front of the first marked Autoplay item, so the impact is small.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1001
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The PR states that a moved track becomes the user's, so this is intended. Reordering inside the Autoplay block leaves one user track among Autoplay ones, which is cosmetic.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1001
+   },
+   {
+    "ids": [
+     "A1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`update_config` re-resolves the toggles but never calls `_remove_upcoming_autoplay_items`. Only `set_autoplay(False)` and repeat remove the tracks. This is a rare path: the global default changes while a queue follows it.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 390
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper `_append_autoplay_items` has a multi-line docstring with a parameter list. The style guide asks for one line on private methods.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 980
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! With Autoplay on, tracks you add now play before the tracks Autoplay lined up. Autoplay marks its tracks with `added_by_autoplay`. Shuffle mixes only the user's own tracks, and turning Autoplay off or repeat on removes the Autoplay tracks still to play. The queue logic is clean and well tested. It can't merge until the models dependency is released and pinned, and the API schema version needs a bump.\n\n**Requested changes**\n\n1. [CRITICAL] `pyproject.toml:30` and `requirements_all.txt:57` still pin `music-assistant-models==1.1.262`, which doesn't have `QueueItem.added_by_autoplay`. Until models#516 is released and pinned, every add, move, shuffle and Autoplay-off path fails on that attribute (for example `music_assistant/controllers/player_queues/helpers.py:444`).\n2. [PROBLEM] This PR is the first to send the new `QueueItem.added_by_autoplay` field to clients, so `API_SCHEMA_VERSION` in `music_assistant/constants.py:74` needs a bump. The Home Assistant integration, the companion apps and other clients that ship separately can then check for it. The comment above the constant asks for exactly this.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/helpers.py",
+    "line": 444,
+    "body": "[CRITICAL] `added_by_autoplay` doesn't exist in the pinned `music-assistant-models==1.1.262` (`pyproject.toml:30`, `requirements_all.txt:57`). Release models#516 and bump the pin in both files before merging, or this fails on every add.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical issue: the models pin has to be bumped to a release with `added_by_autoplay`. One problem: `API_SCHEMA_VERSION` needs a bump for the new field."
+ },
+ "request_id": "server-8929-issue-7653477521",
+ "seconds": 75.57227703600006,
+ "credits": 36.23652
+}
