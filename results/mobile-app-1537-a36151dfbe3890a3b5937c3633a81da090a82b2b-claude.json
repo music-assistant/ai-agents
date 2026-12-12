@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a36151dfbe3890a3b5937c3633a81da090a82b2b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayersPager.kt",
+   "line": 783,
+   "explanation": "`listScrolled` is reset only in `onPostFling`. If the user stops a running list fling by touching it, the fling coroutine is cancelled and `onPostFling` may not run, so the flag can stay true. The next down fling with the list at its top would then reset the flag without closing the queue, and the user would need a second swipe.",
+   "fix": "Also reset the flag when a new gesture starts, for example in `onPreScroll` for the first `UserInput` delta after a fling ends."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayersPager.kt",
+   "line": 948,
+   "explanation": "The rewritten `FullPlayerItem(` call and its `modifier` lines are indented one level deeper than its other arguments and its closing parenthesis. The call is misaligned and ktlint will likely flag it.",
+   "fix": "Put `FullPlayerItem(` back at its original indentation and align the modifier lines with the other arguments."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayersPager.kt",
+   "line": 788,
+   "explanation": "The five-line comment in `onPostFling`, together with the two-line comment on the flag, explains the same mechanism at length. One or two lines would do.",
+   "fix": "Shorten it to one line, for example: close only when the list did not scroll during this gesture."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`verticalFling` is a private extension in this file, used only by the compact player row and the full player. The nested-scroll change affects only the queue list that applies `queueCollapseNestedScroll`, so nothing outside `ExpandedPlayerPage` changes.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayersPager.kt",
+   "line": 1703
+  }
+ ],
+ "unread": [],
+ "summary": "The change does what it says: a fling that scrolled the queue no longer closes it, and the shared `verticalFling` keeps the full player's old behavior. Three minor points: the flag can stay set after a cancelled fling, one call is misindented, and one comment is too long.",
+ "request_id": "mobile-app-1537-push-a36151dfbe38",
+ "seconds": 46.387679492000004,
+ "credits": 19.91126
+}
