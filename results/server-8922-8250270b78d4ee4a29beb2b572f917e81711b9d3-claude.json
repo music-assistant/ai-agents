@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8250270b78d4ee4a29beb2b572f917e81711b9d3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 307,
+   "explanation": "`_library_item_needs_update` is a check, but it also rewrites `prov_item.metadata.collections` to keep the stored volume numbers. That hides a data change inside a predicate. Its docstring also describes what it does internally, not what it returns.",
+   "fix": "Restore the known volume numbers in a separate step before the check, or in `get_library_audiobooks`. Keep the override a pure check, with a docstring that says what it returns."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Updates skip `_set_playlog` only when the update has no resume point. In that case the old `_set_playlog` returned right after deleting provider-keyed progress rows and wrote no library row. So only that deletion is gone. Adding a new item still calls `_set_playlog` unconditionally, and merges already passed `set_playlog=False`.",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 645
+  },
+  {
+   "fact": "Only Audible calls `collections_changed`. The core audiobook sync still checks only `_library_item_needs_update`, `authors_narrators_changed` and `resume_point_changed`. The new `collections` field defaults to an empty frozenset, so other providers keep their old update decisions.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2110
+  },
+  {
+   "fact": "The new `stored_collections` column reads to an empty list when metadata has no collections, so existing rows parse without a migration. Neither DB_SCHEMA_VERSION changed, and none needs to.",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 801
+  },
+  {
+   "fact": "Series data comes from a `series` response group added to the existing library and detail calls. No requests per title are added, so the throttled library paging is unchanged.",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 235
+  }
+ ],
+ "unread": [],
+ "summary": "Audible series now group as collections using data from the existing API calls, with no extra requests, schema bump or migration. One minor point: the update check also rewrites the provider item.",
+ "request_id": "server-8922-push-8250270b78d4",
+ "seconds": 252.677786366,
+ "credits": 103.28634
+}
