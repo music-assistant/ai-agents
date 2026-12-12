@@ -1,0 +1,48 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7d1a9a58cece19202e1763082c45ea7a0d907065",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/party/__init__.py",
+   "line": 502,
+   "explanation": "A maintainer asked for stem separation to be reworked as an audio analysis provider and measured on average hardware, and no decision has been recorded on the PR. The author's case for keeping it inside the Party plugin is still waiting for an answer.",
+   "fix": "Get a maintainer decision on the architecture before merging."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/party/__init__.py",
+   "line": 518,
+   "explanation": "Saving any Party setting reloads the plugin and closes the separator. The rest of the current track then plays with its vocals until the model is reloaded, and then the track restarts with a gap of several seconds, even for an unrelated setting such as the QR text. This happens because the transform's equality check compares the separator instance.",
+   "fix": "Keep the loaded separator across reloads (for example in a module-level holder), or override update_config so only vocal setting changes rebuild the stream."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/party/audio_stems.py",
+   "line": 236,
+   "explanation": "On a typical 4-core host the inference budget gives one thread and about 0.82x playback speed, so party tracks stutter with no fallback. The only signal is a warning logged after the whole track has been processed.",
+   "fix": "Set a core minimum in verify_system_meets_requirements, or fall back to the untouched audio once separation stays below real time."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/party/manifest.json",
+   "line": 8,
+   "explanation": "The server checks and installs the manifest requirements every time Party loads, whether or not vocal removal is on. On Intel Macs, demucs==4.1.0 pins numpy<2, so the install there can downgrade the server's pinned numpy 2.3.5 and break other components.",
+   "fix": "Install demucs only when vocal removal is turned on, or keep the feature off on platforms where its numpy pin conflicts."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only _get_audio_buffer passes pcm_transform, and resolve_pcm_transform returns None while no resolver is registered. Existing buffers keep pcm_transform None, so the new reuse check and analyze=True leave current callers unchanged.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4237
+  }
+ ],
+ "unread": [],
+ "summary": "The new PCM transform hook leaves existing buffer behaviour unchanged. The architecture is still undecided, saving any Party setting interrupts the playing track, separation runs too slowly on typical hosts, and the demucs requirement is installed even when vocal removal is off.",
+ "request_id": "server-7764-push-7d1a9a58cece",
+ "seconds": 1018.5112453009999,
+ "credits": 338.20154
+}
