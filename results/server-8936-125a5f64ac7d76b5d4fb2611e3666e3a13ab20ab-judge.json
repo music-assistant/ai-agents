@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The direct question asks for both the PTR and the SRV record. Devices answer both together: the lab saw seven devices added back with complete info. A PTR arriving in a later, separate datagram is an unlikely edge case. Even then, a player that really went offline would fail on use, so this isn't a critical leak.",
+    "reason": "The query asks for the pointer and the service record in one packet, and responders answer both together. The author's lab run had seven devices answer and be added back with complete info, so a split answer without the pointer is unlikely in normal use.",
     "file": "music_assistant/controllers/discovery/controller.py",
     "line": 785
    },
@@ -21,15 +21,15 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Confirmed: the check runs under the per-provider mDNS lock. It only waits for registered players whose RAOP record was removed, though. Even when several speakers lose power at once, removal and other AirPlay mDNS events wait a few extra seconds at most, and nothing breaks.",
-    "file": "music_assistant/controllers/discovery/controller.py",
-    "line": 478
+    "reason": "The per-provider lock is held while the check runs (controller.py:477). That only delays things by up to 1.5 s per speaker when several really go offline at once, and other AirPlay events wait only briefly. It is not a functional bug.",
+    "file": "music_assistant/providers/airplay/provider.py",
+    "line": 508
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Legacy unicast answers carry a 10 s TTL, which could cause a repeating Removed/probe/Added cycle. Handle the short TTL or document the cycle.",
+    "point": "The direct answer carries a 10 s TTL, which could cause a repeating Removed/probe/Added cycle; handle it or document it.",
     "raised_by": [
      "review-4899944006"
     ],
@@ -48,7 +48,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt!\n\nBefore an AirPlay player is removed because its `_raop._tcp` record ran out, the server now asks the speaker directly at its own address, from a port of its own. A speaker that answers keeps its player, and the answer restores the record for the browser. A speaker that doesn't answer is still removed, at most 1.5 s later than before. The short-TTL question from before is settled and documented. The end-to-end run on a HomePod 2 over Wi-Fi with playback running confirms the fix on real hardware.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt!\n\nBefore an AirPlay player is removed because its `_raop._tcp` record ran out, the server now asks the device directly at its own address, from a port of its own. A device that answers keeps its player, and its answer brings the record back for the browser. A device that doesn't answer is still removed, at most 1.5 s later than before. The new discovery helper is small and covered by tests, the repeat cycle while multicast stays lost is documented, and the end-to-end run on a HomePod 2 on Wi-Fi with playback running is reported.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -64,9 +64,9 @@
     "draft": null
    }
   },
-  "summary": "A sound fix that keeps AirPlay speakers registered when their mDNS record expires during multicast loss. Only minor points remain, and the hardware test is confirmed."
+  "summary": "Sound fix that keeps AirPlay speakers that still answer on mDNS. Two findings were downgraded to minor, and the real-device test is reported."
  },
- "request_id": "server-8936-issue-7657979917",
- "seconds": 27.320187575999995,
- "credits": 20.08506
+ "request_id": "server-8936-push-125a5f64ac7d",
+ "seconds": 34.76107475700002,
+ "credits": 26.96532
 }
