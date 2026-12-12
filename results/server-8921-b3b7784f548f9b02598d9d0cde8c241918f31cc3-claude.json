@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b3b7784f548f9b02598d9d0cde8c241918f31cc3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 815,
+   "explanation": "The code sleeps out the cooldown by hand before `self._throttler.acquire()`, but `ThrottlerManager.acquire()` already waits out a cooldown. The extra sleep also overrides the helper's rules: playback has to sit out the whole 30-second cooldown, and background calls wait instead of getting `RateLimited`. The same hand-written sleep appears at lines 790 and 797.",
+   "fix": "Drop the manual `asyncio.sleep(cooldown_remaining)` calls and let `self._throttler.acquire()` handle the cooldown."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 811,
+   "explanation": "`_run_with_session` receives a coroutine that has already been created. When `_ensure_valid_credential` raises first, for example `LoginFailed` on a failed refresh, that coroutine is never awaited and Python logs a 'coroutine was never awaited' warning.",
+   "fix": "Pass a callable such as `lambda: self._qq_song.get_detail(...)` and create the coroutine inside the throttled block, or close the coroutine in a `finally`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Taking qqmusic out of MOVED_PROVIDER_DOMAINS is safe for servers that already installed it from the catalog. A catalog install whose domain matches a built-in provider is marked NOT_FOR_THIS_VERSION and is not loaded, so the restored built-in provider takes over that settings entry.",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 462
+  },
+  {
+   "fact": "The catalog never switches or updates a catalog install whose domain matches a built-in provider, so a leftover qqmusic catalog install cannot replace the built-in one.",
+   "file": "music_assistant/controllers/community_catalog/versions.py",
+   "line": 265
+  },
+  {
+   "fact": "The config migration still lists the qqmusic setup keys (including credential_json), so existing settings entries keep their credential for the restored provider.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 588
+  }
+ ],
+ "unread": [],
+ "summary": "Earlier points are addressed: API calls now go through a 2/s throttler with a cooldown on QQ rate-limit errors, playlist removal pages without the cache and reuses song ids and types, recommendations use @use_cache, and no lint baseline entry is left. Only two minor points remain, both in how `_run_with_session` waits and handles its coroutine.",
+ "request_id": "server-8921-push-b3b7784f548f",
+ "seconds": 270.11398315499997,
+ "credits": 137.04784
+}
