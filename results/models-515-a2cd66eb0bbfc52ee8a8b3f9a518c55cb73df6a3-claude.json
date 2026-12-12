@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a2cd66eb0bbfc52ee8a8b3f9a518c55cb73df6a3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/media_items/media_item.py",
+   "line": 700,
+   "explanation": "Flipping the default changes behavior for every consumer that builds a RecommendationFolder without setting enabled_by_default. Any server provider row that doesn't set it disappears from home screens once the server picks up this models version, unless server#8918 lands in the same bump. This repo can't confirm that every server row sets the value.",
+   "fix": "Release this together with server#8918, and consider ticking 'Breaking change' instead of 'Maintenance' so the release notes flag the new default."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Nothing in this repo outside tests creates a RecommendationFolder or reads enabled_by_default. The only in-repo users of the old default are the two tests this PR updates.",
+   "file": "music_assistant_models/media_items/media_item.py",
+   "line": 700
+  },
+  {
+   "fact": "RecommendationFolder has no omit_default config, so to_dict always writes enabled_by_default. Clients receive the server's explicit value, and payloads from older servers that include the key are unaffected.",
+   "file": "music_assistant_models/media_items/media_item.py",
+   "line": 679
+  }
+ ],
+ "unread": [],
+ "summary": "This small change makes recommendation rows default to off, and the tests are updated to match. The only risk is in the server, which must set the value explicitly on every row (the companion PR's job), so the two PRs should be released together.",
+ "request_id": "models-515-issue-7639381377",
+ "seconds": 36.159742230999996,
+ "credits": 17.60972
+}
