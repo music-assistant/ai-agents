@@ -1,9 +1,9 @@
-# Compare, 2026-12-12 11:18 UTC
+# Compare, 2026-12-12 12:25 UTC
 
-- PRs compared: 58
+- PRs compared: 65
 - Carried over: 24
-- Verdicts agreeing: 29, differing: 5
-- Statuses agreeing: 25, differing: 9
+- Verdicts agreeing: 35, differing: 6
+- Statuses agreeing: 32, differing: 9
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -74,27 +74,30 @@
 | server#8911 | badges | unresolved conversations? | - |
 | server#8912 | badges | maintainer merges | first-time contributor |
 | server#8913 | badges | S2 untested on hardware | - |
+| server#8923 | verdict | almost ready | ready to merge |
+| server#8923 | badges | maintainer merges | - |
+| server#8925 | badges | hardware test unclear | - |
 
 ## Actions
 
-Backport agreeing: 32, differing: 2
+Backport agreeing: 39, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
+| frontend#3620 | board offer | - | would do |
 | server#8786 | board offer | - | would do |
 | server#8896 | board offer | - | would do |
+| server#8925 | ask hardware | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
 ## Only in the routine
 
-- server#8920
 
 ## Only here
 
 - frontend#3369
 - frontend#3616
-- frontend#3620
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -200,9 +203,3 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8917
 - server#8918
 - server#8921
-- server#8922
-- server#8923
-- server#8924
-- server#8925
-- server#8926
-- server#8927
