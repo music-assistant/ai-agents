@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "afb920a4d9b7e74d64bf5aa71e1b5be8c154fc7a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2667,
+   "explanation": "When the verifier's fallback fails to load the audiobook, `_end_failed_start()` calls `stop()` from the verifier itself. This cancellation then cancels the current task, interrupting the stop command and masking the load failure; guard against cancelling `asyncio.current_task()`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3081,
+   "explanation": "The only opted-in provider, Chromecast, calls `pychromecast`'s `send_message` directly and does not translate `PyChromecastError` into any of the exceptions caught here. Translate Cast command failures in the provider and test that path so an actual rejected send can trigger recovery rather than only the mocked `PlayerCommandFailed`."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/player_queues/test_seek_in_file.py",
+   "line": 175,
+   "explanation": "The new tests mock task creation and never exercise cancellation of a pending verifier by a subsequent seek, pause, stop or skip. Add a test with a pending probe and tracked tasks to verify that superseded recovery cannot restart playback and that the probe is released."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3002,
+   "explanation": "The new private method has a multiline docstring with a parameter list and implementation details; reduce it to a single line describing the return value."
+  }
+ ],
+ "request_id": "server-8925-push-afb920a4d9b7",
+ "seconds": 35.481969286999984,
+ "credits": 254.1706
+}
