@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "37f42f613a7c141b7100bf2f15f7aa92635e1363",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/audiobook/AudiobookSeries.vue",
+   "line": 92,
+   "explanation": "The preview always loads the first six books of the collection. In a long series, opening book 8 shows books 1 to 5, so the next volume (the goal in the description) is missing.",
+   "fix": "Load the books around the current one, for example from an offset based on its position or sequence, or say clearly that the preview shows the start of the series."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/audiobook/AudiobookSeries.vue",
+   "line": 110,
+   "explanation": "Promise.allSettled drops every failed collection request without a message, so a network or server error just hides the section. CLAUDE.md says errors must never be swallowed.",
+   "fix": "Hide the section only for a not-found result and show a toast for other errors, or explain in a short comment why staying silent is intended."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/audiobook/AudiobookSeries.vue",
+   "line": 86,
+   "explanation": "The watcher compares the collections array by reference, and every MEDIA_ITEM_UPDATED or sync refresh brings a new metadata object. Each time, the section is cleared and fetched again, so it briefly disappears and comes back even when the series hasn't changed.",
+   "fix": "Keep the current entries until the new results arrive, or compare the titles and sequences before fetching again."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "useAudiobookDetails has one caller, AudiobookDetails.vue. refreshProgress was private and is now refreshBook. Without includeMetadata, a refresh still keeps a newer playlog state and still skips the toast after a playlog change, so the old behaviour is kept.",
+   "file": "src/views/AudiobookDetails.vue",
+   "line": 58
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: the series links, the refresh after a sync and the race guards all hold. Three minor points: long series don't show the next book, failed collection requests are hidden without a message, and the section reloads and blinks on every metadata update.",
+ "request_id": "frontend-3620-push-37f42f613a7c",
+ "seconds": 111.295484195,
+ "credits": 48.14136
+}
