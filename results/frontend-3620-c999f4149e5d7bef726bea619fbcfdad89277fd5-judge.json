@@ -1,0 +1,105 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c999f4149e5d7bef726bea619fbcfdad89277fd5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The watcher watches `memberships`, which builds a new array whenever `props.book` changes. `applyPlayState` replaces `itemDetails` on every PLAYLOG_UPDATED, so each progress update during playback requests every series collection again, and a failing request repeats its error toast.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 105
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The logic is used by one component only, which is about 160 lines long. Moving it to a composable is a nice-to-have, not a required change.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 105
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The series line reads as header metadata, like the hero, which is also outside the row registry. Letting users hide it would be nice but isn't required.",
+    "file": "src/views/AudiobookDetails.vue",
+    "line": 5
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The same constant is already defined in useShortcuts.ts:46.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 89
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The series section causes layout jumps: it only appears after loading and clears whenever metadata.collections becomes a new array.",
+    "raised_by": [
+     "pullreview-6312537627",
+     "review-4898231946"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Failed collection requests are dropped silently; only the not-found case should stay quiet.",
+    "raised_by": [
+     "pullreview-6312537627",
+     "review-4898231949"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @ProjectProcrastinator! This adds a series section to the library audiobook details page. It shows the series name and the book's number in the series, links to the collection and lists up to five other volumes. It also refreshes the page's metadata after an audiobook sync. Both earlier requested changes are fixed: the section now reserves its space while loading and keeps its links during a refresh, and failures other than not-found show a toast. One change is still needed.\n\n**Requested changes**\n\n1. [PROBLEM] The series request runs again on every playback progress update. The watcher depends on `memberships`, which builds a new array whenever the `book` prop changes. `applyPlayState` in `useAudiobookDetails.ts` replaces the book on every PLAYLOG_UPDATED. So while a book plays, every series collection is requested again, and a failing request shows its error toast again each time (`src/components/audiobook/AudiobookSeries.vue:105`). Watch a stable key instead, such as the titles and numbers joined into one string, so the requests only run when the series data really changes.",
+  "inline": [
+   {
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 105,
+    "body": "[PROBLEM] `memberships` returns a new array every time `book` is replaced, which happens on every playlog update while a book plays. Every series collection is then requested again, and a failure toasts again each time. Watch a stable key built from the titles and numbers instead, so the requests only run when the series data changes.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Both earlier points are fixed, but the series section requests its data again on every playback progress update. No spec is linked."
+ },
+ "request_id": "frontend-3620-push-c999f4149e5d",
+ "seconds": 69.48839756500001,
+ "credits": 35.98764
+}
