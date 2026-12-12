@@ -6,34 +6,34 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Pause-then-stop is not a regression. The player is already paused, the 30 s poll still corrects it, and the 60 s external pause timeout still applies. Polling on every repeated pause event would add load for a less common path. Optional follow-up.",
+    "reason": "Not a regression: before this change no pause event started a poll. A player that was already paused stays paused, as it did before, until the 30 s poll or the 60 s external pause timeout (line 97) moves it on. Not polling on repeated pause events is deliberate and tested. A small remaining gap, not a critical bug.",
     "file": "music_assistant/providers/wiim/player.py",
     "line": 601
    },
    {
     "ids": [
-     "B1",
-     "C2"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a :param: list and sits above the public tests. Guidelines treat this as minor style.",
-    "file": "tests/providers/wiim/test_player.py",
-    "line": 1414
+    "reason": "The PR fixes a user-visible bug but is labelled maintenance. This only affects the release notes, and the earlier review on this commit already mentioned it.",
+    "file": "music_assistant/providers/wiim/player.py",
+    "line": 596
    },
    {
     "ids": [
-     "A1"
+     "A2",
+     "C1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "This fixes a user-visible bug but is labelled maintenance, so it won't be listed under bug fixes in the release notes. Labelling only.",
-    "file": "music_assistant/providers/wiim/player.py",
-    "line": 599
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The repository's standards ask for Sphinx-style `:param:` docstrings, so the helper's docstring follows the standard. The rule that private methods go at the bottom is about module files, not a helper inside a test class.",
+    "file": "tests/providers/wiim/test_player.py",
+    "line": 1421
    }
   ],
   "spec": [],
@@ -46,12 +46,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This fixes a WiiM showing as paused for up to 30 s after a Chromecast stop. When an event reports a pause for an app-run session (no loaded URI), the player now polls the device's status at once. The URI lookup moves into a small `_loaded_uri()` helper, and the README and tests are updated. The change stays inside the WiiM provider, the lab results in the description cover the real-device check, and the logic reads correctly.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Optional: since this fixes a user-visible bug, ticking the Bugfix box would put it under bug fixes in the release notes.",
+  "review": "Thanks @marcelveldt! This fixes a WiiM that plays over its Chromecast output showing as paused for up to 30 s after a stop. When an event reports a pause for a session an app runs on the speaker (no URI loaded), the player now polls the speaker's status at once. The URI lookup moves into a small `_loaded_uri()` helper, and the README and tests are updated. The change stays inside the WiiM provider, and the lab runs on a real WiiM Pro cover the device check.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "WiiM speaker with Chromecast",
+   "device": "WiiM speaker with Chromecast output",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -62,9 +62,9 @@
     "draft": null
    }
   },
-  "summary": "A focused WiiM fix that was tested on the lab's WiiM Pro. Only minor points remain, so no changes are requested."
+  "summary": "A small, correct WiiM bug fix with real-device lab results. Nothing needs to change; one minor gap (pause, then stop) is left as is."
  },
- "request_id": "server-8944-issue-7659056380",
- "seconds": 64.90429685499998,
- "credits": 29.39792
+ "request_id": "server-8944-issue-7661928301",
+ "seconds": 52.94105433300001,
+ "credits": 26.18352
 }
