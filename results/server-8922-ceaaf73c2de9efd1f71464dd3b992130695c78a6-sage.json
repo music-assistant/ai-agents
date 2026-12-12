@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ceaaf73c2de9efd1f71464dd3b992130695c78a6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 280,
+   "explanation": "`collections_changed` compares one provider's series with the stored ones and `_update_library_item` then replaces them, without checking which provider owns them. When a library audiobook is mapped to Audible and to Audiobookshelf or a local folder that sends a different series or an empty list, each provider's sync overwrites what the other wrote. Every sync then writes the book again, and the series a user sees depends on which provider synced last.",
+   "principle": "Fix a problem at its root and in the place that owns it. The sync change check should follow the same ownership rule as the update it triggers, as the existing authors/narrators handling does with `owns_names` and per-provider links, so a shared field does not flip between providers.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  }
+ ],
+ "request_id": "server-8922-push-ceaaf73c2de9",
+ "seconds": 248.61297425000004,
+ "credits": 95.23924
+}
