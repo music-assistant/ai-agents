@@ -1,0 +1,144 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "00f64936acb95432826d4c316a5059e7d4ea13ee",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "toggleFavorite builds the new list from favoritesPref when the user clicks. The queued write only applies its change when its turn comes. If the user stars a third preset while the first save is still in flight, the second queued list is built from stale preferences and overwrites the earlier pick, so a favorite is lost. This needs a slow round trip and quick clicks, so it is a real problem but not critical.",
+    "file": "src/views/settings/VisualizerConfig.vue",
+    "line": 439
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The touch sheet is modal, and the fixed-preset picker sits outside it, so the preview and 'Use previewed' are never on screen at the same time. 'Use previewed' still points at the last preset the user clicked. The only effect is that the preview reseeds when the sheet is reopened, which is cosmetic.",
+    "file": "src/components/PresetCurator.vue",
+    "line": 111
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Stored favorites missing from the library can't be unstarred anymore, but availableFavorites filters them out everywhere they are used, so they do no harm.",
+    "file": "src/views/settings/VisualizerConfig.vue",
+    "line": 436
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The width and wrapping change is on the same dropdown that gets the new long 'Use previewed' entry. It belongs to this feature.",
+    "file": "src/views/settings/VisualizerConfig.vue",
+    "line": 230
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The six-line header explains decisions that aren't obvious from the code, such as using one engine to avoid WebGL context eviction. That is the kind of comment the standard asks for.",
+    "file": "src/components/PresetPreviewCanvas.vue",
+    "line": 1
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The view is about 440 lines, a little past the 300 to 400 line guideline in the repository standards.",
+    "file": "src/views/settings/VisualizerConfig.vue",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Is the PR ready for review?",
+    "raised_by": [
+     "issue-6085956094"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Code review is deferred to @stvncode's judgement.",
+    "raised_by": [
+     "issue-7190226499"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Pause the preview's render loop while the canvas is scrolled out of view.",
+    "raised_by": [
+     "pullreview-5922972718",
+     "review-4588018729"
+    ],
+    "settled_by": [
+     "review-4624574452",
+     "review-4624608429"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Fix the VisualizerConfig test that fails after merging main (the presetLibrary mock lacks sortFavoritesFirst).",
+    "raised_by": [
+     "pullreview-5966515244"
+    ],
+    "settled_by": [
+     "issue-7000508920",
+     "issue-7000694302"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @jozefKruszynski! This adds a MilkDrop favorites curator to the visualizer settings. It has a live preview driven by a synthetic beat and recoloured through the user's palette, next to a searchable preset list sorted with favorites first. The curator is built into the page on desktop and opens in a bottom sheet on touch devices. The fixed-preset picker also gets a \"Use previewed\" entry. It's well put together and the preview's lifecycle is handled carefully. One thing needs fixing before merge.\n\n**Requested changes**\n\n1. [PROBLEM] Starring several presets quickly can lose a favorite (`src/views/settings/VisualizerConfig.vue:436-441`). `toggleFavorite` builds the new list from `favoritesPref` at click time, but the preference queue only applies a write when its turn comes. If you star a third preset while the first save is still in flight, the second queued list is built from stale preferences, and the third write then overwrites the second pick. Please do the toggle inside `updateUserPreferences`, using the preferences as they are when the write runs.",
+  "inline": [
+   {
+    "file": "src/views/settings/VisualizerConfig.vue",
+    "line": 439,
+    "body": "[PROBLEM] This list is built from `favoritesPref` at click time, but the write is queued. Starring a third preset while an earlier save is in flight builds on stale preferences and drops the previous pick. Toggling inside the queued change fixes it:\n\n```ts\nconst toggleFavorite = (name: string) => {\n  void updateUserPreferences((current) => ({\n    ...current,\n    visualizer_favorites: toggleFavoriteName(\n      (current.visualizer_favorites as string[] | undefined) ?? [],\n      name,\n    ),\n  }));\n};\n```",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: quick starring can lose a favorite because the toggle is computed before its queued write runs. Everything else is minor or rejected, and there is no spec."
+ },
+ "request_id": "frontend-2615-push-00f64936acb9",
+ "seconds": 84.013066761,
+ "credits": 40.98874
+}
