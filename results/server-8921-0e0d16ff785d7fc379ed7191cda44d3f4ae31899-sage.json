@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0e0d16ff785d7fc379ed7191cda44d3f4ae31899",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 650,
+   "explanation": "`add_playlist_tracks` calls `_resolve_song_info` once per track. Track item_ids are QQ mids, so each one costs a separate `get_detail` request to the rate-limited QQ API, and adding N tracks sends N+1 requests. Tracks that fail to resolve are then skipped with only a warning.",
+   "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or bound the calls \u2014 never turn an N+1 against a rate-limited provider API into an N-wide burst.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 311,
+   "explanation": "Search results, recommendation rows (lines 262-285) and similar artists/tracks (lines 717, 733) drop items that fail to parse through `suppress(InvalidDataError, TypeError, ValueError)` and never log them. Playlist tracks and library sync report these failures, so a change in QQ's response shape would leave these listings empty with no trace of why.",
+   "principle": "MUST never silently swallow errors or anomalous data \u2014 let it propagate or raise; don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 812,
+   "explanation": "`_run_with_session` takes a coroutine that was already created. When `_ensure_valid_credential` raises, or the throttler raises `RateLimited` during the 30 s cooldown, that coroutine is never awaited or closed, so Python logs 'coroutine was never awaited' warnings. Pass a callable instead, or close the coroutine on failure.",
+   "principle": "Prefer the simplest solution that works and keeps the code maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 158,
+   "explanation": "The `get_config_entries` docstring describes internals: where authentication happens and that quality is the only real option. It does not tell the caller what the method returns.",
+   "principle": "MUST write caller-facing docstrings (what the method does, not its internals).",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 211,
+   "explanation": "The comment 'so legacy configs gain refresh fields' explains why the code exists in terms of older configs, not what the current code does. It also makes every provider start write the setup data again.",
+   "principle": "Comment only complex blocks and describe current behavior, never change history.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "Beyond the template, the description adds a long bullet list of internal changes and a separate 'Search detail' section explaining the root cause. It should be a few sentences, in the author's own words, on what changed.",
+   "principle": "MUST keep the PR description short, specific, and in your own words, using the PR template as-is without adding extra sections.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+  }
+ ],
+ "request_id": "server-8921-push-0e0d16ff785d",
+ "seconds": 175.901957734,
+ "credits": 106.4044
+}
