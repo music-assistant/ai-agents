@@ -1,0 +1,122 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3f41e81869ff5397396c380752ab324e887796cd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Each collection is fetched with limit PREVIEW_SIZE + 1 and no offset, and the current book is then filtered out. In a series longer than six books, readers on book six or later never get a link to the next volume, which is the main use case the PR describes.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 125
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The watcher is about 50 lines and only this component uses it. The rule in the standards is about shared or heavy logic, so moving it into a named function or composable would be a tidy-up, not something to fix before merge.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 105
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The series line reads as hero metadata rather than a content row, and it doesn't copy any shared detail block. Adding it to audiobookRows so users can hide it would be nice, but it isn't required.",
+    "file": "src/views/AudiobookDetails.vue",
+    "line": 5
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "useShortcuts.ts:46 already defines the same constant. Sharing one copy would be cleaner, but it does no harm.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 89
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The watch key now covers only this book's memberships, so a sync that adds another volume doesn't refresh the preview until the page is reopened. That is rare and harmless.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 106
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The series section caused layout jumps: it appeared late and was cleared on every new collections array.",
+    "raised_by": [
+     "pullreview-6312537627",
+     "review-4898231946"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Failed collection requests were dropped silently. Only not-found should stay quiet; other errors should show a toast.",
+    "raised_by": [
+     "pullreview-6312537627",
+     "review-4898231949"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Series requests re-ran on every playback progress update because the watcher depended on a new memberships array.",
+    "raised_by": [
+     "pullreview-6314002423",
+     "review-4899391425"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ProjectProcrastinator! This review covers the changes since the last one. The watcher now uses a stable key built from the series memberships, so playback progress updates no longer re-request the collections or repeat error toasts, and the new test covers this. That earlier requested change is fixed. One thing remains in how the other volumes are picked.\n\n**Requested changes**\n\n1. [PROBLEM] The preview always fetches the first six books of each collection and drops the current one (`src/components/audiobook/AudiobookSeries.vue:125`). In a series longer than six books, someone reading book six or later never sees a link to the next volume, which is the main point of this feature. Show the volumes around the current book instead, for example by setting the offset from the current book's position in the collection.",
+  "inline": [
+   {
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 125,
+    "body": "[PROBLEM] With no offset, this always returns the first six books of the series. Readers on book six or later of a longer series never get a link to the next volume. Show the volumes around the current book instead.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The earlier watcher issue is fixed. One problem remains: the volume preview never shows the next book for readers past the sixth volume."
+ },
+ "request_id": "frontend-3620-push-3f41e81869ff",
+ "seconds": 90.98556414499998,
+ "credits": 45.41594
+}
