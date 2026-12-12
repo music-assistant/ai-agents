@@ -6,12 +6,12 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Confirmed in the code: `update_config` only re-resolves the toggles for each queue and never calls `_remove_upcoming_autoplay_items`. A queue that follows the global default therefore keeps its upcoming Autoplay tracks when an admin turns the default off, which goes against README line 512. This only happens on an uncommon admin action, and the Autoplay tracks stay behind the user's own, so it counts as minor.",
+    "reason": "update_config only re-resolves the toggles for queues that follow the global default and never calls _remove_upcoming_autoplay_items. Turning the global default off leaves the upcoming Autoplay tracks in place, while the per-queue paths (set_autoplay, set_repeat) remove them. It's a narrow admin path, so it stays minor.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 390
    }
@@ -19,7 +19,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Pin a released music-assistant-models that has `QueueItem.added_by_autoplay` in pyproject.toml and requirements_all.txt.",
+    "point": "Pin music-assistant-models to a release that has QueueItem.added_by_autoplay (models#516) in pyproject.toml and requirements_all.txt.",
     "raised_by": [
      "pullreview-6313444173",
      "review-4898988747"
@@ -30,7 +30,7 @@
     "status": "addressed"
    },
    {
-    "point": "Bump API_SCHEMA_VERSION for the new `added_by_autoplay` field sent to clients.",
+    "point": "Bump API_SCHEMA_VERSION for the new QueueItem.added_by_autoplay field.",
     "raised_by": [
      "pullreview-6313444173"
     ],
@@ -46,7 +46,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! With Autoplay on, tracks you add now play before the tracks Autoplay lined up. Autoplay marks its own tracks with `added_by_autoplay`. Shuffle and \"move to end\" keep the user's tracks in front of the Autoplay ones. Turning Autoplay off, or repeat on, removes the Autoplay tracks still to play. Both earlier requested changes are fixed: the models pin is now 1.1.263 and `API_SCHEMA_VERSION` is 133. The queue logic is clean and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! With Autoplay on, tracks you add now play before the tracks Autoplay has already lined up. Autoplay marks its own tracks with `added_by_autoplay`. Shuffle and \"move to end\" keep your own tracks in front of the Autoplay ones. Turning Autoplay off, or repeat on, removes the Autoplay tracks still to play. The models pin is 1.1.263 and `API_SCHEMA_VERSION` is 133. The queue logic is clean and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -62,9 +62,9 @@
     "draft": null
    }
   },
-  "summary": "Both earlier requested changes (models pin and schema bump) are fixed. The only new finding is minor: turning off the global Autoplay default keeps upcoming Autoplay tracks."
+  "summary": "Both earlier requested changes are fixed. The only new finding is a minor gap: turning off the global Autoplay default doesn't remove upcoming Autoplay tracks."
  },
- "request_id": "server-8929-issue-7654584301",
- "seconds": 34.068408231000035,
- "credits": 29.3204
+ "request_id": "server-8929-push-e3b9aa4a7ed5",
+ "seconds": 36.369002823,
+ "credits": 28.05648
 }
