@@ -1,0 +1,31 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f46bd99c14106fa4f2662a739784798631dd8e0e",
+ "findings": [],
+ "earlier": [
+  {
+   "point": "The shared audiobooks controller handled a legacy Audible description quirk (the reset in _update_library_item and the NOT IN ('', 'None') check in the sync-details query) instead of a migration or the provider.",
+   "status": "fixed",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 1479
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "The has_description check is now a plain IS NOT NULL. The new schema 77 step removes the empty and 'None' descriptions only from Audible audiobook rows, so other providers' books keep the earlier meaning.",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 759
+  },
+  {
+   "fact": "DB_SCHEMA_VERSION goes from 76 to 77 and the new step runs for prev_version <= 76, so existing databases run it once. It skips invalid JSON and missing tables, so it cannot raise.",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 2244
+  }
+ ],
+ "unread": [],
+ "summary": "The legacy Audible description handling moved out of the shared controller into a guarded schema 77 migration with the right version bump. No new issues.",
+ "request_id": "server-8926-push-f46bd99c1410",
+ "seconds": 45.96966795200001,
+ "credits": 29.7948
+}
