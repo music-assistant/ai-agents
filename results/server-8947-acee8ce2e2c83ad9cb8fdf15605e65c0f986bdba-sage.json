@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "acee8ce2e2c83ad9cb8fdf15605e65c0f986bdba",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2204,
+   "explanation": "The startup migration is re-registered on every start and repeats every 24 hours while errors remain. Track entries that are not in the library, or are on another album, never get a year, so every run repeats up to two library lookups per provider mapping for each such entry in every playlist. Large playlists of non-library tracks will therefore cause thousands of DB queries on every start, not the one-time update the description promises. Mark entries that were already checked, or limit the backfill so it runs once.",
+   "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or bound the calls.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  }
+ ],
+ "request_id": "server-8947-issue-7661998615",
+ "seconds": 84.07909715699998,
+ "credits": 38.55662
+}
