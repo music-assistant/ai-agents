@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "36974d6da4f3ff5259340f46ca110017b0e50b31",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/PlayerOSD/useFullscreenQueue.ts",
+   "line": 109,
+   "explanation": "`autoplayStart` is only found once the page holding the first Autoplay item is loaded. Take a queue whose picked items run well past the loaded window, for example a large playlist added in front of earlier Autoplay tracks. Until the user scrolls down to that page, the \"Up next\" count includes the Autoplay items and the footer is shown, and both change once the page loads.",
+   "fix": "Accept this as a known limit, or have the server send the index where the Autoplay items start on the queue so the section doesn't depend on which pages are loaded."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/queue_sections.ts",
+   "line": 51,
+   "explanation": "If the user drags an Autoplay track up between picked tracks and the item keeps `added_by_autoplay`, the section opens there. The picked tracks after it are then dimmed, left out of \"Playing from\" and dropped from the Up next count. I couldn't tell from this repo whether the server clears the flag when an item is moved.",
+   "fix": "Have the server clear `added_by_autoplay` when an item is moved in front of picked items, or start the section only after the last picked item."
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": null,
+   "explanation": "The PR changes the UI but its description has no before and after screenshots, which `CLAUDE.md` asks for on every UI change.",
+   "fix": "Add before and after screenshots at desktop and phone width."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No `.vue` or `.ts` file still uses the deleted `QueueModeBanner`, the `queueModeBannerCollapsed` preference, or the removed translation keys (`settings.configure`, `autoplay_on_*`, `autoplay_off_*`, `autoplay_dynamic_*`).",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreenHeaderControls.vue",
+   "line": 318
+  },
+  {
+   "fact": "`added_by_autoplay` is optional on `QueueItem`, so existing fixtures and callers that build queue items without it still type-check. Those items count as picked.",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 1610
+  },
+  {
+   "fact": "`useFullscreenQueue` only adds return values. Its one consumer, `PlayerFullscreen.vue`, and the mock in `PlayerFullscreen.test.ts` are both updated.",
+   "file": "src/layouts/default/PlayerOSD/useFullscreenQueue.ts",
+   "line": 461
+  }
+ ],
+ "unread": [],
+ "summary": "The new queue sections look sound, with no blocking problems. There are three minor points: the Autoplay section depends on which pages are loaded, dragged Autoplay items may dim picked tracks, and the description has no screenshots.",
+ "request_id": "frontend-3621-issue-7653828380",
+ "seconds": 125.262907375,
+ "credits": 62.41388
+}
