@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4ba92f49f1e77ab4103f97148ec57ba082f0cdcc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 302,
+   "explanation": "Only an answer to the SRV question counts as confirmation, but the browser only follows the speaker again once the PTR record is back. A device that answers SRV and not the PTR question would keep its player without the browser following it, so when it is later switched off no Removed event would come. I can't settle from reading whether real AirPlay devices ever answer that way.",
+   "fix": "Also wait for a fresh PTR record pointing at the name before returning True, or check the cache for it afterwards."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "_MdnsAnswerListener now ignores expired records. Its only other user is _async_confirm_mdns_services, which the cache replay uses. There an expired record (a goodbye) counting as an answer would have replayed a service that is gone, so ignoring it only makes the replay stricter.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 537
+  },
+  {
+   "fact": "The confirm step only runs for a Removed RAOP record of a registered player. Removals for speakers in a set and for _airplay._tcp goodbyes take the earlier branches unchanged, and a device that doesn't answer still reaches the old unregister path.",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 505
+  }
+ ],
+ "unread": [],
+ "summary": "The fix checks a speaker directly at its own address before dropping it and is covered by tests. No schema numbers change and none need a bump. One optional point: the confirmation only checks the SRV answer, not that the PTR record came back.",
+ "request_id": "server-8936-issue-7657017255",
+ "seconds": 193.43933190400003,
+ "credits": 64.61106
+}
