@@ -673,6 +673,13 @@ def test_an_author_who_confirms_and_marks_ready_after_the_bots_draft_isnt_asked_
     assert all(planned.is_note(i) for i in planned.after_talk(planned.plan(KEY, f), f))
 
 
+def test_talk_after_the_review_read_the_conversation_holds_the_ask_though_the_entry_was_saved_later():
+    f = talk(facts(hardware=NEEDED, answer={"triage": triage(), "spec": []}, comments=[at(say("zed", "Tested on my Nest Mini."), BEFORE)]))
+    assert not any(planned.is_note(i) for i in planned.after_talk(planned.plan(KEY, f), f))
+    read_earlier = {**f, "entry": {**f["entry"], "talk_at": "2026-12-05T08:00:00Z"}}
+    assert held_for(read_earlier) == [("ask hardware", planned.AFTER_TALK)]
+
+
 def test_a_maintainers_hold_after_the_entry_stops_the_ask_and_the_offer():
     f = talk(facts(hardware=NEEDED, answer={"triage": triage(board={"fit": "new"}), "spec": []},
                    comments=[at(say("alice", "Please hold this until the release."), AFTER)]))

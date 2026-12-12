@@ -76,6 +76,8 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
     legs in forced, which are left out whatever they hold."""
     repo, number = request["repo"], request["pr"]
     triage = os.environ["GITHUB_REPOSITORY"]
+    # Talk after this the review didn't read
+    talk_at = pr.clock().strftime("%Y-%m-%dT%H:%M:%SZ")
     talk = rg.load_talk(request, token)
     pull = talk["pull"]
     head, base = pull["head"]["sha"], pull["base"]["ref"]
@@ -144,7 +146,7 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
             **({"schema": schema} if repo == "server" else {}),
             # A push whose own patches are those of the last full review: only the base was merged in
             "base_only": request["action"] == "push" and change is not None and not change["own"],
-            "backport_applies": backport}
+            "backport_applies": backport, "talk_at": talk_at}
 
 
 def reusable_legs(triage, repo, number, head, request, token, forced):

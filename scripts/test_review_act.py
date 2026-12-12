@@ -319,6 +319,12 @@ def test_a_judge_that_failed_posts_the_fixed_line_without_its_text(gh, monkeypat
     assert entry(gh)["judge"] == "timeout" and entry(gh)["verdict"] is None
 
 
+@pytest.mark.parametrize("talk_at, kept", [("2026-12-12T16:09:06Z", True), ("soon", False), (None, False)])
+def test_the_entry_keeps_when_gather_read_the_conversation(gh, talk_at, kept):
+    act(gh, artifact(talk_at=talk_at))
+    assert entry(gh).get("talk_at") == (talk_at if kept else None)
+
+
 def test_the_entry_names_the_full_head_for_the_next_incremental_review(gh):
     assert act(gh, artifact(("problem", 2, "Nothing guards it."))) == "done"
     log = gh.responses["server-1"]
