@@ -1,0 +1,124 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "62ad650c5387b4af8776765f6e247bb0ef842693",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The re-keying runs for any provider report of a library audiobook that has a timestamp and a resolved user, not only Audible imports. Audiobookshelf's book sync (audiobookshelf/__init__.py:2138) meets all of these conditions. When the listener's newest row is keyed to a provider folder, the update goes to that row. Library listings (audiobooks.py:117) and the playlog part of get_resume_position (controller.py:2575) still read the library row, so they show the older progress. Only the Audible paths are tested.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 2243
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "mark_item_unplayed only deletes the row keyed by the reference it gets, so a re-keyed provider row can survive a reset. Provider-folder rows were already left behind like this before the PR, and it only happens when such a row is the newest one, so it counts as minor.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 2347
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The provider only reads queue state and never changes it, and deezer/streaming.py:539 already does the same. The earlier request to simplify the sync already covered the queue scans, and the PR has since cut them down to a single check.",
+    "file": "music_assistant/providers/audible/__init__.py",
+    "line": 317
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The completion point (duration - min(60, duration//10)) differs from the tracker's audiobook rule (duration - 60, playback_tracker.py:1193) for short books. That is a small inconsistency.",
+    "file": "music_assistant/providers/audible/__init__.py",
+    "line": 306
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The hourly job pages through the user's own library in throttled batches of 25 at LOW priority. The usage policy allows that, so an opt-out setting is only a nice-to-have.",
+    "file": "music_assistant/providers/audible/__init__.py",
+    "line": 95
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment saying the playlog is keyed by the identity the caller referenced is no longer true for imported audiobooks, and the docstring doesn't mention that reports for a removed listener are dropped.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 2186
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The provider must not query DB_TABLE_MEDIA_PROGRESS directly. It should go through mark_item_played, and any alias/speed handling belongs in the controller.",
+    "raised_by": [
+     "pullreview-6312553796",
+     "review-4898245668"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Simplify the sync: drop the module-level lock map, the repeated owner and playing checks and the checkpoint cache, and use a plain mark_item_played call with the Audible timestamp.",
+    "raised_by": [
+     "pullreview-6312553796",
+     "review-4898245673"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @ProjectProcrastinator! This adds an hourly import of Audible listening positions, so books started in the Audible app show up in the In Progress row. The import pages through the user's own library in throttled batches and reports progress through `mark_item_played` with Audible's timestamp. The provider no longer reads the progress table directly, and the extra locks, owner checks and checkpoint cache are gone. Thanks for simplifying it. One thing in the shared controller path still needs attention.\n\n**Requested changes**\n\n1. [PROBLEM] The new playlog re-keying in `mark_item_played` (`music_assistant/controllers/music/controller.py:2243`) applies to every timestamped provider report of a library audiobook, not only the Audible import. Audiobookshelf's book sync meets the same conditions. When the listener's newest row is keyed to a provider folder, that sync now writes there. Library listings and the playlog part of `get_resume_position` still read the library row, so they show older progress. Please limit this to the case that needs it, or make sure every reader follows the chosen row, and add a test for an existing sync provider (e.g. Audiobookshelf).",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 2243,
+    "body": "[PROBLEM] This condition matches any provider report of a library audiobook that has a timestamp, including Audiobookshelf's sync, not only the Audible import. When the newest row is keyed to a provider folder, the update lands there, while library listings and the playlog lookup in `get_resume_position` keep reading the library row. Please scope this narrowly, or make the readers follow the chosen row, and cover an existing sync provider in a test.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the shared re-keying of audiobook progress also changes where other providers' syncs store their progress. Both earlier requests are now addressed."
+ },
+ "request_id": "server-8924-push-62ad650c5387",
+ "seconds": 142.19749380299993,
+ "credits": 59.9601
+}
