@@ -138,7 +138,7 @@ def offer_text(pull, triage, titles):
 
 def _hardware(facts, triage, pull, head):
     hardware = (facts["entry"] or {}).get("hardware") or {}
-    if not hardware.get("needed") or hardware.get("ok") or pull.get("draft"):
+    if not hardware.get("needed") or hardware.get("ok") or pull.get("draft") or not _person(pull["user"]):
         return []
     device = triage.get("device") or "device"
     drafted_by = [e["actor"]["id"] for e in facts["timeline"] if e.get("event") == "convert_to_draft" and e.get("actor")]
