@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bc2444e21f6f2077a7e69192af20cb054ce5f091",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1650,
+   "explanation": "Any empty first batch of a play now triggers a second full fill, not only one emptied by a rate limit. A dynamic source that has nothing to offer, or whose tracks are all filtered by recency, now makes two rounds of lookups to the services before 'No playable items found' is raised.",
+   "fix": "Only fill again when a call in the first batch actually gave up on a rate limit, for example by having the context record it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1632,
+   "explanation": "The docstring of the private `_fill_rebuilt_pool` has several lines and a parameter list, and so does the one on `_give_up_unretried` in throttle_retry.py. The team guidelines ask for a one-line docstring on private methods.",
+   "fix": "Cut each to a single line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The `_raise_on_cooldown` change and the new give-up branch only apply while `_SKIP_RATE_LIMIT_WAITS` is set. It defaults to False, so every other throttler caller, including ard_audiothek's `foreground_waits_out_cooldown=False`, behaves as before.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 61
+  },
+  {
+   "fact": "The only code that sets the context is `_fill_rebuilt_pool`, and only for PLAY/REPLACE. Refills (`_fill_dynamic_tracks`) and add/next still wait out the rate limit.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1644
+  },
+  {
+   "fact": "Calling `ManagedPool.fill` twice is safe: a failed fetch of a finite source is not stored, and dynamic fetch errors are suppressed. An empty first fill therefore leaves no state behind that would change the retry.",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 316
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier point about an empty first batch failing the play is now fixed by a second fill that waits. Two minor points remain: an empty batch refetches even when no rate limit caused it, and two private docstrings are longer than the guidelines allow. No schema bump is needed.",
+ "request_id": "server-8938-issue-7657826387",
+ "seconds": 77.67483566199999,
+ "credits": 46.5632
+}
