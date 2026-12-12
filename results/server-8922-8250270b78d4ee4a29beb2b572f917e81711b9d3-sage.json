@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8250270b78d4ee4a29beb2b572f917e81711b9d3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 309,
+   "explanation": "`_library_item_needs_update` should only answer whether an update is needed, but here it also rewrites `prov_item.metadata.collections`. So the stored data now depends on a check function having run first. Any other path that saves this item without calling the check skips the 'keep the known volume number' merge.",
+   "principle": "A method should do one thing, and a check should not change its inputs. Put the collection merge in parsing or in the update step, not in the update check.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2392#discussion_r2340846156"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 279,
+   "explanation": "`collections_changed` is added to the shared `AudiobookSyncDetails`, but only the Audible override calls it. `_sync_library_audiobooks` in `models/music_provider.py`, which already checks `authors_narrators_changed` and `resume_point_changed`, never checks it. Audiobookshelf, BookOrbit and local files also set collections, so their existing books still never pick up a series change on sync.",
+   "principle": "Fix a problem where it belongs: shared sync change detection goes in the core sync loop next to the other `*_changed` checks, not in one provider's override.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 645,
+   "explanation": "This changes core `_update_library_item` for every audiobook provider. A sync update with no resume point no longer runs `_set_playlog`, so its cleanup of provider-keyed progress rows ('we always prefer the library playlog entry') stops running. That is a change to shared playlog behaviour that the series feature doesn't need, and it is tested only from the Audible tests.",
+   "principle": "Keep pull requests small and single-purpose. Move unrelated changes to core behaviour into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 301,
+   "explanation": "The docstring describes an internal detail (keeping volume numbers when a regional catalog is incomplete). It should say what the method returns to the caller.",
+   "principle": "Docstrings tell the caller what the method does, not how it works inside.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8922-push-8250270b78d4",
+ "seconds": 211.42586114,
+ "credits": 103.75418
+}
