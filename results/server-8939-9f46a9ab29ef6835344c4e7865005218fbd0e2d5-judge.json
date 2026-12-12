@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The 0x10000 bit is new in SQLite 3.46, but older versions ignore it without an error and still run the 0x02 analysis on the tables the connection has used, so nothing breaks. Tables used later get their statistics in the daily cleanup and the optimize on close. Startup can't fail either, since a sqlite3.Error is caught at controllers/music/database.py:296-299. The add-on build ships 3.46.1, so only rare installs on an old SQLite get less benefit.",
+    "reason": "The Docker and add-on images are built on Debian trixie, which ships SQLite 3.46.1, so the 0x10000 flag works in normal installs. On SQLite 3.34\u20133.45 the flag is ignored: startup only skips tables this connection hasn't queried yet, which is how things worked before this PR. The maintenance run after a sync still analyzes the tables that sync wrote to, so nothing gets worse. A note in the code would be enough.",
     "file": "music_assistant/helpers/database.py",
     "line": 585
    }
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This refreshes SQLite's query planner statistics at startup, after a library sync and in the daily database cleanup, using `PRAGMA optimize` so only tables with missing or outgrown statistics are analyzed. A failure at startup is caught and logged, the music controller README describes the new behaviour, and tests cover both the startup and the maintenance path, plus the helper itself.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This refreshes SQLite's query planner statistics at startup, after a library sync and in the daily database cleanup. It uses `PRAGMA optimize`, so only tables whose statistics are missing or out of date are analyzed. If the refresh fails at startup, the error is caught and logged. The music controller README describes the new behaviour, and tests cover the startup path, the maintenance path and the helper itself.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -39,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "A focused bug fix that keeps the query planner statistics fresh, with tests and a README update. One finding, about older SQLite versions, was downgraded to minor because those versions degrade gracefully."
+  "summary": "No changes are needed. One finding about older SQLite versions was downgraded to minor: on those versions startup just keeps the old behaviour, and the maintenance run after a sync still refreshes the statistics."
  },
- "request_id": "server-8939-issue-7657648986",
- "seconds": 124.590694982,
- "credits": 54.99126
+ "request_id": "server-8939-push-9f46a9ab29ef",
+ "seconds": 32.34230692899999,
+ "credits": 23.05864
 }
