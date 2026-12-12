@@ -1,4 +1,4 @@
-# Compare, 2026-12-11 23:20 UTC
+# Compare, 2026-12-12 00:43 UTC
 
 - PRs compared: 58
 - Carried over: 24
@@ -73,7 +73,6 @@
 | server#8908 | attention_since | 2026-12-11T16:04:23Z | - |
 | server#8908 | badges | hardware: no-position case untested | - |
 | server#8911 | badges | unresolved conversations? | - |
-| server#8912 | reviewed_head_sha | f8bff68604688bd17a274f38221328f2cdc81baf | 8364548ffcd63f70ed6cf0342511a12143d2dadd |
 | server#8912 | badges | maintainer merges | first-time contributor |
 | server#8913 | badges | S2 untested on hardware | - |
 
@@ -90,7 +89,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- server#8914
 
 ## Only here
 
@@ -99,11 +97,13 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
+- mobile-app#1536
 - models#497
 - models#498
 - models#499
 - models#500
 - models#513
+- models#515
 - server#8061
 - server#8120
 - server#8261
@@ -197,3 +197,5 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8907
 - server#8910
 - server#8915
+- server#8917
+- server#8918
