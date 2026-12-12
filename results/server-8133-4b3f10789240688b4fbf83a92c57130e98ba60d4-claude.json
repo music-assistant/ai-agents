@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4b3f10789240688b4fbf83a92c57130e98ba60d4",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1408,
+   "explanation": "When few or no tracks have a `release_date`, which is common for streaming libraries, the loop does not stop early. It reads the whole library 500 full tracks at a time on every evaluation, and only then returns an empty or short list. In large libraries this makes dynamic playlist refreshes and rule previews slow.",
+   "fix": "Cap the number of pages read, for example at FETCH_LIMIT rows in total, or stop once a fixed number of rows have been scanned."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only smart_playlist code changes. `_get_library_tracks` is private to the provider, and every call site in `_evaluate_and` and `_evaluate_or` passes the new year arguments. When neither year is set, the method takes the old single-query path unchanged.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1394
+  }
+ ],
+ "unread": [],
+ "summary": "The track release year rule is implemented cleanly. Stored rules still load, and no schema bump is needed because both schema numbers are unchanged and nothing requires one. Maintainers suggested holding the PR until track release dates can come from MusicBrainz for streaming sources; that decision is theirs, and the only code point is the unbounded paging.",
+ "request_id": "server-8133-push-4b3f10789240",
+ "seconds": 60.080765302,
+ "credits": 31.84994
+}
