@@ -6,19 +6,19 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This only happens when one audiobook is mapped to different editions (different item IDs) across accounts, which is rare. It isn't a regression: on dev the discovered mapping was asked first, and now an unrelated edition comes first, so the library copy wasn't asked first before either. Unrelated editions keep their order relative to each other, as the comment says.",
+    "reason": "Demoting a discovered same-edition mapping can only let another edition's mapping go first when one audiobook has three or more mappings across editions and accounts. This is rare, and no worse than before the PR, where the discovered mapping was also asked first. Unrelated editions keep their relative order, as the code comment says. The library copy still goes first in the common case, and every mapping stays as a fallback.",
     "file": "music_assistant/controllers/music/controller.py",
-    "line": 2544
+    "line": 2546
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The core controller named the \"audible\" provider domain. Use a generic sort-key preference for an available library copy instead.",
+    "point": "The core controller shouldn't name the Audible provider domain; prefer an available library copy through a generic sort key instead.",
     "raised_by": [
      "pullreview-6312577413",
      "review-4898266821"
@@ -33,7 +33,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @ProjectProcrastinator!\n\nThis PR changes how the resume position of an audiobook is looked up when it is mapped to several accounts. If another account has an available library copy of the same edition, a discovered mapping now goes after it. A pinned source still comes first, and the other accounts stay as a fallback. The earlier request is fixed: the controller no longer names the Audible domain, and the preference is now a generic sort key. The parametrized regression test covers the edge cases well.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @ProjectProcrastinator!\n\nThis review covers the changes since the last review, and the code hasn't changed since then. The PR makes the resume lookup for an audiobook mapped to several accounts ask an available library copy of the same edition before a discovered mapping. A pinned source still goes first, and the other accounts stay as a fallback. The earlier request is still fixed: the controller doesn't name a provider domain, and the parametrized regression test covers the edge cases well.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -49,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "A generic fix that tries an available library copy of an audiobook first when looking up its resume position; the earlier provider-naming problem is fixed. Only a minor edge case remains, so it is almost ready."
+  "summary": "No code changes since the last review. The one new finding is a rare multi-edition ordering edge case, downgraded to minor, and nothing needs to change."
  },
- "request_id": "server-8927-push-b4e0fd2a91e5",
- "seconds": 41.44396179800003,
- "credits": 19.55564
+ "request_id": "server-8927-refresh-b4e0fd2a91e5-2612121859",
+ "seconds": 38.43048031400001,
+ "credits": 21.7204
 }
