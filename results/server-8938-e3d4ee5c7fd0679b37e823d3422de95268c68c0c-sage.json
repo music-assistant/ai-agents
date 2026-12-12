@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e3d4ee5c7fd0679b37e823d3422de95268c68c0c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1559,
+   "explanation": "Inside `without_rate_limit_waits`, a play's whole first batch can fail because of a rate limit. Examples are a dynamic playlist, a finite source, or the seed lookup during an active cooldown. `_fetch_dynamic` and `_materialize` hide that error, so the play fails right away with the generic \"No playable items found\" error. Before this change the same play waited out the limit and started, and the new test `test_a_play_whose_batch_is_rate_limited_away_fails_at_once` makes the misleading error the expected result. When the batch ends up empty, raise the rate limit error, or wait as before.",
+   "principle": "Never silently swallow errors or collapse failures into a silent default; let the real error propagate so the user sees the actual cause.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  }
+ ],
+ "request_id": "server-8938-issue-7657636959",
+ "seconds": 127.92978369600002,
+ "credits": 84.12348
+}
