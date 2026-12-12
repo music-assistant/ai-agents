@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "379d2d37afbf7db91d89b5a5e0ee73d0d47f1645",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new early return in mark_item_played only fires when both userid and provider_instance_id are passed. Only the new import_audiobook_progress passes both. Every other provider sync (Audiobookshelf, gPodder, Overcast, BookOrbit) passes only provider_instance_id, and queue callers pass only userid, so none of them reach it.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2255
+  },
+  {
+   "fact": "Choosing the most recent playlog row applies only inside import_audiobook_progress. mark_item_played still keys every other report by the reference its caller passes, and the new test confirms that a provider sync still writes to the library row.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2160
+  },
+  {
+   "fact": "The shared _fetch_last_position parser change reaches only Audible's own get_last_position and get_audible_resume_position. Both still return 0 or raise NotImplementedError when a position is missing or has been reset, as before.",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1018
+  }
+ ],
+ "unread": [],
+ "summary": "The hourly Audible progress import pages through the user's own library in throttled, low-priority batches and reports through a scoped controller method. The reset handling now has tests, and I found no new problems in the code, its callers or the schema numbers.",
+ "request_id": "server-8924-push-379d2d37afbf",
+ "seconds": 116.74856279,
+ "credits": 66.3588
+}
