@@ -39,5 +39,74 @@
   },
   "open_points": [],
   "backport_applies": false
+ },
+ {
+  "request_id": "server-8921-push-abee22b365dd",
+  "attempt": 1,
+  "time": "2026-12-12T11:15:45Z",
+  "action": "push",
+  "requested_by": "",
+  "head_sha": "abee22b365dd2928c1fb906afc07953976614bdf",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": null,
+   "mode": "full"
+  },
+  "still_open": [
+   "[critical] music_assistant/providers/qqmusic/__init__.py:1078: remove_playlist_tracks reads only page 0 (200 tracks), so removals at later positions do nothing and still look successful. It also reads through a cache that keeps expired copies. Music Assistant clears that cache after its own edits (f",
+   "[problem] music_assistant/providers/qqmusic/__init__.py:1085: _resolve_song_info calls song.get_detail once for every mid in add and remove. Removal already has the playlist payload, which holds each song's id and type.",
+   "[problem] music_assistant/providers/qqmusic/__init__.py:384: Recommendation payloads go into a hand-built dict with a TTL instead of use_cache or mass.cache. That breaks the recorded standard on caching.",
+   "[critical] music_assistant/providers/qqmusic/__init__.py:327: _run_with_session only caps concurrency with Semaphore(4) and has no throttler. The usage policy forbids unthrottled API calls, and the maintainer already asked for about 2 requests per second.",
+   "[problem] music_assistant/providers/qqmusic/__init__.py:352: _translate_qq_exception has no case for code 2001 or the SDK's rate-limit error. Both become a generic ResourceTemporarilyUnavailable, so the provider never backs off. The maintainer already raised this.",
+   "[problem] scripts/lint_baselines/private_methods_not_last.txt:4: The baseline is only for classes that predate the check, but the PR adds the new provider to it with 21 violations instead of moving private methods to the bottom.",
+   "[problem] music_assistant/translations/zh_CN.json:None: The diff edits many non-English locale files. Only en.json may be edited by hand; Lokalise syncs the rest. The maintainer already raised this."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "schema": {},
+  "hardware": {
+   "needed": false,
+   "ok": true
+  },
+  "open_points": [
+   {
+    "point": "Don't edit translation files other than en.json; translators handle the rest on Lokalise.",
+    "raised_by": [
+     "OzGav"
+    ],
+    "team": true
+   },
+   {
+    "point": "Rate limit API calls to about 2 requests per second.",
+    "raised_by": [
+     "OzGav"
+    ],
+    "team": true
+   },
+   {
+    "point": "Handle and respect QQ's rate-limit responses (code 2001, RatelimitedError).",
+    "raised_by": [
+     "OzGav"
+    ],
+    "team": true
+   },
+   {
+    "point": "Why is search_by_type replaced with general_search?",
+    "raised_by": [
+     "OzGav"
+    ],
+    "team": true
+   }
+  ]
  }
 ]
