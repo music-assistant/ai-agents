@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "32dbbaf5411ee100c32cfec5d248ffb5d4e7b059",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/audiobook/AudiobookSeries.vue",
+   "line": 114,
+   "explanation": "The math that picks the volumes around the current book is a pure function inside the component's watcher. The project standards ask for pure functions to live in `src/helpers/` with a test next to them. The edge cases (first book, last book, book not found, short series) are only tested indirectly through a full mount.",
+   "fix": "Move the start/slice calculation into a helper such as `src/helpers/series.ts` and add a small colocated test for those edge cases."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`refreshProgress` became `refreshBook` but stays internal to the composable, and its only output, `{ itemDetails }`, is unchanged. Callers such as `AudiobookDetails.vue` see no API change. The playlog-revision check still guards `playState`, so newer listening progress is never overwritten.",
+   "file": "src/composables/useAudiobookDetails.ts",
+   "line": 82
+  },
+  {
+   "fact": "Calling `getAudiobookCollection` with limit 0 returns the whole collection. The existing collection page relies on the same call for its full snapshot. The new component only reads the user's own library this way and never sends requests to a music service.",
+   "file": "src/composables/useCollectionDetails.ts",
+   "line": 37
+  }
+ ],
+ "unread": [],
+ "summary": "Points from earlier reviews are all fixed in the current code. Volumes are picked around the current book, the watcher uses a stable key, the section keeps its space while loading, and errors other than not-found show a toast. One optional point remains: moving the volume-picking math into a tested helper.",
+ "request_id": "frontend-3620-push-32dbbaf5411e",
+ "seconds": 163.689225094,
+ "credits": 71.82222
+}
