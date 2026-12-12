@@ -8,74 +8,74 @@
     "ids": [
      "A1"
     ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The flag is only set when errors == 0. Filling the year never adds to errors, so a playlist entry that can never be resolved keeps the local year lookups running on later runs. This is a small efficiency point.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 2180
+   },
+   {
+    "ids": [
+     "B1"
+    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The non-strict compare does accept names one character apart, but the library track is looked up by the entry's own provider item ID, so it's normally the same recording on the same album. A Vol. 1 / Vol. 2 mix-up would need the same provider track linked to a different volume, which is rare. The only effect is a wrong year in display metadata. Using strict=True would be a cheap tightening.",
+    "reason": "The non-strict compare_strings check accepts names like 'Vol. 1' and 'Vol. 2'. But the library track is found by the entry's own provider track id, so its album is almost always the stored one. A different-album match is rare and only affects a displayed year. Strict matching would be a little safer.",
     "file": "music_assistant/providers/builtin/__init__.py",
     "line": 2214
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Instance-scoped lookups run first. The domain fallback is only reached when those miss, and the album-name check still has to pass before a year is taken. A different instance holding a different track under the same item ID and on the same-named album is not a plausible case in normal use.",
+    "reason": "The entry's own instance is tried first. Any match from the wider provider lookup must also be on an album with the same name, so an unrelated track from another instance can't realistically supply a wrong year.",
     "file": "music_assistant/providers/builtin/__init__.py",
-    "line": 2205
+    "line": 2204
    },
    {
     "ids": [
-     "A3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Music Assistant always writes a provider domain in #EXTPROV lines (playlists.py:1062-1065), so an empty domain only comes from a hand-edited file. Skipping an empty prov_ref is a cheap guard, but this is not a realistic failure in normal use.",
-    "file": "music_assistant/providers/builtin/__init__.py",
-    "line": 2207
-   },
-   {
-    "ids": [
-     "A4"
+     "B3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "All provider mappings of one entry resolve to the same library track, because a library track carries all its mappings. Checking further mappings would give the same album, so stopping early only saves lookups. The test test_startup_migration_ignores_year_of_another_album covers this intentionally.",
+    "reason": "Music Assistant always writes the provider domain into #EXTPROV lines. An entry with an empty domain only comes from a hand-edited file, which is not normal use.",
+    "file": "music_assistant/helpers/playlists.py",
+    "line": 1173
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "An entry's provider mappings all point to the same library track, so later lookups would return the same album. Stopping at the first hit is intended, and test_startup_migration_ignores_year_of_another_album covers it.",
     "file": "music_assistant/providers/builtin/__init__.py",
     "line": 2217
    },
    {
     "ids": [
-     "A5",
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helper's docstring is several lines long and has a parameter list, where the team's style asks for one line on private methods.",
-    "file": "music_assistant/providers/builtin/__init__.py",
-    "line": 2188
-   },
-   {
-    "ids": [
+     "B5",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The done flag is only saved after a run with no errors. Only unresolved entries add errors, and the migration already repeats on those, so the extra lookups are local DB reads that happen only in that edge case. Saving the flag whenever the run completes would close it.",
+    "reason": "The private helper's docstring has several lines and a parameter list. The guidelines ask for one line on private methods.",
     "file": "music_assistant/providers/builtin/__init__.py",
-    "line": 2180
+    "line": 2188
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The year backfill repeated library lookups on every start for entries whose track isn't in the library; make it run once.",
+    "point": "The year lookup repeated on every start for entries whose track isn't in the library; make the backfill run once.",
     "raised_by": [
-     "pullreview-6316218295",
      "review-4901248989"
     ],
     "settled_by": [
-     "review-4901269557"
+     "review-4901269557",
+     "review-4901286477"
     ],
     "status": "addressed"
    }
@@ -86,7 +86,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! On startup, the playlist repair now fills in the missing album year on track entries. It takes the year from the matching library track, only when that track is on the same album, and asks no music service. A config flag makes the backfill run once, after a clean run, which fixes the repeated lookups raised on the previous commit. The change stays inside the builtin provider and comes with focused tests.\n\nThis looks good. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! On startup, the playlist repair now fills in the missing album year on track entries. It takes the year from the matching library track, only when that track is on the same album, and asks no music service. A config flag limits the backfill to one clean run. The change stays inside the builtin provider and comes with focused tests.\n\nThis looks good. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -102,9 +102,9 @@
     "draft": null
    }
   },
-  "summary": "No critical issues or problems remain: the earlier point about repeated lookups is fixed by a run-once flag, and only minor points are left. No hardware test needed."
+  "summary": "A focused bug fix that fills in missing album years in playlist entries from the library; only minor points remain, and the earlier repeated-lookup problem is fixed."
  },
- "request_id": "server-8947-issue-7662149321",
- "seconds": 96.89886785999997,
- "credits": 42.35638
+ "request_id": "server-8947-issue-7662149589",
+ "seconds": 53.702225934,
+ "credits": 29.52938
 }
