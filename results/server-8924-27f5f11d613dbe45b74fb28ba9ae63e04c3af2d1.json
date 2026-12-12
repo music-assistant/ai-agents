@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "27f5f11d613dbe45b74fb28ba9ae63e04c3af2d1",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4468,
+   "explanation": "Discarding an unchanged position also discards its newer timestamp. If account A confirms the stored position at 12:00 and account B reports a different position from 11:00, B can overwrite A whenever the stored timestamp predates 11:00; preserve the newest report time for conflict resolution without changing the playlog ordering."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4463,
+   "explanation": "Updating only the newest matching row leaves older incomplete rows visible because `in_progress_items` filters out completed rows before returning results and does not deduplicate audiobook identities. When both library and provider rows exist, importing a completion can therefore leave the finished book in In Progress; resolve the latest identity before filtering for incomplete progress."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 516,
+   "explanation": "The final comprehension scans the entire account's positions without yielding, contrary to the repository's event-loop rule for library-sized listings. Apply the reset filter in the existing cooperative import loop or yield between entries."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 227,
+   "explanation": "The new persistent unplayed-reset behavior has no regression coverage. Add tests verifying that marking a book unplayed suppresses older reports in both hourly imports and playback resume lookups, while allowing newer Audible progress and leaving other accounts unaffected."
+  }
+ ],
+ "request_id": "server-8924-push-27f5f11d613d",
+ "seconds": 29.360242161000002,
+ "credits": 105.20508
+}
