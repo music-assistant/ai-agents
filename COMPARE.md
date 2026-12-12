@@ -1,9 +1,9 @@
-# Compare, 2026-12-12 08:24 UTC
+# Compare, 2026-12-12 09:21 UTC
 
-- PRs compared: 58
+- PRs compared: 59
 - Carried over: 24
-- Verdicts agreeing: 29, differing: 5
-- Statuses agreeing: 24, differing: 10
+- Verdicts agreeing: 29, differing: 6
+- Statuses agreeing: 25, differing: 10
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -75,10 +75,12 @@
 | server#8911 | badges | unresolved conversations? | - |
 | server#8912 | badges | maintainer merges | first-time contributor |
 | server#8913 | badges | S2 untested on hardware | - |
+| server#8920 | verdict | almost ready | ready to merge |
+| server#8920 | badges | open maintainer point, verify identity of new codeowner | first-time contributor |
 
 ## Actions
 
-Backport agreeing: 32, differing: 2
+Backport agreeing: 33, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -89,7 +91,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- desktop-app#281
 
 ## Only here
 
@@ -199,4 +200,3 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8915
 - server#8917
 - server#8918
-- server#8920
