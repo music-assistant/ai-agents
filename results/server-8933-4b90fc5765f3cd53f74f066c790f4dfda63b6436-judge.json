@@ -11,7 +11,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The code does require title, album and artist tags for a URL to count as a song. This is the point raised in the earlier review, and the maintainer waived it in issue-7655737764: the strict check is deliberate, because a chime that starts music is worse than a rare untagged song played by bare URL.",
+    "reason": "Already raised on this commit. The maintainer kept the strict album/title/artist check on purpose: a song played by bare URL with no album tag is rare, while the opposite mistake starts music after a chime.",
     "file": "music_assistant/providers/builtin/__init__.py",
     "line": 2191
    }
@@ -19,13 +19,14 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Requiring album and title tags turns full-length songs that have no album tag into sound effects. Use only the duration and an artist tag, and keep the existing track test as it was.",
+    "point": "Requiring album and title tags turns full-length songs with no album tag into sound effects. They lose volume normalization and Autoplay, so duration plus an artist tag should be enough.",
     "raised_by": [
      "pullreview-6313894033",
      "review-4899299561"
     ],
     "settled_by": [
-     "issue-7655737764"
+     "issue-7655737764",
+     "review-4899536321"
     ],
     "status": "waived"
    }
@@ -36,7 +37,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR changes how a plain URL with no requested media type is classified. A clip shorter than 30 seconds is now always a sound effect. A longer URL counts as a song only when it has artist, title and album tags. Radio streams and stored library or playlist URLs work as before. New tests cover the short clip and each missing tag.\n\nThe earlier point about the strict tag check is settled: you kept it strict on purpose so a chime never starts music.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR changes how a plain URL with no requested media type is classified. A clip shorter than 30 seconds is now always a sound effect. A longer URL only counts as a song when it has artist, title and album tags. Radio streams and stored library or playlist URLs aren't affected. New parametrized tests cover the short and partly tagged cases. The earlier point about the strict tag check is settled: you kept it strict on purpose.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -52,9 +53,9 @@
     "draft": null
    }
   },
-  "summary": "No open problems. The only finding repeats the earlier point about the strict tag check, which the maintainer waived on purpose."
+  "summary": "Tagged doorbell and notification clips played by URL are now treated as sound effects. The only point raised was already waived by the maintainer, so nothing needs changing."
  },
- "request_id": "server-8933-issue-7655738028",
- "seconds": 32.970792450000005,
- "credits": 20.31446
+ "request_id": "server-8933-issue-7655965334",
+ "seconds": 26.690781435999995,
+ "credits": 19.11448
 }
