@@ -1,0 +1,102 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "37f42f613a7c141b7100bf2f15f7aa92635e1363",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The section only appears after the collection request finishes, so the rows below it move down. The watcher also sets `series` to [] whenever `metadata.collections` becomes a new array. That happens when a MEDIA_ITEM_UPDATED replaces the item (useDetailItemUpdates.ts:58) and on the new post-sync refresh (useAudiobookDetails.ts:121), so the section disappears and comes back even when the series hasn't changed. This goes against the frontend standard on stable layout while content loads.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 86
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The request uses suppressGlobalError, and allSettled plus flatMap then drops every rejection. A network error, a server error or a wrongly built collection ID all just hide the section with no trace, the same as the expected missing-collection case. The repo standards say errors are never swallowed.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 110
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The limit is PREVIEW_SIZE + 1 with no offset, so a long series always shows its first books, and from book 7 on the next volume is missing.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 95
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The `<MediaType>___<title>` format is rebuilt by hand. helpers.ts:305 already parses that backend format, so a small builder next to it would keep the format in one place.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 93
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The watcher is about 35 lines and is already tested through the component. Moving it into a composable is a nice-to-have, not a requirement at this size.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 81
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @ProjectProcrastinator! This adds a series section to the library audiobook details page. It shows the series name and the book number, links to the collection and lists up to five other volumes. It also refreshes the open page's metadata after an audiobook sync, and a late response can't overwrite newer listening progress. The feature is useful and the tests are good. Two things in the new component need attention before this can go further.\n\n**Requested changes**\n\n1. [PROBLEM] The series section causes layout jumps. It only appears once the collection request finishes, which pushes the rows below it down. The watcher also clears `series` whenever `metadata.collections` becomes a new array, which happens after every item update and after the new post-sync refresh. So the section disappears and comes back even when nothing changed. Keep the current entries until new results arrive, and only reset when the book itself changes (`src/components/audiobook/AudiobookSeries.vue:86`). See the project standard on stable layout while content loads.\n2. [PROBLEM] Every failed collection request is dropped silently. `suppressGlobalError` together with `Promise.allSettled` and `flatMap` hides network and server errors, and a wrongly built collection ID, in the same way as the expected missing-collection case (`src/components/audiobook/AudiobookSeries.vue:110`). Handle only the not-found case quietly and show the other errors with `toast.error`, as the project standards ask.",
+  "inline": [
+   {
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 86,
+    "body": "[PROBLEM] This clears the section every time `metadata.collections` gets a new array, after a MEDIA_ITEM_UPDATED replacement or the post-sync refresh. The section then disappears and reappears, and the rows below jump each time. Keep the current entries until the new results arrive, and only reset when the book's `uri` changes.",
+    "suggestion": null
+   },
+   {
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 110,
+    "body": "[PROBLEM] Every rejected request is dropped here without a trace, including network and server errors. Only the expected missing-collection case should stay quiet. Show the other errors with `toast.error`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The audiobook series section is a good addition, but it has two problems in the new component: the layout jumps and the section reloads when the item updates, and failed collection requests are swallowed silently."
+ },
+ "request_id": "frontend-3620-push-37f42f613a7c",
+ "seconds": 70.50212782599999,
+ "credits": 43.76252
+}
