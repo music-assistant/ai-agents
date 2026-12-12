@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a2206764fb9a12e20bb81c8b135c8c3519e0c0f3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 90,
+   "explanation": "The base branch already has auth DB_SCHEMA_VERSION 6, and the merged code still says 6. A database already at version 6 skips the `from_version < 6` step at line 2290, so it never gets the `allow_explicit` column. `get_user` (line 360) and `list_users` (line 888) then fail on `row[\"allow_explicit\"]` for every user, which breaks login and user management.",
+   "fix": "Set DB_SCHEMA_VERSION to 7, change the step to `if from_version < 7:` with a 'Migration to version 7' comment, and have the migration test restart on schema 6."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/webserver/test_allow_explicit.py",
+   "line": 75,
+   "explanation": "The migration test only restarts from schema 5. That is why it passes while databases already at version 6 from the base branch never get the column.",
+   "fix": "Restart from the base branch's current version (6) as well."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`listing_filter` now adds the explicit clause by default for every caller. It only narrows results when the calling user is restricted, so allowed users and anonymous or system playback (`restricts_explicit` returns False for None) see what they saw before.",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 412
+  },
+  {
+   "fact": "The one caller that must see everything, the browse check for whether the library holds a provider's items, passes `explicit=False`.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3259
+  },
+  {
+   "fact": "`apply_listing` now drops flagged items for the calling user. The check needs no lookup and returns True for everyone who isn't restricted, so its existing callers in the media controllers are unchanged for them.",
+   "file": "music_assistant/controllers/music/listing.py",
+   "line": 115
+  },
+  {
+   "fact": "`get_library_items_by_query`, used by sync and matching, adds no explicit filter of its own, so internal lookups still find every item.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3046
+  }
+ ],
+ "unread": [],
+ "summary": "The filtering and playback checks look complete, and the earlier points are fixed. The base branch has since taken auth DB version 6, so this PR's migration step no longer runs on existing version-6 databases: it needs version 7.",
+ "request_id": "server-7557-push-a2206764fb9a",
+ "seconds": 135.91040164700001,
+ "credits": 91.7843
+}
