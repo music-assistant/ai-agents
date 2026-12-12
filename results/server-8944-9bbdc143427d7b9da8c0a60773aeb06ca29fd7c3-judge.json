@@ -10,34 +10,43 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Not a regression: before this change no pause event started a poll. A player that was already paused stays paused, as it did before, until the 30 s poll or the 60 s external pause timeout (line 97) moves it on. Not polling on repeated pause events is deliberate and tested. A small remaining gap, not a critical bug.",
+    "reason": "The poll is skipped only when the player already shows PAUSED, which is how it behaved before this PR, so nothing regresses. The fix targets a stop from playing or idle, and the description's lab runs confirm that case. Pause-then-stop can still leave the player paused until the next 30 s poll, or until the 60 s external-pause timeout. That's a possible follow-up, not a blocker.",
     "file": "music_assistant/providers/wiim/player.py",
     "line": 601
    },
    {
     "ids": [
+     "A2",
      "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The PR fixes a user-visible bug but is labelled maintenance. This only affects the release notes, and the earlier review on this commit already mentioned it.",
-    "file": "music_assistant/providers/wiim/player.py",
-    "line": 596
+    "reason": "The private test helper has a multi-line docstring with a :param: list, while the file's other _make_player helpers have no docstring. This is a style point only.",
+    "file": "tests/providers/wiim/test_player.py",
+    "line": 1421
    },
    {
     "ids": [
-     "A2",
      "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The repository's standards ask for Sphinx-style `:param:` docstrings, so the helper's docstring follows the standard. The rule that private methods go at the bottom is about module files, not a helper inside a test class.",
-    "file": "tests/providers/wiim/test_player.py",
-    "line": 1421
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The PR fixes a user-visible bug but is labelled maintenance. The earlier review already raised this as optional.",
+    "file": "music_assistant/providers/wiim/player.py",
+    "line": 596
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Tick the Bugfix box so the fix is listed under bug fixes in the release notes (optional).",
+    "raised_by": [
+     "pullreview-6315191260"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": [
@@ -62,9 +71,9 @@
     "draft": null
    }
   },
-  "summary": "A small, correct WiiM bug fix with real-device lab results. Nothing needs to change; one minor gap (pause, then stop) is left as is."
+  "summary": "A small, well-tested WiiM bug fix that was confirmed on real hardware. There are no blocking issues, only minor points such as a pause-then-stop edge case and the label."
  },
- "request_id": "server-8944-issue-7661928301",
- "seconds": 52.94105433300001,
- "credits": 26.18352
+ "request_id": "server-8944-push-9bbdc143427d",
+ "seconds": 33.843036919,
+ "credits": 21.01784
 }
