@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4bec937b78e60cd259dabf3b2b5bf7a5097bb4c8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1036,
+   "explanation": "Fuzzy candidates are loaded as summaries, then each match is loaded again with its own `get_library_item` call through `asyncio.gather`. That is one database query per result, and the same pattern appears again at line 3282. Load the matched IDs in a single `get_library_items_by_query` call with `summary=False` instead.",
+   "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3185,
+   "explanation": "`_localized_search_fallback` now drops an `artist_ids` kwarg, but none of its callers (`library_items` in base.py and genres.py) pass that kwarg. The line does nothing and has nothing to do with fuzzy search.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 940,
+   "explanation": "`search_library_items` adds a second parser for 'Artist - Title' queries, and `library_items` still has its own. The second number-grouping pass (lines 1008-1033) also copies the whole candidate fetch and scoring block. That gives two code paths for the same searches and makes the search hard to maintain. Fold the alternate grouping into the first candidate pass, and keep one place that handles compound queries.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1041,
+   "explanation": "Every album and track search with fewer than `limit` results runs the full artist search again, with its own fuzzy pass. `search_library` runs the media types in parallel, so one global search does the artist fuzzy search three times.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 292,
+   "explanation": "The 'Artist - Title' block in `library_items` is rewritten without any change in behavior, here and in tracks.py at line 490. The rewrite also deletes the existing comment `# handle combined artist + title search`.",
+   "principle": "Avoid unrelated refactors and churn; respect existing comments and don't remove them unless needed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8874-push-4bec937b78e6",
+ "seconds": 446.317488969,
+ "credits": 159.9608
+}
