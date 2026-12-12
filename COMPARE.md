@@ -1,13 +1,12 @@
-# Compare, 2026-12-12 03:23 UTC
+# Compare, 2026-12-12 04:22 UTC
 
-- PRs compared: 59
+- PRs compared: 58
 - Carried over: 24
-- Verdicts agreeing: 30, differing: 5
-- Statuses agreeing: 25, differing: 10
+- Verdicts agreeing: 29, differing: 5
+- Statuses agreeing: 24, differing: 10
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
-| desktop-app#281 | badges | needs real-hardware test | - |
 | frontend#2896 | size | - | M |
 | frontend#2896 | badges | - | not reviewed on this head |
 | frontend#3171 | verdict | almost ready | - |
@@ -79,11 +78,10 @@
 
 ## Actions
 
-Backport agreeing: 33, differing: 2
+Backport agreeing: 32, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
-| desktop-app#281 | ask hardware | - | would do |
 | server#8786 | board offer | - | would do |
 | server#8896 | board offer | - | would do |
 
@@ -91,6 +89,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
+- desktop-app#281
 
 ## Only here
 
@@ -99,6 +98,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
+- mobile-app#1537
 - models#497
 - models#498
 - models#499
