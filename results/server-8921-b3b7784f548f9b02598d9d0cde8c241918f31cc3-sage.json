@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b3b7784f548f9b02598d9d0cde8c241918f31cc3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 815,
+   "explanation": "`_run_with_session` sleeps until the cooldown ends before it calls `ThrottlerManager.acquire()`, and `_ensure_valid_credential` does the same at lines 790 and 797. That duplicates the cooldown handling the shared throttler already does and overrides its priority policy, so playback stalls for the full 30 s instead of following the throttler's rules. Drop the manual `asyncio.sleep` calls and let `acquire()` handle the cooldown.",
+   "principle": "Reuse existing shared helpers instead of reimplementing them; keep the solution simple",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 645,
+   "explanation": "`add_playlist_tracks` calls `_resolve_song_info` once per track, and each call is a separate `get_detail` request for any non-numeric mid. Adding many tracks therefore sends one API request per track. Resolve the ids in a batch, or use the song id and type the track mapping already holds.",
+   "principle": "Never make a per-item API call inside a loop over a listing (N+1)",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 625,
+   "explanation": "`get_playlist_tracks` catches `TypeError`/`ValueError` and continues without logging, and search and recommendations do the same with `suppress(...)`. Parser bugs then just make tracks disappear. Catch only `InvalidDataError`, or at least log the skipped item, as the library sync does with `report_skipped_sync_item`.",
+   "principle": "Never silently swallow errors; catch specific expected exceptions",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 129,
+   "explanation": "The private module function `_store_credential` sits above the public provider class, and `setup_flow.py` imports it across modules. Since only the setup flow uses it, move it into `setup_flow.py` or into `helpers.py` as a public helper.",
+   "principle": "Private methods should be at the bottom of the file, public at the top",
+   "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": null,
+   "explanation": "`__init__.py` is a single file of almost 1,200 lines that holds all the provider logic. Move the provider class into `provider.py` and keep `__init__.py` small.",
+   "principle": "Prefer splitting a large provider into __init__.py, constants.py, helpers.py, provider.py",
+   "citation_url": "https://github.com/music-assistant/server/pull/3429#issuecomment-4095335341"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": null,
+   "explanation": "The restored provider has a QR/MQTT setup flow, a shared rate-limit cooldown, a CDN dispatch cache and a search workaround, but no `README.md` explains this design.",
+   "principle": "A provider whose design needs explaining comes with a README.md",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8921-push-b3b7784f548f",
+ "seconds": 397.649721568,
+ "credits": 170.10282
+}
