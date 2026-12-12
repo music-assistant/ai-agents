@@ -6,33 +6,32 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "A1",
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Responders answer both the PTR and the SRV question in one response packet, and the lab saw seven devices come back with complete info. An answer without the PTR is a theoretical edge case, not normal use.",
+    "reason": "The check runs inside the provider's mDNS lock, so removals that happen at the same time are handled one after another, each waiting up to 1.5 s. This only happens when several speakers that are really gone expire together, and it delays other events by a few seconds at most. Nothing breaks.",
     "file": "music_assistant/controllers/discovery/controller.py",
-    "line": 785
+    "line": 477
    },
    {
     "ids": [
-     "A2",
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The provider's mDNS lock is held during the check (controller.py:477). The 1.5 s wait only adds up when several registered speakers lose power together, and then removals and other AirPlay events run a few seconds late. Nothing breaks.",
+    "reason": "Both questions go out in one query, and a responder answers them in one packet when they fit. Lab tests on seven devices got complete answers. A reply with only the SRV record, followed by the PTR record in a separate datagram, is unlikely in normal use.",
     "file": "music_assistant/controllers/discovery/controller.py",
-    "line": 477
+    "line": 785
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A question from our own port gets a 10 s TTL in its answer, which could cause a repeating Removed, probe, Added cycle. Handle it or document it.",
+    "point": "A question asked from our own port is a legacy unicast query, so its answer has a 10 s TTL, which could cause a repeating probe cycle. Handle the short TTL or document the cycle.",
     "raised_by": [
-     "review-4899944006",
-     "pullreview-6314646127"
+     "review-4899944006"
     ],
     "settled_by": [
      "review-4900042776"
@@ -49,7 +48,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt!\n\nBefore an AirPlay player is removed because its `_raop._tcp` record ran out, the server now asks the device directly at its own address, from a port of its own. A device that answers keeps its player, and its answer puts the record back for the mDNS browser. A device that doesn't answer is still removed, at most 1.5 s later than before. The new discovery helper is small and covered by tests, and the earlier question about the short TTL of the answer is settled. The end-to-end run on a HomePod 2 over Wi-Fi with playback running confirms the fix on a real device.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt!\n\nBefore an AirPlay player is removed because its `_raop._tcp` record ran out, the server now asks the device directly at its own address, from a port of its own. If the device answers, it keeps its player, and its answer puts the record back for the mDNS browser. If it doesn't answer, it is still removed, at most 1.5 s later than before. The new discovery helper is small and covered by tests. The earlier question about the short TTL is settled, and the end-to-end run on a HomePod 2 over Wi-Fi confirms the fix on a real device.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -65,9 +64,9 @@
     "draft": null
    }
   },
-  "summary": "Three findings, all minor after checking the code: a possible answer without the pointer record, and removals queued behind the provider's lock. No requested changes, and the real-device test is confirmed on a HomePod 2."
+  "summary": "A focused bug fix that keeps reachable AirPlay speakers registered. Only minor points remain, and a real device has confirmed the fix."
  },
- "request_id": "server-8936-issue-7658032095",
- "seconds": 44.632743112,
- "credits": 31.59886
+ "request_id": "server-8936-refresh-125a5f64ac7d-2612121910",
+ "seconds": 64.62403896700002,
+ "credits": 33.80778
 }
