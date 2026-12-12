@@ -1,0 +1,132 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "386cebb216e0bf3e6c45d6f5802ad30bf4fefab2",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Marking a book unplayed deletes the progress row and forwards position 0, which set_last_position ignores (pos <= 0). The next hourly import finds no row and restores Audible's old position, putting the book back in In Progress. This undoes what the listener asked for, but it is not data loss or a crash.",
+    "file": "music_assistant/providers/audible/__init__.py",
+    "line": 312
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs two accounts to report the same book for the same listener with out-of-order timestamps. The rule that an unchanged report keeps its timestamp predates this PR. It is a rare edge case.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4520
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "in_progress_items already shows both a library row and a provider-folder row when both are unfinished, before this PR. The import does not create the duplicate, it only leaves an older one as it was.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 1439
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "For an unchanged report, _timestamp_to_store returns the stored timestamp, but _store_progress still upserts the entry with queue_id None and signals PLAYLOG_UPDATED. A book played locally, whose position was then synced back to Audible, is rewritten every hour. Its queue_id is cleared, which hides it from queue-filtered history.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 2160
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The playing-queue check was raised in the first review and accepted as simplified in the later review on code the delta kept. That earlier decision stands. The check only reads queue state and changes nothing.",
+    "file": "music_assistant/providers/audible/__init__.py",
+    "line": 328
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Provider reads DB_TABLE_MEDIA_PROGRESS directly; go through the controller API.",
+    "raised_by": [
+     "pullreview-6312553796",
+     "review-4898245668"
+    ],
+    "settled_by": [
+     "pullreview-6314018513"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Simplify the sync: drop the lock map, repeated owner and playing checks, and the checkpoint cache.",
+    "raised_by": [
+     "pullreview-6312553796",
+     "review-4898245673"
+    ],
+    "settled_by": [
+     "pullreview-6314018513"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Playlog re-keying in mark_item_played applies to every timestamped provider report (e.g. Audiobookshelf); scope it and add a test for an existing sync provider.",
+    "raised_by": [
+     "pullreview-6314018513",
+     "review-4899405337"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @ProjectProcrastinator! This covers the changes since the last review. The hourly Audible import now goes through a dedicated `import_audiobook_progress` controller method. Re-keying to the listener's newest playlog entry is limited to that path, and a test shows the Audiobookshelf sync still writes to the library row. All earlier requested changes are fixed: the provider no longer reads the progress table, the extra sync machinery is gone, and the re-keying is scoped. Two things in how the import behaves over time still need attention.\n\n**Requested changes**\n\n1. [PROBLEM] Marking a book unplayed in Music Assistant deletes its progress row and sends position 0 to Audible, but `set_last_position` ignores positions of 0 or less. The next hourly import finds no row and brings back Audible's old position, so the book reappears in In Progress (`music_assistant/providers/audible/__init__.py:312`). Please make sure an explicit reset in Music Assistant isn't undone by an older Audible position, for example by not re-importing a position older than the reset.\n2. [PROBLEM] Every hourly poll rewrites positions that haven't changed. The stored timestamp is kept, but the upsert clears `queue_id` and fires `PLAYLOG_UPDATED` for each book. A book played locally, whose position was then synced back to Audible, drops out of queue-specific history (`music_assistant/controllers/music/controller.py:2160`). Please skip the import when the stored position and played state already match.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/audible/__init__.py",
+    "line": 312,
+    "body": "[PROBLEM] After a listener marks a book unplayed here, the row is deleted and position 0 is never sent to Audible (`set_last_position` returns early for `pos <= 0`). The next run re-imports Audible's old position and the book is back in In Progress. Please keep an explicit reset from being undone by an older Audible position.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 2160,
+    "body": "[PROBLEM] For an unchanged position, `_timestamp_to_store` keeps the old timestamp, but the upsert still writes `queue_id = NULL` and signals `PLAYLOG_UPDATED`. This happens every hour for every book. Please return early when the stored row already has the same `seconds_played` and `fully_played`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain: a reset made in Music Assistant is undone by the next import, and unchanged hourly imports clear queue_id and fire events. All earlier requested changes are fixed."
+ },
+ "request_id": "server-8924-push-386cebb216e0",
+ "seconds": 162.94007443000004,
+ "credits": 68.79234
+}
