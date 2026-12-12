@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4ba92f49f1e77ab4103f97148ec57ba082f0cdcc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The PTR and SRV questions go to the device in one unicast packet, so a lost packet loses both answers. A device that answers SRV but not PTR is not a realistic case. Even then, the browser's own periodic PTR re-queries would bring the service back and later follow its removal.",
+    "file": "music_assistant/controllers/discovery/controller.py",
+    "line": 302
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The wait applies only to a Removed RAOP record of a registered player, and is at most 1.5 s per device that doesn't answer. Running confirmations outside the per-provider lock would add complexity and race handling for a small delay.",
+    "file": "music_assistant/controllers/discovery/controller.py",
+    "line": 471
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt!\n\nThis stops AirPlay speakers from being dropped when their mDNS record runs out without a goodbye, for example when multicast gets lost over Wi-Fi. Before a registered player is removed, the server now asks the device directly at its own address with a unicast mDNS query. A device that answers keeps its player, and its answer puts the record back in the cache for the browser. A device that doesn't answer is removed about 1.5 s later than before. The new discovery helper is small and tested, and the answer listener now ignores expired records, which also makes the cache replay stricter.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Because this changes a player provider, it still needs a test on a real AirPlay speaker on Wi-Fi.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay speaker on Wi-Fi",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A bugfix that keeps AirPlay speakers that still answer a direct mDNS query; no blocking issues found, but it needs a test on real hardware."
+ },
+ "request_id": "server-8936-issue-7657017255",
+ "seconds": 36.62930599599997,
+ "credits": 22.91808
+}
