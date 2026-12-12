@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bbba1f4072d9a9f74905af7724207b5d1a412750",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/lastfm_recommendations/recommendations.py",
+   "line": 474,
+   "explanation": "Every Last.fm row is turned on, including the worldwide and country chart rows and the genre rows. That conflicts with the rule in the PR description that chart rows are off and that each service shows at most a couple of rows, so an install with Last.fm still gets up to nine extra home rows.",
+   "fix": "Keep only the personalized similar-artists and similar-tracks rows on, and set the chart, genre and geo rows to enabled_by_default=False."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only change to shared code is the persisted payload checksum, which goes from the provider's version to '<_PAYLOAD_CACHE_VERSION>-<version>'. The mixin both reads and writes it through _recommendation_payload_checksum, so old entries are refetched once and nothing else reads that key.",
+   "file": "music_assistant/models/recommendation_payload.py",
+   "line": 219
+  },
+  {
+   "fact": "The recommendations controller passes provider rows through unchanged and never reads enabled_by_default, so the new per-row defaults only change what the frontend shows by default.",
+   "file": "music_assistant/controllers/music/recommendations/controller.py",
+   "line": 224
+  },
+  {
+   "fact": "Last.fm keeps its folders in memory only, rebuilt on each refresh, so no persisted copy holds the old defaults.",
+   "file": "music_assistant/providers/lastfm_recommendations/__init__.py",
+   "line": 190
+  }
+ ],
+ "unread": [],
+ "summary": "Each provider row now sets its own default, and the shared payload cache is invalidated once so the new defaults show right after the update. No schema bump is needed. The only point is a minor one: Last.fm turns on all its rows, chart rows included.",
+ "request_id": "server-8918-issue-7639378403",
+ "seconds": 95.193262937,
+ "credits": 75.8475
+}
