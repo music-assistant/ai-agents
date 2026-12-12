@@ -5,7 +5,19 @@
  "answer": {
   "decisions": [],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Test the crossfade into a Spotify track on a real Sendspin speaker group.",
+    "raised_by": [
+     "pullreview-6313541257"
+    ],
+    "settled_by": [
+     "issue-7655469580",
+     "issue-7655516075"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": [
@@ -14,7 +26,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR fixes a gap at crossfades into Spotify tracks and other sources that deliver audio just in time. At the handover, the prefetcher no longer waits for the next chunk of the incoming track. It passes the read that is still running to the flow stream, which then continues the same generator. The stream is closed cleanly in every case: when it is closed, when it is cancelled, or when a read is still running. The new tests cover these cases. The lab run on a Sendspin group confirms the shorter transition.\n\n**Requested changes**\n\nNone. The change looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR fixes a gap at crossfades into Spotify tracks and other sources that deliver audio just in time. At the handover, the prefetcher no longer waits for the next chunk of the incoming track. It passes the read that is still running to the flow stream, which carries on with the same generator. That read is cancelled when the stream is closed or the reader is cancelled, so the source is always released. The new tests cover the handover with a read still running and the release paths. The lab run on a Sendspin group shows the wait before the transition starts dropping from 0.65\u20130.84 s to 0.05\u20130.06 s.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -30,9 +42,9 @@
     "draft": null
    }
   },
-  "summary": "There are no findings. The handover now hands the read that is still running to the flow stream and releases it correctly. The lab run on a real Sendspin group confirms the fix."
+  "summary": "No problems found, and there's no linked spec. The fix for the crossfade handover gap passed a maintainer's lab test on a real Sendspin group."
  },
- "request_id": "server-8931-push-fdef8a885c11",
- "seconds": 21.47646097900001,
- "credits": 19.9201
+ "request_id": "server-8931-issue-7655475502",
+ "seconds": 30.373959134000017,
+ "credits": 25.4375
 }
