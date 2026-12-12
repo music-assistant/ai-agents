@@ -12,7 +12,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! With the Album Artist filter on, the artists library query now has to use the album_artists index on `artist_id` (`INDEXED BY`). Before this, the database could check every album against each artist when its table statistics were missing or out of date. The filter still returns the same artists. Only the query plan changes. `INDEXED BY` can't fail with a missing index here, because `album_artists_artist_id_idx` is created with `CREATE INDEX IF NOT EXISTS` on every startup (`music_assistant/controllers/music/database.py:726`). The new test checks the query plan against a database with no statistics, which matches a new install.\n\nThis looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! With the Album Artist filter on, this PR makes the artists library query look up each artist's albums through the `album_artists` index on `artist_id` (`INDEXED BY`). Before, when table statistics were missing or out of date, the database checked every album against each artist. The filter still returns the same artists; only the query plan changes. `INDEXED BY` won't fail with a missing index, because `album_artists_artist_id_idx` is created with `CREATE INDEX IF NOT EXISTS` on every startup (`music_assistant/controllers/music/database.py:726`). The new test checks the query plan on a database with no statistics, the same as a new install.\n\nThis looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -28,9 +28,9 @@
     "draft": null
    }
   },
-  "summary": "A small, correct fix that makes the Album Artist filter use the artist_id index, with a test of the query plan. No problems found."
+  "summary": "A small fix that makes the Album Artist filter use the album_artists artist_id index, which always exists. No issues found."
  },
- "request_id": "server-8937-issue-7657092139",
- "seconds": 23.388120991000022,
- "credits": 19.70866
+ "request_id": "server-8937-issue-7657264049",
+ "seconds": 23.736842622999973,
+ "credits": 18.26068
 }
