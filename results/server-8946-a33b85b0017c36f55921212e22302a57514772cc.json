@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a33b85b0017c36f55921212e22302a57514772cc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/gpodder/__init__.py",
+   "line": 363,
+   "explanation": "New recommendation rows must be disabled by default unless the core team agrees otherwise. Set enabled_by_default=False."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/gpodder/__init__.py",
+   "line": 382,
+   "explanation": "_cache_get_podcast retrieves the RSS feed over the network on a cache miss, so opening Discover can trigger a request for every expired or missing subscription. Use a cache-only lookup and skip missing feeds to preserve the promised network-free behavior."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/gpodder/__init__.py",
+   "line": 385,
+   "explanation": "The loop scans every episode across all subscriptions without yielding to the event loop, and cached feed lookups need not suspend either. Add await asyncio.sleep(0) per episode as required by the repository's event-loop standards."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/gpodder/__init__.py",
+   "line": 386,
+   "explanation": "The comment restates the immediately following publication-date check and can be removed."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/gpodder/__init__.py",
+   "line": 406,
+   "explanation": "_get_unsynced_actions only returns progress since the last sync, and unlike the podcast controller, the recommendations controller never restores progress from the user's playlog. Already-synced episodes therefore lose their progress and can appear even when played episodes are hidden; restore the user's playlog state before returning each episode."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/gpodder/__init__.py",
+   "line": 406,
+   "explanation": "_get_unsynced_actions fetches account actions from gPodder when its 60-second cache expires and rebuilds the account-wide action index for every selected episode. Use locally stored progress instead to avoid additional network requests and prevent an unavailable gPodder server from breaking the cached row."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/gpodder/test_recommendations.py",
+   "line": 41,
+   "explanation": "The tests always mock progress as empty and never verify the promised playback state. Add coverage for previously synced partial and completed episodes so missing playlog restoration is caught."
+  }
+ ],
+ "request_id": "server-8946-push-a33b85b0017c",
+ "seconds": 33.61911090999999,
+ "credits": 27.82872
+}
