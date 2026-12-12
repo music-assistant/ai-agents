@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "79ef329426f2947c9d7f185f94974fa21ccbfae4",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The diff only changes the AirPlay provider and its tests. The Sendspin bridge keeps its own cold-start floor based on AIRPLAY_LATE_JOIN_MIN_HEADROOM_MS, which is unchanged at 2500 ms, so the new 1.3 s projected floor applies only to late joins that go through add_client.",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 1888
+  },
+  {
+   "fact": "wait_clock_ready returns a non-zero instant only for ClockReadiness.PROJECTED. Every other outcome returns 0, so `if ready_at_unix_ms` correctly keeps the 2.5 s floor for joins with no projection.",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 771
+  },
+  {
+   "fact": "Setting a zero high-water mark on the member ffmpeg stdin only makes FFMpeg.write's drain() wait until the slice reaches the pipe. _drain_stdin_locked restores the limits the process had when it finishes, so stdin_quiesced and write_eof still behave as before.",
+   "file": "music_assistant/helpers/process.py",
+   "line": 735
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The projected floor now adds back a negative sync offset. Feed slices are cut on frame boundaries and both the source and the slice generator are closed. The edited existing test matches the intended change to the anchor for a negative offset.",
+ "request_id": "server-8949-issue-7662004125",
+ "seconds": 98.072568254,
+ "credits": 51.26644
+}
