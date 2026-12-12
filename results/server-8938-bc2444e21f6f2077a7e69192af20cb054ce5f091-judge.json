@@ -12,54 +12,36 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The second fill only runs when a play's first batch is empty, which would otherwise fail with 'No playable items found'. It costs one extra round of lookups on that failure path. It also goes through the throttler and waits out any cooldown, which is the fallback the earlier review asked for. A flag that tracks whether a call was rate limited would be a nice refinement but isn't required.",
+    "reason": "The second fill only runs when a play's no-wait batch comes back empty. That run would otherwise fail with 'No playable items found', so the cost is one extra round of lookups on a path that was failing anyway. Narrowing the retry to rate-limited passes would be nicer, but nothing goes wrong in normal use.",
     "file": "music_assistant/controllers/player_queues/queue_loader.py",
-    "line": 1651
+    "line": 1650
    },
    {
     "ids": [
      "A2",
-     "C2",
-     "C3"
+     "B2",
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private methods `_fill_rebuilt_pool` and `_give_up_unretried` have docstrings of several lines with parameter lists, which goes against the docstring rule in the review guidelines.",
-    "file": "music_assistant/controllers/player_queues/queue_loader.py",
-    "line": 1632
+    "reason": "The private docstrings of `_fill_rebuilt_pool` and `_give_up_unretried` run over several lines and list parameters. The guidelines count this as a minor finding.",
+    "file": "music_assistant/helpers/throttle_retry.py",
+    "line": 506
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "When the no-wait first batch comes back empty, fill again while waiting out the rate limit, instead of failing at once with 'No playable items found'.",
+    "point": "When the rate limit leaves a play's first batch empty, the play fails at once instead of waiting. Fill again outside the no-wait context.",
     "raised_by": [
+     "pullreview-6314741099",
      "review-4900032596"
     ],
     "settled_by": [
-     "review-4900055422"
+     "review-4900055422",
+     "review-4900066256"
     ],
     "status": "addressed"
-   },
-   {
-    "point": "Waiver: resolving the seed of an Endless Mix keeps waiting out a rate limit within its own 60 s deadline, because the play needs the seed; the no-wait covers only the optional similar tracks.",
-    "raised_by": [
-     "review-4900055634"
-    ],
-    "settled_by": [
-     "review-4900055634"
-    ],
-    "status": "waived"
-   },
-   {
-    "point": "Waiver: a cached lookup that is already in flight elsewhere and joined by the play won't honour the no-wait policy. This is rare and still bounded by the provider's own retry limit.",
-    "raised_by": [
-     "review-4900055867"
-    ],
-    "settled_by": [
-     "review-4900055867"
-    ],
-    "status": "waived"
    }
   ],
   "hardware": {
@@ -68,7 +50,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! While a music service is rate limiting, playing or replacing with an Endless Mix (or another dynamic source) now starts right away. The first batch takes what it gets without waiting out the limit. The cooldown still holds back other callers, and refills and adds still wait. If the no-wait batch comes back empty, the play now fills again and waits out the rate limit, so the case raised in the last review is fixed. The throttler change is small and only applies inside the new context.\n\nThe code changes look good to me, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When you play or replace with an Endless Mix or another dynamic source while a music service is rate limiting, playback now starts right away. The first batch takes whatever it gets without waiting out the limit. The cooldown still holds back the other callers of that service, and refills and adds still wait as before. If the no-wait batch comes back empty, the play fills again and waits, so it no longer fails early. The throttler change is small and only applies inside the new context.\n\n**Requested changes**\n\nNone. The code changes look good to me, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -84,9 +66,9 @@
     "draft": null
    }
   },
-  "summary": "The earlier empty-batch problem is fixed with a fallback fill that waits out the rate limit. Only minor points remain: one extra fill on a play that would otherwise fail, and long docstrings on private methods."
+  "summary": "Only minor points remain: the retry after an empty batch is broader than it needs to be, and two private docstrings are too long. The earlier requested change is fixed."
  },
- "request_id": "server-8938-issue-7657826387",
- "seconds": 34.782942854,
- "credits": 23.87728
+ "request_id": "server-8938-issue-7657898631",
+ "seconds": 29.42997718999999,
+ "credits": 21.24132
 }
