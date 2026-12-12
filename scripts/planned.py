@@ -269,9 +269,10 @@ def talk_after(facts, since):
 
 
 def after_talk(items, facts):
-    """The items with each judged action a note while it waits for the refresh: a person spoke after the judge's entry, or that can't
-    be told because facts["review_comments"] is None (unread) or the entry has no time."""
-    time = (facts["entry"] or {}).get("time")
+    """The items with each judged action a note while it waits for the refresh: a person spoke after the review read the conversation
+    (the entry's talk_at, else its time), or that can't be told because facts["review_comments"] is None (unread) or the entry has no time."""
+    entry = facts["entry"] or {}
+    time = entry.get("talk_at") or entry.get("time")
     if facts.get("review_comments") is None or not time:
         why = TALK_UNREAD
     elif talk_after(facts, datetime.fromisoformat(time)):

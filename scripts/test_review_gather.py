@@ -4,6 +4,7 @@ import json
 import re
 import shutil
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -272,11 +273,12 @@ def test_what_the_judge_is_checked_against_is_kept_outside_the_box_too(box, orig
     assert gathered["rule_names"] == ["a-rule", "b-rule"] == sorted(review_answer.memory_names(read(box, "memory-index.md")))
 
 
-def test_the_box_holds_these_files_and_no_git(box, origin, gh):
+def test_the_box_holds_these_files_and_no_git(box, origin, gh, monkeypatch):
+    monkeypatch.setattr(pr, "clock", lambda: datetime(2026, 12, 12, 16, 9, 6, tzinfo=timezone.utc))
     gathered = gather(box)
     assert gathered == {"reused": {}, "forced_out": [], "head": origin.head, "merged": True, "conflicts": [], "mode": "full", "reason": "no earlier full review", "lines": 300,
                         "limits": review_gather.limits_of(300, 1), "sage_standards": True, "comments": [{"id": "issue-5", "role": "maintainer"}], "rule_names": [],
-                        "base_only": False, "schema": {}, "backport_applies": None}
+                        "base_only": False, "schema": {}, "backport_applies": None, "talk_at": "2026-12-12T16:09:06Z"}
     assert {path.name for path in box.iterdir()} == FILES
     assert not [path for path in box.rglob(".git")]
     sandbox_check.check_plain(box)

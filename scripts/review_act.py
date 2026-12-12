@@ -195,7 +195,8 @@ def act(request, files, tokens):
     reused = [leg for leg in review_judge.LEGS if leg in handed and statuses[leg] != "forced-out"]  # from an earlier run: no sign of the leg's health
     errors = {part: result.get("error") or result.get("reason") for part, result in [*legs.items(), ("judge", judge)]
               if result["status"] in ("crash", "exit") and (result.get("error") or result.get("reason"))}
-    entry = {"request_id": rid, "attempt": request["attempt"], "time": now(), "action": action, "requested_by": request["requested_by"],
+    talk_at = {"talk_at": gathered["talk_at"]} if is_stamp(gathered.get("talk_at")) else {}
+    entry = {"request_id": rid, "attempt": request["attempt"], "time": now(), **talk_at, "action": action, "requested_by": request["requested_by"],
              "head_sha": head, "comments": [comment_id(c) for c in request["comments"]], "legs": statuses, "judge": judge["status"],
              "review": {"full_head": earlier, "mode": mode}, "still_open": open_lines(findings), "verdict": verdict, "posted": [],
              "said": said_of(before, head, items) if before and before.get("head_sha") == head else {}, "outcome": "posting", "memory": [], **({"notes": notes} if notes else {}),
@@ -406,6 +407,11 @@ def check(request):
 
 def now():
     return pr.clock().strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def is_stamp(value):
+    """Whether value is a time as now() writes it."""
+    return isinstance(value, str) and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", value) is not None
 
 
 def marked(item, head):
