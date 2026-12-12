@@ -1,0 +1,74 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "abee22b365dd2928c1fb906afc07953976614bdf",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 1078,
+   "explanation": "`remove_playlist_tracks` gets track positions from `get_playlist_tracks`, which goes through `@use_cache(3600, allow_expired_cache=True)`. After an add or reorder, those positions can be stale, so the wrong songs get deleted. It also reads only page 0 (200 tracks), so a request for a later position is silently ignored.",
+   "principle": "Don't silently swallow failures or bad data. Fix the problem where it starts: read the current playlist contents (no cache), across every page you need, before removing by position.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 1057,
+   "explanation": "Item ids are QQ mids, so `_resolve_song_info` calls `get_detail` once per track when adding. Removing does the same at line 1085, even though the playlist payload it just fetched already holds each song's id and type.",
+   "principle": "Never make one API call per item inside a loop over a listing (N+1). Batch the calls or reuse data you already fetched.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 384,
+   "explanation": "Recommendation payloads are kept in the provider's own in-memory TTL dict (`_recommend_payload_cache`) instead of going through `mass.cache` / `@use_cache`.",
+   "principle": "Route external API lookups through Music Assistant's cache (`mass.cache` / `@use_cache`). Providers must never build their own cache layer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 207,
+   "explanation": "API calls are limited only by `Semaphore(4)`, which caps how many run at once but not the request rate. Nothing throttles requests to the service or backs off when it asks us to wait. Other providers use `ThrottlerManager` from `helpers/throttle_retry.py` for this.",
+   "principle": "Don't call a service's API without throttling. Use the shared throttle helper rather than writing your own.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+  },
+  {
+   "severity": "problem",
+   "file": "scripts/lint_baselines/private_methods_not_last.txt",
+   "line": 4,
+   "explanation": "The new provider file is added to a baseline that exists only for classes that predate the check. That hides a method-order violation in new code instead of fixing it.",
+   "principle": "Put public and dunder methods first and private helper methods at the bottom.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/translations/de.json",
+   "line": null,
+   "explanation": "The PR hand-edits non-English locale files (bg_BG, de, es, hu_HU, ko_KR, nl, ru_RU, sv_SE, zh_CN, zh_TW and others). It also rewrites the zh_CN `scan_qr.progress_text` value (line 428). These files are synced from Lokalise, so the next sync overwrites these edits.",
+   "principle": "Only `en.json` is edited by hand. Other locale files are managed through Lokalise and must not be changed in a PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/7009#discussion_r4306143173"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 215,
+   "explanation": "The comment describes a past change (\"so legacy configs gain refresh fields\") instead of what the code does now. It also writes setup data on every load, even when nothing changed.",
+   "principle": "Comments describe current behaviour, never the history of changes.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": null,
+   "explanation": "Almost all of the provider logic (about 1,170 lines) sits in `__init__.py`.",
+   "principle": "Prefer splitting a large provider into `__init__.py`, `constants.py`, `helpers.py` and `provider.py`.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3429#issuecomment-4095335341"
+  }
+ ],
+ "request_id": "server-8921-push-abee22b365dd",
+ "seconds": 290.133705025,
+ "credits": 167.61948
+}
