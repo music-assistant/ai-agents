@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3ecd31a099cfecd11ee95ed808db5a0ef9674731",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The cache wrapper already accepts a Listing from an assemble callback and keeps a listing only when it is complete, so changing `_assemble_versions` to return a Listing (complete=False on a provider failure) needs no change in its callers.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3643
+  },
+  {
+   "fact": "An incomplete listing is not written to the cache, so a version list missing a failed provider is assembled again on the next request.",
+   "file": "music_assistant/controllers/music/listing_cache.py",
+   "line": 261
+  },
+  {
+   "fact": "The five `_assemble_versions` methods are only called through the `_versions_listing` lambdas in their own controllers. The only other code that touches them is the test patches in test_version_listings.py.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 660
+  },
+  {
+   "fact": "Radio used to search every unique provider without checking media type. The new filter on `supported_media_types` changes nothing, because `search()` already returns an empty list for a provider that doesn't support the media type.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 908
+  },
+  {
+   "fact": "Catching `Exception` does not catch task cancellation (`CancelledError` is a `BaseException`), so a cancelled versions request still stops.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3786
+  }
+ ],
+ "unread": [],
+ "summary": "Versions are now collected from each provider in parallel; a failing provider is logged and left out, and the incomplete listing is not cached. No problems found, and no schema bump is needed.",
+ "request_id": "server-8935-issue-7656916413",
+ "seconds": 52.284340390999986,
+ "credits": 28.47556
+}
