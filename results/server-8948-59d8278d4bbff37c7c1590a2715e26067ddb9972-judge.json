@@ -6,14 +6,14 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "B1",
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The empty-source check does run after `_drop_pending_step` and after a switched-off target or group members are powered on. But the cases that trigger this are narrow: a next/previous still waiting in its debounce window, or a target that is switched off with a play requested. In those cases the only harm is a cancelled step or a speaker turned on, and no queue is lost. The bug the PR fixes, a target queue wiped and taken out of its group, is fully prevented. An early check would be a nice tidy-up, not a must.",
+    "reason": "Real but small. `_drop_pending_step` and the power-on of a switched-off target or group members run before the new empty-source check. A refused transfer can drop a pending next/previous or wake a speaker, but the target's queue and its group stay as they were, which is the bug this PR fixes. It is not a critical issue or a problem in normal use.",
     "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 1571
+    "line": 1555
    }
   ],
   "spec": [],
@@ -24,7 +24,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR stops a transfer from an empty queue from wiping the target's queue and taking the target out of its group. One example is a Google Cast group that plays one of its speakers' queues. `transfer_queue` now raises `QueueEmpty` under the playback locks, before the target is prepared or the queues are handed over. A new test covers this, and the two existing transfer tests now give their source queue an item, which matches the new rule. The fix is small and in the right place.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR stops a transfer from an empty queue from wiping the target's queue and taking the target out of its group. One example is a Google Cast group that plays the queue of one of its speakers. `transfer_queue` now raises `QueueEmpty` under the playback locks, before the target is prepared or the queues are handed over. A new test covers this, and the two existing transfer tests now give their source queue an item. The fix is small and in the right place.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -40,9 +40,9 @@
     "draft": null
    }
   },
-  "summary": "A small, correct bugfix that stops transfers from an empty queue. The only finding is a minor one about the order of the check, so the review asks for no changes."
+  "summary": "A small, correct bug fix. One minor ordering issue: a pending step is dropped and the target may be powered on before the empty-source check. Nothing needs to change."
  },
- "request_id": "server-8948-issue-7661998906",
- "seconds": 28.673886702000004,
- "credits": 18.83908
+ "request_id": "server-8948-push-59d8278d4bbf",
+ "seconds": 25.951050530999993,
+ "credits": 16.8837
 }
