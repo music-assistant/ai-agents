@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Moves counted inside the one-minute window are only reported by a later warning. When the stream ends first, they are never logged. This affects logging only, not playback.",
+    "reason": "`_scheduled_lead_us` repeats the member/role walk of `_announcement_lead_us` and only leaves out the bridge replace lead. A shared helper would be tidier, but this is optional.",
     "file": "music_assistant/providers/sendspin/playback.py",
-    "line": 1765
+    "line": 2810
    },
    {
     "ids": [
@@ -20,34 +20,25 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_scheduled_lead_us repeats the member/role walk in _announcement_lead_us and leaves out only the bridge replace lead. Sharing one helper would be tidier, but the duplication is small and both copies are correct.",
+    "reason": "Moves counted after the last warning are never logged when the commit loop ends. This only affects the log, not playback.",
     "file": "music_assistant/providers/sendspin/playback.py",
-    "line": 2810
+    "line": 1764
    }
   ],
   "spec": [],
-  "human_points": [
-   {
-    "point": "Test on a real Sendspin group with a cold-start member before merging.",
-    "raised_by": [
-     "pullreview-6313537449"
-    ],
-    "settled_by": [],
-    "status": "open"
-   }
-  ],
+  "human_points": [],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR stops the short gaps in Sendspin groups that play a just-in-time source, such as Spotify or YouTube Music, with crossfade while one member needs a long start lead. The session now always reads at least 2 s further ahead than the lead the push stream schedules at. A timeline move in the middle of a stream is logged as one warning at most once a minute, and the per-speaker AirPlay realign warning is now a debug line. Tests cover the stalled source and the rate-limited warning.\n\nThe code looks good, and a maintainer will take it from here. The lab before/after run is convincing. The change streams to player devices, so a run on a real group with a cold-start member is still worth doing before merging.",
+  "review": "Thanks @marcelveldt! This stops short gaps in Sendspin groups that play a just-in-time source like Spotify or YouTube Music when one member needs a long start lead. The session now always reads at least 2 s further ahead than its speakers need. A moved play timeline in the middle of a stream is now logged as one warning at most once a minute, instead of one warning per AirPlay speaker. The change stays inside the provider and fits the cause described. The lab before/after run backs it up.\n\nThe code looks good, and a maintainer will take it from here. This changes how audio is streamed to a group of players, and the lab notes say there was no device run yet. A test on a real Sendspin group with a slow-starting member is still needed before merging.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": true,
-   "device": "Sendspin speaker group with a cold-start member",
+   "device": "Sendspin speaker group with a slow-starting member",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -58,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "No problems found, only two minor points. The fix is sound and covered by tests, but it hasn't been run on a real device yet."
+  "summary": "A small, well-aimed bug fix in the Sendspin provider with only minor optional points. It still needs a test on real hardware, which the author says hasn't happened yet."
  },
- "request_id": "server-8930-push-13815ff0e59e",
- "seconds": 32.449087324999994,
- "credits": 22.912
+ "request_id": "server-8930-issue-7655475267",
+ "seconds": 20.483470874999995,
+ "credits": 17.6533
 }
