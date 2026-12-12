@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "27f5f11d613dbe45b74fb28ba9ae63e04c3af2d1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 354,
+   "explanation": "`_audiobook_is_playing` makes the Audible provider walk `self.mass.player_queues.all()` and check each queue's state and current item so it can skip books that are playing. That puts queue logic inside a source provider. The controller that receives the progress report should decide whether a book is currently playing.",
+   "principle": "Providers must not read or change queue or player state directly. They report playback through the documented helpers, and the queue controller owns that state.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2139,
+   "explanation": "The new public `import_audiobook_progress` is used only by Audible. It adds a global lock and a second unchanged-progress check in raw SQL, but `_timestamp_to_store` already keeps unchanged provider reports and rejects older ones. The lock also covers only this path, so writes from playback are not serialized. Audiobookshelf and gPodder call `mark_item_played` directly. Do the same here, or fix the shared logic in `mark_item_played`.",
+   "principle": "Keep provider-specific behavior in the provider, and choose the simplest solution over a special case in a core controller that duplicates existing logic.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+  }
+ ],
+ "request_id": "server-8924-push-27f5f11d613d",
+ "seconds": 328.933400706,
+ "credits": 138.41658
+}
