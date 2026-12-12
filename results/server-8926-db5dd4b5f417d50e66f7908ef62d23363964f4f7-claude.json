@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "db5dd4b5f417d50e66f7908ef62d23363964f4f7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 586,
+   "explanation": "The shared audiobook controller now contains a cleanup that only exists because Audible once stored empty or \"None\" descriptions, and its comment names that provider. It runs for every provider. It does no harm today, but it puts provider-specific history into shared code.",
+   "fix": "Word the comment generically, e.g. \"treat empty or stringified-null descriptions as missing\", or keep the repair inside the Audible sync path."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "When an item has no resume point, _set_playlog already returns right after deleting the provider-keyed progress rows and writes nothing to the library row. Skipping the call when there is no resume point only stops that deletion, so existing progress is kept rather than lost.",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 676
+  },
+  {
+   "fact": "Metadata enrichment passes the library audiobook back to update_item_in_library, and that item carries the playlog resume point. Library progress therefore still goes through _set_playlog.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 879
+  },
+  {
+   "fact": "The new AudiobookSyncDetails fields have defaults. Existing code that builds the class directly, such as the bookorbit and resume-point tests, keeps working.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 276
+  },
+  {
+   "fact": "The description reset only runs when the stored description is empty or \"None\" and the update brings a description. Real stored descriptions from other providers are never cleared.",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 587
+  },
+  {
+   "fact": "The Audible override only adds reasons to update and otherwise falls back to the base check. Sync still adds no per-book API requests, because the library pages already carry the fields it compares.",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 298
+  }
+ ],
+ "unread": [],
+ "summary": "The change is sound. Library sync stays at one request per library page, the detail requests run through the existing throttler, and skipping _set_playlog when there is no resume point keeps progress that used to be dropped. The only point is a minor one: a comment in shared controller code names Audible.",
+ "request_id": "server-8926-push-db5dd4b5f417",
+ "seconds": 243.80050244900002,
+ "credits": 112.02498
+}
