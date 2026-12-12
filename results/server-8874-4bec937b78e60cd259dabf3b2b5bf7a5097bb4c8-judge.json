@@ -8,9 +8,9 @@
     "ids": [
      "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Each fuzzy match is loaded again with its own local DB query through asyncio.gather. The fuzzy matches are capped at `limit - len(exact_items)`, so the number of calls is bounded, and the project standard allows gathering a bounded number of independent calls. One batched query would be cleaner, but this is optional.",
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Fuzzy candidates are loaded as summaries, and then each match gets its own `get_library_item` query through `asyncio.gather`. The same happens again at line 3282. One `item_id IN (...)` query with `summary=False` would load them all at once.",
     "file": "music_assistant/controllers/music/media/base.py",
     "line": 1037
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Neither caller (base.py:747, genres.py:388) passes `artist_ids`, so the filter does nothing. It is one dead line, not a behaviour change, so it is minor churn.",
+    "reason": "Only the base and genres `library_items` call `_localized_search_fallback`, and neither passes `artist_ids`, so the filter does nothing. It's dead code, not a bug.",
     "file": "music_assistant/controllers/music/media/base.py",
     "line": 3185
    },
@@ -30,9 +30,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The two paths do different jobs. `search_library_items` tries every dash boundary with resolved artists and falls back to `library_items`, which keeps its own listing filter. The repeated candidate fetch and scoring block could become a helper, but that is a maintainability nice-to-have, not a defect.",
+    "reason": "The second number-grouping pass repeats the candidate fetch, and the dash parsing exists in two places. Both paths behave correctly, so this is a maintainability nice-to-have.",
     "file": "music_assistant/controllers/music/media/base.py",
-    "line": 1008
+    "line": 940
    },
    {
     "ids": [
@@ -40,7 +40,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "When results come back short, album and track searches call `artists.search_library_items` again (base.py:1041), so a global search repeats the artist fuzzy pass. The candidates are capped and scored in a worker thread, so the extra cost is small.",
+    "reason": "When album and track searches come back short, both rerun the artist search with its fuzzy pass. That is extra local DB work but stays bounded.",
     "file": "music_assistant/controllers/music/media/base.py",
     "line": 1041
    },
@@ -50,66 +50,33 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The dash block in albums.py and tracks.py is restructured with no change in behaviour: `search` becomes None, so the later artist-append block never runs. The rewrite also drops the existing `# handle combined artist + title search` comment.",
+    "reason": "The rewrite of the dash block in albums.py and tracks.py doesn't change behaviour and drops the existing comment. It's churn.",
     "file": "music_assistant/controllers/music/media/albums.py",
     "line": 292
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Skipping the full-string fuzzy pass for dash queries was asked for in an earlier review, to stop wrong-artist matches. Before this PR, exact `library_items` already split on ' - '. A wrong match needs both a fuzzy artist hit and a fuzzy title hit among that artist's own items, which is unlikely in normal use.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 963
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The fuzzy pass ran on every search even when exact results already filled the limit.",
+    "point": "Searching '21 Pilots - blurryface' and 'twenty one pilots - blurryface' should give the same results; the author reworked the search flow.",
     "raised_by": [
-     "pullreview-6277277070",
-     "review-4870277522"
+     "issue-7613803301"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Fuzzy candidates were an unsorted, uncapped OR over trigrams; rank them and cap them in SQL.",
-    "raised_by": [
-     "pullreview-6277277070",
-     "review-4870277574",
-     "pullreview-6278223996",
-     "pullreview-6279520402",
-     "review-4872080778"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Fuzzy and number matching belong in the library search in controllers/music, not in the filesystem provider's raw FTS SQL.",
-    "raised_by": [
-     "pullreview-6277277070",
-     "review-4870277587",
-     "pullreview-6278223996"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "num2words and rapidfuzz were core dependencies used only by filesystem_local.",
-    "raised_by": [
-     "pullreview-6277277070",
-     "review-4870277606",
-     "pullreview-6278223996"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "normalize_number_words raised KeyError on phrases like \"two forty thousand\".",
-    "raised_by": [
-     "pullreview-6281248817",
-     "review-4873465924",
-     "pullreview-6282398752"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Try the \"2 40000\" reading first and fall back to separate numbers if nothing is found.",
+    "point": "'two forty thousand' is ambiguous; try one reading first and then the other.",
     "raised_by": [
      "review-4874540109"
     ],
@@ -119,24 +86,75 @@
     "status": "addressed"
    },
    {
-    "point": "\"Artist - title\" queries could fuzzy-match another artist's track or album with the same title.",
+    "point": "The fuzzy pass ran even when the exact search already filled the limit.",
     "raised_by": [
-     "pullreview-6281248817",
-     "review-4873465949",
-     "pullreview-6282398752",
-     "pullreview-6283708670",
-     "review-4875440359",
-     "pullreview-6294206976"
+     "pullreview-6277277070",
+     "review-4870277522"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "The search helper test file was a copy of helpers.py with no tests.",
+    "point": "Unranked fuzzy candidate lookup with a fixed cap.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277574"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy matching belongs in the library search in controllers/music, not in the provider.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277587"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "num2words and rapidfuzz were provider-only dependencies listed as core dependencies.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277606"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The fuzzy candidate query had no cap.",
+    "raised_by": [
+     "pullreview-6279520402",
+     "review-4872080778"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "KeyError in normalize_number_words when the third word is a scale word.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465924"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy fallback on 'artist - title' queries could return another artist's item.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465949",
+     "pullreview-6283708670",
+     "review-4875440359"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "test_search_matching.py was a copy of helpers.py with no tests.",
     "raised_by": [
      "pullreview-6283708670",
-     "review-4875440346",
-     "pullreview-6294206976"
+     "review-4875440346"
     ],
     "settled_by": [],
     "status": "addressed"
@@ -148,14 +166,6 @@
     ],
     "settled_by": [],
     "status": "addressed"
-   },
-   {
-    "point": "\"21 Pilots - blurryface\" and similar variants didn't find the same results as \"twenty one pilots - blurryface\"; the search flow needed a rework.",
-    "raised_by": [
-     "issue-7613803301"
-    ],
-    "settled_by": [],
-    "status": "addressed"
    }
   ],
   "hardware": {
@@ -164,8 +174,15 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization (`21` \u2194 `twenty one`) to the shared library search. Searches in the form \"artist - title\" resolve the artist first and then match the title only among that artist's items. The local file provider now uses this search, so voice requests like \"twenty one pilots\" or \"Hoodie Ellen\" can find local items. The earlier points are still fixed: the candidate query is ranked and capped, the helpers have real tests, and the README describes the flow.\n\n**Requested changes**\n\nNo changes have been requested so far. This review isn't finished yet, though, and more feedback may follow.",
-  "inline": [],
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization (`21` \u2194 `twenty one`) to the shared library search. Searches in the form \"artist - title\" are resolved artist-first, and the local file provider now uses this search. The earlier points are still fixed: the candidate query is ranked and capped, the helpers have real tests, and the README describes the flow. One thing is left, and this review isn't finished yet, so more feedback may follow.\n\n**Requested changes**\n\n1. [PROBLEM] After the fuzzy scoring, each match is loaded again with its own `get_library_item` query (`music_assistant/controllers/music/media/base.py:1037`, and the same at line 3282). That makes one DB query per result. Load the matched IDs in one `get_library_items_by_query` call with an `item_id IN (...)` clause and `summary=False`, keeping the fuzzy score order.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1037,
+    "body": "[PROBLEM] This runs one `get_library_item` query per fuzzy match. Load the matched IDs in one `get_library_items_by_query` call (`item_id IN (...)`, `summary=False`) and keep the score order. The same applies at line 3282.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -174,15 +191,15 @@
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "no",
+    "fit": "new",
     "items": [],
     "covers": "",
     "draft": null
    }
   },
-  "summary": "Every finding is minor after checking, and the earlier requested changes are fixed. The review is incomplete because two of the three reviews didn't finish."
+  "summary": "One problem remains: fuzzy matches are loaded one query per item. The earlier points stay fixed, and one review pass didn't finish."
  },
  "request_id": "server-8874-push-4bec937b78e6",
- "seconds": 157.91595534600003,
- "credits": 81.7712
+ "seconds": 122.06219579399999,
+ "credits": 75.18018
 }
