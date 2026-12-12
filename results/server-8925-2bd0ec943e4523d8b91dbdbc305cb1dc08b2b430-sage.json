@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2bd0ec943e4523d8b91dbdbc305cb1dc08b2b430",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3033,
+   "explanation": "`seek` runs under `handle_play_action`, which holds the queue's playback lock. This wait can now keep that lock for up to 25 seconds on Cast (5s for the request plus 20s for delivery) before it falls back to a restart. During that time the API call stays open, and later seeks, skips (`_apply_pending_skip`) and next/previous wait behind it. Check the seek in a background task or a scheduled follow-up (`mass.call_later`) instead of awaiting it inside the play action.",
+   "principle": "Prefer the built-in scheduler and wait helpers over hand-rolled timers and sleep-style waits in command paths",
+   "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2994,
+   "explanation": "This handles a receiver that ignores a seek with a timeout-and-restart watchdog spread across the queue, the streams controller, file and HLS streams, and a five-minute per-output cooldown. The description admits the failure was never reproduced on hardware. The trigger isn't understood, and the mechanism is far more complex than one Cast quirk needs.",
+   "principle": "Fix a problem at its root cause, not with a restart/reconnect workaround; prefer the simplest solution that works",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2271,
+   "explanation": "Removing the local `address = request.remote` and repeating `request.remote` at three call sites is a refactor that the seek-verification fix doesn't need.",
+   "principle": "Keep pull requests small and single-purpose; avoid unrelated refactors or churn",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/chromecast/player.py",
+   "line": 199,
+   "explanation": "The property's docstring describes a device quirk rather than what the property returns to its caller (the request and delivery timeouts, or None).",
+   "principle": "Docstrings should tell the caller what the method does, not describe internals",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-8925-push-2bd0ec943e45",
+ "seconds": 154.60451437400002,
+ "credits": 93.31058
+}
