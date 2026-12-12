@@ -1,0 +1,124 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "32dbbaf5411ee100c32cfec5d248ffb5d4e7b059",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The window calculation is a pure function inside the watcher. CLAUDE.md asks for pure functions in src/helpers/ with a colocated test, and the component tests don't cover the long-series windowing edge cases. This is a cleanup, not a bug: the math is correct for first, last, not-found and short-series cases.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 114
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The stable key does skip a re-fetch when a sync adds a sibling volume but leaves the current book's memberships unchanged. That needs a sync adding a volume while this page is open, and the only effect is a link list that stays out of date until the user navigates again. Nothing breaks.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 89
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The component is 150 lines and the logic isn't shared, so the composable rule for shared stateful logic doesn't strictly apply. Moving the pure dedup and windowing into helpers is a reasonable cleanup but not a needed fix. The cited discussion isn't a recorded rule.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 89
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The same constant is already defined in useShortcuts.ts:46. A shared export would avoid the duplicate.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 73
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The frontend builds the collection id from the server's naming convention and removes duplicates from old metadata. Ideally the server would handle both, but the not-found case is handled quietly, so this is minor.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 103
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The series section causes layout jumps and clears itself on every metadata refresh.",
+    "raised_by": [
+     "pullreview-6312537627",
+     "review-4898231946"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Failed collection requests are silently swallowed; only not-found should be quiet, others should toast.",
+    "raised_by": [
+     "pullreview-6312537627",
+     "review-4898231949"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Series requests re-run on every playback progress update; watch a stable key instead.",
+    "raised_by": [
+     "pullreview-6314002423",
+     "review-4899391425"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The preview always fetches the first six books, so readers past book six never see the next volume.",
+    "raised_by": [
+     "pullreview-6315317366",
+     "review-4900531030"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ProjectProcrastinator! This adds a series section to the library audiobook details page. It shows the series name and volume number, links to the collection, and lists up to five nearby volumes. It also refreshes the page's metadata after an audiobook sync without overwriting newer listening progress.\n\nAll earlier requested changes are now fixed:\n- the section reserves its space while loading and keeps its links during a refresh;\n- errors other than not-found show a toast;\n- the watcher uses a stable key, so playback updates don't re-request the collections;\n- the preview now shows the volumes around the current book instead of the first six.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "All earlier requested changes are fixed and no new problems were confirmed. Only minor cleanups remain."
+ },
+ "request_id": "frontend-3620-push-32dbbaf5411e",
+ "seconds": 65.399142622,
+ "credits": 40.34188
+}
