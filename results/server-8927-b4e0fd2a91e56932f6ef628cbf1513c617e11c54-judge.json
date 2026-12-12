@@ -1,0 +1,57 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b4e0fd2a91e56932f6ef628cbf1513c617e11c54",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only happens when one audiobook is mapped to different editions (different item IDs) across accounts, which is rare. It isn't a regression: on dev the discovered mapping was asked first, and now an unrelated edition comes first, so the library copy wasn't asked first before either. Unrelated editions keep their order relative to each other, as the comment says.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 2544
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The core controller named the \"audible\" provider domain. Use a generic sort-key preference for an available library copy instead.",
+    "raised_by": [
+     "pullreview-6312577413",
+     "review-4898266821"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ProjectProcrastinator!\n\nThis PR changes how the resume position of an audiobook is looked up when it is mapped to several accounts. If another account has an available library copy of the same edition, a discovered mapping now goes after it. A pinned source still comes first, and the other accounts stay as a fallback. The earlier request is fixed: the controller no longer names the Audible domain, and the preference is now a generic sort key. The parametrized regression test covers the edge cases well.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A generic fix that tries an available library copy of an audiobook first when looking up its resume position; the earlier provider-naming problem is fixed. Only a minor edge case remains, so it is almost ready."
+ },
+ "request_id": "server-8927-push-b4e0fd2a91e5",
+ "seconds": 41.44396179800003,
+ "credits": 19.55564
+}
