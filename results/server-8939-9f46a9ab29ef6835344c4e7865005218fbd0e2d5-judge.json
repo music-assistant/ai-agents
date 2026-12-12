@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Older SQLite ignores the 0x10000 bit and falls back to plain `PRAGMA optimize`, which only analyzes tables this connection has queried. That is no worse than before, and the daily cleanup queries the tables it then analyzes. The add-on ships SQLite 3.46.1, so only older installs get less of the benefit. It is a performance gap, not a failure.",
+    "reason": "Older SQLite ignores unknown optimize flag bits, so on those versions the refresh just does less than intended, with no error and no regression compared with today. The official images are built on Debian trixie (Dockerfile.base), which ships SQLite 3.46.1, the version the PR description reports for the add-on, so only uncommon installs outside the official images miss part of the improvement.",
     "file": "music_assistant/helpers/database.py",
     "line": 585
    }
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This refreshes SQLite's query planner statistics at startup, in the database maintenance after a library sync and in the daily cleanup. It uses `PRAGMA optimize`, so only tables with missing or outgrown statistics are analyzed. A failure at startup is caught and logged, the music controller README describes the new behaviour, and tests cover the startup path, the maintenance path and the helper itself.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This refreshes SQLite's query planner statistics at startup, in the database maintenance task (after a library sync and daily) and keeps the existing refresh on a clean shutdown. It uses `PRAGMA optimize`, so only tables with missing or outgrown statistics are analyzed, and it runs on the database thread. A failure at startup is caught and logged so startup can't break. The music controller README describes the new behaviour, and tests cover the startup path, the maintenance path and the helper itself.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -39,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "Bug fix that keeps the query planner statistics current. No problems found; one minor note about older SQLite versions."
+  "summary": "Clean bug fix that keeps library query statistics up to date. The only finding, a reduced effect on SQLite versions older than 3.46, was downgraded to minor."
  },
- "request_id": "server-8939-refresh-9f46a9ab29ef-2612121855",
- "seconds": 29.29250731500001,
- "credits": 25.85036
+ "request_id": "server-8939-issue-7657835006",
+ "seconds": 36.700325311,
+ "credits": 27.2719
 }
