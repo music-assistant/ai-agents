@@ -8,11 +8,13 @@
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7655469580"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR fixes a gap at crossfades into Spotify tracks and other sources that deliver audio just in time. The handover no longer waits for the next chunk of the incoming track. It passes the read that is still running to the flow stream, and the flow stream picks up the same generator from there. The fixed 5-second handover timeout is gone. A source that stalls is still limited by the per-read stall timeout. The new tests cover the handover with a read still running and releasing the source on close, aclose and cancel.\n\n**Requested changes**\n\nThe change looks good. A maintainer will take it from here. It still needs a test with crossfade into a Spotify track on a real Sendspin speaker group.",
+  "review": "Thanks @marcelveldt! This PR fixes a gap at crossfades into Spotify tracks and other sources that deliver audio just in time. At the handover, the prefetcher no longer waits for the next chunk of the incoming track. It passes the read that is still running to the flow stream, which then continues the same generator. The stream is closed cleanly in every case: when it is closed, when it is cancelled, or when a read is still running. The new tests cover these cases. The lab run on a Sendspin group confirms the shorter transition.\n\n**Requested changes**\n\nNone. The change looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -28,9 +30,9 @@
     "draft": null
    }
   },
-  "summary": "There were no findings, the code checks out and there is no linked spec. A test on a real device is still needed because the change affects audio streamed to players at crossfades."
+  "summary": "There are no findings. The handover now hands the read that is still running to the flow stream and releases it correctly. The lab run on a real Sendspin group confirms the fix."
  },
- "request_id": "server-8931-issue-7653773056",
- "seconds": 23.738196347999974,
- "credits": 17.89336
+ "request_id": "server-8931-push-fdef8a885c11",
+ "seconds": 21.47646097900001,
+ "credits": 19.9201
 }
