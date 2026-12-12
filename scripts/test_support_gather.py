@@ -353,7 +353,7 @@ def test_main_writes_the_box_the_record_and_the_step_output_and_nothing_to_the_l
     assert json.loads(gathered.read_text()) == {
         "issue": NUMBER, "reporter": "dave", "team": ["alice", "bob"], "people": ["dave", "bob"], "codeowners": ["sonosdev"],
         "provider_labels": ["sonos"], "repo_labels": ["needs-attention", "sonos", "triage", "waiting-for-user"], "status_comment_id": 108,
-        "body_sha": support_gather.body_hash(fake.issues[NUMBER]["body"]), "write": True}
+        "body_sha": support_gather.body_hash(fake.issues[NUMBER]["body"]), "seen_comment": 108, "write": True}
     assert json.loads(read(fake, "request.json")) == request
     assert json.loads(read(fake, "status.json")) == {"state": "answered", "note": "a --> b"}
     assert "Asked for diagnostics." in read(fake, "earlier.md")

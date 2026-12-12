@@ -53,7 +53,8 @@ DIVIDER = "\n\n---\n\n"  # between a reply and the status it carries
 
 
 def act(request, gathered, result, tokens):
-    """Post what may be posted and save the entry, which it returns. Its outcome: done, held, failed, muted, off or incomplete.
+    """Post what may be posted and save the entry, which it returns. Its outcome: done, held, failed, muted, off, superseded or
+    incomplete.
 
     Raises RuntimeError when something can't be read, saved or posted, or Discord didn't take a failure. The entry then says
     `posting` or wasn't saved, and another attempt posts only what isn't there."""
@@ -142,6 +143,9 @@ def act(request, gathered, result, tokens):
         tell(f"refused an answer ({err}) on")
         return end("failed")
 
+    if text is not None and not held and not there and unread_request(comments, gathered):
+        # The router started a request for that comment, and its answer reads this one's question too
+        return end("superseded")
     save()
     if text is not None and not held:
         if not there:
@@ -156,7 +160,12 @@ def act(request, gathered, result, tokens):
     comments = issue_comments(number, bot)
     if stop := halted():
         return end(stop)
-    write_status(number, support_status.find(comments), status, bot)
+    found = support_status.find(comments)
+    if held and found is None:
+        # No comment that would show nothing; needs-attention keeps the sweep, which reminds waiting-for-user issues, off it
+        labelled(relabel(number, [NEEDS_TEAM], [WAITING_USER], bot))
+    else:
+        write_status(number, found, status, bot)
     if held:
         reason = check.get("reason") if isinstance(check, dict) else None
         return end("held", draft=text, first_reply=first_reply(result.get("first_reply"), people),
@@ -171,6 +180,15 @@ def usable(result, gathered):
         return None
     answer = result.get("answer")
     return None if answer_errors(answer, gathered) else answer
+
+
+def unread_request(comments, gathered):
+    """Whether a comment newer than the thread the writer read makes the router start a request: the reporter's, or a maintainer's
+    that mentions Bot-MArley and isn't a command."""
+    team, reporter = set(gathered["team"]), gathered["reporter"].lower()
+    return any(c["id"] > gathered["seen_comment"] and not pr.is_bot(c.get("user")) and not support_router.command_of(c, team)
+               and (support_router.login_of(c) == reporter or support_router.login_of(c) in team and pr.MENTION.search(c.get("body") or ""))
+               for c in comments)
 
 
 def check_failed(check):
