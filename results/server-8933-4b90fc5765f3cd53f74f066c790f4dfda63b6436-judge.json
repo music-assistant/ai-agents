@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4b90fc5765f3cd53f74f066c790f4dfda63b6436",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_is_song now also requires a raw title and album tag. A full-length URL with artist and title but no album (a single, a web MP3, an HA media file) becomes a SoundEffect. Sound effects skip normalization (helpers/audio.py:873) and Autoplay (autoplay.py AUTOPLAY_EXCLUDED_MEDIA_TYPES). The 30-second check alone covers the doorbell case, and the existing track test was edited to add an album tag.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 2194
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This PR tightens how a plain URL with no requested media type is classified. A clip shorter than 30 seconds is now always a sound effect. A longer URL only counts as a song when it has artist, title and album tags. The duration rule is a clean fix for tagged doorbell and notification chimes. The extra tag rules reach further than the issue needs.\n\n**Requested changes**\n\n1. [PROBLEM] `_is_song` now needs an album tag and a title tag (`music_assistant/providers/builtin/__init__.py:2193-2194`). A full-length song played by URL that has an artist tag but no album tag (a single, a downloaded MP3, a local HA media file) now becomes a sound effect. It then plays without volume normalization (`helpers/audio.py:873`), and Autoplay won't continue after it. The 30-second check already catches the tagged chimes. Consider requiring only the duration plus an artist tag, and keep the existing track test as it was so it still guards that case.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 2194,
+    "body": "[PROBLEM] Requiring an album tag (and a title tag) makes full-length songs without an album tag, such as singles or web MP3s, into sound effects. They lose volume normalization and Autoplay. The 30-second check above already covers doorbell and notification clips, so duration plus an artist tag should be enough here.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the new title and album tag requirements turn full-length songs without an album tag into sound effects. No spec is linked."
+ },
+ "request_id": "server-8933-issue-7654861242",
+ "seconds": 56.264303014999996,
+ "credits": 29.43232
+}
