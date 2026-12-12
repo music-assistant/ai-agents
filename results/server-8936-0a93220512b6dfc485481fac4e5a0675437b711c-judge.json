@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0a93220512b6dfc485481fac4e5a0675437b711c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The question is sent from an ephemeral port, so it is a legacy unicast query under RFC 6762 \u00a76.7, and responders should cap the answer TTL at 10 s. While multicast stays lost, the restored PTR/SRV records expire about 10 s later. The browser then reports Removed again, which triggers another probe and an Added that refreshes the player. That is a repeating probe cycle, not the lasting restore that the docstring and READMEs describe. Each cycle is also another chance for one missed answer to drop the speaker.",
+    "file": "music_assistant/controllers/discovery/controller.py",
+    "line": 303
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The match only checks the instance-name key, so an answer with SRV/TXT but no PTR would count as confirmed. The query asks for both PTR and SRV in one packet, though, and every real device in the lab answered with complete info that the browser picked up. A responder that leaves out the PTR or splits it into another packet is speculative, so this isn't a realistic critical.",
+    "file": "music_assistant/controllers/discovery/controller.py",
+    "line": 785
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The provider callback does run under the per-provider mDNS lock (controller.py:477), so several speakers dropping at once each add up to 1.5 s in sequence. The only effect is a few seconds' delay on other AirPlay discovery events when many speakers are switched off at once. Nothing breaks.",
+    "file": "music_assistant/providers/airplay/provider.py",
+    "line": 505
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt!\n\nBefore removing an AirPlay player whose `_raop._tcp` record ran out, the server now asks the device directly at its own address. The question goes out from a port of its own. A device that answers keeps its player, and its answer is fed back into the zeroconf cache. A device that doesn't answer is still removed, at most 1.5 s later than before. The helper is small and well tested, and the approach is sound. One behaviour needs attention.\n\n**Requested changes**\n\n1. [PROBLEM] Because the question comes from a port other than 5353, it is a legacy unicast query (RFC 6762 \u00a76.7). Responders such as mDNSResponder cap the TTL of their answer at 10 s (`music_assistant/controllers/discovery/controller.py:303`). While multicast stays lost, the restored records expire again about 10 s later. The browser then reports the service removed, the provider probes again, and an Added follows. That makes a repeating probe cycle rather than the lasting restore the docstring and both READMEs describe. Each cycle is also another chance for one missed answer to drop the speaker mid-playback. Please handle the short TTL, for example by noting the confirmed device and suppressing repeat removals for a while, or by refreshing the record before it expires. Or document the cycle as intended behaviour and update the docs to match.\n\nThis changes a player provider, so it still needs an end-to-end test on a real AirPlay speaker on Wi-Fi with playback running.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/discovery/controller.py",
+    "line": 303,
+    "body": "[PROBLEM] Asked from our own port, this is a legacy unicast query (RFC 6762 \u00a76.7), so responders cap the answer TTL at 10 s. While multicast stays lost, the restored records expire again about 10 s later, and the browser cycles Removed \u2192 probe \u2192 Added. That's a repeating probe loop rather than the lasting restore described in the docstring and READMEs. Please handle the short TTL, or document the cycle as intended.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay speaker on Wi-Fi",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One confirmed problem: legacy unicast answers carry a 10 s TTL, so a restored record keeps expiring and gets probed again while multicast is lost. The other findings were downgraded to minor."
+ },
+ "request_id": "server-8936-issue-7657281248",
+ "seconds": 149.96999497499996,
+ "credits": 50.44244
+}
