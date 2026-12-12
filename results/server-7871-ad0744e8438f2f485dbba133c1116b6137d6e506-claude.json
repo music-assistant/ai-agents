@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ad0744e8438f2f485dbba133c1116b6137d6e506",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 1046,
+   "explanation": "If Home Assistant can't return the role when linking an admin account, `get_ha_user_role` raises a plain `AuthenticationFailed`, not `HomeAssistantLinkRefused`. `resolve_ingress_user` only catches the subclass, so an Ingress request gets an unhandled exception instead of being refused. The `sendspin_proxy.py:85` and `controller.py:1363` callers don't catch it. It is unlikely, because Ingress has just confirmed the user through the same provider.",
+   "fix": "Catch `AuthenticationFailed` around the role check and raise `HomeAssistantLinkRefused`, or catch `AuthenticationFailed` in `resolve_ingress_user`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The OAuth caller re-raises `AuthenticationFailed`, and `HomeAssistantLinkRefused` is a subclass of it. A refusal therefore reaches the client with its `translation_key`, the same way the existing sign-in errors do.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 798
+  },
+  {
+   "fact": "The only other caller, `resolve_ingress_user`, catches `HomeAssistantLinkRefused` and returns None. Its callers already treat None as not signed in, and the websocket falls back to token auth.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 208
+  }
+ ],
+ "unread": [],
+ "summary": "The guards are correct and well tested, and both points from the earlier review are fixed: the error now has a `translation_key` and the README describes the refusals. One minor point remains: if the admin role can't be read, an Ingress request errors instead of being refused.",
+ "request_id": "server-7871-push-ad0744e8438f",
+ "seconds": 68.52698192100002,
+ "credits": 40.02556
+}
