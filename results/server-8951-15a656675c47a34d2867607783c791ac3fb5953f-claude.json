@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "15a656675c47a34d2867607783c791ac3fb5953f",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "system_auth_context only clears the current and impersonated user for the enclosed block and restores them afterwards. The caller of signal_event, load_provider_config or run_provider_discovery keeps its own user after the call.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 480
+  },
+  {
+   "fact": "The websocket event forwarder filters events by the user stored on its own connection, not by get_current_user(). Running subscribers as the server does not change what each client receives.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 724
+  },
+  {
+   "fact": "The event subscribers that were checked (queue, sendspin, smart_playlist, discovery) never read the calling user. Code that does, such as playback crediting in queue_loader, runs inside API commands, not in event handlers.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1036
+  },
+  {
+   "fact": "Access for a new provider instance is worked out from the caller before load_provider_config is called. The provider load itself never reads the user, and the account check only compares stored values.",
+   "file": "music_assistant/controllers/config/providers.py",
+   "line": 888
+  },
+  {
+   "fact": "auth_middleware is already imported at the top level by many controllers, including players/base.py and metadata/controller.py. The new top-level imports in discovery and the players controllers add no import cycle.",
+   "file": "music_assistant/controllers/players/base.py",
+   "line": 29
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. Background work now runs as the server, no caller I checked depended on running as the user, tests cover each changed path and no schema version bump is needed.",
+ "request_id": "server-8951-issue-7662302468",
+ "seconds": 124.88595563400003,
+ "credits": 76.04856
+}
