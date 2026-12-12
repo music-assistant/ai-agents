@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0904a27d3cd84dcfa0635ac9015911b76c9c7065",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 101,
+   "explanation": "Manual metadata refresh now reuses stale Audible book data because audiobook enrichment calls get_provider_item without forwarding force_refresh, which resets the cache bypass to False. Forward force_refresh in enrichment and test the actual metadata refresh path rather than calling the provider directly inside handle_refresh(True)."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 843,
+   "explanation": "Skipping the cache write for an incomplete listing leaves any existing incomplete cache entry intact, and get_audiobook accepts that entry unconditionally. An older cached book missing its description can therefore still prevent an individual lookup; validate cached completeness before reusing it."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 1480,
+   "explanation": "The optional description cleanup lets SQLite errors propagate to database setup, where a failed migration resets the entire library. Catch and log sqlite3.Error around this cleanup, following the nearby nonessential migration steps."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/audible/test_audible.py",
+   "line": 168,
+   "explanation": "The new test consumes a complete async library listing with a comprehension instead of the repository-required collect_cooperatively helper."
+  }
+ ],
+ "request_id": "server-8926-push-0904a27d3cd8",
+ "seconds": 37.023728231999996,
+ "credits": 164.86784
+}
