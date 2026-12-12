@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0e0d16ff785d7fc379ed7191cda44d3f4ae31899",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 812,
+   "explanation": "`_run_with_session` is given a coroutine that already exists. If the credential check or `throttler.acquire()` raises first, for example when playback hits a long cooldown, that coroutine is never awaited. Python then logs a 'coroutine was never awaited' RuntimeWarning, and the warning comes during rate limits, exactly when the logs matter most.",
+   "fix": "Pass a zero-argument callable (for example a lambda or functools.partial) and create the coroutine inside the throttled block, or call `coro.close()` in a `finally` when it was not awaited."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Taking qqmusic out of MOVED_PROVIDER_DOMAINS is safe for servers that already installed it from the catalog. The built-in manifest now takes the domain, so `_waiting_moves` skips it and `_evaluate` sets the catalog copy to NOT_FOR_THIS_VERSION. The built-in provider loads, not the catalog one.",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 463
+  },
+  {
+   "fact": "The access migration now handles qqmusic configs as a built-in provider. It only acts on configs whose `access` is still None, so configs that were already migrated are left alone.",
+   "file": "music_assistant/controllers/config/provider_access_migration.py",
+   "line": 115
+  }
+ ],
+ "unread": [],
+ "summary": "Points raised earlier on throttling, cooldown handling, playlist edits, the creator parse, album mappings, logging and caching are fixed in the current code. This review found one minor point: an unawaited coroutine warning in `_run_with_session`.",
+ "request_id": "server-8921-push-0e0d16ff785d",
+ "seconds": 202.398210318,
+ "credits": 119.50464
+}
