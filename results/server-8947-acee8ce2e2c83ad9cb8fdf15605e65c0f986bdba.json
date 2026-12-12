@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "acee8ce2e2c83ad9cb8fdf15605e65c0f986bdba",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2200,
+   "explanation": "The unconditional domain fallback can resolve an unrelated track from another non-streaming instance, where item IDs are not portable. Restrict domain fallback to providers with shared catalogues so a missing local track cannot inherit another instance's release year."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2209,
+   "explanation": "Fuzzy title comparison accepts distinct albums such as 'Greatest Hits Vol. 1' and 'Greatest Hits Vol. 2', permanently storing the wrong release year. Check album identity where available and use strict normalized title comparison rather than fuzzy similarity."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2212,
+   "explanation": "The first library hit ends the search even when its album has no year or does not match. Continue checking the entry's remaining provider mappings so a later matching library track can supply the year."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2114,
+   "explanation": "For entries already carrying a year, `_fill_album_year` returns without suspending, so a long playlist can still monopolize the event loop. Add `await asyncio.sleep(0)` on each iteration of the migration loop as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2183,
+   "explanation": "Use a single-line docstring for this private helper instead of documenting its parameter and return value separately."
+  }
+ ],
+ "request_id": "server-8947-issue-7661998615",
+ "seconds": 26.776364494000006,
+ "credits": 66.84148
+}
