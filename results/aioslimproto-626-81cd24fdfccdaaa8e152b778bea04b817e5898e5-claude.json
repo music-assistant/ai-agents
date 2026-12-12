@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "81cd24fdfccdaaa8e152b778bea04b817e5898e5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "aioslimproto/client.py",
+   "line": 637,
+   "explanation": "The `restore_alarm` docstring says the alarm survives a server restart. `SlimServer._alarms` is only kept in memory, so after a process restart the first status document sends `alarm_state: \"none\"` and disarms the player until the host calls `set_alarm()` again. The alarm docstrings also describe internals more than what a caller needs.",
+   "fix": "Remove \"or a server restart\" and say that after a restart the host must call `set_alarm()` again on `PLAYER_CONNECTED`. Trim the docstrings to what a caller needs."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "With no alarm set, `alarm_fields()` returns exactly the three keys the menu status answer used to hardcode (`alarm_state` none, 540, 3600), so existing players get the same menu answer as before.",
+   "file": "aioslimproto/client.py",
+   "line": 648
+  },
+  {
+   "fact": "`_handle_status` gets its player from `server.get_player`, which holds only real `SlimClient` objects. The `SimpleNamespace` test double used for status calls now has `alarm_fields`, so no caller is missing the new method.",
+   "file": "tests/cli_test.py",
+   "line": 88
+  },
+  {
+   "fact": "A client sets `_connected = False` and fires `PLAYER_DISCONNECTED` in the same synchronous step, so a reconnect always finds the alarm already stored in `_alarms`.",
+   "file": "aioslimproto/client.py",
+   "line": 1061
+  }
+ ],
+ "unread": [],
+ "summary": "`delta.diff` is empty: the head is the same commit reviewed last time, so no earlier points remain open. One minor point: the `restore_alarm` docstring says the alarm survives a server restart, but the store is in memory only. Whether this library should carry an alarm API is for the maintainers to decide.",
+ "request_id": "aioslimproto-626-push-81cd24fdfccd",
+ "seconds": 74.544798997,
+ "credits": 37.63168
+}
