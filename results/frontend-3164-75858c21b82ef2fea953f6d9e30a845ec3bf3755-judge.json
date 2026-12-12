@@ -1,0 +1,173 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "75858c21b82ef2fea953f6d9e30a845ec3bf3755",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The allowExplicit field has no isSystemAccount guard, unlike the password fields. The spec says the Home Assistant system account is never restricted, so turning it off there does nothing but still shows the 'No explicit content' badge in the users list.",
+    "file": "src/components/users/EditUserDialog.vue",
+    "line": 120
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "props.user can be null in defaultValues, and the neighbouring fields use the same fallback pattern (player_filter || []). The submit and reset paths read the required field directly, as already requested and fixed earlier.",
+    "file": "src/components/users/EditUserDialog.vue",
+    "line": 263
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The author posted before and after screenshots of all three changed views in issue-6832019145.",
+    "file": "src/views/settings/UserManagement.vue",
+    "line": 135
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#425: User.allow_explicit in plugins/api/interfaces.ts",
+    "status": "met",
+    "evidence": "src/plugins/api/interfaces.ts:2211"
+   },
+   {
+    "requirement": "backlog#425: createUser and updateUser in plugins/api/index.ts send allow_explicit",
+    "status": "met",
+    "evidence": "src/plugins/api/index.ts:4066, src/plugins/api/account.ts:231 and 296; tests/plugins/api/index.test.ts"
+   },
+   {
+    "requirement": "backlog#425: switch in CreateUserDialog.vue and EditUserDialog.vue, next to the player restriction",
+    "status": "met",
+    "evidence": "src/components/users/CreateUserDialog.vue:102, src/components/users/EditUserDialog.vue:120"
+   },
+   {
+    "requirement": "backlog#425: the switch is on by default",
+    "status": "met",
+    "evidence": "src/components/users/CreateUserDialog.vue:231; CreateUserDialog.test.ts 'allows explicit content for a new user by default'"
+   },
+   {
+    "requirement": "backlog#425: a member does not see it on their own profile",
+    "status": "met",
+    "evidence": "The switch is only in the admin user dialogs; EditProfileDialog is unchanged"
+   },
+   {
+    "requirement": "backlog#425: the users list shows a restricted member at a glance",
+    "status": "met",
+    "evidence": "src/views/settings/UserManagement.vue:135; tests/views/UserManagement.test.ts"
+   },
+   {
+    "requirement": "backlog#425: translation keys through Lokalise",
+    "status": "met",
+    "evidence": "src/translations/en.json:1774 (only en.json edited)"
+   },
+   {
+    "requirement": "backlog#425: shadcn-vue, not Vuetify, for the new control",
+    "status": "met",
+    "evidence": "src/components/users/AllowExplicitSwitch.vue:20"
+   },
+   {
+    "requirement": "backlog#422: server-side filtering of search, browse, library, recommendations and home",
+    "status": "not-applicable",
+    "evidence": "Server work (backlog#424, server#7557); this PR covers only backlog#425"
+   },
+   {
+    "requirement": "backlog#422: playback refusal, enqueue filtering, radio and autoplay refills",
+    "status": "not-applicable",
+    "evidence": "Server work (backlog#424)"
+   },
+   {
+    "requirement": "backlog#422: unflagged items stay visible; providers only set the flag; docs",
+    "status": "not-applicable",
+    "evidence": "Server and docs work, outside this PR"
+   },
+   {
+    "requirement": "backlog#422: explicit badge and smart playlist rule unchanged; Home Assistant system account not restricted",
+    "status": "not-applicable",
+    "evidence": "Enforced server-side; the PR doesn't touch the badge or smart playlist code"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Add before and after screenshots of the changed UI.",
+    "raised_by": [
+     "pullreview-5879378480"
+    ],
+    "settled_by": [
+     "issue-6832019145",
+     "issue-6832230489"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Read and send allow_explicit directly instead of the ?? true fallback and false-only send.",
+    "raised_by": [
+     "pullreview-5879378480",
+     "review-4554219723",
+     "review-4554219754",
+     "review-4554219765"
+    ],
+    "settled_by": [
+     "issue-6832230489"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Use 'flag' rather than 'mark' in the wording.",
+    "raised_by": [
+     "issue-6842136037"
+    ],
+    "settled_by": [
+     "issue-6854270852"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @realroywalker! This adds an admin-only \"Allow explicit content\" switch to the create and edit user dialogs, sends it through `createUser` and `updateUser`, and shows a \"No explicit content\" badge in the users list. It covers backlog#425 fully, with good tests. One small change is still needed. After that, it waits on server#7557 landing first or together with it.\n\n**Requested changes**\n\n1. [PROBLEM] The switch also shows when editing the Home Assistant system account (`src/components/users/EditUserDialog.vue:120`). Per backlog#422, plays through that account are never restricted, so turning it off does nothing, yet the users list would then show the \"No explicit content\" badge on it. Please hide the switch for `isSystemAccount`, the same way the password fields already are hidden.",
+  "inline": [
+   {
+    "file": "src/components/users/EditUserDialog.vue",
+    "line": 120,
+    "body": "[PROBLEM] The Home Assistant system account is never restricted (backlog#422), so this switch does nothing there, yet turning it off would still show the \"No explicit content\" badge in the users list. Hide it like the password fields.",
+    "suggestion": "            <form.Field v-if=\"!isSystemAccount\" name=\"allowExplicit\">"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     425
+    ],
+    "covers": "Implements backlog#425 in full: the allow_explicit API fields, the switch in both user dialogs and the restricted-user badge, the frontend part of backlog#422.",
+    "draft": null
+   }
+  },
+  "summary": "The PR covers backlog#425 in full. One problem: the switch should be hidden for the Home Assistant system account."
+ },
+ "request_id": "frontend-3164-push-75858c21b82e",
+ "seconds": 81.547733472,
+ "credits": 45.54622
+}
