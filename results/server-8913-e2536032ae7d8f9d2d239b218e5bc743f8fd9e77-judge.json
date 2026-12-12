@@ -6,63 +6,83 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The summary line of the `shows_stream_titles` docstring still mentions only radio stations, but its body now covers live sources too.",
-    "file": "music_assistant/models/player_protocol.py",
-    "line": 399
+    "reason": "`_audio_source_title` repeats the \"Artist - Title\" formatting from `_icy_metadata_block`. It's a small duplication, and both copies currently produce the same output.",
+    "file": "music_assistant/controllers/streams/live_sources.py",
+    "line": 837
    },
    {
     "ids": [
-     "B2",
-     "C2"
+     "A2",
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The `_icy_field` docstring explains internals (dropping characters, cutting the length) instead of saying what the caller gets. The new private helpers also have parameter lists, but nearby existing private helpers use the same style, so this is only a style nit.",
+    "reason": "The `_icy_field` docstring explains how the function works inside, and the new private helpers have multi-line docstrings with parameter lists. The repo's docstring standard and the review guidelines both ask for short docstrings here. This is style only.",
     "file": "music_assistant/controllers/streams/controller.py",
-    "line": 3743
+    "line": 3739
    },
    {
     "ids": [
-     "B3",
-     "C3"
+     "A3",
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment says the fixture player gets titles framed in, but the next line sets `shows_stream_titles = False`.",
+    "reason": "The fixture comment says titles get framed into the audio, but the next line sets `shows_stream_titles = False`. The comment is misleading, but tests are not affected.",
     "file": "tests/controllers/streams/test_audio_source_route.py",
     "line": 115
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`_audio_source_title` repeats the \"Artist - Title\" formatting from `_icy_metadata_block`. The duplication is small but real.",
-    "file": "music_assistant/controllers/streams/live_sources.py",
-    "line": 837
+    "reason": "The summary line still mentions only radio stations, while the body now covers live sources too. This is documentation wording only.",
+    "file": "music_assistant/models/player_protocol.py",
+    "line": 399
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Radio on Sonos S1 needs a check on a real speaker.",
+    "raised_by": [
+     "pullreview-6303371522"
+    ],
+    "settled_by": [
+     "issue-7659200766"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A live source on Sonos S2 needs a check on a real speaker.",
+    "raised_by": [
+     "pullreview-6303371522"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": [
-    "body"
+    "body",
+    "issue-7659200766"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @mtthwsar! This frames ICY titles (\"Artist - Title\") from a live source such as the AirPlay Receiver or Spotify Connect into its stream for players that show stream titles. It also turns on `shows_stream_titles` for Sonos S1 and makes the ICY block safe to build from titles a network sender sets, including the fix for the length byte. The refactor of `_IcyFraming` keeps queue-item and flow streams as they were, and the new tests cover the main paths.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Radio on S1 and live sources on S2 still need a check on a real speaker, as the description notes.",
+  "review": "Thanks @mtthwsar! This PR adds ICY titles (\"Artist - Title\") from a live source, such as the AirPlay Receiver or Spotify Connect, to its stream for players that show stream titles. It turns on `shows_stream_titles` for Sonos S1 and makes the ICY block safe to build from titles set by a network sender. That includes the fix for the length byte. Queue-item and flow streams behave as before, and the new tests cover the main paths. Radio and live sources on S1 have been tested on real speakers.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. A live source on Sonos S2 still needs a check on a real speaker before merge.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sonos speaker",
+   "device": "Sonos S2 speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -73,9 +93,9 @@
     "draft": null
    }
   },
-  "summary": "Live-source ICY titles for players that show stream titles. Only minor findings; the author tested it on S1 hardware."
+  "summary": "All six findings are confirmed but minor (style, docs and a small duplication), so no changes are requested. Only the live-source path on Sonos S2 still lacks a test on a real speaker."
  },
- "request_id": "server-8913-push-e2536032ae7d",
- "seconds": 26.460440721999987,
- "credits": 17.50748
+ "request_id": "server-8913-refresh-e2536032ae7d-2612122025",
+ "seconds": 35.79572462200001,
+ "credits": 22.42078
 }
