@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c999f4149e5d7bef726bea619fbcfdad89277fd5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/audiobook/AudiobookSeries.vue",
+   "line": 106,
+   "explanation": "The watcher listens to `memberships`, which builds a new array every time `book` becomes a new object. `applyPlayState` in useAudiobookDetails.ts:99 creates that new object on every PLAYLOG_UPDATED, so while a book plays, each progress update requests every series collection again. If a request fails, each retry can also show another error toast.",
+   "fix": "Watch a stable key built from the memberships, such as their titles and sequences joined into a string, so requests only run when the series data really changes."
+  }
+ ],
+ "earlier": [
+  {
+   "point": "The series section causes layout jumps: it only appears once the request finishes, and it clears whenever metadata.collections becomes a new array",
+   "status": "fixed",
+   "file": "src/components/audiobook/AudiobookSeries.vue",
+   "line": 108
+  },
+  {
+   "point": "Every failed collection request is dropped silently; only the not-found case should stay quiet",
+   "status": "fixed",
+   "file": "src/components/audiobook/AudiobookSeries.vue",
+   "line": 142
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "`refreshProgress` was renamed to `refreshBook` and is only used inside useAudiobookDetails.ts. The composable's only production caller is AudiobookDetails.vue. When `includeMetadata` is false, a late response still leaves `playState` alone after a newer playlog update, so the earlier progress guard still holds.",
+   "file": "src/composables/useAudiobookDetails.ts",
+   "line": 121
+  }
+ ],
+ "unread": [],
+ "summary": "Both earlier points are fixed: the section now holds its space while loading and shows toasts for errors other than not-found. One problem remains: every playback progress update starts a new round of collection requests.",
+ "request_id": "frontend-3620-push-c999f4149e5d",
+ "seconds": 123.286521359,
+ "credits": 46.12984
+}
