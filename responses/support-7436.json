@@ -3,8 +3,8 @@
   "request_id": "support-7436-new-7b9d7cc8b602",
   "issue": 7436,
   "attempt": 1,
-  "time": "2026-12-12T15:50:22Z",
-  "outcome": "posting",
+  "time": "2026-12-12T15:50:27Z",
+  "outcome": "held",
   "verdict": "NEEDS_HARDWARE_TEST",
   "posted": [],
   "labels": {
@@ -12,6 +12,9 @@
    "removed": []
   },
   "summary": "Album Artist filtered artist listing takes ~1m50s per page on a Pi4 with 42k tracks; asked the reporter to time it on 2.11.0rc7 from the beta add-on",
-  "credits": 249.287
+  "credits": 249.287,
+  "draft": "Thanks for the detailed timings and CPU readings, @NigelCoxon. To your first question: yes, with the Album Artist filter on, the artist listing runs a different query from All Artists, because it has to check which artists are credited on albums. Your diagnostics show no errors during the listing, so they can't show which part is slow. One core at 100% while each page loads, and search answering only once the page appears, suggest that this listing keeps the server busy while it runs. But only a test can confirm that.\n\nThe 2.11 pre-releases change two things that touch this. music-assistant/server#7088 (2.11.0b6) changes which album artists are counted, and music-assistant/server#7404 (2.11.0b9) fixes `search_name` indexes that were missing on upgraded libraries. That second one may matter for your slow artist search. Neither note says it fixes this slowdown, so we can only find out on your Pi.\n\nIf you're willing, please try the current release candidate (2.11.0rc7):\n\n1. Make a backup of Home Assistant and the Music Assistant add-on first. Going back from a pre-release may not be straightforward.\n2. Switch to the beta version of the Music Assistant add-on, which carries the release candidates, so it runs on this same library rather than a fresh scan.\n3. Once it's running, go to Artists, turn the Album Artist filter on, and time the first two batches the same way you did before.\n4. Search for Santana and note how long the result takes.\n\nPlease tell us the times you get. If it's just as slow there, we'll know the problem is still in the current code.",
+  "first_reply": "Thanks for the detailed timings and CPU readings, @NigelCoxon. To your first question: yes, the Album Artist filter adds an extra check to the artist listing. For each artist, it looks for an album credit that is in your library, so it is a different query from All Artists. One core at 100% while a page loads, and search waiting until the page appears, point at that one query keeping the server busy. Your diagnostics show no errors from the listing, so I can't tell from them which part is slow on 2.10.16.\n\nThe 2.11 pre-releases change this part. music-assistant/server#7088 (2.11.0b6) changes which album artists are counted, and music-assistant/server#7404 (2.11.0b9) fixes `search_name` indexes that were missing on upgraded libraries. That second change may matter for your slow artist search. Neither note says it fixes this slowdown, so only a test on your Pi can tell.\n\nIf you can, please try the latest pre-release (2.11.0rc7):\n\n1. Install the Music Assistant DEV SERVER app next to your current one, so your main install stays as it is.\n2. Add the same local files source and wait for the first full scan to finish.\n3. Go to Artists, turn the Album Artist filter on, and time the first two batches the same way you did before.\n4. Search for Santana and see whether the result comes back quickly.\n\nPlease tell us the times you get. If it is still slow there, we'll know the problem is in the current code too.",
+  "check_reason": "It tells the reporter to switch to the beta add-on and time the same library, but RCs are published to the separate music_assistant_beta add-on, which does not share the stable add-on's data. It also says only two 2.11 changes touch this path and omits music-assistant/server#6935 (2.11.0b6), which m"
  }
 ]
