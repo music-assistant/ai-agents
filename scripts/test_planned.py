@@ -122,6 +122,13 @@ def test_confirmed_plans_nothing():
     assert actions(facts(hardware={"needed": False, "ok": False})) == []
 
 
+def test_bot_pr_is_never_asked_or_drafted():
+    untested = {"triage": triage(author_says_untested=True), "spec": []}
+    assert actions(facts(author="musicassistant-bot[bot]", hardware=NEEDED)) == []
+    assert actions(facts(author="renovate[bot]", hardware=NEEDED, answer=untested)) == []
+    assert actions(facts(hardware=NEEDED, pull={**facts()["pull"], "user": {"login": "some-app", "type": "Bot"}})) == []
+
+
 def test_draft_pr_plans_no_hardware_action():
     f = facts(hardware=NEEDED)
     f["pull"]["draft"] = True
