@@ -1,10 +1,270 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "b3b7784f548f9b02598d9d0cde8c241918f31cc3",
- "error": "timeout",
- "answer": null,
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "`.get(\"creator\", {})` returns None when the dumped model holds `creator: None`, and then `.get(\"nick\")` raises AttributeError. The library playlist sync does not catch AttributeError. I couldn't confirm from the SDK source that the field is ever null, so this counts as a problem rather than a critical. The fix is a one-line change.",
+    "file": "music_assistant/providers/qqmusic/parsers.py",
+    "line": 291
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "parse_track nests a full Album that has only a name and an image. `_get_full_track_album` returns an Album unchanged (tracks.py:1590), so library import keeps this name-only album and never fetches the real one. That goes against the standard that listings nest an ItemMapping.",
+    "file": "music_assistant/providers/qqmusic/parsers.py",
+    "line": 203
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "RateLimited is a ResourceTemporarilyUnavailable (throttle_retry.py:417 relies on this). A rate limit while resolving one track is logged and the track is skipped, and the add still reports success without that track.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 646
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When the lyric call fails for a transient reason, the track is cached for 7 days without lyrics. This is real, but it only degrades lyrics and doesn't break anything.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 461
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "recommended_tracks, recommended_new_tracks and recommended_playlists already exist under common.media.recommendations in en.json.",
+    "file": "music_assistant/translations/en.json",
+    "line": 707
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "ThrottlerManager.acquire already waits out a cooldown for normal and low priority, and it deliberately lets high-priority playback through a short cooldown (throttle_retry.py:316-329). The manual sleeps at 790, 797 and 815 duplicate this and make playback stall for up to 30 s.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 815
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "When `_ensure_valid_credential` raises, the coroutine passed in is never awaited, which only causes a runtime warning in the log.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 811
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The per-track get_detail calls in add_playlist_tracks only cover tracks the user picked, and they go through the throttler. The earlier review raised these playlist-edit lookups and then settled them.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 645
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "get_playlist_tracks drops a track that fails to parse without logging anything, so parser bugs make playlist tracks disappear silently. The library sync logs these through report_skipped_sync_item. This goes against the standard to never silently swallow errors.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 625
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private module helper `_store_credential` sits above the public class, and only setup_flow imports it.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 129
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The provider class lives in one large `__init__.py`. Splitting it into `provider.py` is a preference, not a requirement.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": null
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The provider has no README.md, although its QR setup, shared cooldown and CDN dispatch would benefit from one.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Edit only en.json; leave the other translation files to Lokalise.",
+    "raised_by": [
+     "issue-7650324241"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Rate limit QQ API calls to about 2/s and respect QQ's rate-limit responses (code 2001, RatelimitedError).",
+    "raised_by": [
+     "issue-7650324241"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Why is search_by_type replaced with general_search?",
+    "raised_by": [
+     "issue-7650324241"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "remove_playlist_tracks reads only the first 200 tracks, through a cache that keeps expired copies.",
+    "raised_by": [
+     "pullreview-6312568876",
+     "review-4898259304"
+    ],
+    "settled_by": [
+     "issue-7651562882"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Playlist edits call get_detail once per track; reuse the ids from the fetched playlist payload.",
+    "raised_by": [
+     "pullreview-6312568876",
+     "review-4898259307"
+    ],
+    "settled_by": [
+     "issue-7651562882"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Use @use_cache or mass.cache instead of a TTL dict for recommendations.",
+    "raised_by": [
+     "pullreview-6312568876",
+     "review-4898259309"
+    ],
+    "settled_by": [
+     "issue-7651562882"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't add the provider to the private_methods_not_last lint baseline.",
+    "raised_by": [
+     "pullreview-6312568876",
+     "review-4898259310"
+    ],
+    "settled_by": [
+     "issue-7651562882"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "_run_with_session has no throttler, only a semaphore.",
+    "raised_by": [
+     "review-4898259312"
+    ],
+    "settled_by": [
+     "issue-7651562882"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @duanyudan86! This moves QQ Music back into the server as a built-in provider, updates it to qqmusic-api-python 0.9.0, keeps App QR login only, and adds a shared 2 requests/s throttler with a cooldown. The earlier automated points on playlist removal, throttling, recommendation caching and the lint baseline are fixed. @OzGav's points on translations, rate limiting and the switch to general_search still need his confirmation. A few more things need attention:\n\n**Requested changes**\n\n1. [PROBLEM] `parse_playlist` calls `playlist_obj.get(\"creator\", {}).get(\"nick\")` (`music_assistant/providers/qqmusic/parsers.py:291`). When the dumped model holds `creator: None`, this raises AttributeError. The library playlist sync doesn't catch that, so one such playlist stops the whole sync. Use `(playlist_obj.get(\"creator\") or {})`.\n2. [PROBLEM] `parse_track` nests a full `Album` that has only a name and an image (`music_assistant/providers/qqmusic/parsers.py:203`). Track hydration keeps an `Album` as it is, so library import stores this name-only album and never fetches the real one. Nest an `ItemMapping` instead, as the project's listing standard asks.\n3. [PROBLEM] `add_playlist_tracks` skips a track on `ResourceTemporarilyUnavailable`, and `RateLimited` is a subclass of it (`music_assistant/providers/qqmusic/__init__.py:646`). A rate limit therefore silently drops tracks from an add that still reports success. Let rate limits and transient errors propagate.\n4. [PROBLEM] `_run_with_session` and `_ensure_valid_credential` sleep out the cooldown before calling `self._throttler.acquire()` (`music_assistant/providers/qqmusic/__init__.py:790`, `:797`, `:815`). `acquire()` already waits out a cooldown, and on purpose lets playback through a short one, so these sleeps duplicate the helper and stall playback for up to 30 s. Drop the manual `asyncio.sleep` calls.\n5. [PROBLEM] `get_playlist_tracks` drops a track that fails to parse without logging anything (`music_assistant/providers/qqmusic/__init__.py:625`), so parser bugs make tracks disappear silently. Log the skipped item, as the library sync does, or catch only `InvalidDataError`. See the project's standard: never silently swallow errors (https://github.com/music-assistant/server/pull/1214#discussion_r1557137671).",
+  "inline": [
+   {
+    "file": "music_assistant/providers/qqmusic/parsers.py",
+    "line": 291,
+    "body": "[PROBLEM] When the dumped model holds `creator: None`, `.get(\"creator\", {})` returns None and `.get(\"nick\")` raises AttributeError. The library playlist sync doesn't catch that.",
+    "suggestion": "        (playlist_obj.get(\"creator\") or {}).get(\"nick\")"
+   },
+   {
+    "file": "music_assistant/providers/qqmusic/parsers.py",
+    "line": 203,
+    "body": "[PROBLEM] This full `Album` has only a name and an image. Hydration keeps an `Album` as it is, so library import stores it without fetching the real album. Nest an `ItemMapping` here.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 646,
+    "body": "[PROBLEM] `RateLimited` is a subclass of `ResourceTemporarilyUnavailable`, so a rate limit silently drops this track while the add still succeeds. Let transient errors propagate.",
+    "suggestion": "            except (MediaNotFoundError, InvalidDataError) as err:"
+   },
+   {
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 815,
+    "body": "[PROBLEM] `self._throttler.acquire()` already waits out the cooldown, and on purpose lets playback through a short one. This sleep, and the ones at lines 790 and 797, duplicate it and stall playback for up to 30 s. Remove them.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 625,
+    "body": "[PROBLEM] A track that fails to parse is dropped without any log, so parser bugs make playlist tracks disappear silently. Log the skipped item, or catch only `InvalidDataError`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     441
+    ],
+    "covers": "QQ Music gets a new maintainer and moves back into the server, which settles the 'taken over, parked or kept' step for this provider.",
+    "draft": null
+   }
+  },
+  "summary": "Five problems need fixing: a possible crash on a null playlist creator, a name-only nested album, tracks dropped on rate limits, cooldown sleeps that duplicate the throttler, and parse errors swallowed in playlist tracks. @OzGav's three points still need his confirmation."
+ },
  "request_id": "server-8921-push-b3b7784f548f",
- "seconds": 300.07767677699997,
- "credits": null
+ "seconds": 282.40830522299996,
+ "credits": 110.2001
 }
