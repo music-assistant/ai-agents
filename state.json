@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-12-12T17:18:02.615230+00:00",
+ "last_run_at": "2026-12-12T18:23:04.213011+00:00",
  "prs": {
   "server#8595": {
    "repo": "server",
@@ -15,14 +15,6 @@
    "title": "Align the VRT MAX tracklist with the audio that is served",
    "size": "L",
    "auto_approved_at": "2026-12-05T18:45:19Z",
-   "closed": true
-  },
-  "server#8626": {
-   "repo": "server",
-   "number": 8626,
-   "title": "Serve the VRT MAX station logos at a rendition instead of full size",
-   "size": "S",
-   "auto_approved_at": "2026-12-05T17:45:09Z",
    "closed": true
   },
   "server#8627": {
@@ -732,130 +724,56 @@
   "aioslimproto#626": {
    "repo": "aioslimproto",
    "number": 626,
-   "size": "M",
-   "verdict": "almost ready",
-   "status": "needs maintainer attention",
-   "merge_conflict": false,
-   "behind": false,
-   "review_incomplete": false,
-   "skipped_files": [],
-   "hardware_test": {
-    "status": "confirmed",
-    "url": "https://github.com/music-assistant/aioslimproto/pull/626",
-    "note": "PR body: verified on a Squeezebox Radio"
-   },
-   "gpt": {
-    "status": "ok",
-    "model": "grok-4.7",
-    "head_sha": "81cd24fdfccdaaa8e152b778bea04b817e5898e5",
-    "findings": 2,
-    "confirmed": 0,
-    "rejected": 2,
-    "note": "restart disarms the player (critical): rejected, it is the host's job to re-arm after a restart and the status sent alarm_state none before this PR too; the docstring that says otherwise is a confirmed minor. Past next_at: rejected, documented contract."
-   },
-   "sage": {
-    "status": "ok",
-    "model": "claude-opus-5.5",
-    "head_sha": "81cd24fdfccdaaa8e152b778bea04b817e5898e5",
-    "findings": 4,
-    "confirmed": 2,
-    "rejected": 2,
-    "note": "carry-over of a registered-but-disconnected client: rejected, unreachable from MA (natural disconnect removes the client in the same call); LMS-clone standard: kept as scope question; cli.py redundant spread and docstring: confirmed minor"
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 4,
-     "self_check": {
-      "confirmed": 0,
-      "downgraded": 0,
-      "rejected": 0
-     },
-     "claude_items": [
-      {
-       "severity": "minor",
-       "file": "aioslimproto/client.py",
-       "line": 623,
-       "summary": "restore_alarm docstring claims the alarm survives a server restart; _alarms is in memory only. Also explains internals.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "aioslimproto/cli.py",
-       "line": 996,
-       "summary": "Second **player.alarm_fields() in the menu branch is redundant and its 'last' comment is wrong.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "aioslimproto/client.py",
-       "line": 567,
-       "summary": "540/3600 written twice; use module constants.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "aioslimproto/client.py",
-       "line": 571,
-       "summary": "set_alarm docstring describes applet internals.",
-       "posted": false
-      }
-     ]
-    }
-   },
-   "blast_radius": "With no alarm set, the menu status answer is unchanged (alarm_fields() default at client.py:598-603 equals the old hardcoded literal at cli.py base:983-985). The plain status answer now always carries alarm_state none, alarm_snooze_seconds 540, alarm_timeout_seconds 3600 (new keys, additive). Only callers of _handle_status are the CLI/JSON-RPC/cometd paths; server.players only holds real SlimClients, so every player has alarm_fields(). No MA server code calls set_alarm yet.",
-   "schema": {},
-   "backlog_links": [],
-   "spec_result": null,
-   "human_reviews": {
-    "open_points": [
-     {
-      "by": "marcelveldt",
-      "point": "MA has no alarm support; what is the intention of the PR (library not usable by MA)?",
-      "url": "https://github.com/music-assistant/aioslimproto/pull/626#issuecomment-7449580545",
-      "waiting_on": "maintainer",
-      "author_replied": "https://github.com/music-assistant/aioslimproto/pull/626#issuecomment-7543006960"
-     }
-    ],
-    "addressed": 1
-   },
-   "backport": null,
-   "merge_request": null,
-   "summary": "Adds set_alarm/clear_alarm so a host can arm a SqueezePlay player's own alarm; no critical or problem left. Hardware confirmed. Author answered marcelveldt's scope question (host-side script via HA, MA never calls it) and offers to close; waits on a maintainer decision.",
-   "questions": [
-    "Scope: do the maintainers want this SqueezePlay-only alarm feature in the library? The author offers to close it otherwise; a 2024 maintainer comment (support#1490) said MA won't chase original-Squeezebox quirks, though main now merges Radio/Touch fixes regularly. No MA server consumer exists yet.",
-    "Unproven: with repeat=1 the player re-arms itself, but the status keeps sending the old (now past) alarm_next2 until the host updates it. Whether the applet then ignores or drops its self-armed next alarm could not be settled by reading; worth a question to the author.",
-    "Snooze/dismiss on the player send commands the CLI does not handle; they go to the host via _publish_unhandled_command (cli.py:372). Fine if the host handles them, otherwise ignored."
-   ],
-   "badges": [
-    "open maintainer point",
-    "scope question for author",
-    "author answered scope question"
-   ],
-   "conflict_files": [],
    "title": "Let a host set the alarm a SqueezePlay player keeps itself",
    "author": "PeterPablo",
    "draft": false,
    "head_sha": "81cd24fdfccdaaa8e152b778bea04b817e5898e5",
-   "reviewed_head_sha": "81cd24fdfccdaaa8e152b778bea04b817e5898e5",
-   "last_activity": "2026-11-28T12:30:47Z",
-   "last_activity_seen": "2026-12-09T06:53:19Z",
    "base": "main",
-   "last_run_reviewed": "2026-12-05T01:44:13Z",
-   "posted_review": {
-    "head": "81cd24fdfccdaaa8e152b778bea04b817e5898e5",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/aioslimproto/pull/626#pullrequestreview-6097864594",
-    "at": "2026-11-28T12:52:58Z",
-    "by": "triage"
+   "size": "M",
+   "reviewed_head_sha": "81cd24fdfccdaaa8e152b778bea04b817e5898e5",
+   "verdict": "almost ready",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "open maintainer point"
+   ],
+   "open_points": [
+    {
+     "point": "The `Verify` check needs the `new-feature` label, which the author can't add.",
+     "raised_by": [
+      "PeterPablo"
+     ],
+     "team": false
+    },
+    {
+     "point": "Music Assistant has no alarm support, so what is the intention of adding this to the library?",
+     "raised_by": [
+      "marcelveldt"
+     ],
+     "team": true
+    }
+   ],
+   "hardware": {
+    "needed": true,
+    "ok": true
    },
-   "full_review": {
-    "head": "81cd24fdfccdaaa8e152b778bea04b817e5898e5",
-    "reason": "no earlier full review recorded",
-    "since_full_lines": 0
-   },
-   "attention_since": "2026-12-09T06:53:19Z"
+   "spec": [],
+   "posted": null,
+   "request_id": "aioslimproto-626-push-81cd24fdfccd",
+   "reviewed_at": "2026-12-12T17:49:29Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-09T06:53:19Z",
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
   },
   "frontend#2615": {
    "repo": "frontend",
@@ -864,146 +782,59 @@
    "author": "jozefKruszynski",
    "draft": false,
    "head_sha": "00f64936acb95432826d4c316a5059e7d4ea13ee",
-   "last_activity": "2026-11-19T05:19:47Z",
-   "last_activity_seen": "2026-11-26T11:04:23Z",
-   "status": "needs maintainer attention",
-   "verdict": "ready to merge",
-   "reviewed_head_sha": "00f64936acb95432826d4c316a5059e7d4ea13ee",
-   "attention_since": "2026-11-19T05:19:47Z",
-   "auto_approved_at": null,
-   "backport": null,
-   "support_issues": [],
-   "last_run_reviewed": "2026-11-19T05:44:55Z",
    "base": "main",
    "size": "L",
-   "merge_conflict": false,
-   "behind": false,
-   "behind_by": 0,
+   "reviewed_head_sha": "00f64936acb95432826d4c316a5059e7d4ea13ee",
+   "verdict": "not ready yet",
    "review_incomplete": false,
-   "skipped_files": [],
-   "blast_radius": "Incremental change since ea283c5 is local to PresetPreviewCanvas.vue (useIntersectionObserver from @vueuse/core, already used by DetailHero/CommandCenter; loadedPreset guard so resuming doesn't reload). Earlier blast radius still holds (presetLibrary.ts only gains exports; remove_favorite key only in Lokalise-synced locales). New since last run: main's #3183 added tests/views/VisualizerConfig.test.ts, whose presetLibrary mock breaks against the embedded PresetCurator (CI red on the merge ref). main's #3183 aria-label changes to VisualizerConfig.vue merge cleanly with the PR's fixed-preset picker changes (tree/src/views/settings/VisualizerConfig.vue:217-245).",
-   "schema": {},
-   "human_reviews": {
-    "reviewers": [
-     {
-      "login": "jozefKruszynski",
-      "state": "COMMENTED(author thread replies)",
-      "commit": "5a5868ed"
-     },
-     {
-      "login": "MarvinSchenkel",
-      "state": "commented (issue comment, not a review)",
-      "commit": null
-     }
-    ],
-    "open_points": [],
-    "addressed_count": 2,
-    "note": "MarvinSchenkel 26 Nov 11:04: 'Cool addition! Code wise I will have to trust @stvncode judgement here' - praise, not an open point; waits on stvncode's code review."
-   },
-   "hardware_test": {
-    "status": "not needed",
-    "url": null,
-    "note": "frontend settings UI only"
-   },
-   "summary": "New head 00f6493 merges main and stubs PresetCurator in VisualizerConfig.test.ts, fixing the CI-red problem. No critical/problem; minors only (favorites race, stale-favorite hint, file length, search aria-label, long header comments, pointer.ts docstring, test nits). GPT critical->minor, GPT problem rejected; Sage 2 minors confirmed, 1 rejected. Ready for a maintainer to merge.",
-   "backlog_links": [],
-   "spec_result": null,
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 8,
-     "claude_items": [
-      {
-       "severity": "minor",
-       "file": "src/views/settings/VisualizerConfig.vue",
-       "line": 436,
-       "summary": "toggleFavorite read-modify-write race on quick stars; use updateUserPreferences.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "src/views/settings/VisualizerConfig.vue",
-       "line": 140,
-       "summary": "'No favorites yet' hint uses favoritesPref.length; stale favorite hides it and can't be removed.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "src/views/settings/VisualizerConfig.vue",
-       "line": 140,
-       "summary": "File is 442 lines merged; curator sheet block could be its own component.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "src/components/PresetCurator.vue",
-       "line": 28,
-       "summary": "Search input lacks aria-label.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "src/components/PresetPreviewCanvas.vue",
-       "line": 1,
-       "summary": "Long header comments (also PresetCurator.vue:1-5).",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "src/helpers/visualizer/pointer.ts",
-       "line": 1,
-       "summary": "Docstring still says hover previews; previews are click-only.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "tests/components/PresetCurator.test.ts",
-       "line": 56,
-       "summary": "Star-toggle test could assert no update:previewed.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "tests/components/PresetPreviewCanvas.test.ts",
-       "line": 50,
-       "summary": "FakeIntersectionObserver duplicates DetailHero.test.ts.",
-       "posted": false
-      }
-     ]
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": true,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "open maintainer point"
+   ],
+   "open_points": [
+    {
+     "point": "Is the PR ready for review?",
+     "raised_by": [
+      "stvncode"
+     ],
+     "team": true
+    },
+    {
+     "point": "Code review is deferred to @stvncode's judgement.",
+     "raised_by": [
+      "MarvinSchenkel"
+     ],
+     "team": true
     }
+   ],
+   "hardware": {
+    "needed": false,
+    "ok": true
    },
-   "gpt": {
-    "status": "ok",
-    "model": "gpt-6.1-sol",
-    "head_sha": "00f64936acb95432826d4c316a5059e7d4ea13ee",
-    "findings": 2,
-    "confirmed": 1,
-    "rejected": 1,
-    "note": "critical favorites race confirmed as minor; Use-previewed mismatch rejected (entry names the preset)"
-   },
-   "sage": {
-    "status": "ok",
-    "model": "claude-opus-5.5",
-    "head_sha": "00f64936acb95432826d4c316a5059e7d4ea13ee",
-    "findings": 3,
-    "confirmed": 2,
-    "rejected": 1,
-    "note": "stale favorite + long header comment confirmed minor; dropdown wrapping churn rejected"
-   },
-   "minor_comment": "A few optional nits: VisualizerConfig.vue is now 432 lines, so the desktop-embed/touch-sheet curator block could move into its own small component. With the old favorites card gone, a stored favorite whose preset is no longer in the library can't be seen or removed and hides the 'No favorites yet' hint; basing the hint on `availableFavorites(...)` would cover that. The header comments in PresetPreviewCanvas.vue and PresetCurator.vue could be trimmed to the non-obvious rationale.",
-   "posted_review": {
-    "head": "00f64936acb95432826d4c316a5059e7d4ea13ee",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/frontend/pull/2615#pullrequestreview-5969964819",
-    "at": "2026-11-19T05:51:16Z",
-    "by": "triage"
-   },
-   "merge_request": null,
-   "questions": [],
-   "badges": [],
-   "conflict_files": [],
-   "merge_state": "behind main"
+   "spec": [],
+   "posted": null,
+   "request_id": "frontend-2615-push-00f64936acb9",
+   "reviewed_at": "2026-12-12T17:48:28Z",
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [
+    {
+     "action": "board offer",
+     "detail": "adds functionality and links no backlog item",
+     "text": "@jozefKruszynski This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board and I'll write up the backlog item and link it here.",
+     "outcome": "posted https://github.com/music-assistant/frontend/pull/2615#issuecomment-7657352801"
+    }
+   ],
+   "if_undone": [],
+   "backport": false
   },
   "frontend#2617": {
    "repo": "frontend",
@@ -1012,162 +843,52 @@
    "author": "jozefKruszynski",
    "draft": false,
    "head_sha": "4bb972872e20c0e946366acfed00be567a933a2a",
-   "last_activity": "2026-11-19T05:25:11Z",
-   "size": "XL",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-19T05:25:11Z",
-   "backport": null,
-   "auto_approved_at": null,
-   "copilot_on_head": true,
-   "waiting_for_copilot": false,
-   "review_incomplete": false,
-   "support_issues": [],
-   "reviewed_head_sha": "4bb972872e20c0e946366acfed00be567a933a2a",
-   "last_activity_seen": "2026-11-19T05:31:57Z",
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 9,
-     "claude_items": [
-      {
-       "severity": "minor",
-       "file": "src/composables/visualizer/useVisualizerEngine.ts",
-       "line": 242,
-       "summary": "stopLoop lastRenderAt reset untested.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "src/composables/visualizer/useVisualizerEngine.ts",
-       "line": 382,
-       "summary": "loseGLContext() can throw without WEBGL_lose_context and stop teardown; wrap in try/catch.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "tests/composables/visualizer/useVisualizerEngine.test.ts",
-       "line": 1,
-       "summary": "New suite duplicates setup; header outdated.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "src/composables/visualizer/useVisualizer.ts",
-       "line": 181,
-       "summary": "Viewer path skips legacy_ids.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "src/composables/visualizer/useVisualizerEngine.ts",
-       "line": 27,
-       "summary": "PACING_SLACK lets >60 Hz panels exceed 30 fps.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "src/plugins/visualizer-relay.ts",
-       "line": 114,
-       "summary": "Capability report latches before send (also a cancel during engine load reports none).",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "src/composables/visualizer/useVisualizer.ts",
-       "line": 73,
-       "summary": "show_on_dashboards refetched only on availability change.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "src/helpers/visualizer/quality.ts",
-       "line": 91,
-       "summary": ":param docstrings in TS; long comment blocks in useVisualizer.ts.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "tests/composables/visualizer/useVisualizer.test.ts",
-       "line": 318,
-       "summary": "Leftover watchers, duplicate regular-session tests, missing failure-path tests.",
-       "posted": false
-      }
-     ]
-    }
-   },
-   "summary": "New head 4bb9728 adds the maxFps pacing tests (fixes last problem). Full diff re-read in two parts: no critical/problem. GPT 3 problems all confirmed as minor; Sage 3 minors confirmed. Post-review skipped (responder thread reply counts as a review on this head). Depends on server#5928: merge that first.",
-   "next": "Maintainer: merge server#5928 first, then this.",
-   "skipped_files": [],
-   "last_run_reviewed": "2026-11-19T05:44:55Z",
-   "merge_conflict": false,
-   "backlog_links": [],
-   "behind": true,
-   "no_gemini_review": false,
-   "gpt_status": "ok",
-   "gemini_status": "ok",
-   "human_reviews": {
-    "reviewers": [
-     {
-      "login": "jozefKruszynski",
-      "state": "COMMENTED (author thread replies)",
-      "commit": "4bb97287"
-     }
-    ],
-    "open_points": [],
-    "addressed_count": 4
-   },
-   "gpt": {
-    "status": "ok",
-    "model": "gpt-6.1-sol",
-    "head_sha": "4bb972872e20c0e946366acfed00be567a933a2a",
-    "findings": 3,
-    "confirmed": 3,
-    "rejected": 0,
-    "note": "pacing slack, cancel-as-failure capability report, viewer legacy_ids: all confirmed as minor"
-   },
-   "sage": {
-    "status": "ok",
-    "model": "claude-opus-5.5",
-    "head_sha": "4bb972872e20c0e946366acfed00be567a933a2a",
-    "findings": 3,
-    "confirmed": 3,
-    "rejected": 0,
-    "note": "config failure -> false, renderer docstring internals, long comment block: minor"
-   },
-   "updated": "2026-11-15T19:37:05Z",
    "base": "main",
-   "hardware_test": {
-    "status": "not needed",
-    "url": "https://github.com/music-assistant/frontend/pull/2617#issuecomment-6898296773",
-    "note": "Frontend rendering only; the author also reports testing on real cast devices in that comment."
-   },
-   "schema": {},
-   "merge_conflict_files": [
-    "tests/views/DashboardNowPlayingView.test.ts"
-   ],
-   "posted_review": {
-    "head": "4bb972872e20c0e946366acfed00be567a933a2a",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/frontend/pull/2617#pullrequestreview-5969801573",
-    "at": "2026-11-19T05:31:39Z",
-    "by": "responder",
-    "note": "triage 'looks good' review skipped by post-review.yml (responder thread reply counts as a Bot-MArley review on this head); summary is ready to post on the dashboard"
-   },
-   "behind_by": 10,
-   "blast_radius": "Shared code: visualizerEnabledForPlayer (caller src/helpers/player_menu_items.ts) and the new visualizerPreference (VisualizerCanvas, useVisualizerPalette, useVisualizer) only change behaviour when authManager.isDashboardViewer(); regular sessions keep getPreference / the legacy_ids path (useVisualizer.ts:187-197). createVisualizerEngine keeps positional args and still takes a tier string; only caller useVisualizerCanvasEngine.ts:106. VisualizerRelayClient.reportError removed, no callers left. App.vue now prefers ?path= and always stores the pinned path; sanitizeDashboardViewerPath still allow-lists /party, /music-quiz/dashboard, /now-playing and router.ts:833 reads the same key. Main's changes since the last review (api chunking in plugins/api/index.ts, router.ts, VisualizerConfig a11y) don't touch what the PR relies on: sendCommand still takes suppressGlobalError (index.ts:226). Unproven: destroy() now calls butterchurn's loseGLContext(); the pinned fork (v3.0.0-beta.5.ma.4) wasn't reachable from this session to confirm the method exists, and the tests mock butterchurn.",
-   "spec_result": null,
-   "hardware_link": "https://github.com/music-assistant/frontend/pull/2617#issuecomment-6898296773",
-   "minor_comment": "A few optional points: the dashboard viewer's per-player override (useVisualizer.ts:183) skips the legacy_ids lookup the regular path uses, so an override saved under a merged player's old id doesn't reach the cast display; the capability report is first-wins per page load, so a 'none' after an engine failure blocks a later successful 'butterchurn' report; in useVisualizer.test.ts the 'waits for the connection' test can pass via watchers from earlier module instances (apiMocks.state is shared), and two 'override the default' tests run as a regular session, where show_on_dashboards never applies. The TS helpers also use Python-style ':param' docstrings instead of '@param'.",
-   "questions": [
-    "Merge order: this depends on server#5928 (still open, not merged). Merged alone it is inert on dashboards (the new commands fail quietly), but the two should land together."
-   ],
-   "merge_request": null,
+   "size": "XL",
+   "reviewed_head_sha": "4bb972872e20c0e946366acfed00be567a933a2a",
+   "verdict": "almost ready",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": true,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
    "badges": [
-    "behind main"
+    "open maintainer point"
    ],
-   "conflict_files": []
+   "open_points": [
+    {
+     "point": "What is the status of the backend PR?",
+     "raised_by": [
+      "stvncode"
+     ],
+     "team": true
+    }
+   ],
+   "hardware": {
+    "needed": true,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/frontend/pull/2617#pullrequestreview-6314465321",
+   "request_id": "frontend-2617-push-4bb972872e20",
+   "reviewed_at": "2026-12-12T17:51:39Z",
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [
+    {
+     "action": "board offer",
+     "detail": "adds functionality and links no backlog item",
+     "text": "@jozefKruszynski This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board and I'll write up the backlog item and link it here.",
+     "outcome": "posted https://github.com/music-assistant/frontend/pull/2617#issuecomment-7657355239"
+    }
+   ],
+   "if_undone": [],
+   "backport": false
   },
   "frontend#2896": {
    "repo": "frontend",
@@ -1183,7 +904,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1212,128 +933,45 @@
    "author": "fmunkes",
    "draft": false,
    "head_sha": "633a0126d1afda0518f18dcb33c6a71fd4682fdd",
-   "reviewed_head_sha": "633a0126d1afda0518f18dcb33c6a71fd4682fdd",
-   "last_activity": "2026-11-16T13:58:12Z",
-   "last_activity_seen": "2026-11-25T20:07:52Z",
-   "last_run_reviewed": "2026-11-25T20:43:27Z",
+   "base": "main",
    "size": "L",
+   "reviewed_head_sha": "633a0126d1afda0518f18dcb33c6a71fd4682fdd",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-10-25T17:20:13Z",
-   "backport": false,
-   "auto_approved_at": null,
    "review_incomplete": false,
-   "merge_conflict": false,
-   "skipped_files": [],
-   "support_issues": [],
-   "backlog_links": [],
-   "spec_result": [],
-   "gpt": {
-    "status": "ok",
-    "head_sha": "633a0126d1afda0518f18dcb33c6a71fd4682fdd",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0,
-    "detail": []
-   },
-   "summary": "Player options page rework (shadcn-vue); fullscreen menu part dropped from this head. No criticals/problems; GPT and Sage ok. Only open point is pierosavi's fullscreen-menu question, likely moot.",
-   "copilot_on_head": true,
-   "waiting_for_copilot": false,
-   "behind": false,
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 3
-    }
-   },
-   "human_reviews": {
-    "reviewers": [
-     {
-      "login": "fmunkes",
-      "latest_state": "COMMENTED",
-      "commit": "39ed37bab03dd84e18e2eebe99070348c436ce99",
-      "team": true
-     },
-     {
-      "login": "pierosavi",
-      "latest_state": "commented (question)",
-      "commit": null,
-      "team": true
-     }
-    ],
-    "open_points": [
-     {
-      "by": "pierosavi",
-      "link": "https://github.com/music-assistant/frontend/pull/3049#issuecomment-7104210542",
-      "waiting_on": "maintainer",
-      "text": "Why bring player options back to the fullscreen settings menu? Author split that part out; pierosavi has not come back."
-     }
-    ],
-    "addressed_count": 0,
-    "maintainer_approved_head": false,
-    "maintainer_changes_requested": false
-   },
-   "posted_review": {
-    "head": "633a0126d1afda0518f18dcb33c6a71fd4682fdd",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/frontend/pull/3049#pullrequestreview-6064841292",
-    "at": "2026-11-25T20:56:00Z",
-    "by": "triage"
-   },
-   "next": "pierosavi (review requested) or another maintainer other than fmunkes.",
+   "no_gpt_review": false,
    "no_sage_review": false,
-   "sage": {
-    "status": "ok",
-    "head_sha": "633a0126d1afda0518f18dcb33c6a71fd4682fdd",
-    "findings": 1,
-    "confirmed": 1,
-    "rejected": 0,
-    "detail": [
-     "minor PlayerOptionField.vue:121 no toast.success (confirmed minor)"
-    ]
-   },
-   "hardware_test": "not needed",
-   "findings_now": [
+   "merge_conflict": true,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "open maintainer point"
+   ],
+   "open_points": [
     {
-     "severity": "minor",
-     "file": "src/views/settings/PlayerOptionField.vue",
-     "line": 148,
-     "source": "claude",
-     "confirmed": true
-    },
-    {
-     "severity": "minor",
-     "file": "tests/views/PlayerOptionField.test.ts",
-     "line": 776,
-     "source": "claude",
-     "confirmed": true
-    },
-    {
-     "severity": "minor",
-     "file": "src/views/settings/PlayerOptionField.vue",
-     "line": 121,
-     "source": "sage",
-     "confirmed": true
+     "point": "Why bring player options back into the fullscreen Settings submenu, when #2518 removed them on purpose?",
+     "raised_by": [
+      "pierosavi"
+     ],
+     "team": true
     }
    ],
-   "updated": "2026-11-15T12:58:00Z",
-   "base": "main",
-   "schema": {},
-   "behind_by": 0,
-   "blast_radius": "Unchanged since previous run on this head (same PR diff; merged tree only picked up newer main). Previous run found no unsafe caller changes.",
-   "full_review": {
-    "head": "633a0126d1afda0518f18dcb33c6a71fd4682fdd",
-    "reason": "PR shape changed: fullscreen menu part dropped",
-    "since_full_lines": 0
+   "hardware": {
+    "needed": false,
+    "ok": true
    },
-   "review_tokens": {
-    "head": "633a0126d1afda0518f18dcb33c6a71fd4682fdd",
-    "mode": "full",
-    "review": 42604,
-    "self_check": null,
-    "subagents": 1
-   }
+   "spec": [],
+   "posted": null,
+   "request_id": "frontend-3049-push-633a0126d1af",
+   "reviewed_at": "2026-12-12T17:47:45Z",
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
   },
   "frontend#3164": {
    "repo": "frontend",
@@ -1342,73 +980,123 @@
    "author": "realroywalker",
    "draft": false,
    "head_sha": "75858c21b82ef2fea953f6d9e30a845ec3bf3755",
+   "base": "main",
+   "size": "M",
    "reviewed_head_sha": "75858c21b82ef2fea953f6d9e30a845ec3bf3755",
-   "last_activity": "2026-11-13T13:26:39Z",
-   "last_activity_seen": "2026-11-20T10:41:35Z",
-   "size": "S",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-13T10:10:41Z",
-   "backport": false,
-   "auto_approved_at": null,
+   "verdict": "almost ready",
    "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
    "merge_conflict": false,
    "behind": true,
-   "last_run_reviewed": "2026-11-20T10:44:05Z",
-   "support_issues": [],
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 2
-    }
-   },
-   "gpt": {
-    "status": "ok",
-    "head_sha": "75858c21b82ef2fea953f6d9e30a845ec3bf3755",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "75858c21b82ef2fea953f6d9e30a845ec3bf3755",
-    "findings": 3,
-    "confirmed": 0,
-    "downgraded": 1,
-    "rejected": 2,
-    "note": "HA system account shows the switch: downgraded to minor; screenshots present (author comment 11-12): rejected; allow_explicit ?? true: rejected (known)"
-   },
-   "backlog_links": [
-    "422",
-    "425"
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "spec 8/8",
+    "first-time contributor"
    ],
-   "spec_result": {
-    "met": 9,
-    "in_scope": 9,
-    "checked_at": "2026-11-12T21:45:17Z",
-    "note": "#422 server parts not applicable (server#7557 draft, models#466); rechecked after marcelveldt comment on backlog#422 (21:23Z): drop the per-player follow-up, bind to users; PR is per-user, no change"
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
    },
-   "hardware_test": {
-    "status": "not needed"
-   },
-   "human_reviews": {
-    "reviewers": [
-     "OzGav (comment, accepted the wording at 13:25Z)"
-    ],
-    "open_points": [],
-    "addressed_count": 1,
-    "maintainer_approved_head": false,
-    "open_maintainer_point": false
-   },
-   "posted_review": {
-    "head": "75858c21b82ef2fea953f6d9e30a845ec3bf3755",
-    "url": "https://github.com/music-assistant/frontend/pull/3164#pullrequestreview-5991711054"
-   },
-   "summary": "Wording point accepted by OzGav (13:25Z, 'Yes looks good'). No findings, spec 9/9. OzGav labelled it 'Waiting on backend': merge after models#466 and server#7557 (draft).",
-   "skipped_files": [],
-   "responder_latest": "18:23Z reply: screenshots and fallbacks both resolved, a maintainer takes it from here once server#7557 and models#466 are in",
-   "note": "Rebased onto newer main, only test-file context differs from d401804. Merge with or after server#7557 (draft)."
+   "spec": [
+    {
+     "requirement": "backlog#425: User.allow_explicit in plugins/api/interfaces.ts",
+     "status": "met",
+     "evidence": "src/plugins/api/interfaces.ts:2211"
+    },
+    {
+     "requirement": "backlog#425: createUser and updateUser in plugins/api/index.ts send allow_explicit",
+     "status": "met",
+     "evidence": "src/plugins/api/index.ts:4066, src/plugins/api/account.ts:231 and 296; tests/plugins/api/index.test.ts"
+    },
+    {
+     "requirement": "backlog#425: switch in CreateUserDialog.vue and EditUserDialog.vue, next to the player restriction",
+     "status": "met",
+     "evidence": "src/components/users/CreateUserDialog.vue:102, src/components/users/EditUserDialog.vue:120"
+    },
+    {
+     "requirement": "backlog#425: the switch is on by default",
+     "status": "met",
+     "evidence": "src/components/users/CreateUserDialog.vue:231; CreateUserDialog.test.ts 'allows explicit content for a new user by default'"
+    },
+    {
+     "requirement": "backlog#425: a member does not see it on their own profile",
+     "status": "met",
+     "evidence": "The switch is only in the admin user dialogs; EditProfileDialog is unchanged"
+    },
+    {
+     "requirement": "backlog#425: the users list shows a restricted member at a glance",
+     "status": "met",
+     "evidence": "src/views/settings/UserManagement.vue:135; tests/views/UserManagement.test.ts"
+    },
+    {
+     "requirement": "backlog#425: translation keys through Lokalise",
+     "status": "met",
+     "evidence": "src/translations/en.json:1774 (only en.json edited)"
+    },
+    {
+     "requirement": "backlog#425: shadcn-vue, not Vuetify, for the new control",
+     "status": "met",
+     "evidence": "src/components/users/AllowExplicitSwitch.vue:20"
+    },
+    {
+     "requirement": "backlog#422: server-side filtering of search, browse, library, recommendations and home",
+     "status": "not-applicable",
+     "evidence": "Server work (backlog#424, server#7557); this PR covers only backlog#425"
+    },
+    {
+     "requirement": "backlog#422: playback refusal, enqueue filtering, radio and autoplay refills",
+     "status": "not-applicable",
+     "evidence": "Server work (backlog#424)"
+    },
+    {
+     "requirement": "backlog#422: unflagged items stay visible; providers only set the flag; docs",
+     "status": "not-applicable",
+     "evidence": "Server and docs work, outside this PR"
+    },
+    {
+     "requirement": "backlog#422: explicit badge and smart playlist rule unchanged; Home Assistant system account not restricted",
+     "status": "not-applicable",
+     "evidence": "Enforced server-side; the PR doesn't touch the badge or smart playlist code"
+    }
+   ],
+   "posted": null,
+   "request_id": "frontend-3164-push-75858c21b82e",
+   "reviewed_at": "2026-12-12T17:48:00Z",
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [
+    422,
+    425
+   ],
+   "planned": [
+    {
+     "action": "board link",
+     "detail": "backlog#422",
+     "issue": 422,
+     "data": {
+      "body": "Implements backlog#425 in full: the allow_explicit API fields, the switch in both user dialogs and the restricted-user badge, the frontend part of backlog#422."
+     },
+     "outcome": "dispatched"
+    },
+    {
+     "action": "board link",
+     "detail": "backlog#425",
+     "issue": 425,
+     "data": {
+      "body": "Implements backlog#425 in full: the allow_explicit API fields, the switch in both user dialogs and the restricted-user badge, the frontend part of backlog#422."
+     },
+     "outcome": "dispatched"
+    }
+   ],
+   "if_undone": [
+    "board link"
+   ],
+   "backport": false
   },
   "frontend#3171": {
    "repo": "frontend",
@@ -1461,7 +1149,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": "dependency bumps and PRs outside server are approved by the hourly review; outside server, only dependency bumps by dependabot/renovate/musicassistant-bot are approved",
    "schema": null,
    "auto_approved_at": null,
@@ -1490,163 +1178,90 @@
    "number": 3180,
    "title": "Add a black theme for OLED screens",
    "author": "Reznov6896",
-   "author_association": "FIRST_TIME_CONTRIBUTOR",
    "draft": false,
    "head_sha": "0534ce3236413666d4d418eb0900e730ddb962d5",
-   "reviewed_head_sha": "0534ce3236413666d4d418eb0900e730ddb962d5",
-   "last_activity": "2026-11-16T23:49:19Z",
-   "last_activity_seen": "2026-11-29T08:13:44Z",
-   "size": "M",
-   "verdict": "almost ready",
-   "status": "waiting for author",
-   "attention_since": "2026-11-16T23:49:07Z",
-   "backport": false,
-   "auto_approved_at": null,
    "base": "main",
-   "behind": true,
-   "merge_conflict": true,
+   "size": "M",
+   "reviewed_head_sha": "0534ce3236413666d4d418eb0900e730ddb962d5",
+   "verdict": "almost ready",
    "review_incomplete": false,
-   "waiting_for_copilot": false,
-   "copilot_on_head": "n/a (Copilot reviews off)",
-   "last_run_reviewed": "2026-11-16T23:44:49Z",
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0
-    }
-   },
-   "gpt": {
-    "status": "ok",
-    "model": "gpt-6.1-sol",
-    "head_sha": "0534ce3236413666d4d418eb0900e730ddb962d5",
-    "findings": 0
-   },
-   "sage": {
-    "status": "ok",
-    "model": "claude-opus-5.5",
-    "head_sha": "0534ce3236413666d4d418eb0900e730ddb962d5",
-    "findings": 1,
-    "items": [
-     {
-      "severity": "minor",
-      "file": "src/plugins/vuetify.ts",
-      "line": 72,
-      "verdict": "rejected",
-      "reason": "no new Vuetify component; the theme entry is needed so existing Vuetify surfaces get the black background"
-     }
-    ]
-   },
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed_count": 0,
-    "already_raised": [
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/frontend/pull/3180#pullrequestreview-5906173626",
-      "summary": "[PROBLEM] fixed in a5ad370c"
-     }
-    ],
-    "note": "Author bumped on 2026-11-29 (no question, offers to rework). Not a point to answer."
-   },
-   "hardware_test": "not needed",
-   "schema": {},
-   "skipped_files": [],
-   "support_issues": [],
-   "posted_review": {
-    "head": "0534ce3236413666d4d418eb0900e730ddb962d5",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/frontend/pull/3180#pullrequestreview-5930023601",
-    "at": "2026-11-16T23:49:30Z",
-    "by": "triage"
-   },
-   "ci": "green",
-   "summary": "Black (OLED) theme. The toolbar-border [PROBLEM] is fixed in 0534ce32; remaining border rules hit only the desktop sidebar panel and desktop player bar. Everything reading light/dark still sees dark. No findings; Sage minor rejected. Waits for a maintainer (first-time contributor, frontend: no auto-approval).",
-   "note": "Main moved 200 commits; the PR now conflicts with main in 3 files. Needs a rebase by the author. Open since 2026-11-14, attention since 2026-11-16 (13 days), author bumped.",
-   "backlog_links": [],
-   "closed": false,
-   "claude_findings": [
-    "[problem] src/styles/style.css:162 The 'top bar' border hits every page and section toolbar, not one header"
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": true,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "first-time contributor"
    ],
-   "blast_radius": "Shared code changed: useThemePreference (THEME_PREFERENCES gains 'black'; applyResolvedTheme gets an optional black flag and toggles a 'black' class on <html>), a new Vuetify theme, and global CSS under .dark.black. Callers checked: GuestLayout.vue loops over THEME_PREFERENCES and translates settings.theme.options.${preference} (key added in en.json); FrontendConfig lists the option; the auto system-scheme listener (useThemePreference.ts:86) calls applyResolvedTheme without the flag, so the black class is only set for an explicit Black preference; isDark/currentTheme stay 'light'|'dark' (black resolves to dark, line 58-62), so nothing that checks dark changes. No other code calls theme.change or reads Vuetify theme names (grep for global.name/themes.value finds only useThemePreference.ts:78). Light and Dark behave as before because every new CSS rule needs .dark.black and the black class is toggled off for every other preference (line 76). Unproven: what the Black borders actually look like on detail pages (see finding).",
-   "conflict_files": [
-    "src/composables/useInterfaceSettings.ts",
-    "src/layouts/default/PlayerOSD/PlayerControlBtn/PlayBtn.vue",
-    "src/styles/style.css"
-   ]
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": null,
+   "request_id": "frontend-3180-push-0534ce323641",
+   "reviewed_at": "2026-12-12T17:52:22Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-29T08:13:44Z",
+   "support_issues": [],
+   "backlog": [],
+   "planned": [
+    {
+     "action": "board offer",
+     "detail": "adds functionality and links no backlog item",
+     "text": "@Reznov6896 This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board and I'll write up the backlog item and link it here.",
+     "outcome": "posted https://github.com/music-assistant/frontend/pull/3180#issuecomment-7657360125"
+    }
+   ],
+   "if_undone": [],
+   "backport": false
   },
   "frontend#3333": {
    "repo": "frontend",
    "number": 3333,
    "title": "Add track release year rule to smart playlists",
    "author": "dmoo500",
-   "author_association": "MEMBER",
-   "head_sha": "b2eaf10c21643a15562ea7f0c0796c5ff355d730",
-   "reviewed_head_sha": "b2eaf10c21643a15562ea7f0c0796c5ff355d730",
-   "last_activity_seen": "2026-11-25T07:17:38Z",
-   "last_run_reviewed": "2026-11-25T07:43:23Z",
-   "size": "M",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
    "draft": false,
-   "merge_conflict": false,
-   "behind": true,
+   "head_sha": "b2eaf10c21643a15562ea7f0c0796c5ff355d730",
    "base": "main",
+   "size": "M",
+   "reviewed_head_sha": "b2eaf10c21643a15562ea7f0c0796c5ff355d730",
+   "verdict": "almost ready",
    "review_incomplete": false,
-   "skipped_files": [],
-   "hardware_test": {
-    "status": "not needed"
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": true,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
    },
-   "full_review": {
-    "head": "744ff65b09a66434bc86f269b6b88e3b98b8a35f",
-    "reason": "no earlier full review",
-    "since_full_lines": 22
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 5,
-     "self_check": {
-      "confirmed": 0,
-      "downgraded": 0,
-      "rejected": 0
-     }
-    },
-    "gpt": {
-     "status": "ok",
-     "head_sha": "b2eaf10c21643a15562ea7f0c0796c5ff355d730",
-     "findings": 0
-    },
-    "sage": {
-     "status": "ok",
-     "head_sha": "b2eaf10c21643a15562ea7f0c0796c5ff355d730",
-     "findings": 3
+   "spec": [],
+   "posted": "https://github.com/music-assistant/frontend/pull/3333#pullrequestreview-6314467108",
+   "request_id": "frontend-3333-push-b2eaf10c2164",
+   "reviewed_at": "2026-12-12T17:52:06Z",
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [
+    {
+     "action": "board offer",
+     "detail": "adds functionality and links no backlog item",
+     "text": "@dmoo500 This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board and I'll write up the backlog item and link it here.",
+     "outcome": "posted https://github.com/music-assistant/frontend/pull/3333#issuecomment-7657362425"
     }
-   },
-   "human_reviews": {
-    "reviewers": [
-     "dmoo500 (author)"
-    ],
-    "open_points": [],
-    "addressed_count": 1
-   },
-   "posted_review": {
-    "head": "744ff65b09a66434bc86f269b6b88e3b98b8a35f",
-    "url": "https://github.com/music-assistant/frontend/pull/3333#pullrequestreview-6053114784",
-    "by": "triage"
-   },
-   "review_tokens": {
-    "head": "744ff65b09a66434bc86f269b6b88e3b98b8a35f",
-    "mode": "full",
-    "review": 62447,
-    "self_check": 36905,
-    "subagents": 1
-   },
-   "backlog_links": [],
-   "attention_since": "2026-11-25T07:05:10Z",
-   "note": "Waits on server#8133 (label Waiting on backend). Responder reply at 07:17 covers the new head; no new review posted."
+   ],
+   "if_undone": [],
+   "backport": false
   },
   "frontend#3369": {
    "repo": "frontend",
@@ -1685,67 +1300,43 @@
    "backport": false
   },
   "frontend#3553": {
-   "draft": false,
-   "merge_conflict": false,
-   "behind": false,
-   "review_incomplete": false,
-   "skipped_files": [],
-   "head_sha": "528982e1fd391776ef53b7c42d47091982599284",
-   "reviewed_head_sha": "528982e1fd391776ef53b7c42d47091982599284",
-   "last_run_reviewed": "2026-12-05T00:52:59Z",
-   "full_review": {
-    "head": "528982e1fd391776ef53b7c42d47091982599284",
-    "reason": "no earlier review",
-    "since_full_lines": 0
-   },
    "repo": "frontend",
    "number": 3553,
    "title": "Show the time under the pointer when hovering any seekable timeline",
    "author": "arno0392",
-   "author_association": "FIRST_TIME_CONTRIBUTOR",
+   "draft": false,
+   "head_sha": "528982e1fd391776ef53b7c42d47091982599284",
    "base": "main",
    "size": "S",
-   "schema": {},
-   "badges": [],
+   "reviewed_head_sha": "528982e1fd391776ef53b7c42d47091982599284",
    "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": true,
+   "approval_blocked": "first-time contributors are never auto-approved",
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "first-time contributor"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": null,
+   "request_id": "frontend-3553-push-528982e1fd39",
+   "reviewed_at": "2026-12-12T17:52:28Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-05T01:00:56Z",
-   "last_activity_seen": "2026-12-05T00:12:38Z",
-   "approval_blocked": "not a bot dependency bump; a maintainer approves it",
-   "hardware_test": {
-    "status": "not needed"
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 2
-    },
-    "gpt": {
-     "status": "ok",
-     "findings": 0,
-     "confirmed": 0,
-     "rejected": 0
-    },
-    "sage": {
-     "status": "ok",
-     "findings": 0,
-     "confirmed": 0,
-     "rejected": 0
-    }
-   },
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed": 0,
-    "waived": []
-   },
-   "posted_review": {
-    "head": "528982e1fd391776ef53b7c42d47091982599284",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/frontend/pull/3553#pullrequestreview-6199194597",
-    "at": "2026-12-05T01:00:56Z"
-   }
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
   },
   "home-assistant-addon#52": {
    "repo": "home-assistant-addon",
@@ -2136,146 +1727,74 @@
    "author": "jozefKruszynski",
    "draft": false,
    "head_sha": "1d231abbfc80f742e2c247427a6cd16be7b3fceb",
-   "last_activity": "2026-11-18T22:01:48Z",
-   "last_activity_seen": "2026-11-26T14:26:48Z",
-   "status": "needs maintainer attention",
-   "verdict": "almost ready",
-   "reviewed_head_sha": "1d231abbfc80f742e2c247427a6cd16be7b3fceb",
-   "attention_since": "2026-11-16T13:46:16Z",
-   "auto_approved_at": null,
-   "backport": null,
-   "support_issues": [],
-   "last_run_reviewed": "2026-11-26T14:43:28Z",
-   "updated": "2026-11-16T13:25:29Z",
    "base": "dev",
    "size": "L",
+   "reviewed_head_sha": "1d231abbfc80f742e2c247427a6cd16be7b3fceb",
+   "verdict": "not ready yet",
    "review_incomplete": false,
-   "merge_conflict": false,
-   "behind": true,
-   "summary": "Re-review after a dev-only merge: the PR diff is identical to f2e486cb, and the merged tree still fits (callers and register_api_command unchanged). No criticals or problems. GPT's critical, the forced Chromecast relaunch clearing the new key, is confirmed again as a minor. Sage: 2 minors confirmed, 1 rejected. Blocked only by OzGav's moot open point and the hardware question.",
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 5,
-     "claude_items": [
-      {
-       "severity": "minor",
-       "file": "music_assistant/controllers/dashboard/controller.py",
-       "line": 269,
-       "summary": "get_viewer_preferences docstring explains internals (scope choice, guests holding PROVIDERS_READ, viewer user) instead of what a caller needs",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/providers/fully_kiosk/dashboard.py",
-       "line": 30,
-       "summary": "_escape_for_fully private helper sits above the public class",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/controllers/dashboard/controller.py",
-       "line": 533,
-       "summary": "_dashboard_route mints and stores viewer keys as a side effect of building a route string",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "tests/controllers/dashboard/test_controller.py",
-       "line": 481,
-       "summary": "unregister test never seeds/asserts _viewer_keys removal (part2)",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "tests/controllers/dashboard/test_controller.py",
-       "line": 1041,
-       "summary": "rewritten owner get_url test no longer asserts the /party route (part2)",
-       "posted": false
-      }
-     ]
-    }
-   },
-   "gpt": {
-    "status": "ok",
-    "model": "gpt-6.1-sol",
-    "head_sha": "1d231abbfc80f742e2c247427a6cd16be7b3fceb",
-    "findings": 1,
-    "confirmed": 1,
-    "rejected": 0,
-    "note": "1 critical (a forced Chromecast relaunch: the old listener's end_session clears the new viewer key and owner) confirmed, but only as a minor: it needs the rare forced-relaunch path, and the only effect is default visualizer preferences on that display until the next cast. Same as the last run."
-   },
-   "sage": {
-    "status": "ok",
-    "model": "claude-opus-5.5",
-    "head_sha": "1d231abbfc80f742e2c247427a6cd16be7b3fceb",
-    "findings": 3,
-    "confirmed": 2,
-    "rejected": 1,
-    "note": "KISS on the show_dashboard restore rejected: the key must be in the launch url before the launch, and DashboardSession is broadcast so it can't hold the secret. Reusing DASHBOARD_SESSIONS_UPDATED as a preference-refresh signal confirmed (minor). Docstring confirmed (minor, same as Claude's)."
-   },
-   "hardware_test": {
-    "status": "needed-unconfirmed",
-    "url": "https://github.com/music-assistant/frontend/pull/2617#issuecomment-6898296773",
-    "note": "The PR changes the Chromecast, AirPlay (Apple TV) and Fully Kiosk dashboard launch paths. On the companion frontend PR (Nov 15, 17:19Z), the author says both halves were tested on an Android TV box used as a Chromecast receiver and as a Fully Kiosk display. That names a device, but it isn't on this PR. The AirPlay/Apple TV change (passing dashboard_id) was not tested, and the commits after the test only touch controller key/owner logic. Not asked: the author already said it and is Team. A maintainer decides whether it counts."
-   },
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": true,
+   "behind": false,
+   "approval_blocked": null,
    "schema": {},
-   "skipped_files": [],
-   "human_reviews": {
-    "reviewers": [
-     {
-      "login": "OzGav",
-      "state": "COMMENTED",
-      "commit": "b709a078"
-     },
-     {
-      "login": "jozefKruszynski",
-      "state": "COMMENTED(author replies)",
-      "commit": "f2e486cb"
-     },
-     {
-      "login": "MarvinSchenkel",
-      "state": "commented (issue comment)",
-      "commit": null
-     }
-    ],
-    "open_points": [
-     {
-      "by": "OzGav",
-      "url": "https://github.com/music-assistant/server/pull/5928#discussion_r3921625958",
-      "summary": "Clear _last_report in unload(). Author replied it no longer exists, so moot, but a Team point stays open until acknowledged.",
-      "waiting_on": "maintainer"
-     },
-     {
-      "by": "MarvinSchenkel",
-      "url": "https://github.com/music-assistant/server/pull/5928#issuecomment-7190926713",
-      "summary": "Design question: per-user visualizer preferences break with the HA integration; suggests settings per dashboard device. Author (14:26Z) is waiting for instruction. Needs marcelveldt's decision.",
-      "waiting_on": "marcelveldt (maintainer decision), then author"
-     }
-    ],
-    "addressed_count": 0
-   },
-   "posted_review": {
-    "head": "1d231abbfc80f742e2c247427a6cd16be7b3fceb",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/5928#pullrequestreview-5966516556",
-    "at": "2026-11-18T22:55:07Z",
-    "by": "triage"
-   },
-   "blast_radius": "Shared code: controllers/dashboard/controller.py and controllers/webserver/auth.py. resolve_dashboard_url gains a keyword dashboard_id=None; its only callers are airplay/dashboard.py:173, chromecast/dashboard.py:155 and fully_kiosk/dashboard.py:103 (all updated) and get_url_for_dashboard. Without dashboard_id, _dashboard_route returns the same string as before (controller.py:537 `if not query: return route`; NOW_PLAYING still urlencodes player with ROUTE_SAFE_CHARS), so show_dashboard's validation call at controller.py:195 and any caller without an id are unchanged. _can_resolve_url_for_caller (private, one caller) now returns a tuple and checks the client's own session first. An admin casting from a client with a session now gets that session's dashboard_id and key, which is harmless. auth.update_user adds one get_user read and a notify call only when preferences are passed; update_user_preferences replaces the preferences, so passing `preferences` as current is correct. The dev merge (provider pages, models/plugin.py slimming, mass.register_api_command unchanged signature returning an unregister handle, Chromecast player/sendspin changes) doesn't touch these paths. Safe because: dashboard_id defaults to None and _dashboard_route only adds a query when it is given (controller.py:529-538).",
-   "backlog_links": [],
-   "spec_result": null,
-   "merge_request": null,
-   "questions": [
-    "Hardware: does the author's statement on frontend#2617 (tested both halves on an Android TV box as a Chromecast receiver and as a Fully Kiosk display) count as confirmation for this PR? AirPlay/Apple TV is untested, but that change only passes dashboard_id.",
-    "OzGav's _last_report thread is moot (the code is gone). A maintainer can acknowledge or resolve it to clear the open point."
-   ],
+   "auto_approved_at": null,
    "badges": [
-    "behind dev",
     "open maintainer point"
    ],
-   "conflict_files": []
+   "open_points": [
+    {
+     "point": "Should unload() also clear _last_report?",
+     "raised_by": [
+      "OzGav"
+     ],
+     "team": true
+    },
+    {
+     "point": "Per-user visualizer preferences don't work for casts started from Home Assistant automations or actions. Consider per-dashboard-device settings instead, and get marcelveldt's view.",
+     "raised_by": [
+      "MarvinSchenkel"
+     ],
+     "team": true
+    },
+    {
+     "point": "Accepted risk: unauthenticated viewer telemetry reports are log-only, so no per-session credential is required for them.",
+     "raised_by": [
+      "jozefKruszynski"
+     ],
+     "team": true
+    }
+   ],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
+   "spec": [],
+   "posted": null,
+   "request_id": "server-5928-push-1d231abbfc80",
+   "reviewed_at": "2026-12-12T17:56:58Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-16T13:46:16Z",
+   "support_issues": [],
+   "backlog": [],
+   "planned": [
+    {
+     "action": "ask hardware",
+     "detail": "the author hasn't said whether it was tested on real hardware",
+     "text": "@jozefKruszynski Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real Chromecast with a display? If so, please say what you tested. If you have a Chromecast with a display, the Music Assistant DEV SERVER app is an easy way to try this PR with it: stop your Music Assistant app, install the DEV app, set its server_repo option to pr-5928 and start it (see [its README](https://github.com/music-assistant/home-assistant-addon/blob/main/music_assistant_dev/README.md)).",
+     "outcome": "posted https://github.com/music-assistant/server/pull/5928#issuecomment-7657369475"
+    },
+    {
+     "action": "board offer",
+     "detail": "adds functionality and links no backlog item",
+     "text": "@jozefKruszynski This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board and I'll write up the backlog item and link it here.",
+     "outcome": "posted https://github.com/music-assistant/server/pull/5928#issuecomment-7657370194"
+    }
+   ],
+   "if_undone": [
+    "ask hardware"
+   ],
+   "backport": false
   },
   "server#6434": {
    "repo": "server",
@@ -2380,7 +1899,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -2416,7 +1935,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -2524,7 +2043,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -2561,7 +2080,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -2590,136 +2109,148 @@
    "number": 7557,
    "title": "Add an allow explicit setting to the user record",
    "author": "realroywalker",
-   "draft": false,
+   "draft": true,
    "head_sha": "a2206764fb9a12e20bb81c8b135c8c3519e0c0f3",
    "base": "dev",
-   "verdict": "almost ready",
-   "status": "needs maintainer attention",
-   "last_activity_seen": "2026-12-08T13:53:47Z",
-   "last_activity": "2026-11-20T11:32:25Z",
-   "reviewed_head_sha": "a2206764fb9a12e20bb81c8b135c8c3519e0c0f3",
-   "last_run_reviewed": "2026-11-26T06:48:05Z",
    "size": "XL",
-   "attention_since": "2026-11-20T13:43:54Z",
-   "backport": false,
-   "auto_approved_at": null,
-   "author_association": "FIRST_TIME_CONTRIBUTOR",
+   "reviewed_head_sha": "a2206764fb9a12e20bb81c8b135c8c3519e0c0f3",
+   "verdict": "not ready yet",
    "review_incomplete": false,
-   "skipped_files": [],
-   "merge_conflict": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": true,
    "behind": false,
-   "hardware_test": "not needed",
-   "schema": {
-    "API_SCHEMA_VERSION": 126,
-    "DB_SCHEMA_VERSION(auth)": 6
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [
+    "open maintainer point",
+    "spec 10/11",
+    "first-time contributor"
+   ],
+   "open_points": [
+    {
+     "point": "Local file tag gaps (MP4 rtng atom, album flag, local podcasts) should be fixed in a separate PR.",
+     "raised_by": [
+      "OzGav"
+     ],
+     "team": true
+    },
+    {
+     "point": "Respect an episode's own explicit flag, not only its podcast's.",
+     "raised_by": [
+      "OzGav"
+     ],
+     "team": true
+    },
+    {
+     "point": "Wait until after the 2.11 release; the PR is planned for 2.12.",
+     "raised_by": [
+      "MarvinSchenkel"
+     ],
+     "team": true
+    }
+   ],
+   "hardware": {
+    "needed": false,
+    "ok": true
    },
+   "spec": [
+    {
+     "requirement": "auth.db: users.allow_explicit column, default 1, idempotent migration, taking v7 when another change already took v6",
+     "status": "partly-met",
+     "evidence": "music_assistant/controllers/webserver/auth.py:2148 and :2290 add the column with an idempotent migration, but DB_SCHEMA_VERSION stays 6 (line 90), which the base branch already uses"
+    },
+    {
+     "requirement": "auth/user/create and auth/user/update accept allow_explicit under users.manage; members cannot set their own",
+     "status": "met",
+     "evidence": "music_assistant/controllers/webserver/auth.py:1372, :1813-1819"
+    },
+    {
+     "requirement": "Switching the setting takes effect right away in open sessions",
+     "status": "met",
+     "evidence": "music_assistant/controllers/webserver/auth.py:1627 (update_active_user)"
+    },
+    {
+     "requirement": "One predicate for allowed items; episodes by their podcast; None counts as allowed",
+     "status": "met",
+     "evidence": "music_assistant/helpers/provider_access.py:421-475"
+    },
+    {
+     "requirement": "Listings: search, browse, library SQL, container track lists, recommendations, recently played, home widgets",
+     "status": "met",
+     "evidence": "music_assistant/controllers/music/listing.py:115, music_assistant/controllers/music/controller.py:1349, tests/controllers/music/test_explicit_content_filter.py"
+    },
+    {
+     "requirement": "Playback refuses explicit items with a clear error; containers enqueue allowed tracks only",
+     "status": "met",
+     "evidence": "music_assistant/controllers/player_queues/queue_loader.py:1297, music_assistant/controllers/player_queues/media_resolver.py:969-974"
+    },
+    {
+     "requirement": "Refills: radio mode, autoplay, AI Radio and the managed pool drop explicit tracks for the queue owner",
+     "status": "met",
+     "evidence": "music_assistant/controllers/player_queues/managed_pool.py:264, queue_loader.py:797 and :1558, media_resolver.py:352"
+    },
+    {
+     "requirement": "Docs PR on music-assistant.io",
+     "status": "met",
+     "evidence": "issue-6927221788 (music-assistant.io#1224)"
+    },
+    {
+     "requirement": "Tests: predicate, SQL filter, search/browse, cached listing, play_media refusal, container play, refills, migration run twice",
+     "status": "met",
+     "evidence": "tests/helpers/test_provider_access_explicit.py, tests/controllers/player_queues/test_explicit_content_queue.py, tests/controllers/webserver/test_allow_explicit.py"
+    },
+    {
+     "requirement": "Unflagged items stay visible and playable; providers only set the flag",
+     "status": "met",
+     "evidence": "music_assistant/helpers/provider_access.py:463-466"
+    },
+    {
+     "requirement": "What stays: allowed users, the explicit badge, the smart playlist rule and the HA system account are unchanged",
+     "status": "met",
+     "evidence": "music_assistant/helpers/provider_access.py:412-418 (restricts_explicit is false for None and allowed users)"
+    },
+    {
+     "requirement": "Frontend switch in user management",
+     "status": "not-applicable",
+     "evidence": "Covered by companion PR music-assistant/frontend#3164"
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/7557#pullrequestreview-6314507807",
+   "request_id": "server-7557-push-a2206764fb9a",
+   "reviewed_at": "2026-12-12T18:00:36Z",
+   "status": "draft",
+   "attention_since": null,
    "support_issues": [],
-   "backlog_links": [
+   "backlog": [
     422,
     424
    ],
-   "spec_checked_at": "2026-11-20T11:43:38Z",
-   "spec_result": "backlog#424: all in-scope requirements met",
-   "gpt": {
-    "status": "ok",
-    "head_sha": "a2206764fb9a12e20bb81c8b135c8c3519e0c0f3",
-    "findings": 1,
-    "confirmed": [],
-    "rejected": [
-     "critical managed_pool.py:265 downgraded to minor"
-    ]
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "a2206764fb9a12e20bb81c8b135c8c3519e0c0f3",
-    "findings": 3,
-    "confirmed": [
-     "minor",
-     "minor"
-    ],
-    "rejected": [
-     "problem controller.py:1350 downgraded to minor"
-    ]
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0
+   "planned": [
+    {
+     "action": "board link",
+     "detail": "backlog#422",
+     "issue": 422,
+     "data": {
+      "body": "Implements the server side of backlog#424 (part of epic #422): the per-user allow_explicit setting, plus explicit filtering in listings, playback and refills. The frontend switch is in a companion PR."
+     },
+     "outcome": "dispatched"
     },
-    "gpt": [
-     {
-      "severity": "critical",
-      "verdict": "downgraded to minor"
-     }
-    ],
-    "sage": [
-     {
-      "severity": "problem",
-      "verdict": "downgraded to minor"
+    {
+     "action": "board link",
+     "detail": "backlog#424",
+     "issue": 424,
+     "data": {
+      "body": "Implements the server side of backlog#424 (part of epic #422): the per-user allow_explicit setting, plus explicit filtering in listings, playback and refills. The frontend switch is in a companion PR."
      },
-     {
-      "severity": "minor",
-      "verdict": "confirmed"
-     },
-     {
-      "severity": "minor",
-      "verdict": "confirmed"
-     }
-    ]
-   },
-   "posted_review": {
-    "head": "c8a6d339d43d2f49439e4db5761a81fe90eaf3bf",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/7557#pullrequestreview-5993798023",
-    "at": "2026-11-20T13:58:00Z"
-   },
-   "human_reviews": {
-    "reviewers": [
-     {
-      "login": "OzGav",
-      "state": "COMMENTED",
-      "team": true
-     }
-    ],
-    "open_points": [
-     {
-      "by": "OzGav",
-      "team": true,
-      "url": "https://github.com/music-assistant/server/pull/7557#issuecomment-6872363142",
-      "summary": "Tag-reading gaps (MP4 rtng, local albums, local podcasts) for a separate PR, plus episodes should respect their own flag. Author agreed and added the episode check (issuecomment-6875139181); OzGav has not come back.",
-      "waiting_on": "maintainer"
-     }
-    ],
-    "addressed_count": 0
-   },
-   "summary": "Per-user allow_explicit. Both earlier [PROBLEM]s (genre page, author/narrator series) are fixed on a220676, rechecked by the responder at MarvinSchenkel's request (06:12 UTC, Nov 26). No requested changes left; verdict stays almost ready only because of OzGav's open point on tag-reading gaps.",
-   "responder_latest": {
-    "action": "reply",
-    "time": "2026-11-16T19:51:35Z",
-    "url": "https://github.com/music-assistant/server/pull/7557#issuecomment-6927370615",
-    "summary": "confirmed the five earlier requested changes are fixed; left the rest of the new commit for the hourly review"
-   },
-   "badges": [
-    "open maintainer point",
-    "spec 12/14",
-    "maintainer merges after 2.11"
+     "outcome": "dispatched"
+    }
    ],
-   "note_run": "Out of draft on 98cb7b7; two [PROBLEM] posted (genres _mapped_items, author/narrator series row).",
-   "approval_blocked": "XL, core code and many files, author is a first-time contributor: another maintainer approves it",
-   "full_review": {
-    "head": "c8a6d339d43d2f49439e4db5761a81fe90eaf3bf",
-    "reason": "earlier full read; this head is a rebase onto dev (PR diff identical in 29 of 31 files, API bump moved 125->126, one await added)",
-    "since_full_lines": 8
-   },
-   "review_tokens": {
-    "head": "a2206764fb9a12e20bb81c8b135c8c3519e0c0f3",
-    "mode": "incremental",
-    "review": 51677,
-    "self_check": null,
-    "subagents": 1
-   },
-   "ci": "green"
+   "if_undone": [
+    "board link"
+   ],
+   "backport": false
   },
   "server#7643": {
    "repo": "server",
@@ -2833,415 +2364,66 @@
    "author": "apophisnow",
    "draft": false,
    "head_sha": "7d1a9a58cece19202e1763082c45ea7a0d907065",
-   "reviewed_head_sha": "7d1a9a58cece19202e1763082c45ea7a0d907065",
-   "last_activity": "2026-11-17T01:16:37Z",
-   "last_activity_seen": "2026-11-17T01:16:37Z",
-   "last_run_reviewed": "2026-11-17T01:44:46Z",
-   "review_incomplete": false,
-   "skipped_files": [],
-   "merge_conflict": false,
-   "closed": false,
-   "findings": {
-    "claude": {
-     "critical": 1,
-     "problem": 1,
-     "minor": 10,
-     "claude_items": [
-      {
-       "severity": "critical",
-       "file": "requirements_all.txt",
-       "line": 37,
-       "end_line": null,
-       "title": "demucs pulls sphn, which has no Linux arm64 wheel",
-       "explanation": "demucs 4.1.0 requires sphn>=0.1.12; sphn 0.2.1 on PyPI ships only manylinux x86_64, macOS arm64 and win_amd64 wheels plus an sdist that needs a Rust toolchain. The Dockerfile installs all of requirements_all.txt (Dockerfile:71-74) for linux/arm64 too and has only gcc/g++, so the arm64 image build (or the runtime install of the plugin requirement) fails. CI tests only amd64.",
-       "fix": "Confirm the arm64 build works (or drop/replace the sphn path, e.g. install demucs without that dependency or pin a version that has aarch64 wheels) before merge.",
-       "suggestion": null,
-       "already_raised_by": "Bot-MArley https://github.com/music-assistant/server/pull/7764#pullrequestreview-5930708548"
-      },
-      {
-       "severity": "problem",
-       "file": "music_assistant/providers/party/__init__.py",
-       "line": 1213,
-       "end_line": 1215,
-       "title": "No hardware gate for live separation",
-       "explanation": "The new probe only checks the CPU can run torch at all; unlike smart_fades/__init__.py:57-61 and sonic_analysis/__init__.py:346-350 it passes no min_cpu_cores/min_memory_gb. The PR body reports 0.82x real time on 4 cores with the inference thread budget, so on common hosts the buffer fills slower than playback and party tracks stall; only a warning is logged.",
-       "fix": "Gate the feature on minimum cores/RAM (and/or fall back to the original audio when separation stays below real time), as the other ML providers do.",
-       "suggestion": null,
-       "already_raised_by": "Bot-MArley https://github.com/music-assistant/server/pull/7764#pullrequestreview-5930708548"
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/controllers/streams/audio.py",
-       "line": 4200,
-       "end_line": 4205,
-       "title": "Buffer reuse checks outside get_buffer ignore pcm_transform",
-       "explanation": "The 'resumes' slot check (merged from dev) and the prepared crossfade buffer check at audio.py:1900 treat a buffer as reusable without comparing pcm_transform, while get_buffer (audio_buffer.py:501) discards it on a mismatch. After toggling the setting, a stream-limited provider may wait on a held slot instead of being refused, and a prepared crossfade buffer keeps the old audio for that one transition.",
-       "fix": "Compare pcm_transform with resolve_pcm_transform(streamdetails) in these checks too, or leave as accepted edge case.",
-       "suggestion": null,
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/controllers/streams/README.md",
-       "line": 119,
-       "end_line": null,
-       "title": "StreamsAudio method listed among AudioBuffer methods",
-       "explanation": "register_pcm_transform is a StreamsAudio method but sits in the AudioBuffer method list between fill() and ready.",
-       "fix": "Move it to the StreamsAudio section or after the AudioBuffer list.",
-       "suggestion": null,
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/controllers/streams/audio_buffer.py",
-       "line": 901,
-       "end_line": null,
-       "title": "'analyze' flag also decides the seek strategy",
-       "explanation": "_new_buffer(analyze=...) now also forces seeking at the source; the name hides that second meaning.",
-       "fix": "Name the parameter transformed (or pass both).",
-       "suggestion": null,
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/providers/party/__init__.py",
-       "line": 1293,
-       "end_line": null,
-       "title": "Automatic player selection treats any queue as the party queue when nothing plays",
-       "explanation": "With automatic selection and nothing playing, _is_party_queue returns True for whichever queue asks first, so vocals are removed on a non-party player that starts first.",
-       "fix": "Use the plugin's own party player resolution instead of returning True.",
-       "suggestion": null,
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/providers/party/__init__.py",
-       "line": 1257,
-       "end_line": null,
-       "title": "_sync_playing_track stops after the first queue it restarts",
-       "explanation": "When the configured party player is switched between two playing queues, only the first mismatching queue is restarted; the other keeps its old audio until its next track.",
-       "fix": "continue instead of return.",
-       "suggestion": "            continue",
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/providers/party/__init__.py",
-       "line": 500,
-       "end_line": null,
-       "title": "Model-load task not kept or cancelled on unload",
-       "explanation": "A load still running when the plugin reloads finishes later and calls _sync_playing_track on the old instance, which can restart the playing track a second time.",
-       "fix": "Keep the task and cancel it in unload().",
-       "suggestion": null,
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/providers/party/__init__.py",
-       "line": 1205,
-       "end_line": null,
-       "title": "Private method docstrings are multi-line with :param lists",
-       "explanation": "_load_stem_separator, _sync_playing_track, _resolve_vocal_removal and _is_party_queue use multi-line docstrings; pr-triage style asks for one line on private methods.",
-       "fix": "Shorten to one line.",
-       "suggestion": null,
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
-       "file": "tests/providers/party/test_party_plugin.py",
-       "line": 578,
-       "end_line": null,
-       "title": "No unload test for the switched-off branch",
-       "explanation": "All unload tests set _stem_separator = None, so the branch that reads the stored CONF_ENABLED and schedules _sync_playing_track (party/__init__.py:517-528) is untested.",
-       "fix": "Add an unload test with a separator set and the plugin disabled/removed.",
-       "suggestion": null,
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/providers/party/audio_stems.py",
-       "line": 354,
-       "end_line": null,
-       "title": "julius imported but not pinned",
-       "explanation": "julius.resample is imported directly, but it reaches the server only as a transitive dependency of demucs and is not listed in manifest requirements. A demucs release that drops it would break separation at runtime.",
-       "fix": "Pin julius in manifest.json requirements, or use the resampling that demucs.audio exposes.",
-       "suggestion": null,
-       "already_raised_by": "Bot-MArley https://github.com/music-assistant/server/pull/7764#pullrequestreview-5930708548"
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/providers/party/audio_stems.py",
-       "line": 343,
-       "end_line": 350,
-       "title": "Private method docstrings longer than one line",
-       "explanation": "The docstrings of _extract_stem (343-350) and _segment_weights (384-389) are multi-line with parameter lists. The pr-triage style asks for one line on private methods.",
-       "fix": "Shorten each to one line.",
-       "suggestion": null,
-       "already_raised_by": "Bot-MArley https://github.com/music-assistant/server/pull/7764#pullrequestreview-5930708548"
-      }
-     ]
-    }
-   },
-   "claude_findings": [
-    "[critical] requirements_all.txt:37 demucs 4.1.0 needs sphn, no Linux arm64 wheel (still open, raised earlier)",
-    "[problem] party/__init__.py:497 no hardware gate / fallback when separation is slower than real time (still open, raised earlier)",
-    "[problem] party/__init__.py:1212 torch imported without the require_ml_inference CPU probe (new, posted)",
-    "[minor] audio.py:4122 / stream_feeder.py:85 / crossfade reuse checks ignore pcm_transform",
-    "[minor] streams/README.md:119 register_pcm_transform listed among AudioBuffer methods",
-    "[minor] audio_buffer.py:901 analyze flag also decides the seek; name it transformed",
-    "[minor] party/__init__.py:1283 automatic selection treats any queue as party queue when nothing plays",
-    "[minor] party/__init__.py:515 any party setting change reloads and restarts the track",
-    "[minor] party/__init__.py:1252 _sync_playing_track returns after the first queue",
-    "[minor] party/__init__.py:499 model-load task not cancelled on unload",
-    "[minor] audio_stems.py:354 julius imported but not pinned",
-    "[minor] private docstrings multi-line",
-    "[minor] no unload test for the switched-off branch"
-   ],
-   "schema": {},
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [
-     {
-      "by": "MarvinSchenkel",
-      "url": "https://github.com/music-assistant/server/pull/7764#issuecomment-6911925744",
-      "waiting_on": "maintainer",
-      "text": "Re-architect stem separation as an Audio Analysis provider storing stem data in AudioAnalysisData.extra_data, and measure on average hardware. Author replied twice (stems are derived audio, storing them conflicts with the usage policy; proposes karaoke-only first); Marvin has not responded."
-     }
-    ],
-    "addressed_count": 0,
-    "bot_already_raised": [
-     {
-      "url": "https://github.com/music-assistant/server/pull/7764#pullrequestreview-5922054978",
-      "text": "Seek <=60 s critical, reload/separator critical, disable-plugin problem (all since fixed and resolved by bot)"
-     },
-     {
-      "url": "https://github.com/music-assistant/server/pull/7764#pullrequestreview-5930708548",
-      "text": "Arm64 demucs install and slow-hardware fallback still open; architecture question open; new problem: torch without ML CPU probe"
-     },
-     {
-      "url": "https://github.com/music-assistant/server/pull/7764#discussion_r4593968690",
-      "text": "Bot already confirmed the CPU probe fix on 7d1a9a58 and marked it resolved"
-     }
-    ]
-   },
-   "blast_radius": "Behaviour change in shared core: AudioBuffer.get_buffer gains pcm_transform (default None). An existing buffer is now also discarded when its pcm_transform != the requested one (audio_buffer.py:501), and a transformed buffer skips analysis (_new_buffer analyze=False, audio_buffer.py:986). Callers checked: get_buffer has exactly one caller, audio.py:4147 (get_audio_buffer), which always passes resolve_pcm_transform(streamdetails), so a buffer is never discarded by a caller that doesn't know about transforms. Safe for non-party playback because resolve_pcm_transform returns None when no resolver is registered (audio.py:733-741), and the resolver is only registered when karaoke mode and Remove Vocals are both on (party/__init__.py:497). So with the setting off, behaviour is the same as before (None != None is False). Other readers of streamdetails.buffer (crossfade prepared_buffer at audio.py:1822, stream_feeder.py:84, audio.py:3847, milkdrop tap) only read chunks or call is_valid(). The transformed audio reaching the visualizer and listen-in is intended. Unproven: (1) the ready timeout (15 s + slot wait) is not scaled for transform latency. With crossfade on, ready_threshold is 8 s, so two 7.8 s segments are needed, and below about 1.05x separation speed (or when the current and next track share the single worker thread) the prepare/start can time out; (2) loudness normalization applies the original track's measurement to the instrumental. Cross-part observation (other part, party/__init__.py:1269): in automatic player mode _is_party_queue returns True for any queue when nothing plays, so with this setting on, the core hook removes vocals on whichever player starts first, not only during a party. Usage policy, whole PR: compliant. Separation runs in memory on the playback buffer, nothing decoded is written to disk (only model weights are downloaded, to the HF/torch cache dirs set by helpers/util.py:325), no provider audio URL is exposed, and there are no extra service API calls. A toggle restarts the playing track, which opens one new source stream per user action. Note for maintainers: Marvin's proposed re-architecture (stems as an audio analysis provider whose data is stored) would run into the policy. Stems are derived audio, so storing them means keeping decoded results, and background analysis is restricted to filesystem tracks (server CLAUDE.md), so it would not cover streaming tracks. | My files are all under providers/ and tests/, so they aren't shared code. The plugin hooks into the new StreamsAudio.register_pcm_transform API (part 1). It is called from exactly one get_buffer call site (controllers/streams/audio.py:4147-4159). Behaviour change: with karaoke mode and Remove Vocals on, tracks on the party queue are buffered through Demucs and kept out of audio analysis. The plugin also seeks the playing party queue when the transform changes. Usage policy: OK. The separated audio exists only in the in-memory AudioBuffer, like normal playback. audio_buffer.py does no disk I/O and nothing is kept beyond the buffer's normal lifetime. The only download is the Demucs model weights, not provider audio. Test edits in test_listen_in_access.py and test_party_plugin.py only add CONF_PARTY_KARAOKE_MODE and _stem_separator to the fakes; they do not weaken any assertion. Unproven: the licence of the pre-trained htdemucs weights (the PR leaves it open), and whether demucs==4.1.0's dependency pins (torchaudio, numpy on Intel Macs) conflict with the server's pins (manifest and requirements are part 1).",
-   "gpt": {
-    "status": "ok",
-    "head_sha": "7d1a9a58cece19202e1763082c45ea7a0d907065",
-    "findings": 3,
-    "items": [
-     {
-      "severity": "critical",
-      "file": "music_assistant/providers/party/__init__.py",
-      "line": 1231,
-      "verdict": "rejected",
-      "reason": "Every Party setting already reloads the plugin before this PR; not introduced here (kept as the earlier minor)."
-     },
-     {
-      "severity": "critical",
-      "file": "music_assistant/providers/party/__init__.py",
-      "line": 1257,
-      "verdict": "confirmed",
-      "reason": "Real, but only for one track on a rare switch; minor, listed as finding."
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant/providers/party/__init__.py",
-      "line": 1205,
-      "verdict": "confirmed",
-      "reason": "Matches pr-triage style rule; listed."
-     }
-    ]
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "7d1a9a58cece19202e1763082c45ea7a0d907065",
-    "findings": 10,
-    "items": [
-     {
-      "severity": "problem",
-      "file": "music_assistant/providers/party/__init__.py",
-      "line": 1252,
-      "verdict": "rejected",
-      "reason": "Uses public player_queues API (seek, current_item); cited rule is about player providers reporting playback state, not a plugin restarting a track."
-     },
-     {
-      "severity": "problem",
-      "file": "music_assistant/providers/party/__init__.py",
-      "line": 1219,
-      "verdict": "rejected",
-      "reason": "Expected failures (unsupported CPU, download, torch) must degrade to playing with vocals; warning is logged."
-     },
-     {
-      "severity": "problem",
-      "file": "music_assistant/controllers/streams/audio.py",
-      "line": 795,
-      "verdict": "rejected",
-      "reason": "Logs with logger.exception; a plugin bug must not stop core playback."
-     },
-     {
-      "severity": "problem",
-      "file": "music_assistant/providers/party/audio_stems.py",
-      "line": 185,
-      "verdict": "rejected",
-      "reason": "Other part's file; logger.exception at audio_stems.py:195 and fallback keeps playback running by design."
-     },
-     {
-      "severity": "problem",
-      "file": "music_assistant/providers/party/__init__.py",
-      "line": 1213,
-      "verdict": "confirmed",
-      "reason": "Same as the earlier open problem; listed."
-     },
-     {
-      "severity": "problem",
-      "file": "music_assistant/providers/party/__init__.py",
-      "line": 500,
-      "verdict": "confirmed",
-      "reason": "Real but low impact (extra restart on reload); kept as minor."
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant/providers/party/audio_stems.py",
-      "line": 52,
-      "verdict": "rejected",
-      "reason": "Other part's file; the Protocol lets tests substitute a fake separator, cheap indirection."
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant/providers/party/__init__.py",
-      "line": null,
-      "verdict": "confirmed",
-      "reason": "Same as GPT/earlier minor."
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant/providers/party/__init__.py",
-      "line": 279,
-      "verdict": "rejected",
-      "reason": "A guide-vocal level is a real karaoke need and defaults to 0; product decision, not a defect."
-     },
-     {
-      "severity": "minor",
-      "file": "pr.md",
-      "line": null,
-      "verdict": "rejected",
-      "reason": "Template sections are all present; the open questions help reviewers. Not a code finding."
-     }
-    ]
-   },
+   "base": "dev",
    "size": "XL",
+   "reviewed_head_sha": "7d1a9a58cece19202e1763082c45ea7a0d907065",
    "verdict": "not ready yet",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-16T17:08:02Z",
-   "behind": true,
-   "backport": false,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": true,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
    "auto_approved_at": null,
-   "hardware_test": "not needed",
-   "posted_review": {
-    "head": "7d1a9a58cece19202e1763082c45ea7a0d907065",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/7764#pullrequestreview-5930961746",
-    "by": "responder"
-   },
-   "unproven": [
-    "requirements_all.txt:37 demucs==4.1.0 pulls sphn (no linux arm64 wheel; needs Rust/cmake), so the arm64 image build may fail; CI is amd64 only. Also lameenc (LGPL-3.0), unclear htdemucs weights licence, Intel-Mac torch/numpy conflict."
+   "badges": [
+    "open maintainer point"
    ],
-   "summary": "Karaoke vocal removal in the Party plugin. The CPU probe before torch loads is now in place (fixed). Still open: [CRITICAL] demucs needs sphn, which has no Linux arm64 wheel (requirements_all.txt:37), and [PROBLEM] no RAM/core gate for slow hardware (0.82x real time on 4 cores per the body). MarvinSchenkel's architecture point waits on him. Nothing new this head.",
-   "findings_note": "seek<=60s critical found by both parts (counted once); requirements arm64 build moved to unproven; slow-host stall problem matches MarvinSchenkel's open point (already raised)",
-   "earlier_findings_status": [
+   "open_points": [
     {
-     "finding": "[critical] requirements_all.txt:37 demucs 4.1.0 needs sphn, no Linux arm64 wheel",
-     "status": "still open",
-     "evidence": "requirements_all.txt:37 unchanged; PyPI sphn 0.2.1 has no aarch64 wheel"
+     "point": "Rework stem separation as an audio analysis provider and measure whether it runs on average hardware before adding it.",
+     "raised_by": [
+      "MarvinSchenkel"
+     ],
+     "team": true
     },
     {
-     "finding": "[problem] no hardware gate / fallback when separation is slower than real time",
-     "status": "still open",
-     "evidence": "party/__init__.py:1213-1215 probe has no min_cpu_cores/min_memory_gb; PR body: 0.82x on 4 cores"
+     "point": "Slow-hardware fallback or gate for live separation.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
     },
     {
-     "finding": "[problem] torch loaded without the require_ml_inference CPU probe",
-     "status": "fixed",
-     "evidence": "party/__init__.py:1213-1215 verify_system_meets_requirements(require_ml_inference=True) before ensure_inference_runtime_configured(); torch/demucs imports are lazy (audio_stems.py:335,351); test_audio_stems.py:355"
-    },
-    {
-     "finding": "[minor] crossfade/reuse checks ignore pcm_transform",
-     "status": "still open",
-     "evidence": "audio.py:1900, audio.py:4200-4205"
-    },
-    {
-     "finding": "[minor] README register_pcm_transform among AudioBuffer methods",
-     "status": "still open",
-     "evidence": "streams/README.md:119"
-    },
-    {
-     "finding": "[minor] analyze flag also decides the seek",
-     "status": "still open",
-     "evidence": "audio_buffer.py:901"
-    },
-    {
-     "finding": "[minor] automatic selection treats any queue as party queue when nothing plays",
-     "status": "still open",
-     "evidence": "party/__init__.py:1293"
-    },
-    {
-     "finding": "[minor] any party setting change reloads and restarts the track",
-     "status": "still open",
-     "evidence": "pre-existing reload behaviour; party/__init__.py:1231-1257"
-    },
-    {
-     "finding": "[minor] _sync_playing_track returns after the first queue",
-     "status": "still open",
-     "evidence": "party/__init__.py:1257"
-    },
-    {
-     "finding": "[minor] model-load task not cancelled on unload",
-     "status": "still open",
-     "evidence": "party/__init__.py:500"
-    },
-    {
-     "finding": "[minor] private docstrings multi-line",
-     "status": "still open",
-     "evidence": "party/__init__.py:1205,1231,1259,1278"
-    },
-    {
-     "finding": "[minor] no unload test for the switched-off branch",
-     "status": "still open",
-     "evidence": "tests/providers/party/test_party_plugin.py:566-680 all set _stem_separator=None"
-    },
-    {
-     "finding": "[open, Team] MarvinSchenkel: re-architect as Audio Analysis provider",
-     "status": "still open",
-     "evidence": "https://github.com/music-assistant/server/pull/7764#issuecomment-6911925744 (author replied 17:08Z and 00:36Z; Marvin has not come back)"
-    },
-    {
-     "finding": "[problem] torch imported without the require_ml_inference CPU probe",
-     "status": "fixed",
-     "evidence": "party/__init__.py:1213-1215 awaits verify_system_meets_requirements(feature_name='Vocal removal', require_ml_inference=True) before ensure_inference_runtime_configured() and separator.load(). UnsupportedSystemError is caught by the existing except at :1219, so the tracks keep their vocals. audio_stems.py has no top-level torch import: torch and demucs are imported only in _load (:335) and _extract_stem (:351-354), and those run only after the load. The new test test_audio_stems.py:355-369 checks that load and the runtime setup are skipped when the probe fails."
-    },
-    {
-     "finding": "[problem] no hardware gate / fallback when separation is slower than real time",
-     "status": "still open",
-     "evidence": "audio_stems.py:234-243 only logs a warning after the whole track has been processed. The new probe call (party/__init__.py:1213) passes no min_memory_gb/min_cpu_cores, unlike smart_fades/__init__.py:57-62 and sonic_analysis/__init__.py:346-351, which gate the same torch stack on RAM and CPU cores."
-    },
-    {
-     "finding": "[critical] requirements_all.txt:37 demucs 4.1.0 needs sphn, which has no Linux arm64 wheel",
-     "status": "still open",
-     "evidence": "Not in my files. The new commit does not touch requirements_all.txt:37 or manifest.json:8 (demucs==4.1.0 unchanged). The probe skips non-x86 hosts (helpers/util.py:458), so it does not address install on arm64."
-    },
-    {
-     "finding": "[minor] audio_stems.py:354 julius imported but not pinned",
-     "status": "still open",
-     "evidence": "audio_stems.py:354"
-    },
-    {
-     "finding": "[minor] private docstrings multi-line",
-     "status": "still open",
-     "evidence": "audio_stems.py:343-350, 384-389"
+     "point": "Installing demucs on arm64.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
     }
    ],
-   "note_0845": "08:45 recheck: demucs 4.1.0 needs sphn, which has no Linux aarch64 wheel (sdist needs Rust); arm64 image build likely breaks. Already raised on the PR as \"arm64 install still open\". Still conflicts with dev in streams/audio.py and audio_buffer.py."
+   "hardware": {
+    "needed": true,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/7764#pullrequestreview-6314588734",
+   "request_id": "server-7764-push-7d1a9a58cece",
+   "reviewed_at": "2026-12-12T18:16:10Z",
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [
+    {
+     "action": "board offer",
+     "detail": "adds functionality and links no backlog item",
+     "text": "@apophisnow This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board and I'll write up the backlog item and link it here.",
+     "outcome": "posted https://github.com/music-assistant/server/pull/7764#issuecomment-7657374543"
+    }
+   ],
+   "if_undone": [],
+   "backport": false
   },
   "server#7824": {
    "repo": "server",
@@ -3257,7 +2439,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3295,7 +2477,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3333,7 +2515,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3371,7 +2553,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3502,7 +2684,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3540,7 +2722,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3578,7 +2760,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3819,7 +3001,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3846,89 +3028,62 @@
    "number": 8133,
    "title": "Add track release year filter to smart playlists",
    "author": "dmoo500",
-   "author_association": "MEMBER",
-   "head_sha": "4b3f10789240688b4fbf83a92c57130e98ba60d4",
-   "reviewed_head_sha": "4b3f10789240688b4fbf83a92c57130e98ba60d4",
-   "last_activity_seen": "2026-12-08T03:43:40Z",
-   "last_run_reviewed": "2026-11-25T07:43:23Z",
-   "size": "M",
-   "verdict": "almost ready",
-   "status": "needs maintainer attention",
    "draft": false,
-   "merge_conflict": false,
-   "behind": false,
+   "head_sha": "4b3f10789240688b4fbf83a92c57130e98ba60d4",
    "base": "dev",
+   "size": "M",
+   "reviewed_head_sha": "4b3f10789240688b4fbf83a92c57130e98ba60d4",
+   "verdict": "not ready yet",
    "review_incomplete": false,
-   "skipped_files": [],
-   "hardware_test": {
-    "status": "not needed"
-   },
-   "full_review": {
-    "head": "4b3f10789240688b4fbf83a92c57130e98ba60d4",
-    "reason": "no earlier full review",
-    "since_full_lines": 0
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 1,
-     "minor": 7,
-     "self_check": {
-      "confirmed": 1,
-      "downgraded": 1,
-      "rejected": 0
-     }
-    },
-    "gpt": {
-     "status": "ok",
-     "head_sha": "4b3f10789240688b4fbf83a92c57130e98ba60d4",
-     "findings": 2
-    },
-    "sage": {
-     "status": "ok",
-     "head_sha": "4b3f10789240688b4fbf83a92c57130e98ba60d4",
-     "findings": 5
-    }
-   },
-   "human_reviews": {
-    "reviewers": [
-     "dmoo500 (author)",
-     "MarvinSchenkel (commented)",
-     "OzGav (commented: suggests holding)"
-    ],
-    "open_points": [
-     {
-      "point": "tracks without own release_date are excluded (streaming libraries get no matches); author keeps it and relies on the frontend warning",
-      "url": "https://github.com/music-assistant/server/pull/8133#discussion_r4691409856",
-      "waiting_on": "maintainer"
-     },
-     {
-      "point": "scope decision: OzGav suggests holding the PR until MusicBrainz original release dates (and discussion #7114) are looked at; waits on MarvinSchenkel/author to confirm",
-      "url": "https://github.com/music-assistant/server/pull/8133#issuecomment-7505064738",
-      "waiting_on": "maintainer (MarvinSchenkel) / author"
-     }
-    ],
-    "addressed_count": 0
-   },
-   "posted_review": {
-    "head": "4b3f10789240688b4fbf83a92c57130e98ba60d4",
-    "url": "https://github.com/music-assistant/server/pull/8133#pullrequestreview-6053114212",
-    "by": "triage"
-   },
-   "review_tokens": {
-    "head": "4b3f10789240688b4fbf83a92c57130e98ba60d4",
-    "mode": "full",
-    "review": 71756,
-    "self_check": 36905,
-    "subagents": 1
-   },
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": true,
+   "behind": false,
+   "approval_blocked": null,
    "schema": {},
-   "backlog_links": [],
-   "attention_since": "2026-12-08T03:43:40Z",
+   "auto_approved_at": null,
    "badges": [
-    "open maintainer point",
-    "maintainer suggests holding"
-   ]
+    "open maintainer point"
+   ],
+   "open_points": [
+    {
+     "point": "Track release_date is set almost only by local files, so for streaming libraries the rule leaves an empty playlist. Fall back to the album year or make the limitation clear to users.",
+     "raised_by": [
+      "Bot-MArley",
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Should this feature be added at all, given how few providers fill in a track release date?",
+     "raised_by": [
+      "MarvinSchenkel"
+     ],
+     "team": true
+    },
+    {
+     "point": "Hold this PR while the team looks into getting original release dates from MusicBrainz, together with discussion #7114.",
+     "raised_by": [
+      "OzGav"
+     ],
+     "team": true
+    }
+   ],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": null,
+   "request_id": "server-8133-push-4b3f10789240",
+   "reviewed_at": "2026-12-12T17:57:49Z",
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
   },
   "server#8261": {
    "repo": "server",
@@ -4050,74 +3205,52 @@
    "author": "jDmacD",
    "draft": false,
    "head_sha": "b18f54faf696f34d194e7eed657beb15573a8394",
-   "reviewed_head_sha": "b18f54faf696f34d194e7eed657beb15573a8394",
-   "size": "S",
    "base": "dev",
-   "verdict": "almost ready",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-30T03:12:52Z",
-   "last_run_reviewed": "2026-11-30T03:45:05Z",
-   "auto_approved_at": "2026-11-29T16:51:26Z",
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 2
-    }
-   },
-   "gpt": {
-    "status": "ok",
-    "model": "grok-4.7",
-    "head_sha": "b18f54faf696f34d194e7eed657beb15573a8394",
-    "findings": 2,
-    "confirmed": 2
-   },
-   "sage": {
-    "status": "ok",
-    "model": "claude-opus-5.5",
-    "head_sha": "b18f54faf696f34d194e7eed657beb15573a8394",
-    "findings": 1,
-    "confirmed": 1
-   },
-   "full_review": {
-    "head": "b18f54faf696f34d194e7eed657beb15573a8394",
-    "reason": "no earlier review",
-    "since_full_lines": 0
-   },
-   "review_tokens": {
-    "head": "b18f54faf696f34d194e7eed657beb15573a8394",
-    "mode": "full",
-    "review": 29727,
-    "self_check": null,
-    "subagents": 1
-   },
+   "size": "M",
+   "reviewed_head_sha": "b18f54faf696f34d194e7eed657beb15573a8394",
+   "verdict": "not ready yet",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
    "schema": {},
-   "hardware_test": {
-    "status": "not needed"
-   },
-   "human_reviews": {
-    "reviewers": [
-     "fmunkes"
-    ],
-    "open_points": [
-     {
-      "by": "fmunkes",
-      "url": "https://github.com/music-assistant/server/pull/8307#issuecomment-7267688893",
-      "summary": "Objects to the change: Audiobookshelf itself doesn't hide the series subtitle, so users who want it can have it and the rest can remove it",
-      "waiting_on": "maintainers (author hasn't replied)"
-     }
-    ],
-    "addressed_count": 0
-   },
-   "posted_review": {
-    "head": "b18f54faf696f34d194e7eed657beb15573a8394",
-    "event": "APPROVE",
-    "url": "https://github.com/music-assistant/server/pull/8307#pullrequestreview-6103839479"
-   },
-   "last_activity_seen": "2026-12-11T11:49:38Z",
+   "auto_approved_at": null,
    "badges": [
-    "OzGav: will be closed soon, no follow-up"
-   ]
+    "open maintainer point"
+   ],
+   "open_points": [
+    {
+     "point": "Don't hide the subtitle, because Audiobookshelf shows it too. Users who don't want the series position in it can edit the subtitle themselves.",
+     "raised_by": [
+      "fmunkes"
+     ],
+     "team": true
+    },
+    {
+     "point": "The PR will be closed soon because nobody has followed up.",
+     "raised_by": [
+      "OzGav"
+     ],
+     "team": true
+    }
+   ],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/8307#pullrequestreview-6314511794",
+   "request_id": "server-8307-push-b18f54faf696",
+   "reviewed_at": "2026-12-12T18:01:19Z",
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
   },
   "server#8348": {
    "repo": "server",
@@ -4915,86 +4048,69 @@
    "number": 8555,
    "title": "Sync Hue lamps on Zigbee2MQTT without a Hue bridge",
    "author": "arno0392",
-   "author_association": "FIRST_TIME_CONTRIBUTOR",
+   "draft": false,
+   "head_sha": "65b4e0bff9ae7845d394fe2b3db70522ef7acc7e",
    "base": "dev",
    "size": "XL",
-   "draft": false,
+   "reviewed_head_sha": "65b4e0bff9ae7845d394fe2b3db70522ef7acc7e",
+   "verdict": "not ready yet",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "review_incomplete": false,
-   "head_sha": "65b4e0bff9ae7845d394fe2b3db70522ef7acc7e",
-   "reviewed_head_sha": "65b4e0bff9ae7845d394fe2b3db70522ef7acc7e",
-   "last_activity_seen": "2026-12-10T13:17:45Z",
+   "approval_blocked": null,
    "schema": {},
+   "auto_approved_at": null,
    "badges": [
     "open maintainer point"
    ],
-   "human_reviews": {
-    "open_points": [
-     {
-      "by": "marcelveldt",
-      "point": "Z2M-specific handling doesn't belong in the provider; first add it as a backend to the hue-entertainment library (or a Z2M user extension)",
-      "link": "https://github.com/music-assistant/server/pull/8555#discussion_r4813148497",
-      "waiting_on": "arno0392",
-      "note": "extension now merged in Koenkk/zigbee2mqtt-user-extensions#34 (unstable/hue_entertainment_bridge); author will update this PR once hue-entertainment#16 is merged and released. PR code unchanged."
-     }
-    ],
-    "addressed": 0,
-    "note": "CHANGES_REQUESTED by marcelveldt on 65b4e0b at 20:21 UTC"
-   },
-   "verdict": "not ready yet",
-   "status": "waiting for author",
-   "hardware_test": {
-    "status": "confirmed",
-    "note": "author says tested on Z2M 2.14 with Sonoff ZBDongle-P and Hue lightstrips (PR body)"
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 8,
-     "self_check": {
-      "confirmed": 0,
-      "downgraded": 2,
-      "rejected": 0
-     }
+   "open_points": [
+    {
+     "point": "Add the Zigbee2MQTT handling as an extra backend in the hue-entertainment library first, then change this PR to use the updated library.",
+     "raised_by": [
+      "marcelveldt",
+      "marcelveldt"
+     ],
+     "team": true
+    },
+    {
+     "point": "The Zigbee2MQTT extension doesn't belong in the provider code. It belongs in Z2M or a user extension for Z2M, with the docs pointing there.",
+     "raised_by": [
+      "marcelveldt"
+     ],
+     "team": true
+    },
+    {
+     "point": "Where should the Zigbee2MQTT extension live: the author's own repo or Koenkk/zigbee2mqtt-user-extensions?",
+     "raised_by": [
+      "arno0392"
+     ],
+     "team": false
     }
+   ],
+   "hardware": {
+    "needed": true,
+    "ok": true
    },
-   "gpt": {
-    "status": "ok",
-    "head_sha": "65b4e0bff9ae7845d394fe2b3db70522ef7acc7e",
-    "findings": 1,
-    "confirmed": 0,
-    "rejected": 0,
-    "note": "half-open client holds one of MAX_CLIENTS=2 slots: downgraded to minor, not posted"
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "65b4e0bff9ae7845d394fe2b3db70522ef7acc7e",
-    "findings": 2,
-    "confirmed": 0,
-    "rejected": 0,
-    "note": "same two as before (broad except at zigbee2mqtt.py:91, duplicate zone reader): already decided minor, not posted"
-   },
-   "full_review": {
-    "head": "5099b60c1e84b12ce63b70e2713d57d8057510dc",
-    "reason": "no earlier full review",
-    "since_full_lines": 142
-   },
-   "review_tokens": {
-    "head": "5099b60c1e84b12ce63b70e2713d57d8057510dc",
-    "mode": "full",
-    "review": 136318,
-    "self_check": 30902,
-    "subagents": 2
-   },
-   "posted_review": {
-    "head": "65b4e0bff9ae7845d394fe2b3db70522ef7acc7e",
-    "event": "COMMENT",
-    "at": "2026-12-04T22:52:08Z"
-   },
-   "last_run_reviewed": "2026-12-10T13:46:29Z",
-   "summary": "marcelveldt requested changes: the Z2M handling belongs in the hue-entertainment library or a Z2M user extension. The extension is now merged in Koenkk/zigbee2mqtt-user-extensions; the author will update this PR once hue-entertainment#16 is released. The ball is with the author. The PR code is unchanged, so not ready yet."
+   "spec": [],
+   "posted": null,
+   "request_id": "server-8555-push-65b4e0bff9ae",
+   "reviewed_at": "2026-12-12T18:02:46Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-10T13:17:45Z",
+   "support_issues": [],
+   "backlog": [],
+   "planned": [
+    {
+     "action": "board offer",
+     "detail": "adds functionality and links no backlog item",
+     "text": "@arno0392 This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board and I'll write up the backlog item and link it here.",
+     "outcome": "posted https://github.com/music-assistant/server/pull/8555#issuecomment-7657381776"
+    }
+   ],
+   "if_undone": [],
+   "backport": false
   },
   "server#8615": {
    "repo": "server",
@@ -5715,14 +4831,7 @@
    "attention_since": null,
    "support_issues": [],
    "backlog": [],
-   "planned": [
-    {
-     "action": "board offer",
-     "detail": "adds functionality and links no backlog item",
-     "text": "@dmoo500 This looks like part of [backlog#624](https://github.com/music-assistant/backlog/issues/624) (Statistics: import your listening history from Last.fm). A maintainer can comment @Bot-MArley link backlog#624 and I'll link it here.",
-     "outcome": "posted https://github.com/music-assistant/server/pull/8786#issuecomment-7656340733"
-    }
-   ],
+   "planned": [],
    "if_undone": [],
    "backport": false
   },
@@ -6020,14 +5129,7 @@
    "attention_since": null,
    "support_issues": [],
    "backlog": [],
-   "planned": [
-    {
-     "action": "board offer",
-     "detail": "adds functionality and links no backlog item",
-     "text": "@WeZyBugFix This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board and I'll write up the backlog item and link it here.",
-     "outcome": "posted https://github.com/music-assistant/server/pull/8874#issuecomment-7656343335"
-    }
-   ],
+   "planned": [],
    "if_undone": [],
    "backport": false
   },
@@ -6088,38 +5190,9 @@
    "repo": "server",
    "number": 8890,
    "title": "Alexa: let alexapy restore the saved Amazon session",
-   "author": "arno0392",
-   "draft": false,
-   "head_sha": "e905cf062166d42f9bf447877aca7487fb3718ed",
-   "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "e905cf062166d42f9bf447877aca7487fb3718ed",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": {},
    "auto_approved_at": "2026-12-10T23:16:52Z",
-   "badges": [],
-   "open_points": [],
-   "hardware": {
-    "needed": true,
-    "ok": true
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8890#pullrequestreview-6290054956",
-   "request_id": "server-8890-push-e905cf062166",
-   "reviewed_at": "2026-12-10T23:16:54Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-10T23:16:54Z",
-   "support_issues": [],
-   "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": true
+   "closed": true
   },
   "server#8892": {
    "repo": "server",
@@ -6246,14 +5319,7 @@
    "attention_since": null,
    "support_issues": [],
    "backlog": [],
-   "planned": [
-    {
-     "action": "board offer",
-     "detail": "adds functionality and links no backlog item",
-     "text": "@ryanmac8 This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board and I'll write up the backlog item and link it here.",
-     "outcome": "posted https://github.com/music-assistant/server/pull/8896#issuecomment-7656346312"
-    }
-   ],
+   "planned": [],
    "if_undone": [],
    "backport": false
   },
@@ -6897,7 +5963,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -6956,14 +6022,7 @@
    "attention_since": null,
    "support_issues": [],
    "backlog": [],
-   "planned": [
-    {
-     "action": "board offer",
-     "detail": "adds functionality and links no backlog item",
-     "text": "@ProjectProcrastinator This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board and I'll write up the backlog item and link it here.",
-     "outcome": "posted https://github.com/music-assistant/server/pull/8922#issuecomment-7656353368"
-    }
-   ],
+   "planned": [],
    "if_undone": [],
    "backport": false
   },
@@ -7080,17 +6139,8 @@
    "attention_since": null,
    "support_issues": [],
    "backlog": [],
-   "planned": [
-    {
-     "action": "ask hardware",
-     "detail": "the author hasn't said whether it was tested on real hardware",
-     "text": "@ProjectProcrastinator Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real Google Cast receiver? If so, please say what you tested. If you have a Google Cast receiver, the Music Assistant DEV SERVER app is an easy way to try this PR with it: stop your Music Assistant app, install the DEV app, set its server_repo option to pr-8925 and start it (see [its README](https://github.com/music-assistant/home-assistant-addon/blob/main/music_assistant_dev/README.md)).",
-     "outcome": "posted https://github.com/music-assistant/server/pull/8925#issuecomment-7656355922"
-    }
-   ],
-   "if_undone": [
-    "ask hardware"
-   ],
+   "planned": [],
+   "if_undone": [],
    "backport": false
   },
   "server#8926": {
@@ -7218,13 +6268,210 @@
    ],
    "backport": false
   },
-  "server#8930": {
+  "server#8933": {
    "repo": "server",
-   "number": 8930,
-   "title": "Fix short gaps in Sendspin groups at the start of Spotify playback",
+   "number": 8933,
+   "title": "Recognise more doorbell and notification clips as sound effects",
+   "size": "M",
+   "auto_approved_at": "2026-12-12T16:57:23Z",
+   "closed": true
+  },
+  "frontend#3622": {
+   "repo": "frontend",
+   "number": 3622,
+   "title": "Show step buttons for players that only step volume",
+   "author": "TomKeyte",
+   "draft": true,
+   "head_sha": "14081e5afeb3fc49718ef9bed839e74cb17f8a37",
+   "base": "main",
+   "size": "M",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": true,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head",
+    "first-time contributor"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "mobile-app#1538": {
+   "repo": "mobile-app",
+   "number": 1538,
+   "title": "Use step buttons and volume keys for relative volume",
+   "author": "TomKeyte",
+   "draft": true,
+   "head_sha": "8ce5122b1092558b2599f8f9f70f8a2a6b6f4933",
+   "base": "main",
+   "size": "L",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head",
+    "first-time contributor"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "models#517": {
+   "repo": "models",
+   "number": 517,
+   "title": "Add a volume step capability",
+   "author": "TomKeyte",
+   "draft": true,
+   "head_sha": "0647f13575d59bfd02dd1b92151f340dec2ba887",
+   "base": "main",
+   "size": "S",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head",
+    "first-time contributor"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "server#8934": {
+   "repo": "server",
+   "number": 8934,
+   "title": "Support relative volume steps",
+   "author": "TomKeyte",
+   "draft": true,
+   "head_sha": "f6a372afa24ea4eb02e0e936227e2bf9f1ec9e35",
+   "base": "dev",
+   "size": "L",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head",
+    "first-time contributor"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "server#8935": {
+   "repo": "server",
+   "number": 8935,
+   "title": "Show album and track versions even when one music service fails",
    "author": "marcelveldt",
    "draft": false,
-   "head_sha": "5480c8a87600f823d451206daae33048f34f9765",
+   "head_sha": "3ecd31a099cfecd11ee95ed808db5a0ef9674731",
+   "base": "dev",
+   "size": "M",
+   "reviewed_head_sha": "3ecd31a099cfecd11ee95ed808db5a0ef9674731",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": "2026-12-12T18:12:05Z",
+   "badges": [
+    "approve requested"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/8935#pullrequestreview-6314509636",
+   "request_id": "server-8935-issue-7657130435",
+   "reviewed_at": "2026-12-12T18:12:06Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-12T18:12:06Z",
+   "support_issues": [
+    7425
+   ],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "server#8936": {
+   "repo": "server",
+   "number": 8936,
+   "title": "Don't drop AirPlay speakers that are still on the network",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "0a93220512b6dfc485481fac4e5a0675437b711c",
    "base": "dev",
    "size": "M",
    "reviewed_head_sha": null,
@@ -7247,23 +6494,25 @@
    "request_id": null,
    "reviewed_at": null,
    "status": "needs maintainer attention",
-   "attention_since": "2026-12-12T16:22:32Z",
-   "support_issues": [],
+   "attention_since": "2026-12-12T11:59:53Z",
+   "support_issues": [
+    7417
+   ],
    "backlog": [],
    "planned": [],
    "if_undone": [],
    "backport": false
   },
-  "server#8933": {
+  "server#8937": {
    "repo": "server",
-   "number": 8933,
-   "title": "Recognise more doorbell and notification clips as sound effects",
+   "number": 8937,
+   "title": "Fix slow artists list with the Album Artist filter",
    "author": "marcelveldt",
    "draft": false,
-   "head_sha": "4b90fc5765f3cd53f74f066c790f4dfda63b6436",
+   "head_sha": "44c6dae30f355957fac521bcb85f727b444809b2",
    "base": "dev",
-   "size": "M",
-   "reviewed_head_sha": "4b90fc5765f3cd53f74f066c790f4dfda63b6436",
+   "size": "S",
+   "reviewed_head_sha": "44c6dae30f355957fac521bcb85f727b444809b2",
    "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -7272,7 +6521,7 @@
    "behind": false,
    "approval_blocked": null,
    "schema": {},
-   "auto_approved_at": "2026-12-12T16:57:23Z",
+   "auto_approved_at": "2026-12-12T18:21:09Z",
    "badges": [
     "approve requested"
    ],
@@ -7282,13 +6531,13 @@
     "ok": true
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8933#pullrequestreview-6313894033",
-   "request_id": "server-8933-push-4b90fc5765f3",
-   "reviewed_at": "2026-12-12T16:59:45Z",
+   "posted": "https://github.com/music-assistant/server/pull/8937#pullrequestreview-6314558561",
+   "request_id": "server-8937-issue-7657264049",
+   "reviewed_at": "2026-12-12T18:21:09Z",
    "status": "needs maintainer attention",
-   "attention_since": "2026-08-29T09:48:54Z",
+   "attention_since": "2026-12-12T18:21:09Z",
    "support_issues": [
-    6194
+    7436
    ],
    "backlog": [],
    "planned": [],
