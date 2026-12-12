@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "14ea9419845b16fcd37dedae269cc9a1853ffcce",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2183,
+   "explanation": "The docstring of the private `_fill_album_year` has several lines and a parameter list. The review guidelines ask private methods to have a one-line docstring.",
+   "fix": "Use one line, e.g. \"Add the library album year to a track entry without one; return True when updated.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the builtin provider: `_fill_album_year` is new and private, and its only caller is the startup repair pass. That pass keeps its existing paths and only sets `has_changes` when a year was added.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2114
+  },
+  {
+   "fact": "The year is stored in the same `album_year` metadata key that `media_item_to_playlist_item` writes, and the reader parses it with an isdecimal guard. Entries filled in by this pass therefore round-trip in the same way as newly written ones.",
+   "file": "music_assistant/helpers/playlists.py",
+   "line": 845
+  }
+ ],
+ "unread": [],
+ "summary": "The startup repair pass fills in the album year from library tracks on the same album. It only runs local database lookups, and the tests cover the main cases. There is one optional docstring point.",
+ "request_id": "server-8947-issue-7660009115",
+ "seconds": 66.82458232399999,
+ "credits": 35.20104
+}
