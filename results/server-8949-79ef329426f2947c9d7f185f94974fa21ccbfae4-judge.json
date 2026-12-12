@@ -8,17 +8,17 @@
     "ids": [
      "B1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment adds little beyond what the assertion shows; it is a style nit only.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The comment says the limit is set on the stdin of the process that the start spawned, not on an earlier mock. That isn't obvious from the setup, so it is worth keeping.",
     "file": "tests/providers/airplay/test_stream_session.py",
-    "line": 1180
+    "line": 1181
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The late-join projected floor ignored a negative sync offset, so a joiner could be commanded too little ahead.",
+    "point": "The late-join anchor should account for the player's sync offset so the 1.3 s floor still holds.",
     "raised_by": [
      "pullreview-6315619627",
      "review-4900791583"
@@ -32,17 +32,18 @@
   "hardware": {
    "needed": true,
    "evidence": [
-    "issue-7662003674"
+    "issue-7662003674",
+    "body"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This change lets an AirPlay speaker that joins a playing group be heard sooner. When the speaker has reported when its clock will be ready, the join floor drops from 2.5 s to 1.3 s. The feed is also written in frame-aligned slices of at most 200 ms. The earlier sync-offset point is fixed: the anchor now moves back by `-min(0, adjust_ms)` (`music_assistant/providers/airplay/stream_session.py:822-824`), and a parametrised test covers that. The new tests cover the slicing and the stdin write limits, and the README matches the code.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR lets an AirPlay speaker that joins a playing group be heard sooner. When the speaker has reported when its clock will be ready, the join floor drops from 2.5 s to 1.3 s. Without that report, the 2.5 s floor stays. The feed is now written in frame-aligned slices of at most 200 ms. The sync-offset point from the earlier review is fixed, and a test covers it. The slicing and the stdin write limits are well tested, and the README matches the code.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay speaker",
+   "device": "AirPlay speaker group",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -53,9 +54,9 @@
     "draft": null
    }
   },
-  "summary": "Clean: the earlier sync-offset point is fixed, and the only finding left is a minor comment nit. The maintainer ran the change on real AirPlay hardware."
+  "summary": "The only finding, a minor comment nit, is rejected. The earlier sync-offset point is fixed, and the change was tested on real AirPlay speakers."
  },
- "request_id": "server-8949-issue-7662004125",
- "seconds": 22.943617020999994,
- "credits": 16.75448
+ "request_id": "server-8949-push-79ef329426f2",
+ "seconds": 20.821735958999994,
+ "credits": 15.55178
 }
