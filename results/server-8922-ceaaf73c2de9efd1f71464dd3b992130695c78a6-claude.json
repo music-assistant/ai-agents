@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ceaaf73c2de9efd1f71464dd3b992130695c78a6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 651,
+   "explanation": "`_set_playlog` now runs only when the update carries a resume point. A metadata-only update therefore no longer deletes the provider-scoped progress rows that it used to remove at line 671 ('we always prefer the library playlog entry'). Those rows still match the in-progress query, so a book might appear both as its library entry and as the provider item. Reading the code doesn't settle whether this happens in practice.",
+   "fix": "Keep the provider-row cleanup and skip only the library-row write when there is no resume point, or confirm that the duplicate can't show up."
+  }
+ ],
+ "earlier": [
+  {
+   "point": "The Audible `_library_item_needs_update` override changed `prov_item.metadata.collections` while checking, so a book saved by any other path lost its known volume number.",
+   "status": "fixed",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 597
+  },
+  {
+   "point": "The shared `collections_changed` was called only from the Audible override, not from the core `_sync_library_audiobooks` loop.",
+   "status": "fixed",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2112
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "The new `collections_changed` check returns False when the provider sends no collections (None). Providers that don't set series keep their current sync behavior. Filesystem and Audiobookshelf already set collections on every parse, and their stored values settle after one update.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 287
+  },
+  {
+   "fact": "The merge on a non-overwrite update only fills in missing volume numbers for titles the incoming data still lists. A series the provider removes is still removed, and an explicit empty list still clears the collections. Overwrite updates are unchanged.",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 66
+  },
+  {
+   "fact": "No schema constant changes and no migration is added. Both DB_SCHEMA_VERSION values match between base and merged, and the collections are read with json_extract from the existing metadata column.",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 766
+  }
+ ],
+ "unread": [],
+ "summary": "Both earlier points are fixed: the series check now lives in the core sync loop, and volume numbers are kept in the update path. One minor open question remains: metadata-only updates now keep provider-scoped progress rows.",
+ "request_id": "server-8922-push-ceaaf73c2de9",
+ "seconds": 111.68869475100001,
+ "credits": 53.58428
+}
