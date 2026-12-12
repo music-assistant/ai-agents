@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4895c380362e5d4ae42606d0e7d6f329f0a71321",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 380,
+   "explanation": "The provider queries `DB_TABLE_MEDIA_PROGRESS` itself through `self.mass.music.database.get_row` to compare timestamps and pick a playlog row. `mark_item_played(..., progress_timestamp=..., provider_instance_id=...)` already skips reports that are older than stored progress, so the provider is duplicating that check and accessing the database directly.",
+   "principle": "Treat providers as isolated units: never touch the database directly; coordinate through the controller API.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 363,
+   "explanation": "`_audiobook_is_playing` iterates `self.mass.player_queues.all()` and inspects queue state and current items so it can defer imports. This logic about whether something is playing belongs in the queue/music controller, not in a source provider.",
+   "principle": "Do not read or mutate queue/player state directly from a provider; let the queue controller own the state.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 58,
+   "explanation": "The import adds several layers for a simple progress sync: a module-level `WeakKeyDictionary` of locks shared across instances, owner checks repeated before and inside the lock, two playing checks, and a persistent per-book checkpoint cache. The controller already handles provider reports by timestamp, and existing syncs such as audiobookshelf only call `mark_item_played` with the provider timestamp.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 263,
+   "explanation": "`_progress_owner` reimplements user resolution (`source_owner`, then the single-user and visibility fallback) that `mark_item_played` already does with `provider_instance_id`. Keeping this logic in the provider means it can drift from the controller's attribution rules.",
+   "principle": "Keep shared logic in its controller and reuse existing helpers instead of reimplementing them in a provider.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 98,
+   "explanation": "An hourly background job that fetches every library position from Audible is registered for every Audible instance, and users have no way to turn it off.",
+   "principle": "Prefer gating an expensive or optional provider feature behind a config entry so users can opt out of the extra API cost.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3110#issuecomment-4277049207"
+  }
+ ],
+ "request_id": "server-8924-push-4895c380362e",
+ "seconds": 114.12482598100001,
+ "credits": 73.56306
+}
