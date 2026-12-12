@@ -1,0 +1,275 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0e0d16ff785d7fc379ed7191cda44d3f4ae31899",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "parse_playlist builds the Playlist without is_editable. No QQ code path sets it, so it is always false. The playlist controller refuses add, remove and reorder when is_editable is false (playlists.py:1964, 2243, 2270). As a result, PLAYLIST_TRACKS_EDIT cannot be used even on playlists the user created.",
+    "file": "music_assistant/providers/qqmusic/parsers.py",
+    "line": 259
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only affects lyrics, which are optional metadata. The track details are still correct, and the failure is logged. Missing lyrics until the cache expires is a small loss.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 461
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The add now catches only MediaNotFoundError and InvalidDataError, so rate limits and transient errors propagate. Track ids come from the QQ provider's own mappings, so an unresolvable track is unlikely in normal use, and the skip is logged as a warning.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 651
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "normalize_qq_lyric_text strips only QRC [n,n] and (n,n) timestamps, not LRC [mm:ss.xx] ones. Plain lyrics built from LRC text therefore keep the timestamps. lrc_lyrics is set as well, so this text is only a fallback.",
+    "file": "music_assistant/providers/qqmusic/helpers.py",
+    "line": 40
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The per-track get_detail on add was raised in an earlier review, and the request was settled by reusing the payload on removal. Adds are bounded by the tracks the user picked and go through the 2 req/s throttler, so this is not a walk of the catalogue.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 648
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Search, recommendations and similar artists/tracks still drop items that fail to parse inside suppress(InvalidDataError, TypeError, ValueError) and log nothing. Playlist tracks and library sync now log or report these failures. This goes against the project's standard on swallowing errors.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 311
+   },
+   {
+    "ids": [
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_run_with_session receives a coroutine that has already been created. If _ensure_valid_credential or throttler.acquire raises, that coroutine is never awaited, and Python logs a RuntimeWarning. The behaviour is otherwise correct.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 812
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring describes the setup flow internals instead of what the method returns.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 158
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment is framed around older configs rather than describing the current code. It is a style point only.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 220
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The description adds a bullet list and a separate search section beyond the template. This is a style point, and the PR-checks bot accepted the description.",
+    "file": "pr.md",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Only edit en.json; leave other translation files to Lokalise.",
+    "raised_by": [
+     "issue-7650324241"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Rate limit QQ API calls to about 2/s and respect QQ rate-limit responses (code 2001, RatelimitedError).",
+    "raised_by": [
+     "issue-7650324241"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Why is search_by_type replaced with general_search?",
+    "raised_by": [
+     "issue-7650324241"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "remove_playlist_tracks reads only the first page, through an expired-tolerant cache.",
+    "raised_by": [
+     "pullreview-6312568876",
+     "review-4898259304"
+    ],
+    "settled_by": [
+     "issue-7651562882"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Reuse playlist payload instead of per-track get_detail when removing tracks.",
+    "raised_by": [
+     "pullreview-6312568876",
+     "review-4898259307"
+    ],
+    "settled_by": [
+     "issue-7651562882"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Use @use_cache or mass.cache instead of a provider TTL dict for recommendations.",
+    "raised_by": [
+     "pullreview-6312568876",
+     "review-4898259309"
+    ],
+    "settled_by": [
+     "issue-7651562882"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Do not add the provider to the private_methods_not_last lint baseline.",
+    "raised_by": [
+     "pullreview-6312568876",
+     "review-4898259310"
+    ],
+    "settled_by": [
+     "issue-7651562882"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "_run_with_session had no throttler.",
+    "raised_by": [
+     "review-4898259312"
+    ],
+    "settled_by": [
+     "issue-7651562882"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "parse_playlist crashes when creator is None.",
+    "raised_by": [
+     "pullreview-6312912682",
+     "review-4898552088"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "parse_track should nest an ItemMapping instead of a name-only Album.",
+    "raised_by": [
+     "pullreview-6312912682",
+     "review-4898552103"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "add_playlist_tracks silently skips tracks on rate limits/transient errors.",
+    "raised_by": [
+     "pullreview-6312912682",
+     "review-4898552105"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Drop manual cooldown sleeps duplicating the throttler.",
+    "raised_by": [
+     "pullreview-6312912682",
+     "review-4898552114"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "get_playlist_tracks drops unparsable tracks without logging.",
+    "raised_by": [
+     "pullreview-6312912682",
+     "review-4898552118"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @duanyudan86! This brings QQ Music back as a built-in provider on qqmusic-api-python 0.9.0. It keeps App QR login only, adds a shared 2 requests/s throttler with a cooldown, and switches search to general_search. The earlier automated points are all fixed now: playlist removal, throttling, recommendation caching, the lint baseline, the creator crash, album mappings, transient errors on add, the manual sleeps and logging in playlist tracks. OzGav still needs to confirm his points on translations, rate limiting and general_search. Two more things need attention:\n\n**Requested changes**\n\n1. [CRITICAL] `parse_playlist` never sets `is_editable` (`music_assistant/providers/qqmusic/parsers.py:259`), so every QQ playlist is stored as non-editable. The playlist controller refuses to add, remove or reorder tracks on non-editable playlists, so the advertised `PLAYLIST_TRACKS_EDIT` can't be used, even on playlists the user created or just made through `create_playlist`. Mark playlists the account owns as editable, for example those from `get_created_songlist` or whose creator matches the logged-in user, and leave favourited ones read-only.\n2. [PROBLEM] Search, recommendation rows and similar artists/tracks still drop items that fail to parse inside `suppress(InvalidDataError, TypeError, ValueError)` and log nothing (`music_assistant/providers/qqmusic/__init__.py:311`, also 262\u2013285, 380, 717, 733). If QQ's response shape changes, these lists come back empty with no trace. Log each skipped item, as `get_playlist_tracks` now does. See the project's standard on not silently swallowing errors: https://github.com/music-assistant/server/pull/1214#discussion_r1557137671",
+  "inline": [
+   {
+    "file": "music_assistant/providers/qqmusic/parsers.py",
+    "line": 259,
+    "body": "[CRITICAL] This `Playlist` never gets `is_editable`, so it stays false and the playlist controller refuses every add, remove and reorder, even on the user's own playlists. Set it to true for playlists the account owns (created songlists, or creator equal to the logged-in user) and keep favourited ones read-only.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 311,
+    "body": "[PROBLEM] Items that fail to parse are dropped here without any log. The same happens in the other search branches, the recommendation rows and similar artists/tracks. Log the skipped item so a change in QQ's response shape doesn't just give empty results.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Earlier points are fixed, but QQ playlists are never editable, so playlist editing is broken (critical), and several listings still drop parse failures silently."
+ },
+ "request_id": "server-8921-push-0e0d16ff785d",
+ "seconds": 200.33079297200004,
+ "credits": 88.14882
+}
