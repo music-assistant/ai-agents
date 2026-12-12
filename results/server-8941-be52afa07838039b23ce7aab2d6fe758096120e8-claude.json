@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "be52afa07838039b23ce7aab2d6fe758096120e8",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change is limited to the AirPlay provider and its tests. system_auth_context() resets both the current and impersonated user when it exits, so the rest of connect() and its caller still run as the calling user.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 487
+  },
+  {
+   "fact": "With no user, nothing is restricted: player_access_filter(None) returns None. Remote commands and the restart of a lost queue therefore keep working as the server, the same way DACP commands do.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 435
+  },
+  {
+   "fact": "mass.create_task builds an asyncio.Task, which copies the current context when it is created. The reader tasks made inside the with block, and the tasks they start later, therefore run without the user who started the stream.",
+   "file": "music_assistant/mass.py",
+   "line": 1070
+  }
+ ],
+ "unread": [],
+ "summary": "The AirPlay stdout and stderr reader tasks are now created as the server, so commands from the receiver and the handling of a lost stream no longer run as the user who started playback. Both new tests cover this, and there are no findings.",
+ "request_id": "server-8941-push-be52afa07838",
+ "seconds": 40.320665735000006,
+ "credits": 25.75346
+}
