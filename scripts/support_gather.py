@@ -98,6 +98,7 @@ def gather(request, box, token, models_token):
     people = list(dict.fromkeys([reporter] + [rg.login_of(c.get("user")) for c in comments if not pr.is_bot(c.get("user"))]))
     record = {"issue": number, "reporter": reporter, "team": sorted(team), "people": people, "codeowners": [],
               "provider_labels": [], "repo_labels": [], "status_comment_id": status_id, "body_sha": body_hash(issue.get("body")),
+              "seen_comment": max((c["id"] for c in comments), default=0),
               "write": issue.get("state") == "open" and not muted and not set(labels) & support_router.SKIP_LABELS and kind != "translation"}
     if not record["write"]:
         return record

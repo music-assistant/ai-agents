@@ -361,6 +361,18 @@ def test_a_request_ends_by_its_entry_and_a_lost_run_is_started_once_more(fake):
     assert fake.discord == [f"{UNFINISHED} https://github.com/music-assistant/support/issues/7422"]
 
 
+def test_a_reply_written_during_a_run_starts_once_that_run_is_superseded(fake):
+    opened(fake, 7424)
+    route(fake)
+    [(first, _)] = sent(fake)
+    says(fake, 95, 7424, "Here is the log.")
+    route(fake, minutes=5)
+    assert sent(fake) == [(first, 1)] and [r["request_id"] for r in fake.support["pending"]] == ["support-7424-reply-95"]
+    fake.end_run(first, "superseded")
+    route(fake, minutes=5)
+    assert sent(fake)[1:] == [("support-7424-reply-95", 1)] and fake.discord == []
+
+
 def test_a_dispatch_carries_no_comment_text(fake):
     secret = "my token is ghp_x and see https://evil.example"
     opened(fake, 7423, days_ago=2, body=secret)

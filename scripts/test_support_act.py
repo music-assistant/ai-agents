@@ -95,7 +95,7 @@ def ok(answer=None, check="post", reason="It reads well."):
 def gathered(**more):
     return {"issue": NUMBER, "reporter": "dave", "team": ["alice", "bob"], "people": ["dave", "erin"], "codeowners": ["sonosdev"],
             "provider_labels": ["sonos"], "repo_labels": ["bug", "duplicate", "Fix to be Confirmed", "needs-attention", "sonos", "triage", "waiting-for-user"],
-            "status_comment_id": None, "body_sha": "b0dy5ha", "write": True} | more
+            "status_comment_id": None, "body_sha": "b0dy5ha", "seen_comment": 501, "write": True} | more
 
 
 def asked(attempt=1, last=False, **more):
@@ -204,17 +204,27 @@ def test_a_second_attempt_after_posting_posts_nothing_twice_and_ends_done(fake):
     assert support_status.parse(statuses(fake)[0]["body"])["asks"] == 1
 
 
-def test_hold_posts_nothing_on_the_issue_and_keeps_the_draft_in_the_entry(fake):
-    status = {"summary": "Waiting for the diagnostics.", "waiting_on": "reporter", "cause": "The Sonos group lost its leader."}
-    out = act(fake, ok(says(reply="Try @stranger's fix, @dave.", status=status), check="hold", reason="It asks for what is attached."))
-    assert out["outcome"] == "held" and replies(fake) == [] and fake.labelled == []
+def test_hold_on_an_issue_without_a_status_posts_nothing_and_keeps_the_draft_in_the_entry(fake):
+    fake.issues[NUMBER]["labels"] = [{"name": name} for name in ("triage", "waiting-for-user")]
+    out = act(fake, ok(says(reply="Try @stranger's fix, @dave."), check="hold", reason="It asks for what is attached."))
+    assert out["outcome"] == "held" and fake.posted == [] and statuses(fake) == []
     assert out["draft"] == "Try stranger's fix, @dave." and out["check_reason"] == "It asks for what is attached."
     assert entry(fake)["draft"] == out["draft"] and entry(fake)["check_reason"] == out["check_reason"]
-    [comment] = statuses(fake)
-    assert comment["body"].startswith(f"{NOTE}\n\n{support_status.MARKER}")
-    assert shown(comment) == HELD
-    assert "diagnostics" not in comment["body"] and "Sonos" not in comment["body"] and "Cause" not in comment["body"]
-    state = support_status.parse(comment["body"])
+    # needs-attention in place of the status: the sweep only reminds waiting-for-user issues
+    assert labels(fake) == ["needs-attention", "triage"]
+    assert out["labels"] == {"added": ["needs-attention"], "removed": ["waiting-for-user"]}
+
+
+def test_hold_on_an_issue_with_a_status_shows_only_that_a_maintainer_will_look(fake):
+    fake.add({**comment(400, "support", NUMBER, support_status.render({"v": 1}, {"summary": "Before.", "waiting_on": "reporter", "cause": None}),
+                        on="issues"), "user": BOT})
+    status = {"summary": "Waiting for the diagnostics.", "waiting_on": "reporter", "cause": "The Sonos group lost its leader."}
+    out = act(fake, ok(says(reply="Try @stranger's fix, @dave.", status=status), check="hold", reason="It asks for what is attached."))
+    assert out["outcome"] == "held" and replies(fake) == [] and fake.labelled == [] and fake.edits == [400]
+    [held] = statuses(fake)
+    assert shown(held) == HELD
+    assert "diagnostics" not in held["body"] and "Sonos" not in held["body"] and "Cause" not in held["body"]
+    state = support_status.parse(held["body"])
     assert state["asks"] == 0 and state["waiting_on"] == "team" and state["verdict"] == "NEEDS_REPORTER_INFO" and state["confidence"] == "likely"
 
 
@@ -247,6 +257,41 @@ def test_team_took_over_posts_no_reply_but_updates_status_and_labels(fake):
 def test_nothing_to_say_posts_no_reply(fake):
     out = act(fake, ok(says(verdict="NOTHING_TO_SAY", reply=None)))
     assert out["outcome"] == "done" and replies(fake) == [] and len(statuses(fake)) == 1
+
+
+@pytest.mark.parametrize("login, text", [("Dave", "Here is the log you asked for."), ("alice", "@Bot-MArley could you look again?")])
+def test_a_reply_is_left_to_the_next_run_when_a_comment_it_didnt_read_makes_a_request(fake, login, text):
+    # written after gather read the thread: the router queues a request for it, which answers both
+    fake.add(comment(502, "support", NUMBER, text, login=login, on="issues"))
+    out = act(fake)
+    assert out["outcome"] == "superseded" and entry(fake)["outcome"] == "superseded"
+    assert fake.posted == [] and fake.edits == [] and fake.labelled == []
+
+
+@pytest.mark.parametrize("login, text, user", [
+    ("alice", "I'll take this one.", None),  # a maintainer who doesn't mention the bot
+    ("alice", "@Bot-MArley stop", None),  # a command, which makes no request
+    ("erin", "Same here.", None),  # someone else
+    ("helper[bot]", "Diagnostics summary.", {"login": "helper[bot]", "id": 9, "type": "Bot"}),
+])
+def test_a_reply_is_posted_when_the_newer_comments_make_no_request(fake, login, text, user):
+    item = comment(502, "support", NUMBER, text, login=login, on="issues")
+    fake.add({**item, "user": user} if user else item)
+    out = act(fake)
+    assert out["outcome"] == "done" and len(replies(fake)) == 1
+
+
+def test_only_a_reply_waits_for_the_next_run(fake):
+    fake.add(comment(502, "support", NUMBER, "One more thing.", login="dave", on="issues"))
+    out = act(fake, ok(says(verdict="NOTHING_TO_SAY", reply=None)))
+    assert out["outcome"] == "done" and len(statuses(fake)) == 1
+
+
+def test_a_reply_an_earlier_attempt_posted_isnt_taken_back(fake):
+    first = act(fake)
+    fake.add(comment(502, "support", NUMBER, "Thanks!", login="dave", on="issues"))
+    second = act(fake, request=asked(attempt=2, last=True))
+    assert second["outcome"] == "done" and second["posted"] == first["posted"] and len(replies(fake)) == 1
 
 
 def test_muted_or_off_read_right_before_posting(fake, monkeypatch):
@@ -504,7 +549,8 @@ def test_a_reply_github_failed_to_answer_is_posted_once(fake, monkeypatch, lande
 @pytest.mark.parametrize("landed", [False, True])
 def test_a_status_github_failed_to_answer_is_made_once(fake, monkeypatch, landed):
     failing(monkeypatch, f"POST {SUPPORT}issues/{NUMBER}/comments", 500, landed)
-    assert act(fake, ok(check="hold"))["outcome"] == "held" and replies(fake) == [] and len(statuses(fake)) == 1
+    out = act(fake, ok(says(verdict="NOTHING_TO_SAY", reply=None)))
+    assert out["outcome"] == "done" and replies(fake) == [] and len(statuses(fake)) == 1
 
 
 @pytest.mark.parametrize("call", ["POST", "DELETE"])
