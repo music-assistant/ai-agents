@@ -1,0 +1,74 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "abee22b365dd2928c1fb906afc07953976614bdf",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 327,
+   "explanation": "Every QQ Music call goes through `_run_with_session`. It only caps concurrency with `Semaphore(4)` and has no throttler, so library syncs, playlist edits and stream lookups send requests to QQ Music at an unbounded rate. The usage policy forbids calling a service's API without throttling, and the maintainer asked for a limit of about 2 requests per second.",
+   "fix": "Add a `ThrottlerManager` from `helpers/throttle_retry.py` with a rate limit of about 2/s, and wrap each API call in it, for example with `throttle_with_retries`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 352,
+   "explanation": "When QQ Music says to slow down (`CgiApiException` code 2001, or the SDK's rate-limited error), the provider treats it as a generic error with a 30 s backoff. The provider never pauses, so it keeps sending requests while the service has asked it to wait. The maintainer asked for this to be handled.",
+   "fix": "Map code 2001 and the SDK's rate-limit error to `RateLimited`, so the throttler backs off and retries."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/translations/zh_CN.json",
+   "line": null,
+   "explanation": "The PR edits or removes keys in non-English translation files (bg_BG, de, es, hu_HU, ko_KR, nl, pt_PT, ru_RU, sk_SK, sr, sr_Latn, sv_SE, zh_CN, zh_TW, en_AU). Translators maintain those files through Lokalise, and the maintainer asked for only en.json to change.",
+   "fix": "Revert every translation file except en.json."
+  },
+  {
+   "severity": "problem",
+   "file": "scripts/lint_baselines/private_methods_not_last.txt",
+   "line": 4,
+   "explanation": "This baseline is meant for classes that predate the check. Adding a newly restored provider to it skips the project rule that private methods go at the bottom of the class. In `QQMusicProvider`, private helpers such as `_persist_credential` and `_run_with_session` sit above public methods.",
+   "fix": "Move the private methods below the public ones and drop the baseline entry."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 1078,
+   "explanation": "`remove_playlist_tracks` only loads the first page (200 tracks) of the playlist. Removing a track at position 201 or later finds nothing and returns without an error. That page also comes from the cache (up to an hour old, stale copies allowed), so after a recent edit the positions can point at the wrong songs.",
+   "fix": "Read the positions to remove from the right pages, without using the cache."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 214,
+   "explanation": "The comment says persisting on init lets 'legacy configs gain refresh fields'. But `handle_async_init` already rejects configs without a complete `credential_json`, so the comment describes a migration that doesn't happen.",
+   "fix": "Remove the comment, or reword it to describe what the code does now."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 155,
+   "explanation": "The `get_config_entries` docstring explains how authentication works inside the provider (the setup flow file) instead of what a caller needs.",
+   "fix": "Shorten it to a one-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Removing qqmusic from `MOVED_PROVIDER_DOMAINS` is safe for servers that already installed it from the community catalog: when the server has a built-in provider with the same domain, the catalog copy gets `NOT_FOR_THIS_VERSION` and doesn't load, so the built-in one wins.",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 463
+  },
+  {
+   "fact": "`_waiting_moves` only considers domains in `MOVED_PROVIDER_DOMAINS`, so the server no longer tries to install qqmusic from the catalog by itself.",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 412
+  }
+ ],
+ "unread": [],
+ "summary": "The restored QQ Music provider calls the service with no throttler and ignores QQ's rate-limit responses, both of which the maintainer asked for. It also edits non-English translation files and adds itself to the method-order lint baseline; playlist track removal only looks at the first 200 tracks.",
+ "request_id": "server-8921-push-abee22b365dd",
+ "seconds": 170.61566865600003,
+ "credits": 122.70482
+}
