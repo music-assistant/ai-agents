@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4b90fc5765f3cd53f74f066c790f4dfda63b6436",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2194,
+   "explanation": "A full-length song with artist and title tags but no album tag, which is common for downloaded or ripped files, is now treated as a sound effect when played by URL. It then plays without volume normalization or audio analysis, and Autoplay won't continue after it. The 30-second check on its own already covers tagged doorbell and notification clips.",
+   "fix": "Treat a URL as a song when it is at least 30 seconds long and has an artist tag, and drop the title and album requirements, unless clips longer than 30 seconds that carry those tags are a known case."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change is confined to the builtin provider. `_is_song` is private and called only from `parse_item`. URLs requested as TRACK or RADIO, which covers library and playlist items, never reach that check, because `get_item` sends them to `get_track` or `get_radio`.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1680
+  }
+ ],
+ "unread": [],
+ "summary": "The change does what the PR describes and is covered by tests. One minor point: requiring an album tag turns full-length songs that only lack an album tag into sound effects.",
+ "request_id": "server-8933-issue-7654861242",
+ "seconds": 59.354252356,
+ "credits": 36.8056
+}
