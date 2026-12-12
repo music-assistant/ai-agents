@@ -6,33 +6,38 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
+     "B1",
+     "C1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "_is_song now also requires a raw title and album tag. A full-length URL with artist and title but no album (a single, a web MP3, an HA media file) becomes a SoundEffect. Sound effects skip normalization (helpers/audio.py:873) and Autoplay (autoplay.py AUTOPLAY_EXCLUDED_MEDIA_TYPES). The 30-second check alone covers the doorbell case, and the existing track test was edited to add an album tag.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The code does require title, album and artist tags for a URL to count as a song. This is the point raised in the earlier review, and the maintainer waived it in issue-7655737764: the strict check is deliberate, because a chime that starts music is worse than a rare untagged song played by bare URL.",
     "file": "music_assistant/providers/builtin/__init__.py",
-    "line": 2194
+    "line": 2191
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Requiring album and title tags turns full-length songs that have no album tag into sound effects. Use only the duration and an artist tag, and keep the existing track test as it was.",
+    "raised_by": [
+     "pullreview-6313894033",
+     "review-4899299561"
+    ],
+    "settled_by": [
+     "issue-7655737764"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! This PR tightens how a plain URL with no requested media type is classified. A clip shorter than 30 seconds is now always a sound effect. A longer URL only counts as a song when it has artist, title and album tags. The duration rule is a clean fix for tagged doorbell and notification chimes. The extra tag rules reach further than the issue needs.\n\n**Requested changes**\n\n1. [PROBLEM] `_is_song` now needs an album tag and a title tag (`music_assistant/providers/builtin/__init__.py:2193-2194`). A full-length song played by URL that has an artist tag but no album tag (a single, a downloaded MP3, a local HA media file) now becomes a sound effect. It then plays without volume normalization (`helpers/audio.py:873`), and Autoplay won't continue after it. The 30-second check already catches the tagged chimes. Consider requiring only the duration plus an artist tag, and keep the existing track test as it was so it still guards that case.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/builtin/__init__.py",
-    "line": 2194,
-    "body": "[PROBLEM] Requiring an album tag (and a title tag) makes full-length songs without an album tag, such as singles or web MP3s, into sound effects. They lose volume normalization and Autoplay. The 30-second check above already covers doorbell and notification clips, so duration plus an artist tag should be enough here.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This PR changes how a plain URL with no requested media type is classified. A clip shorter than 30 seconds is now always a sound effect. A longer URL counts as a song only when it has artist, title and album tags. Radio streams and stored library or playlist URLs work as before. New tests cover the short clip and each missing tag.\n\nThe earlier point about the strict tag check is settled: you kept it strict on purpose so a chime never starts music.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -47,9 +52,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: the new title and album tag requirements turn full-length songs without an album tag into sound effects. No spec is linked."
+  "summary": "No open problems. The only finding repeats the earlier point about the strict tag check, which the maintainer waived on purpose."
  },
- "request_id": "server-8933-issue-7654861242",
- "seconds": 56.264303014999996,
- "credits": 29.43232
+ "request_id": "server-8933-issue-7655738028",
+ "seconds": 32.970792450000005,
+ "credits": 20.31446
 }
