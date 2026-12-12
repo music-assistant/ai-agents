@@ -168,8 +168,8 @@
  },
  {
   "request_id": "server-8921-push-b3b7784f548f",
-  "attempt": 1,
-  "time": "2026-12-12T12:41:22Z",
+  "attempt": 2,
+  "time": "2026-12-12T12:48:50Z",
   "action": "push",
   "requested_by": "",
   "head_sha": "b3b7784f548f9b02598d9d0cde8c241918f31cc3",
@@ -179,19 +179,56 @@
    "grok": "ok",
    "sage": "ok"
   },
-  "judge": "timeout",
+  "judge": "ok",
   "review": {
    "full_head": "abee22b365dd2928c1fb906afc07953976614bdf",
    "mode": "full"
   },
-  "still_open": [],
-  "verdict": null,
+  "still_open": [
+   "[problem] music_assistant/providers/qqmusic/parsers.py:291: `.get(\"creator\", {})` returns None when the dumped model holds `creator: None`, and then `.get(\"nick\")` raises AttributeError. The library playlist sync does not catch AttributeError. I couldn't confirm from the SDK source that the field is",
+   "[problem] music_assistant/providers/qqmusic/parsers.py:203: parse_track nests a full Album that has only a name and an image. `_get_full_track_album` returns an Album unchanged (tracks.py:1590), so library import keeps this name-only album and never fetches the real one. That goes against the standa",
+   "[problem] music_assistant/providers/qqmusic/__init__.py:646: RateLimited is a ResourceTemporarilyUnavailable (throttle_retry.py:417 relies on this). A rate limit while resolving one track is logged and the track is skipped, and the add still reports success without that track.",
+   "[problem] music_assistant/providers/qqmusic/__init__.py:815: ThrottlerManager.acquire already waits out a cooldown for normal and low priority, and it deliberately lets high-priority playback through a short cooldown (throttle_retry.py:316-329). The manual sleeps at 790, 797 and 815 duplicate this a",
+   "[problem] music_assistant/providers/qqmusic/__init__.py:625: get_playlist_tracks drops a track that fails to parse without logging anything, so parser bugs make playlist tracks disappear silently. The library sync logs these through report_skipped_sync_item. This goes against the standard to never s"
+  ],
+  "verdict": "not-ready-yet",
   "posted": [],
   "said": {},
-  "outcome": "incomplete",
+  "outcome": "posting",
   "memory": [],
   "read_all": true,
   "schema": {},
-  "backport_applies": false
+  "hardware": {
+   "needed": false,
+   "ok": true
+  },
+  "open_points": [
+   {
+    "point": "Edit only en.json; leave the other translation files to Lokalise.",
+    "raised_by": [
+     "OzGav"
+    ],
+    "team": true
+   },
+   {
+    "point": "Rate limit QQ API calls to about 2/s and respect QQ's rate-limit responses (code 2001, RatelimitedError).",
+    "raised_by": [
+     "OzGav"
+    ],
+    "team": true
+   },
+   {
+    "point": "Why is search_by_type replaced with general_search?",
+    "raised_by": [
+     "OzGav"
+    ],
+    "team": true
+   }
+  ],
+  "reused": [
+   "claude",
+   "grok",
+   "sage"
+  ]
  }
 ]
