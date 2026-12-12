@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "386cebb216e0bf3e6c45d6f5802ad30bf4fefab2",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new early return in mark_item_played applies only when both userid and provider_instance_id are passed. The only caller that passes both is the new import_audiobook_progress. The playback tracker, queue loader and media resolver pass only userid. Audiobookshelf, gPodder, Overcast and BookOrbit pass only provider_instance_id, so their behavior is unchanged.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2251
+  },
+  {
+   "fact": "Re-keying progress to the listener's newest playlog entry now happens only in import_audiobook_progress, which only the Audible provider calls. Audiobookshelf's sync still writes to the library row, and the new test_audiobookshelf_sync_keeps_the_library_row covers that.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2159
+  },
+  {
+   "fact": "An import passes provider_instance_id, so _forward_play_report sets allowed to an empty list. Imported positions are therefore never sent back to Audible or any other account.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4377
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. Earlier feedback is addressed: the provider no longer reads the progress table, the extra machinery is gone, and re-keying is limited to the Audible import, with a test covering Audiobookshelf. Requests go through the low-priority throttler in batches of 25 over the user's own library.",
+ "request_id": "server-8924-push-386cebb216e0",
+ "seconds": 251.953652669,
+ "credits": 103.17568
+}
