@@ -1,0 +1,101 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4895c380362e5d4ae42606d0e7d6f329f0a71321",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The provider reads DB_TABLE_MEDIA_PROGRESS itself through mass.music.database.get_row to compare timestamps. With progress_timestamp set, mark_item_played already skips reports older than the stored row (_timestamp_to_store, controller.py:4452). Providers should go through the controller API, not the database.",
+    "file": "music_assistant/providers/audible/__init__.py",
+    "line": 380
+   },
+   {
+    "ids": [
+     "A2",
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A simple hourly sync carries many layers: a module-level WeakKeyDictionary of locks shared across instances, a second owner check inside the lock, two scans of every queue for whether the book is playing, and a persistent checkpoint cache per book. The controller already orders provider reports by timestamp and keeps unchanged progress. Audiobookshelf and Overcast only call mark_item_played with the provider timestamp.",
+    "file": "music_assistant/providers/audible/__init__.py",
+    "line": 58
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "mark_item_played only resolves the user through source_owner (_get_user_for_provider, controller.py:4251). With no owner it writes to every user (_get_playlog_user_ids). It has no single-user or visibility fallback, so the provider's owner resolution is not a copy of controller logic, and passing userid prevents writes to every user.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4491
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The hourly job has no opt-out. The load is small, though: it pages the user's own library in batches of 25 through the low-priority throttler, which the usage policy allows.",
+    "file": "music_assistant/providers/audible/__init__.py",
+    "line": 98
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "If the Audible point is newer than the local one, select_resume_point already lets it win at playback, whether or not the import wrote the row. If the import had called mark_item_played with the same position, the stored outcome would match. Skipping the write does not create a new regression.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 96
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @ProjectProcrastinator! This adds an hourly background import of Audible listening positions, so books started in the Audible app show up in the In Progress row. It reports them through the existing progress API with Audible's own timestamps. The throttled, batched paging through the user's own library is fine, and the owner resolution that keeps progress from landing on every user is a good guard. The import itself is a lot heavier than the problem needs, and part of it bypasses the controller.\n\n**Requested changes**\n\n1. [PROBLEM] `_report_imported_position` reads `DB_TABLE_MEDIA_PROGRESS` directly through `self.mass.music.database.get_row` (`music_assistant/providers/audible/__init__.py:380`). Providers should go through the controller API: `mark_item_played(..., provider_instance_id=..., progress_timestamp=...)` already ignores reports older than the stored progress. If you need the alias/speed handling, add it to the controller rather than querying the table from the provider.\n2. [PROBLEM] The sync has more layers than it needs (`music_assistant/providers/audible/__init__.py:58` onwards): a module-level `WeakKeyDictionary` of locks shared across instances, a second owner check inside the lock, two scans of every player queue for whether the book is playing (`_audiobook_is_playing`, line 349), and a persistent per-book checkpoint cache. The controller already orders provider reports by timestamp and keeps unchanged progress, the way the Audiobookshelf and Overcast syncs rely on it. Please simplify this towards fetching the positions and calling `mark_item_played` with the Audible timestamp, and keep only what the controller really can't handle.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/audible/__init__.py",
+    "line": 380,
+    "body": "[PROBLEM] Providers shouldn't query `DB_TABLE_MEDIA_PROGRESS` directly. `mark_item_played` with `progress_timestamp` already skips reports older than the stored progress. If the alias/speed handling is needed, move it into the controller.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/audible/__init__.py",
+    "line": 58,
+    "body": "[PROBLEM] A module-level lock map shared across instances, repeated owner and playing checks, and a persistent checkpoint cache add up to a lot of machinery for a progress sync. The controller already handles provider reports by timestamp. Please simplify this towards a plain `mark_item_played` call with the Audible timestamp, as other provider syncs do.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: the provider reads the progress table directly instead of using the controller API, and the import is far more complex than needed. No spec, and no hardware test is needed."
+ },
+ "request_id": "server-8924-push-4895c380362e",
+ "seconds": 169.49015842999995,
+ "credits": 76.47576
+}
