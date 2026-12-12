@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "65b4e0bff9ae7845d394fe2b3db70522ef7acc7e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/hue_entertainment/zigbee2mqtt_extension/hue-entertainment-bridge.mjs",
+   "line": 1,
+   "explanation": "A maintainer asked for this Zigbee2MQTT extension to be removed from the provider code. The author says it has since been merged into Koenkk/zigbee2mqtt-user-extensions, but the head commit still ships it, and the README still tells users to copy it from this folder.",
+   "fix": "Delete the zigbee2mqtt_extension folder. Point the README and the z2m_intro text at the extension in zigbee2mqtt-user-extensions (unstable/hue_entertainment_bridge)."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/hue_entertainment/zigbee2mqtt.py",
+   "line": 1,
+   "explanation": "A maintainer asked for the Zigbee2MQTT handling to go into the hue-entertainment library first (music-assistant/hue-entertainment#16). This PR still has its own copy of the address normalization and the /devices lookup instead of using the released library.",
+   "fix": "Once hue-entertainment#16 is released, pin the new version in manifest.json and replace zigbee2mqtt.py with the library's Zigbee2MQTT backend."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/hue_entertainment/README.md",
+   "line": 112,
+   "explanation": "Setup step 2 still lists only Hue Bridge and ZHA as backend choices. It leaves out the new Zigbee2MQTT option, which is always offered.",
+   "fix": "Add Zigbee2MQTT (always available) to step 2."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All changes are inside the hue_entertainment plugin, plus new keys in the shared translations file. The only production caller of ZigbeeTarget passes network and lookup explicitly. Both default to the old ZHA behavior, so the existing ZHA instances and tests keep working.",
+   "file": "music_assistant/providers/hue_entertainment/provider.py",
+   "line": 275
+  }
+ ],
+ "unread": [],
+ "summary": "The Python side looks sound and no schema bump is needed. The maintainer's requested changes are still open: move the Zigbee2MQTT handling into the hue-entertainment library and drop the bundled extension, which now lives in zigbee2mqtt-user-extensions.",
+ "request_id": "server-8555-push-65b4e0bff9ae",
+ "seconds": 50.97268054599999,
+ "credits": 53.22358
+}
