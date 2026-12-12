@@ -6,33 +6,33 @@
   "decisions": [
    {
     "ids": [
-     "A1",
      "B1",
-     "C1"
+     "C1",
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The second fill only runs when a play's no-wait batch comes back empty. That run would otherwise fail with 'No playable items found', so the cost is one extra round of lookups on a path that was failing anyway. Narrowing the retry to rate-limited passes would be nicer, but nothing goes wrong in normal use.",
+    "reason": "A second fetch only happens when the no-wait batch is empty, which normally means the play would fail anyway. It repeats once, goes through the throttler and doesn't skip the service's cooldown. This retry is also the fix the bot asked for earlier, and that fix was accepted. Recording that a rate limit actually happened would be a small improvement, not a requested change.",
     "file": "music_assistant/controllers/player_queues/queue_loader.py",
     "line": 1650
    },
    {
     "ids": [
      "A2",
-     "B2",
-     "B3"
+     "C2",
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private docstrings of `_fill_rebuilt_pool` and `_give_up_unretried` run over several lines and list parameters. The guidelines count this as a minor finding.",
-    "file": "music_assistant/helpers/throttle_retry.py",
-    "line": 506
+    "reason": "_fill_rebuilt_pool and _give_up_unretried are private, but their docstrings run over several lines and list parameters. The guidelines treat that as a minor style point.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1632
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "When the rate limit leaves a play's first batch empty, the play fails at once instead of waiting. Fill again outside the no-wait context.",
+    "point": "When the rate limit leaves the first batch empty, the play fails at once with 'No playable items found' instead of waiting as before.",
     "raised_by": [
      "pullreview-6314741099",
      "review-4900032596"
@@ -50,7 +50,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When you play or replace with an Endless Mix or another dynamic source while a music service is rate limiting, playback now starts right away. The first batch takes whatever it gets without waiting out the limit. The cooldown still holds back the other callers of that service, and refills and adds still wait as before. If the no-wait batch comes back empty, the play fills again and waits, so it no longer fails early. The throttler change is small and only applies inside the new context.\n\n**Requested changes**\n\nNone. The code changes look good to me, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When you play or replace with an Endless Mix or another dynamic source while a music service is rate limiting, playback now starts right away. The first batch doesn't wait out the limit. The cooldown still holds back the service's other callers, and refills and adds still wait as before. If the no-wait batch comes back empty, the play fills again and waits, so it doesn't fail early. The throttler change is small and only applies inside the new context.\n\n**Requested changes**\n\nNone. The code changes look good to me, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -66,9 +66,9 @@
     "draft": null
    }
   },
-  "summary": "Only minor points remain: the retry after an empty batch is broader than it needs to be, and two private docstrings are too long. The earlier requested change is fixed."
+  "summary": "Play or replace with a dynamic source no longer waits out a rate limit on the first batch, and an empty batch falls back to waiting. Only minor points remain."
  },
- "request_id": "server-8938-issue-7657898631",
- "seconds": 29.42997718999999,
- "credits": 21.24132
+ "request_id": "server-8938-push-bc2444e21f6f",
+ "seconds": 36.45288975399998,
+ "credits": 23.86618
 }
