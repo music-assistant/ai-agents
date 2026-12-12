@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0904a27d3cd84dcfa0635ac9015911b76c9c7065",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 641,
+   "explanation": "This Audible-specific need now changes the shared audiobook controller for every provider. When an update has no resume point, `_set_playlog` is skipped completely, so the provider-specific progress rows it used to remove (\"we always prefer the library playlog entry\") are no longer cleaned up on library sync for any audiobook provider. Keep the behaviour in the Audible provider, or keep the cleanup and skip only the write of a new resume point.",
+   "principle": "Keep provider-specific quirks inside the provider; fix at the owning location rather than changing broadly shared logic with a wide blast radius.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1126,
+   "explanation": "The PR deletes an existing comment for no stated reason. It explained that chapters are not fetched in the parser so that library sync avoids N+1 API calls, and that is still true.",
+   "principle": "Respect existing comments from authors; don't remove them unless needed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8926-push-0904a27d3cd8",
+ "seconds": 274.17316453,
+ "credits": 107.82304
+}
