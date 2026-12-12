@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2599348fb77757199c2b17a41e5e4e1a2c9e6f2d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 589,
+   "explanation": "Renaming `owns_names` to `sole_provider` also deleted its comment. That comment explained why only a sole provider may replace the shared plain names, and that rule now covers series too. The project standards ask to keep existing author comments unless they are no longer needed.",
+   "fix": "Move the comment above `sole_provider`, for example: \"names and series are shared by all providers of the book, so only a sole one replaces them\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Skipping `_set_playlog` when the update has no resume point only skips deleting the provider-keyed progress rows. Without a resume point the function returns before writing anything to the library playlog, so no caller lost a write.",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 681
+  },
+  {
+   "fact": "Updates that come from the library item itself (metadata enrichment, multi-instance mapping correction) carry provider \"library\". That never equals the set of mapped instances, so they take the add-only merge path and can't drop a provider's series.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 879
+  },
+  {
+   "fact": "The core sync loop only adds `collections_changed` as another reason to call `update_item_in_library`. Providers that send no collections (None) return False and behave as before.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2112
+  },
+  {
+   "fact": "Filesystem, Audiobookshelf and Bookorbit already set collections. When one of them is a book's only provider it still replaces the series, so an empty list still clears them as it did before.",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 77
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier ownership point is addressed: only a book's sole provider replaces its series, others only add to them, and known volume numbers are kept. The sync check and its tests match this; the only remaining point is a dropped explanatory comment.",
+ "request_id": "server-8922-push-2599348fb777",
+ "seconds": 128.83092072899998,
+ "credits": 64.28606
+}
