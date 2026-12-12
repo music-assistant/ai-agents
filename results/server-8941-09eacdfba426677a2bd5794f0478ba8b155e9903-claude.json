@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "09eacdfba426677a2bd5794f0478ba8b155e9903",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 422,
+   "explanation": "This changes what users see: remote commands are no longer logged as the user who started playback or checked against that user's player access. Because the PR is labelled `maintenance` instead of `bugfix`, the release notes may not mention the fix.",
+   "fix": "Tick the Bugfix box so the PR gets the `bugfix` label."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change is limited to the AirPlay provider. It wraps only the creation of the two reader tasks in `system_auth_context`, which resets `current_user` and `impersonated_user` with tokens on exit. The rest of `connect()` still runs as the user who started playback, and the server's other callers are unaffected.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 488
+  },
+  {
+   "fact": "Tasks the readers start get the server context: remote commands sent through `handle_remote_command` to `cmd_*`, the stream-loss handling, and `_restart_lost_queue`. This matches how DACP requests are already handled, which run with no user.",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 1843
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is small and correct, and the tests cover both the remote-command path and the lost-stream path. The only point is the PR's `maintenance` label.",
+ "request_id": "server-8941-issue-7658318728",
+ "seconds": 58.59276823299999,
+ "credits": 32.72998
+}
