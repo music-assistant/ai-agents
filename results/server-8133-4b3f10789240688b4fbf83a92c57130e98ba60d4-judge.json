@@ -1,0 +1,123 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4b3f10789240688b4fbf83a92c57130e98ba60d4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "With a track-year range set, _get_library_tracks reads fully hydrated random pages and filters them in Python until it has `limit` matches. In a library where few tracks have a release_date, which is common for streaming sources, every evaluation, preview and count reads the whole library. The tracks controller already filters on metadata in SQL (explicit via json_extract), so a release_date condition there would let LIMIT apply to matching rows only.",
+    "file": "music_assistant/providers/smart_playlist/__init__.py",
+    "line": 1408
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Not redundant: filtering folder tracks before the genre batching stops the matching quota (limit*5) from filling up with out-of-range tracks that the later filter would then drop.",
+    "file": "music_assistant/providers/smart_playlist/__init__.py",
+    "line": 1240
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The inclusion filter now sits under the comment 'Apply exclusions regardless of source mode'.",
+    "file": "music_assistant/providers/smart_playlist/__init__.py",
+    "line": 873
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The existing year check was rewritten as a loop and its error message no longer includes the values. A separate `if` would have been enough.",
+    "file": "music_assistant/providers/smart_playlist/helpers.py",
+    "line": 379
+   },
+   {
+    "ids": [
+     "A2",
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An open range renders as '1950-' or '-1959', unlike _format_year_range's 'from'/'to' wording. The parts.extend rewrite is also unneeded churn.",
+    "file": "music_assistant/providers/smart_playlist/helpers.py",
+    "line": 354
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Track release_date is set almost only by local files, so for streaming libraries the rule leaves an empty playlist. Fall back to the album year or make the limitation clear to users.",
+    "raised_by": [
+     "pullreview-6053114212",
+     "review-4691409856"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Should this feature be added at all, given how few providers fill in a track release date?",
+    "raised_by": [
+     "issue-7478277053"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Hold this PR while the team looks into getting original release dates from MusicBrainz, together with discussion #7114.",
+    "raised_by": [
+     "issue-7505064738"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! This PR adds a track release year rule (`track_year_from` / `track_year_to`) to smart playlists. The rule filters on each track's own `release_date` and pages through the library until it has enough matches. Rule storage, validation and tests look fine. The maintainers have asked to hold this PR while they look into getting original release dates from MusicBrainz. Apart from that, one change is needed in how the library is queried.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/providers/smart_playlist/__init__.py:1408`: when a track-year range is set, `_get_library_tracks` loads fully hydrated random pages and filters them in Python until it has `limit` matches. If few tracks have a release date, which is common, every refresh, preview and count reads the whole library. Please filter on `release_date` in the tracks library query, the same way `explicit` is filtered with `json_extract` in `_library_filter_parts`, so the database returns only matching rows and `LIMIT` applies to them.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/smart_playlist/__init__.py",
+    "line": 1408,
+    "body": "[PROBLEM] When few tracks have a `release_date`, this loop reads the whole library as full `Track` objects on every evaluation, preview and count. Please filter on `release_date` in SQL in the tracks library query, the same way `explicit` is filtered in `_library_filter_parts`, so `LIMIT` applies to matching rows only.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": true,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One confirmed problem: the track-year rule can read the whole library on every evaluation, when it should filter in SQL. A maintainer has also asked to hold the PR, and their open question about whether to add the feature is still unresolved."
+ },
+ "request_id": "server-8133-push-4b3f10789240",
+ "seconds": 87.656608361,
+ "credits": 43.06506
+}
