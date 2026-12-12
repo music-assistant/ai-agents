@@ -1,0 +1,104 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "acee8ce2e2c83ad9cb8fdf15605e65c0f986bdba",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The migration is re-registered on every start, and complete entries now each get a library lookup. Entries whose track isn't in the library never get a year, so every start repeats up to two DB lookups per provider mapping for each of them. The description says each file is updated once, but this work repeats on every start.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 2204
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The entry's own instance is tried first, and a domain hit is only used when the library track's album name matches the stored album. A wrong year this way is not a plausible case in normal use.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 2197
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Non-strict compare_strings does accept near-identical names, but the library track has the same provider item id as the entry. The same track id sitting on 'Vol. 1' versus 'Vol. 2' is unlikely. Using strict=True would be a small hardening only.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 2209
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A library track holds all its provider mappings, so later lookups for the same entry resolve to the same library item. Continuing the search would not find a different album.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 2212
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is not new. Complete entries already went through `continue` without suspending before this PR. The new code only adds DB awaits, which do suspend, for entries without a year.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 2114
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A private helper docstring with a parameter list is a minor style point under the team's guidelines.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 2183
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The startup playlist repair now fills in the missing album year on track entries. It takes the year from the matching library track, only when that track is on the same album, and asks no music service. The change stays inside the builtin provider and has focused tests. One point needs a look before merge.\n\n**Requested changes**\n\n1. [PROBLEM] The playlist migration is registered again on every start, and the new year lookup runs for every complete entry that has no year (`music_assistant/providers/builtin/__init__.py:2114` and `:2204`). Entries whose track isn't in the library never get a year, so every start repeats up to two library lookups per provider mapping for each of them. On large playlists that means thousands of DB queries every start, not the one-time update the description promises. Remember which entries were already checked, or limit the backfill so it runs once.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 2204,
+    "body": "[PROBLEM] The migration runs again on every start. An entry whose track isn't in the library never gets a year, so these lookups repeat for it on every start, up to two per provider mapping. On large playlists of non-library tracks that adds up to thousands of DB queries each start. Remember which entries were already checked, or make the backfill run only once.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A focused bugfix that backfills album years from the library. One problem: the lookups repeat on every start for entries that never get a year."
+ },
+ "request_id": "server-8947-issue-7661998615",
+ "seconds": 59.83697448600003,
+ "credits": 30.41648
+}
