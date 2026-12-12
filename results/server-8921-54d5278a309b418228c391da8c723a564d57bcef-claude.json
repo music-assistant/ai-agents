@@ -1,0 +1,79 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "54d5278a309b418228c391da8c723a564d57bcef",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 1078,
+   "explanation": "remove_playlist_tracks only loads page 0, which holds the first 200 tracks, and returns without an error when nothing matches. Removing a track at position 201 or later from a long playlist silently does nothing.",
+   "fix": "Load the pages that hold the requested positions, or raise when a position can't be found."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 181,
+   "explanation": "handle_async_init only accepts a credential_json that includes encrypt_uin. migrations.py:588 still moves the legacy uin/musicid/musickey/login_type keys into setup data, and a test confirms that such configs now fail. Existing QQ/WeChat-login or scalar-key setups therefore fail with LoginFailed until the user removes and re-adds the provider. The comment at line 214 about legacy configs gaining refresh fields contradicts this.",
+   "fix": "Migrate or accept the legacy credential (for example, fetch encrypt_uin once), or at least ask for reauthentication clearly. Then fix the comment."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 207,
+   "explanation": "Calls to QQ Music are only capped at 4 concurrent requests and have no rate limit. Library sync paging, lyric fetches and per-track resolves therefore go out as fast as the service answers, which the usage policy forbids (calling a service's API without throttling).",
+   "fix": "Send all API calls in _run_with_session through a ThrottlerManager, as other streaming providers do."
+  },
+  {
+   "severity": "problem",
+   "file": "scripts/lint_baselines/private_methods_not_last.txt",
+   "line": 4,
+   "explanation": "The baseline is for classes that predate the check, but this PR adds the new qqmusic provider to it instead of following the AGENTS.md rule that private methods go at the bottom. Its private helpers (from _persist_credential at line 292 onward) are mixed in with public methods.",
+   "fix": "Move the private methods to the end of QQMusicProvider and drop the baseline entry."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/translations/de.json",
+   "line": 1016,
+   "explanation": "The PR hand-edits translation files that Lokalise generates, and in de, es, nl, sv_SE, zh_TW and others it also removes keys that are still in use (quality options, manifest description, scan_qr title and description). Those languages fall back to English until the next sync.",
+   "fix": "Leave non-English translation files to the Lokalise sync, and only change the provider's strings.json."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 327,
+   "explanation": "Callers create the API coroutine before _run_with_session runs. If _ensure_valid_credential raises (for example, the refresh fails), that coroutine is never awaited, which logs a 'coroutine was never awaited' RuntimeWarning.",
+   "fix": "Pass a callable (lambda: ...) and create the coroutine inside, or close() it in the error path."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": null,
+   "explanation": "The provider has a design that needs explaining: composite dissid:dirid playlist IDs, credential refresh, CDN dispatch caching and the preview fallback. It has no README.md, which the standards ask for in that case.",
+   "fix": "Add a short README.md in the provider folder."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "On servers that already installed qqmusic from the community catalog after the move, the built-in provider takes the domain: the installed copy is judged NOT_FOR_THIS_VERSION and doesn't load, so the two never load together.",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 463
+  },
+  {
+   "fact": "With qqmusic out of MOVED_PROVIDER_DOMAINS, the access migration treats it like any other built-in provider and gives it no access record, which matches how built-in sources work.",
+   "file": "music_assistant/controllers/config/provider_access_migration.py",
+   "line": 121
+  },
+  {
+   "fact": "The moved-providers check only looks up the catalog for domains added to the list or manifests removed. Removing a domain from the list and adding its manifest back gives it nothing to fail on.",
+   "file": "scripts/check_moved_providers.py",
+   "line": 162
+  }
+ ],
+ "unread": [],
+ "summary": "This PR restores the QQ Music provider. Four problems: long playlists silently skip track removal, legacy credentials are rejected without a migration, there is no API throttling, and the new code adds itself to the method-order lint baseline. There are also a few minor points.",
+ "request_id": "server-8921-push-54d5278a309b",
+ "seconds": 281.678080166,
+ "credits": 160.23546
+}
