@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "379d2d37afbf7db91d89b5a5e0ee73d0d47f1645",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 340,
+   "explanation": "`_audiobook_is_playing` goes through `self.mass.player_queues.all()` and reads each queue's state and current item so it can skip books that are playing. A provider shouldn't read queue state directly. The queue controller or `mark_item_played`'s handling of concurrent progress should decide whether a book being played can be overwritten.",
+   "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2139,
+   "explanation": "This adds a second import path for Audible to the core music controller, with its own global lock and hand-written SQL, wrapped around `mark_item_played`. `mark_item_played` already ignores unchanged and older provider reports. Other sync providers such as audiobookshelf write to the library row, and the new test in test_playlog_unchanged_provider_report.py confirms that, while Audible progress follows whichever row was used last, so the two now behave differently.",
+   "principle": "MUST keep provider-specific quirks inside the provider and shared logic in its controller; don't special-case core controllers. Prefer the simplest solution that works.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4448,
+   "explanation": "`_audiobook_progress_reference` has only one caller and builds a dynamic OR query over every provider mapping. Folding this into the logic `mark_item_played` already uses to pick a row would avoid a second way of choosing which progress row to update.",
+   "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "server-8924-push-379d2d37afbf",
+ "seconds": 187.400114429,
+ "credits": 85.09082
+}
