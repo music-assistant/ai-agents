@@ -1,9 +1,9 @@
-# Compare, 2026-12-12 21:18 UTC
+# Compare, 2026-12-12 22:19 UTC
 
 - PRs compared: 60
 - Carried over: 4
-- Verdicts agreeing: 35, differing: 21
-- Statuses agreeing: 28, differing: 28
+- Verdicts agreeing: 36, differing: 20
+- Statuses agreeing: 29, differing: 27
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -39,11 +39,10 @@
 | frontend#3333 | attention_since | 2026-11-25T07:05:10Z | - |
 | frontend#3553 | badges | - | first-time contributor |
 | frontend#3610 | badges | maintainer merges | - |
-| frontend#3620 | verdict | not ready yet | - |
+| frontend#3620 | verdict | not ready yet | ready to merge |
 | frontend#3620 | status | waiting for author | needs maintainer attention |
-| frontend#3620 | reviewed_head_sha | c999f4149e5d7bef726bea619fbcfdad89277fd5 | - |
+| frontend#3620 | reviewed_head_sha | c999f4149e5d7bef726bea619fbcfdad89277fd5 | 32dbbaf5411ee100c32cfec5d248ffb5d4e7b059 |
 | frontend#3620 | attention_since | - | 2026-12-12T21:06:49Z |
-| frontend#3620 | badges | - | not reviewed on this head |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -123,23 +122,18 @@
 | server#8913 | status | needs maintainer attention | waiting for author |
 | server#8913 | attention_since | 2026-12-11T17:33:15Z | - |
 | server#8913 | badges | S2 untested on hardware | - |
-| server#8922 | verdict | not ready yet | ready to merge |
-| server#8922 | status | waiting for author | needs maintainer attention |
 | server#8922 | size | M | L |
-| server#8922 | reviewed_head_sha | ceaaf73c2de9efd1f71464dd3b992130695c78a6 | 2599348fb77757199c2b17a41e5e4e1a2c9e6f2d |
-| server#8922 | attention_since | - | 2026-12-12T20:50:06Z |
 | server#8922 | badges | first-time contributor | - |
 | server#8924 | verdict | not ready yet | - |
 | server#8924 | status | waiting for author | needs maintainer attention |
 | server#8924 | reviewed_head_sha | 62ad650c5387b4af8776765f6e247bb0ef842693 | - |
 | server#8924 | attention_since | - | 2026-12-12T21:08:39Z |
 | server#8924 | badges | first-time contributor | not reviewed on this head |
-| server#8925 | verdict | not ready yet | - |
+| server#8925 | verdict | not ready yet | ready to merge |
 | server#8925 | status | waiting for author | needs maintainer attention |
-| server#8925 | reviewed_head_sha | 2bd0ec943e4523d8b91dbdbc305cb1dc08b2b430 | - |
+| server#8925 | reviewed_head_sha | 2bd0ec943e4523d8b91dbdbc305cb1dc08b2b430 | eb1ff2dc9335dd32b77638c8525cf6c43e5db6a5 |
 | server#8925 | attention_since | - | 2026-12-12T21:05:47Z |
-| server#8925 | badges | first-time contributor | not reviewed on this head |
-| server#8926 | reviewed_head_sha | f46bd99c14106fa4f2662a739784798631dd8e0e | 0904a27d3cd84dcfa0635ac9015911b76c9c7065 |
+| server#8925 | badges | first-time contributor | - |
 | server#8926 | badges | first-time contributor | - |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
@@ -279,3 +273,5 @@
 - server#8943
 - server#8944
 - server#8947
+- server#8948
+- server#8949
