@@ -1,0 +1,92 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8250270b78d4ee4a29beb2b572f917e81711b9d3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The update check rewrites prov_item.metadata.collections as a side effect. The sync loop happens to call it before update_item_in_library, but _update_library_item replaces collections with whatever the update carries (audiobooks.py:592-594). Any other path that saves the book without this check stores a partial series without its volume number.",
+    "file": "music_assistant/providers/audible/__init__.py",
+    "line": 307
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "collections_changed is added to the shared AudiobookSyncDetails, but the core _sync_library_audiobooks only checks _library_item_needs_update, authors_narrators_changed and resume_point_changed. Only the Audible override calls it, so other providers that set collections never use the shared check.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2110
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Tied to the feature: the new collection-triggered updates would otherwise run _set_playlog and delete provider-keyed progress more often. The only thing skipped is that deletion when the update has no resume point; adding items still calls _set_playlog. The PR description mentions it, so it is not unrelated churn, though it changes core behaviour and is only tested from the Audible tests.",
+    "file": "music_assistant/controllers/music/media/audiobooks.py",
+    "line": 645
+   },
+   {
+    "ids": [
+     "A1",
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The override's docstring describes an internal side effect, not that it returns whether the library item needs an update.",
+    "file": "music_assistant/providers/audible/__init__.py",
+    "line": 301
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ProjectProcrastinator! This asks the existing Audible library and detail calls for series data and maps it to audiobook collections, so books in one series group together across accounts. A normal sync also updates books that are already in the library. It adds no extra requests per title, needs no migration, and comes with good tests. Two design points should be fixed before merge.\n\n**Requested changes**\n\n1. [PROBLEM] `_library_item_needs_update` in `music_assistant/providers/audible/__init__.py:307-311` changes `prov_item.metadata.collections` while it checks whether an update is needed. A check shouldn't change its input. The \"keep the known volume number\" step only works when this check runs first, and any other path that saves the book stores the partial series without its number. Move that step to parsing or `get_library_audiobooks`, and keep the override a pure check.\n2. [PROBLEM] `AudiobookSyncDetails.collections_changed` (`music_assistant/controllers/music/media/base.py:279`) is shared, but only the Audible override calls it. The core `_sync_library_audiobooks` loop in `music_assistant/models/music_provider.py:2109-2112` sits next to the other `*_changed` checks and is where it belongs. Calling it there lets every audiobook provider that sets collections pick up series changes on sync.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/audible/__init__.py",
+    "line": 307,
+    "body": "[PROBLEM] This check also rewrites `prov_item.metadata.collections`, so the stored volume numbers depend on the check running before the update. Restore the known numbers in a separate step, for example when building the library items, and keep this override a pure check.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 279,
+    "body": "[PROBLEM] This shared check is only called from the Audible override. Call it in the core `_sync_library_audiobooks` loop (`models/music_provider.py`), next to `authors_narrators_changed` and `resume_point_changed`, so every audiobook provider gets it.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The Audible series grouping works and is well tested. Two design problems should be fixed: the update check changes its input, and the shared collections check is wired only into the Audible provider."
+ },
+ "request_id": "server-8922-push-8250270b78d4",
+ "seconds": 119.65338615200005,
+ "credits": 58.39118
+}
