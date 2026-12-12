@@ -1,9 +1,9 @@
-# Compare, 2026-12-12 10:19 UTC
+# Compare, 2026-12-12 11:18 UTC
 
-- PRs compared: 59
+- PRs compared: 58
 - Carried over: 24
-- Verdicts agreeing: 30, differing: 5
-- Statuses agreeing: 25, differing: 10
+- Verdicts agreeing: 29, differing: 5
+- Statuses agreeing: 25, differing: 9
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -53,9 +53,8 @@
 | server#7901 | attention_since | 2026-12-08T14:40:10Z | - |
 | server#7901 | badges | reviewed on Actions | first-time contributor |
 | server#8449 | verdict | almost ready | ready to merge |
-| server#8449 | status | waiting for author | needs maintainer attention |
-| server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
-| server#8449 | badges | open maintainer point, reviewed on Actions | - |
+| server#8449 | attention_since | 2026-12-12T09:46:45Z | 2026-12-06T18:12:01Z |
+| server#8449 | badges | author answered marcelveldt: pk/pi stay the same across restarts, open maintainer point, reviewed on Actions | - |
 | server#8786 | status | needs maintainer attention | waiting for author |
 | server#8786 | attention_since | 2026-12-11T19:49:09Z | - |
 | server#8786 | badges | board question, open maintainer point | - |
@@ -75,11 +74,10 @@
 | server#8911 | badges | unresolved conversations? | - |
 | server#8912 | badges | maintainer merges | first-time contributor |
 | server#8913 | badges | S2 untested on hardware | - |
-| server#8920 | badges | verify identity of new codeowner | first-time contributor |
 
 ## Actions
 
-Backport agreeing: 33, differing: 2
+Backport agreeing: 32, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -90,11 +88,13 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
+- server#8920
 
 ## Only here
 
 - frontend#3369
 - frontend#3616
+- frontend#3620
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -200,3 +200,9 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8917
 - server#8918
 - server#8921
+- server#8922
+- server#8923
+- server#8924
+- server#8925
+- server#8926
+- server#8927
