@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "11b08445de470fe1579afd867545ba2a64e93f91",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/queue_item.py",
+   "line": 53,
+   "explanation": "The description says the server sets this flag and uses it to order the queue, but the PR's checklist box for linking the companion `music-assistant/server` PR is not ticked. Until a server change sets it, the flag is always False and clients cannot show an Autoplay block.",
+   "fix": "Link the companion server PR that sets `added_by_autoplay` when Autoplay adds items."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new field has a default and nothing in the repo builds a QueueItem by position. Cached dicts written before this change have no such key, so `from_cache` and `from_dict` restore them with the default False.",
+   "file": "music_assistant_models/queue_item.py",
+   "line": 53
+  }
+ ],
+ "unread": [],
+ "summary": "Adds a `QueueItem.added_by_autoplay` flag that defaults to False. It is safe for existing callers and cached data. The only point is minor: the server PR that will set the flag isn't linked.",
+ "request_id": "models-516-issue-7653003010",
+ "seconds": 18.599125754000013,
+ "credits": 10.81176
+}
