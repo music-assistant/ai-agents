@@ -1,9 +1,9 @@
-# Compare, 2026-12-12 18:23 UTC
+# Compare, 2026-12-12 19:18 UTC
 
-- PRs compared: 68
-- Carried over: 10
-- Verdicts agreeing: 42, differing: 16
-- Statuses agreeing: 36, differing: 22
+- PRs compared: 64
+- Carried over: 9
+- Verdicts agreeing: 38, differing: 17
+- Statuses agreeing: 31, differing: 24
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -32,8 +32,7 @@
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
-| frontend#3180 | status | waiting for author | needs maintainer attention |
-| frontend#3180 | attention_since | 2026-11-16T23:49:07Z | 2026-11-29T08:13:44Z |
+| frontend#3180 | attention_since | 2026-11-16T23:49:07Z | - |
 | frontend#3180 | badges | - | first-time contributor |
 | frontend#3333 | verdict | ready to merge | almost ready |
 | frontend#3333 | status | needs maintainer attention | waiting for author |
@@ -45,6 +44,8 @@
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
 | server#5928 | verdict | almost ready | not ready yet |
+| server#5928 | status | needs maintainer attention | waiting for author |
+| server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
 | server#5928 | badges | behind dev | - |
 | server#6434 | status | needs maintainer attention | waiting for author |
 | server#6434 | attention_since | 2026-12-11T11:41:03Z | - |
@@ -64,6 +65,9 @@
 | server#7557 | status | needs maintainer attention | draft |
 | server#7557 | attention_since | 2026-11-20T13:43:54Z | - |
 | server#7557 | badges | maintainer merges after 2.11, spec 12/14 | first-time contributor, spec 10/11 |
+| server#7643 | status | needs maintainer attention | waiting for author |
+| server#7643 | attention_since | 2026-12-02T17:44:47Z | - |
+| server#7643 | badges | needs maintainer approval: changes core code | first-time contributor |
 | server#7764 | status | needs maintainer attention | waiting for author |
 | server#7764 | attention_since | 2026-11-16T17:08:02Z | - |
 | server#7764 | badges | - | open maintainer point |
@@ -75,6 +79,10 @@
 | server#7826 | badges | - | not reviewed on this head |
 | server#7858 | size | - | XL |
 | server#7858 | badges | - | not reviewed on this head |
+| server#7871 | verdict | almost ready | ready to merge |
+| server#7871 | status | waiting for author | needs maintainer attention |
+| server#7871 | reviewed_head_sha | a4e9a08d6aa8cb08a89b3c19db40b5d2b49795f4 | ad0744e8438f2f485dbba133c1116b6137d6e506 |
+| server#7871 | attention_since | - | 2026-12-12T19:07:21Z |
 | server#7871 | badges | reviewed on Actions | spec 1/1 |
 | server#7872 | size | - | XL |
 | server#7872 | badges | - | not reviewed on this head |
@@ -98,8 +106,6 @@
 | server#8449 | verdict | almost ready | ready to merge |
 | server#8449 | attention_since | 2026-12-12T09:46:45Z | 2026-12-06T18:12:01Z |
 | server#8449 | badges | author answered marcelveldt: pk/pi stay the same across restarts, open maintainer point, reviewed on Actions | - |
-| server#8555 | status | waiting for author | needs maintainer attention |
-| server#8555 | attention_since | - | 2026-12-10T13:17:45Z |
 | server#8786 | status | needs maintainer attention | waiting for author |
 | server#8786 | attention_since | 2026-12-11T19:49:09Z | - |
 | server#8786 | badges | board question, open maintainer point | - |
@@ -112,6 +118,10 @@
 | server#8890 | badges | maintainer merges | - |
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
+| server#8899 | verdict | ready to merge | - |
+| server#8899 | status | needs maintainer attention | - |
+| server#8899 | reviewed_head_sha | 99f417da8ee47f90bdbd3858f565c9a7e4ff2a69 | - |
+| server#8899 | attention_since | 2026-12-11T10:27:59Z | - |
 | server#8899 | badges | maintainer merges | - |
 | server#8908 | status | needs maintainer attention | waiting for author |
 | server#8908 | attention_since | 2026-12-11T16:04:23Z | - |
@@ -124,8 +134,10 @@
 | server#8917 | reviewed_head_sha | 536d249ac3f7c2cfbe7e5fb729a54fc3d71d5539 | - |
 | server#8917 | attention_since | 2026-12-12T15:41:33Z | - |
 | server#8917 | badges | maintainer merges | - |
-| server#8923 | verdict | almost ready | ready to merge |
-| server#8923 | badges | maintainer merges | - |
+| server#8922 | badges | first-time contributor | - |
+| server#8924 | badges | first-time contributor | - |
+| server#8925 | badges | first-time contributor | - |
+| server#8926 | badges | first-time contributor | - |
 | server#8928 | verdict | ready to merge | - |
 | server#8928 | status | needs maintainer attention | - |
 | server#8928 | reviewed_head_sha | d54452058965b856ec9c234dd5e4e10675e7c0f6 | - |
@@ -134,6 +146,10 @@
 
 ## Only in the routine
 
+- server#8893
+- server#8909
+- server#8923
+- server#8927
 - server#8931
 
 ## Only here
@@ -251,3 +267,6 @@
 - server#8935
 - server#8936
 - server#8937
+- server#8938
+- server#8939
+- server#8940
