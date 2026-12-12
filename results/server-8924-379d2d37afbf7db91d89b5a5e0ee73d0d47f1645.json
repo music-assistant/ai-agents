@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "379d2d37afbf7db91d89b5a5e0ee73d0d47f1645",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4468,
+   "explanation": "Skipping identical positions without retaining the newer report's timestamp makes conflict resolution depend on polling order. If the stored position is 120s at 10:00, account A reports 120s at 12:00 and account B subsequently reports 300s at 11:00, B incorrectly wins despite A having the newest progress."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4472,
+   "explanation": "When both library and provider progress rows exist, updating only the newest leaves the other row stale. `in_progress_items` does not deduplicate these rows, so a finished Audible import can leave the book in In Progress through its older unfinished entry, and `get_resume_position` still reads only the requested identity."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 516,
+   "explanation": "This comprehension filters the entire library's positions without yielding to the event loop, contrary to the repository's cooperative iteration requirement. Apply the reset check in the existing yielding import loop or use a cooperative loop here."
+  }
+ ],
+ "request_id": "server-8924-push-379d2d37afbf",
+ "seconds": 27.810615179999985,
+ "credits": 103.55796
+}
