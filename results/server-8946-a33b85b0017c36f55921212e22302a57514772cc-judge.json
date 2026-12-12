@@ -1,0 +1,122 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a33b85b0017c36f55921212e22302a57514772cc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The row sets enabled_by_default=True. The repository standard says a row from a contribution stays off unless the core team agrees otherwise, and no maintainer has agreed on the PR.",
+    "file": "music_assistant/providers/gpodder/__init__.py",
+    "line": 363
+   },
+   {
+    "ids": [
+     "A2",
+     "B3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The cache read suspends once per feed, but the inner loop over every episode of that feed never awaits. The event-loop standard requires a suspend in every round of a loop over podcast episodes.",
+    "file": "music_assistant/providers/gpodder/__init__.py",
+    "line": 385
+   },
+   {
+    "ids": [
+     "A3",
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "get_cached_podcast falls back to a fetch on a miss, but feeds stay cached for 24h and the default sync runs every 12h, so a miss only happens when sync is off or rare. The fetch goes to the user's own subscribed feeds, not a service catalogue.",
+    "file": "music_assistant/helpers/podcast_parsers.py",
+    "line": 160
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The comment explains why undated episodes are skipped, not what the check does.",
+    "file": "music_assistant/providers/gpodder/__init__.py",
+    "line": 386
+   },
+   {
+    "ids": [
+     "B5",
+     "B7"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Once a feed is synced, _get_unsynced_actions only returns actions since the last sync. Unlike the podcast controller's _set_resume_positions, the recommendations controller never overlays playlog progress, so episodes with synced or MA-recorded progress show as unplayed. The tests mock progress as empty and miss this. Playback still resumes correctly because media_resolver calls get_resume_position, so this is a display bug, not a critical one.",
+    "file": "music_assistant/providers/gpodder/__init__.py",
+    "line": 406
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "_episode_actions is cached for 60s through use_cache, so the per-episode calls make at most one request to the user's own gPodder server, the same as the podcast pages. Rebuilding the index up to 20 times is cheap.",
+    "file": "music_assistant/providers/gpodder/__init__.py",
+    "line": 562
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @LowHanger! This adds a Newest Podcast Episodes row to Discover for the gPodder provider. It merges the 20 newest dated episodes from the cached subscribed feeds. The approach is simple and reuses the existing feed cache and translation. A few things need attention before it can go in.\n\n**Requested changes**\n\n1. [PROBLEM] The row is on by default (`music_assistant/providers/gpodder/__init__.py:363`). The [project standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md) is that a recommendation row from a contribution stays off (`enabled_by_default=False`) unless the core team agrees to turn it on for everyone.\n2. [PROBLEM] The inner loop over every episode of every subscribed feed never yields to the event loop (`music_assistant/providers/gpodder/__init__.py:385`). With many large feeds this can make playback stutter. Add `await asyncio.sleep(0)` in the episode loop, as the [event-loop standard](https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md) asks.\n3. [PROBLEM] Progress is only taken from gPodder actions since the last sync (`music_assistant/providers/gpodder/__init__.py:406`). The recommendations controller doesn't restore the user's playlog progress the way the podcast pages do. So episodes whose progress was already synced, or that were played in Music Assistant, show as unplayed in this row. Fill in the current user's playlog progress, as the podcast controller's `_set_resume_positions` does, and add a test with an already-synced partial and a finished episode.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/gpodder/__init__.py",
+    "line": 363,
+    "body": "[PROBLEM] A recommendation row from a contribution stays off by default unless the core team agrees to turn it on for everyone (project standard in AGENTS.md).",
+    "suggestion": "                enabled_by_default=False,"
+   },
+   {
+    "file": "music_assistant/providers/gpodder/__init__.py",
+    "line": 385,
+    "body": "[PROBLEM] This loop runs over every episode of every subscribed feed without suspending, which can hold the event loop on large libraries. Add `await asyncio.sleep(0)` inside the episode loop.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/gpodder/__init__.py",
+    "line": 406,
+    "body": "[PROBLEM] Once a feed is synced, this only returns gPodder actions since the last sync. Progress the sync already wrote to the playlog, or that was made in Music Assistant, is lost here, because the recommendations controller doesn't restore it. Fill in the user's playlog progress, as the podcast controller's `_set_resume_positions` does, and cover it with a test.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems: the row is on by default, the episode loop never yields to the event loop, and already-synced progress doesn't show in the row. No spec is linked."
+ },
+ "request_id": "server-8946-push-a33b85b0017c",
+ "seconds": 192.183136032,
+ "credits": 83.26452
+}
