@@ -1,0 +1,208 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "54d5278a309b418228c391da8c723a564d57bcef",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "remove_playlist_tracks only reads page 0, which holds the first 200 tracks, and that read can come from a cache up to an hour old. Removing a track at position 201 or later does nothing and returns without an error. The controller calls this method directly (playlists.py:2255), so the user sees the removal succeed when nothing was removed.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 1078
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Both features use one capped singer song-list request (num=100). That puts no extra load on the service; showing the same list twice is only cosmetic.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 787
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A failed refresh still raises LoginFailed, and later calls fail with CredentialExpiredError, which also becomes LoginFailed. The only effect is that a transient refresh failure waits up to 5 minutes before the next retry.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 312
+   },
+   {
+    "ids": [
+     "A4",
+     "B5",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The baseline is for classes that predate the check. This PR adds the new provider to it with 21 violations instead of moving the private methods to the bottom, as AGENTS.md requires.",
+    "file": "scripts/lint_baselines/private_methods_not_last.txt",
+    "line": 4
+   },
+   {
+    "ids": [
+     "B1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_run_with_session only uses Semaphore(4), which caps how many calls run at once but not how many are sent per second. No ThrottlerManager is used, although the usage policy requires throttled API calls and other streaming providers use one.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 327
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_get_recommend_payload_cached keeps its own in-memory TTL dict. The project standard says API lookups go through mass.cache or @use_cache.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 384
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "parse_track sets item_id to the song mid, which is never numeric. So _resolve_song_info calls song.get_detail once per track when adding or removing tracks, one call after another (N+1).",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 1057
+   },
+   {
+    "ids": [
+     "B6",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR hand-edits non-English locale files: it rewrites zh_CN text and removes keys that are still in use from de, zh_TW, sv_SE and others. Those files are synced through Lokalise, and only en.json/strings.json may change in a PR.",
+    "file": "music_assistant/translations/zh_CN.json",
+    "line": 428
+   },
+   {
+    "ids": [
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The preview fallback only logs at info level. StreamDetails carries a preview flag and duration, so this is a UX nicety.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 449
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "handle_async_init rejects any credential_json without encrypt_uin, and the test asserts that such configs fail. Existing QQ Music setups then need to be removed and re-added, which also loses their library mappings. The comment at line 214 says legacy configs are upgraded, which is not true.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 188
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The coroutine is created before _ensure_valid_credential runs, so a refresh failure leaves it never awaited and Python logs a RuntimeWarning.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 327
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The provider has a design that needs explaining (composite playlist IDs, credential refresh, CDN dispatch) but has no README.md.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @duanyudan86! This brings QQ Music back into the server as a built-in provider under your maintenance. It moves to qqmusic-api-python 0.9.0, switches to QQ Music app QR login only, and adds tests for search, setup and recommendations. Good to see it maintained again. Before merge, one bug in playlist editing needs fixing, and a few points need work on throttling, caching, stored credentials and translations.\n\n**Requested changes**\n\n1. [CRITICAL] `remove_playlist_tracks` only loads the first page of 200 tracks, and that page may come from the hour-long cache (`music_assistant/providers/qqmusic/__init__.py:1078`). Removing a track at position 201 or later does nothing and returns no error. Load the pages that hold the requested positions, bypassing the cache, and raise when a position can't be found.\n2. [PROBLEM] There is no rate limiting on QQ Music API calls. `_run_with_session` only caps how many calls run at once with `Semaphore(4)` (`__init__.py:207` and `:327`). Route all calls through a `ThrottlerManager` from `helpers/throttle_retry.py`, as the [usage policy](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md) requires.\n3. [PROBLEM] `_get_recommend_payload_cached` keeps its own in-memory TTL cache (`__init__.py:384`). Use `@use_cache` or `mass.cache` with the existing TTLs instead.\n4. [PROBLEM] Adding or removing playlist tracks calls `song.get_detail` once per track, because track IDs are mids (`__init__.py:1057` and the removal loop). Reuse the numeric id and type from data you already fetched (for example the playlist listing) or batch the lookup.\n5. [PROBLEM] Existing setups whose stored credential lacks `encrypt_uin` now fail with LoginFailed, and the user has to remove and re-add the provider, losing their library mappings (`__init__.py:188`). Upgrade the stored credential (for example, fetch `encrypt_uin` once) or start a clear reauthentication. Also fix the comment at line 214, which says legacy configs are upgraded.\n6. [PROBLEM] The new provider is added to `scripts/lint_baselines/private_methods_not_last.txt` (line 4). The baseline is only for code that predates the check. Move the private helpers to the bottom of `QQMusicProvider` and drop the entry.\n7. [PROBLEM] Non-English locale files are edited by hand: zh_CN text is rewritten, and keys that are still in use are removed from de, zh_TW, sv_SE and others (e.g. `music_assistant/translations/zh_CN.json:428`). Lokalise syncs those files, so only change `en.json`/`strings.json` and revert the other locale files.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 1078,
+    "body": "[CRITICAL] Only page 0 (the first 200 tracks) is loaded, possibly from the hour-long cache. Positions after 200 are never matched, and the method returns at `if not song_info: return` without an error. Load the pages that hold the requested positions without the cache, and raise when a position isn't found.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 327,
+    "body": "[PROBLEM] The semaphore caps how many calls run at once, but not how many are sent per second. Library sync paging, lyrics and track resolution go out unthrottled. Wrap the call in a `ThrottlerManager` from `helpers/throttle_retry.py`.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 384,
+    "body": "[PROBLEM] This is a hand-rolled in-memory cache. Recommendation fetches should go through `@use_cache` or `mass.cache` with these TTLs.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 1057,
+    "body": "[PROBLEM] Track IDs are mids, so this calls `song.get_detail` once per track (N+1). Reuse the numeric id and type from data already fetched, or batch the lookup.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 188,
+    "body": "[PROBLEM] Stored credentials without `encrypt_uin` now fail, so existing setups must be removed and re-added. Upgrade the stored credential or start a clear reauthentication. The comment at line 214 about legacy configs is also inaccurate.",
+    "suggestion": null
+   },
+   {
+    "file": "scripts/lint_baselines/private_methods_not_last.txt",
+    "line": 4,
+    "body": "[PROBLEM] The baseline is for code that predates the check. Move the private helpers to the bottom of `QQMusicProvider` and drop this entry.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/translations/zh_CN.json",
+    "line": 428,
+    "body": "[PROBLEM] Non-English locale files are synced through Lokalise. Please revert the hand edits and removals in this and the other locale files, and only change `en.json`/`strings.json`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     441
+    ],
+    "covers": "QQ Music is taken over by a new maintainer and restored to the server, settling QQ Music under #441's 'Per provider: taken over, parked or kept' item.",
+    "draft": null
+   }
+  },
+  "summary": "QQ Music provider restoration: one critical bug in playlist track removal and six problems (no throttling, custom cache, N+1 lookups, stored credentials rejected, lint baseline entry, hand-edited locale files)."
+ },
+ "request_id": "server-8921-push-54d5278a309b",
+ "seconds": 203.97930689799995,
+ "credits": 98.16572
+}
