@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7bbf63e3fa4cbcebab7d92105d23fa3427f59f85",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 417,
+   "explanation": "The PR deletes the existing comment \"Try to get ACR from cache first\" even though the fix doesn't need that. The standards ask contributors to keep existing comments unless there's a reason to remove them.",
+   "fix": "Restore the comment above the cache lookup."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only touches the Audible provider. The new lookup_acr parameter is keyword-only and defaults to True, so the old behavior stays the same. The only caller outside the tests is the provider's own on_played.",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 217
+  },
+  {
+   "fact": "on_played gets the full media item, so it can see the library mappings of every account. The library controller calls it once per account with that item, which lets the provider tell which accounts own the ASIN.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4333
+  },
+  {
+   "fact": "If no mapping is marked in_library (None or False), the provider still requests a license as before, so items that don't come from the library still report progress.",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 216
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is small, correct and covered by tests: an account no longer requests a license for an audiobook that only another account owns, and an empty response to a position update no longer logs an error. The only point is a minor one: an existing comment was removed without need.",
+ "request_id": "server-8923-push-7bbf63e3fa4c",
+ "seconds": 58.18265725399999,
+ "credits": 28.38218
+}
