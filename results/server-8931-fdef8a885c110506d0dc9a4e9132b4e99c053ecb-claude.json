@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fdef8a885c110506d0dc9a4e9132b4e99c053ecb",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_IncomingFadePrefetcher` is private to audio.py. Its only production callers are the flow stream's `take()` and `collected_at_handover` here and the `close()` in the flow's finally block at line 3271. The flow iterates the handed-over generator right away inside `aclosing`, so `_replay`'s finally always runs and the read still in flight is either consumed or cancelled.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2896
+  },
+  {
+   "fact": "The removed `PREFETCH_HANDOVER_TIMEOUT` was only used by `take()` and the old test. A stalled source after the handover is still bounded by the per-read stall timeout in the media stream.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4674
+  },
+  {
+   "fact": "If the shielded read finishes just as the collector is cancelled, its chunk is not lost. `_pending_read` is only cleared after the collector resumes, so `_replay` still awaits the finished task and gets the chunk.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 846
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The flow stream now takes over the prefetcher's read in flight instead of waiting for it. Both the handover race and the cleanup of the read in flight on close, on cancel and when the stream ends are handled, and the new tests cover them. No schema numbers change.",
+ "request_id": "server-8931-issue-7653773056",
+ "seconds": 158.98396245200001,
+ "credits": 50.51926
+}
