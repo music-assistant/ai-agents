@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "386cebb216e0bf3e6c45d6f5802ad30bf4fefab2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 319,
+   "explanation": "Marking a book unplayed in Music Assistant deletes its progress row, but Audible's `set_last_position` ignores zero positions. The next hourly import therefore restores the old Audible position and puts the book back in In Progress, undoing the listener's explicit reset."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2161,
+   "explanation": "An unchanged provider report retains the old timestamp, so a newer report at the same position cannot protect against an intermediate, different position from another account. For example, with 120 seconds stored at T1, importing 120 seconds at T3 followed by 300 seconds at T2 incorrectly leaves 300 seconds as the latest progress."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4457,
+   "explanation": "Updating only the newest identity leaves older unfinished rows intact when both library and provider-folder history exist. Since `in_progress_items` filters unfinished rows before returning them and does not deduplicate identities, a finished Audible import can leave the same book visible as unfinished."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2161,
+   "explanation": "Every hourly poll upserts even unchanged positions and emits `PLAYLOG_UPDATED` for each one. This also clears the existing `queue_id` because the import supplies none, causing unchanged local plays to disappear from queue-specific history; skip unchanged imports before writing."
+  }
+ ],
+ "request_id": "server-8924-push-386cebb216e0",
+ "seconds": 30.203763928,
+ "credits": 100.21948
+}
