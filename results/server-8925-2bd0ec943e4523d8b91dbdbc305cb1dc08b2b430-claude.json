@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2bd0ec943e4523d8b91dbdbc305cb1dc08b2b430",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3031,
+   "explanation": "The request and delivery checks run inside `seek`, which holds the queue's playback lock through `handle_play_action`. On a Cast receiver, stop, next, previous or another seek can wait up to 25 seconds behind the check (5 s for the request plus 20 s for delivery), and a stop that arrives during the wait can run only after the timeout has already restarted the book.",
+   "fix": "Return after the native seek and run the check in a background task that rechecks the session before it calls `_play_index`. Or keep the wait short enough that holding the lock doesn't matter."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2994,
+   "explanation": "The PR adds probes to the hot file and HLS send paths, plus a five-minute fallback mode, to fix a quirk seen on one device. The description says the missing request never happened on hardware, so nothing shows this detection fires or fixes the original failure.",
+   "fix": "Show the detection firing on a real receiver. Otherwise take a simpler Cast-only route, such as starting a new playback for audiobook seeks on that receiver."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2271,
+   "explanation": "Removing the `address` local in favour of repeated `request.remote` lookups doesn't change behaviour and has nothing to do with the fix.",
+   "fix": "Keep the `address` local."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`seek` still calls `_seek_in_file` unchanged for anything other than an audiobook that both the queue and the protocol report as playing, so tracks, podcasts and paused seeks behave as before.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1393
+  },
+  {
+   "fact": "`audiobook_seek_timeouts` returns None by default, and only the Chromecast provider overrides it, so other protocols keep their plain in-file seek.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 379
+  },
+  {
+   "fact": "`_send_file_part` has one caller, and it passes the new `probe` argument.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2224
+  },
+  {
+   "fact": "The new `seek_probe` argument of `_send_segment` is keyword-only with a default of None, so the existing test calls still work.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2672
+  },
+  {
+   "fact": "`watch_seek` looks up a stream with the same key that `_queue_item_key` builds when a request arrives, and Cast puts its `protocol_id` in the stream URL, so the lookup finds the stream the receiver fetches.",
+   "file": "music_assistant/providers/chromecast/player.py",
+   "line": 333
+  }
+ ],
+ "unread": [],
+ "summary": "The checks are now opt-in through the Cast provider and the READMEs are updated. The check still holds the playback lock for up to 25 seconds, and the added complexity hasn't been shown to fire on hardware.",
+ "request_id": "server-8925-push-2bd0ec943e45",
+ "seconds": 226.09678039099998,
+ "credits": 97.55828
+}
