@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "64477f68bb9b0f165e046a36daccb700177f6018",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2541,
+   "explanation": "The shared music controller now hardcodes the \"audible\" provider domain and adds a skip filter beside the existing sort. The sort key on `preferred_providers` already decides which copy is asked first, so the same problem in another provider with multiple accounts would need yet another special case.",
+   "fix": "Make the rule work for any provider: in the sort key, after the pinned copy, put available `in_library` mappings ahead of other mappings for the same item_id, or skip those other mappings. Then drop the Audible domain checks."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The skip only fires for an audiobook mapping that is neither pinned nor in the library, and only when another mapping of the same item_id is in the library, available and served by a loaded, visible provider. That mapping is still in `preferred_providers`, so it gets queried, and podcast episodes and other providers keep the old order. The callers in media_resolver.py and overcast/provider.py therefore see unchanged behaviour outside that case.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2542
+  }
+ ],
+ "unread": [],
+ "summary": "A small, well-tested fix so an audiobook resumes from the Audible account that actually lists the book. One problem: the shared controller hardcodes the Audible provider domain, although the existing sort order could handle this for every provider.",
+ "request_id": "server-8927-push-64477f68bb9b",
+ "seconds": 52.92606629599999,
+ "credits": 30.95346
+}
