@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "62ad650c5387b4af8776765f6e247bb0ef842693",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2186,
+   "explanation": "The comment above still says the playlog is keyed by the identity the caller referenced. For an imported library audiobook, the code now switches to the listener's latest provider row. The docstring also doesn't say that a report for a missing or disabled `userid` that includes `provider_instance_id` is dropped.",
+   "fix": "Mention the audiobook identity reuse and the dropped report for a removed listener in the `mark_item_played` docstring or the comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new early return only runs when a caller passes both `userid` and `provider_instance_id`. Of the callers in repo/, only the new Audible import does that. Queue reporting passes `userid` without `provider_instance_id`, and the audiobookshelf, overcast, gpodder and bookorbit syncs pass `provider_instance_id` without `userid`, so none of them hit it.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2219
+  },
+  {
+   "fact": "The identity reuse needs a `progress_timestamp`, a library `Audiobook` and a resolved user. Of the existing callers, only the audiobookshelf book sync meets all three. It now writes to the listener's newest matching playlog row instead of always the library row. That is the intended merge of rows for the same book, and it stays scoped to that user.",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 2138
+  },
+  {
+   "fact": "Imports go through `_request`, which is wrapped in `throttle_with_retries`. They run at LOW priority, in batches of 25 ASINs taken only from the account's own library. That makes this paging through the user's own library, which the usage policy allows.",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 1319
+  },
+  {
+   "fact": "A report from the import carries `provider_instance_id`, so `_forward_play_report` sets `allowed=[]`. Imported positions are never sent back to Audible or to any other account.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4339
+  }
+ ],
+ "unread": [],
+ "summary": "Both earlier points are addressed: the provider no longer queries the progress table, and the sync is now a plain `mark_item_played` call. The throttled, batched import of the user's own library fits the usage policy, and no schema bump is needed. Only one minor documentation point is left.",
+ "request_id": "server-8924-push-62ad650c5387",
+ "seconds": 107.59681010000003,
+ "credits": 58.46868
+}
