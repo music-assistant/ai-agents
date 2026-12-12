@@ -1,9 +1,9 @@
-# Compare, 2026-12-12 16:21 UTC
+# Compare, 2026-12-12 17:18 UTC
 
-- PRs compared: 67
+- PRs compared: 68
 - Carried over: 24
-- Verdicts agreeing: 33, differing: 10
-- Statuses agreeing: 32, differing: 11
+- Verdicts agreeing: 37, differing: 7
+- Statuses agreeing: 34, differing: 10
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -16,8 +16,6 @@
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
 | frontend#3610 | badges | maintainer merges | - |
-| frontend#3620 | size | M | L |
-| frontend#3620 | reviewed_head_sha | 37f42f613a7c141b7100bf2f15f7aa92635e1363 | c999f4149e5d7bef726bea619fbcfdad89277fd5 |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -63,12 +61,6 @@
 | server#8786 | badges | board question, open maintainer point | - |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | - |
-| server#8874 | verdict | ready to merge | almost ready |
-| server#8874 | status | needs maintainer attention | waiting for author |
-| server#8874 | size | XL | L |
-| server#8874 | reviewed_head_sha | dcdf338ef9c99de87abed0724041018cfd8811b6 | 4bec937b78e60cd259dabf3b2b5bf7a5097bb4c8 |
-| server#8874 | attention_since | 2026-12-11T11:56:59Z | - |
-| server#8874 | badges | - | no GPT review |
 | server#8890 | badges | maintainer merges | - |
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
@@ -79,48 +71,27 @@
 | server#8911 | badges | unresolved conversations? | - |
 | server#8912 | badges | maintainer merges | first-time contributor |
 | server#8913 | badges | S2 untested on hardware | - |
-| server#8922 | verdict | almost ready | not ready yet |
-| server#8922 | reviewed_head_sha | 8250270b78d4ee4a29beb2b572f917e81711b9d3 | ceaaf73c2de9efd1f71464dd3b992130695c78a6 |
+| server#8917 | verdict | ready to merge | - |
+| server#8917 | status | needs maintainer attention | - |
+| server#8917 | reviewed_head_sha | 536d249ac3f7c2cfbe7e5fb729a54fc3d71d5539 | - |
+| server#8917 | attention_since | 2026-12-12T15:41:33Z | - |
+| server#8917 | badges | maintainer merges | - |
 | server#8923 | verdict | almost ready | ready to merge |
 | server#8923 | badges | maintainer merges | - |
-| server#8924 | reviewed_head_sha | 4895c380362e5d4ae42606d0e7d6f329f0a71321 | 62ad650c5387b4af8776765f6e247bb0ef842693 |
-| server#8925 | reviewed_head_sha | c0ec43a74458f3cad07b5696cff7d988258ed640 | 2bd0ec943e4523d8b91dbdbc305cb1dc08b2b430 |
-| server#8925 | badges | hardware test unclear | - |
-| server#8926 | verdict | almost ready | - |
-| server#8926 | status | waiting for author | needs maintainer attention |
-| server#8926 | reviewed_head_sha | db5dd4b5f417d50e66f7908ef62d23363964f4f7 | - |
-| server#8926 | attention_since | - | 2026-12-12T15:49:36Z |
-| server#8926 | badges | - | not reviewed on this head |
-| server#8927 | verdict | not ready yet | - |
-| server#8927 | status | waiting for author | needs maintainer attention |
-| server#8927 | reviewed_head_sha | 64477f68bb9b0f165e046a36daccb700177f6018 | - |
-| server#8927 | attention_since | - | 2026-12-12T15:49:39Z |
-| server#8927 | badges | - | not reviewed on this head |
-| server#8932 | verdict | not ready yet | ready to merge |
-| server#8932 | badges | CI failing, github-actions approved | - |
-
-## Actions
-
-Backport agreeing: 41, differing: 2
-
-| PR | action | routine | Actions |
-| --- | --- | --- | --- |
-| client#385 | approve bump | - | would do |
-| frontend#3620 | board offer | - | would do |
-| server#8786 | board offer | - | would do |
-| server#8896 | board offer | - | would do |
-| server#8925 | ask hardware | - | would do |
-
-Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
+| server#8928 | verdict | ready to merge | - |
+| server#8928 | status | needs maintainer attention | - |
+| server#8928 | reviewed_head_sha | d54452058965b856ec9c234dd5e4e10675e7c0f6 | - |
+| server#8928 | attention_since | 2026-12-12T15:41:38Z | - |
+| server#8928 | badges | maintainer merges | - |
 
 ## Only in the routine
 
+- server#8931
 
 ## Only here
 
 - frontend#3369
 - frontend#3616
-- frontend#3621
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -153,6 +124,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8393
 - server#8394
 - server#8435
+- server#8613
 - server#8615
 - server#8654
 - server#8655
@@ -222,10 +194,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8907
 - server#8910
 - server#8915
-- server#8917
 - server#8921
-- server#8928
-- server#8929
 - server#8930
-- server#8931
 - server#8933
