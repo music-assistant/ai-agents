@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bc2444e21f6f2077a7e69192af20cb054ce5f091",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1651,
+   "explanation": "When the first batch of a play or replace comes back empty, `_fill_rebuilt_pool` runs the whole `_managed_pool.fill` again, whatever the reason. It also does this when no rate limit was hit, for example when every candidate is recently played or unavailable, or when the service failed with some other error. That play then repeats every dynamic-source lookup to the music service before it fails with `MediaNotFoundError`. Fetch again only when a call in the first pass was actually rate limited, for example with a flag set by `without_rate_limit_waits`.",
+   "principle": "Don't send music services requests that aren't needed: don't call a service's API without throttling, and don't re-fetch what you already have. Earlier reviews have flagged code that fetches the same data twice.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255760377"
+  }
+ ],
+ "request_id": "server-8938-issue-7657826387",
+ "seconds": 130.03079861499998,
+ "credits": 66.55958
+}
