@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "00f64936acb95432826d4c316a5059e7d4ea13ee",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/settings/VisualizerConfig.vue",
+   "line": null,
+   "explanation": "With the curator and the touch sheet added, this view is now about 440 lines, past the 300 to 400 line limit in the project standards.",
+   "fix": "Move the Presets card, with the curator, the sheet and the fixed-preset picker, into its own settings sub-component."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared changes to presetLibrary.ts only add two new exports, sortFavoritesFirst and toggleFavoriteName. The existing availableFavorites and listPresetNames are unchanged, so VisualizerCanvas.vue and VisualizerMenuControl.vue behave as before.",
+   "file": "src/helpers/visualizer/presetLibrary.ts",
+   "line": 87
+  },
+  {
+   "fact": "No code in src/ still uses the removed en.json key visualizer.remove_favorite. Only the Lokalise-synced locale files still contain it.",
+   "file": "src/translations/en.json",
+   "line": 3698
+  },
+  {
+   "fact": "The preview creates its own engine through the existing createVisualizerEngine and pauses it with setPaused(true, false), which stops the render loop at once and does not change how the fullscreen engine behaves.",
+   "file": "src/composables/visualizer/useVisualizerEngine.ts",
+   "line": 287
+  }
+ ],
+ "unread": [],
+ "summary": "I read the whole diff and found one optional point: the settings view is now longer than the project's component size limit. The engine lifecycle, pausing, retry and tests look sound, and the earlier points about pausing offscreen and the broken test are both fixed.",
+ "request_id": "frontend-2615-push-00f64936acb9",
+ "seconds": 55.486504537000016,
+ "credits": 43.01164
+}
