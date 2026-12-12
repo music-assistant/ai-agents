@@ -1,25 +1,51 @@
-# Compare, 2026-12-12 17:18 UTC
+# Compare, 2026-12-12 18:23 UTC
 
 - PRs compared: 68
-- Carried over: 24
-- Verdicts agreeing: 37, differing: 7
-- Statuses agreeing: 34, differing: 10
+- Carried over: 10
+- Verdicts agreeing: 42, differing: 16
+- Statuses agreeing: 36, differing: 22
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
+| aioslimproto#626 | badges | author answered scope question, scope question for author | - |
 | client#385 | badges | maintainer merges | - |
+| frontend#2615 | verdict | ready to merge | not ready yet |
+| frontend#2615 | status | needs maintainer attention | waiting for author |
+| frontend#2615 | attention_since | 2026-11-19T05:19:47Z | - |
+| frontend#2615 | badges | - | open maintainer point |
+| frontend#2617 | verdict | ready to merge | almost ready |
+| frontend#2617 | status | needs maintainer attention | waiting for author |
+| frontend#2617 | attention_since | 2026-11-19T05:25:11Z | - |
+| frontend#2617 | badges | behind main | open maintainer point |
 | frontend#2896 | size | - | M |
 | frontend#2896 | badges | - | not reviewed on this head |
+| frontend#3049 | status | needs maintainer attention | waiting for author |
+| frontend#3049 | attention_since | 2026-10-25T17:20:13Z | - |
+| frontend#3049 | badges | - | open maintainer point |
+| frontend#3164 | verdict | ready to merge | almost ready |
+| frontend#3164 | status | needs maintainer attention | waiting for author |
+| frontend#3164 | size | S | M |
+| frontend#3164 | attention_since | 2026-11-13T10:10:41Z | - |
+| frontend#3164 | badges | - | first-time contributor, spec 8/8 |
 | frontend#3171 | verdict | almost ready | - |
 | frontend#3171 | status | waiting for author | draft |
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
+| frontend#3180 | status | waiting for author | needs maintainer attention |
+| frontend#3180 | attention_since | 2026-11-16T23:49:07Z | 2026-11-29T08:13:44Z |
+| frontend#3180 | badges | - | first-time contributor |
+| frontend#3333 | verdict | ready to merge | almost ready |
+| frontend#3333 | status | needs maintainer attention | waiting for author |
+| frontend#3333 | attention_since | 2026-11-25T07:05:10Z | - |
+| frontend#3553 | badges | - | first-time contributor |
 | frontend#3610 | badges | maintainer merges | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
+| server#5928 | verdict | almost ready | not ready yet |
+| server#5928 | badges | behind dev | - |
 | server#6434 | status | needs maintainer attention | waiting for author |
 | server#6434 | attention_since | 2026-12-11T11:41:03Z | - |
 | server#6434 | badges | OzGav finishing the icons himself, behind dev | - |
@@ -34,6 +60,13 @@
 | server#7445 | badges | - | first-time contributor, not reviewed on this head |
 | server#7486 | size | - | M |
 | server#7486 | badges | - | not reviewed on this head |
+| server#7557 | verdict | almost ready | not ready yet |
+| server#7557 | status | needs maintainer attention | draft |
+| server#7557 | attention_since | 2026-11-20T13:43:54Z | - |
+| server#7557 | badges | maintainer merges after 2.11, spec 12/14 | first-time contributor, spec 10/11 |
+| server#7764 | status | needs maintainer attention | waiting for author |
+| server#7764 | attention_since | 2026-11-16T17:08:02Z | - |
+| server#7764 | badges | - | open maintainer point |
 | server#7824 | size | - | L |
 | server#7824 | badges | - | not reviewed on this head |
 | server#7825 | size | - | L |
@@ -53,14 +86,29 @@
 | server#7901 | size | L | M |
 | server#7901 | attention_since | 2026-12-08T14:40:10Z | - |
 | server#7901 | badges | reviewed on Actions | first-time contributor |
+| server#8133 | verdict | almost ready | not ready yet |
+| server#8133 | status | needs maintainer attention | waiting for author |
+| server#8133 | attention_since | 2026-12-08T03:43:40Z | - |
+| server#8133 | badges | maintainer suggests holding | - |
+| server#8307 | verdict | almost ready | not ready yet |
+| server#8307 | status | needs maintainer attention | waiting for author |
+| server#8307 | size | S | M |
+| server#8307 | attention_since | 2026-11-30T03:12:52Z | - |
+| server#8307 | badges | OzGav: will be closed soon, no follow-up | open maintainer point |
 | server#8449 | verdict | almost ready | ready to merge |
 | server#8449 | attention_since | 2026-12-12T09:46:45Z | 2026-12-06T18:12:01Z |
 | server#8449 | badges | author answered marcelveldt: pk/pi stay the same across restarts, open maintainer point, reviewed on Actions | - |
+| server#8555 | status | waiting for author | needs maintainer attention |
+| server#8555 | attention_since | - | 2026-12-10T13:17:45Z |
 | server#8786 | status | needs maintainer attention | waiting for author |
 | server#8786 | attention_since | 2026-12-11T19:49:09Z | - |
 | server#8786 | badges | board question, open maintainer point | - |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | - |
+| server#8890 | verdict | ready to merge | - |
+| server#8890 | status | needs maintainer attention | - |
+| server#8890 | reviewed_head_sha | e905cf062166d42f9bf447877aca7487fb3718ed | - |
+| server#8890 | attention_since | 2026-12-10T23:16:52Z | - |
 | server#8890 | badges | maintainer merges | - |
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
@@ -92,14 +140,17 @@
 
 - frontend#3369
 - frontend#3616
+- frontend#3622
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
+- mobile-app#1538
 - models#497
 - models#498
 - models#499
 - models#500
 - models#513
+- models#517
 - server#8061
 - server#8120
 - server#8261
@@ -195,5 +246,8 @@
 - server#8910
 - server#8915
 - server#8921
-- server#8930
 - server#8933
+- server#8934
+- server#8935
+- server#8936
+- server#8937
