@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c999f4149e5d7bef726bea619fbcfdad89277fd5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/audiobook/AudiobookSeries.vue",
+   "line": 106,
+   "explanation": "The watcher depends on `memberships`, which builds a new array whenever `props.book` changes. `applyPlayState` replaces `itemDetails` on every playlog update, so each update while someone listens fetches every series collection again. If a fetch fails, the same error toast also appears again on each update.",
+   "principle": "Avoid needless background work: do not fetch again unless the data the request depends on has changed.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2141#discussion_r3634158277"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/audiobook/AudiobookSeries.vue",
+   "line": 105,
+   "explanation": "The component's `<script setup>` holds a large async watcher that removes duplicates, fetches, tracks stale requests and handles errors. That stateful fetching logic belongs in a composable with its own tests, leaving the component to render.",
+   "principle": "Move shared or heavy logic into composables under src/composables/ and keep watchers thin, so components focus on rendering.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2156#discussion_r3611283885"
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/AudiobookDetails.vue",
+   "line": 5,
+   "explanation": "The series section is added as a separate block outside the page's row registry (`AUDIOBOOK_ROWS`). Users cannot hide or reorder it in the rows editor, unlike every other section on this detail page.",
+   "principle": "Media detail pages are built from the shared details building blocks (rowRegistry/RowsEditor) and must stay consistent with equivalent existing views, not use one-off sections.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/audiobook/AudiobookSeries.vue",
+   "line": 89,
+   "explanation": "`MEDIA_NOT_FOUND_ERROR_CODE = 2` duplicates the same constant already defined in src/composables/useShortcuts.ts. Define it once in a shared place, such as the API errors module, and import it in both files.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  }
+ ],
+ "request_id": "frontend-3620-push-c999f4149e5d",
+ "seconds": 126.39389183799999,
+ "credits": 73.51306
+}
