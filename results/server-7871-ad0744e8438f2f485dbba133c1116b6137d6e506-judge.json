@@ -1,0 +1,148 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ad0744e8438f2f485dbba133c1116b6137d6e506",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A failed role read raises a plain AuthenticationFailed instead of the link refusal, but it still fails closed: OAuth re-raises it, and Ingress ends without signing anyone in. It only happens when the Home Assistant provider drops right after it confirmed the user, and creating a new user already behaves this way.",
+    "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+    "line": 1046
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The refusal branches are small and the main cases are tested (system account, linked to another external account, admin vs non-admin, Ingress refusal). The two edge cases would be nice to have, not required.",
+    "file": "tests/controllers/webserver/test_ingress_auth.py",
+    "line": 1186
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a parameter list, which the team's docstring style flags as minor.",
+    "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+    "line": 1026
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper sits between the public tests and has a long docstring. This is a style point only.",
+    "file": "tests/controllers/webserver/test_ingress_auth.py",
+    "line": 1166
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#185: AuthProvider base class and listing sign-in methods from auth providers",
+    "status": "not-applicable",
+    "evidence": "The PR is only related to backlog#185 and guards the username auto-link; it does not take on this item."
+   },
+   {
+    "requirement": "backlog#185: login_flow.py with pending logins, one-time codes, PKCE helpers and AuthTransport",
+    "status": "not-applicable",
+    "evidence": "Out of scope for this PR."
+   },
+   {
+    "requirement": "backlog#185: callback base per transport and one fixed /auth/callback",
+    "status": "not-applicable",
+    "evidence": "Out of scope for this PR."
+   },
+   {
+    "requirement": "backlog#185: auth/authorization_url with code_challenge, client_state, redirect_target, purpose",
+    "status": "not-applicable",
+    "evidence": "Out of scope for this PR."
+   },
+   {
+    "requirement": "backlog#185: /auth/callback one-time code hand-back",
+    "status": "not-applicable",
+    "evidence": "Out of scope for this PR."
+   },
+   {
+    "requirement": "backlog#185: auth/exchange and POST /auth/token",
+    "status": "not-applicable",
+    "evidence": "Out of scope for this PR."
+   },
+   {
+    "requirement": "backlog#185: hass_auth provider replaces the in-core Home Assistant login",
+    "status": "not-applicable",
+    "evidence": "Out of scope for this PR."
+   },
+   {
+    "requirement": "backlog#185: /login, /setup and /auth/login follow the code rule",
+    "status": "not-applicable",
+    "evidence": "Out of scope for this PR."
+   },
+   {
+    "requirement": "backlog#185: tests in test_login_flow.py",
+    "status": "not-applicable",
+    "evidence": "Out of scope for this PR."
+   },
+   {
+    "requirement": "backlog#183 (What stays): password sign-in stays the default and the Home Assistant integration is unchanged",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/helpers/auth_providers.py:1045 (accounts with only a password still link by username); the system user's token sign-in over Ingress is unchanged (music_assistant/controllers/webserver/websocket_client.py:589)"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Give the link refusal a translation_key and a strings entry instead of hard-coded English.",
+    "raised_by": [
+     "pullreview-6254617644",
+     "review-4852023725"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Update the webserver README to describe the username-link refusals for OAuth and Ingress.",
+    "raised_by": [
+     "pullreview-6254617644"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @apophisnow! This guards the Home Assistant username auto-link. A link is now refused for service and system accounts, for accounts already linked to another external account, and for an admin account matched by a non-admin Home Assistant user. A refusal fails the sign-in, or leaves an Ingress request not signed in, and never creates a second account. Both earlier requested changes are fixed: the refusal now has the `home_assistant_link_refused` translation key with an entry in `en.json`, and the webserver README describes the refusals for OAuth and Ingress. The logic is sound and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Both earlier requested changes are fixed. Only minor points remain, and no spec requirement is unmet."
+ },
+ "request_id": "server-7871-push-ad0744e8438f",
+ "seconds": 87.86059810700002,
+ "credits": 47.9337
+}
