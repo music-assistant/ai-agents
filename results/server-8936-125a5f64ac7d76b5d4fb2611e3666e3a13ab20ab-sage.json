@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "125a5f64ac7d76b5d4fb2611e3666e3a13ab20ab",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 508,
+   "explanation": "The discovery controller calls `on_mdns_service_state_change` while holding the AirPlay provider's lock for mDNS events. This new check can wait up to 1.5 s there for every speaker that has really gone, so when several speakers lose power together their removals run one after another, and all other AirPlay mDNS events wait behind them. Running the check before the lock is taken, or as its own task, would avoid this hold-up.",
+   "principle": "Keep the solution as simple as the problem needs, and don't let one slow step hold up unrelated work on the shared event path.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-8936-issue-7657778142",
+ "seconds": 63.50618961699999,
+ "credits": 46.3377
+}
