@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "14ea9419845b16fcd37dedae269cc9a1853ffcce",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2205,
+   "explanation": "This migration task is registered again at every startup. Each track entry still missing an album year makes one or two separate library lookups on every run. Tracks that aren't in the library, or are on another album, never get a year, so a large playlist repeats thousands of database queries at every startup instead of being repaired once as the PR describes.",
+   "principle": "Never make a per-item API or database call inside a loop over a listing (N+1). Batch the lookups or reuse data that was already fetched, for example by reading the needed library tracks in one query or by marking entries that were already checked.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2183,
+   "explanation": "The private helper `_fill_album_year` has a multi-line docstring with a return note and a `:param:` list. Private-method docstrings should be one line.",
+   "principle": "Docstrings tell the caller what a method does. Keep private-method docstrings to one line, with no parameter list.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8947-issue-7660009115",
+ "seconds": 87.773637391,
+ "credits": 42.94726
+}
