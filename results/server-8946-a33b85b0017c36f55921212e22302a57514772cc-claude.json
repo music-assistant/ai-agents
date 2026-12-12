@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a33b85b0017c36f55921212e22302a57514772cc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/gpodder/__init__.py",
+   "line": 363,
+   "explanation": "The new row is on by default (`enabled_by_default=True`), but the repository rules say a new row from a contribution stays off, because turning a row on for every user needs the core team's agreement. The PR description already asks about this.",
+   "fix": "Set `enabled_by_default=False`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/gpodder/__init__.py",
+   "line": 380,
+   "explanation": "The loop goes through every cached episode of every subscribed feed with no await that actually pauses, since the feeds come from the cache. With many feeds holding hundreds of episodes each, this holds the event loop on every Discover load, which the repository rules forbid.",
+   "fix": "Add `await asyncio.sleep(0)` in the loop body, for example once per feed after its episodes have been collected."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/gpodder/__init__.py",
+   "line": 381,
+   "explanation": "A cached feed expires after 24 hours. If library sync is off or runs less than once a day, a cache miss makes the row download that feed again, one feed after another. That can slow the Discover row and contradicts the PR's claim of no extra network requests.",
+   "fix": "Read the feeds with `mass.cache.get` only and skip any that are missing, or note in the PR that the row can download feeds."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only adds a feature flag and two methods to the gPodder provider. No shared code changes, so no other caller is affected.",
+   "file": "music_assistant/providers/gpodder/__init__.py",
+   "line": 121
+  }
+ ],
+ "unread": [],
+ "summary": "The new Discover row is turned on by default, which goes against the repository rule for rows from contributions, and its loop over all cached episodes holds the event loop. One minor point: when a cached feed has expired, the row downloads it again.",
+ "request_id": "server-8946-push-a33b85b0017c",
+ "seconds": 65.795244397,
+ "credits": 35.80072
+}
