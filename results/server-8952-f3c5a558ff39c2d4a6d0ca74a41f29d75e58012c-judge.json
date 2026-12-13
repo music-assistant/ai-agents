@@ -7,23 +7,23 @@
   "spec": [],
   "human_points": [
    {
-    "point": "MPD: only the reconnect timer was wrapped. The idle loop started from on_config_updated() still ran as the user who saved the config. Wrap the idle-loop task creation in system_auth_context().",
+    "point": "MPD: only the reconnect timer ran as the server. A config save or setup flow that calls `_connect()` still started the idle loop as the user. Fix: wrap the idle-loop task creation in `system_auth_context()`.",
     "raised_by": [
-     "pullreview-6316745495",
      "review-4901635369"
     ],
     "settled_by": [
-     "review-4901651619"
+     "review-4901651619",
+     "review-4901660119"
     ],
     "status": "addressed"
    },
    {
-    "point": "These are player providers, so a test on real Sonos, Snapcast and Samsung WAM hardware is still needed.",
+    "point": "Waiver: no real-hardware test needed. The listener and reconnect only change the user they run as. Snapcast and MPD passed the lab gate, and there is no Samsung WAM device.",
     "raised_by": [
-     "pullreview-6316315609"
+     "issue-7663411931"
     ],
     "settled_by": [
-     "issue-7663411931"
+     "issue-7663448528"
     ],
     "status": "waived"
    }
@@ -31,12 +31,13 @@
   "hardware": {
    "needed": true,
    "evidence": [
-    "issue-7663411658"
+    "issue-7663411658",
+    "issue-7663739172"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR makes speaker-side work in Snapcast, Sonos, Samsung WAM and MPD run as the server, not as the user whose command started the connection. AirPlay already works this way. Each change is small, uses the existing `system_auth_context()` helper and has a focused test.\n\nThe MPD point from the last review is fixed. `_connect()` now creates the idle-loop task inside `system_auth_context()` (`music_assistant/providers/mpd/player.py:283`), so every connect path is covered, including a config save.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR makes speaker-side work in Snapcast, Sonos, Samsung WAM and MPD run as the server, not as the user whose command opened the connection. AirPlay already works this way. Each change wraps one spot in the existing `system_auth_context()` helper: the Snapcast command handler, the Sonos listener task, the Samsung WAM reconnect and the MPD idle-loop task. Each has a focused test. The MPD change sits in `_connect()`, so every connect path runs as the server, including a config save and the setup flow.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -52,9 +53,9 @@
     "draft": null
    }
   },
-  "summary": "No findings. The earlier MPD point is fixed in the code. Real-hardware testing is confirmed by lab runs for Snapcast and MPD, and a maintainer waived it for Sonos and Samsung WAM."
+  "summary": "No problems found. All four providers now run speaker-side work through system_auth_context(), and each change has a test."
  },
- "request_id": "server-8952-issue-7663586241",
- "seconds": 23.346553779000004,
- "credits": 19.8306
+ "request_id": "server-8952-push-f3c5a558ff39",
+ "seconds": 41.82518929700001,
+ "credits": 26.30456
 }
