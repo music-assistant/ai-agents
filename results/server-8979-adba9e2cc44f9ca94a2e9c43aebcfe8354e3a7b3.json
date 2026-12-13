@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "adba9e2cc44f9ca94a2e9c43aebcfe8354e3a7b3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2414,
+   "explanation": "Invalidating the assembled listing leaves provider episode caches intact. Spotify's subsequent `iter_episodes` call can still serve its 12-hour cached episode data, so a sync that discovers a new episode can leave it hidden; invalidate the provider's episode cache as well."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 238,
+   "explanation": "The refresh context does not bypass Spotify's pagination metadata and page caches, which explicitly set `allow_bypass=False`. Refreshing shortly after a listing can therefore reuse the old pages and cache them again for 12 hours; make the episode refresh revalidate the pagination metadata."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3801,
+   "explanation": "Refreshing a podcast now eagerly walks its entire episode catalogue, even for a non-library Spotify show, through `_get_podcast_episodes_data` and `_get_all_items`. This makes a single metadata refresh issue an unbounded number of service requests when pages are uncached; invalidate the caches and fetch bounded pages on demand instead."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/podcastfeed/__init__.py",
+   "line": 165,
+   "explanation": "An item refresh already downloads the RSS feed through `get_podcast(force_refresh=True)`, and the new forced episode listing downloads the same feed again. Reuse the freshly parsed feed for the item-refresh path while retaining the download for standalone episode refreshes."
+  }
+ ],
+ "request_id": "server-8979-issue-7679297828",
+ "seconds": 40.06464405000001,
+ "credits": 129.58376
+}
