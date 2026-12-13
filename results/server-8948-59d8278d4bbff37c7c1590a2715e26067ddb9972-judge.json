@@ -6,25 +6,27 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Real but small. `_drop_pending_step` and the power-on of a switched-off target or group members run before the new empty-source check. A refused transfer can drop a pending next/previous or wake a speaker, but the target's queue and its group stay as they were, which is the bug this PR fixes. It is not a critical issue or a problem in normal use.",
+    "reason": "True that _drop_pending_step and the power-on of a switched-off target or group members run before the empty-source check. But the harm the PR fixes (target queue wiped, target ungrouped) cannot happen any more. The leftover side effects need an empty-source transfer with auto_play forced to a switched-off target, or a pending step that is still debouncing. That is rare, and an early guard would be a nice-to-have.",
     "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 1555
+    "line": 1571
    }
   ],
   "spec": [],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "body"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR stops a transfer from an empty queue from wiping the target's queue and taking the target out of its group. One example is a Google Cast group that plays the queue of one of its speakers. `transfer_queue` now raises `QueueEmpty` under the playback locks, before the target is prepared or the queues are handed over. A new test covers this, and the two existing transfer tests now give their source queue an item. The fix is small and in the right place.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR stops a transfer from an empty queue from wiping the target's queue and taking the target out of its group. One example is a Google Cast group that plays the queue of one of its speakers. `transfer_queue` now raises `QueueEmpty` under the playback locks, before the target is prepared or the queues are handed over. A new test covers this, and the two existing transfer tests now give their source queue an item, which matches the new rule. The fix is small and in the right place.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -40,9 +42,9 @@
     "draft": null
    }
   },
-  "summary": "A small, correct bug fix. One minor ordering issue: a pending step is dropped and the target may be powered on before the empty-source check. Nothing needs to change."
+  "summary": "A small, well-placed fix that rejects transfers from an empty queue. The only point raised is minor: side effects that run before the check."
  },
- "request_id": "server-8948-push-59d8278d4bbf",
- "seconds": 25.951050530999993,
- "credits": 16.8837
+ "request_id": "server-8948-refresh-59d8278d4bbf-2612131310",
+ "seconds": 40.912684943,
+ "credits": 27.94816
 }
