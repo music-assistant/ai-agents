@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b10ebfc054b19e317f0aab01c1f09e69c5552e67",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PR changes only the Lokalise upload workflow, and no code imports it. If the key check fails, `bash -eo pipefail` stops the job before the upload. If the check finds too many missing keys, `--cleanup-mode` is set to false, which is how the upload worked before this PR.",
+   "file": ".github/workflows/lokalise-upload.yml",
+   "line": 67
+  },
+  {
+   "fact": "The script compares top-level keys with `jq 'keys[]'`, which is correct because en.json is a flat map of dotted keys. If en.json is missing or malformed, no keys are counted, so the check reports too many removals and keeps every key.",
+   "file": "music_assistant/translations/en.json",
+   "line": 2
+  },
+  {
+   "fact": "Both DB_SCHEMA_VERSION constants are the same on base and merged (9 and 6), and this workflow-only change needs no schema bump.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "No findings in this workflow-only change. The new key check stops the job if a Lokalise request fails, and it only lets the upload delete keys when 10% or fewer of them are missing from en.json, so with today's 25% backlog it only warns.",
+ "request_id": "server-8986-issue-7681762313",
+ "seconds": 58.17141841799999,
+ "credits": 20.12814
+}
