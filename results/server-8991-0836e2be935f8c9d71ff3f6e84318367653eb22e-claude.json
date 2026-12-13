@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0836e2be935f8c9d71ff3f6e84318367653eb22e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2313,
+   "explanation": "The stored recording ids are compared as read from `external_id_lookup`, but the provider's ids go through `normalize_external_id`. Rows copied raw by the v50 migration (braced or uppercase MBIDs) could look like a different recording, so a file is detached and then matched straight back. Reading the code can't settle whether such rows are still in real databases.",
+   "fix": "Normalize the stored values when parsing, e.g. `frozenset(normalize_external_id(ExternalID.MB_RECORDING, x) for x in json_loads(...))`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1014,
+   "explanation": "The check that other mappings exist counts every mapping, streaming ones included. A file that is alone on its track except for a matched streaming mapping is detached too, but the docstring and README only describe a track shared with other files.",
+   "fix": "Either count only mappings of providers that serve own files, or say in the docstring and README that any other mapping counts."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The detach only runs when `sync_details` was found through an instance mapping that the provider item also carries. A track found through the domain fallback has no shared keys, so the function returns False and the old path runs unchanged.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1012
+  },
+  {
+   "fact": "`recording_ids` has a default in `TrackSyncDetails`, and only `_parse_sync_details_row` builds the class. The extra query param is merged into the shared sync-details query, so the other media types are not affected.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1143
+  },
+  {
+   "fact": "After a detach, the re-add cannot match the old track again. `compare_track` returns False when the unique MB_RECORDING ids differ, which stops a detach and re-merge loop on every sync.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1065
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is sound, has tests and needs no schema bump. Two minor points: stored recording ids aren't normalized before the comparison, and the 'shared with other files' check also counts streaming mappings.",
+ "request_id": "server-8991-push-0836e2be935f",
+ "seconds": 238.27173928900004,
+ "credits": 97.3083
+}
