@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5c80c666da4a8dac8738706b00b2ca3b3dc4f137",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": ".github/workflows/build-base-image.yml",
+   "line": 106,
+   "explanation": "The guard against overwriting a version only fails the build when `docker buildx imagetools inspect` succeeds, and it discards all of that command's output. If the registry check fails for another reason, such as a network or auth error, the step lets the build through and the push can overwrite a pinned base image tag. Fail closed instead: treat only a clear \"not found\" result as the version being free, and stop the build on any other error.",
+   "principle": "CI security gates must fail closed: a failed or partial check must never let the guarded action go ahead.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4618#discussion_r3529154391"
+  }
+ ],
+ "request_id": "server-8972-issue-7677729620",
+ "seconds": 78.89984048999999,
+ "credits": 45.8788
+}
