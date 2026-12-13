@@ -6,44 +6,45 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Only a one-item queue on Repeat All hands the playing track over as its own next item. There the early stop is skipped, and the existing started-over fallback (sleep_timer.py:133-142) still stops it, just as on dev. It is a rare case and not a regression, so not critical.",
+    "reason": "Only a single-item queue on Repeat All, where the handed item and the current one share an ID. The early stop is skipped, but the started-over fallback still stops the speaker, which is what happened before this PR, so nothing gets worse. A rare edge case, not broken functionality.",
     "file": "music_assistant/controllers/player_queues/sleep_timer.py",
-    "line": 228
+    "line": 226
    },
    {
     "ids": [
-     "A2",
+     "A1",
+     "B1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method's docstring runs over several lines and has a :param list, against the guidelines' docstring style.",
+    "file": "music_assistant/controllers/player_queues/sleep_timer.py",
+    "line": 209
+   },
+   {
+    "ids": [
+     "B2",
      "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The one-line docstring of the private _update_player_sleep_timer was rewritten into a multi-line one, against the one-line private-docstring guideline.",
+    "reason": "The private method's one-line docstring became several lines. That's a style point only.",
     "file": "music_assistant/controllers/player_queues/sleep_timer.py",
     "line": 187
-   },
-   {
-    "ids": [
-     "A3",
-     "B1",
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The new private _schedule_stop_before_next_item has a multi-line docstring with :param: lines; private methods should have one line.",
-    "file": "music_assistant/controllers/player_queues/sleep_timer.py",
-    "line": 209
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Only time the early stop while a handed-over track is still pending, so the last track (or a timer set before the next handover) isn't stopped 1.5 s early; keep repeat-one working.",
+    "point": "next_item_id_enqueued still names the current track after the speaker moved on to it, so the speaker was stopped 1.5 s early with no next track held. Only time the stop while a handover is pending, and keep repeat-one working.",
     "raised_by": [
-     "review-4906694290"
+     "review-4906694290",
+     "pullreview-6322728935"
     ],
     "settled_by": [
      "review-4906717030",
@@ -60,12 +61,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! With the sleep timer set to end of track, this stops a speaker that already holds its next track 1.5 s before the target track ends, so it no longer plays a moment of the next one. The old stop, when the speaker reports the next track, stays as a fallback. The earlier point about stopping early on the last track is fixed. Tests, a new scenario and the README cover the change, and the description reports it on a WiiM Pro over DLNA and on a Chromecast Audio.\n\n**Requested changes**\n\nNone, this looks good. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! With the sleep timer set to end of track, this stops a speaker that already holds its next track 1.5 s before the target track ends, so it no longer plays a moment of the next one. The old stop, when the speaker reports the next track, stays as a fallback. The earlier point about stopping early on the last track is fixed. Tests, a new scenario and the README cover the change. The description reports lab runs on a WiiM Pro over DLNA and on a Chromecast Audio.\n\n**Requested changes**\n\nNone, this looks good. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker that takes its next track ahead of time (DLNA, Chromecast)",
+   "device": "DLNA, Chromecast or Sonos speaker",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -76,9 +77,9 @@
     "draft": null
    }
   },
-  "summary": "Nothing blocks the merge; only minor points remain (docstring length, and a rare case of Repeat All on a one-item queue that falls back to the old stop). Real-hardware testing is reported in the PR description."
+  "summary": "A bug fix for the end-of-track sleep timer on speakers that take their next track ahead of time. Only minor points remain, and the description reports lab tests on real hardware."
  },
- "request_id": "server-8989-issue-7682594079",
- "seconds": 45.485613184,
- "credits": 31.91842
+ "request_id": "server-8989-push-193f72e70de2",
+ "seconds": 32.66161609400001,
+ "credits": 23.43216
 }
