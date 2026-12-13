@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ea34692cf0401eb7ffbf9796f1e7949fb12e512a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 793,
+   "explanation": "`discography()` now always calls `_add_release_group_copies`. `discography_count()` (line 816) gets its count by calling `discography(limit=0)`, so a request that only needs a number also triggers the MusicBrainz release browse (up to 10 pages when the cache misses) and builds provider mappings for every external album, then throws them away. Make the copy step skippable, for example with a flag that the count path turns off.",
+   "principle": "Don't make API calls or do per-item work that the result doesn't use. Reuse data already fetched, and don't add requests to a rate-limited API for nothing.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 897,
+   "explanation": "This loop parses up to 1,000 release entries, each with URL relations and media, in a row without ever suspending, so it can hold the event loop long enough to make playback stutter. Add `await asyncio.sleep(0)` inside the loop.",
+   "principle": "A loop over a listing that can grow large must suspend in every round, using `await asyncio.sleep(0)` or `collect_cooperatively`.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8975-issue-7678429013",
+ "seconds": 112.806832746,
+ "credits": 67.62322
+}
