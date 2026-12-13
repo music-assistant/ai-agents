@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8f0f9981e14e282ffe836e0e014b5bd1dc281224",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new GroupSnapshot field `is_device` defaults to False. Only two places build a GroupSnapshot: `_collect_groups` and the test helper. So the change reaches no other caller.",
+   "file": "music_assistant/models/player.py",
+   "line": 2325
+  },
+  {
+   "fact": "Only Chromecast reports group players that are not VIRTUAL. Sync groups and universal groups are VIRTUAL, so their members keep their own state.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 80
+  },
+  {
+   "fact": "Native Cast speakers already copied their group's media status onto their own protocol. For them, taking the state from the device group gives the same values as before.",
+   "file": "music_assistant/providers/chromecast/player.py",
+   "line": 843
+  },
+  {
+   "fact": "An active output protocol, a foreign app and a sync leader still come before the device group. A member that fell out of the group's `group_members` is skipped, so it keeps its own state.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 765
+  },
+  {
+   "fact": "A group update reaches its members through on_group_updated, so a member's state is worked out again when the Cast group changes.",
+   "file": "music_assistant/controllers/players/state_updates.py",
+   "line": 449
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. Only members of a Cast group without an active output now take the group's playback state and position. Native Cast speakers already did this, and members of sync and universal groups are unchanged. The docs and scenarios are updated and the new tests cover each case.",
+ "request_id": "server-8953-issue-7662534777",
+ "seconds": 137.046155125,
+ "credits": 59.09142
+}
