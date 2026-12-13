@@ -1,0 +1,132 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d3b10f6fce300daf26f240dd13bbe17c83ef883f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "onWheel turns vertical wheel movement into horizontal scrolling of the row and calls preventDefault until the row reaches its end. A desktop user scrolling the details page stalls on the row. EditorialShelf.onWheel does the opposite and passes vertical wheel movement to the page, and CLAUDE.md asks new UI to match the interaction patterns of existing views.",
+    "file": "src/components/audiobook/AudiobookSeriesLinks.vue",
+    "line": 78
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "No other component uses this logic, and the component is about 140 lines, well under the 300\u2013400 line limit. The standard asks for composables only for logic shared between components, so moving the watcher body into a named function is a nice-to-have.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 90
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The series section sits above the registry rows, so RowsEditor can't hide or reorder it. It is a reasonable placement, though, and only optional polish.",
+    "file": "src/views/AudiobookDetails.vue",
+    "line": 5
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The same MEDIA_NOT_FOUND_ERROR_CODE = 2 is already defined in src/composables/useShortcuts.ts:46. Sharing it would be a small cleanup.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 74
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is real: the watch key covers only the current book's uri and memberships, so a sync that adds another volume doesn't reload the row. But it needs a sync that adds a volume of the same series while that page is open, and the row refreshes on navigation. That is rare and not broken functionality.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 91
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Series section causes layout jumps and clears on every collections array change.",
+    "raised_by": [
+     "pullreview-6312537627",
+     "review-4898231946"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Failed collection requests are silently dropped; only not-found should be quiet.",
+    "raised_by": [
+     "pullreview-6312537627",
+     "review-4898231949"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Series requests re-run on every playback progress update; watch a stable key.",
+    "raised_by": [
+     "pullreview-6314002423",
+     "review-4899391425"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Preview always shows the first six books; show volumes around the current book.",
+    "raised_by": [
+     "pullreview-6315317366",
+     "review-4900531030"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ProjectProcrastinator! This adds a series section to the library audiobook details page. It shows the series name and volume number, links to the collection, and lists the other volumes in one scrollable row that starts near the current book. The open page also refreshes its metadata after an audiobook sync, and the refresh doesn't overwrite newer listening progress. All the earlier requested changes are still fixed, and the tests are good. One change is left in the new row's mouse-wheel handling.\n\n**Requested changes**\n\n1. [PROBLEM] The series row takes over vertical mouse-wheel scrolling (`src/components/audiobook/AudiobookSeriesLinks.vue:78`). When a desktop user scrolls down the page and the pointer passes over a long series row, the wheel scrolls the row sideways and the page stops moving until the row reaches its end. The existing horizontal shelf (`EditorialShelf.vue` `onWheel`) does the opposite and passes vertical wheel movement on to the page. Do the same here, and leave sideways browsing to touch, the trackpad and Shift+wheel, which already work.",
+  "inline": [
+   {
+    "file": "src/components/audiobook/AudiobookSeriesLinks.vue",
+    "line": 78,
+    "body": "[PROBLEM] This turns vertical wheel movement into horizontal scrolling and blocks the page scroll until the row reaches its end, so the page gets stuck while the pointer is over a long series. `EditorialShelf.vue` passes vertical wheel movement on to the page instead. Match that, and leave sideways scrolling to touch, the trackpad and Shift+wheel.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem is left: the series row takes over vertical mouse-wheel scrolling, unlike the existing shelves. The earlier requested changes are all fixed, and the other findings are minor."
+ },
+ "request_id": "frontend-3620-push-d3b10f6fce30",
+ "seconds": 71.222851397,
+ "credits": 40.82534
+}
