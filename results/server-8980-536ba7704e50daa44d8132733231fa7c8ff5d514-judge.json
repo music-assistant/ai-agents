@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "536ba7704e50daa44d8132733231fa7c8ff5d514",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "search() starts the encoder load in the background and returns empty SearchResults straight away; nothing fills in results later, so the user has to search again once the download is done. The new text says results show up once the download is done, which suggests they appear on their own.",
+    "file": "music_assistant/providers/sonic_similarity/provider.py",
+    "line": 489
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This is a pass over the setting help texts and labels before 2.11. It fixes outdated or wrong texts (AcoustID range, ICY full option, AirPlay, MusicCast) and rewrites the technical provider texts in plainer words. Only display strings change: config keys and option values stay the same, and the one test that checks a label was updated. The checked texts match the code, with one exception below.\n\n**Requested changes**\n\n1. [PROBLEM] The free-text search help text says \"results show up once that is done\" (`music_assistant/providers/sonic_similarity/strings.json:9`). The first search starts the ~500 MB download in the background and returns no results right away (`provider.py:489`). Results don't appear on their own afterwards, so the text should tell users to search again once the download is done. The same text in `music_assistant/translations/en.json:2916` needs the same change.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sonic_similarity/strings.json",
+    "line": 9,
+    "body": "[PROBLEM] The first search starts the download in the background and returns no results right away (`provider.py:489`). Results don't show up on their own afterwards, so users need to search again. Please mirror the change in `translations/en.json:2916`.",
+    "suggestion": "      \"description\": \"Find tracks by describing them in your own words, such as 'upbeat disco', in the Music Assistant search. The first search starts a download of about 500 MB and returns no results; search again once the download is done. This also turns on the Character index.\""
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Help-text-only maintenance PR; one problem: the free-text search text says results appear on their own after the first download, but the user has to search again."
+ },
+ "request_id": "server-8980-issue-7679424930",
+ "seconds": 38.47254738099997,
+ "credits": 23.62716
+}
