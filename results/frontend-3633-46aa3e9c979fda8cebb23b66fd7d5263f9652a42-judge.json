@@ -8,30 +8,20 @@
     "ids": [
      "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A missing DialogTrigger does not cause lost focus here. Reka's FocusScope remembers the element that had focus when the dialog opened, which is the clicked button, and returns focus to it on close. Many dialogs in the repo, such as DetailTextRow's 'read more', open through v-model the same way.",
-    "file": "src/components/settings/catalog/CommunityReleaseNotes.vue",
-    "line": 13
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "Clearing document.body without unmounting is test hygiene only. About 26 test files in the repo use the same afterEach pattern, and each test mounts a fresh wrapper and queries freshly. enableAutoUnmount would be tidier, but nothing is broken.",
-    "file": "tests/components/CatalogCommunityInstalled.test.ts",
-    "line": 58
+    "reason": "The shadcn Button already has a `link` variant (text-primary, hover:underline) that would give the same look; this is a styling nicety, not a defect.",
+    "file": "src/components/settings/catalog/CommunityReleaseNotes.vue",
+    "line": 4
    },
    {
     "ids": [
-     "B1",
-     "C2"
+     "A2",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The optional `?:` typing and the 'older server' test case go against the lockstep rule in the repo standards and the frontend-never-gates-on-schema-version rule. No fallback code was added, though, because undefined and null behave the same in the component. It is a small type and test tidy-up.",
+    "reason": "The optional typing and the 'older server' test case go against the lockstep standard (no older-server fallback), but the template's `v-if=\"notes || url\"` handles null and undefined the same way, so nothing breaks. Typing both as `string | null` would be cleaner.",
     "file": "src/plugins/api/interfaces.ts",
     "line": 2080
    },
@@ -39,11 +29,21 @@
     "ids": [
      "C1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "The shadcn Button has a `link` variant (text-primary, hover:underline) that could replace the hand-styled raw button. This is a nice-to-have, not a defect.",
+    "reason": "A controlled `<Dialog v-model:open>` without a DialogTrigger is the established pattern here (39 uses across 35 files in src/). Wrapping the button in DialogTrigger as-child would improve focus return, but it is a small accessibility polish, not a problem in this PR.",
     "file": "src/components/settings/catalog/CommunityReleaseNotes.vue",
-    "line": 4
+    "line": 13
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Clearing document.body.innerHTML in afterEach is the existing cleanup pattern in 57 test files, and each test mounts a fresh tree with nothing shared, so leaking state across tests isn't a realistic failure here.",
+    "file": "tests/components/CatalogCommunityInstalled.test.ts",
+    "line": 58
    }
   ],
   "spec": [],
@@ -54,7 +54,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This adds a \"What's new\" entry to the update card of a community provider. When the catalog has release notes, the entry opens a dialog with the notes, rendered without images or other media, and a link to the GitHub release. When there is only a release page, it links straight to it. The release URL goes through the existing https-only link helper, and tests cover each case.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This adds a \"What's new\" entry to the update card of a community provider. With release notes, it opens a dialog that renders them like other provider text (no images or media) with a link to the GitHub release. With only a release page, it links straight there, through the existing https-only link helper. Tests cover each case, including blocking a non-https URL and stripping images.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -64,17 +64,17 @@
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "existing",
+    "fit": "unsure",
     "items": [
      432
     ],
-    "covers": "Shows the release notes of a community provider's update in the Marketplace, in a dialog or as a link to the release, as part of the community catalog.",
+    "covers": "Shows the release notes and release link of a community provider update on the Marketplace update card (frontend side of server#8990).",
     "draft": null
    }
   },
-  "summary": "Nothing needs to change. Only minor points were left (field typing, a Button variant and test cleanup), and the focus-restoration concern was rejected."
+  "summary": "A clean frontend enhancement with no requested changes; only minor polish points remain."
  },
- "request_id": "frontend-3633-push-46aa3e9c979f",
- "seconds": 76.454422596,
- "credits": 43.38704
+ "request_id": "frontend-3633-issue-7682763290",
+ "seconds": 78.010890479,
+ "credits": 48.36516
 }
