@@ -1,9 +1,9 @@
-# Compare, 2026-12-12 23:18 UTC
+# Compare, 2026-12-13 00:48 UTC
 
-- PRs compared: 59
+- PRs compared: 61
 - Carried over: 4
-- Verdicts agreeing: 37, differing: 18
-- Statuses agreeing: 31, differing: 24
+- Verdicts agreeing: 40, differing: 17
+- Statuses agreeing: 31, differing: 26
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -121,12 +121,16 @@
 | server#8913 | badges | S2 untested on hardware | - |
 | server#8922 | size | M | L |
 | server#8922 | badges | first-time contributor | - |
-| server#8924 | verdict | not ready yet | almost ready |
-| server#8924 | reviewed_head_sha | 62ad650c5387b4af8776765f6e247bb0ef842693 | 379d2d37afbf7db91d89b5a5e0ee73d0d47f1645 |
 | server#8924 | badges | first-time contributor | - |
 | server#8925 | attention_since | 2026-12-12T17:19:49Z | 2026-12-12T21:05:47Z |
 | server#8925 | badges | first-time contributor, needs maintainer approval, reviewed on Actions | - |
 | server#8926 | badges | first-time contributor | - |
+| server#8948 | status | waiting for author | needs maintainer attention |
+| server#8948 | attention_since | - | 2026-12-09T19:32:42Z |
+| server#8948 | badges | hardware test needed | - |
+| server#8950 | status | needs maintainer attention | waiting for author |
+| server#8950 | attention_since | 2026-12-12T23:43:52Z | - |
+| server#8950 | badges | maintainers test on AirPlay hardware | - |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -142,13 +146,13 @@
 
 ## Only in the routine
 
+- server#8949
 
 ## Only here
 
 - frontend#3369
 - frontend#3616
 - frontend#3622
-- frontend#3623
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -261,7 +265,7 @@
 - server#8937
 - server#8938
 - server#8939
-- server#8944
-- server#8947
-- server#8948
-- server#8949
+- server#8951
+- server#8952
+- server#8953
+- server#8954
