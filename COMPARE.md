@@ -1,9 +1,9 @@
-# Compare, 2026-12-13 21:18 UTC
+# Compare, 2026-12-13 22:19 UTC
 
-- PRs compared: 67
+- PRs compared: 66
 - Carried over: 4
-- Verdicts agreeing: 44, differing: 19
-- Statuses agreeing: 34, differing: 29
+- Verdicts agreeing: 44, differing: 18
+- Statuses agreeing: 34, differing: 28
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -136,11 +136,6 @@
 | server#8926 | badges | first-time contributor | - |
 | server#8961 | size | S | M |
 | server#8961 | badges | - | first-time contributor |
-| server#8962 | verdict | ready to merge | - |
-| server#8962 | status | needs maintainer attention | - |
-| server#8962 | reviewed_head_sha | f89becffed96235243ac8694ed66caeef02ee840 | - |
-| server#8962 | attention_since | 2026-12-13T15:32:13Z | - |
-| server#8962 | badges | M, approved by Bot-MArley on Actions, maintainer merges | - |
 | server#8967 | attention_since | 2026-12-13T19:19:21Z | 2026-12-13T17:56:36Z |
 | server#8967 | badges | maintainer merges | - |
 | server#8968 | badges | S, reviewed on Actions | - |
@@ -165,9 +160,7 @@
 
 ## Only in the routine
 
-- mobile-app#1551
-- server#8976
-- server#8977
+- server#8982
 
 ## Only here
 
@@ -175,13 +168,13 @@
 - frontend#3616
 - frontend#3622
 - frontend#3628
-- frontend#3629
-- frontend#3631
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1538
+- mobile-app#1545
 - mobile-app#1549
+- mobile-app#1558
 - models#497
 - models#498
 - models#499
@@ -289,3 +282,6 @@
 - server#8978
 - server#8979
 - server#8980
+- server#8983
+- server#8984
+- server#8985
