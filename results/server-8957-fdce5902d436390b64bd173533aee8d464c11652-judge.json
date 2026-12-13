@@ -11,7 +11,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Unloading any startup provider clears the frozen set and calls gc.unfreeze(), and nothing freezes again. A routine settings save reloads the provider, so the shorter pauses are gone until the next restart. Freezing again later would be nice to have but isn't needed for merge. The cited standard is not a recorded project rule.",
+    "reason": "If a provider loaded at startup is unloaded, for example when its settings are saved and it reloads, the server unfreezes everything for the rest of the run. Nothing freezes again afterwards. The README documents this trade-off as lasting until the next start, so it is a nice-to-have and does not block the PR. Neither cited principle is in memory-index.md, so the finding was judged on its own merits.",
     "file": "music_assistant/mass.py",
     "line": 1491
    },
@@ -21,7 +21,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "_freeze_startup_objects runs once at startup, right after a full gc.collect() that already walks every object. Counting the frozen objects once more costs nothing noticeable and is not on a hot path.",
+    "reason": "This runs only once, at startup, right after the full gc.collect() and gc.freeze(). On Python 3.14, which the project requires (pyproject.toml:60), the freeze count is cheap. Any cost is tiny next to the collection that runs just before it, so it does not cause a real pause.",
     "file": "music_assistant/mass.py",
     "line": 2052
    },
@@ -31,9 +31,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The short collection is two back-to-back calls with no sleep between them. It would only cross the 50 ms threshold if the runner stalled for 50 ms, and the long one only needs to be at least the slept time, which is not a realistic way to flake.",
+    "reason": "time.sleep only sets a lower bound, so the long-pause assertion cannot fail on a slow runner. The short pause has nothing between its start and stop calls, so it would only exceed 50 ms if the runner stalled for that long between two back-to-back calls. That is not realistic.",
     "file": "tests/providers/profiler/test_profiler.py",
-    "line": 312
+    "line": 311
    }
   ],
   "spec": [],
@@ -46,7 +46,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This leaves the objects that exist once the server has started out of garbage collection, so a full collection only walks what was created since. Unloading a provider that was loaded at startup gives those objects back so its cycles are still cleaned up. The Profiler now times every collection per generation and lists the long pauses. The change is small, the tests cover it, and the lab gate passed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! Once the server has started, this PR leaves the objects that exist at that point out of garbage collection, so full collections only walk objects created after that. Unloading a provider that was loaded at startup gives those objects back, so that provider's cycles are still cleaned up. The Profiler now times every collection per generation, records the longest pause in the flight recorder and keeps a list of recent long pauses. The change is small and well documented, the tests cover the freeze, the unfreeze and the timer, and the lab gate passed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -62,9 +62,9 @@
     "draft": null
    }
   },
-  "summary": "A small, well-tested change that shortens garbage collection pauses. The only confirmed point is minor: the benefit ends when a startup provider is reloaded."
+  "summary": "Clean garbage-collection freeze and Profiler timing; one minor finding, and nothing needs changing before merge."
  },
- "request_id": "server-8957-issue-7671467990",
- "seconds": 41.456071198000004,
- "credits": 23.27968
+ "request_id": "server-8957-push-fdce5902d436",
+ "seconds": 56.62308891899997,
+ "credits": 29.90178
 }
