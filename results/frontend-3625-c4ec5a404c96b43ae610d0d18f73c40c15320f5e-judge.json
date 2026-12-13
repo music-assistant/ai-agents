@@ -1,0 +1,116 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c4ec5a404c96b43ae610d0d18f73c40c15320f5e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Before this PR the device settings save loop wrote every device key unconditionally, and the switch showed true by default, so any save on the This device page stored web_player_enabled=\"true\". readWebPlayerEnabled now reads that as an explicit choice, so those browsers keep their player and never get the promised one-time question. This only keeps the old behaviour for them and breaks nothing, so it is not critical.",
+    "file": "src/plugins/web_player.ts",
+    "line": 192
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "PlayerSelect stays mounted when the panel closes, so the watcher started by enable() keeps running for up to 20 s. If the user picks another player in that time, the watcher still calls activatePlayer for the web player and overwrites that choice and its saved preference. The music quiz version of this flow exposes a cancel for exactly this case. A plausible race, but not broken functionality.",
+    "file": "src/composables/useWebPlayerPrompt.ts",
+    "line": 52
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The four-line comment could be one sentence.",
+    "file": "src/composables/useInterfaceSettings.ts",
+    "line": 91
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "enable() repeats playOnThisDevice(): the same setting write, the same watch-and-timeout pattern and the same duplicated 20 s constant.",
+    "file": "src/composables/music-quiz/useMusicQuizThisDevice.ts",
+    "line": 53
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "readDeviceSetting catches blocked storage and returns null, so webPlayer.enabled stays null and the offer never goes away. saveDeviceSetting has no try/catch, so enable() throws after setting enabling=true and leaves the prompt busy with both buttons disabled. decline() throws as well, with no toast either way. In that context the web player used to be on by default and can now never be turned on.",
+    "file": "src/composables/useWebPlayerPrompt.ts",
+    "line": 48
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "After the timeout the setting stays \"true\" and the watcher is stopped, so a player that registers late runs but is never selected, while the toast says it failed.",
+    "file": "src/composables/useWebPlayerPrompt.ts",
+    "line": 55
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This keeps the web player off until a browser chooses it. The player list offers \"Play on this device\" once, with Enable and No thanks, and Enable switches the player on and selects it when it registers. Saving the This device settings no longer writes unchanged values, and a remembered built-in player no longer blocks the default selection on a device that has none. The approach is clean and well tested. A few cases still need attention.\n\n**Requested changes**\n\n1. [PROBLEM] Browsers that were already in use won't all get the question. Before this PR, saving any setting on the This device page also stored `web_player_enabled=\"true\"`, because the switch showed on by default. `readWebPlayerEnabled` now reads that as an explicit choice (`src/plugins/web_player.ts:192`), so those browsers keep their player and never see the offer. A separate marker for the answer, or a one-time migration, would tell the two apart.\n2. [PROBLEM] While the web player is starting, a player the user picks in the list gets overwritten when the web player registers (`src/composables/useWebPlayerPrompt.ts:52`). PlayerSelect stays mounted after the panel closes, so the watcher keeps running for up to 20 s. Cancel the pending selection when the user picks a player themselves, the way `cancelPlayOnThisDevice` does in `useMusicQuizThisDevice.ts`.\n3. [PROBLEM] Where site storage is blocked (the cross-origin iframe case `readDeviceSetting` handles), `webPlayer.enabled` is always null, so the offer never goes away. `saveDeviceSetting` then throws inside `enable()` after `enabling` is set (`src/composables/useWebPlayerPrompt.ts:48`), which leaves the prompt stuck busy with both buttons disabled. `decline()` throws too, and neither shows a toast. Catch the failed write, show a toast, and hide the offer where storage can't be written.",
+  "inline": [
+   {
+    "file": "src/plugins/web_player.ts",
+    "line": 192,
+    "body": "[PROBLEM] Before this PR, saving any setting on the This device page stored `\"true\"` here, even if nobody touched the switch. Those browsers are now treated as having said yes, so they never get the one-time question. Use a separate marker for the answer, or migrate the old value once.",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/useWebPlayerPrompt.ts",
+    "line": 52,
+    "body": "[PROBLEM] If the user picks another player while this is still waiting, this call overwrites that choice and its saved preference. Expose a cancel, like `cancelPlayOnThisDevice` in `useMusicQuizThisDevice.ts`, and call it from `selectPlayer`.",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/useWebPlayerPrompt.ts",
+    "line": 48,
+    "body": "[PROBLEM] When site storage is blocked, this throws after `enabling` is already true, so the prompt stays busy with both buttons disabled. `decline()` throws the same way. Write the setting first, set `enabling` only once the write succeeded, show a toast on failure, and hide the offer when storage can't be written.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Opt-in for the browser web player. Three problems remain: legacy stored values skip the question, a pending enable can override the user's pick, and the prompt gets stuck when storage is blocked."
+ },
+ "request_id": "frontend-3625-issue-7671456315",
+ "seconds": 123.64502076299999,
+ "credits": 55.3989
+}
