@@ -6,66 +6,68 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The AI Radio default-device select and the onboarding list do now show grouped players without the 'Grouped with \u2026' line. But the onboarding step only displays players, and the AI Radio value is a saved default, so a group that exists when the user picks it says little about playback later. This is a small consistency nice-to-have, not a real risk.",
-    "file": "src/components/ai-radio/CustomizeShow.vue",
-    "line": 110
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "selectBuiltinPlayer() never checked synced_to or active_group, so this path behaves as it did before the PR. It only picks this device's own web or companion player. Selecting a player doesn't break its group; only playing on it can.",
-    "file": "src/layouts/default/PlayerSelect.vue",
-    "line": 618
-   },
-   {
-    "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The home players row now lists grouped members, and activeCount counts every listed player that is PLAYING. One playing group can therefore read as several playing. Each of those cards is shown and playing, so this is cosmetic.",
+    "reason": "The home players row now uses the grouped list, so `activeCount` counts each playing group member separately. It's only a header count, and those speakers are in fact playing, so this is cosmetic.",
     "file": "src/components/HomeWidgetRows.vue",
     "line": 504
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The removed line matches the intended change: grouped players are now listed. The step just uses useOrderedPlayers, and the new tests/composables/useOrderedPlayers.test.ts covers both the default and the hide preference.",
-    "file": "src/components/onboarding/steps/YourPlayersStep.vue",
-    "line": 60
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The grouped case was dropped from the onboarding test. The new useOrderedPlayers tests cover listing grouped players by default and hiding them when the preference is off, so the step's behaviour is still covered through the composable it relies on.",
+    "file": "tests/components/YourPlayersStep.test.ts",
+    "line": 81
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The onboarding step only lists what is in the house, so there is nothing to select there. The AI Radio selector stores a lasting default player that the user picks on purpose, and groups come and go. A \"Grouped with\" line would be nice for consistency but isn't needed.",
+    "file": "src/components/ai-radio/CustomizeShow.vue",
+    "line": 114
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The PR didn't change selectBuiltinPlayer, and it only returns this device's own web or companion player, which was preferred before as well. Selecting a player doesn't play on it. A grouped built-in player is an unlikely edge case.",
+    "file": "src/layouts/default/PlayerSelect.vue",
+    "line": 618
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Show the 'Grouped with \u2026' line for grouped players in the Play-on submenu.",
+    "point": "Show the \"Grouped with \u2026\" line for grouped players in the Play-on submenu.",
     "raised_by": [
      "pullreview-6321158666",
      "review-4905284273"
     ],
     "settled_by": [
-     "review-4905298427"
+     "review-4905298427",
+     "review-4905308830"
     ],
     "status": "addressed"
    },
    {
-    "point": "Show the 'Grouped with \u2026' line for grouped players in the command-center search results.",
+    "point": "Show the \"Grouped with \u2026\" line for grouped players in the command-center search results.",
     "raised_by": [
      "pullreview-6321203754"
     ],
     "settled_by": [
-     "issue-7677490032"
+     "issue-7677490032",
+     "pullreview-6321418945"
     ],
     "status": "addressed"
    }
@@ -76,7 +78,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! Players that are grouped or synced with another player now stay in the player lists, marked \"Grouped with \u2026\" in the player cards, the Play-on submenu and the command center. A new \"Show grouped players\" display option hides them again, and \"Show group members\" is now called \"Show group member names\". The automatic fallback never picks a grouped player, and the change comes with focused tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This keeps grouped and synced players in the player lists and marks them \"Grouped with \u2026\". It adds a \"Show grouped players\" display option to hide them again and renames \"Show group members\" to \"Show group member names\". Music Assistant still doesn't pick a grouped player on its own. The Play-on submenu and the command-center results show the grouped line as well. The change is clean and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -92,9 +94,9 @@
     "draft": null
    }
   },
-  "summary": "The change is clean and tested, and the two earlier requests (Play-on submenu and command center) are fixed. The only open points are minor: the home row's playing count and the unlabelled AI Radio picker."
+  "summary": "Grouped players now stay in the player lists, marked \"Grouped with \u2026\", and a display option hides them again. Only minor points remain, and the earlier requests are fixed."
  },
- "request_id": "frontend-3626-push-b5df4fe60c3d",
- "seconds": 72.67680760000002,
- "credits": 50.17024
+ "request_id": "frontend-3626-issue-7682078881",
+ "seconds": 88.34416225000001,
+ "credits": 41.8811
 }
