@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d7e4c16c47eea8af7101f381b6d9d854cbd9b385",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 804,
+   "explanation": "Acquiring the throttler before the semaphore lets requests consume rate-limit slots while waiting for concurrency capacity. When slow requests finish, queued calls can start together or during a newly imposed cooldown; acquire the semaphore first and the throttler immediately before sending."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 780,
+   "explanation": "The credential check is marked successful before the expiry check or refresh completes. Concurrent calls can consequently use expired credentials during refresh, and a failed check suppresses further attempts for five minutes; update the timestamp only after successful validation or refresh."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 594,
+   "explanation": "Playlist detail retrieval dereferences `response.info.creator.musicid` before the parser can handle a missing creator. Guard the creator lookup and default to a non-editable playlist when ownership cannot be established."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 474,
+   "explanation": "The library artist, track, album and playlist generators iterate through their results without a suspending await per item. Add `await asyncio.sleep(0)` inside these loops as required by the server's event-loop standard; yielding an item does not necessarily suspend execution."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 615,
+   "explanation": "Playlist pages are parsed synchronously without yielding to the event loop between tracks. Add `await asyncio.sleep(0)` per item to keep long playlist reads cooperative."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 395,
+   "explanation": "Artist tracks and top tracks make identical backend requests under separate cache keys, so requesting both fetches the same data twice. Share the cached listing rather than independently caching the two wrappers."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 729,
+   "explanation": "Playback fetches song details again even when `get_track` has just retrieved them, and `_resolve_song_info` repeats the same lookup. Cache the shared SDK song details separately from lyrics and expiring stream URLs so these callers can reuse them."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/parsers.py",
+   "line": 174,
+   "explanation": "The track parser discards QQ's `index_cd` and `index_album` fields, leaving album tracks without disc and track numbers. Populate both fields so album ordering and the server's position-based release matching work."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/qqmusic/test_provider_utils.py",
+   "line": 170,
+   "explanation": "The search regression test substitutes already-parsed objects, bypassing the SDK validation failure on sparse song responses described in the PR. Exercise a representative sparse response through the pinned SDK's search model to establish that `search_by_type` actually works with the new dependency."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 1104,
+   "explanation": "The private `_parse_items` and `_resolve_song_info_batch` helpers use multiline docstrings with parameter lists. Reduce them to single-line descriptions following the project's private-method convention."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/setup_flow.py",
+   "line": 52,
+   "explanation": "The private QR helpers have multiline docstrings with parameter lists despite their straightforward signatures. Use single-line docstrings for these helpers."
+  }
+ ],
+ "request_id": "server-8921-push-d7e4c16c47ee",
+ "seconds": 35.431255643000014,
+ "credits": 67.42596
+}
