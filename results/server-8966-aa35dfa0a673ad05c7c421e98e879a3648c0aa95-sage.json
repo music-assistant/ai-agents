@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "aa35dfa0a673ad05c7c421e98e879a3648c0aa95",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1332,
+   "explanation": "A release-group or release lookup now returns a new database row instead of the provider album. `_get_external_item` then calls `schedule_update_metadata` on that row the first time the release is opened, and on every later open. That starts a full metadata refresh: MusicBrainz linking, the metadata providers, and an `update_item_in_library` MEDIA_ITEM_UPDATED event for an album that is not in the library. The PR description says storing one causes no extra metadata lookups, so this contradicts it.",
+   "principle": "Changes must not send requests to services unless they are needed, and must not signal library events for rows the user did not add. A PR's stated behaviour must match what the code does.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1329,
+   "explanation": "For stored id types, the one-week external-id cache is skipped. If the album that was found already carries a different id of that type, `_store_external_id_find` keeps the album's own id. For example, a Subsonic or Navidrome album may carry another edition's release id. The id that was looked up is then never stored or cached, so every later lookup asks MusicBrainz and the music providers again.",
+   "principle": "Never re-fetch what the cache already holds; a change must not make repeated user actions call a service's API again.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2835,
+   "explanation": "The new private methods `_store_external_id_find` and `_add_outside_library` have multi-line docstrings with parameter lists. The `_store_external_id_find` docstring also describes internals, such as when a row is created and which id is kept.",
+   "principle": "A private method's docstring is one line with no parameter list, and docstrings serve the caller rather than explain internals.",
+   "citation_url": "https://github.com/music-assistant/pr-triage/blob/main/guidelines.md"
+  }
+ ],
+ "request_id": "server-8966-issue-7676582385",
+ "seconds": 183.508112245,
+ "credits": 84.1711
+}
