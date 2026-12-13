@@ -6,42 +6,42 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "A1",
+     "C2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A forced refresh lists the episodes of one podcast, for one user action. That is not a walk of the service's catalogue. The listing needs every episode to sort and page, and it fetched all pages before this PR too. Spotify's pages still go through the etag page cache, which ignores the bypass (allow_bypass=False).",
-    "file": "music_assistant/providers/spotify/provider.py",
-    "line": 2124
-   },
-   {
-    "ids": [
-     "A2",
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The RSS feed is downloaded a second time on a podcast refresh, and on a sync where the episode count changed. That is one extra request to the podcast's own host, once per action, and it doesn't grow with a catalogue. It's worth tidying up but doesn't need to block the PR.",
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "On a refresh, get_provider_item(force_refresh=True) runs get_podcast under the bypass, which downloads the feed (line 136). Then _refresh_podcast_episodes lists the episodes under the bypass, and that downloads the feed again (line 164). On a sync, get_library_podcasts downloads the feed, and when the count changed the bypassed precache downloads it again. That is a repeat download of data just fetched, which the usage policy asks us to avoid.",
     "file": "music_assistant/providers/podcastfeed/__init__.py",
     "line": 164
    },
    {
     "ids": [
-     "A3"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Users see the episode listing of the mapping that _select_provider_id picks. Refreshing that provider's cache is what makes the new episode show up. The precache already used the library ID before this PR, so bypassing it there is correct.",
-    "file": "music_assistant/models/music_provider.py",
-    "line": 2431
+    "reason": "_get_podcast_episodes_data already lists every page on each cache miss (every 12 hours). Under the bypass, the page and meta caches keep allow_bypass=False and are keyed on the etag, so unchanged pages are still served from cache. A forced refresh of one podcast is a single user action and costs no more than an ordinary cache miss.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 2123
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The library episode listing picks its provider with the same _select_provider_id, so the provider that gets refreshed is the one the user's listing reads from. An outdated cache on the other mapping isn't what the library shows.",
+    "file": "music_assistant/controllers/music/media/podcasts.py",
+    "line": 595
    },
    {
     "ids": [
      "B1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "The race is real but narrow: a request has to arrive between the invalidation at line 2418 and the bypassed precache of the same podcast. A later refresh or sync fixes it.",
+    "reason": "The window is only the time between the invalidation and the precache of the same podcast, right after each other in the loop. A request has to land inside it, so this is unlikely in normal use.",
     "file": "music_assistant/models/music_provider.py",
     "line": 2418
    }
@@ -49,14 +49,12 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The library sync dropped only the assembled episode list, so the provider's own episode cache (Spotify, 12 hours) could still hide a new episode.",
+    "point": "The library sync dropped only the assembled episode list. The provider's own episode cache (Spotify, 12 hours) could still hide a new episode.",
     "raised_by": [
      "pullreview-6321922179",
      "review-4905976191"
     ],
-    "settled_by": [
-     "issue-7679945994"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -66,8 +64,15 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This makes new podcast episodes show up right after a refresh or a library sync. The episode list can now be fetched with `force_refresh`, past every cache. \"Refresh item\" on a podcast lists its episodes again. The sync drops each podcast's cached episode list, and when the episode count changed it also gets past the provider's own episode cache. The RSS feed provider downloads its feed again when its episodes are refreshed. The earlier point about the sync path is fixed, and the new paths have good tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
-  "inline": [],
+  "review": "Thanks @marcelveldt! This makes new podcast episodes show up right after a refresh or a library sync. The episode list can be fetched past every cache, \"Refresh item\" on a podcast lists its episodes anew, and the sync drops each podcast's cached list. When the episode count changed, the sync also gets past the provider's own cache. The behaviour is right and well tested. One point on extra load is left.\n\n**Requested changes**\n\n1. [PROBLEM] The Podcast RSS Feed provider now downloads the same feed twice in one action (`music_assistant/providers/podcastfeed/__init__.py:164`). On \"Refresh item\", `get_podcast` under the bypass has just downloaded the feed, and listing the episodes under the bypass downloads it again. On a sync where the episode count changed, `get_library_podcasts` downloads it and the bypassed episode precache downloads it again. Per the [usage policy](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md), data that was just retrieved shouldn't be fetched again. Reuse the feed that was just fetched, for example by skipping the download when the feed was refreshed moments ago.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/podcastfeed/__init__.py",
+    "line": 164,
+    "body": "[PROBLEM] On a refresh, `get_podcast` under the bypass has already downloaded the feed, so this downloads it a second time. On a sync where the episode count changed, `get_library_podcasts` has just downloaded it too. Reuse the feed that was just fetched instead of downloading it again, for example by skipping the download when the feed was refreshed moments ago.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -82,9 +87,9 @@
     "draft": null
    }
   },
-  "summary": "Bugfix for stale podcast episode lists. Only minor points are left, and the earlier sync-path point is fixed."
+  "summary": "One confirmed problem: the RSS feed provider downloads its feed twice on a refresh, and on a sync when the episode count changed. The earlier sync-path point is fixed."
  },
- "request_id": "server-8979-issue-7680429233",
- "seconds": 113.060927714,
- "credits": 54.72646
+ "request_id": "server-8979-push-d6ab6e28cac5",
+ "seconds": 111.597631358,
+ "credits": 59.69138
 }
