@@ -6,14 +6,14 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
+     "B1",
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "True that _drop_pending_step and the power-on of a switched-off target or group members run before the new empty-source check. It only matters when an empty source is transferred to a switched-off target or one with a pending next/previous, an uncommon case that leaves nothing broken: the target keeps its items and its group. The fix this PR is about holds, so the severity is minor, not critical.",
+    "reason": "True that _drop_pending_step and the power-on of a switched-off target or group members run before the new check (only when the transfer would play on the target). But the worst case is a cancelled not-yet-played step or a speaker waking up. The target's queue and grouping stay intact, which is the bug this PR fixes.",
     "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 1545
+    "line": 1547
    }
   ],
   "spec": [],
@@ -26,7 +26,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR stops a transfer from an empty queue from wiping the target's queue and taking the target out of its group. One example is a Google Cast group that plays one of its speakers' queues. `transfer_queue` now raises `QueueEmpty` under the playback locks, before the target is prepared or the queues are handed over. A new test covers this, and the two existing transfer tests now give their source queue an item. The fix is small and in the right place, and the PR says it was tested on a real Cast group in the lab.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR stops a transfer from an empty queue from wiping the target's queue and taking the target out of its group. One example is a Google Cast group that plays the queue of one of its speakers. `transfer_queue` now raises `QueueEmpty` under the playback locks, before the target is prepared or the queues are handed over. A new test covers this, and the existing transfer tests now give their source queue an item. The PR says it was tested in the lab on a real Cast group.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -42,9 +42,9 @@
     "draft": null
    }
   },
-  "summary": "A small, correct fix that stops a transfer from an empty queue from clearing the target. The one point found is minor, so nothing needs to change."
+  "summary": "A small, correct fix with a test. The only finding (the check runs after the target's pending step is dropped and a switched-off target is powered on) is minor, and the lab test on real hardware is confirmed in the PR description."
  },
- "request_id": "server-8948-issue-7672875071",
- "seconds": 34.407033975999994,
- "credits": 20.60922
+ "request_id": "server-8948-refresh-59d8278d4bbf-2612131315",
+ "seconds": 25.669290516000004,
+ "credits": 19.2586
 }
