@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "02d63680e9ba50c9970c03d5b5e708d8defca56e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The README sentence is loose wording in developer docs. AirPlay pushes its normal start volume only when it owns the control. A latched mute and the native start level are separate paths already explained in the stream code and the AirPlay README, and nothing behaves differently.",
+    "file": "music_assistant/providers/airplay/stream.py",
+    "line": 488
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This moves the check for whether an output handles its own volume and mute into the player model (`output_owns_volume` and `output_owns_mute`). The announcements, AirPlay and Sendspin now all use it in place of three separate copies, and the rule has tests on the player model. I checked the new shared check against the old ones. They give the same answers for native, fake and none controls. The only new case is Sendspin counting a bridge that rides on its own output, which is what the shared rule intends.\n\nThis looks good, and a maintainer will take it from here. AirPlay and Sendspin are player providers, so a quick check on a real AirPlay receiver is still needed before merge.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay receiver",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A refactor that brings three volume and mute ownership checks into one shared check. It behaves the same as before, with only a minor README wording point, and still needs a test on a real AirPlay receiver."
+ },
+ "request_id": "server-8963-issue-7675419550",
+ "seconds": 25.486518637000017,
+ "credits": 17.75658
+}
