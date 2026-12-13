@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The release browse goes to the project's own MusicBrainz mirror through the throttled client, not to a music service's catalogue. It is cached for a week and capped at DISCOGRAPHY_RELEASE_MAX_PAGES (10), the same cap as the existing release-group browse. The scroll-paging rule is for music-service listings.",
+    "reason": "The browse goes to the project's own MusicBrainz mirror, not a music service. It is capped at 10 pages, throttled and cached for a week, like the existing release-group browse (DISCOGRAPHY_MAX_PAGES). The earlier review of this head already accepted that this load is bounded.",
     "file": "music_assistant/providers/musicbrainz/provider.py",
     "line": 892
    },
@@ -18,9 +18,9 @@
     "ids": [
      "A2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The costly loops already yield: the release parse loop and the per-album copy loop both call asyncio.sleep(0). The grouping loop only does a dict setdefault/append per release, which is trivial even for 1,000 releases.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This loop only does dict appends over at most 1,000 releases (10 pages of 100), which takes far too little time to hold the event loop. The parse loop above it and the per-album loop below it both already yield.",
     "file": "music_assistant/controllers/music/media/artists.py",
     "line": 2454
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Iterable is imported at module scope on line 7, and the PR also adds it to the TYPE_CHECKING import.",
+    "reason": "Iterable is already imported at module level on line 7, so adding it to the TYPE_CHECKING import is redundant.",
     "file": "music_assistant/controllers/music/media/albums.py",
     "line": 104
    },
@@ -38,35 +38,35 @@
     "ids": [
      "A4",
      "A5",
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_discography_listing and _add_release_group_copies are private, but their docstrings run to several lines and one lists its parameters. The team's style asks for one-line private docstrings.",
+    "reason": "The new private helpers _discography_listing and _add_release_group_copies have multi-line docstrings, and one has a parameter list. That is a style point only.",
     "file": "music_assistant/controllers/music/media/artists.py",
-    "line": 2432
+    "line": 2429
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "discography_count() should not run the MusicBrainz release browse and build copies just to count.",
+    "point": "discography_count() should not run the MusicBrainz release browse and build copies just to return a count.",
     "raised_by": [
-     "pullreview-6321666245",
      "review-4905747273"
     ],
     "settled_by": [
+     "review-4905769394",
      "review-4905781929"
     ],
     "status": "addressed"
    },
    {
-    "point": "The release parse loop in browse_release_links_by_artist should yield to the event loop on each release.",
+    "point": "The release parse loop in browse_release_links_by_artist should yield with await asyncio.sleep(0).",
     "raised_by": [
-     "pullreview-6321666245",
      "review-4905747278"
     ],
     "settled_by": [
+     "review-4905769488",
      "review-4905782060"
     ],
     "status": "addressed"
@@ -78,7 +78,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This reads the streaming-service links that MusicBrainz holds for an artist's official releases, in one throttled browse that is cached for a week. A discography release that isn't in the library then gets a mapping to the user's own music service, without asking any music service. Both earlier requested changes are fixed: the count path skips the copies, and the release parse loop yields to the event loop on each release. The page cap and the caching keep the load on the mirror bounded.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This reads the streaming-service links that MusicBrainz holds for an artist's official releases. It uses one browse that is capped, throttled and cached for a week. A discography release that isn't in the library then gets a link to the user's own account on that music service, and no music service is queried. Both earlier requested changes are still fixed: the count path skips the copies, and the release parse loop yields on each release. The tests cover the new browse and the copies.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -94,9 +94,9 @@
     "draft": null
    }
   },
-  "summary": "Only minor style points remain, and both earlier requested changes are fixed. The PR is almost ready."
+  "summary": "The two earlier points are fixed, and only small style points remain. Nothing needs to change before merge."
  },
- "request_id": "server-8975-push-0a35e3e3bde0",
- "seconds": 73.99245913799999,
- "credits": 41.21716
+ "request_id": "server-8975-refresh-0a35e3e3bde0-2612132234",
+ "seconds": 91.60316945199997,
+ "credits": 49.55162
 }
