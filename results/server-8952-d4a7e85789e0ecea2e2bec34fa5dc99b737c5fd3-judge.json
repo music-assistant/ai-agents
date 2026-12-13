@@ -1,0 +1,69 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d4a7e85789e0ecea2e2bec34fa5dc99b737c5fd3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`on_config_updated()` awaits `_connect()` directly (line 150). It runs from the config-save and setup-flow commands (`config_changes.py:80/127`, `flows.py:713`), inside the context of the user who saved. `_connect()` then starts the idle loop with `create_task` at line 284 outside `system_auth_context()`, so that loop keeps the saving user's context. This is the same problem the PR fixes for the reconnect timer. Only the timer path is wrapped and tested.",
+    "file": "music_assistant/providers/mpd/player.py",
+    "line": 284
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Test on real Sonos, Snapcast and Samsung WAM hardware.",
+    "raised_by": [
+     "pullreview-6316315609"
+    ],
+    "settled_by": [
+     "issue-7663411658",
+     "issue-7663411931"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7663411658"
+   ]
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This PR makes speaker-side work in Snapcast, Sonos, Samsung WAM and MPD run as the server instead of as the user whose command started the connection, the same way AirPlay already works. Each change is small, uses the existing `system_auth_context()` helper and comes with a focused test. The Snapcast, Sonos and Samsung WAM changes cover the paths they target. One MPD connect path is still open.\n\n**Requested changes**\n\n1. [PROBLEM] MPD: only the reconnect timer is wrapped (`music_assistant/providers/mpd/player.py:185`). `on_config_updated()` awaits `_connect()` directly, and that runs inside the config-save and setup-flow commands. So the idle loop started at `music_assistant/providers/mpd/player.py:284` still keeps the context of the user who saved the config. Wrap that `create_task(self._idle_loop())` in `system_auth_context()`, as the Sonos listener does. Then every path into `_connect()` is covered, and the wrapper in `reconnect()` is no longer needed.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/mpd/player.py",
+    "line": 185,
+    "body": "[PROBLEM] This covers only the timer path. `on_config_updated()` (line 150) awaits `_connect()` directly from the config-save and setup-flow commands, so the idle loop started at line 284 still runs as the user who saved. Wrap the `self.mass.create_task(self._idle_loop())` at line 284 in `system_auth_context()` instead, as the Sonos listener does. That covers every connect path.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos or Samsung WAM speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the MPD idle loop still keeps the user's context when a config save reconnects the player. Otherwise the changes look correct and have tests, and Snapcast and MPD passed the hardware lab."
+ },
+ "request_id": "server-8952-issue-7663413938",
+ "seconds": 165.073104788,
+ "credits": 71.54372
+}
