@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b5e2cb7ad1975399c162e36ad7f40a0caaa67253",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/qqmusic/parsers.py",
+   "line": 259,
+   "explanation": "No playlist is marked editable, including playlists created by the authenticated user. The playlist controller rejects additions and removals when `is_editable` is false, making the advertised editing features unusable; set it based on verified ownership."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 650,
+   "explanation": "Adding an album or playlist resolves every nonnumeric track MID through a separate song-detail request, so one action generates requests proportional to the number of tracks. Preserve the numeric song ID and type during parsing or use a bounded batch lookup instead."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 816,
+   "explanation": "Acquiring the throttler before the semaphore lets requests consume rate-limit slots and then queue behind slow calls. Those queued requests can start together or during a newly imposed cooldown; acquire the semaphore first and pass through the throttler immediately before sending."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 792,
+   "explanation": "The credential check is marked successful before either the expiry check or refresh completes. Concurrent requests can therefore use expired credentials during refresh, and a failed check suppresses retries for five minutes; update the timestamp only after successful validation or refresh."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/parsers.py",
+   "line": 175,
+   "explanation": "The track parser discards QQ's `index_cd` and `index_album` fields, leaving album tracks without disc and track numbers. Populate both fields so the album controller can preserve ordering and match tracks by position."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 402,
+   "explanation": "Both artist tracks and top tracks call the same song-list endpoint with identical arguments and separate caches. Use an actual popularity-ranked endpoint or ordering for top tracks, or stop advertising that feature if QQ cannot distinguish it."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 481,
+   "explanation": "The library artist, track, album and playlist loops process entire pages without a suspending await per item. Add `await asyncio.sleep(0)` in each loop as required by the repository's event-loop standard; yielding an item does not guarantee the consumer suspends."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 620,
+   "explanation": "The playlist parsing loop processes up to 200 SDK models synchronously without yielding to the event loop. Add a cooperative suspension per item to avoid delaying audio playback."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/setup_flow.py",
+   "line": 52,
+   "explanation": "The private QR helpers use multiline docstrings with parameter lists. Reduce these to single-line descriptions following the project's private-helper documentation convention."
+  }
+ ],
+ "request_id": "server-8921-push-b5e2cb7ad197",
+ "seconds": 32.382094569,
+ "credits": 57.85132
+}
