@@ -11,9 +11,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Unloading any startup provider (a settings reload or unload_provider_with_error) calls gc.unfreeze() and nothing freezes again. After that, collections behave as they did before this PR until the next restart. It's a limit on the benefit, not a regression.",
+    "reason": "Unloading any startup provider clears the frozen set and calls gc.unfreeze(), and nothing freezes again. A routine settings save reloads the provider, so the shorter pauses are gone until the next restart. Freezing again later would be nice to have but isn't needed for merge. The cited standard is not a recorded project rule.",
     "file": "music_assistant/mass.py",
-    "line": 1495
+    "line": 1491
    },
    {
     "ids": [
@@ -21,7 +21,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This call runs once, at startup, right after a full gc.collect() that costs far more. Counting the frozen list is a cheap walk and never happens during playback.",
+    "reason": "_freeze_startup_objects runs once at startup, right after a full gc.collect() that already walks every object. Counting the frozen objects once more costs nothing noticeable and is not on a hot path.",
     "file": "music_assistant/mass.py",
     "line": 2052
    },
@@ -29,28 +29,30 @@
     "ids": [
      "C2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The test uses a real sleep and real perf_counter timing. A runner that stalls 50 ms between the gen-0 start and stop calls would fail the young max_ms assertion. Unlikely, but possible.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The short collection is two back-to-back calls with no sleep between them. It would only cross the 50 ms threshold if the runner stalled for 50 ms, and the long one only needs to be at least the slept time, which is not a realistic way to flake.",
     "file": "tests/providers/profiler/test_profiler.py",
-    "line": 311
+    "line": 312
    }
   ],
   "spec": [],
   "human_points": [],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-7671390260"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This freezes the objects that exist once the server has started, so full garbage collections only walk what was created since. Unloading a startup provider unfreezes them again so its cycles still get cleaned up. The Profiler now times every collection per generation and keeps a list of the long pauses. The change is small and the tests cover it.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This leaves the objects that exist once the server has started out of garbage collection, so a full collection only walks what was created since. Unloading a provider that was loaded at startup gives those objects back so its cycles are still cleaned up. The Profiler now times every collection per generation and lists the long pauses. The change is small, the tests cover it, and the lab gate passed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "",
-   "bugfix": false,
+   "bugfix": true,
    "breaking": false,
    "held": false,
    "board": {
@@ -60,9 +62,9 @@
     "draft": null
    }
   },
-  "summary": "A clean maintenance change that shortens garbage collection pauses; only minor points remain and nothing needs to change."
+  "summary": "A small, well-tested change that shortens garbage collection pauses. The only confirmed point is minor: the benefit ends when a startup provider is reloaded."
  },
- "request_id": "server-8957-issue-7671348023",
- "seconds": 52.41117824000003,
- "credits": 25.29822
+ "request_id": "server-8957-issue-7671467990",
+ "seconds": 41.456071198000004,
+ "credits": 23.27968
 }
