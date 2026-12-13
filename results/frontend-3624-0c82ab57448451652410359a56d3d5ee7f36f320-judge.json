@@ -6,23 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "configFieldKind gives entries with options the select or expanded_options kind, and hasNoOtherChoice already excludes expanded_options and multi_value. A slider, action or other control rarely carries options, so this is defensive hardening with no plausible case in normal use. The hint row is already limited to the select kind.",
-    "file": "src/views/settings/ConfigEntryField.vue",
-    "line": 291
-   },
-   {
-    "ids": [
      "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "A disabled dropdown can't be opened, and fixedChoiceReason returns undefined when reasons differ or are missing, so no reason shows. This is a UX nicety, not a defect.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The lock can only reach a field that has options and is neither multi_value nor expanded_options, which is the 'select' kind. The kinds checked before it (action, slider, boolean, secret, folder, pairing code, Home Assistant pickers) don't come with a list of options in normal use. No real entry would be wrongly disabled.",
     "file": "src/helpers/config_field.ts",
-    "line": 180
+    "line": 163
    },
    {
     "ids": [
@@ -30,28 +20,42 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Exactly one box is ticked as the template asks. Enhancement would fit the visible settings change better than maintenance, but that only affects how the release notes are grouped.",
-    "file": "src/views/settings/ConfigEntryRow.vue",
-    "line": 85
+    "reason": "Users see a visible change in settings, but the PR is ticked as Maintenance / chore and not Enhancement. That only affects which release-notes section it lands in.",
+    "file": "src/views/settings/ConfigEntryField.vue",
+    "line": 291
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "fixedChoiceReason returns undefined when the reasons differ. The dropdown is now locked, so those reasons can't be read anywhere. This is rare and only a nice-to-have.",
+    "file": "src/helpers/config_field.ts",
+    "line": 180
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Clearing a stored value that is no longer allowed left a blank, disabled dropdown; show the default when the field is locked with no value.",
+    "point": "Clearing a value that is no longer allowed left a blank, disabled dropdown; show the default instead.",
     "raised_by": [
      "pullreview-6319479791",
      "review-4903754899"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "issue-7671552325"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Add before and after screenshots of the UI change, including one at phone width.",
+    "point": "Add before and after screenshots, including one at phone width.",
     "raised_by": [
      "pullreview-6319479791"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "issue-7671552325"
+    ],
     "status": "addressed"
    }
   ],
@@ -61,7 +65,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This shows a single-value settings dropdown as a disabled field holding its fixed value when only one option can be picked, such as an AirPlay player's playback method. It also hides the default tag and the clear button, and adds a short reason below the field when all unavailable options share one. A stored value that is no longer allowed keeps the field editable. The earlier points are fixed: a cleared value now shows the default instead of a blank field, and the description has before and after screenshots. The helpers are small and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When only one option can be picked, a settings dropdown now shows as a disabled field holding its fixed value, such as an AirPlay player's playback quality and method. The default tag and the clear button are hidden. When all unavailable options give the same reason, it shows below the field. A stored value that is no longer allowed keeps the field editable. The earlier points are fixed: a cleared value now shows the default, and the description has before and after screenshots. The helpers are small and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -77,9 +81,9 @@
     "draft": null
    }
   },
-  "summary": "Small settings UI change that locks dropdowns with only one possible value. Both earlier points are fixed and only minor notes remain."
+  "summary": "A small, well-tested settings UI change that locks single-choice dropdowns; the earlier points are fixed and only minor points remain."
  },
- "request_id": "frontend-3624-push-0c82ab574484",
- "seconds": 46.28958805900001,
- "credits": 32.08062
+ "request_id": "frontend-3624-issue-7672593204",
+ "seconds": 44.116293764000005,
+ "credits": 28.18964
 }
