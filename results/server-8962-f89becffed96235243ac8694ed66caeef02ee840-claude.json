@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f89becffed96235243ac8694ed66caeef02ee840",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2088,
+   "explanation": "`refresh_item` calls `get_provider_item(..., force_refresh=True)` twice, once in the provider loop at line 2051 and again here. Each call now downloads and parses the whole RSS feed, so one \"Refresh item\" fetches the feed twice. That is wasteful for large feeds.",
+   "fix": "Accept it, or skip the second download when the feed was already refreshed moments ago."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/__init__.py",
+   "line": 146,
+   "explanation": "If the feed can't be reached during a refresh, `refresh_cached_podcast` raises ProviderUnavailableError. `get_provider_item` lets that through, since it only catches MediaNotFoundError, so the refresh fails. Before this change it served the cached feed.",
+   "fix": "Catch ProviderUnavailableError here and keep the current `parsed_podcast`, logging at debug level."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change is confined to the podcastfeed provider. BYPASS_CACHE is True only inside `handle_refresh(True)`. `get_provider_item` resets it to its own `force_refresh` value, and that value is False for the metadata podcast lookup in `_update_podcast_metadata`. So only explicit refreshes download the feed.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1526
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is small and correct, and it comes with focused tests. Two minor points: a refresh downloads the feed twice, and a refresh fails when the feed is unreachable instead of serving the cached copy.",
+ "request_id": "server-8962-push-f89becffed96",
+ "seconds": 87.350719314,
+ "credits": 44.36114
+}
