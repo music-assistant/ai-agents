@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers `_feed` and `_provider` sit above the public tests. The repo standard puts private code at the bottom. This is only a style point.",
+    "reason": "The private helpers sit above the public tests, against the repo's public-first file structure; it is style only.",
     "file": "tests/providers/podcastfeed/test_refresh.py",
     "line": 12
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`refresh_item` calls `get_provider_item(force_refresh=True)` once in the provider loop and once more at line 2088, so one refresh downloads the feed twice. That is one extra fetch of a single RSS feed per user action. It is wasteful but not a catalogue walk.",
+    "reason": "refresh_item calls get_provider_item with force_refresh=True in the provider loop and again after it, so with this change the feed is downloaded twice per refresh. It is only wasteful and happens only on an explicit user action.",
     "file": "music_assistant/controllers/music/controller.py",
     "line": 2088
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`refresh_cached_podcast` raises ProviderUnavailableError when the feed can't be reached. `get_provider_item` only suppresses MediaNotFoundError, so the refresh now fails with an error instead of serving the cached feed. The library sync already behaves this way. Showing an error on an explicit refresh during an outage is acceptable.",
+    "reason": "refresh_cached_podcast raises ProviderUnavailableError when the feed can't be reached, and get_provider_item only suppresses MediaNotFoundError. An explicit refresh during a feed outage now shows an error instead of the stored feed. That is an acceptable outcome for a user-triggered refresh, and the library sync does the same.",
     "file": "music_assistant/providers/podcastfeed/__init__.py",
     "line": 146
    }
@@ -43,7 +43,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @balloobbot! This makes \"Refresh item\" on a Podcast RSS Feed podcast download the feed again, so new episodes show up right away instead of after the next library sync. The new code only runs when the cache bypass is set, which happens on an explicit refresh, so normal lookups and the metadata update still use the stored feed. Tests cover both the refresh and the normal lookup.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @balloobbot! This makes \"Refresh item\" on a Podcast RSS Feed podcast download the feed again, so new episodes show up right away instead of after the next library sync. The download only happens when the cache is bypassed, which is the case for an explicit refresh. Normal lookups and the metadata update still use the stored feed. Tests cover both the refresh and the normal lookup.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "A small bug fix to the podcastfeed provider that makes an explicit refresh download the RSS feed again. Only minor points were found, and there are no requested changes."
+  "summary": "A small, tested bug fix that makes refresh download the RSS feed again; only minor points remain."
  },
- "request_id": "server-8962-push-f89becffed96",
- "seconds": 50.177767249,
- "credits": 30.66814
+ "request_id": "server-8962-refresh-f89becffed96-2612131532",
+ "seconds": 47.013153364000004,
+ "credits": 33.6227
 }
