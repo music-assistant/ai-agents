@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d6ab6e28cac53a0131047687f94816e618e90506",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2418,
+   "explanation": "The sync drops a podcast's cached episode list before it re-fetches the episodes past the provider cache (line 2431). When the episode count changed, an episode request that lands between the two rebuilds the list from the outdated provider cache (Spotify keeps it 12 hours) and keeps that list for 15 minutes, so the new episode stays hidden.",
+   "fix": "Drop the cached list after the episode precache, or call it again after the precache when the episode count changed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`episodes()` gains only an optional `force_refresh` that defaults to False. Its only callers are the `podcast_episodes` API command and `_refresh_podcast_episodes`, so existing calls behave as before.",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 203
+  },
+  {
+   "fact": "The cached probed durations read during the bypassed episode precache are stored as persistent, so `cache.get` does not bypass them and they survive the forced refresh.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 655
+  },
+  {
+   "fact": "A refresh of a podcast catches episode fetch failures with REFRESH_FETCH_ERRORS and logs them, so a feed that fails to list its episodes no longer stops the refresh.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3804
+  },
+  {
+   "fact": "`handle_refresh` resets the bypass flag on exit, so the bypass for a changed episode count stays limited to that one podcast's episode precache in the sync loop.",
+   "file": "music_assistant/controllers/cache/controller.py",
+   "line": 424
+  }
+ ],
+ "unread": [],
+ "summary": "The refresh and sync paths now get past both caches, and tests cover them; the earlier point about the provider's episode cache is settled. One minor ordering issue is left in the sync, and no schema bump is needed: the new API option is used only by the bundled frontend.",
+ "request_id": "server-8979-issue-7680429233",
+ "seconds": 108.49298693700001,
+ "credits": 61.32694
+}
