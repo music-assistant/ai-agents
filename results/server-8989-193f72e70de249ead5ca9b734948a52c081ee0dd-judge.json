@@ -1,0 +1,82 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "193f72e70de249ead5ca9b734948a52c081ee0dd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private `_schedule_stop_before_next_item` has a multi-line docstring with `:param:` lines. The team's guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/player_queues/sleep_timer.py",
+    "line": 209
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The one-line docstring of the private `_update_player_sleep_timer` became a multi-line one. The guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/player_queues/sleep_timer.py",
+    "line": 187
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is real but only happens with a one-item queue on Repeat All, which is rare. In that case the early stop is skipped and the speaker starts the track again for a moment. Then the existing started-over fallback stops it (sleep_timer.py:136-144), which is how it behaved before this PR. Nothing breaks, and adding Repeat All to the check would wrongly stop multi-item queues early.",
+    "file": "music_assistant/controllers/player_queues/sleep_timer.py",
+    "line": 227
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "next_item_id_enqueued still names the current track after the speaker moved on to it, so the speaker is stopped 1.5 s early with no next track held.",
+    "raised_by": [
+     "pullreview-6322728935",
+     "review-4906694290"
+    ],
+    "settled_by": [
+     "review-4906717030"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This stops a speaker that already holds its next track 1.5 s before the end of the sleep timer's target track, so it no longer plays a second or two of the next track. The old stop, when the speaker reports the next track, stays as a fallback. The earlier point is fixed: the early stop now only applies while the speaker still holds a next track, or the same track on repeat-one (`music_assistant/controllers/player_queues/sleep_timer.py:223-229`).\n\n**Requested changes**\n\nNone, this looks good. A maintainer will take it from here.\n\nThis still needs a test on a real speaker that takes its next track ahead of time (DLNA, Chromecast, Sonos and the like).",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker that queues its next track, such as DLNA, Chromecast or Sonos",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "There are only minor docstring and edge-case points, and the earlier problem is fixed. It needs a test on a real speaker that takes its next track ahead of time."
+ },
+ "request_id": "server-8989-issue-7682133040",
+ "seconds": 78.43628741200001,
+ "credits": 35.77028
+}
