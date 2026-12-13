@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "83071b3b32e6cf49ea661911fbbd93d0346f9600",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/sleep_timer.py",
+   "line": 223,
+   "explanation": "`next_item_id_enqueued` is only cleared when a new session opens, so after the player moves on to the track it was handed, it still names that track. A sleep timer set before the following track is handed over is then also timed on a player that holds no next track, and that track loses its last 1.5 s for no reason.",
+   "fix": "Also skip the timed stop when `next_item_id_enqueued` equals the target's `queue_item_id`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/sleep_timer.py",
+   "line": 208,
+   "explanation": "The docstring of the private method `_schedule_stop_before_next_item` has several lines and a parameter list. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten it to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_update_player_sleep_timer` now also times a stop, and all four of its callers are in sleep_timer.py. The timer callback checks again that the queue still plays the target (`_sleep_timer_expires_at`) and is not held by an announcement, so a timer left over after a pause, a skip or a removed queue does nothing.",
+   "file": "music_assistant/controllers/player_queues/sleep_timer.py",
+   "line": 234
+  },
+  {
+   "fact": "A stop on an item whose target is its full duration already moves the idle queue to the next item at its start, so the early stop lands in the existing end-of-queue path.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 700
+  }
+ ],
+ "unread": [],
+ "summary": "The early stop for players that already hold their next track looks correct and is well tested. Two optional points: the timer is also set on a player whose handed-over track is already playing, and one docstring is too long.",
+ "request_id": "server-8989-issue-7681950797",
+ "seconds": 125.514185511,
+ "credits": 50.02072
+}
