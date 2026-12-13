@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ea34692cf0401eb7ffbf9796f1e7949fb12e512a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 897,
+   "explanation": "This loop parses up to 1,000 releases and their URL relations without yielding, contrary to the repository's event-loop requirements. Add `await asyncio.sleep(0)` per entry or move the parsing to a worker thread."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 793,
+   "explanation": "`discography_count()` calls `discography(limit=0)`, so a count-only request now fetches up to ten additional MusicBrainz pages and builds mappings for every external album just to discard them. Separate listing assembly from enrichment so counting skips the release-link browse entirely."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 2389,
+   "explanation": "The new private method has a multiline docstring with a parameter list. Reduce it to a single-line summary following the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 104,
+   "explanation": "`Iterable` is already imported from `collections.abc` at module scope on line 7. Remove the redundant type-checking import."
+  }
+ ],
+ "request_id": "server-8975-issue-7678429013",
+ "seconds": 32.088485377,
+ "credits": 153.30028
+}
