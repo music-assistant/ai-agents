@@ -6,32 +6,35 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The header Row is fixed at 56 dp. titleMedium (24sp line) plus bodySmall (16sp line) is about 40 dp at 1.0x and about 60 dp at 1.5x font scale, so the subtitle is clipped for users with large accessibility fonts.",
+    "reason": "RowWithTitle still uses .height(56.dp) for the header Row. With large accessibility fonts, a titleMedium line plus a bodySmall line can be taller than 56 dp and the subtitle gets clipped. The same point was raised earlier on this same head commit.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/CategoryRow.kt",
     "line": 404
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The header's fixed 56 dp height clips the subtitle with large accessibility fonts; use heightIn(min = 56.dp).",
+    "raised_by": [
+     "pullreview-6322585550",
+     "review-4906572345"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @formatBCE! This decodes the optional `subtitle` the server sends on recommendation folders, carries it through `RecommendationFolder` and `ItemCategory`, and shows it as one muted line under the Discover row title, so the app now matches the web view. The title now also gives way to the row actions. Tests cover decoding, blank subtitles and the layout, and the docs are updated. One layout change is needed.\n\n**Requested changes**\n\n1. [PROBLEM] The row header still has a fixed height of 56 dp (`CategoryRow.kt:404`). A title and a subtitle together need about 60 dp at a 1.5x system font scale, so the subtitle is clipped or hidden for users with large accessibility fonts. Use a minimum height instead (`heightIn(min = 56.dp)`, which also needs its import).",
-  "inline": [
-   {
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/CategoryRow.kt",
-    "line": 331,
-    "body": "[PROBLEM] This two-line title sits in the header `Row` with `.height(56.dp)` (line 404). At larger system font sizes, the title and subtitle need more than 56 dp, so the subtitle gets clipped. Use `.heightIn(min = 56.dp)` there, and import `androidx.compose.foundation.layout.heightIn`, so the header can grow.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @formatBCE! This decodes the optional `subtitle` the server sends on recommendation folders, carries it on `RecommendationFolder` and `ItemCategory`, and shows it as one muted line under the Discover row title, as the web view does. Long titles now end in an ellipsis instead of pushing the row actions aside. Tests cover decoding, blank subtitles and the layout, and the docs are updated. The change is clean; one earlier layout point is still open.\n\n**Requested changes**\n\n1. [PROBLEM] The row header still has a fixed height of 56 dp (`CategoryRow.kt:404`), so with large accessibility fonts the subtitle is clipped or hidden. This was requested earlier and is still open: use `heightIn(min = 56.dp)` so the header can grow.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -46,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "Adds Discover row subtitles for parity with the web view. One problem: the fixed 56 dp header clips the subtitle at large font sizes."
+  "summary": "Adds recommendation row subtitles on Discover. One earlier point is still open: the fixed 56 dp header clips the subtitle with large fonts."
  },
- "request_id": "mobile-app-1558-push-97b50e9004b5",
- "seconds": 38.18461055999998,
- "credits": 24.09878
+ "request_id": "mobile-app-1558-refresh-97b50e9004b5-2612132225",
+ "seconds": 33.09411008400001,
+ "credits": 21.61566
 }
