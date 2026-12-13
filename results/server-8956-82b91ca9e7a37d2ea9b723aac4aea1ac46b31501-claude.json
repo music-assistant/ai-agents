@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "82b91ca9e7a37d2ea9b723aac4aea1ac46b31501",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2814,
+   "explanation": "CUE sheets are passed a prev_checksum in the 'version:checksum' form (line 1732), while item.checksum is the raw file checksum. The two never match, so an unchanged CUE sheet still has its artwork dropped and rebuilt on a full re-read. This is the old behavior, not a regression.",
+   "fix": "Compare against cue_metadata_checksum(item.checksum) for CUE items, or leave it as is."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The changed check only decides whether image cache entries are dropped inside the local files provider. When prev_checksum equals item.checksum, the versioned image path is the same as the current one, so no stale entry can be left behind. Artwork from changed folder images is still dropped without condition in the metadata-file path.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2045
+  }
+ ],
+ "unread": [],
+ "summary": "A small, correct change: unchanged files read again in a full re-read keep their cached artwork, and a test covers it. The only point is minor: unchanged CUE sheets still lose their cached artwork, as they did before.",
+ "request_id": "server-8956-push-82b91ca9e7a3",
+ "seconds": 70.66164450699998,
+ "credits": 31.74096
+}
