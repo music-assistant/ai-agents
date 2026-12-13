@@ -8,31 +8,31 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This needs an available mapping whose account is missing from the provider list, which is rare in normal use. The fallback to the service's other account (providerDetails(providerDomain)) was there before this PR.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemMetadata.kt",
-    "line": 191
-   },
-   {
-    "ids": [
-     "A2"
-    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers mapping and sources sit above the public tests. The guidelines count that as a minor style point.",
-    "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/item/ItemSourceNamesTest.kt",
-    "line": 10
+    "reason": "The comment still says the audiobook time stays on its own line so it never wraps between the music services, but the services no longer share that line; the time now simply follows the separate source line.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemMetadata.kt",
+    "line": 121
    },
    {
     "ids": [
      "C1"
     ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs an available mapping for an account that is missing from the provider list. That is not a normal state, because the list holds every configured provider. The fallback from account to service name was already there before this PR and is unchanged.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/provider/ProviderViewModel.kt",
+    "line": 39
+   },
+   {
+    "ids": [
+     "C2"
+    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The services are no longer in the facts line, so 'never wraps between them' is out of date.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemMetadata.kt",
-    "line": 121
+    "reason": "The private mapping and sources helpers sit above the public test methods, which the review guidelines flag as a minor style point.",
+    "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/item/ItemSourceNamesTest.kt",
+    "line": 10
    }
   ],
   "spec": [],
@@ -49,64 +49,72 @@
     "status": "addressed"
    },
    {
-    "point": "A person should check the UI and attach a screenshot or video, including an album with two services.",
+    "point": "A person should check the UI and attach a screenshot or video.",
     "raised_by": [
-     "issue-7676132266",
+     "issue-7676132266"
+    ],
+    "settled_by": [
+     "pullreview-6322464837"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a fallback to all available mappings when every one has in_library false, with a test for that case.",
+    "raised_by": [
      "pullreview-6322464837"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Add tests for the source selection in sourceNames.",
+    "point": "Replace the hard-coded 'First\u2026' with a localized plural such as 'First +2'.",
     "raised_by": [
-     "pullreview-6321195072",
+     "pullreview-6322464837"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "'Source:' is singular while the expanded line can list several accounts.",
+    "raised_by": [
+     "pullreview-6322464837"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Attach a screenshot of an album with two services, since the line applies to every library item.",
+    "raised_by": [
+     "pullreview-6322464837"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Give the clickable source line an onClickLabel for TalkBack and VoiceOver.",
+    "raised_by": [
+     "pullreview-6322464837"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Update the KDoc of sourceNames and ItemFacts and the facts-line description in .claude/architecture.md.",
+    "raised_by": [
+     "pullreview-6322464837"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Make sourceNames testable and add tests for its selection logic.",
+    "raised_by": [
      "review-4905317049"
     ],
     "settled_by": [
      "review-4905430387"
     ],
     "status": "addressed"
-   },
-   {
-    "point": "Fall back to all available mappings when every one has in_library false, and add a test for that case.",
-    "raised_by": [
-     "pullreview-6322464837"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Use a localized plural such as 'First +2' instead of the hard-coded ellipsis.",
-    "raised_by": [
-     "pullreview-6322464837"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "The label 'Source:' is singular while the expanded line lists several accounts.",
-    "raised_by": [
-     "pullreview-6322464837"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "The clickable source line needs an onClickLabel (expand or collapse) for screen readers.",
-    "raised_by": [
-     "pullreview-6322464837"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Update the KDoc of sourceNames and ItemFacts, and the facts-line description in .claude/architecture.md.",
-    "raised_by": [
-     "pullreview-6322464837"
-    ],
-    "settled_by": [],
-    "status": "open"
    }
   ],
   "hardware": {
@@ -115,7 +123,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @ProjectProcrastinator! This PR moves the accounts that hold a library item onto their own Source/Sources line, below the publisher. It prefers accounts confirmed to have the item in their library, then accounts with unknown status, and then all available accounts when every account removed the item. With several accounts, the line shows the first name and a localized count, and a tap expands it, with an accessibility label. The selection logic has tests, including the case where every account removed the item.\n\n**Requested changes**\n\nNo code changes are needed. The latest commit appears to cover the points from formatBCE's review. They stay open until formatBCE confirms them. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @ProjectProcrastinator! This PR moves the accounts that hold a library item onto their own Source/Sources line, below the publisher. It prefers accounts confirmed to have the item in their library, then accounts with unknown status, and then all available accounts when every account has removed it. With several accounts, the line shows the first name and a localized count, and a tap expands it, with an accessibility label. The selection logic has focused tests. The change is small and uses data the app already has.\n\n**Requested changes**\n\nNo code changes are needed. The points from formatBCE's review stay open until formatBCE confirms them. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -131,9 +139,9 @@
     "draft": null
    }
   },
-  "summary": "Only minor points remain, and no code changes are needed. The maintainer's earlier review points appear fixed in the latest commit but wait for his confirmation."
+  "summary": "A small, well-tested change to how an item's source accounts are shown; only minor style points remain. The maintainer's review points still need confirming."
  },
- "request_id": "mobile-app-1545-push-0c104962fd8e",
- "seconds": 50.63585645600003,
- "credits": 29.98458
+ "request_id": "mobile-app-1545-refresh-0c104962fd8e-2612132318",
+ "seconds": 59.46688954700001,
+ "credits": 39.233
 }
