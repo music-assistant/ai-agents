@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "867248897a061ffead6bf844f431f3084bdc1f32",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemMetadata.kt",
+   "line": 168,
+   "explanation": "The new rule for picking sources (prefer `inLibrary == true`, otherwise fall back to `null`, never use `false`) has no tests. It lives in a private extension, so a later change could quietly hide every source again, or show accounts that don't have the item in their library.",
+   "fix": "Move `sourceNames` into a small internal function and add a few cases next to `LibraryMembershipTest`: some mappings true, only null ones, and a mix of false and null."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemMetadata.kt",
+   "line": 147,
+   "explanation": "The collapsed line has no click label and shows only the first name with \"\u2026\". A screen reader user hears \"Button\" with no hint that tapping shows more sources.",
+   "fix": "Pass `onClickLabel` to `clickable`, for example a 'Show all sources' or 'Show fewer' string."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemMetadata.kt",
+   "line": 117,
+   "explanation": "The comment still says the audiobook time goes on its own line so it never wraps between the music services. The services now have their own line too, so the reason it gives no longer fits.",
+   "fix": "Change it to say the time follows the source line, or remove it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`sourceNames` and `FactText` are private to `ItemMetadata.kt`. `FactText` gets a new modifier parameter that defaults to `Modifier`, so its existing calls behave the same, and nothing outside the file is affected.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemMetadata.kt",
+   "line": 158
+  }
+ ],
+ "unread": [],
+ "summary": "A small, sound UI change that puts sources on their own expandable line and shows only library-backed mappings. Three minor points: the selection logic has no tests, the click has no accessibility label, and one comment is out of date.",
+ "request_id": "mobile-app-1545-push-867248897a06",
+ "seconds": 37.800472298,
+ "credits": 20.7001
+}
