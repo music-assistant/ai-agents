@@ -1,9 +1,9 @@
-# Compare, 2026-12-13 01:26 UTC
+# Compare, 2026-12-13 02:27 UTC
 
 - PRs compared: 62
 - Carried over: 4
-- Verdicts agreeing: 41, differing: 17
-- Statuses agreeing: 32, differing: 26
+- Verdicts agreeing: 40, differing: 18
+- Statuses agreeing: 31, differing: 27
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -131,7 +131,11 @@
 | server#8950 | status | needs maintainer attention | waiting for author |
 | server#8950 | attention_since | 2026-12-12T23:43:52Z | - |
 | server#8950 | badges | maintainers test on AirPlay hardware | - |
-| server#8954 | badges | maintainer approves on request: approved by Bot-MArley on Actions, a maintainer merges | - |
+| server#8954 | verdict | ready to merge | - |
+| server#8954 | status | needs maintainer attention | - |
+| server#8954 | reviewed_head_sha | 3f54219f74317da26aae810d48ad3e0d1bb49880 | - |
+| server#8954 | attention_since | 2026-12-13T00:33:11Z | - |
+| server#8954 | badges | approve requested, maintainer approves on request: approved by Bot-MArley on Actions, a maintainer merges | - |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -190,7 +194,6 @@
 - server#8613
 - server#8615
 - server#8654
-- server#8655
 - server#8669
 - server#8672
 - server#8675
@@ -268,3 +271,4 @@
 - server#8951
 - server#8952
 - server#8953
+- server#8955
