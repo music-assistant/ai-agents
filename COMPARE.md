@@ -1,9 +1,9 @@
-# Compare, 2026-12-13 19:17 UTC
+# Compare, 2026-12-13 20:20 UTC
 
-- PRs compared: 64
+- PRs compared: 68
 - Carried over: 4
-- Verdicts agreeing: 43, differing: 17
-- Statuses agreeing: 35, differing: 25
+- Verdicts agreeing: 45, differing: 19
+- Statuses agreeing: 35, differing: 29
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -47,6 +47,7 @@
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
+| mobile-app#1551 | badges | maintainer merges | - |
 | server#5928 | verdict | almost ready | not ready yet |
 | server#5928 | status | needs maintainer attention | waiting for author |
 | server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
@@ -110,6 +111,10 @@
 | server#8786 | badges | board question, open maintainer point | - |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | - |
+| server#8894 | verdict | ready to merge | not ready yet |
+| server#8894 | status | needs maintainer attention | waiting for author |
+| server#8894 | attention_since | 2026-12-11T06:44:18Z | - |
+| server#8894 | badges | - | open maintainer point |
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
 | server#8908 | status | needs maintainer attention | waiting for author |
@@ -132,8 +137,20 @@
 | server#8926 | badges | first-time contributor | - |
 | server#8961 | size | S | M |
 | server#8961 | badges | - | first-time contributor |
+| server#8962 | verdict | ready to merge | - |
+| server#8962 | status | needs maintainer attention | - |
+| server#8962 | reviewed_head_sha | f89becffed96235243ac8694ed66caeef02ee840 | - |
+| server#8962 | attention_since | 2026-12-13T15:32:13Z | - |
 | server#8962 | badges | M, approved by Bot-MArley on Actions, maintainer merges | - |
+| server#8967 | attention_since | 2026-12-13T19:19:21Z | 2026-12-13T17:56:36Z |
+| server#8967 | badges | maintainer merges | - |
 | server#8968 | badges | S, reviewed on Actions | - |
+| server#8969 | status | needs maintainer attention | waiting for author |
+| server#8969 | attention_since | 2026-12-13T17:52:25Z | - |
+| server#8969 | badges | needs real-device test | - |
+| server#8970 | status | needs maintainer attention | waiting for author |
+| server#8970 | attention_since | 2026-12-13T17:52:30Z | - |
+| server#8970 | badges | needs real-device test | - |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -149,19 +166,18 @@
 
 ## Only in the routine
 
-- mobile-app#1544
-- mobile-app#1545
-- mobile-app#1546
-- mobile-app#1547
-- mobile-app#1548
-- server#8974
+- server#8976
+- server#8977
 
 ## Only here
 
+- desktop-app#284
 - frontend#3369
 - frontend#3616
 - frontend#3622
 - frontend#3628
+- frontend#3629
+- frontend#3630
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -197,7 +213,6 @@
 - server#8393
 - server#8394
 - server#8435
-- server#8694
 - server#8696
 - server#8698
 - server#8703
@@ -270,11 +285,9 @@
 - server#8964
 - server#8965
 - server#8966
-- server#8967
-- server#8969
-- server#8970
 - server#8972
 - server#8973
 - server#8975
-- server#8976
-- server#8977
+- server#8978
+- server#8979
+- server#8980
