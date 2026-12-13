@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e296cdbf5b02e67c25e14ea4563849a19c3809b9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/services/MediaSessionActionsTest.kt",
+   "line": 195,
+   "explanation": "The new tests were inserted between the KDoc that explains the `data()` helper (dynamic playlists null both queue toggles) and the helper itself. That KDoc now sits on the first new test, where it doesn't apply.",
+   "fix": "Move the three new tests above the KDoc so it stays on `data()`."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 59,
+   "explanation": "The PR deleted two comments that were still true: the one saying the API 33+ card shows the first two custom actions and the pre-33 notification mirrors it, and the one on `NotificationContent.customActions`. Without them, `take(2)` is an unexplained magic number.",
+   "fix": "Keep a one-line comment on `notificationActions` explaining why it takes two."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`NotificationContent` is built only in `launchPlaybackWriter` and read only by `MediaNotificationManager`, so the new required `layout` field affects no other caller.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 362
+  },
+  {
+   "fact": "`sessionActions` is unchanged, so the session's custom actions used by API 33+ and Android Auto stay the same; only the pre-33 notification's own action order changes.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 34
+  }
+ ],
+ "unread": [],
+ "summary": "The reorder is small and correct: the layout only changes when exactly two seek actions are shown, the player switcher stays for multiple players, and tests now cover all three cases. Two optional points: a KDoc left on the wrong test, and two useful comments removed. A maintainer has also asked for a ticket first, which is still a process question.",
+ "request_id": "mobile-app-1544-push-e296cdbf5b02",
+ "seconds": 49.080136958000026,
+ "credits": 27.9079
+}
