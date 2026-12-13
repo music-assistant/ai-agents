@@ -1,9 +1,9 @@
-# Compare, 2026-12-13 10:19 UTC
+# Compare, 2026-12-13 11:18 UTC
 
 - PRs compared: 62
 - Carried over: 4
-- Verdicts agreeing: 41, differing: 17
-- Statuses agreeing: 32, differing: 26
+- Verdicts agreeing: 40, differing: 18
+- Statuses agreeing: 31, differing: 27
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -122,6 +122,10 @@
 | server#8921 | badges | XL, needs maintainer decision: built-in or community provider | - |
 | server#8922 | size | M | L |
 | server#8922 | badges | first-time contributor | - |
+| server#8924 | verdict | almost ready | ready to merge |
+| server#8924 | status | waiting for author | needs maintainer attention |
+| server#8924 | reviewed_head_sha | 379d2d37afbf7db91d89b5a5e0ee73d0d47f1645 | 0da2217f7777453543b95f2070f9dbb212f8b9f0 |
+| server#8924 | attention_since | - | 2026-12-13T10:57:35Z |
 | server#8924 | badges | first-time contributor | - |
 | server#8925 | attention_since | 2026-12-12T17:19:49Z | 2026-12-12T21:05:47Z |
 | server#8925 | badges | first-time contributor, needs maintainer approval, reviewed on Actions | - |
