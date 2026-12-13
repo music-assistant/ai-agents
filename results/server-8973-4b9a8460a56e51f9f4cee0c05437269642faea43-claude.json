@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4b9a8460a56e51f9f4cee0c05437269642faea43",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": ".github/workflows/RELEASE_WORKFLOW_GUIDE.md",
+   "line": 58,
+   "explanation": "Every week, base image bumps are now auto-merged into `stable` without a stable release. During an RC window, Create Release for `X.Y.0` then stops at scripts/release_workflow.py:229\u2013236 with \"stable has N commit(s) after <tag> that no release shipped\", so the minor release is blocked until someone cuts a stable patch or drops the bump.",
+   "fix": "Skip the `stable` bump while an `X.Y.0rcN` tag newer than the latest stable tag exists, or let the `X.Y.0` check ignore bot-only base image commits. At minimum, document the extra step in the guide's `X.Y.0` section."
+  },
+  {
+   "severity": "minor",
+   "file": ".github/workflows/refresh-base-images.yml",
+   "line": 66,
+   "explanation": "With `needs: [plan, build]`, one failed matrix build (dev or stable) skips every pull request. A line whose image was already pushed gets no bump, and next week it is rebuilt again under a new patch number.",
+   "fix": "Run the pull-request job with `if: ${{ !cancelled() && needs.plan.outputs.bumps != '[]' }}` and check that each image exists before opening its pull request, or build and open the pull request in one job per line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Frontend and models bump PRs only ever targeted `dev`. Adding `stable` to the trigger and the new `BASE_BRANCH != dev` check only rejects PRs that would never have run before, so existing dev bumps behave as before.",
+   "file": ".github/workflows/auto-merge-dependency-updates.yml",
+   "line": 105
+  },
+  {
+   "fact": "The package-only steps are skipped only for `auto-update-base-image-*` branches, so frontend and models PRs still run checks 5\u20137 unchanged. The `dev` merge-queue step and its comment still run for every `dev` PR.",
+   "file": ".github/workflows/auto-merge-dependency-updates.yml",
+   "line": 175
+  },
+  {
+   "fact": "Build base image already takes a `ref` input and tags `latest` only when no `ref` is given, so the refresh workflow's calls never move `latest`.",
+   "file": ".github/workflows/build-base-image.yml",
+   "line": 123
+  }
+ ],
+ "unread": [],
+ "summary": "The refresh workflow and its auto-merge checks look sound. The main problem is that the weekly auto-merged bumps on `stable` leave unreleased commits there, which blocks the `X.Y.0` release. Also minor: one failed build skips all bump PRs.",
+ "request_id": "server-8973-issue-7677730053",
+ "seconds": 152.16449187299997,
+ "credits": 84.37796
+}
