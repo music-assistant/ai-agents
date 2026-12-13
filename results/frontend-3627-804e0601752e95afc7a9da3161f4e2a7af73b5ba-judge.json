@@ -8,11 +8,11 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "canEditPlayerGroup still uses the unfiltered can_group_with, so in the rare case where every compatible player is hidden the panel opens with nothing to add. That is an annoyance, not broken behaviour.",
+    "reason": "PlayerGroupMembers always passes false because members are added from props.members first, so only PlayerBarGroupControl uses the flag. This is a simplicity nit, not a defect.",
     "file": "src/helpers/players.ts",
-    "line": 387
+    "line": 315
    },
    {
     "ids": [
@@ -20,19 +20,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "PlayerGroupMembers always passes false because members come in through props.members. Only PlayerBarGroupControl needs isMember, so the flag could live at that call site.",
-    "file": "src/helpers/players.ts",
-    "line": 315
+    "reason": "After an untick, the optimistic update drops the hidden player from the members, and the filter then hides it. It can be re-added from the group settings, and the PR description says hidden players are kept out of the quick controls on purpose.",
+    "file": "src/components/PlayerGroupMembers.vue",
+    "line": 87
    },
    {
     "ids": [
      "C1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "Unticking a member removes it from group_members locally. A hidden player then drops out of both props.members and the candidate list, so it can't be re-ticked in the same panel. The impact is small.",
-    "file": "src/components/PlayerGroupMembers.vue",
-    "line": 207
+    "reason": "canEditPlayerGroup has always looked at the unfiltered can_group_with list, so an empty picker could already open when every compatible player was offline or in another group. This PR only adds the rare case where every compatible player is hidden.",
+    "file": "src/helpers/players.ts",
+    "line": 387
    }
   ],
   "spec": [],
@@ -43,7 +43,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This stops hidden players from being offered as new members in the quick group controls of the player bar and the player cards. A hidden player that is already in the group stays listed so it can be removed, and the group settings still list hidden players as before. The old helper is split cleanly into a settings rule and a group-controls rule, and both have focused tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This stops hidden players from being offered as new members in the quick group controls of the player bar and the player cards. A hidden player that is already in the group stays listed, so it can still be removed. The group settings keep listing hidden players as before. The old helper is split cleanly into a settings rule and a group-controls rule, and both have focused tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "A small, well-tested enhancement that hides hidden players from the quick group controls. Only minor points remain."
+  "summary": "A small, well-tested UI enhancement that keeps hidden players out of the quick group controls. All three findings are minor, so there are no requested changes."
  },
- "request_id": "frontend-3627-issue-7676796094",
- "seconds": 38.496980793999995,
- "credits": 27.23426
+ "request_id": "frontend-3627-push-804e0601752e",
+ "seconds": 27.951270734999994,
+ "credits": 21.12758
 }
