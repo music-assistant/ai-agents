@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c41a45a43452b4d8dd4bec882c70b5c72155abd4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 599,
+   "explanation": "Playlist detail retrieval dereferences `response.info.creator.musicid` before the parser can handle a missing creator. Guard the creator lookup and default to non-editable when ownership cannot be established."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 786,
+   "explanation": "The credential check timestamp is advanced before checking or refreshing the credential, so concurrent requests bypass the refresh lock and can use expired credentials. A failed check also suppresses retries for five minutes; update the timestamp only after successful validation or refresh."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 395,
+   "explanation": "Both artist tracks and top tracks use exactly the same QQ request despite having distinct provider contracts, and their separate caches cause duplicate upstream requests. Implement the distinct listing semantics or advertise only the feature the endpoint supports."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 650,
+   "explanation": "The loop assembling playlist additions can process an arbitrarily large playlist without suspending. Add a cooperative yield per item as required by the server's event-loop guidelines."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 689,
+   "explanation": "Playlist removal scans each page without yielding between tracks, unlike `get_playlist_tracks`. Add `await asyncio.sleep(0)` per iteration to follow the project's cooperative playlist-processing rule."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 1110,
+   "explanation": "The private `_parse_items` helper has a multiline docstring with parameter documentation, as does `_resolve_song_info_batch`. Keep private helper docstrings to one line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/qqmusic/setup_flow.py",
+   "line": 52,
+   "explanation": "The private QR helpers use multiline docstrings with parameter lists. Replace them with concise single-line descriptions."
+  }
+ ],
+ "request_id": "server-8921-push-c41a45a43452",
+ "seconds": 30.09253560900001,
+ "credits": 66.85856
+}
