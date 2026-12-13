@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e0e2febab041115b18f408a893a7bc74d6764d33",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayerBadgesRow.kt",
+   "line": 130,
+   "explanation": "Tapping the autoplay or crossfade badge now shows a toast, but no test in PlayerBadgesRowTest checks that the right message goes to showToast. The existing tap tests pass the default no-op callback, so a swapped on/off message would not be caught.",
+   "fix": "In the existing tap tests, pass a capturing showToast lambda and assert it receives cd_autoplay_on/off or cd_crossfade_on/off."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/Toast.kt",
+   "line": 55,
+   "explanation": "The docstring has a typo: \"return's\" should be \"returns\".",
+   "fix": "Change it to \"Shows a toast and returns its ID\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "ToastData.message changed from String to DisplayString. The only code outside Toast.kt that read it was the message comparison in PlayerSwipeHint, and this PR replaces that with an ID check.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayerSwipeHint.kt",
+   "line": 70
+  },
+  {
+   "fact": "The String overload of showToast keeps its parameters and now returns an ID. Existing callers ignore the return value, so they still compile and behave the same.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/Toast.kt",
+   "line": 50
+  },
+  {
+   "fact": "hideToast() with no argument still clears the current toast, so the auto-dismiss in ToastHost works as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/Toast.kt",
+   "line": 94
+  },
+  {
+   "fact": "The player_sleep_timer string is kept. It is still used by the SleepTimerDialog title and by SleepTimerPage in the tests.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/SleepTimerDialog.kt",
+   "line": 90
+  },
+  {
+   "fact": "The badge tests find badges by content description, not by the label text that was removed, so the tests still pass.",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/ui/compose/PlayerBadgesRowTest.kt",
+   "line": 121
+  }
+ ],
+ "unread": [],
+ "summary": "The change is small and correct: the badges lose their text labels, toasts confirm autoplay and crossfade changes, and ToastState can now hide a toast by its ID. The only points are minor: the new toasts aren't tested, and a docstring has a typo.",
+ "request_id": "mobile-app-1542-push-e0e2febab041",
+ "seconds": 62.085489370000005,
+ "credits": 33.05956
+}
