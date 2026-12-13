@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d6ab6e28cac53a0131047687f94816e618e90506",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 238,
+   "explanation": "Forcing a refresh bypasses Spotify's episode cache and runs `_get_podcast_episodes_data`, which walks every page of `shows/{id}/episodes` through `_get_all_items` even when the caller requests only the first page. This makes one refresh cost an unbounded number of service requests; fetch a bounded page and defer subsequent pages until requested."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/podcastfeed/__init__.py",
+   "line": 165,
+   "explanation": "Both `get_library_podcasts()` during sync and `get_podcast()` during item refresh already download the RSS feed. The new bypass check downloads that same feed again when the count changes or the item is refreshed; reuse the freshly parsed feed for those paths while retaining a download for standalone episode refreshes."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2432,
+   "explanation": "The changed count belongs to `prov_item`, but iterating by library ID selects the library's preferred provider, which can be a different service or account. This bypasses the wrong provider's cache and leaves the syncing provider's stale episodes available; refresh using `prov_item.item_id` and `self.instance_id` instead."
+  }
+ ],
+ "request_id": "server-8979-issue-7680429233",
+ "seconds": 52.48253355899999,
+ "credits": 132.52772
+}
