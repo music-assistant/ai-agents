@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cd14c34c8447bf6e3a9f85eab2b3d9839212240f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/audiobook/AudiobookSeries.vue",
+   "line": 74,
+   "explanation": "`MEDIA_NOT_FOUND_ERROR_CODE = 2` repeats the same constant already defined in `src/composables/useShortcuts.ts:46`, so the server's error code is now hard-coded in two places.",
+   "fix": "Export one shared constant, for example next to `ApiCommandError` in `@/plugins/api/errors`, and import it in both places."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`useAudiobookDetails` has a single caller, `AudiobookDetails.vue`. The renamed `refreshProgress` was only used inside the composable. Item-update refreshes still skip overwriting newer playlog state and stay quiet about errors once a playlog update arrives, as before.",
+   "file": "src/views/AudiobookDetails.vue",
+   "line": 58
+  },
+  {
+   "fact": "The new `refreshBook(true)` only runs after an audiobook sync completes for a library book, and it keeps the user's own favorite state through `keepOwnFavorite`.",
+   "file": "src/composables/useAudiobookDetails.ts",
+   "line": 54
+  }
+ ],
+ "unread": [],
+ "summary": "Adds a series section with links to the other volumes on library audiobook pages, and refreshes the page's metadata after an audiobook sync. The vertical-wheel takeover flagged in the last review is gone from `AudiobookSeriesLinks.vue`, and only one optional point remains: the not-found error code is defined twice.",
+ "request_id": "frontend-3620-push-cd14c34c8447",
+ "seconds": 138.62678866000002,
+ "credits": 58.47382
+}
