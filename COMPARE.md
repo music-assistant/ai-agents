@@ -1,9 +1,9 @@
-# Compare, 2026-12-13 20:20 UTC
+# Compare, 2026-12-13 21:18 UTC
 
-- PRs compared: 68
+- PRs compared: 67
 - Carried over: 4
-- Verdicts agreeing: 45, differing: 19
-- Statuses agreeing: 35, differing: 29
+- Verdicts agreeing: 44, differing: 19
+- Statuses agreeing: 34, differing: 29
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -47,7 +47,6 @@
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
-| mobile-app#1551 | badges | maintainer merges | - |
 | server#5928 | verdict | almost ready | not ready yet |
 | server#5928 | status | needs maintainer attention | waiting for author |
 | server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
@@ -166,18 +165,18 @@
 
 ## Only in the routine
 
+- mobile-app#1551
 - server#8976
 - server#8977
 
 ## Only here
 
-- desktop-app#284
 - frontend#3369
 - frontend#3616
 - frontend#3622
 - frontend#3628
 - frontend#3629
-- frontend#3630
+- frontend#3631
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -221,7 +220,6 @@
 - server#8708
 - server#8709
 - server#8712
-- server#8713
 - server#8723
 - server#8730
 - server#8733
