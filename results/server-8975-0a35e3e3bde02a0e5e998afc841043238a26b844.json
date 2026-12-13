@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0a35e3e3bde02a0e5e998afc841043238a26b844",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 894,
+   "explanation": "A single discography request fetches up to ten pages of MusicBrainz releases, even when the user requests just one album. This violates the catalogue-walking policy; fetch additional pages only as the user scrolls, within the two-page request budget."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 2454,
+   "explanation": "Grouping up to a thousand releases runs without yielding to the event loop, including on cache hits. Add `await asyncio.sleep(0)` inside this loop as required by the repository's cooperative listing rules."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 104,
+   "explanation": "`Iterable` is already imported from `collections.abc` at module scope, so the additional type-checking import is redundant."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 2332,
+   "explanation": "Shorten the new private `_discography_listing` docstring to one line, following the project's private-method documentation convention."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 2429,
+   "explanation": "The new private `_add_release_group_copies` method has a multiline docstring with a parameter list; replace it with a single-line description."
+  }
+ ],
+ "request_id": "server-8975-issue-7681567528",
+ "seconds": 36.41782502199999,
+ "credits": 160.71264
+}
