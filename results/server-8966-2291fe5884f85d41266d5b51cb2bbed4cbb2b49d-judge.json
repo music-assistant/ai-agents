@@ -1,0 +1,133 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2291fe5884f85d41266d5b51cb2bbed4cbb2b49d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The guard skips every database row without an in-library mapping, not only the stored lookup albums. That includes artists added for library tracks through get_or_add_library_artist_id (artists.py:1860). The missing-metadata scan only selects in-library rows (_get_scan_batch defaults in_library_only=True, controller.py:1023), so opening such an artist never fetches its images or bio any more.",
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 404
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "_in_library_or_available only leaves out sources hidden by access. A copy on a disabled or unloaded provider still counts, unlike _summary_available (base.py:4111-4118). So the discography shows the release as available, and get_item_by_external_id returns the unplayable row instead of resolving it on another loaded service. This is a real inconsistency but not broken core functionality.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3967
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "get_library_items_by_external_id_batch keeps the first row per id (base.py:1279). Two rows with the same release group are unusual because add_item_to_library matches on external ids first. Opening the release still works, since get_item_by_external_id loops over every row, so this is only cosmetic.",
+    "file": "music_assistant/controllers/music/media/artists.py",
+    "line": 748
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs both an album that already carries a different MusicBrainz id and that album's copies disappearing within the week-long cache window. The unchecked return of a remembered library row in _remembered_external_id (base.py:2778) is existing behaviour. Not plausible enough in normal use.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 2778
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "These are in-memory comprehensions over one artist's release groups and one batch result, with no I/O. They cost about the same as the loops over release_groups that already exist right above. That is not the kind of large listing the event-loop rule covers.",
+    "file": "music_assistant/controllers/music/media/artists.py",
+    "line": 750
+   },
+   {
+    "ids": [
+     "A2",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private helpers have multi-line docstrings with parameter lists, and _store_external_id_find also describes internals. That goes against the docstring rule for private methods.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 2840
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Opening a stored album outside the library schedules a full metadata refresh and an update event; skip the refresh for such rows.",
+    "raised_by": [
+     "review-4905259552"
+    ],
+    "settled_by": [
+     "review-4905627587"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "When the album already carries a different id of that type, the requested id is neither stored nor cached, so every later open resolves again.",
+    "raised_by": [
+     "review-4905259556"
+    ],
+    "settled_by": [
+     "review-4905627791"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt!\n\nThis stores an album found by its MusicBrainz release group or release id as a row outside the library. The artist discography then shows that release as available and opens it directly. Both earlier points are fixed: rows outside the library no longer get a refresh on open, and an album with a different id of that type now caches the find. The approach is clean and well tested. Two things still need attention.\n\n**Requested changes**\n\n1. [PROBLEM] The new guard in `schedule_update_metadata` (`music_assistant/controllers/metadata/controller.py:404`) skips every row without an in-library mapping, not only the stored lookup albums. That includes artists and albums added for library tracks, for example the artists of a streaming user's liked songs. The missing-metadata scan only picks up in-library rows, so opening such an artist no longer gets its images or bio. Only a manual Refresh is left. Limit the skip to the stored external-id albums, or keep the refresh for rows in the MusicBrainz link scope (albums holding a library track, artists credited on library items).\n2. [PROBLEM] `_in_library_or_available` (`music_assistant/controllers/music/media/base.py:3967`) counts a copy marked available even when its provider is disabled or not loaded. The normal availability check (`_summary_available`) does not count such a copy. So the discography shows the release as available, and the lookup returns a row that can't be played instead of resolving the release on another loaded service. Also require the mapping's provider to be among the available providers for copies that aren't in the library.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 404,
+    "body": "[PROBLEM] This skips every row without an in-library mapping, including artists and albums added for library tracks (for example the artists of liked songs). The missing-metadata scan only covers in-library rows, so these no longer get images or a bio when opened. Limit the skip to the stored external-id albums, or keep refreshing rows in the MusicBrainz link scope.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3967,
+    "body": "[PROBLEM] A copy on a disabled or unloaded provider still counts here, unlike `_summary_available`. The discography then shows the release as available, and the lookup returns a row that can't be played instead of resolving the release on another service. For copies that aren't in the library, also require the provider to be among the available providers.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Both earlier points are fixed. Two problems remain: the metadata-refresh guard is too broad and now affects artists of library tracks, and copies on disabled providers still count as available."
+ },
+ "request_id": "server-8966-issue-7678100720",
+ "seconds": 224.18677498,
+ "credits": 109.99492
+}
