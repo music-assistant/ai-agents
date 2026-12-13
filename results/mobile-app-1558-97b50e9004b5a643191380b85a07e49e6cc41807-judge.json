@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "97b50e9004b5a643191380b85a07e49e6cc41807",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The header Row is fixed at 56 dp. titleMedium (24sp line) plus bodySmall (16sp line) is about 40 dp at 1.0x and about 60 dp at 1.5x font scale, so the subtitle is clipped for users with large accessibility fonts.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/CategoryRow.kt",
+    "line": 404
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! This decodes the optional `subtitle` the server sends on recommendation folders, carries it through `RecommendationFolder` and `ItemCategory`, and shows it as one muted line under the Discover row title, so the app now matches the web view. The title now also gives way to the row actions. Tests cover decoding, blank subtitles and the layout, and the docs are updated. One layout change is needed.\n\n**Requested changes**\n\n1. [PROBLEM] The row header still has a fixed height of 56 dp (`CategoryRow.kt:404`). A title and a subtitle together need about 60 dp at a 1.5x system font scale, so the subtitle is clipped or hidden for users with large accessibility fonts. Use a minimum height instead (`heightIn(min = 56.dp)`, which also needs its import).",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/CategoryRow.kt",
+    "line": 331,
+    "body": "[PROBLEM] This two-line title sits in the header `Row` with `.height(56.dp)` (line 404). At larger system font sizes, the title and subtitle need more than 56 dp, so the subtitle gets clipped. Use `.heightIn(min = 56.dp)` there, and import `androidx.compose.foundation.layout.heightIn`, so the header can grow.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Adds Discover row subtitles for parity with the web view. One problem: the fixed 56 dp header clips the subtitle at large font sizes."
+ },
+ "request_id": "mobile-app-1558-push-97b50e9004b5",
+ "seconds": 38.18461055999998,
+ "credits": 24.09878
+}
