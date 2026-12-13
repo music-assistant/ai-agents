@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "aa35dfa0a673ad05c7c421e98e879a3648c0aa95",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1331,
+   "explanation": "Returning the newly stored database row makes `_get_external_item` schedule a metadata refresh on the first normal open, because its provider is now `library`. Previously a provider result skipped that refresh, so opening a release now triggers the extra metadata lookups the PR explicitly rules out."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 748,
+   "explanation": "`get_library_items_by_external_id_batch` keeps only the first row for each release group before availability is checked. If an unavailable edition precedes a different available edition of the same group, the discography stays grey even though the external resolver can return the available album; filter eligible rows before deduplicating."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2848,
+   "explanation": "When the provider album already carries a different ID of the requested type, the requested ID is neither stored nor cached anymore. Preserve the album's authoritative ID but retain a lookup association for the requested ID so subsequent opens do not repeat the MusicBrainz resolution."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 750,
+   "explanation": "The new comprehension traverses the entire discography without suspending, and the subsequent update likewise processes all stored albums synchronously. The repository requires cooperative yielding for potentially large listings; use yielding loops and avoid recomputing hidden sources for every album."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2838,
+   "explanation": "The new private `_store_external_id_find` and `_add_outside_library` methods have multiline docstrings with parameter lists; reduce each to a single line following the private-method review convention."
+  }
+ ],
+ "request_id": "server-8966-issue-7676582385",
+ "seconds": 33.84904919899998,
+ "credits": 146.20056
+}
