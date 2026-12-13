@@ -1,9 +1,9 @@
-# Compare, 2026-12-13 17:18 UTC
+# Compare, 2026-12-13 18:22 UTC
 
 - PRs compared: 66
 - Carried over: 4
-- Verdicts agreeing: 43, differing: 19
-- Statuses agreeing: 37, differing: 25
+- Verdicts agreeing: 44, differing: 18
+- Statuses agreeing: 36, differing: 26
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -45,13 +45,13 @@
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
-| mobile-app#1544 | verdict | not ready yet | - |
+| mobile-app#1544 | status | needs maintainer attention | waiting for author |
 | mobile-app#1544 | size | S | M |
-| mobile-app#1544 | reviewed_head_sha | ff2dce7c121cbca112b176d3a7e20c443ac1d70c | - |
-| mobile-app#1544 | badges | S, open maintainer point, reviewed on Actions | first-time contributor, not reviewed on this head |
-| mobile-app#1546 | verdict | almost ready | - |
+| mobile-app#1544 | attention_since | 2026-12-13T16:54:33Z | - |
+| mobile-app#1544 | badges | S, reviewed on Actions | first-time contributor |
+| mobile-app#1546 | verdict | not ready yet | - |
 | mobile-app#1546 | size | M | L |
-| mobile-app#1546 | reviewed_head_sha | 7a7f679ca7bac24ae78fddcadccc531d5d1fb6a3 | - |
+| mobile-app#1546 | reviewed_head_sha | bd08b4a96d4f500741b2676f610f663c6628791e | - |
 | mobile-app#1546 | badges | M, reviewed on Actions | first-time contributor, not reviewed on this head |
 | mobile-app#1547 | badges | S, reviewed on Actions | first-time contributor |
 | mobile-app#1548 | badges | S, reviewed on Actions | first-time contributor |
@@ -156,6 +156,7 @@
 
 ## Only in the routine
 
+- frontend#3627
 
 ## Only here
 
@@ -203,7 +204,6 @@
 - server#8694
 - server#8696
 - server#8698
-- server#8699
 - server#8703
 - server#8705
 - server#8707
@@ -274,3 +274,10 @@
 - server#8964
 - server#8965
 - server#8966
+- server#8967
+- server#8968
+- server#8969
+- server#8970
+- server#8971
+- server#8972
+- server#8973
