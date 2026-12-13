@@ -1,9 +1,9 @@
-# Compare, 2026-12-13 15:19 UTC
+# Compare, 2026-12-13 16:21 UTC
 
 - PRs compared: 63
 - Carried over: 4
 - Verdicts agreeing: 41, differing: 18
-- Statuses agreeing: 35, differing: 24
+- Statuses agreeing: 33, differing: 26
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -41,11 +41,14 @@
 | frontend#3610 | badges | maintainer merges | - |
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | 2026-12-12T21:06:49Z |
 | frontend#3620 | badges | behind main, reviewed on Actions | - |
-| frontend#3624 | badges | reviewed on Actions | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
+| mobile-app#1542 | verdict | ready to merge | almost ready |
+| mobile-app#1542 | status | needs maintainer attention | waiting for author |
+| mobile-app#1542 | attention_since | 2026-12-13T15:32:29Z | - |
+| mobile-app#1542 | badges | L, reviewed on Actions | open maintainer point |
 | server#5928 | verdict | almost ready | not ready yet |
 | server#5928 | status | needs maintainer attention | waiting for author |
 | server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
@@ -120,19 +123,18 @@
 | server#8913 | status | needs maintainer attention | waiting for author |
 | server#8913 | attention_since | 2026-12-11T17:33:15Z | - |
 | server#8913 | badges | S2 untested on hardware | - |
-| server#8921 | verdict | not ready yet | - |
-| server#8921 | reviewed_head_sha | b5e2cb7ad1975399c162e36ad7f40a0caaa67253 | - |
-| server#8921 | attention_since | 2026-12-13T01:49:05Z | 2026-12-13T14:51:21Z |
-| server#8921 | badges | XL, needs maintainer decision: built-in or community provider, open maintainer point | not reviewed on this head |
+| server#8921 | status | needs maintainer attention | waiting for author |
+| server#8921 | attention_since | 2026-12-13T01:49:05Z | - |
+| server#8921 | badges | XL | - |
 | server#8922 | size | M | L |
 | server#8922 | badges | first-time contributor | - |
 | server#8924 | badges | first-time contributor | - |
 | server#8925 | attention_since | 2026-12-12T17:19:49Z | 2026-12-12T21:05:47Z |
 | server#8925 | badges | first-time contributor, needs maintainer approval, reviewed on Actions | - |
 | server#8926 | badges | first-time contributor | - |
-| server#8959 | badges | reviewed on Actions | - |
 | server#8961 | size | S | M |
 | server#8961 | badges | - | first-time contributor |
+| server#8962 | badges | M, approved by Bot-MArley on Actions, maintainer merges | - |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -158,7 +160,11 @@
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1538
-- mobile-app#1542
+- mobile-app#1544
+- mobile-app#1545
+- mobile-app#1546
+- mobile-app#1547
+- mobile-app#1548
 - models#497
 - models#498
 - models#499
@@ -261,3 +267,4 @@
 - server#8952
 - server#8953
 - server#8958
+- server#8963
