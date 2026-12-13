@@ -1,0 +1,104 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "aa35dfa0a673ad05c7c421e98e879a3648c0aa95",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The lookup now returns the stored row, whose provider is `library`, so `_get_external_item` calls `schedule_update_metadata` on it. That row has no last_refresh, so the refresh runs: provider fetch, MusicBrainz link, online metadata providers, then `update_item_in_library`, which sends MEDIA_ITEM_UPDATED without suppression. This contradicts the PR's promise of no extra lookups and no events. It runs once per refresh interval per opened album rather than walking a catalogue, so it is a problem, not critical.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 2672
+   },
+   {
+    "ids": [
+     "A3",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Stored id types skip the one-week external-id cache. When the found album already carries a different id of that type (common for tagged file, Subsonic or Jellyfin albums), the requested id is neither stored nor cached. Every later open resolves again through MusicBrainz and the providers, which is worse than the cached behaviour before.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 2848
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs two separate rows outside the library for the same release group, with the unavailable one first. A new copy normally joins the existing row (covered by test_stored_album_whose_copy_is_gone_is_looked_up_again), so this is rare.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1279
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "An artist discography is bounded to a few hundred release groups and the existing loop over release_groups already runs the same way. This isn't the large listing the event-loop rule targets. Computing the hidden sources once is still a small improvement.",
+    "file": "music_assistant/controllers/music/media/artists.py",
+    "line": 752
+   },
+   {
+    "ids": [
+     "A5",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private methods have multi-line docstrings with parameter lists, against the private-method docstring convention.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 2838
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt!\n\nThis keeps an album found by its MusicBrainz release group or release id as a row outside the library. The artist discography can then show it as available, and later lookups skip MusicBrainz and the music services. The approach is clean and well tested. Two things work against the stated goal of fewer lookups and no events.\n\n**Requested changes**\n\n1. [PROBLEM] The external lookup now returns the stored row, whose provider is `library`. So `_get_external_item` (`music_assistant/controllers/music/media/base.py:2671-2672`) schedules a full metadata refresh the first time a release is opened. That refresh calls the music provider, MusicBrainz and the online metadata providers, then sends MEDIA_ITEM_UPDATED through `update_item_in_library`, for an album that isn't in the library. The PR says storing one causes neither. Skip the refresh for rows with no in-library mapping, and add a test through `get(..., allow_update_metadata=True)`.\n2. [PROBLEM] `_store_external_id_find` (`music_assistant/controllers/music/media/base.py:2848`) keeps the album's own id when it already carries one of that type, for example a tagged file or Subsonic album with another edition's release id. In that case the requested id is never stored, and stored types skip the one-week cache, so every later open resolves through MusicBrainz and the providers again. Keep a lookup entry for the requested id, or fall back to the cache in that case.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1332,
+    "body": "[PROBLEM] This now returns the stored row (provider `library`), so `_get_external_item` at line 2671 schedules a full metadata refresh on it. That means provider, MusicBrainz and metadata-provider lookups, plus a MEDIA_ITEM_UPDATED event from `update_item_in_library`, for an album outside the library. Skip the refresh there for rows without an in-library mapping.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 2848,
+    "body": "[PROBLEM] When the album already carries a different id of this type, the requested id is neither stored here nor cached, because stored types skip the cache. So every later open of that release resolves again. Keep a lookup association for the requested id, or remember it in the cache as before.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: opening a stored release now triggers a metadata refresh and update event, and an album carrying its own id of the type is re-resolved on every open."
+ },
+ "request_id": "server-8966-issue-7676582385",
+ "seconds": 186.64637436399994,
+ "credits": 76.6112
+}
