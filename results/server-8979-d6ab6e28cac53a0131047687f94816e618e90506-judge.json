@@ -1,0 +1,90 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d6ab6e28cac53a0131047687f94816e618e90506",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A forced refresh lists the episodes of one podcast, for one user action. That is not a walk of the service's catalogue. The listing needs every episode to sort and page, and it fetched all pages before this PR too. Spotify's pages still go through the etag page cache, which ignores the bypass (allow_bypass=False).",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 2124
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The RSS feed is downloaded a second time on a podcast refresh, and on a sync where the episode count changed. That is one extra request to the podcast's own host, once per action, and it doesn't grow with a catalogue. It's worth tidying up but doesn't need to block the PR.",
+    "file": "music_assistant/providers/podcastfeed/__init__.py",
+    "line": 164
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Users see the episode listing of the mapping that _select_provider_id picks. Refreshing that provider's cache is what makes the new episode show up. The precache already used the library ID before this PR, so bypassing it there is correct.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2431
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The race is real but narrow: a request has to arrive between the invalidation at line 2418 and the bypassed precache of the same podcast. A later refresh or sync fixes it.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2418
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The library sync dropped only the assembled episode list, so the provider's own episode cache (Spotify, 12 hours) could still hide a new episode.",
+    "raised_by": [
+     "pullreview-6321922179",
+     "review-4905976191"
+    ],
+    "settled_by": [
+     "issue-7679945994"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This makes new podcast episodes show up right after a refresh or a library sync. The episode list can now be fetched with `force_refresh`, past every cache. \"Refresh item\" on a podcast lists its episodes again. The sync drops each podcast's cached episode list, and when the episode count changed it also gets past the provider's own episode cache. The RSS feed provider downloads its feed again when its episodes are refreshed. The earlier point about the sync path is fixed, and the new paths have good tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Bugfix for stale podcast episode lists. Only minor points are left, and the earlier sync-path point is fixed."
+ },
+ "request_id": "server-8979-issue-7680429233",
+ "seconds": 113.060927714,
+ "credits": 54.72646
+}
