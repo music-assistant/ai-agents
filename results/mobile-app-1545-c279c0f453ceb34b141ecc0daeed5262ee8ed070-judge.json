@@ -10,9 +10,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers `mapping` and `sources` sit above the public test methods, which goes against the team's guideline on method order. It's only a style point.",
-    "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/item/ItemSourceNamesTest.kt",
-    "line": 10
+    "reason": "`item_source` sits before `item_publisher` and breaks the alphabetical order of the item_* keys. This only affects tidiness.",
+    "file": "composeApp/src/commonMain/composeResources/values/strings.xml",
+    "line": 330
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Library items with more than one distinct source now collapse to the first name plus an ellipsis, and nothing shows that the line can be tapped. This is a UX choice, and a maintainer has already raised it in the conversation.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemMetadata.kt",
+    "line": 141
    },
    {
     "ids": [
@@ -20,25 +30,26 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`item_source` is placed before `item_publisher` and the `item_section_*` keys, which breaks the alphabetical order of the item_* keys. It's cosmetic.",
-    "file": "composeApp/src/commonMain/composeResources/values/strings.xml",
-    "line": 330
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The collapse applies to every library item with more than one source, not just audiobooks. Albums and tracks now show 'First\u2026' until tapped. This is a UX choice, not a bug.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemMetadata.kt",
-    "line": 141
+    "reason": "The private `mapping` and `sources` helpers come before the public tests, which goes against the guidelines' ordering. This is style only.",
+    "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/item/ItemSourceNamesTest.kt",
+    "line": 10
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Start a ticket first, so the change is discussed before the PR.",
+    "point": "Open a ticket and discuss the change before the PR.",
+    "raised_by": [
+     "issue-7676132266",
+     "issue-7678526131"
+    ],
+    "settled_by": [
+     "pullreview-6322464837"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Someone needs to check the UI in person and attach a screenshot or video.",
     "raised_by": [
      "issue-7676132266"
     ],
@@ -46,15 +57,7 @@
     "status": "open"
    },
    {
-    "point": "A person must check the UI and attach a screenshot or video.",
-    "raised_by": [
-     "issue-7676132266"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Add tests for the new source selection in sourceNames.",
+    "point": "Add tests for the source selection in `sourceNames`.",
     "raised_by": [
      "pullreview-6321195072",
      "review-4905317049"
@@ -64,6 +67,54 @@
      "review-4905430387"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "`sourceNames` returns nothing when every available mapping has in_library == false, so such items lose their source line. Add a last fallback to all available mappings and a test for it.",
+    "raised_by": [
+     "pullreview-6322464837"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Replace the hard-coded \"First\u2026\" ellipsis with a localized plural such as \"First +2\".",
+    "raised_by": [
+     "pullreview-6322464837"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "\"Source:\" is singular, but the expanded line lists several accounts.",
+    "raised_by": [
+     "pullreview-6322464837"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Attach a screenshot of an album with two services, because the line applies to every library item.",
+    "raised_by": [
+     "pullreview-6322464837"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add an onClickLabel (expand or collapse) to the clickable line for TalkBack and VoiceOver.",
+    "raised_by": [
+     "pullreview-6322464837"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Update the KDoc of `sourceNames` and `ItemFacts`, and the facts-line description in `.claude/architecture.md`.",
+    "raised_by": [
+     "pullreview-6322464837"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -71,26 +122,26 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @ProjectProcrastinator! This PR moves the music services of a library item onto their own \"Source:\" line, below the publisher. It prefers available sources marked as in the library. If none are marked, it falls back to sources whose library status is unknown, and it leaves out unlinked ones. When there are several sources, the line shows the first one until tapped. The new `ItemSourceNamesTest` now covers the selection logic, which fixes the earlier request for tests. The change is small and uses data the app already has.\n\n**Requested changes**\n\nNo code changes are needed. @formatBCE's requests in the conversation are still open: start a ticket first, and have a person check the UI with a screenshot or video. A maintainer will take it from here.",
+  "verdict": "not-ready-yet",
+  "review": "Thanks @ProjectProcrastinator! This PR moves the accounts that hold a library item onto their own \"Source:\" line, below the publisher. It prefers available mappings marked as in the library, falls back to mappings with unknown membership, and collapses several sources to the first one until tapped. The new tests cover the selection logic. The approach is simple and uses data the app already has. This review found no new issues beyond what @formatBCE has already raised.\n\n**Requested changes**\n\nThis review adds no further code changes. @formatBCE's review is still open and needs to be addressed before merge. Most important is the blocking fallback for items whose mappings are all `in_library = false`, which currently lose their source line. The other open points are the localized collapsed label, the singular \"Source:\", the accessibility label, the KDoc and architecture notes, and a screenshot of an album with two services.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "",
-   "bugfix": false,
+   "bugfix": true,
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "new",
+    "fit": "no",
     "items": [],
     "covers": "",
     "draft": null
    }
   },
-  "summary": "A small UI change that splits library sources from the publisher line. It has only minor findings, the earlier request for tests is fixed, and the maintainer's ticket and UI-check requests are still open."
+  "summary": "No new problems were found, and all three findings are minor. A maintainer's blocking point is still open: items whose mappings are all in_library=false lose their source line. The UI and docs requests are also open."
  },
- "request_id": "mobile-app-1545-push-c279c0f453ce",
- "seconds": 45.12756678100001,
- "credits": 27.6133
+ "request_id": "mobile-app-1545-refresh-c279c0f453ce-2612132210",
+ "seconds": 61.683691614000054,
+ "credits": 35.52374
 }
