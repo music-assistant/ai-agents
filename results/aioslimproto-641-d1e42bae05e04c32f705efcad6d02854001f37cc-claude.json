@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d1e42bae05e04c32f705efcad6d02854001f37cc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "aioslimproto/cli.py",
+   "line": 466,
+   "explanation": "The PR turns the one-line docstrings of private methods into multi-line ones with parameter lists. The team style keeps private-method docstrings to one line with no parameter lists. This applies to `_process_cometd_messages`, `_handle_cometd_client_request`, `_handle_command` and `_handle_pipelined_cometd_request`.",
+   "fix": "Keep the original one-line docstrings and leave out the `:param` lists."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`SlimCLICommand.sender_address` has a default of None and is the last field. Both places that build the class in the library use keywords, so existing callers and applications that build it still work.",
+   "file": "aioslimproto/cli.py",
+   "line": 90
+  },
+  {
+   "fact": "The new middle parameter of `_handle_pipelined_cometd_request` is safe: its only caller is the partial at line 808, which now passes `request.remote` before the parser hands over the body.",
+   "file": "aioslimproto/cli.py",
+   "line": 809
+  },
+  {
+   "fact": "The calls that re-run subscriptions (lines 1476, 1480 and 1583) leave out the sender, so it falls back to None. That matches the description: a subscription the server runs again has no sender.",
+   "file": "aioslimproto/cli.py",
+   "line": 1583
+  },
+  {
+   "fact": "The sender is passed as a value when each CometD task is scheduled, not read later from shared client state. Two queued requests in one session therefore keep their own addresses, as the new test checks.",
+   "file": "aioslimproto/cli.py",
+   "line": 847
+  }
+ ],
+ "unread": [],
+ "summary": "The sender address now reaches the command on all transports. The earlier concerns about addresses being overwritten and about pipelined requests are settled in the current code, which passes the address along directly. Only a minor docstring-style point remains.",
+ "request_id": "aioslimproto-641-issue-7672768762",
+ "seconds": 39.78918352900001,
+ "credits": 26.56074
+}
