@@ -1,9 +1,9 @@
-# Compare, 2026-12-13 18:22 UTC
+# Compare, 2026-12-13 19:17 UTC
 
-- PRs compared: 66
+- PRs compared: 64
 - Carried over: 4
-- Verdicts agreeing: 44, differing: 18
-- Statuses agreeing: 36, differing: 26
+- Verdicts agreeing: 43, differing: 17
+- Statuses agreeing: 35, differing: 25
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -41,20 +41,12 @@
 | frontend#3610 | badges | maintainer merges | - |
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | 2026-12-12T21:06:49Z |
 | frontend#3620 | badges | behind main, reviewed on Actions | - |
+| frontend#3626 | size | M | L |
+| frontend#3626 | badges | M, reviewed on Actions, spec n/a | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
-| mobile-app#1544 | status | needs maintainer attention | waiting for author |
-| mobile-app#1544 | size | S | M |
-| mobile-app#1544 | attention_since | 2026-12-13T16:54:33Z | - |
-| mobile-app#1544 | badges | S, reviewed on Actions | first-time contributor |
-| mobile-app#1546 | verdict | not ready yet | - |
-| mobile-app#1546 | size | M | L |
-| mobile-app#1546 | reviewed_head_sha | bd08b4a96d4f500741b2676f610f663c6628791e | - |
-| mobile-app#1546 | badges | M, reviewed on Actions | first-time contributor, not reviewed on this head |
-| mobile-app#1547 | badges | S, reviewed on Actions | first-time contributor |
-| mobile-app#1548 | badges | S, reviewed on Actions | first-time contributor |
 | server#5928 | verdict | almost ready | not ready yet |
 | server#5928 | status | needs maintainer attention | waiting for author |
 | server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
@@ -141,6 +133,7 @@
 | server#8961 | size | S | M |
 | server#8961 | badges | - | first-time contributor |
 | server#8962 | badges | M, approved by Bot-MArley on Actions, maintainer merges | - |
+| server#8968 | badges | S, reviewed on Actions | - |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -156,19 +149,23 @@
 
 ## Only in the routine
 
-- frontend#3627
+- mobile-app#1544
+- mobile-app#1545
+- mobile-app#1546
+- mobile-app#1547
+- mobile-app#1548
+- server#8974
 
 ## Only here
 
 - frontend#3369
 - frontend#3616
 - frontend#3622
-- frontend#3626
+- frontend#3628
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1538
-- mobile-app#1545
 - mobile-app#1549
 - models#497
 - models#498
@@ -200,7 +197,6 @@
 - server#8393
 - server#8394
 - server#8435
-- server#8692
 - server#8694
 - server#8696
 - server#8698
@@ -275,9 +271,10 @@
 - server#8965
 - server#8966
 - server#8967
-- server#8968
 - server#8969
 - server#8970
-- server#8971
 - server#8972
 - server#8973
+- server#8975
+- server#8976
+- server#8977
