@@ -1,0 +1,94 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ea34692cf0401eb7ffbf9796f1e7949fb12e512a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C2",
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "discography_count (line 812) returns len(discography(limit=0)), and discography now always runs _add_release_group_copies. A count-only request therefore browses MusicBrainz releases (up to 10 pages on a cache miss) and builds mappings for every external album, then throws them away. When the count and the listing both miss the cache together, the same browse runs twice.",
+    "file": "music_assistant/controllers/music/media/artists.py",
+    "line": 793
+   },
+   {
+    "ids": [
+     "A2",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The parse loop covers up to 1,000 releases, each with media and URL relations, through from_raw and release_links, and it has no suspending await. The repository's event-loop rule calls this a problem.",
+    "file": "music_assistant/providers/musicbrainz/provider.py",
+    "line": 897
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring of the private _add_release_group_copies runs to several lines and lists parameters, which the review guidelines flag as minor.",
+    "file": "music_assistant/controllers/music/media/artists.py",
+    "line": 2386
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Iterable is already imported at runtime on line 7, so adding it to the TYPE_CHECKING import is redundant.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 104
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This reads the streaming-service links MusicBrainz holds for an artist's official releases, in one cached browse. A discography release that isn't in the library then carries a mapping to the user's own music service, and no music service is queried. The approach is clean and well tested. Two things should still be fixed.\n\n**Requested changes**\n\n1. [PROBLEM] `discography_count()` gets its count from `discography(limit=0)`, which now always calls `_add_release_group_copies` (`music_assistant/controllers/music/media/artists.py:793`). A request that only needs a number now runs the MusicBrainz release browse (up to 10 pages on a cache miss) and builds mappings for every external album, only to discard them. Make the copy step skippable on the count path.\n2. [PROBLEM] The parse loop in `browse_release_links_by_artist` (`music_assistant/providers/musicbrainz/provider.py:897`) parses up to 1,000 releases, with their media and relations, without suspending. Under the project's event-loop rule in [AGENTS.md](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md), it should call `await asyncio.sleep(0)` on each pass.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/artists.py",
+    "line": 793,
+    "body": "[PROBLEM] `discography_count()` calls `discography(limit=0)`, so a count-only request now also runs the MusicBrainz release browse and builds mappings for every external album, then discards them. Add a flag, for example, so the count path skips this step.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/musicbrainz/provider.py",
+    "line": 897,
+    "body": "[PROBLEM] This loop can parse up to 1,000 releases with media and URL relations without suspending, which holds the event loop. Add `await asyncio.sleep(0)` inside the loop, as the event-loop rule in AGENTS.md asks.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: the count path runs the new MusicBrainz release browse and mapping work it doesn't need, and the release parse loop never suspends. Neither is critical."
+ },
+ "request_id": "server-8975-issue-7678429013",
+ "seconds": 73.46043759400004,
+ "credits": 44.43368
+}
