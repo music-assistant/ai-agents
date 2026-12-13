@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cd14c34c8447bf6e3a9f85eab2b3d9839212240f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/views/AudiobookDetails.vue",
+   "line": 5,
+   "explanation": "The new series section sits outside `visibleRows`, so users can't hide or reorder it in RowsEditor the way they can every other audiobook detail row. It should be added to `AUDIOBOOK_ROWS` in `audiobookRows.ts` and rendered inside the row loop.",
+   "principle": "Media detail pages share src/components/details/ (DetailHero, rowRegistry.ts, RowsEditor). Build from those rather than page-specific copies, and keep new UI consistent with equivalent existing views.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/audiobook/AudiobookSeries.vue",
+   "line": 89,
+   "explanation": "About 50 lines of fetching, request-cancellation, error-classification and merge logic sit inline in a watcher inside the component. This stateful logic belongs in a composable under `src/composables/` (with its own tests), so the component only renders.",
+   "principle": "Move shared or heavy logic into composables under src/composables/, and keep watchers thin by moving large watcher bodies into named functions.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/960#discussion_r2034692210"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/audiobook/AudiobookSeries.vue",
+   "line": 74,
+   "explanation": "`MEDIA_NOT_FOUND_ERROR_CODE = 2` is a second copy of the same constant in `src/composables/useShortcuts.ts`. Define the server error code once, for example next to `ApiCommandError`, and import it in both places.",
+   "principle": "Reuse existing shared helpers and move duplicated logic into a shared module instead of reimplementing it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "frontend-3620-push-cd14c34c8447",
+ "seconds": 288.721672246,
+ "credits": 113.36552
+}
