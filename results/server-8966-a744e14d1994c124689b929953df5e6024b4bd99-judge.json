@@ -1,0 +1,127 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a744e14d1994c124689b929953df5e6024b4bd99",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised on the previous head and the guard is unchanged: any row without an in-library mapping, including artists only credited on library tracks, is no longer refreshed when opened, and the missing-metadata scan only covers in-library rows.",
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 404
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Needs two stored rows of the same release group with the unavailable one first. That's rare. Opening the release still resolves correctly, because get_item_by_external_id skips unavailable stored rows, so only the grey label is wrong.",
+    "file": "music_assistant/controllers/music/media/artists.py",
+    "line": 748
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only applies when the album carries a different id of the same type, and its remembered copy later becomes unavailable. The cache was written from an available copy and expires after a week. This narrow path is the same as the existing cached-id behaviour.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 2771
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A discography's release groups number in the hundreds at most, and the method already loops over them several times. That isn't a listing large enough to stall the loop under the event-loop standard.",
+    "file": "music_assistant/controllers/music/media/artists.py",
+    "line": 748
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers _store_external_id_find and _add_outside_library have multi-line docstrings with parameter lists and internals.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 2840
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Opening a stored album outside the library schedules a full metadata refresh and update event.",
+    "raised_by": [
+     "review-4905259552"
+    ],
+    "settled_by": [
+     "review-4905627587",
+     "review-4905638397"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An album carrying another id of the same type never stores or caches the requested id, so every open resolves again.",
+    "raised_by": [
+     "review-4905259556"
+    ],
+    "settled_by": [
+     "review-4905627791",
+     "review-4905638472"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The schedule_update_metadata guard skips every row outside the library, including artists credited on library tracks, so they no longer get images or a bio.",
+    "raised_by": [
+     "review-4905698018"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "_in_library_or_available counts a copy on a disabled or unloaded provider as available.",
+    "raised_by": [
+     "review-4905698026"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt!\n\nThis stores an album found by its MusicBrainz release group or release id as a row outside the library. The artist discography then shows that release as available and opens it directly. Later lookups skip MusicBrainz and the music services. Copies on a disabled or unloaded provider no longer count as available, so that earlier point is fixed.\n\nOne earlier point is still open. The guard in `schedule_update_metadata` (`music_assistant/controllers/metadata/controller.py:404`) still skips every row without an in-library mapping. That includes artists only credited on library tracks, so opening one no longer fetches its images or bio.\n\n**Requested changes**\n\nNo new changes beyond that earlier point. A maintainer will take it from here once it's settled.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No new blocking issues. The earlier point that the metadata-refresh guard is too broad is still open, and the disabled-provider availability point is fixed."
+ },
+ "request_id": "server-8966-issue-7678222585",
+ "seconds": 139.627670368,
+ "credits": 65.02218
+}
