@@ -6,78 +6,79 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The head commit still ships the Zigbee2MQTT extension, and README line 50 still tells users to copy it from this folder, even though a maintainer asked for it to go and it now lives in zigbee2mqtt-user-extensions.",
-    "file": "music_assistant/providers/hue_entertainment/zigbee2mqtt_extension/hue-entertainment-bridge.mjs",
-    "line": 1
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "zigbee2mqtt.py still has its own copy of the address normalization and the /devices lookup. The maintainer asked for this handling to go into the hue-entertainment library first (hue-entertainment#16), and that isn't released yet.",
-    "file": "music_assistant/providers/hue_entertainment/zigbee2mqtt.py",
-    "line": 1
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Setup step 2 lists only Hue Bridge and ZHA as backends, although step 5 covers Zigbee2MQTT.",
-    "file": "music_assistant/providers/hue_entertainment/README.md",
-    "line": 112
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "It needs a half-open connection: the Music Assistant host disappears without a FIN or RST, which is rare for a server on the LAN, and then this happens twice. The extension is also leaving this PR for zigbee2mqtt-user-extensions.",
-    "file": "music_assistant/providers/hue_entertainment/zigbee2mqtt_extension/hue-entertainment-bridge.mjs",
-    "line": 276
-   },
-   {
-    "ids": [
      "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "A bare `except Exception` follows the specific clause and turns any bug into a ZigguratError, which the setup flow shows as unreachable. The only expected error left is aiohttp's ClientError (for example ClientResponseError from raise_for_status). This breaks the project's standard against broad excepts.",
-    "file": "music_assistant/providers/hue_entertainment/zigbee2mqtt.py",
-    "line": 91
+    "reason": "The extension script is still shipped in the provider folder and the README (line 50) still says to copy it from there, although a maintainer asked for it to leave the provider code and it now lives in zigbee2mqtt-user-extensions. A maintainer already raised this on the PR.",
+    "file": "music_assistant/providers/hue_entertainment/zigbee2mqtt_extension/hue-entertainment-bridge.mjs",
+    "line": 1
    },
    {
     "ids": [
      "C2"
     ],
     "decision": "confirmed",
+    "severity": "problem",
+    "reason": "manifest.json still pins hue-entertainment==0.6.2, and zigbee2mqtt.py keeps its own address normalization and /devices lookup. The maintainer asked for this handling to move into the library, and 0.7.0 with the Zigbee2MQTT backend is now released. A maintainer already raised this on the PR.",
+    "file": "music_assistant/providers/hue_entertainment/manifest.json",
+    "line": 10
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "After the OSError/TimeoutError/ValueError clause, a bare `except Exception` wraps every other error, including real bugs, as ZigguratError. The only expected error left is aiohttp's ClientResponseError from raise_for_status, which is not an OSError. The project's standard requires catching specific exceptions.",
+    "file": "music_assistant/providers/hue_entertainment/zigbee2mqtt.py",
+    "line": 91
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "_read_z2m_zones repeats _read_zones and only the device lookup differs. This is a small refactor.",
+    "reason": "Nothing pings the sockets or turns on TCP keepalive, so a half-open client can hold one of the 2 slots. But it takes two silent drops of the Music Assistant host, which is rarely on Wi-Fi, and this script is leaving the PR for the upstream extension repo anyway.",
+    "file": "music_assistant/providers/hue_entertainment/zigbee2mqtt_extension/hue-entertainment-bridge.mjs",
+    "line": 276
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_read_z2m_zones repeats _read_zones; only the stream_info lookup differs. This is a small refactor.",
     "file": "music_assistant/providers/hue_entertainment/setup_flow.py",
     "line": 353
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Quick Setup step 2 lists only Hue Bridge and ZHA, while step 5 and the setup flow offer Zigbee2MQTT. This is a documentation nit.",
+    "file": "music_assistant/providers/hue_entertainment/README.md",
+    "line": 112
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Add the Zigbee2MQTT handling as an extra backend in the hue-entertainment library first, then change this PR to use the updated library.",
+    "point": "Add the Zigbee2MQTT handling to the hue-entertainment library first, then switch this PR to the released library (0.7.0 is now out).",
     "raised_by": [
      "issue-7444728588",
-     "pullreview-6205715328"
+     "pullreview-6205715328",
+     "issue-7682586611"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "The Zigbee2MQTT extension doesn't belong in the provider code. It belongs in Z2M or a user extension for Z2M, with the docs pointing there.",
+    "point": "The Zigbee2MQTT extension does not belong in the provider code but in Z2M or a user extension for Z2M.",
     "raised_by": [
      "review-4813148497"
     ],
@@ -85,7 +86,7 @@
     "status": "open"
    },
    {
-    "point": "Where should the Zigbee2MQTT extension live: the author's own repo or Koenkk/zigbee2mqtt-user-extensions?",
+    "point": "Where should the Zigbee2MQTT extension live (own repo or Koenkk/zigbee2mqtt-user-extensions)?",
     "raised_by": [
      "issue-7447236592"
     ],
@@ -95,7 +96,7 @@
     "status": "addressed"
    },
    {
-    "point": "Websocket connections in the extension had no error listener, so one malformed frame could crash Zigbee2MQTT.",
+    "point": "Websocket connections need an error listener (attached before the early returns) so a malformed frame cannot crash Zigbee2MQTT.",
     "raised_by": [
      "review-4803588089"
     ],
@@ -105,7 +106,7 @@
     "status": "addressed"
    },
    {
-    "point": "The WebSocketServer had no error listener, so a busy port 9999 threw on startup.",
+    "point": "The WebSocketServer needs an error listener so a busy port 9999 makes start() fail cleanly.",
     "raised_by": [
      "review-4803588109"
     ],
@@ -125,12 +126,12 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @arno0392! This adds a Zigbee2MQTT backend to Hue Lights Sync. The setup flow lists the Hue lamps from the extension, and one shared `ZigbeeTarget` now serves both ZHA and Zigbee2MQTT. The Hue bridge and ZHA instances are unchanged.\n\nTwo of @marcelveldt's requests are still open, and the PR can't move on until they're done. The Zigbee2MQTT handling should come from the hue-entertainment library (hue-entertainment#16) once it's released. The extension should be removed from the provider code, with the README pointing at `unstable/hue_entertainment_bridge` in zigbee2mqtt-user-extensions. You already plan both, so this PR stays not ready until that update lands. If any of this Python code stays after the move, there's one more point.\n\n**Requested changes**\n\n1. [PROBLEM] `_devices` ends with a bare `except Exception` (`music_assistant/providers/hue_entertainment/zigbee2mqtt.py:91`), so every bug becomes an \"unreachable\" error in setup. Catch `aiohttp.ClientError` instead. That's the only expected error the earlier clause misses. This is the project's standard: [catch specific exceptions](https://github.com/music-assistant/server/pull/3096#discussion_r2768368356).",
+  "review": "Thanks @arno0392! This adds Zigbee2MQTT as a third backend for Hue Lights Sync. It covers the setup flow, a `ZigbeeTarget` shared with ZHA and a lamp lookup over HTTP. The Python side is clean and well tested, and existing Hue bridge and ZHA entries are unchanged.\n\nThe main work left is the switch the maintainer asked for. hue-entertainment 0.7.0 with the Zigbee2MQTT backend is out, so the plugin can pin it and use its backend. Then the extension script can leave this folder, and the README can point to `unstable/hue_entertainment_bridge` in zigbee2mqtt-user-extensions.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/providers/hue_entertainment/zigbee2mqtt.py:91` has a bare `except Exception` after the specific clause. Every unexpected error, including real bugs, turns into an \"unreachable\" error in setup. The only expected error left is aiohttp's `ClientResponseError` from `raise_for_status`, so catch `aiohttp.ClientError` instead. This matters if any of this lookup stays after the switch to the library.",
   "inline": [
    {
     "file": "music_assistant/providers/hue_entertainment/zigbee2mqtt.py",
     "line": 91,
-    "body": "[PROBLEM] This bare `except Exception` turns any bug into a ZigguratError that setup shows as \"unreachable\". The only expected error the clause above misses is aiohttp's `ClientError` (for example `ClientResponseError` from `raise_for_status`). Catch that instead and import `aiohttp`.",
+    "body": "[PROBLEM] This turns every unexpected error, real bugs included, into a `ZigguratError` that setup shows as \"unreachable\". The only expected error left here is aiohttp's `ClientResponseError` from `raise_for_status`, so catch `aiohttp.ClientError` instead.",
     "suggestion": null
    }
   ],
@@ -148,9 +149,9 @@
     "draft": null
    }
   },
-  "summary": "The maintainer's requests are still open: use the hue-entertainment library and move the Z2M extension out of the PR. Also confirmed: a broad except in zigbee2mqtt.py."
+  "summary": "The maintainer's requests are still open: switch to hue-entertainment 0.7.0 and move the extension out of the provider. One new problem: a broad exception handler in zigbee2mqtt.py."
  },
- "request_id": "server-8555-push-65b4e0bff9ae",
- "seconds": 65.85053561199999,
- "credits": 36.03506
+ "request_id": "server-8555-refresh-65b4e0bff9ae-2612132329",
+ "seconds": 77.18387663100002,
+ "credits": 45.29884
 }
