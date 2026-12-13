@@ -557,9 +557,9 @@
  },
  {
   "request_id": "server-8921-issue-7673683524",
-  "attempt": 1,
-  "time": "2026-12-13T14:21:26Z",
-  "talk_at": "2026-12-13T14:14:51Z",
+  "attempt": 2,
+  "time": "2026-12-13T14:32:24Z",
+  "talk_at": "2026-12-13T14:29:20Z",
   "action": "review",
   "requested_by": "marcelveldt",
   "head_sha": "d7e4c16c47eea8af7101f381b6d9d854cbd9b385",
@@ -571,26 +571,105 @@
    "grok": "ok",
    "sage": "ok"
   },
-  "judge": "timeout",
+  "judge": "ok",
   "review": {
-   "full_head": "b5e2cb7ad1975399c162e36ad7f40a0caaa67253",
+   "full_head": "d7e4c16c47eea8af7101f381b6d9d854cbd9b385",
    "mode": "full"
   },
-  "still_open": [],
-  "verdict": null,
+  "still_open": [
+   "[problem] music_assistant/providers/qqmusic/__init__.py:804: Already raised as a problem in the review of this commit. Line 804 still takes the throttler before the semaphore. Calls that queue on the semaphore can send in a burst or during a new cooldown. That makes for uneven pacing, not a critical",
+   "[problem] music_assistant/providers/qqmusic/__init__.py:594: Already raised as a problem in the review of this commit. `response.info.creator.musicid` is read without a guard, but parse_playlist allows creator to be missing. This only affects playlists that have no creator.",
+   "[problem] music_assistant/providers/qqmusic/__init__.py:474: Already raised in the review of this commit. The library generators and the get_playlist_tracks loop never await per item.",
+   "[problem] music_assistant/providers/qqmusic/parsers.py:174: Already raised in the review of this commit. parse_track never sets disc_number or track_number.",
+   "[problem] music_assistant/providers/qqmusic/__init__.py:224: Already raised in the review of this commit. None of the three RecommendationFolder rows sets enabled_by_default=False, which the AGENTS.md standard asks for."
+  ],
+  "verdict": "not-ready-yet",
   "posted": [
    "https://github.com/music-assistant/server/pull/8921#issuecomment-7673982326"
   ],
   "said": {},
-  "outcome": "incomplete",
+  "outcome": "posting",
   "memory": [],
   "read_all": true,
   "schema": {},
+  "hardware": {
+   "needed": false,
+   "ok": true
+  },
+  "open_points": [
+   {
+    "point": "Don't edit translation files other than en.json; Lokalise handles the rest.",
+    "raised_by": [
+     "OzGav"
+    ],
+    "team": true
+   },
+   {
+    "point": "Rate limit API calls to about 2/s and respect QQ rate-limit responses (code 2001, RatelimitedError).",
+    "raised_by": [
+     "OzGav"
+    ],
+    "team": true
+   },
+   {
+    "point": "Why was search_by_type replaced with general_search?",
+    "raised_by": [
+     "OzGav"
+    ],
+    "team": true
+   },
+   {
+    "point": "Test the maintainer's pushed fixes (0.9.1, per-type search, editable playlists, logging) with a real QQ account.",
+    "raised_by": [
+     "marcelveldt"
+    ],
+    "team": true
+   },
+   {
+    "point": "Set enabled_by_default=False on the recommendation rows.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Take the semaphore before the throttler in _run_with_session.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Guard a missing creator in get_playlist.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Await asyncio.sleep(0) per item in the library generators and the get_playlist_tracks loop.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Set disc_number and track_number from index_cd and index_album.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
   "reused": [
    "claude",
    "grok",
    "sage"
-  ],
-  "backport_applies": false
+  ]
  }
 ]
