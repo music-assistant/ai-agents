@@ -1,0 +1,87 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7a7f679ca7bac24ae78fddcadccc531d5d1fb6a3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new series loading flow (library-only, blank/duplicate filtering, MediaCollection mapping), the collections/sequence deserialization and the AudiobookSeries rendering have no tests, while ItemDetailsViewModel*Test, CollectionMappingTest and ItemDetailsTest exist alongside.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+    "line": 232
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The client does rebuild the server's collection id, but that scheme is already relied on by the existing COLLECTION request and its tests, and it works today; this is a coupling concern without a plausible failure in normal use.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+    "line": 238
+   },
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "distinctUntilChanged on titles means a refresh or a failed lookup doesn't reload the series until the screen reopens; an edge case with low impact on a browse row.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+    "line": 236
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private Audiobook.volume helper sits above the internal AudiobookSeries composable, against the private-below-public style.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/AudiobookSeries.kt",
+    "line": 46
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ProjectProcrastinator! This adds a series header to the audiobook details screen. It shows the series name and the book's number, links to the collection and has a row you can swipe to open the other books. It uses the optional `collections` metadata from the server and the existing collection request. Servers that don't send the field still work, and `ItemHeader` behaves as before. The code is tidy. The only thing missing is tests.\n\n**Requested changes**\n\n1. [PROBLEM] The new behaviour has no tests (`composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt:232`). Please add a ViewModel test for loading the series: library books only, blank and duplicate titles dropped, a failed lookup left out. Add a `CollectionMappingTest`-style test that decodes `collections`/`sequence`, and an `ItemHeader` test that checks the current book is left out of the row and the book number comes from the matching membership.",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+    "line": 232,
+    "body": "[PROBLEM] Nothing tests how the series load. Please add a ViewModel test: library books only, blank and duplicate titles dropped, a failed collection lookup left out. Also add tests that decode `collections`/`sequence` and render the series card.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Adds browsing an audiobook series from the book details screen; the code is sound, but the new behaviour has no tests."
+ },
+ "request_id": "mobile-app-1546-push-7a7f679ca7ba",
+ "seconds": 47.27281113799998,
+ "credits": 32.98306
+}
