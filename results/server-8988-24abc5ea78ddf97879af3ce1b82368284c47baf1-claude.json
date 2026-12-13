@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "24abc5ea78ddf97879af3ce1b82368284c47baf1",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_queue_item_key` still works as before for file and HLS streams. Only the two live HLS lookups use the new key, at controller.py lines 2713 and 3549.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3549
+  },
+  {
+   "fact": "A seek or resume goes through `_play_index`, which opens a new playback session. A replay from a new position therefore gets a new key, even though the start position is no longer part of the key.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3381
+  },
+  {
+   "fact": "Within one session, a later play of the same item gets a new stream only after the player has received the end of the old playlist (`played_out`). So a repeat still starts a new encode.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2716
+  }
+ ],
+ "unread": [],
+ "summary": "The live HLS stream of a queue item is now looked up by its session and item, so a later change to the item's start position no longer breaks the lookup. Seeks and resumes still get a new stream because each opens a new session. No issues found, and the README and tests are updated.",
+ "request_id": "server-8988-issue-7681869612",
+ "seconds": 69.007013865,
+ "credits": 31.54722
+}
