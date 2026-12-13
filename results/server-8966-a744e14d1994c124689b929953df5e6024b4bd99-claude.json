@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a744e14d1994c124689b929953df5e6024b4bd99",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 404,
+   "explanation": "The new check skips every row with no in-library mapping, not only albums stored for an external-id lookup. Artists and albums kept only because of library tracks (such as the artists of liked songs) no longer get images or a bio when opened. The missing-metadata scan only picks up in-library rows (_get_scan_batch defaults to in_library_only=True), so only a manual Refresh is left for them.",
+   "fix": "Skip the refresh only for rows outside the MusicBrainz link scope (_musicbrainz_link_scope), so albums holding a library track and artists credited on library items still refresh when opened. Alternatively, only skip in _get_external_item for stored external-id finds."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The smart playlist callers of schedule_update_metadata still refresh, because their playlists always carry an in-library mapping.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 775
+  },
+  {
+   "fact": "generate_playlist's playlist also passes the new check, because create_playlist marks every mapping in_library.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 457
+  },
+  {
+   "fact": "_remember_external_id keeps its old path for provider items; the new branch only runs for rows whose provider is library.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2825
+  },
+  {
+   "fact": "store_found_copies behaves as before: the row is still created through add_item_to_library with media item events suppressed, now inside _add_outside_library.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2871
+  },
+  {
+   "fact": "The discography adds a single batched database query and no music service requests.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 748
+  }
+ ],
+ "unread": [],
+ "summary": "Storing albums found by a MusicBrainz id is clean, tested, and adds no service load. One problem: the new metadata-refresh check also skips the artists and albums kept for library tracks, which then never get their metadata on open.",
+ "request_id": "server-8966-issue-7678222585",
+ "seconds": 143.679820535,
+ "credits": 79.72152
+}
