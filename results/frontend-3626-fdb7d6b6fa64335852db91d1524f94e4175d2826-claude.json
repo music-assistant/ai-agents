@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fdb7d6b6fa64335852db91d1524f94e4175d2826",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 3658,
+   "explanation": "Two translation keys now mean the opposite of their names. The new 'Show grouped players' option uses the key `list_grouped_players`, while the old key `show_grouped_players` now reads 'Show group member names', which makes later edits easy to get wrong.",
+   "fix": "Add a comment in PlayerSelect.vue next to each key, or accept that renaming the old key would lose its Lokalise translations."
+  }
+ ],
+ "earlier": [
+  {
+   "point": "The 'Play on' submenu lists grouped players without a 'Grouped with \u2026' line.",
+   "status": "fixed",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 219
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "The 'Show grouped players' option defaults to true. Every place that uses useOrderedPlayers (the home players row, the search panel, the AI radio show editor and the onboarding step) now lists grouped players. Each of these only shows players or lets the user pick one, which matches the PR's goal.",
+   "file": "src/composables/useOrderedPlayers.ts",
+   "line": 28
+  },
+  {
+   "fact": "Music Assistant never picks a grouped player on its own: both automatic choices skip them, and a player the user picked earlier is still restored.",
+   "file": "src/layouts/default/PlayerSelect.vue",
+   "line": 610
+  },
+  {
+   "fact": "The fallback after a player is disabled now also skips members of a group player, not only synced players.",
+   "file": "src/helpers/player_settings_actions.ts",
+   "line": 706
+  },
+  {
+   "fact": "Merging the two group checks into one in playerVisible changes no other result: a player with active_group or synced_to set is still hidden unless grouped players are allowed.",
+   "file": "src/helpers/players.ts",
+   "line": 199
+  }
+ ],
+ "unread": [],
+ "summary": "Grouped players are now listed and labelled everywhere, the new option is wired up and tested, and the earlier 'Play on' gap is fixed. One optional minor point remains: two translation key names are confusing.",
+ "request_id": "frontend-3626-issue-7676954838",
+ "seconds": 47.988461547000014,
+ "credits": 32.64952
+}
