@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "These are the library albums of one artist, usually a few dozen and nowhere near a library-sized listing. Each round only does a set lookup and a type check. The loop just above (line 732) already walks the same list in the same way, and the earlier review of this same commit raised nothing. No plausible loop stall.",
+    "reason": "The new extend only filters one artist's library albums. The repo's event-loop rule targets listings that can grow large (a whole library, podcast episodes, long playlists), and the loops right before it already go over the same albums without yielding. Per-album work is a couple of attribute checks, so it can't realistically hold the loop long enough to make playback stutter.",
     "file": "music_assistant/controllers/music/media/artists.py",
-    "line": 770
+    "line": 772
    }
   ],
   "spec": [],
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This keeps bootlegs, promos, pseudo-releases and release groups with non-standard secondary types (remixes, DJ mixes, demos and the like) out of the artist discography. The artist's library albums are now always listed, filtered on their own type and sorted by their year. The discography count goes through the same listing, so it always matches what is shown. The change is tidy and the new tests cover the main cases.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This keeps bootlegs, promos, pseudo-releases and release groups with non-standard secondary types (remixes, DJ mixes, demos and the like) out of the artist discography. It now always lists the artist's library albums, filtered on their own type and sorted by their year. The discography count goes through the same listing, so it always matches what is shown. The new tests cover the main cases.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -39,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "A clean enhancement to the artist discography filtering. The one finding, about yielding to the event loop, was rejected because the list is one artist's albums."
+  "summary": "The only finding was rejected because one artist's album list is too small to hold the event loop. There's no spec, and no hardware test is needed."
  },
- "request_id": "server-8965-refresh-657f195238a6-2612131704",
- "seconds": 55.936081894,
- "credits": 28.27512
+ "request_id": "server-8965-refresh-657f195238a6-2612131716",
+ "seconds": 26.331437635,
+ "credits": 18.2497
 }
