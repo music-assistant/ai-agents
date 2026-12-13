@@ -3,15 +3,20 @@
   "request_id": "support-7454-new-ec468e89ffd0",
   "issue": 7454,
   "attempt": 1,
-  "time": "2026-12-13T15:42:02Z",
-  "outcome": "posting",
+  "time": "2026-12-13T15:42:07Z",
+  "outcome": "held",
   "verdict": "LIKELY_CAUSE",
   "posted": [],
   "labels": {
-   "added": [],
+   "added": [
+    "needs-attention"
+   ],
    "removed": []
   },
   "summary": "New podcast episode hidden up to 15 min after sync: likely the episode list cache isn't cleared by the sync; asked the reporter to check whether a podcast refresh shows it at once",
-  "credits": 78.27632
+  "credits": 78.27632,
+  "draft": "Thanks for the clear timeline and the steps. This looks like a caching issue. On `dev`, the server keeps a podcast's assembled episode list for 15 minutes, and the podcast library sync updates the episode count without clearing that list. That would explain why the count showed 39 while the list stayed at 38 until 13:57.\n\nYou're also right that checking the count alone would miss changes in feeds that keep a fixed number of episodes. The release notes for 2.11.0rc4 include two changes to how podcast feed episodes are listed and parsed (music-assistant/server#8672 and music-assistant/server#8689), but neither mentions this cache.\n\nCould you confirm this on your instance? After the next sync finds a new episode, refresh the podcast itself and check whether the new episode appears in the list right away. A refresh clears that podcast's cached list, so if the episode shows up, this cache is the cause.",
+  "first_reply": "Thanks for the clear timeline. The code on `dev` does this: `cached_listing` in `controllers/music/listing_cache.py` keeps a podcast's assembled episode list for `LISTING_CACHE_EXPIRATION` (15 minutes). For podcasts, `invalidate_listings` is only called after a play report and at the end of `refresh_item` in `controllers/music/controller.py`. `_sync_library_podcasts` in `models/music_provider.py` does update the library item when the episode count changes. Neither that path nor the base `update_item_in_library` drops the cached `PODCAST_EPISODES` listing, and the precache loop goes through `iter_episodes`, which never touches that cache. So the provider has the new feed, since `get_library_podcasts` renews it on sync, but the episode list stays the old one until the entry expires. That matches the 15 minutes you saw.\n\nYou're also right that the changed episode count can't be the only trigger. A feed that keeps a fixed number of episodes would still show a stale list. Nothing in `server.md` or the release notes changes this path yet, so it's still open on `dev`. Until it's addressed, running a refresh on the podcast itself should show the new episode right away, because `refresh_item` drops its cached listings.",
+  "check_reason": "The final sentence overstates what a successful refresh would prove. Refreshing also forces a provider fetch, so the episode appearing would support the cache hypothesis, not establish it as the cause."
  }
 ]
