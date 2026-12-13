@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f207324a925782cf32d12ac8e3dbd55cd428040e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayerBadgesRow.kt",
+   "line": 86,
+   "explanation": "The required `showToast` parameter comes after the optional `modifier`. Compose convention puts required parameters first and `modifier` as the first optional one. The same applies to `ExpandedPlayerPage` in PlayersPager.kt, where `showToast` follows the defaulted `pagerStart` and `leftPageOverride`.",
+   "fix": "Move `showToast` before `modifier` in `PlayerBadgesRow`, and before the defaulted parameters in `ExpandedPlayerPage`."
+  },
+  {
+   "severity": "minor",
+   "file": "repo/.claude/architecture.md",
+   "line": 419,
+   "explanation": "The architecture notes still say the badge row has a \"Screen on\" pill. The PR removes that text label, so the pill now shows only an icon.",
+   "fix": "Say that the badge is icon-only and that the autoplay and crossfade badges show a toast when tapped."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`hideToast` keeps its old behavior when called without an argument, because `id` defaults to null and then clears the current toast. `ToastHost`'s auto-dismiss is the only other caller and still calls it without an argument.",
+   "file": "ui-utils/src/commonMain/kotlin/io/music_assistant/client/ui/utils/Toast.kt",
+   "line": 65
+  },
+  {
+   "fact": "The `showToast(String)` overload is kept and now delegates to the `DisplayString` version, so existing callers such as `actionsViewModel.toasts` still compile and behave the same.",
+   "file": "ui-utils/src/commonMain/kotlin/io/music_assistant/client/ui/utils/Toast.kt",
+   "line": 48
+  },
+  {
+   "fact": "No import of the old `ui.compose.common.Toast*` package remains in repo/, and `ToastData.message` is only read inside `ToastHost`, so its type change from `String` to `DisplayString` reaches no other code.",
+   "file": "ui-utils/src/commonMain/kotlin/io/music_assistant/client/ui/utils/Toast.kt",
+   "line": 113
+  },
+  {
+   "fact": "`player_sleep_timer` is still in the English strings because `SleepTimerDialog` and the test page `SleepTimerPage` use it. Only the three badge labels nothing else references were removed.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/SleepTimerDialog.kt",
+   "line": 90
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier request for tests is met: `PlayerBadgesRowTest` now checks each toast direction, and `ToastStateTest` covers `hideToast(id)`. Only two minor points remain: the order of the new parameter and an outdated note in the architecture docs.",
+ "request_id": "mobile-app-1542-push-f207324a9257",
+ "seconds": 116.16370765099998,
+ "credits": 70.18528
+}
