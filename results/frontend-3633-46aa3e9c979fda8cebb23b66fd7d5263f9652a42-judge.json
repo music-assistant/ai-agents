@@ -8,20 +8,30 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "The shadcn Button already has a `link` variant (text-primary, hover:underline) that would give the same look; this is a styling nicety, not a defect.",
+    "reason": "Opening the dialog through v-model with no DialogTrigger means focus doesn't go back to the button on close. That is a real but small accessibility gap, and about 25 existing dialogs use the same pattern (e.g. DetailTextRow.vue:41), so it's not a blocker for this PR.",
     "file": "src/components/settings/catalog/CommunityReleaseNotes.vue",
-    "line": 4
+    "line": 9
    },
    {
     "ids": [
-     "A2",
-     "B1"
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Clearing document.body without unmounting leaves wrappers mounted between tests, but each test mounts its own wrapper and queries fresh elements, so nothing fails today. enableAutoUnmount, as used in usePlayerConfig.test.ts:37, would be cleaner but is optional.",
+    "file": "tests/components/CatalogCommunityInstalled.test.ts",
+    "line": 58
+   },
+   {
+    "ids": [
+     "B1",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The optional typing and the 'older server' test case go against the lockstep standard (no older-server fallback), but the template's `v-if=\"notes || url\"` handles null and undefined the same way, so nothing breaks. Typing both as `string | null` would be cleaner.",
+    "reason": "release_url and release_notes are typed optional and a test covers an older server, against the lockstep rule (frontend-never-gates-on-schema-version and the repo's Server boundary section). No gating logic is added and null and undefined behave the same, so it is only a type and test tidy-up.",
     "file": "src/plugins/api/interfaces.ts",
     "line": 2080
    },
@@ -29,21 +39,11 @@
     "ids": [
      "C1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "A controlled `<Dialog v-model:open>` without a DialogTrigger is the established pattern here (39 uses across 35 files in src/). Wrapping the button in DialogTrigger as-child would improve focus return, but it is a small accessibility polish, not a problem in this PR.",
+    "reason": "The shadcn Button has a `link` variant (src/components/ui/button/index.ts:30) that would replace the hand-styled button. This is a style nicety.",
     "file": "src/components/settings/catalog/CommunityReleaseNotes.vue",
-    "line": 13
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Clearing document.body.innerHTML in afterEach is the existing cleanup pattern in 57 test files, and each test mounts a fresh tree with nothing shared, so leaking state across tests isn't a realistic failure here.",
-    "file": "tests/components/CatalogCommunityInstalled.test.ts",
-    "line": 58
+    "line": 4
    }
   ],
   "spec": [],
@@ -54,7 +54,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This adds a \"What's new\" entry to the update card of a community provider. With release notes, it opens a dialog that renders them like other provider text (no images or media) with a link to the GitHub release. With only a release page, it links straight there, through the existing https-only link helper. Tests cover each case, including blocking a non-https URL and stripping images.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This adds a \"What's new\" entry to the update card of a community provider. With release notes, it opens a dialog that renders them like other provider text, with no images or other media, and links to the GitHub release. With only a release page, it links straight there through the existing https-only link helper. With neither, the card stays as it was. Tests cover each case, including a blocked non-https URL and stripped images.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -64,17 +64,17 @@
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "unsure",
+    "fit": "existing",
     "items": [
      432
     ],
-    "covers": "Shows the release notes and release link of a community provider update on the Marketplace update card (frontend side of server#8990).",
+    "covers": "Shows the release notes of a community provider's update in the Marketplace, with a link to the GitHub release (with server#8990 and community-catalog#171).",
     "draft": null
    }
   },
-  "summary": "A clean frontend enhancement with no requested changes; only minor polish points remain."
+  "summary": "No requested changes: the findings are minor style, typing and test-cleanup points. Shows release notes for community provider updates, ready for a maintainer."
  },
- "request_id": "frontend-3633-issue-7682763290",
- "seconds": 78.010890479,
- "credits": 48.36516
+ "request_id": "frontend-3633-refresh-46aa3e9c979f-2612132344",
+ "seconds": 66.60723255499998,
+ "credits": 37.7375
 }
