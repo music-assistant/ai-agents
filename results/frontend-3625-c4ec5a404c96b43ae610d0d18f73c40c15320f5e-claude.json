@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c4ec5a404c96b43ae610d0d18f73c40c15320f5e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/useWebPlayerPrompt.ts",
+   "line": 47,
+   "explanation": "Where site storage is blocked (the cross-origin iframe case `readDeviceSetting` handles), `webPlayer.enabled` is always null, so the prompt never goes away. Clicking Enable sets `enabling` to true, then `saveDeviceSetting` throws before the watcher or timeout are set up, which leaves the prompt stuck busy with both buttons disabled. The web player also can no longer be turned on there at all, when it used to be on by default.",
+   "fix": "Set `enabling` only after the write succeeds and show an error toast when it fails. Also hide the prompt when storage can't be written."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/useWebPlayerPrompt.ts",
+   "line": 55,
+   "explanation": "After 20 seconds the toast says the player couldn't start, but the setting stays \"true\" and the prompt is gone. If the player registers later, it runs but is never selected.",
+   "fix": "Say the player is still starting, or keep watching until the player registers so it can still be selected."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only two places read the web player setting: the mode resolver, which now treats null as off on purpose, and the settings entry. The music quiz flow only writes \"true\" and checks `isPlaybackMode(webPlayer.mode)`, so the new default doesn't affect it.",
+   "file": "src/composables/music-quiz/useMusicQuizThisDevice.ts",
+   "line": 56
+  },
+  {
+   "fact": "Skipping unchanged device settings on save is safe: no device entry sets `immediate_apply`, and every reader of an unset device key falls back to the same default the form shows, e.g. browser controls default to WEB_PLAYER.",
+   "file": "src/helpers/device_settings.ts",
+   "line": 44
+  },
+  {
+   "fact": "`selectDefaultPlayer` only stops waiting for a remembered built-in player when the device can't bring one (no companion app and the web player not turned on). Otherwise it waits as before.",
+   "file": "src/layouts/default/PlayerSelect.vue",
+   "line": 606
+  },
+  {
+   "fact": "PlayerSelect only mounts in the default layout. Guest sessions are redirected to /guest and dashboard viewers are excluded, so the prompt never reaches party or quiz guests.",
+   "file": "src/layouts/default/View.vue",
+   "line": 58
+  }
+ ],
+ "unread": [],
+ "summary": "The new opt-in flow works for the normal case, and the save and default-player changes are safe for every caller I found. One problem: Enable gets stuck busy where storage is blocked. One minor point about the 20-second timeout.",
+ "request_id": "frontend-3625-issue-7671456315",
+ "seconds": 147.156451235,
+ "credits": 77.77756
+}
