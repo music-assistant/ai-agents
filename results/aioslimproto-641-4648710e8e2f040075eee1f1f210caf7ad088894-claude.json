@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4648710e8e2f040075eee1f1f210caf7ad088894",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "aioslimproto/cli.py",
+   "line": 1602,
+   "explanation": "Requests pipelined on an open CometD stream are parsed without a sender address, so they use whatever address the session stored last. Today this gives the right answer only because every request in a session normally comes from the same device.",
+   "fix": "Pass the stream request's `request.remote` through the parser callback into `_process_cometd_messages`, so pipelined requests get their address the same way as the other paths."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `sender_address` field and `CometDClient.address` both default to None. Every existing caller builds these dataclasses with keyword arguments (cli.py:325, 488, 880; tests 1038, 1437, 1513), so adding the fields is safe.",
+   "file": "aioslimproto/cli.py",
+   "line": 90
+  },
+  {
+   "fact": "The new `sender_address` parameters on `_handle_command` and `_process_cometd_messages` default to None, so callers that don't pass it, like the pipelined path and the existing tests, still work. The `if sender_address:` guard means those calls never clear an address already stored.",
+   "file": "aioslimproto/cli.py",
+   "line": 550
+  }
+ ],
+ "unread": [],
+ "summary": "The sender address now reaches command handlers on the legacy CLI, JSON-RPC and CometD, with tests for each path. One optional point: requests pipelined on a CometD stream use the session's stored address instead of their own.",
+ "request_id": "aioslimproto-641-issue-7672768762",
+ "seconds": 38.58953007299999,
+ "credits": 26.15874
+}
