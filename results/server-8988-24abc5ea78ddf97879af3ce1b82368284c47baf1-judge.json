@@ -10,9 +10,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Private helper with a multi-line docstring and parameter list; guidelines ask for one-line private-method docstrings without parameter lists.",
+    "reason": "The private `_live_item_key` has a multi-line docstring with a parameter list, which the review guidelines flag as a minor style point.",
     "file": "music_assistant/controllers/streams/controller.py",
-    "line": 3869
+    "line": 3870
    },
    {
     "ids": [
@@ -20,20 +20,22 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "New private test helpers use multi-line docstrings with parameter lists, against the private-method docstring guideline.",
+    "reason": "The private test helpers `_repeating_track_rig` and `_mixed_item_stream` have multi-line docstrings with parameter lists, which is a minor style point under the guidelines.",
     "file": "tests/controllers/streams/test_live_hls_route.py",
-    "line": 331
+    "line": 332
    }
   ],
   "spec": [],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "body"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR fixes Sonos restarting a repeating track from 0:00 after a seek or resume when crossfade is on. Live HLS streams of a queue item are now looked up by the item and its playback session, not by the start position in its stream details. That position moves when a fade runs or when the repeat loads. A seek or resume still opens a new playback session in `_play_index`, so it still gets a fresh stream. Within one session, a repeat only gets a new encode once the old playlist has played out. Regular HLS lookups still use the old key. Tests cover both the repeat-after-seek case and the fade-in case.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. It touches streaming to Sonos speakers, so it still needs a test on a real speaker before merge.",
+  "review": "Thanks @marcelveldt! This PR fixes Sonos restarting a repeating track from 0:00 after a seek or resume when crossfade is on. Live HLS streams of a queue item are now looked up by the item and its playback session, not by where the item starts. That start moves when a fade runs or when the repeat loads. A seek or resume still opens a new playback session, so it still gets a fresh stream. Regular HLS lookups still use the old key. Tests cover the repeat after a seek and the fade into the track. The description says you tested it on a real Sonos speaker.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -49,9 +51,9 @@
     "draft": null
    }
   },
-  "summary": "A focused bug fix that keys live HLS streams by item and session, with tests for both cases. Only minor docstring style points; it still needs a test on a real Sonos speaker."
+  "summary": "This is a focused bug fix for live HLS stream lookups on Sonos, with tests and a test on a real Sonos speaker. The only findings are minor docstring style points, and the spec is empty."
  },
- "request_id": "server-8988-issue-7681869612",
- "seconds": 23.924975133999993,
- "credits": 18.80536
+ "request_id": "server-8988-issue-7682424361",
+ "seconds": 19.901362003000003,
+ "credits": 16.13428
 }
