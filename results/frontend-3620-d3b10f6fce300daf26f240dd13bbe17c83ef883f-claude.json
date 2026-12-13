@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d3b10f6fce300daf26f240dd13bbe17c83ef883f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/audiobook/AudiobookSeriesLinks.vue",
+   "line": 78,
+   "explanation": "When someone scrolls the details page with a mouse wheel and the pointer passes over a long series row, the wheel scrolls the row sideways until it reaches the end, and only then does the page move again. `EditorialShelf.vue` does the opposite: it hands vertical wheel scrolling back to the page. This new wheel handling also has no test.",
+   "fix": "Leave vertical wheel scrolling to the page, as `EditorialShelf` does, and rely on touch, the trackpad or Shift+wheel to scroll the row. If the current behaviour stays, add a focused test for it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`useAudiobookDetails` has one caller, the audiobook details view. The renamed `refreshBook` stays inside the composable, and item updates call it with the old progress-only behaviour, so nothing else relied on `refreshProgress`.",
+   "file": "src/views/AudiobookDetails.vue",
+   "line": 58
+  }
+ ],
+ "unread": [],
+ "summary": "The series section and the refresh after an audiobook sync look correct. Stale responses are dropped, errors show a toast, and newer listening progress is kept. One minor point: the mouse wheel over the series row scrolls the row sideways when the page is being scrolled.",
+ "request_id": "frontend-3620-push-d3b10f6fce30",
+ "seconds": 233.714614897,
+ "credits": 89.76998
+}
