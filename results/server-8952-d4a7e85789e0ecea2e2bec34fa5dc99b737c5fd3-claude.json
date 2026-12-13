@@ -1,0 +1,21 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d4a7e85789e0ecea2e2bec34fa5dc99b737c5fd3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd/player.py",
+   "line": 284,
+   "explanation": "The fix only covers the reconnect timer. When a user saves the player config, `on_config_updated` calls `_connect` directly, so the idle loop created at this line still keeps that user's context for as long as the connection lives.",
+   "fix": "Wrap the `create_task(self._idle_loop())` call in `system_auth_context()`, as the Sonos listener does. That covers every path into `_connect`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [],
+ "unread": [],
+ "summary": "The PR makes the Snapcast, Sonos, Samsung WAM and MPD connections run as the server, with a focused test for each. One minor gap: in MPD, a config save by a user still starts the idle loop with that user's context.",
+ "request_id": "server-8952-issue-7663413938",
+ "seconds": 47.12212960500001,
+ "credits": 31.57708
+}
