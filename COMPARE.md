@@ -1,9 +1,9 @@
-# Compare, 2026-12-13 14:20 UTC
+# Compare, 2026-12-13 15:19 UTC
 
-- PRs compared: 61
+- PRs compared: 63
 - Carried over: 4
-- Verdicts agreeing: 39, differing: 18
-- Statuses agreeing: 32, differing: 25
+- Verdicts agreeing: 41, differing: 18
+- Statuses agreeing: 35, differing: 24
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -41,6 +41,7 @@
 | frontend#3610 | badges | maintainer merges | - |
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | 2026-12-12T21:06:49Z |
 | frontend#3620 | badges | behind main, reviewed on Actions | - |
+| frontend#3624 | badges | reviewed on Actions | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -120,16 +121,16 @@
 | server#8913 | attention_since | 2026-12-11T17:33:15Z | - |
 | server#8913 | badges | S2 untested on hardware | - |
 | server#8921 | verdict | not ready yet | - |
-| server#8921 | status | needs maintainer attention | waiting for author |
 | server#8921 | reviewed_head_sha | b5e2cb7ad1975399c162e36ad7f40a0caaa67253 | - |
-| server#8921 | attention_since | 2026-12-13T01:49:05Z | - |
-| server#8921 | badges | XL, needs maintainer decision: built-in or community provider, open maintainer point | not reviewed on this head, review failed on Actions |
+| server#8921 | attention_since | 2026-12-13T01:49:05Z | 2026-12-13T14:51:21Z |
+| server#8921 | badges | XL, needs maintainer decision: built-in or community provider, open maintainer point | not reviewed on this head |
 | server#8922 | size | M | L |
 | server#8922 | badges | first-time contributor | - |
 | server#8924 | badges | first-time contributor | - |
 | server#8925 | attention_since | 2026-12-12T17:19:49Z | 2026-12-12T21:05:47Z |
 | server#8925 | badges | first-time contributor, needs maintainer approval, reviewed on Actions | - |
 | server#8926 | badges | first-time contributor | - |
+| server#8959 | badges | reviewed on Actions | - |
 | server#8961 | size | S | M |
 | server#8961 | badges | - | first-time contributor |
 | support#6764 | verdict | ready to merge | almost ready |
@@ -153,7 +154,6 @@
 - frontend#3369
 - frontend#3616
 - frontend#3622
-- frontend#3624
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -261,4 +261,3 @@
 - server#8952
 - server#8953
 - server#8958
-- server#8959
