@@ -10,20 +10,34 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Removing or merging a player still calls `on_config_updated` through `_reload_group_members` in a task that keeps the caller's context. So the README claim is a bit too broad. But the group protocols this reaches (sync_group, universal_group) only update their member lists in that hook and start no lasting work, so nothing goes wrong in normal use. Wrapping it the same way is an optional consistency fix.",
+    "reason": "The finding is right that `_reload_group_members` calls `on_config_updated()` without `system_auth_context()`. That happens in a task started while removing or merging a player. But this path only runs for the sync and universal group protocols, because only their configs hold group member keys. Their `on_config_updated` only resets member lists and starts no long-running work, so the user identity it inherits has no effect in normal use. What remains is a small gap in the README wording.",
     "file": "music_assistant/controllers/players/protocol_linking.py",
     "line": 762
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Do a quick check on a real network speaker before merge, since device commands are now logged and checked differently.",
+    "raised_by": [
+     "pullreview-6316342378"
+    ],
+    "settled_by": [
+     "issue-7663304578",
+     "issue-7663304308"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7663304308"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This makes work the server starts on its own run as the server instead of as the user whose action set it off. That covers event subscribers, provider (re)loads and their dependents, discovery callbacks (mDNS, replay, SSDP, `discover_players`), and the protocol attach and settings hooks. The webserver README now explains how to start work that outlives a command. `system_auth_context()` only clears the user for the block and then restores it, so callers carry on as themselves. Websocket events are still filtered per connection, and loading provider config as no user counts as a trusted internal call. Each path has a focused test.\n\nI found nothing that needs changing. It looks good, and a maintainer will take it from here. Device commands such as a remote or preset button are now logged and checked differently, so a quick check on a real network speaker would still be worth doing before merge.",
+  "review": "Thanks @marcelveldt! This makes work the server starts by itself run as the server, not as the user whose action set it off. That covers event subscribers, provider loads and reloads and the providers that depend on them, discovery callbacks, and the protocol attach and settings hooks. The webserver README now explains how to start work that outlives a command. `system_auth_context()` only clears the user inside its block and then restores it. Websocket events are still filtered per connection, and each path has a focused test. The players lab gate passed on this commit.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -39,9 +53,9 @@
     "draft": null
    }
   },
-  "summary": "Solid fix that stops background work from running as the triggering user. The only finding is a minor consistency gap in the group-member reload hook."
+  "summary": "Nothing needs changing. The only finding is a minor README gap with no effect in normal use, and the lab gate on real devices passed."
  },
- "request_id": "server-8951-issue-7662302468",
- "seconds": 55.383912361,
- "credits": 34.44674
+ "request_id": "server-8951-issue-7663306573",
+ "seconds": 62.583604329999986,
+ "credits": 35.11794
 }
