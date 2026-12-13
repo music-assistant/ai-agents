@@ -6,72 +6,81 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "An earlier review on this PR asked for this: when the feed moves to another origin, retry it once with the login. That fix was confirmed at 690fe45 and this code hasn't changed since. The redirect also comes from the feed host the user configured.",
+    "file": "music_assistant/helpers/podcast_parsers.py",
+    "line": 163
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Sending the login only to the episode host that asks for it is the design accepted in earlier reviews on this PR. The enclosure URLs come from the feed the user chose and logged in to, and the login is dropped once a redirect leaves that origin.",
+    "file": "music_assistant/helpers/podcast_parsers.py",
+    "line": 318
+   },
+   {
+    "ids": [
+     "C3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The login is sent again only once, and only when the address the feed host itself redirected to asks for Basic auth. That follows the earlier review's request to follow redirects with the login. The new address is chosen by the feed host the user already trusts with the login. Leaking it requires that host to redirect a protected feed from https to http, which won't plausibly happen in normal use.",
-    "file": "music_assistant/helpers/podcast_parsers.py",
-    "line": 152
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Enclosure links come from the login-protected feed the user subscribed to. The login is sent only to a host in that chain that asks for Basic auth, which is the design the earlier reviews accepted. Limiting it to the feed's origin would break private feeds whose audio is served from another host.",
-    "file": "music_assistant/helpers/podcast_parsers.py",
-    "line": 308
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The user changes the URL themselves and keeps the prefilled username. Keeping the stored password is the documented behaviour for reconfiguring, and it suits a feed that moved hosts. Clearing the username removes the login.",
+    "reason": "This only happens if the user types a new feed URL on another host, keeps the username and leaves the password blank. The user chose that host, and the stored password is only sent when the host asks for Basic auth. That is a small edge case, not a security bug.",
     "file": "music_assistant/providers/podcastfeed/setup_flow.py",
-    "line": 61
+    "line": 62
    },
    {
     "ids": [
-     "B4"
+     "C4"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A reconfigure that adds a new URL with a password in it is still accepted, so that password ends up in the podcast id. Before this PR every such URL was accepted, the login fields are now the obvious path, and refusing it only when the URL changes would be a small tidy-up.",
+    "reason": "On reconfigure, a URL with an embedded password behaves exactly as every feed did before this PR. The check exists so legacy feeds keep their IDs. Limiting it to an unchanged URL would be tidier, but nothing breaks.",
     "file": "music_assistant/providers/podcastfeed/setup_flow.py",
     "line": 82
    },
    {
     "ids": [
-     "B5"
+     "C5"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "For 403, 404 or 429 the resolver returns the URL and ffmpeg fails on the same status. Playback fails either way. The only cost is one extra request and a less specific error.",
+    "reason": "If the URL returns 403, 404 or 429, the stream reader just fails on the same request. Only the error path and its message change, and playback doesn't break any further.",
     "file": "music_assistant/helpers/podcast_parsers.py",
-    "line": 320
+    "line": 330
    },
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Putting the headers back on the queue and keeping a one-time flag works and is tested, but a separate retry for the moved address would be easier to follow. This is style only.",
+    "reason": "The retry loop with the requeue and flag is a bit harder to follow, but it is short, has tests and was the requested fix. This is a style point only.",
     "file": "music_assistant/helpers/podcast_parsers.py",
     "line": 160
    },
    {
     "ids": [
-     "B6",
-     "B7"
+     "C6"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Private helpers have docstrings longer than one line, with parameter lists, which the review guidelines flag as minor.",
+    "reason": "The private method `_get_stream_source` has a docstring longer than one line, which the review guidelines flag as minor.",
+    "file": "music_assistant/providers/podcastfeed/__init__.py",
+    "line": 313
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers `_apply_submitted_values` and `_validate_setup_data` have docstrings with parameter lists, which the review guidelines flag as minor.",
     "file": "music_assistant/providers/podcastfeed/setup_flow.py",
     "line": 52
    }
@@ -79,7 +88,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The refresh_cached_podcast call added by #8962 in get_podcast must also pass authorization=self.feed_authorization.",
+    "point": "The `refresh_cached_podcast` call added by #8962 in `get_podcast` must pass `authorization=self.feed_authorization`.",
     "raised_by": [
      "issue-7679160156"
     ],
@@ -87,34 +96,31 @@
     "status": "open"
    },
    {
-    "point": "Wrap episode and redirect URLs in encoded_request_url so percent-escapes survive.",
+    "point": "Wrap episode URLs in `encoded_request_url` so percent-escapes are kept.",
     "raised_by": [
      "review-4882048149"
     ],
     "settled_by": [
-     "review-4882086967",
      "review-4882124898"
     ],
     "status": "addressed"
    },
    {
-    "point": "Don't lose the login, or report a wrong login, when the feed redirects to another origin.",
+    "point": "A feed redirected to another origin loses the login and reports a 401 as a wrong login.",
     "raised_by": [
      "review-4882895359"
     ],
     "settled_by": [
-     "review-4884078518",
      "review-4884098894"
     ],
     "status": "addressed"
    },
    {
-    "point": "Keep sending the login on episode redirects that stay on the same protected host.",
+    "point": "Keep sending the login on same-origin episode redirects, and add a test.",
     "raised_by": [
      "review-4882895368"
     ],
     "settled_by": [
-     "review-4884079178",
      "review-4884099084"
     ],
     "status": "addressed"
@@ -126,7 +132,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @OzGav! This adds an optional username and password to the Podcast RSS feed provider. They're collected in the setup flow and sent as Basic auth for the feed. When an episode plays, the login goes only to the host that asks for it. Feed refreshes (including the call that came in with #8962) now send the login too, and a test covers that. The other podcast providers that share these helpers behave as before. All the earlier requested changes are still fixed and covered by tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @OzGav! This adds an optional username and password to the Podcast RSS feed provider. They're collected in the setup flow and sent as Basic auth when the feed is fetched. When an episode plays, the login goes only to the host that asks for it. Feed refreshes, including the one added with #8962, go through `_refresh_feed` and send the login. The other podcast providers that share these helpers behave as before, and the new behaviour has good tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -142,9 +148,9 @@
     "draft": null
    }
   },
-  "summary": "No critical or problem findings remain: the feed and episode login handling is sound and tested, and only minor style and edge-case points are left. The maintainer's heads-up about the refresh call is handled in the code but not yet acknowledged by that maintainer."
+  "summary": "The PR adds an optional login to the Podcast RSS feed provider. No critical issues or problems remain, only minor points, and the maintainer's heads-up about #8962 is fixed in code but not yet confirmed by that maintainer."
  },
- "request_id": "server-8894-push-cc2bb5058563",
- "seconds": 82.836603438,
- "credits": 43.58742
+ "request_id": "server-8894-refresh-cc2bb5058563-2612132307",
+ "seconds": 58.17446013999995,
+ "credits": 30.08426
 }
