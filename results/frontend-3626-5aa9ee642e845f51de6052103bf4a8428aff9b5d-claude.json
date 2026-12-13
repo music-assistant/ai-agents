@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5aa9ee642e845f51de6052103bf4a8428aff9b5d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/HomeWidgetRows.vue",
+   "line": 504,
+   "explanation": "The home players row now lists grouped players by default. `activeCount` counts every listed player that is PLAYING, so one stream to a group of three synced speakers can show \"3 playing\" where it used to show \"1 playing\".",
+   "fix": "Leave out players where `getGroupedWithPlayerId(p)` is set when counting `activeCount`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 3661,
+   "explanation": "The key `player_select.show_grouped_players` now labels \"Show group member names\", and the new option \"Show grouped players\" uses `list_grouped_players`. The key names read the wrong way round, and the existing translations in other languages still say \"Show group members\", which is easy to confuse with the new option.",
+   "fix": "Move the member-names label to a new key such as `show_group_member_names`, so translators see it as a new string."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`playerVisible` keeps its old default (`allowGroupChilds = false`), and the merged check still hides a player when `active_group` or `synced_to` is set. Callers that don't pass the flag behave as before.",
+   "file": "src/helpers/players.ts",
+   "line": 199
+  },
+  {
+   "fact": "`useOrderedPlayers` now lists grouped players unless the user hides them. This reaches the home players row, the command center search, the AI radio default player select and the onboarding players step. All of these only list players or let the user pick one, which is what the PR intends.",
+   "file": "src/composables/useOrderedPlayers.ts",
+   "line": 41
+  },
+  {
+   "fact": "Automatic default selection leaves out grouped players, so listing them never makes Music Assistant pick a grouped player on its own. The player fallback in `selectFallbackPlayer` does the same.",
+   "file": "src/layouts/default/PlayerSelect.vue",
+   "line": 610
+  },
+  {
+   "fact": "The onboarding step now lists grouped players too. The test change that drops the grouped fixture matches the intended new behavior and does not hide a regression.",
+   "file": "src/components/onboarding/steps/YourPlayersStep.vue",
+   "line": 60
+  }
+ ],
+ "unread": [],
+ "summary": "The change is clean and well tested. Two optional points remain: the home row's \"playing\" count now includes grouped members, and the translation key names are confusing.",
+ "request_id": "frontend-3626-issue-7676732991",
+ "seconds": 69.74031776500001,
+ "credits": 39.75326
+}
