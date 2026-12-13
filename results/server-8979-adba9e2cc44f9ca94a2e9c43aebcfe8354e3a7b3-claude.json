@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "adba9e2cc44f9ca94a2e9c43aebcfe8354e3a7b3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2414,
+   "explanation": "The sync drops only the assembled listing, not a provider's own episode cache. For Spotify the listing is rebuilt from `_get_podcast_episodes_data`, which is cached for 12 hours (spotify/provider.py:1985), so a new episode found by the sync can still stay hidden for hours.",
+   "fix": "Rebuild the episodes of podcasts whose episode count changed with the cache bypassed, or describe the sync part as a fix for the assembled-list cache only."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2140,
+   "explanation": "For a Podcast RSS Feed podcast, a refresh now downloads the feed twice. `get_provider_item(force_refresh=True)` already downloads it in `get_podcast`, then `_refresh_podcast_episodes` downloads it again in `get_podcast_episodes`.",
+   "fix": null
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`force_refresh` on `PodcastsController.episodes` defaults to False, and the only other caller in server code is the new `_refresh_podcast_episodes`, so existing callers and the API command behave as before.",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 203
+  },
+  {
+   "fact": "The episode refresh inside `refresh_item` catches `REFRESH_FETCH_ERRORS` (OSError plus the provider fetch errors) and only logs them, so a failing episode list cannot fail a refresh that used to succeed.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3804
+  },
+  {
+   "fact": "The probed-duration lookup that runs inside the forced refresh reads a cache entry stored as persistent. A forced refresh does not skip persistent entries, so episodes keep their stored durations.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 655
+  },
+  {
+   "fact": "The sync drops listings by provider uri, built the same way as the uri `episodes` uses as its key, and the drop sits inside the per-item try block, so a failure cannot stop the sync.",
+   "file": "music_assistant/controllers/music/listing_cache.py",
+   "line": 189
+  }
+ ],
+ "unread": [],
+ "summary": "The fix makes `podcast_episodes` skip every cache on a forced refresh, does the same on a podcast refresh, and drops the assembled lists on library sync. No schema bump is needed (no migration, and the new parameter is for the bundled frontend). Two minor points: the sync does not reach Spotify's 12-hour episode cache, and an RSS podcast refresh downloads the feed twice.",
+ "request_id": "server-8979-issue-7679297828",
+ "seconds": 175.32961831,
+ "credits": 87.70256
+}
