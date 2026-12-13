@@ -1,0 +1,103 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4b9a8460a56e51f9f4cee0c05437269642faea43",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Each weekly base image bump merged into stable is a commit that no release shipped. An X.Y.0 release then fails the commits_since check, so every minor release is blocked until someone cuts a stable patch or drops the bump. The guide doesn't mention this.",
+    "file": "scripts/release_workflow.py",
+    "line": 236
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The App token is created at line 404, before a wait of up to 120 minutes, and installation tokens expire after one hour. If lint and test (a full suite on a Dockerfile change, plus runner queueing) run past an hour, gh api or gh pr merge fails under bash -e and the stable bump is never merged. It fails safe, so this is a problem rather than critical.",
+    "file": ".github/workflows/auto-merge-dependency-updates.yml",
+    "line": 439
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "music-assistant/server is public, and check runs of a public repository can be read without the Checks permission. At worst this is a hardening nit, and polling with the workflow token (the fix for the expiry problem) avoids it anyway.",
+    "file": ".github/workflows/auto-merge-dependency-updates.yml",
+    "line": 446
+   },
+   {
+    "ids": [
+     "A3",
+     "B2",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Because of needs: [plan, build], one failed matrix build skips every bump PR. That is rare and harmless: the stale pin is rebuilt again the next week, and the only cost is a skipped patch number.",
+    "file": ".github/workflows/refresh-base-images.yml",
+    "line": 66
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A transient mirror failure at most delays a Debian refresh by one week. Nothing breaks, and the next weekly run picks the updates up.",
+    "file": "scripts/refresh_base_images.py",
+    "line": 250
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This adds a weekly workflow that rebuilds the base images pinned by `dev` and `stable` when Python or Debian has updates. The bot then opens a pin-only bump PR per branch, and the auto-merge workflow merges it once it passes its checks. The plan script is well tested, and the auto-merge checks on the bump are tight. Two points need attention before this goes in.\n\n**Requested changes**\n\n1. [PROBLEM] Weekly bumps merged into `stable` are commits that no release shipped. `scripts/release_workflow.py:229-236` then refuses `X.Y.0` (\"stable has N commit(s) after <tag> that no release shipped\"), so every minor release is blocked until someone cuts a stable patch or drops the bump. You could skip the `stable` bump while an `X.Y.0rcN` newer than the latest stable tag exists, or let that check ignore bot-only base image commits. At minimum, document the extra step in `.github/workflows/RELEASE_WORKFLOW_GUIDE.md`.\n2. [PROBLEM] The stable merge step waits up to 120 minutes with the App token minted at `.github/workflows/auto-merge-dependency-updates.yml:404`, and installation tokens expire after one hour. A slow full-suite run (or a runner queue) makes the polling or `gh pr merge` fail, and the bump is never merged. Poll with `GITHUB_TOKEN`, and mint the App token only for the merge after both checks pass.",
+  "inline": [
+   {
+    "file": ".github/workflows/auto-merge-dependency-updates.yml",
+    "line": 439,
+    "body": "[PROBLEM] This token was created before a wait of up to 120 minutes, but installation tokens expire after one hour. Poll `lint` and `test` with `GITHUB_TOKEN`, and create the App token in a separate step after the wait, used only for `gh pr merge`.",
+    "suggestion": null
+   },
+   {
+    "file": ".github/workflows/RELEASE_WORKFLOW_GUIDE.md",
+    "line": 58,
+    "body": "[PROBLEM] Every bump merged into `stable` this way is an unreleased commit, so Create Release for `X.Y.0` stops at `scripts/release_workflow.py:229-236` until a stable patch ships it. Either skip the stable bump during an RC window or teach that check to ignore bot base image bumps. At minimum, document the extra step here.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A CI workflow that rebuilds the base images every week. Two problems: the stable bumps block X.Y.0 releases, and the stable merge step can outlive its one-hour App token."
+ },
+ "request_id": "server-8973-issue-7677730053",
+ "seconds": 143.378645022,
+ "credits": 63.78518
+}
