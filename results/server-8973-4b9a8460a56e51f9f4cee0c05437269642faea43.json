@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4b9a8460a56e51f9f4cee0c05437269642faea43",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": ".github/workflows/auto-merge-dependency-updates.yml",
+   "line": 446,
+   "explanation": "The merge App token requests only Contents and Pull requests permissions, but listing check runs requires Checks read permission. Poll with a token granted `checks: read` so stable bumps can reach the merge step."
+  },
+  {
+   "severity": "critical",
+   "file": ".github/workflows/auto-merge-dependency-updates.yml",
+   "line": 439,
+   "explanation": "The workflow allows 120 minutes for checks but creates the GitHub App installation token before waiting, and that token expires after 60 minutes. Poll with the workflow token and mint the merge token after both checks pass."
+  },
+  {
+   "severity": "problem",
+   "file": ".github/workflows/refresh-base-images.yml",
+   "line": 66,
+   "explanation": "The pull-request job depends on the entire build matrix succeeding, so a failed dev build also prevents a successfully rebuilt stable image from getting its PR, and vice versa. Gate each branch's bump on its own image build."
+  },
+  {
+   "severity": "problem",
+   "file": "scripts/refresh_base_images.py",
+   "line": 250,
+   "explanation": "`apt-get update` can exit successfully after transient repository download failures, leaving the planner to report no updates from incomplete package indexes. Use `apt-get update --error-on=any` so an unavailable Debian repository fails the check rather than silently skipping updates."
+  }
+ ],
+ "request_id": "server-8973-issue-7677730053",
+ "seconds": 32.655939363000016,
+ "credits": 73.86268
+}
