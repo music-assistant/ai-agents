@@ -1,9 +1,9 @@
-# Compare, 2026-12-13 16:21 UTC
+# Compare, 2026-12-13 17:18 UTC
 
-- PRs compared: 63
+- PRs compared: 66
 - Carried over: 4
-- Verdicts agreeing: 41, differing: 18
-- Statuses agreeing: 33, differing: 26
+- Verdicts agreeing: 43, differing: 19
+- Statuses agreeing: 37, differing: 25
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -45,10 +45,16 @@
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
-| mobile-app#1542 | verdict | ready to merge | almost ready |
-| mobile-app#1542 | status | needs maintainer attention | waiting for author |
-| mobile-app#1542 | attention_since | 2026-12-13T15:32:29Z | - |
-| mobile-app#1542 | badges | L, reviewed on Actions | open maintainer point |
+| mobile-app#1544 | verdict | not ready yet | - |
+| mobile-app#1544 | size | S | M |
+| mobile-app#1544 | reviewed_head_sha | ff2dce7c121cbca112b176d3a7e20c443ac1d70c | - |
+| mobile-app#1544 | badges | S, open maintainer point, reviewed on Actions | first-time contributor, not reviewed on this head |
+| mobile-app#1546 | verdict | almost ready | - |
+| mobile-app#1546 | size | M | L |
+| mobile-app#1546 | reviewed_head_sha | 7a7f679ca7bac24ae78fddcadccc531d5d1fb6a3 | - |
+| mobile-app#1546 | badges | M, reviewed on Actions | first-time contributor, not reviewed on this head |
+| mobile-app#1547 | badges | S, reviewed on Actions | first-time contributor |
+| mobile-app#1548 | badges | S, reviewed on Actions | first-time contributor |
 | server#5928 | verdict | almost ready | not ready yet |
 | server#5928 | status | needs maintainer attention | waiting for author |
 | server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
@@ -156,15 +162,13 @@
 - frontend#3369
 - frontend#3616
 - frontend#3622
+- frontend#3626
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1538
-- mobile-app#1544
 - mobile-app#1545
-- mobile-app#1546
-- mobile-app#1547
-- mobile-app#1548
+- mobile-app#1549
 - models#497
 - models#498
 - models#499
@@ -196,7 +200,6 @@
 - server#8394
 - server#8435
 - server#8692
-- server#8693
 - server#8694
 - server#8696
 - server#8698
@@ -268,3 +271,6 @@
 - server#8953
 - server#8958
 - server#8963
+- server#8964
+- server#8965
+- server#8966
