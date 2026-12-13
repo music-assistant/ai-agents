@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cc7b56df2b7554045f224b3d0333d1665b3c6ef2",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change is confined to the AirPlay provider; native_start_volume is only read by AirPlayStream (line 415 when starting, line 2206 in the resend), which uses the value as given or checks it for None, so the int-to-dB return change reaches no other caller.",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 415
+  },
+  {
+   "fact": "VOLUME_DB commands still open the DACP echo window, so switching the start volume from VOLUME= to VOLUME_DB= keeps the device's echo from being taken as a user change.",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 2304
+  },
+  {
+   "fact": "AirPlay volume is linear at 0.3 dB per point over -30..0 dB, so Bose SoundTouch with offset 0.0 gets the same level as the old VOLUME=level, and level 0 maps to the mute value -144 dB.",
+   "file": "music_assistant/providers/airplay/constants.py",
+   "line": 402
+  }
+ ],
+ "unread": [],
+ "summary": "The WiiM start volume now goes out a quarter point below the whole percent as VOLUME_DB, and Bose keeps its old level. No issues found; tests and the README are updated, and no schema bump is needed.",
+ "request_id": "server-8977-issue-7678501452",
+ "seconds": 53.98646003,
+ "credits": 28.19888
+}
