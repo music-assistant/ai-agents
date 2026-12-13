@@ -6,49 +6,49 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on an earlier head and waived by the maintainer: a stored \"true\" deliberately counts as on (kiosks, wall tablets keep playing).",
+    "reason": "Same point as the earlier review on this line; @marcelveldt waived it: a stored \"true\" counts as on, for kiosks and wall tablets that were set up on purpose.",
     "file": "src/plugins/web_player.ts",
     "line": 192
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Picks in the player list now cancel the pending selection (selectPlayer calls cancelWebPlayerSelect). Picks from the command center or home screen don't, but they only matter if made in the short gap before this device's player registers, right after the user pressed Enable. That is an unlikely edge case.",
+    "reason": "selectPlayer now cancels the pending selection (PlayerSelect.vue:473), which fixes the earlier point. Other ways to select a player (CommandCenter.vue:894, HomeWidgetRows.vue:511) don't cancel it. But the user would have to leave the panel and pick another player before the web player registers, which usually takes a moment, so this is an unlikely edge case.",
     "file": "src/layouts/default/PlayerSelect.vue",
     "line": 473
    },
    {
     "ids": [
-     "B1"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "enable()/finishEnabling mirror useMusicQuizThisDevice's save, watch, 20 s timeout and cancel flow; a shared helper would avoid drift, but nothing is broken.",
-    "file": "src/composables/useWebPlayerPrompt.ts",
-    "line": 45
+    "reason": "Only the length of a comment; behaviour is unaffected.",
+    "file": "src/composables/useInterfaceSettings.ts",
+    "line": 91
    },
    {
     "ids": [
-     "C3"
+     "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The comment explains a non-obvious reason for skipping unchanged values; trimming it is purely stylistic.",
-    "file": "src/composables/useInterfaceSettings.ts",
-    "line": 91
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The enable-and-wait flow is similar to the one in the music quiz composable. Sharing one helper would be nicer, but the two copies work today.",
+    "file": "src/composables/useWebPlayerPrompt.ts",
+    "line": 45
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Legacy stored web_player_enabled=\"true\" values are treated as an explicit yes, so those browsers never get the question.",
+    "point": "Old stored web_player_enabled=\"true\" values are treated as an explicit yes, so those browsers never get the one-time question.",
     "raised_by": [
      "review-4903809992"
     ],
@@ -58,7 +58,7 @@
     "status": "waived"
    },
    {
-    "point": "A player picked while the web player is starting gets overwritten when it registers; cancel the pending selection on a manual pick.",
+    "point": "A player the user picks while the web player is starting is overwritten when the web player registers.",
     "raised_by": [
      "review-4903809996"
     ],
@@ -66,7 +66,7 @@
     "status": "addressed"
    },
    {
-    "point": "With site storage blocked, enable()/decline() throw and leave the prompt stuck busy.",
+    "point": "With site storage blocked, enable() and decline() throw and leave the prompt stuck.",
     "raised_by": [
      "review-4903809999"
     ],
@@ -82,12 +82,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This keeps a browser's web player off until that browser opts in. The player list offers \"Play on this device\" once, with Enable and No thanks, and Enable selects the player once it registers. Saving the This device settings no longer writes unchanged values, and a remembered built-in player no longer blocks picking a default on a device without one. A player picked in the list while the web player is starting now wins. The earlier points are fixed or waived, and the change is clean and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. It still needs a check in a real browser on a phone or computer, since it changes when that device starts playing audio.",
+  "review": "Thanks @marcelveldt! This keeps a browser's web player off until that browser opts in. The player list offers \"Play on this device\" once, with Enable and No thanks. Enable switches the player on and selects it once it registers. Saving the This device settings no longer writes values that didn't change. A remembered built-in player no longer leaves a device without one with nothing selected. The earlier points are fixed or waived, and the change is clean and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. It still needs a check in a real browser on a phone or computer, because it changes when that device starts playing audio.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "browser on a phone or computer playing through the web player",
+   "device": "browser on a phone or computer",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -98,9 +98,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the earlier points are fixed or waived, and the new findings are minor or rejected. It still needs a test on a real device."
+  "summary": "No changes requested: the earlier points are fixed or waived, and the new findings are minor or waived. It still needs a check in a real browser on a phone or computer."
  },
- "request_id": "frontend-3625-push-6143c9987670",
- "seconds": 42.90110434899998,
- "credits": 29.81722
+ "request_id": "frontend-3625-issue-7672861783",
+ "seconds": 34.568502017,
+ "credits": 29.7818
 }
