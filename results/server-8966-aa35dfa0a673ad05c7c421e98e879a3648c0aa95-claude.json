@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "aa35dfa0a673ad05c7c421e98e879a3648c0aa95",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2672,
+   "explanation": "Opening an external album through `get()` or `music/item` (`allow_update_metadata` defaults to True) now gets back the stored row, whose `provider` is \"library\". So `_get_external_item` schedules a full metadata refresh on the new row outside the library. That refresh asks the music services, MusicBrainz and the online metadata providers, then sends MEDIA_ITEM_UPDATED through `update_item_in_library`. The PR says storing an album causes no extra metadata lookups and no events. Before this change, a provider album found this way was never refreshed.",
+   "fix": "Skip `schedule_update_metadata` in `_get_external_item` when the item has no `in_library` mapping, or for finds under `stored_external_id_types`. Add a test that goes through `get(..., allow_update_metadata=True)`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_first_available_album` is only reached through `_album_of_release`, and that only from `resolve_musicbrainz_release_group` and `_album_by_release_id`. Both are called only by `AlbumsController._resolve_external_id`. So falling through to the provider for an unavailable library copy only affects external-id lookups.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1746
+  },
+  {
+   "fact": "The only caller outside the controllers, the share resolver, takes any Album that matches its reference, whatever its `provider`. So getting the stored row back instead of the provider album is safe there.",
+   "file": "music_assistant/providers/share_provider/resolver.py",
+   "line": 101
+  },
+  {
+   "fact": "`store_found_copies` still adds the row with SUPPRESS_MEDIA_ITEM_UPDATES set, now through `_add_outside_library`. Its behavior is unchanged for its callers in albums.py and source_selection.py.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2857
+  },
+  {
+   "fact": "Only AlbumsController sets `stored_external_id_types`. Tracks and other media types keep the cached path, which uses `_remembered_external_id` and `_remember_external_id`.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 149
+  }
+ ],
+ "unread": [],
+ "summary": "Stored external albums let the discography show releases found before. One problem: opening such a release through the API schedules a metadata refresh and an update event on the row outside the library, against the PR's stated intent.",
+ "request_id": "server-8966-issue-7676582385",
+ "seconds": 445.10222803,
+ "credits": 162.9046
+}
