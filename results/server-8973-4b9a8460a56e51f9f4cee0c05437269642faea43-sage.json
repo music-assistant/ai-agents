@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4b9a8460a56e51f9f4cee0c05437269642faea43",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": ".github/workflows/auto-merge-dependency-updates.yml",
+   "line": 437,
+   "explanation": "This step can wait up to 120 minutes for `lint` and `test`, but it uses the App token created earlier at line 405. That token expires after one hour, so after a long full-suite run the polling and `gh pr merge` can fail and the stable bump is never merged. Create the merge token after the wait, or poll with `GITHUB_TOKEN` and mint the App token only for the merge.",
+   "principle": "Design CI gates and automation from trusted, valid credentials so they behave as intended; a gate must not fail because of an avoidable token problem.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4618#discussion_r3529154391"
+  },
+  {
+   "severity": "minor",
+   "file": ".github/workflows/refresh-base-images.yml",
+   "line": 66,
+   "explanation": "`pull-request` needs the whole `build` matrix. If one image build fails, for example stable's line, the bump pull request for every other line that built fine is skipped too, even with `fail-fast: false`. A failed build of one branch's image then holds back the other branch's refresh for a week.",
+   "principle": "Prefer the simplest solution that works, and keep automation maintainable and predictable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-8973-issue-7677730053",
+ "seconds": 554.832669617,
+ "credits": 186.77734
+}
