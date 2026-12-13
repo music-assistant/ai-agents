@@ -6,21 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The watcher only re-runs when the open book's URI or series memberships change, so a sync that only adds or removes another volume leaves the row out of date. That only lasts until the page is reopened: no data is lost and nothing breaks, so this is minor, not critical.",
-    "file": "src/components/audiobook/AudiobookSeries.vue",
-    "line": 89
-   },
-   {
-    "ids": [
      "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Every other audiobook detail section is a row in AUDIOBOOK_ROWS, rendered inside the visibleRows loop, so RowsEditor can hide and reorder it. On the other detail pages nothing sits outside that loop. The series section is placed above the loop and can't be hidden or reordered, which goes against the standard to keep new UI consistent with the views like it.",
+    "reason": "Every other detail page renders its content rows only through the row registry, and comparable rows such as the album page's more_from_artist row are registry rows. The series section sits outside `visibleRows` and isn't in `AUDIOBOOK_ROWS`, so users can't hide or reorder it in RowsEditor, and its collection requests always run.",
     "file": "src/views/AudiobookDetails.vue",
     "line": 5
    },
@@ -30,26 +20,36 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The watcher logic is only used here, in a small component whose only job is this one fetch, and the component tests cover it. Moving it to a composable would be tidier but isn't needed.",
+    "reason": "The watcher body is about 50 lines, but the logic isn't shared, the component is small, and component tests cover it. Moving it to a composable would make it easier to read but wouldn't fix any bug.",
     "file": "src/components/audiobook/AudiobookSeries.vue",
     "line": 89
    },
    {
     "ids": [
-     "B3",
-     "C1"
+     "A1",
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The same constant MEDIA_NOT_FOUND_ERROR_CODE = 2 is already defined in useShortcuts.ts:46. Sharing one would be cleaner, but it is a minor point.",
+    "reason": "The same `MEDIA_NOT_FOUND_ERROR_CODE = 2` is already defined in useShortcuts.ts:46. This is a small duplication.",
     "file": "src/components/audiobook/AudiobookSeries.vue",
     "line": 74
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is true: the watch key only covers the book's URI and its own memberships, so a volume added by a sync while the page is open won't show until the page is reopened. That needs a sync to add a volume while this exact page is open, and reopening the page fixes it. It isn't broken functionality.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 91
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Comment on every open conversation in your own words, saying what was done to resolve it, then resolve it.",
+    "point": "Comment on each open conversation, in your own words, saying what was done to resolve it, then resolve it.",
     "raised_by": [
      "issue-7682198554"
     ],
@@ -57,42 +57,38 @@
     "status": "open"
    },
    {
-    "point": "The series section causes layout jumps while loading and when it refreshes.",
+    "point": "The series section caused layout jumps and was cleared whenever metadata.collections changed.",
     "raised_by": [
-     "pullreview-6312537627",
      "review-4898231946"
     ],
     "settled_by": [
-     "pullreview-6314002423"
+     "review-4906813151"
     ],
     "status": "addressed"
    },
    {
-    "point": "Failed collection requests were dropped silently; only not-found should stay quiet.",
+    "point": "Show failures other than not-found with toast.error instead of dropping them silently.",
     "raised_by": [
-     "pullreview-6312537627",
      "review-4898231949"
     ],
     "settled_by": [
-     "pullreview-6314002423"
+     "review-4906813314"
     ],
     "status": "addressed"
    },
    {
-    "point": "The series requests ran again on every playback progress update; watch a stable key instead.",
+    "point": "Watch a stable key so playback updates don't re-request the collections.",
     "raised_by": [
-     "pullreview-6314002423",
      "review-4899391425"
     ],
     "settled_by": [
-     "pullreview-6315317366"
+     "review-4906813474"
     ],
     "status": "addressed"
    },
    {
-    "point": "The preview only showed the first six books, so readers further into a long series never got the next volume.",
+    "point": "Show the volumes around the current book instead of the first six.",
     "raised_by": [
-     "pullreview-6315317366",
      "review-4900531030"
     ],
     "settled_by": [
@@ -102,13 +98,12 @@
     "status": "addressed"
    },
    {
-    "point": "The series row took over vertical mouse-wheel scrolling.",
+    "point": "The series row shouldn't take over vertical mouse-wheel scrolling.",
     "raised_by": [
-     "pullreview-6319552461",
      "review-4903821408"
     ],
     "settled_by": [
-     "pullreview-6319806385"
+     "review-4906813661"
     ],
     "status": "addressed"
    }
@@ -118,13 +113,13 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @ProjectProcrastinator! This adds a series section to the library audiobook details page. It shows the series name and volume number, links to the collection, and lists the other volumes in one scrollable row that starts near the current book. The open page also refreshes its metadata after an audiobook sync without overwriting newer listening progress. The earlier requested changes are still fixed, and the tests are good. One change is left, in how the section fits into the page.\n\n**Requested changes**\n\n1. [PROBLEM] The series section is rendered above the `visibleRows` loop (`src/views/AudiobookDetails.vue:5`), so it is the only part of the audiobook page that users can't hide or reorder in the rows editor. Add it as a row in `AUDIOBOOK_ROWS` (`src/components/audiobook/audiobookRows.ts`) and render it inside the loop, like the other detail sections. This keeps it in line with the project standard that new UI matches the views like it.",
+  "verdict": "not-ready-yet",
+  "review": "Thanks @ProjectProcrastinator! This adds a series section to the library audiobook details page. It shows the series name and volume number, links to the collection, and lists the other volumes in one scrollable row that starts near the current book. The page also refreshes its metadata after an audiobook sync without overwriting newer listening progress. All the earlier requested changes are still fixed, and the tests are good. One change is left: the new section should work like the page's other rows.\n\n**Requested changes**\n\n1. [PROBLEM] The series section is rendered outside the row registry (`src/views/AudiobookDetails.vue:5`), so it's the only content row on any detail page that users can't hide or reorder in RowsEditor. It also fetches its collections even for users who don't want it. Add it to `AUDIOBOOK_ROWS` in `src/components/audiobook/audiobookRows.ts` and render it inside the `visibleRows` loop, like the album page's more-from-artist row. See the [project standard on keeping new UI consistent with existing views](https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515).",
   "inline": [
    {
     "file": "src/views/AudiobookDetails.vue",
     "line": 5,
-    "body": "[PROBLEM] This sits outside the `visibleRows` loop, so users can't hide or reorder it in the rows editor like every other section on this page. Add a `series` row to `AUDIOBOOK_ROWS` in `audiobookRows.ts` and render it inside the loop.",
+    "body": "[PROBLEM] This is the only content row on a detail page that sits outside `visibleRows`, so users can't hide or reorder it in RowsEditor, and its collection requests always run. Add a `series` entry to `AUDIOBOOK_ROWS` and render it inside the row loop below, like the other rows.",
     "suggestion": null
    }
   ],
@@ -142,9 +137,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: the new series section sits outside the row registry, so users can't hide or reorder it. Every earlier requested change is still fixed."
+  "summary": "One problem is left: the new series section isn't part of the configurable row registry. All earlier requested changes are fixed, and the only open point is the maintainer's request to answer and resolve the review threads."
  },
- "request_id": "frontend-3620-refresh-cd14c34c8447-2612132317",
- "seconds": 57.53806883599998,
- "credits": 42.0139
+ "request_id": "frontend-3620-refresh-cd14c34c8447-2612132323",
+ "seconds": 66.60339287400001,
+ "credits": 40.9664
 }
