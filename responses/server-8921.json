@@ -344,5 +344,91 @@
    "Open: Search, recommendation rows and similar items skip unparseable items without logging"
   ],
   "posted": []
+ },
+ {
+  "request_id": "server-8921-push-b5e2cb7ad197",
+  "attempt": 1,
+  "time": "2026-12-13T02:35:38Z",
+  "talk_at": "2026-12-13T02:25:48Z",
+  "action": "push",
+  "requested_by": "",
+  "head_sha": "b5e2cb7ad1975399c162e36ad7f40a0caaa67253",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "0e0d16ff785d7fc379ed7191cda44d3f4ae31899",
+   "mode": "full"
+  },
+  "still_open": [
+   "[critical] music_assistant/providers/qqmusic/parsers.py:259: This was raised in the last review and is still open. `parse_playlist` never sets `is_editable`, and the playlist controller rejects edits on playlists that aren't editable, so `PLAYLIST_TRACKS_EDIT` can't be used, even on the user's own p",
+   "[problem] music_assistant/providers/qqmusic/__init__.py:311: This was raised in the last review and is still open. Search, the recommendation rows, artist albums and similar artists/tracks still use `suppress(InvalidDataError, TypeError, ValueError)` and log nothing.",
+   "[problem] music_assistant/providers/qqmusic/__init__.py:226: None of the three `RecommendationFolder` rows passes `enabled_by_default=False`. The repository standard says a new row from a contribution stays off by default.",
+   "[problem] music_assistant/providers/qqmusic/__init__.py:816: `async with self._throttler.acquire(), self._api_semaphore` takes a rate slot before waiting on the semaphore. When calls are slow, requests can then go out in a burst or during a cooldown set while they wait. The semaphore of 4 rarely fil",
+   "[problem] music_assistant/providers/qqmusic/__init__.py:792: The timestamp is set before the expiry check and the refresh. Concurrent calls skip the lock and use the old credential, and a failed check stops retries for 5 minutes. This happens at most once per refresh window, so it is a problem, not",
+   "[problem] music_assistant/providers/qqmusic/parsers.py:174: `parse_track` never sets `disc_number` or `track_number`, but the album controller sorts and matches tracks by those fields (albums.py:1385, 2236). The SDK models do carry index_cd and index_album.",
+   "[problem] music_assistant/providers/qqmusic/__init__.py:481: The library sync loops over artists, tracks, albums and playlists have no suspending await per item, which the repository's event-loop standard requires."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "schema": {},
+  "hardware": {
+   "needed": false,
+   "ok": true
+  },
+  "open_points": [
+   {
+    "point": "Only change en.json; leave the other translation files to Lokalise.",
+    "raised_by": [
+     "OzGav"
+    ],
+    "team": true
+   },
+   {
+    "point": "Limit API calls to about 2/s and respect QQ's rate-limit responses (code 2001, RatelimitedError).",
+    "raised_by": [
+     "OzGav"
+    ],
+    "team": true
+   },
+   {
+    "point": "Why is search_by_type replaced with general_search?",
+    "raised_by": [
+     "OzGav"
+    ],
+    "team": true
+   },
+   {
+    "point": "Keep the provider in the server or maintain it as a community provider?",
+    "raised_by": [
+     "marcelveldt"
+    ],
+    "team": true
+   },
+   {
+    "point": "Playlists are never marked is_editable, so playlist editing can't be used.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Search, recommendation and similar-item loops drop unparseable items silently.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ]
  }
 ]
