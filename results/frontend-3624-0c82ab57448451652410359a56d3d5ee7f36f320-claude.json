@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0c82ab57448451652410359a56d3d5ee7f36f320",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/helpers/config_field.ts",
+   "line": 180,
+   "explanation": "A fixed dropdown can no longer be opened, so when its unavailable options give different reasons, or some give none, the user can't see any reason. Before this change, the user could open the list and read each option's reason.",
+   "fix": "When the reasons differ, list them all, or show the first one, below the field."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only ConfigEntryField.vue calls configFieldOptions. The new hasNoOtherChoice check skips the default tag only for single-value dropdowns that are not expanded_options, so option buttons and multi-value lists still mark their default.",
+   "file": "src/helpers/config_field.ts",
+   "line": 212
+  },
+  {
+   "fact": "isFieldDisabled now also locks a field with no other choice. That only happens to entries with options that are not multi_value or expanded_options, which in practice means the 'select' kind. The new hintId prop on SelectField is optional, so the other caller, PlayerOptionField.vue, is unaffected.",
+   "file": "src/views/settings/ConfigEntryField.vue",
+   "line": 293
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier blank-dropdown and screenshot points are fixed, and the change is small and well tested. One optional point remains: a fixed dropdown hides its options' reasons when they differ.",
+ "request_id": "frontend-3624-push-0c82ab574484",
+ "seconds": 46.874471661,
+ "credits": 33.724
+}
