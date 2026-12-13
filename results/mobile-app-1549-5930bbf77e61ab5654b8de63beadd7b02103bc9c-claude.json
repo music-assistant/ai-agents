@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5930bbf77e61ab5654b8de63beadd7b02103bc9c",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`mergePlayerDataList` is the only place that builds the player lists from `_serverPlayers`. It filters on `isListed` before it builds the remote rows, the local player's leader check and the parent lookup. So hidden players that are now kept still never get a row or become a parent.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1892
+  },
+  {
+   "fact": "Hidden candidates are kept only when they are already bound members. So a hidden player is never offered to add to a group.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1912
+  },
+  {
+   "fact": "The other readers of `_serverPlayers` look up a player by its own queue id or source key. These are the position anchors, `radioSongTimings` and `externalSourceTimings`. An extra hidden player only adds its own entries and doesn't change any other player's.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 126
+  },
+  {
+   "fact": "`PlayerFactory` always sets `isEnabled` from the server's `enabled` flag. The `isListed` default only applies to hand-built players, and those all set `isListed = true`.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/factory/PlayerFactory.kt",
+   "line": 34
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The change matches the scope the maintainers agreed on: a hidden player appears only as a bound member in its leader's group dialog, so it can be removed, and it is never offered to add.",
+ "request_id": "mobile-app-1549-push-5930bbf77e61",
+ "seconds": 76.17477876500001,
+ "credits": 43.0307
+}
