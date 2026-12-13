@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fdce5902d436390b64bd173533aee8d464c11652",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/mass.py",
+   "line": 1491,
+   "explanation": "Reloading any provider that was loaded at startup also unloads it first through `_load_provider`, for example when a user saves its settings. That unfreezes everything for the rest of the run, so on the slow hosts this targets the long full collections come back after a routine config change until the next restart.",
+   "fix": "After a startup provider has been unloaded and reloaded, run gc.collect() and gc.freeze() again, for example in a delayed task. Or document that a reload ends the benefit."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "unload_provider only adds gc.unfreeze(), which changes what the collector walks and not what callers see. The reload in `_load_provider`, the dependent unloads and the unloads in stop() keep the same behavior, and stop() unfreezing during shutdown is harmless.",
+   "file": "music_assistant/mass.py",
+   "line": 1491
+  },
+  {
+   "fact": "start() does not use any return value from `_freeze_startup_objects`, so the autospec stub in full_mass_context changes nothing else for the tests that use it.",
+   "file": "music_assistant/mass.py",
+   "line": 482
+  },
+  {
+   "fact": "The new test runs the real freeze, and the stop() at the end of full_mass_context unloads every startup provider. That unfreezes the collector even if an assertion fails partway, so no frozen state carries over to later tests.",
+   "file": "music_assistant/mass.py",
+   "line": 507
+  }
+ ],
+ "unread": [],
+ "summary": "Freezing the startup objects and timing every collection in the Profiler both look correct, the tests cover them and the README is updated. One minor point: reloading a startup provider ends the benefit until the next restart.",
+ "request_id": "server-8957-issue-7671348023",
+ "seconds": 188.88096916899997,
+ "credits": 67.35598
+}
