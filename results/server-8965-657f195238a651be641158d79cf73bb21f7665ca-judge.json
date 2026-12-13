@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This runs over one artist's library albums, a short list, and only filters and builds tuples. The loop at line 732 already goes over the same list. The event-loop rule is about listings that grow large, and this is not one, so there is no realistic stall.",
+    "reason": "The added loop filters only one artist's library albums (typically tens), doing a cheap membership and type check per album; it cannot hold the loop for the hundreds of milliseconds the event-loop rule targets (large listings such as a whole library or podcast episodes). The release-group loop just above follows the same pattern.",
     "file": "music_assistant/controllers/music/media/artists.py",
-    "line": 770
+    "line": 772
    }
   ],
   "spec": [],
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This change keeps bootlegs, promos, pseudo-releases and non-standard secondary types (remixes, DJ mixes, demos and the like) out of the artist discography. Library albums that MusicBrainz leaves out are now always listed: they are filtered on their own type and sorted by their year. The discography count now goes through the same listing, so it always matches what is shown. The change is tidy and the new tests cover the main cases.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This keeps bootlegs, promos, pseudo-releases and non-standard secondary types (remixes, DJ mixes, demos and the like) out of the artist discography. Library albums that MusicBrainz leaves out are now always listed, filtered on their own type and sorted by their year. The count now goes through the same listing, so it always matches what is shown. The change is tidy and the new tests cover the main cases.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -39,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "Nothing needs changing. The one finding, an event-loop concern over one artist's short album list, was rejected as unrealistic."
+  "summary": "No confirmed problems; the one finding (event-loop yielding over an artist's library albums) is rejected as the list is small and the per-item work trivial."
  },
- "request_id": "server-8965-issue-7676239056",
- "seconds": 35.52556309200003,
- "credits": 23.32808
+ "request_id": "server-8965-push-657f195238a6",
+ "seconds": 27.352940117999992,
+ "credits": 17.8259
 }
