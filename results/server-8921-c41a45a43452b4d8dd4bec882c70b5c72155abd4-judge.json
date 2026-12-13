@@ -1,0 +1,317 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c41a45a43452b4d8dd4bec882c70b5c72155abd4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "This was decided on the last head and the code hasn't changed. None of the three RecommendationFolder rows sets enabled_by_default=False, which the repository standard requires for a contributed row.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 228
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "This was decided on the last head and is still unfixed. get_playlist reads response.info.creator.musicid with no None guard, while parse_playlist already treats creator as optional. A playlist without a creator raises AttributeError, and create_playlist fails through the same path. It stays a problem, as decided before.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 599
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Credentials are checked at most once every 300 s on purpose, so the design already accepts a short stale window. The race only happens during a rare refresh. An expired credential then surfaces as LoginFailed rather than causing silent misuse.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 786
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Both methods share _get_artist_song_list, which costs one throttled, cached request each. That is a small inefficiency, not a bug, and it adds no load that grows with the catalogue.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 395
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The loop only does dict lookups over the track ids passed in, and they have already been resolved through awaited batch requests. It can't hold the event loop for any meaningful time.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 650
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Each round covers at most one 200-item page, does only a set check per song, and is followed by an awaited network request. It never walks a long listing without suspending.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 689
+   },
+   {
+    "ids": [
+     "B6",
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers _parse_items, _resolve_song_info_batch and _run_qr_login have multi-line docstrings with parameter lists. The team guidelines count this as a minor style point.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 1110
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The maintainer moved back to per-type search on purpose with qqmusic-api-python 0.9.1, and the author has since confirmed that search works on a real account. Only the PR description is out of date: it still says general_search and 0.9.0.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 301
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Only change en.json, not the other translation files.",
+    "raised_by": [
+     "issue-7650324241"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Limit API calls to about 2/s and respect QQ's rate-limit responses (code 2001, RatelimitedError).",
+    "raised_by": [
+     "issue-7650324241"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Why was search_by_type replaced with general_search?",
+    "raised_by": [
+     "issue-7650324241"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep the provider built into the server, or maintain it as a community provider?",
+    "raised_by": [
+     "issue-7655910201"
+    ],
+    "settled_by": [
+     "issue-7673683236"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Test the maintainer's pushed fixes with a real QQ account.",
+    "raised_by": [
+     "issue-7673683236"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Author asks the maintainers to address the remaining automated findings and will run another regression pass afterwards.",
+    "raised_by": [
+     "issue-7674438604"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "remove_playlist_tracks read only the first page, through a stale cache.",
+    "raised_by": [
+     "review-4898259304"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Per-track get_detail calls when editing playlists.",
+    "raised_by": [
+     "review-4898259307"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The provider had its own recommendation cache instead of @use_cache.",
+    "raised_by": [
+     "review-4898259309"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The provider was added to the private-methods lint baseline.",
+    "raised_by": [
+     "review-4898259310"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "API calls had no throttler.",
+    "raised_by": [
+     "review-4898259312"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "parse_playlist crashed when creator was None.",
+    "raised_by": [
+     "review-4898552088"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "parse_track nested a name-only Album instead of an ItemMapping.",
+    "raised_by": [
+     "review-4898552103"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Rate limits silently dropped tracks in add_playlist_tracks.",
+    "raised_by": [
+     "review-4898552105"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Manual cooldown sleeps duplicated the throttler.",
+    "raised_by": [
+     "review-4898552114"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Playlist tracks that failed to parse were dropped silently.",
+    "raised_by": [
+     "review-4898552118"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Playlists were never marked editable.",
+    "raised_by": [
+     "review-4898777370"
+    ],
+    "settled_by": [
+     "review-4904452452"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Search, recommendations and similar items dropped parse failures silently.",
+    "raised_by": [
+     "review-4898777376"
+    ],
+    "settled_by": [
+     "review-4904452585"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Recommendation rows should set enabled_by_default=False.",
+    "raised_by": [
+     "review-4904560063"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "get_playlist crashes when creator is None.",
+    "raised_by": [
+     "review-4904560067"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Take the semaphore before the throttler slot.",
+    "raised_by": [
+     "review-4904560066"
+    ],
+    "settled_by": [
+     "review-4904575659"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Library and playlist loops should suspend per item.",
+    "raised_by": [
+     "review-4904560069"
+    ],
+    "settled_by": [
+     "review-4904575751"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "parse_track should set disc_number and track_number.",
+    "raised_by": [
+     "review-4904560071"
+    ],
+    "settled_by": [
+     "review-4904575810"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @duanyudan86! This restores QQ Music as a built-in provider on qqmusic-api-python 0.9.1. It brings App QR login, a shared 2 requests/s throttler with a cooldown, per-type search, editable own playlists and logging of skipped items. Most earlier points are fixed, and it's good to hear that login, search, sync, playlists and playback work on your account. Two points from the last review are still open in the current code. OzGav's points on translations, rate limiting and search also still need his confirmation.\n\n**Requested changes**\n\n1. [PROBLEM] `get_playlist` still reads `response.info.creator.musicid` without checking for None (`music_assistant/providers/qqmusic/__init__.py:599`). A playlist without a creator raises AttributeError, and `create_playlist` goes through the same path. Use something like `is_editable=bool(response.info.creator) and response.info.creator.musicid == self._musicid`.\n2. [PROBLEM] None of the three recommendation rows in `get_recommendations` sets `enabled_by_default=False` (`music_assistant/providers/qqmusic/__init__.py:228`). The project's standard is that a row from a contribution stays off by default unless the core team agrees otherwise.\n\nPlease also update the PR description: search uses `search_by_type` again, and the library is pinned to 0.9.1.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems from the last review are still open: a crash in get_playlist when a playlist has no creator, and recommendation rows that are on by default. Everything else is fixed or minor."
+ },
+ "request_id": "server-8921-push-c41a45a43452",
+ "seconds": 104.897835611,
+ "credits": 62.88568
+}
