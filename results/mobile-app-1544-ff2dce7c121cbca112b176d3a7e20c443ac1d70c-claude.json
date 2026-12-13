@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ff2dce7c121cbca112b176d3a7e20c443ac1d70c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaNotificationManager.kt",
+   "line": 62,
+   "explanation": "The reordering only works if the last two actions are always seek back and seek forward. That holds today because the session only adds those two for long-form content and the switch-player action is filtered out. If either changes, `takeLast(2)` could return play/pause or next and add the same action twice, and no test covers it.",
+   "fix": "Put the notification's action order in `MediaSessionActions.kt`, which already has unit tests, or pick the seek actions by their ID instead of their position."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 182,
+   "explanation": "The diff removes the existing sentence explaining what `customActions` are and puts a note about long-form slot behavior on the class's comment. That note belongs at the filter on line 373.",
+   "fix": "Keep the original sentence, add that long-form content drops the player switcher from the notification, and move the slot note next to the `filterNot` call."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`NotificationContent` gains a required parameter, `isLongFormContent`, but it is only built in one place, which the PR updates. `createNotification` is only called with that value or with null.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 365
+  },
+  {
+   "fact": "The order on the API 33+ card and in Android Auto is unchanged, because `sessionActions` and the session's custom actions are not changed; only the notification's own list drops the player switcher.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 677
+  },
+  {
+   "fact": "Long-form content always adds both seek back and seek forward. After the player switcher is filtered out, taking two actions always leaves exactly those two, so the reordering in `MediaNotificationManager.kt` always has five actions.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 37
+  }
+ ],
+ "unread": [],
+ "summary": "The change does what the description says and stays inside the notification code. Two minor points remain: the reordering relies on the seek actions always being the last two, and a comment was rewritten in the wrong place.",
+ "request_id": "mobile-app-1544-push-ff2dce7c121c",
+ "seconds": 46.488549129999996,
+ "credits": 21.7773
+}
