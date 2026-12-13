@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b10ebfc054b19e317f0aab01c1f09e69c5552e67",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Manual dispatch can be started on any branch that has this workflow. An older branch's en.json lacks newer keys, and if they are under 10% of the total, cleanup deletes them from Lokalise with their translations. Before this PR, cleanup was off, so nothing was deleted. Push runs only on dev, so this needs an unusual manual run: a problem, not a critical.",
+    "file": ".github/workflows/lokalise-upload.yml",
+    "line": 66
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This turns on `--cleanup-mode` in the Lokalise upload, so keys that are no longer in `en.json` get removed. A check runs first and keeps every key, with a warning, when more than 10% would go. A failed Lokalise request stops the job. The guard is simple, and with today's backlog it fails safe. One change is needed.\n\n**Requested changes**\n\n1. [PROBLEM] `workflow_dispatch` can run on any branch, not only `dev` (`.github/workflows/lokalise-upload.yml:66`). A manual run from an older branch whose `en.json` lacks newer keys would delete those keys and their translations whenever they are under 10% of the total. Only allow `cleanup=true` when `GITHUB_REF` is `refs/heads/dev`, and keep `cleanup=false` with a warning everywhere else.",
+  "inline": [
+   {
+    "file": ".github/workflows/lokalise-upload.yml",
+    "line": 66,
+    "body": "[PROBLEM] A manual dispatch can run on a branch other than `dev`. If that branch's `en.json` is older, keys added on `dev` since then are missing from it. When they are under 10% of the total, this check passes and the upload deletes them and their translations. Only set `cleanup=true` when `GITHUB_REF` is `refs/heads/dev`, for example `[ \"${GITHUB_REF}\" = \"refs/heads/dev\" ] && ...`. Also make the warning say why cleanup was skipped.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A workflow-only change that removes Lokalise keys that are gone from en.json. One problem: destructive cleanup should run only on dev."
+ },
+ "request_id": "server-8986-issue-7681762313",
+ "seconds": 31.880320917000006,
+ "credits": 18.38702
+}
