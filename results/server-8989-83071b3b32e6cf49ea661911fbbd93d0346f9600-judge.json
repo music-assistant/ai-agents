@@ -1,0 +1,78 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "83071b3b32e6cf49ea661911fbbd93d0346f9600",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "next_item_id_enqueued is only set on a handover (stream_feeder.py:232) and only cleared when a new session starts (controller.py:3485). Once the player is on the handed track, the check at line 223 still passes. A timer set on the last track, or before the next handover, then cuts the last 1.5 s of a track the player has no successor for. That is a real but small loss of audio, not broken functionality.",
+    "file": "music_assistant/controllers/player_queues/sleep_timer.py",
+    "line": 223
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs a pause command in the short window between halted_by_command being set and the paused report, at the same moment the timed stop fires 1.5 s before the target, which the timer was about to stop at anyway. That isn't plausible in normal use and does little harm.",
+    "file": "music_assistant/controllers/player_queues/sleep_timer.py",
+    "line": 238
+   },
+   {
+    "ids": [
+     "A2",
+     "B3",
+     "B4",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private methods _update_player_sleep_timer and _schedule_stop_before_next_item now have docstrings longer than one line, and one has a parameter list. The guidelines ask for one-line docstrings on private methods.",
+    "file": "music_assistant/controllers/player_queues/sleep_timer.py",
+    "line": 209
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This stops a speaker that already holds its next track 1.5 s before the end of the sleep timer's target track, so it no longer plays a second or two of the next track. The old stop on the next-track report stays as a fallback. The approach is clean, the timed stop is checked again when it fires and is called off on pause and drop, and the unit and scenario tests cover the main path. One gap is left in when the early stop applies.\n\n**Requested changes**\n\n1. [PROBLEM] `next_item_id_enqueued` records the last handover and is only reset when a new session starts, so it still names the current track once the speaker has moved on to it (`music_assistant/controllers/player_queues/sleep_timer.py:223`). A timer set on the last track of a queue, or before the next track is handed over, then stops the speaker 1.5 s early even though it holds nothing to move on to. Only time the stop when a handed-over track is still pending. Keep repeat-one working, where the pending item is the same track.\n\nThis also needs a test on a real speaker that takes its next track ahead of time (DLNA, Chromecast, Sonos and the like).",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/sleep_timer.py",
+    "line": 223,
+    "body": "[PROBLEM] This value is never cleared when the player moves on to the handed track. After that it names the current track, and on the last track (or before the next handover) the speaker is stopped 1.5 s early with no next track held. Only time the stop for a handover that is still pending, and keep repeat-one working, where that is the same track.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker that gets its next track ahead of time (DLNA, Chromecast or Sonos)",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The fix is sound, but one problem remains: a stale handover ID can trigger the early stop when the speaker holds no next track. A test on real hardware is still needed."
+ },
+ "request_id": "server-8989-issue-7681950797",
+ "seconds": 81.84631477300002,
+ "credits": 41.58222
+}
