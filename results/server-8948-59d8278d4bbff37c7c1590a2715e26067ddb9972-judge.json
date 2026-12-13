@@ -11,9 +11,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "True that _drop_pending_step and the power-on of a switched-off target or group members run before the empty-source check. But the harm the PR fixes (target queue wiped, target ungrouped) cannot happen any more. The leftover side effects need an empty-source transfer with auto_play forced to a switched-off target, or a pending step that is still debouncing. That is rare, and an early guard would be a nice-to-have.",
+    "reason": "True that _drop_pending_step and the power-on of a switched-off target or group members run before the new empty-source check. It only matters when an empty source is transferred to a switched-off target or one with a pending next/previous, an uncommon case that leaves nothing broken: the target keeps its items and its group. The fix this PR is about holds, so the severity is minor, not critical.",
     "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 1571
+    "line": 1545
    }
   ],
   "spec": [],
@@ -26,7 +26,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR stops a transfer from an empty queue from wiping the target's queue and taking the target out of its group. One example is a Google Cast group that plays the queue of one of its speakers. `transfer_queue` now raises `QueueEmpty` under the playback locks, before the target is prepared or the queues are handed over. A new test covers this, and the two existing transfer tests now give their source queue an item, which matches the new rule. The fix is small and in the right place.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR stops a transfer from an empty queue from wiping the target's queue and taking the target out of its group. One example is a Google Cast group that plays one of its speakers' queues. `transfer_queue` now raises `QueueEmpty` under the playback locks, before the target is prepared or the queues are handed over. A new test covers this, and the two existing transfer tests now give their source queue an item. The fix is small and in the right place, and the PR says it was tested on a real Cast group in the lab.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -42,9 +42,9 @@
     "draft": null
    }
   },
-  "summary": "A small, well-placed fix that rejects transfers from an empty queue. The only point raised is minor: side effects that run before the check."
+  "summary": "A small, correct fix that stops a transfer from an empty queue from clearing the target. The one point found is minor, so nothing needs to change."
  },
- "request_id": "server-8948-refresh-59d8278d4bbf-2612131310",
- "seconds": 40.912684943,
- "credits": 27.94816
+ "request_id": "server-8948-issue-7672875071",
+ "seconds": 34.407033975999994,
+ "credits": 20.60922
 }
