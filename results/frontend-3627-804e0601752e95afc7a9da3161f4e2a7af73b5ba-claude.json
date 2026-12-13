@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "804e0601752e95afc7a9da3161f4e2a7af73b5ba",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/PlayerGroupMembers.vue",
+   "line": 87,
+   "explanation": "When a hidden player that is already in the group is unticked, the local update removes it from group_members at once. It then drops out of the list straight away, so an accidental untick can't be undone from the same panel. PlayerBarGroupControl (line 184) behaves the same way.",
+   "fix": "Keep a player that was unticked in this panel session in the list until the panel closes. Otherwise this is an accepted result of the new rule."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "groupMemberPickerVisible was renamed, and no caller or test mock of the old name is left in repo/.",
+   "file": "src/helpers/players.ts",
+   "line": 305
+  },
+  {
+   "fact": "getGroupMemberCandidates (group settings) now uses groupSettingsMemberVisible, which has the old rule unchanged, so the settings behave as before.",
+   "file": "src/helpers/player_group.ts",
+   "line": 103
+  },
+  {
+   "fact": "PlayerGroupMembers always lists props.members before filtering candidates, so hidden members stay removable. VolumeControl and PlayerGroupPanel pass members taken from group_members.",
+   "file": "src/components/PlayerGroupMembers.vue",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues. Hidden players are filtered out correctly in the quick group controls, and the group settings keep the old behavior. There is one optional point about undoing an untick of a hidden member.",
+ "request_id": "frontend-3627-issue-7676796094",
+ "seconds": 44.93868100099999,
+ "credits": 27.04972
+}
