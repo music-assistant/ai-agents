@@ -1,9 +1,9 @@
-# Compare, 2026-12-13 12:26 UTC
+# Compare, 2026-12-13 13:19 UTC
 
-- PRs compared: 61
+- PRs compared: 63
 - Carried over: 4
-- Verdicts agreeing: 39, differing: 18
-- Statuses agreeing: 32, differing: 25
+- Verdicts agreeing: 40, differing: 19
+- Statuses agreeing: 33, differing: 26
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -39,10 +39,9 @@
 | frontend#3333 | attention_since | 2026-11-25T07:05:10Z | - |
 | frontend#3553 | badges | - | first-time contributor |
 | frontend#3610 | badges | maintainer merges | - |
-| frontend#3620 | verdict | ready to merge | - |
-| frontend#3620 | reviewed_head_sha | 32dbbaf5411ee100c32cfec5d248ffb5d4e7b059 | - |
+| frontend#3620 | reviewed_head_sha | 32dbbaf5411ee100c32cfec5d248ffb5d4e7b059 | cd14c34c8447bf6e3a9f85eab2b3d9839212240f |
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | 2026-12-12T21:06:49Z |
-| frontend#3620 | badges | behind main, reviewed on Actions | not reviewed on this head |
+| frontend#3620 | badges | behind main, reviewed on Actions | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -128,9 +127,17 @@
 | server#8925 | attention_since | 2026-12-12T17:19:49Z | 2026-12-12T21:05:47Z |
 | server#8925 | badges | first-time contributor, needs maintainer approval, reviewed on Actions | - |
 | server#8926 | badges | first-time contributor | - |
+| server#8948 | verdict | almost ready | ready to merge |
 | server#8948 | status | waiting for author | needs maintainer attention |
 | server#8948 | attention_since | - | 2026-12-09T19:32:42Z |
 | server#8948 | badges | hardware test needed | - |
+| server#8957 | verdict | ready to merge | - |
+| server#8957 | status | needs maintainer attention | - |
+| server#8957 | reviewed_head_sha | fdce5902d436390b64bd173533aee8d464c11652 | - |
+| server#8957 | attention_since | 2026-12-13T11:39:41Z | - |
+| server#8957 | badges | approve requested, maintainer merges | - |
+| server#8961 | size | S | M |
+| server#8961 | badges | - | first-time contributor |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -146,10 +153,10 @@
 
 ## Only in the routine
 
-- server#8950
 
 ## Only here
 
+- aioslimproto#641
 - frontend#3369
 - frontend#3616
 - frontend#3622
@@ -189,7 +196,6 @@
 - server#8393
 - server#8394
 - server#8435
-- server#8678
 - server#8683
 - server#8684
 - server#8692
@@ -262,7 +268,5 @@
 - server#8951
 - server#8952
 - server#8953
-- server#8957
 - server#8958
 - server#8959
-- server#8960
