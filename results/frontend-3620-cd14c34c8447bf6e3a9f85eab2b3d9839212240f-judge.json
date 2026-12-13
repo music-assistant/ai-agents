@@ -10,46 +10,54 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The watcher keys on the book's URI and its own series memberships, so a sync that only adds or removes another volume leaves the links stale until the page is reopened. That only happens when a sync adds a volume of this series while the page is open, which is uncommon. Nothing breaks, and reopening the page fixes it.",
+    "reason": "The watcher is keyed on the book's URI and its own series memberships, so a sync that adds another volume doesn't refetch the links. That needs a sync to add a volume of the same series while the page is open, and reopening the page fixes it. The PR only promises that the book's own metadata refreshes. This is a nice-to-have, not broken functionality.",
     "file": "src/components/audiobook/AudiobookSeries.vue",
     "line": 89
    },
    {
     "ids": [
-     "B1",
-     "C3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The same MEDIA_NOT_FOUND_ERROR_CODE = 2 is already defined in src/composables/useShortcuts.ts:46. Sharing one constant is a small tidy-up.",
-    "file": "src/components/audiobook/AudiobookSeries.vue",
-    "line": 74
-   },
-   {
-    "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The section is new series information that sits right under the hero, not a copy of a shared detail block. It only renders for books in a series. Making it a row users can reorder or hide would be nice, but it isn't required.",
+    "reason": "The series line is context about the book that sits under the hero, not a content row like description, chapters or provider details. It builds on the shared detail page and doesn't copy it. Making it a configurable row is optional.",
     "file": "src/views/AudiobookDetails.vue",
     "line": 5
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The logic is used only by this component, which has 142 lines, and the component test covers it. Moving the watcher body into a named function or composable would follow the thin-watcher preference, but it is optional.",
+    "reason": "The logic is used by this one component only, which is 142 lines and well under the size limit. The standard asks for composables for stateful logic that several components share. Moving the watcher body into a named function or composable is optional tidying.",
     "file": "src/components/audiobook/AudiobookSeries.vue",
     "line": 89
+   },
+   {
+    "ids": [
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The same not-found error code constant is defined in both files. Sharing it would be tidier but changes no behaviour.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 74
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The series section caused layout jumps and cleared on every metadata change.",
+    "point": "Reply on every open conversation in your own words, say what was done to resolve it, then resolve it.",
+    "raised_by": [
+     "issue-7682198554"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The series section causes layout jumps while loading and on refresh.",
     "raised_by": [
      "pullreview-6312537627",
      "review-4898231946"
@@ -58,7 +66,7 @@
     "status": "addressed"
    },
    {
-    "point": "Failed collection requests were swallowed silently; only not-found should stay quiet.",
+    "point": "Failed collection requests are swallowed silently; only not-found should be quiet.",
     "raised_by": [
      "pullreview-6312537627",
      "review-4898231949"
@@ -67,7 +75,7 @@
     "status": "addressed"
    },
    {
-    "point": "Series requests re-ran on every playback progress update.",
+    "point": "The series request reruns on every playback progress update; watch a stable key.",
     "raised_by": [
      "pullreview-6314002423",
      "review-4899391425"
@@ -76,7 +84,7 @@
     "status": "addressed"
    },
    {
-    "point": "The preview showed only the first six books, so later volumes were never linked.",
+    "point": "The preview always shows the first six books instead of the volumes around the current one.",
     "raised_by": [
      "pullreview-6315317366",
      "review-4900531030"
@@ -85,7 +93,7 @@
     "status": "addressed"
    },
    {
-    "point": "The series row took over vertical mouse-wheel scrolling.",
+    "point": "The series row takes over vertical mouse-wheel scrolling.",
     "raised_by": [
      "pullreview-6319552461",
      "review-4903821408"
@@ -100,7 +108,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @ProjectProcrastinator! This adds a series section to the library audiobook details page. It shows the series name and volume number, links to the collection, and lists the other volumes in one scrollable row that starts near the current book. The open page also refreshes its metadata after an audiobook sync without overwriting newer listening progress. The earlier mouse-wheel issue is fixed: the row no longer takes over vertical scrolling. All the other earlier requested changes are still fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @ProjectProcrastinator! This review covers the changes since the last one, and there are no new code changes since then. The PR adds a series section to the library audiobook details page. It shows the series name and volume number, links to the collection, and lists the other volumes in one scrollable row that starts near the current book. The open page also refreshes its metadata after an audiobook sync without overwriting newer listening progress. All earlier requested changes are still fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -112,13 +120,13 @@
    "board": {
     "fit": "new",
     "items": [],
-    "covers": "",
+    "covers": "Shows an audiobook's series and links to its other library volumes on the details page, together with server PR 8922 for Audible series metadata.",
     "draft": null
    }
   },
-  "summary": "The series section on the audiobook details page is in good shape and all earlier requested changes are fixed. Only minor points remain."
+  "summary": "No new code since the last review. The remaining findings are minor or downgraded, all earlier requested changes stay fixed, and only the maintainer's request to reply on and resolve the open conversations is still open."
  },
- "request_id": "frontend-3620-push-cd14c34c8447",
- "seconds": 64.61537702799995,
- "credits": 39.49404
+ "request_id": "frontend-3620-refresh-cd14c34c8447-2612132307",
+ "seconds": 96.294263124,
+ "credits": 47.60658
 }
