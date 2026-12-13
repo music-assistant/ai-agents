@@ -10,13 +10,24 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "With the own output active (\"native\"), active_protocol is None, so the new branch would take the Cast group's state. But the player is then already held by that group (active_group is set), and play_media first releases the member or dissolves the group (playback.py:691), so in normal use Music Assistant doesn't play natively on a member of a powered Cast group. For native Cast members, the own state already mirrors the group (chromecast/player.py:843). It's worth tightening to `active_output_protocol is None`, but it isn't a realistic failure.",
+    "reason": "Native Cast speakers already copy their Cast group's media status onto their own protocol while in it (chromecast/player.py:843), so for them mirroring the group gives the same values. The rest is a rare case: a speaker with a native output of another kind playing on its own while its Cast group is powered. That speaker already took the group as active_group before this PR, and so already showed the group's media. Guarding on active_output_protocol is None would be tidier, but this isn't a realistic critical.",
     "file": "music_assistant/models/player_state.py",
     "line": 832
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The change still needs a run on a real Cast group with a speaker of another brand.",
+    "raised_by": [
+     "pullreview-6316400497"
+    ],
+    "settled_by": [
+     "pullreview-6320003966"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": [
@@ -25,12 +36,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This makes a speaker that is in a Google Cast group only through its Cast receiver show the group's playing, paused or idle state and its position. Before, it stayed idle while the group played. Only groups the device forms itself (not `VIRTUAL`) are mirrored, so members of sync groups and universal groups keep their own state. An active output, an app from outside Music Assistant and a sync leader still come first. A member that fell out of the group keeps its own state too. Unit and scenario tests cover the new branch, the docs are updated, and the description says it ran on a real Cast group in the lab.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This makes a speaker that is in a Google Cast group only through its Cast receiver show the group's playing, paused or idle state and its position, instead of staying idle while the group plays. Only groups the device forms itself (not `VIRTUAL`) are mirrored, so members of sync groups and universal groups keep their own state. An active output, an app from outside Music Assistant and a sync leader still come first. Unit and scenario tests cover the new branch, the docs are updated, and the description says it ran on a real Cast group in the lab.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Google Cast group with a Cast speaker of another brand",
+   "device": "Google Cast group with a Cast receiver of another brand",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -41,9 +52,9 @@
     "draft": null
    }
   },
-  "summary": "A clean bug fix that mirrors a Cast group's playback state on its members. The only finding was downgraded to minor, so there are no requested changes."
+  "summary": "A bug fix that makes Cast group members show the group's playback state. Nothing needs changing, and the description says it was tested on a real Cast group."
  },
- "request_id": "server-8953-issue-7672874717",
- "seconds": 91.795306305,
- "credits": 41.49922
+ "request_id": "server-8953-push-8f0f9981e14e",
+ "seconds": 52.76631974300001,
+ "credits": 29.84514
 }
