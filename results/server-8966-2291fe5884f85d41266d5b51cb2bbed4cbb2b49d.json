@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "2291fe5884f85d41266d5b51cb2bbed4cbb2b49d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 748,
+   "explanation": "The batch lookup keeps only the first album per release group before checking availability. If an unavailable stored edition precedes a playable edition of the same release group, the discography stays grey even after opening the release successfully; filter or rank candidates before deduplicating them."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2853,
+   "explanation": "When an album carries a conflicting MusicBrainz ID, the cached lookup points to its newly stored row, but `_remembered_external_id` returns that row without checking availability. If its last copy disappears, reopening the requested ID returns the unavailable album instead of resolving it again until the cache expires."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3967,
+   "explanation": "A mapping marked available still counts when its provider is disabled or offline, unlike the server's normal media availability check. This prevents an out-of-library album from being resolved through another active service; require an available provider instance for non-library copies."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 750,
+   "explanation": "The new comprehension walks the entire discography synchronously, and the subsequent update walks every stored match without yielding. Use cooperative iteration for these potentially large listings as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2839,
+   "explanation": "The new private helpers `_store_external_id_find` and `_add_outside_library` have multiline docstrings with parameter lists. Reduce each to a single sentence describing its contract."
+  }
+ ],
+ "request_id": "server-8966-issue-7678100720",
+ "seconds": 33.15159068099999,
+ "credits": 176.83988
+}
