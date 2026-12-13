@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "46aa3e9c979fda8cebb23b66fd7d5263f9652a42",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 2080,
+   "explanation": "`release_url` and `release_notes` are optional (`?:`) only to cover an older server, and the test suite has an 'older server' case for it. Every other field here is `string | null`, and the repo standards say the frontend ships with the server and never adds an older-server fallback.",
+   "fix": "Type both fields as `string | null` and drop the 'older server' test case."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only shared change adds two fields to `CommunityProvider` without removing or changing any. The new markup only appears on the update card, and the release URL goes through the existing https-only `getCommunityLinkUrl`.",
+   "file": "src/helpers/community_catalog.ts",
+   "line": 126
+  },
+  {
+   "fact": "The release notes are rendered by `MarkdownText` without `allowImages`, which uses `providerMarkdownToHtml`. That function strips img, media, src and style through DOMPurify.",
+   "file": "src/helpers/utils.ts",
+   "line": 684
+  }
+ ],
+ "unread": [],
+ "summary": "The update card gets a 'What's new' entry: a sanitized release-notes dialog, or a link to the https release page. It is tested and follows the standards. The only point is minor: the new interface fields are optional to cover an older server.",
+ "request_id": "frontend-3633-push-46aa3e9c979f",
+ "seconds": 33.27401756399999,
+ "credits": 21.11148
+}
