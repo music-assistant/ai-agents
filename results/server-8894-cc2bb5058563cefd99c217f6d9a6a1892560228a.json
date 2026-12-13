@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "cc2bb5058563cefd99c217f6d9a6a1892560228a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 163,
+   "explanation": "A cross-origin redirect followed by a Basic authentication challenge causes the feed credentials to be sent to an unrelated host, even over an HTTPS-to-HTTP downgrade. Restrict credential forwarding to explicitly trusted origins."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 318,
+   "explanation": "Any enclosure host or intermediate tracker that returns a Basic authentication challenge receives the feed's username and password. A challenge alone does not establish trust; restrict authentication to the configured feed origin or explicitly approved audio hosts."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 62,
+   "explanation": "Reconfiguring a feed to a different origin while leaving the password blank silently reuses the previous host's password and sends it to the new host. Require credentials to be entered again when the origin changes."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 82,
+   "explanation": "The embedded-password check is disabled for every reconfiguration, not just unchanged legacy URLs. An existing provider can therefore be given a new URL containing a password, which becomes part of the podcast ID and cache key."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 320,
+   "explanation": "The resolver treats unsuccessful responses such as 403, 404 and 429 as playable URLs, causing the stream reader to repeat the failed request. Handle error statuses explicitly instead of returning them as successful resolutions."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/__init__.py",
+   "line": 313,
+   "explanation": "The private `_get_stream_source` method has a multiline docstring with a parameter list. Use a single-line docstring as required by the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 52,
+   "explanation": "Both `_apply_submitted_values` and `_validate_setup_data` have multiline private-helper docstrings with parameter lists. Replace them with concise single-line descriptions."
+  }
+ ],
+ "request_id": "server-8894-push-cc2bb5058563",
+ "seconds": 28.640255272000005,
+ "credits": 46.18604
+}
