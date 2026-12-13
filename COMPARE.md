@@ -1,9 +1,9 @@
-# Compare, 2026-12-13 02:27 UTC
+# Compare, 2026-12-13 03:24 UTC
 
 - PRs compared: 62
 - Carried over: 4
-- Verdicts agreeing: 40, differing: 18
-- Statuses agreeing: 31, differing: 27
+- Verdicts agreeing: 41, differing: 17
+- Statuses agreeing: 32, differing: 26
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -119,6 +119,7 @@
 | server#8913 | status | needs maintainer attention | waiting for author |
 | server#8913 | attention_since | 2026-12-11T17:33:15Z | - |
 | server#8913 | badges | S2 untested on hardware | - |
+| server#8921 | badges | XL, needs maintainer decision: built-in or community provider | - |
 | server#8922 | size | M | L |
 | server#8922 | badges | first-time contributor | - |
 | server#8924 | badges | first-time contributor | - |
@@ -131,11 +132,6 @@
 | server#8950 | status | needs maintainer attention | waiting for author |
 | server#8950 | attention_since | 2026-12-12T23:43:52Z | - |
 | server#8950 | badges | maintainers test on AirPlay hardware | - |
-| server#8954 | verdict | ready to merge | - |
-| server#8954 | status | needs maintainer attention | - |
-| server#8954 | reviewed_head_sha | 3f54219f74317da26aae810d48ad3e0d1bb49880 | - |
-| server#8954 | attention_since | 2026-12-13T00:33:11Z | - |
-| server#8954 | badges | approve requested, maintainer approves on request: approved by Bot-MArley on Actions, a maintainer merges | - |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -192,7 +188,6 @@
 - server#8394
 - server#8435
 - server#8613
-- server#8615
 - server#8654
 - server#8669
 - server#8672
@@ -260,7 +255,6 @@
 - server#8907
 - server#8910
 - server#8915
-- server#8921
 - server#8933
 - server#8934
 - server#8935
@@ -271,4 +265,3 @@
 - server#8951
 - server#8952
 - server#8953
-- server#8955
