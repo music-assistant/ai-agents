@@ -1,0 +1,48 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c3e51141ed7327c546d990486ddba18b92b4e39e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemMetadata.kt",
+   "line": 136,
+   "explanation": "There is no linked issue, but docs/CONTRIBUTING.md asks for an issue to be filed and discussed before a PR. A maintainer asked for this in the conversation. The change also affects all library items, not just audiobooks: albums, tracks and playlists lose their sources from the facts line and get a separate tappable 'Source:' line.",
+   "fix": "Open an issue for the layout change, agree on it there, and add 'Closes #<n>' to the description."
+  },
+  {
+   "severity": "minor",
+   "file": "docs/app-documentation/item-details.md",
+   "line": 34,
+   "explanation": "The user docs still say all facts appear in one line, with the music services among them. The services now have their own 'Source:' line, and with several sources it collapses to the first one and expands on tap.",
+   "fix": "Document the separate Source line, the in-library filtering and the tap to expand."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemMetadata.kt",
+   "line": 141,
+   "explanation": "When collapsed, the line shows only the first name and '\u2026', which doesn't say how many sources are hidden or that tapping expands it. The clickable also has no onClickLabel for screen readers.",
+   "fix": "Show a count such as 'Spotify +2', and give the clickable an onClickLabel."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemMetadata.kt",
+   "line": 168,
+   "explanation": "The new filtering is not tested: confirmed in-library mappings first, unknown ones as a fallback, unlinked ones dropped. A later change could bring the long account list back without any test failing.",
+   "fix": "Move the selection into a testable function and add a few cases to commonTest."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "ItemFacts keeps its signature and has a single caller, ItemHeader. sourceNames and FactText are private, and FactText's new modifier parameter defaults to Modifier, so existing calls are unchanged.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemHeader.kt",
+   "line": 169
+  }
+ ],
+ "unread": [],
+ "summary": "The change is small and works, but it has no agreed issue as CONTRIBUTING.md requires, and it changes the facts layout for every library item. The minor points are outdated user docs, an unclear collapsed state and no tests for the new source filtering.",
+ "request_id": "mobile-app-1545-push-c3e51141ed73",
+ "seconds": 41.785975987,
+ "credits": 26.89376
+}
