@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "193f72e70de249ead5ca9b734948a52c081ee0dd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/sleep_timer.py",
+   "line": 209,
+   "explanation": "The docstring of the private `_schedule_stop_before_next_item` is several lines long and lists its parameters. The team's guidelines ask for a one-line docstring on private methods.",
+   "fix": "Cut it down to a one-line docstring."
+  }
+ ],
+ "earlier": [
+  {
+   "point": "next_item_id_enqueued still names the current track after the speaker has moved on to it, so the speaker is stopped 1.5 s early with no next track held.",
+   "status": "fixed",
+   "file": "music_assistant/controllers/player_queues/sleep_timer.py",
+   "line": 226
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "_update_player_sleep_timer now also schedules the early stop, but only when _hands_over_next_item is true. That is false in flow mode and for track-by-track players, so their behaviour is unchanged. Every timer path (pause, stop, drop, clear, source change) runs _update_player_sleep_timer or _forget_sleep_timer_target, and both cancel the timer.",
+   "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+   "line": 321
+  },
+  {
+   "fact": "After the early stop, the target is cleared and the queue gets its next item back. _handle_idle_with_next_item then moves the queue to the start of the next item because the stop was at the item's end. The 'stop when the speaker reports the next item' path stays as a fallback.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 696
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier problem is fixed: the early stop now only applies while the speaker still holds a next track or its repeat. One minor docstring-style point is left.",
+ "request_id": "server-8989-issue-7682133040",
+ "seconds": 110.33916362299999,
+ "credits": 48.84498
+}
