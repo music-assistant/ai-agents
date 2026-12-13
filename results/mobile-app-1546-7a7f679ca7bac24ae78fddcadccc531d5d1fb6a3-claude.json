@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7a7f679ca7bac24ae78fddcadccc531d5d1fb6a3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 232,
+   "explanation": "The PR adds no tests. Nothing checks that the series are loaded only for library audiobooks, that a failed lookup is dropped, that the current book is left out of the row, or that the volume label comes from the matching membership. Existing ItemHeader tests in androidApp/src/test/.../ItemDetailsTest.kt would make these easy to add.",
+   "fix": "Add a ViewModel test for the series loading and a Robolectric ItemHeader test for the series card with an audiobook and a collection."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 236,
+   "explanation": "The series are fetched again only when the list of collection titles changes. Library changes to other books in the series, such as renames or removals, stay stale on the open page until it is reopened.",
+   "fix": null
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `series` parameter of ItemHeader defaults to an empty list, so the preview call and the existing ItemDetailsTest calls compile and behave as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemHeader.kt",
+   "line": 140
+  },
+  {
+   "fact": "ServerMetadata.collections is nullable with a null default and the shared Json ignores unknown keys, so servers that don't send the field decode as before and trigger no collection request.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/utils/myJson.kt",
+   "line": 8
+  },
+  {
+   "fact": "The collection lookup reuses the existing COLLECTION branch of getItemById, which already sends music/audiobooks/get_collection with the `audiobook___<title>` id.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 331
+  }
+ ],
+ "unread": [],
+ "summary": "This adds a series header and a row of the other volumes to the audiobook details page. It makes one cached request per series and is safe for existing callers. The PR adds no tests, and the series row isn't refreshed when other books in the library change.",
+ "request_id": "mobile-app-1546-push-7a7f679ca7ba",
+ "seconds": 117.98990172999999,
+ "credits": 48.48604
+}
