@@ -1,4 +1,4 @@
-# Compare, 2026-12-13 03:24 UTC
+# Compare, 2026-12-13 04:23 UTC
 
 - PRs compared: 62
 - Carried over: 4
@@ -187,7 +187,6 @@
 - server#8393
 - server#8394
 - server#8435
-- server#8613
 - server#8654
 - server#8669
 - server#8672
