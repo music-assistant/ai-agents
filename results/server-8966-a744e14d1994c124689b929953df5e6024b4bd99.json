@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a744e14d1994c124689b929953df5e6024b4bd99",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 748,
+   "explanation": "`get_library_items_by_external_id_batch` keeps only the first album for each release group before availability is checked. If an unavailable stored edition precedes another playable edition of the same group, the discography still greys out the release; filter eligible rows before selecting one per group."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2855,
+   "explanation": "When an album carries a different MusicBrainz ID, the cached alias can keep returning its unavailable database row for a week because `_remembered_external_id` checks visibility but not availability. Apply the same availability check to cached album matches so opening a dropped release triggers a fresh lookup."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 750,
+   "explanation": "The new comprehension and subsequent dictionary update traverse potentially large discographies without yielding to the event loop. Use cooperative iteration to satisfy the repository's event-loop standard."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2840,
+   "explanation": "The new private helpers `_store_external_id_find` and `_add_outside_library` have multiline docstrings with parameter lists. Keep their docstrings to one line and move any necessary implementation rationale into comments."
+  }
+ ],
+ "request_id": "server-8966-issue-7678222585",
+ "seconds": 30.137659501,
+ "credits": 179.62228
+}
