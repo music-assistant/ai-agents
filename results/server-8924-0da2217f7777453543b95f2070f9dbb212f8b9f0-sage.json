@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0da2217f7777453543b95f2070f9dbb212f8b9f0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 340,
+   "explanation": "`_audiobook_is_playing` goes through `self.mass.player_queues.all()` and reads each queue's state and current item to decide whether to skip an import. Providers must not read queue or player state directly. Leave this decision to the controller, for example by having `import_audiobook_progress` or `mark_item_played` skip items that are playing.",
+   "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 284,
+   "explanation": "`_progress_owner` rebuilds owner resolution inside the provider and adds a provider-only fallback to a single personal user. Other provider syncs (Audiobookshelf, gPodder, Overcast) only pass `provider_instance_id` and let the controller's `_get_user_for_provider` find the user. Audible will now resolve listeners differently from every other source.",
+   "principle": "MUST keep provider-specific quirks inside the provider and shared logic in its controller; prefer reusing existing shared logic over reimplementing it per provider.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2139,
+   "explanation": "This adds a public controller method that only one provider uses, a controller-wide lock and a hand-built SQL query (`_audiobook_progress_reference`) on top of `mark_item_played`. Other providers already import progress by calling `mark_item_played` with `provider_instance_id` and `progress_timestamp`. That makes this layer more complex than the problem needs.",
+   "principle": "Prefer the simplest solution that works; don't introduce an abstraction with only one real consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 227,
+   "explanation": "The reset marker is recorded for any report that is not playing, not fully played and at position 0. A stop reported at 0 seconds would also count as 'marked unplayed' and block import of real Audible positions for up to 180 days. It also keeps user state in the cache, which can be cleared.",
+   "principle": "MUST never silently swallow errors or anomalous data \u2014 don't collapse distinct states into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  }
+ ],
+ "request_id": "server-8924-push-0da2217f7777",
+ "seconds": 222.74473134600004,
+ "credits": 101.7498
+}
