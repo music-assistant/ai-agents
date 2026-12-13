@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e61811d66b29607dfddf3377503c50d0f79f9e04",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "scripts/unmaintained_providers_issue.py",
+   "line": 130,
+   "explanation": "When there is no open issue and a provider is already due, the new issue records the provider as due but nobody is told. This happens if someone closes the issue by hand while providers are still unmaintained. The body never mentions the team and no comment is posted, and later runs see the provider as already announced, so the core team is never notified. The moved-providers issue avoids this by putting the team in its body.",
+   "fix": "After `create_issue`, post the same team comment for the providers that are already due, or mention the team in the body when any provider is due."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the two scripts call `GitHub.find_issue`, and both now pass a title and a marker. The moved-providers tests reach it only through `sync_issue`, so the changed signature breaks no caller.",
+   "file": "scripts/moved_providers_issue.py",
+   "line": 159
+  },
+  {
+   "fact": "The private `_join` became `join_items` with the same behavior. Nothing outside `scripts/moved_providers_issue.py` used the old name, and both of its uses in that file were updated.",
+   "file": "scripts/moved_providers_issue.py",
+   "line": 214
+  }
+ ],
+ "unread": [],
+ "summary": "This PR adds a CI script and workflow that keep one issue listing the unmaintained providers. The shared-code refactor is safe, the stage history reads correctly from first-parent commits, the README is updated and no schema number changes. The one minor point: a provider already due when the issue is first created is never announced.",
+ "request_id": "server-8978-issue-7679144571",
+ "seconds": 102.418552806,
+ "credits": 47.21576
+}
