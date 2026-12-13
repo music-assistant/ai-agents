@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b5e2cb7ad1975399c162e36ad7f40a0caaa67253",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/qqmusic/parsers.py",
+   "line": 259,
+   "explanation": "`parse_playlist` never sets `is_editable`, so every QQ playlist is stored as not editable. The playlist controller then refuses every add, remove and reorder (`controllers/music/media/playlists.py:1966`, `:2245`, `:2272`), so `PLAYLIST_TRACKS_EDIT` can't be used, even on playlists the user owns or just made with `create_playlist`.",
+   "fix": "Set `is_editable=True` for playlists the account owns: those from `get_created_songlist`, or whose creator matches the logged-in user, and the one `create_playlist` returns. Keep favourited playlists read-only."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/qqmusic/__init__.py",
+   "line": 311,
+   "explanation": "Search, the recommendation rows (262\u2013285), artist albums (380) and similar artists/tracks (717, 733) drop items that fail to parse inside `suppress(InvalidDataError, TypeError, ValueError)` and log nothing. If QQ's response shape changes, these lists come back empty with no trace. https://github.com/music-assistant/server/pull/1214#discussion_r1557137671",
+   "fix": "Catch the error and log each skipped item, as `get_playlist_tracks` already does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Removing qqmusic from MOVED_PROVIDER_DOMAINS is safe for servers that already installed it from the catalog. At start, an installed community provider whose domain the server also has is given NOT_FOR_THIS_VERSION and is not loaded, so the built-in provider takes over and registration never hits AlreadyRegisteredError.",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 463
+  },
+  {
+   "fact": "The provider-access migration now treats existing qqmusic configs as a built-in provider, which serves the whole household, the same as the other built-in providers.",
+   "file": "music_assistant/controllers/config/provider_access_migration.py",
+   "line": 121
+  }
+ ],
+ "unread": [],
+ "summary": "QQ Music returns as a built-in provider with a 2 requests/s throttler that respects QQ's rate-limit responses, and moving it back off the community catalog is handled safely. Two points from the last review are still open: playlists are never marked editable, which breaks the advertised playlist editing, and failed item parses are still dropped without a log.",
+ "request_id": "server-8921-push-b5e2cb7ad197",
+ "seconds": 106.54273683,
+ "credits": 112.0126
+}
