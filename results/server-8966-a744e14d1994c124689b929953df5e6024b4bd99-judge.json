@@ -6,83 +6,83 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The maintainer said this is intended: only items that are in the library get extended metadata and provider linking. The point was waived on the PR.",
-    "file": "music_assistant/controllers/metadata/controller.py",
-    "line": 404
-   },
-   {
-    "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The batch keeps the first row for each release group without checking availability, while get_item_by_external_id skips unavailable rows. This only matters when two stored rows share a release group and the first is unavailable. Even then, opening the release still resolves it, so the only effect is a greyed-out entry.",
-    "file": "music_assistant/controllers/music/media/artists.py",
-    "line": 748
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This only applies to an album that carries a different id of the same type, and the cache entry expires after a week. The returned row is still a valid album, so this is an edge case, not data loss or a crash.",
+    "reason": "The batch lookup keeps the first row per release group, but two rows share a release group only after a stored album drops and a different, unmatched edition is stored later. Even then, opening the release still works because get_item_by_external_id walks every row and skips the unavailable one. The worst case is a grey entry in the list.",
     "file": "music_assistant/controllers/music/media/base.py",
-    "line": 2855
+    "line": 1281
    },
    {
     "ids": [
-     "C3"
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The cache path is only used when the album carries a different id of that type. It expires after a week and keeps the week-long cache behaviour that existed before this PR. It's a narrow edge case.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 2776
+   },
+   {
+    "ids": [
+     "A3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The comprehension does trivial dict work over one artist's MusicBrainz release groups. That list is bounded and is already looped synchronously by the existing listing code below, so it can't hold the loop for a noticeable time.",
+    "reason": "The loop only does dictionary work over one artist's release groups, which is a bounded set, and it follows one batched query. It is not a large listing in the sense of the event-loop standard, and the existing loops in discography() over the same groups don't yield either.",
     "file": "music_assistant/controllers/music/media/artists.py",
-    "line": 750
+    "line": 752
    },
    {
     "ids": [
-     "C4"
+     "A4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The guidelines flag private-method docstrings that are longer than one line or have parameter lists, and both new helpers have them.",
+    "reason": "_store_external_id_find and _add_outside_library are private, yet their docstrings run past one line and list parameters, which guidelines.md flags as minor.",
     "file": "music_assistant/controllers/music/media/base.py",
     "line": 2840
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This point was already raised on this PR. The maintainer waived it as intended: extended metadata and provider linking are only for items that are actually in the library.",
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 404
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Opening a stored album outside the library schedules a full metadata refresh and an update event.",
+    "point": "Opening a stored album outside the library scheduled a full metadata refresh and an update event.",
     "raised_by": [
-     "pullreview-6321131599",
      "review-4905259552"
     ],
     "settled_by": [
+     "review-4905627587",
      "review-4905638397"
     ],
     "status": "addressed"
    },
    {
-    "point": "An album carrying a different id of the requested type never stores or caches the requested id, so each later open resolves again.",
+    "point": "When the album already carries a different id of that type, the requested id was neither stored nor cached, so every later open resolved again.",
     "raised_by": [
      "review-4905259556"
     ],
     "settled_by": [
+     "review-4905627791",
      "review-4905638472"
     ],
     "status": "addressed"
    },
    {
-    "point": "The schedule_update_metadata guard skips every row without an in-library mapping, including artists credited on library tracks.",
+    "point": "The new guard in schedule_update_metadata skips every row without an in-library mapping, including artists and albums kept for library tracks.",
     "raised_by": [
-     "pullreview-6321612120",
      "review-4905698018"
     ],
     "settled_by": [
@@ -91,11 +91,12 @@
     "status": "waived"
    },
    {
-    "point": "_in_library_or_available counts copies on disabled or unloaded providers as available.",
+    "point": "_in_library_or_available counted a copy on a disabled or unloaded provider as available.",
     "raised_by": [
      "review-4905698026"
     ],
     "settled_by": [
+     "review-4905712471",
      "review-4905722624"
     ],
     "status": "addressed"
@@ -107,7 +108,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt!\n\nThis stores an album found by its MusicBrainz release group or release id as a row outside the library. The artist discography then shows that release as available and opens it directly, without asking MusicBrainz or the music services again. The earlier points are settled: rows outside the library no longer get a refresh on open, a find with a different id of that type is cached, and copies on providers that aren't loaded no longer count as available. The approach is clean and well tested.\n\nNothing else needs to change. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt!\n\nThis stores an album found by its MusicBrainz release group or release id as a row outside the library. The artist discography then shows that release as available and opens it directly, without asking MusicBrainz or the music services again. Rows outside the library get no events and no metadata refresh. Once their copies are gone, the release is looked up again. The earlier points are all settled: the disabled-provider availability check is fixed, and the metadata-refresh scope is intended as designed. The approach is clean and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -123,9 +124,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed: the earlier points are fixed or waived, and the remaining findings are minor or rejected."
+  "summary": "An enhancement to the discography that keeps albums found by MusicBrainz id as rows outside the library. All earlier points are fixed or waived, and the new findings are minor or rejected."
  },
- "request_id": "server-8966-refresh-2291fe5884f8-2612131905",
- "seconds": 78.986787645,
- "credits": 39.75514
+ "request_id": "server-8966-issue-7678422722",
+ "seconds": 147.714561159,
+ "credits": 61.26336
 }
