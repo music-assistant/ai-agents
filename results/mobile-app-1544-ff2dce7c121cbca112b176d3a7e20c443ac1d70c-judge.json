@@ -1,0 +1,78 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ff2dce7c121cbca112b176d3a7e20c443ac1d70c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "No test covers the new notification order, the compact-view indices or the long-form switch-player filter; MediaSessionActionsTest only checks sessionActions(). The filter also lives as an inline lambda in the playback writer instead of the Android-free, tested MediaSessionActions.kt.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaNotificationManager.kt",
+    "line": 62
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Long-form content always adds both seek actions (MediaSessionActions.kt:37-40) and switch-player is filtered out, so takeLast(2) is correct today; the positional coupling is fragile but not a live bug.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaNotificationManager.kt",
+    "line": 62
+   },
+   {
+    "ids": [
+     "A3",
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment on NOTIFICATION_CUSTOM_ACTION_SLOTS says the pre-33 notification mirrors the card, which no longer holds for multi-player long-form content; the PR also drops the sentence explaining customActions and puts a vague slot note on the data class.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 107
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @ProjectProcrastinator! For audiobooks and podcasts, this reorders the Android media notification to previous, rewind, play/pause, forward and next. The compact view stays previous, play/pause and next, and the player switcher is left out of the notification so both seek controls fit. The change is small and looks correct for today's action list, but the new behaviour has no tests.\n\n**Requested changes**\n\n1. [PROBLEM] Nothing tests the new notification order, the compact-view indices or the rule that drops the player switcher for long-form content (`MediaNotificationManager.kt:62`, `SharedMediaSessionManager.kt:373`). `MediaSessionActionsTest` only covers `sessionActions()`. Please move the notification action selection and order into the Android-free `MediaSessionActions.kt`, or something like it, and add tests for long-form content with one and with several players, and for music, which should stay unchanged.\n\nThis also needs a check on a real Android 12 or older device, where the notification draws its own actions.",
+  "inline": [
+   {
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaNotificationManager.kt",
+    "line": 62,
+    "body": "[PROBLEM] Nothing tests this reorder, the compact-view indices below it or the long-form switch-player filter in `SharedMediaSessionManager.kt:373`. Please move the selection and order into the Android-free `MediaSessionActions.kt`, where `MediaSessionActionsTest` can cover long-form content with one and several players, and music staying unchanged.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone running Android 12 or earlier",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Small reorder of the long-form Android notification controls that looks correct, but the new ordering and filter have no tests. It also needs a check on a real Android 12 or older device."
+ },
+ "request_id": "mobile-app-1544-push-ff2dce7c121c",
+ "seconds": 45.610455156,
+ "credits": 31.73132
+}
