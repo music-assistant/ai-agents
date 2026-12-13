@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "657f195238a651be641158d79cf73bb21f7665ca",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "_get_artist_discography_data lost its include_library_albums parameter, and its only remaining caller is discography(), which always needed the library albums. discography_count now goes through discography() instead of calling it directly.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 726
+  },
+  {
+   "fact": "_get_artist_discography_data no longer returns None for an empty release group list. Its one caller loops over the groups, so an empty list just leaves the library albums. An artist without a MusicBrainz id or Various Artists still returns None.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 2374
+  },
+  {
+   "fact": "browse_release_groups_by_artist has a single caller, the discography data helper. The new request parameter goes through the throttled, cached get_browse_data, so it adds no requests beyond the existing page cap.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 2376
+  },
+  {
+   "fact": "A library album placed in a release group is recorded before the type filter runs, so it is never listed a second time when its group is filtered out.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 754
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found: MusicBrainz' website filter now leaves out unfindable releases, library albums MusicBrainz doesn't list are always shown, and the count matches the listing. Both changed functions have only one caller each, and each still works with the change.",
+ "request_id": "server-8965-issue-7676239056",
+ "seconds": 80.449308301,
+ "credits": 42.29452
+}
