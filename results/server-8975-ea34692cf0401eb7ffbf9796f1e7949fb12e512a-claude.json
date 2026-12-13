@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ea34692cf0401eb7ffbf9796f1e7949fb12e512a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 796,
+   "explanation": "discography_count calls the full discography with limit=0, which now also browses the artist's release links (up to 10 MusicBrainz pages on a cache miss) and works out copies for every album, though a count only needs the length.",
+   "fix": "Split the copy step out of the shared path, or pass a flag so discography_count skips _add_release_group_copies."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 896,
+   "explanation": "On a cache miss this loop parses up to 1,000 releases with media and relations through from_raw and never suspends, which the repo's event-loop rule asks for in a loop over a large listing (the existing release-group browse does the same).",
+   "fix": "Add await asyncio.sleep(0) in the parse loop."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "_streaming_edition_rank and _linked_services are private to albums.py. The only existing caller, resolve_musicbrainz_release_group, now passes release_links(edition), whose urls are relation_urls filtered by share_url_provider(ALBUM), the same set _linked_services used to build, so the ranking does not change.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 719
+  },
+  {
+   "fact": "is_digital_release is still defined and used in the MusicBrainz provider; albums.py only stops importing it.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 1581
+  },
+  {
+   "fact": "_DiscographyData is built only in _get_artist_discography_data, which passes the new artist_mbid field.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 2384
+  },
+  {
+   "fact": "Only external albums are given mappings, and those are built fresh on each call. Library albums are not touched, and visible_items always keeps an external item, so access narrowing is unchanged.",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 306
+  }
+ ],
+ "unread": [],
+ "summary": "The discography now gets streaming copies from cached, throttled MusicBrainz release links, capped at 10 pages, without asking any music service. Two minor points: discography_count does this work needlessly, and the release parse loop never suspends.",
+ "request_id": "server-8975-issue-7678429013",
+ "seconds": 231.61632163699997,
+ "credits": 107.37884
+}
