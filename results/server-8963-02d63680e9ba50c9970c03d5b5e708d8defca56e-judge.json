@@ -6,24 +6,26 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The README sentence is loose wording in developer docs. AirPlay pushes its normal start volume only when it owns the control. A latched mute and the native start level are separate paths already explained in the stream code and the AirPlay README, and nothing behaves differently.",
-    "file": "music_assistant/providers/airplay/stream.py",
-    "line": 488
+    "reason": "The new README sentence says AirPlay sets the receiver volume only when the output owns it. That overstates things: a latched mute is still sent, and a native start level is still sent on supported receivers, even when the output doesn't own the volume (stream.py:488-500). The code is unchanged, so this is only a small documentation inaccuracy.",
+    "file": "music_assistant/controllers/players/README.md",
+    "line": 595
    }
   ],
   "spec": [],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "body"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This moves the check for whether an output handles its own volume and mute into the player model (`output_owns_volume` and `output_owns_mute`). The announcements, AirPlay and Sendspin now all use it in place of three separate copies, and the rule has tests on the player model. I checked the new shared check against the old ones. They give the same answers for native, fake and none controls. The only new case is Sendspin counting a bridge that rides on its own output, which is what the shared rule intends.\n\nThis looks good, and a maintainer will take it from here. AirPlay and Sendspin are player providers, so a quick check on a real AirPlay receiver is still needed before merge.",
+  "review": "Thanks @marcelveldt! This moves the check for whether an output handles its own volume and mute into the player model (`output_owns_volume` and `output_owns_mute`). The announcements, AirPlay and Sendspin now all use it instead of three separate copies, and the rule has tests on the player model. The shared check gives the same answers as the old copies for native, fake and none controls. The only new case is Sendspin counting a bridge that rides on its own output, which is what the shared rule intends. The description reports green lab runs on a real WiiM Pro over AirPlay.\n\nThis looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -39,9 +41,9 @@
     "draft": null
    }
   },
-  "summary": "A refactor that brings three volume and mute ownership checks into one shared check. It behaves the same as before, with only a minor README wording point, and still needs a test on a real AirPlay receiver."
+  "summary": "A maintenance refactor that puts three volume-ownership checks into one shared check on the player model. Nothing needs to change; the one finding is a minor README overstatement."
  },
- "request_id": "server-8963-issue-7675419550",
- "seconds": 25.486518637000017,
- "credits": 17.75658
+ "request_id": "server-8963-issue-7676687245",
+ "seconds": 32.38701733800002,
+ "credits": 23.18468
 }
