@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2291fe5884f85d41266d5b51cb2bbed4cbb2b49d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 404,
+   "explanation": "The new guard skips every row without an in-library mapping, not only the stored albums. That includes the artists and albums of library tracks (for example a streaming user's liked songs), which `get_or_add_library_artist_id` (artists.py:1860) and track sync add with no in-library mapping. Opening such an artist or album now never fetches its images or bio and never queues the MusicBrainz relink. The background missing-metadata scan only covers rows in the library (`_get_scan_batch` defaults `in_library_only=True`), so for these rows only a manual Refresh is left.",
+   "fix": "Keep refreshing on access for items in the MusicBrainz link scope (albums holding a library track, artists credited on library items), or skip the refresh only for the stored external-id albums."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Smart playlists pass an in-library mapping, so their refresh scheduling is unchanged.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 775
+  },
+  {
+   "fact": "A playlist made by `create_playlist` gets `in_library=True`, so `generate_playlist` still schedules its refresh.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 457
+  },
+  {
+   "fact": "Synced albums and tracks get `in_library=True` before they are added, so library items still refresh when opened through `get()`.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1994
+  },
+  {
+   "fact": "`store_found_copies` now calls `_add_outside_library`, which runs the same event-suppressed `add_item_to_library` as the code it replaces.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2862
+  }
+ ],
+ "unread": [],
+ "summary": "Storing albums found by a MusicBrainz id is well built and tested, and the earlier points are handled. One problem: the new metadata guard also stops refreshes when opening the artists and albums of library tracks, which nothing else enriches.",
+ "request_id": "server-8966-issue-7678100720",
+ "seconds": 194.151128192,
+ "credits": 113.29996
+}
