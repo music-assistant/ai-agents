@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a730903ea9b34b1441eace92c81b494a0fb73e5a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "system_auth_context only sets current_user and impersonated_user to None for the block and resets both afterwards, so the caller goes on as its own user once the block ends.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 480
+  },
+  {
+   "fact": "The websocket event forwarder filters each event against the connection's own _authenticated_user, not the current user, so events are still filtered per client when subscribers run as the server.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 668
+  },
+  {
+   "fact": "Provider config access treats no user as a trusted internal caller, so loading as the server can't be refused by a permission check. A new instance's access record is set when the config is saved, before the load.",
+   "file": "music_assistant/controllers/config/providers.py",
+   "line": 959
+  },
+  {
+   "fact": "The core subscriber in player_queues only refreshes crossfade state and never reads the user who signalled the event.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3768
+  },
+  {
+   "fact": "The account check during a provider load only compares the provider's account id with the stored one and doesn't depend on the calling user.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 569
+  }
+ ],
+ "unread": [],
+ "summary": "Event subscribers, provider loads, discovery callbacks and protocol hooks now run as the server instead of as the user who triggered them. No caller relied on the user context, no schema bump is needed, and nothing needs fixing.",
+ "request_id": "server-8951-issue-7662302468",
+ "seconds": 80.199885896,
+ "credits": 54.15734
+}
