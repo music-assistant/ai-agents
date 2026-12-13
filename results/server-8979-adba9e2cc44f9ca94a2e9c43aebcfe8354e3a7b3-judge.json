@@ -1,0 +1,97 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "adba9e2cc44f9ca94a2e9c43aebcfe8354e3a7b3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The sync only drops the assembled listing. Spotify's `_get_podcast_episodes_data` keeps its 12-hour cache, and the sync runs without BYPASS_CACHE. So after a sync finds a new Spotify episode, the rebuilt list can still miss it for hours while the stored episode count already includes it. Only the refresh path goes past that cache. The fix still works for the RSS feed provider, whose sync downloads the feed again, so this is a problem, not a critical.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2414
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The pagination metadata is cached for only 120 seconds, and the page cache is keyed by its etag. Because the episode data is cached for 12 hours, the metadata is almost always expired by the time someone refreshes, so a fresh etag is fetched and the pages are fetched again. Stale pages are only possible within 2 minutes of a cache miss, which is not realistic in normal use.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 2138
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Viewing a podcast already walks every episode page through `_get_all_items`. A refresh is one user click and repeats that same listing. Pages with an unchanged etag still come from the page cache, and no background job calls `refresh_item`. This is not a new walk that grows with the catalogue.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 1995
+   },
+   {
+    "ids": [
+     "A4",
+     "B2",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A refresh does download the RSS feed one extra time, through `get_podcast` and then `get_podcast_episodes`, both under BYPASS_CACHE. That is one extra HTTP request to a feed host per manual click, not to a music service. It is an optional tidy-up.",
+    "file": "music_assistant/providers/podcastfeed/__init__.py",
+    "line": 164
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`force_refresh` is an optional parameter that defaults to False, so existing clients behave as before. Only the bundled frontend's refresh button sends it, and the no-schema-bump-for-frontend-only-commands rule says not to ask for a bump for frontend-only use.",
+    "file": "music_assistant/controllers/music/media/podcasts.py",
+    "line": 203
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This makes new podcast episodes show up right away. The episode list can now be fetched with `force_refresh`, past every cache. \"Refresh item\" on a podcast also lists its episodes again. The library sync drops each podcast's cached episode list, and the RSS feed provider downloads its feed again on an episode refresh. The refresh path works and has good tests. One gap is left on the sync path.\n\n**Requested changes**\n\n1. [PROBLEM] The library sync drops only the assembled episode list (`music_assistant/models/music_provider.py:2414`). The rebuilt list still comes from the provider's own episode cache. For Spotify that cache is `_get_podcast_episodes_data`, kept for 12 hours (`music_assistant/providers/spotify/provider.py:1985`). So after a sync finds a new Spotify episode, the episode count already includes it, but the list can still miss it for hours. For podcasts whose episode count changed, either make the sync's invalidation also reach the provider's episode cache, or say in the PR that the sync part only fixes the assembled-list cache.",
+  "inline": [
+   {
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2414,
+    "body": "[PROBLEM] This drops only the assembled listing. The rebuilt list is still served from the provider's own episode cache, which Spotify keeps for 12 hours (`_get_podcast_episodes_data`). So a new episode the sync just found can stay hidden for hours while the stored episode count already includes it. For podcasts whose episode count changed, also clear the provider's episode cache, or limit the PR's claim to the assembled-list cache.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The refresh path works and is well tested. One problem remains: after a library sync, Spotify's 12-hour episode cache can still hide new episodes."
+ },
+ "request_id": "server-8979-issue-7679297828",
+ "seconds": 128.870847013,
+ "credits": 68.05806
+}
