@@ -1,10 +1,247 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "488f9ec86a951a919452b1bd09b1aa75088d94e4",
- "error": "timeout",
- "answer": null,
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Each fuzzy match is still loaded with its own get_library_item call through asyncio.gather, here and at line 3337. This was already raised on commit 4bec937 and is unchanged.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1044
+   },
+   {
+    "ids": [
+     "C2",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "\"twenty one\" turns into the variant \"21\". fuzzy_search_clause drops it because it is shorter than 3 characters, and \"twentyone\" shares no trigrams with the stored \"21\". Short numeric album titles such as Adele's \"21\" or \"25\" can't be found by their spoken form, and \"artist - title\" queries never normalize the title at all. This is a gap in the main use case, not a crash or a regression, so it counts as a problem rather than critical.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 186
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "TracksController.library_items can return more than limit, and library search already passed that through before this PR. For filesystem search this only means a few extra results.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 987
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Candidates are ranked by trigram overlap before the cap, so the intended item scores near the top. Missing it needs 500 rows with higher overlap, which is unlikely in normal use. The cap itself was accepted earlier.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 209
+   },
+   {
+    "ids": [
+     "A2",
+     "C5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Genres have no provider mappings, so the fuzzy query with in_library_only=True returns nothing. The exact genres.library_items pass still works as before, so the only cost is a wasted query, not a regression.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1001
+   },
+   {
+    "ids": [
+     "A3",
+     "B3",
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No caller passes artist_ids to library_items, so the filter in _localized_search_fallback changes nothing.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3240
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The \" - \" blocks in albums.py and tracks.py are rewritten with the same behaviour. The rewrite drops an existing comment and adds a stray blank line in tracks.py.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 296
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Most of the number handling serves the stated cases. Only the alternate-grouping fallback pass for rare phrases like \"two forty thousand\" adds complexity it doesn't need.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 247
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Earlier reviews on this PR asked for fuzzy search to move into the shared library search so every library item benefits. The extra queries are local SQLite lookups that run only when the exact pass comes back short.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 905
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The repo standard asks for Sphinx :param: docstrings on non-trivial public functions. search_library_items and the new helpers only have one-line docstrings.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 938
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Fuzzy pass ran on every search even when the exact results filled the limit.",
+    "raised_by": [
+     "review-4870277522"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy candidates were an unsorted, capped OR over trigrams.",
+    "raised_by": [
+     "review-4870277574"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The provider wrote raw FTS SQL; fuzzy matching belongs in the library search in controllers/music.",
+    "raised_by": [
+     "review-4870277587"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "num2words and rapidfuzz added as core dependencies for provider-only use.",
+    "raised_by": [
+     "review-4870277606"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy candidate query ran with no cap (limit=0).",
+    "raised_by": [
+     "review-4872080778"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "KeyError in normalize_number_words for a scale word in third position (\"two forty thousand\").",
+    "raised_by": [
+     "review-4873465924"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Try both groupings of ambiguous phrases like \"two forty thousand\".",
+    "raised_by": [
+     "review-4874540109"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "\"artist - title\" queries were fuzzy-scored against the title alone, matching another artist's item.",
+    "raised_by": [
+     "review-4873465949",
+     "review-4875440359"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "test_search_matching.py was a copy of helpers.py with no real tests.",
+    "raised_by": [
+     "review-4875440346"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Controller README should describe the new library search.",
+    "raised_by": [
+     "pullreview-6294206976"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Searching \"21 Pilots - blurryface\" or \"blurry faces\" didn't find the album; both spellings should give the same results.",
+    "raised_by": [
+     "issue-7613803301"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy matches are each loaded with a separate get_library_item query; load them in one query.",
+    "raised_by": [
+     "pullreview-6314028134"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization to the shared library search. It also resolves \"artist - title\" queries by artist first, and the local file provider now uses this search. The rework holds up well, and the earlier points on capping, tests, the README and the artist-scoped dash handling stay fixed. The earlier point about loading each fuzzy match with its own query (`base.py:1044` and `:3337`) is still open. One more gap affects the main use case.\n\n**Requested changes**\n\n1. [PROBLEM] Short numeric titles can't be found by their spoken form (`music_assistant/controllers/music/helpers.py:186`). \"twenty one\" turns into the variant \"21\", but `fuzzy_search_clause` skips terms under 3 characters, and \"twentyone\" shares no trigrams with the stored \"21\". So albums like \"21\" or \"25\" aren't found. \"artist - title\" queries such as \"Adele - twenty one\" never normalize the title either (`base.py:3313`). Try short numeric variants with the literal `search_name_match_clause` match, which already falls back to LIKE for short terms, and apply the same normalization to the title in the artist-scoped path.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 186,
+    "body": "[PROBLEM] This drops the \"21\" variant of \"twenty one\", and the word form shares no trigrams with a stored \"21\". Albums like \"21\" or \"25\" can't be found by voice. Match short numeric variants literally (`search_name_match_clause` already uses LIKE for short terms) instead of dropping them.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One new problem: short numeric titles like \"21\" can't be found by their spoken form. The earlier point about loading each fuzzy match with its own query is still open, and the other earlier points stay fixed."
+ },
  "request_id": "server-8874-push-488f9ec86a95",
- "seconds": 300.08337256899995,
- "credits": null
+ "seconds": 257.325981791,
+ "credits": 111.88186
 }
