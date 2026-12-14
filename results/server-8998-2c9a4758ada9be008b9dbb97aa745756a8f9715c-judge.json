@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The extra wait only happens when a speaker of the set doesn't answer. A set plays on all its speakers or not at all, so playback couldn't start anyway. The maintainer decided not to add a second wake-up signal.",
+    "reason": "Already raised on the PR. The maintainer declined it: the wait only runs past the Companion connect when a speaker of the set doesn't answer, and a set can't play without all its speakers, so playback could not start any sooner.",
     "file": "music_assistant/providers/airplay/control_player.py",
-    "line": 312
+    "line": 315
    },
    {
     "ids": [
@@ -20,15 +20,15 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The timeout path is a suppressed wait_for that falls through to the existing failure. The waiting, failed, cancelled, reconnect and dropped-channel paths are tested, so a timeout test is only nice to have.",
+    "reason": "The timeout path is a plain asyncio.wait_for with TimeoutError suppressed, followed by the same device check. Low risk, and the other wait paths are tested.",
     "file": "music_assistant/providers/airplay/control_player.py",
-    "line": 315
+    "line": 314
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Not waking power() as soon as Companion is ready while a speaker of the set is still connecting: waived by the maintainer, since the set can't play without all its speakers.",
+    "point": "Waiver: power() may wait for a slow HomePod in the set even when Companion is ready; no second wake-up signal will be added.",
     "raised_by": [
      "review-4911555885"
     ],
@@ -38,7 +38,7 @@
     "status": "waived"
    },
    {
-    "point": "A reconnect starting between the idle signal and power() resuming is a new attempt after a failed one, so power() failing then is correct.",
+    "point": "Waiver: a reconnect that starts between the idle signal and power() resuming is a new attempt after a failed one, so power() failing then is correct.",
     "raised_by": [
      "issue-7698424547"
     ],
@@ -56,7 +56,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This lets an AirPlay power command wait up to 10 seconds for a control connection that is still being made. Before, playing on an Apple TV right after a restart failed with \"Power control is unavailable\". Without a connection attempt running, the command still fails at once. The idle flag handles forced reconnects and dropped channels correctly. Tests cover these paths, and the fix was checked on a real Apple TV 4K in the end-to-end lab.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR lets an AirPlay power command wait up to 10 seconds for a control connection attempt that is still running. Before, playback on an Apple TV right after a restart failed with \"Power control is unavailable\". The idle flag handles forced reconnects and dropped channels correctly. Without an attempt in progress, power still fails straight away. Tests cover these paths, and the fix was checked on a real Apple TV 4K in the end-to-end lab.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -72,9 +72,9 @@
     "draft": null
    }
   },
-  "summary": "A sound, well-tested fix for Apple TV power right after startup, confirmed on a real Apple TV. No changes requested."
+  "summary": "A focused bug fix to AirPlay power control. No problems confirmed. It was tested on a real Apple TV 4K."
  },
- "request_id": "server-8998-issue-7698426205",
- "seconds": 30.674316792,
- "credits": 22.08852
+ "request_id": "server-8998-refresh-2c9a4758ada9-2612141250",
+ "seconds": 38.082056026000004,
+ "credits": 23.76396
 }
