@@ -1,9 +1,9 @@
-# Compare, 2026-12-14 18:22 UTC
+# Compare, 2026-12-14 19:18 UTC
 
-- PRs compared: 61
+- PRs compared: 62
 - Carried over: 4
-- Verdicts agreeing: 38, differing: 19
-- Statuses agreeing: 32, differing: 25
+- Verdicts agreeing: 38, differing: 20
+- Statuses agreeing: 32, differing: 26
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -45,11 +45,16 @@
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | 2026-12-14T16:21:50Z |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
 | frontend#3640 | badges | approved before latest changes, reviewed on Actions | - |
+| frontend#3641 | badges | merge requested: Actions queues it, checks green, reviewed on Actions | merge requested |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1548 | badges | maintainer change request open | - |
-| mobile-app#1565 | badges | CI compile failing, reviewed on Actions | - |
+| mobile-app#1565 | verdict | not ready yet | - |
+| mobile-app#1565 | status | waiting for author | needs maintainer attention |
+| mobile-app#1565 | reviewed_head_sha | 9dfe0a0c189dc00d36756ac32ddd84ccf3c28cdb | - |
+| mobile-app#1565 | attention_since | - | 2026-12-14T19:15:48Z |
+| mobile-app#1565 | badges | CI compile failing, iOS test pending, reviewed on Actions | not reviewed on this head |
 | server#5928 | verdict | almost ready | not ready yet |
 | server#5928 | status | needs maintainer attention | waiting for author |
 | server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
@@ -130,8 +135,7 @@
 | server#8925 | badges | first-time contributor, needs maintainer approval, reviewed on Actions | - |
 | server#8926 | badges | first-time contributor | - |
 | server#8991 | badges | reviewed on Actions | - |
-| server#8993 | attention_since | 2026-12-14T09:51:49Z | 2026-12-14T06:55:10Z |
-| server#8993 | badges | CI green, reviewed on Actions | - |
+| server#9001 | badges | github-actions approved, maintainer merges, reviewed on Actions | - |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -147,7 +151,7 @@
 
 ## Only in the routine
 
-- frontend#3639
+- server#8993
 
 ## Only here
 
@@ -156,12 +160,12 @@
 - frontend#3622
 - frontend#3628
 - frontend#3638
-- frontend#3641
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1538
 - mobile-app#1566
+- mobile-app#1568
 - models#497
 - models#498
 - models#499
@@ -259,5 +263,4 @@
 - server#8984
 - server#8986
 - server#8999
-- server#9001
 - server#9002
