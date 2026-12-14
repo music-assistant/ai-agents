@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d8858300dea93c58a57c4bf4fbe5169c772cd684",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": null,
+   "explanation": "This PR changes how synced lyrics look and behave: they now scroll, lines can be clicked to seek, and there is a new floating button. The description has no before and after screenshots or video, which CLAUDE.md asks for on every UI change.",
+   "fix": "Add before and after screenshots or a short video to the description, including one at phone width."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "playerCommandSeek now returns the command promise and accepts optional options. Every existing caller (PreviousBtn, NextBtn, PlayerTimeline, useFullscreenQueue, PlayerBrowserMediaControls, SendspinPlayer) passes only two arguments and ignores the return value. Before, the same promise was created and dropped inside the method, so its error handling is unchanged.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2588
+  },
+  {
+   "fact": "PartyDashboardView mounts LyricsViewer without interactive or canSeek. Both default to falsy, so the party views keep a non-scrollable, auto-following viewport with no seek buttons.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 29
+  },
+  {
+   "fact": "PlayerTimeline is always rendered in the fullscreen player's bottom bar. The new timeline ref, and the canSeek value it exposes, are therefore available whenever the lyrics panel is shown.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 395
+  }
+ ],
+ "unread": [],
+ "summary": "I found no bugs. The scroll, follow and seek logic holds up, the earlier review points are addressed, and the change to playerCommandSeek is safe for its existing callers. The only point is minor: the PR has no before and after screenshots.",
+ "request_id": "frontend-3643-issue-7712268915",
+ "seconds": 141.242265706,
+ "credits": 51.91324
+}
