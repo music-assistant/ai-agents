@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e37f747a71900e0ecbf1ef07a3c6ac48431b4972",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The private `_album_library_tracks_only` became async and now takes the album. Its only two callers, `_album_tracks` and `_resolve_album`, both pass the album and await it.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 815
+  },
+  {
+   "fact": "With an album order, an artist plays the library albums from `artists.albums(..., \"library\")`, which lists only in-library albums. Those albums still pass the new in-library check, so they keep honoring the setting.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 797
+  },
+  {
+   "fact": "The new MediaNotFoundError is a MusicAssistantError. The queue loader catches it per item and logs it, and folder playback catches MediaNotFoundError and skips the child, so one empty album does not abort a multi-item or folder play.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1301
+  },
+  {
+   "fact": "The added check is a database lookup (`get_library_item_by_prov_id`), not a request to a music service. No service gets extra load per album.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 834
+  }
+ ],
+ "unread": [],
+ "summary": "The album setting now applies only to albums in the user's library, the same rule artists follow, and the tests cover the in-library, service-album, stored-outside-library and empty cases. The README, strings and translations are updated, no schema bump is needed, and there are no findings.",
+ "request_id": "server-8993-push-e37f747a7190",
+ "seconds": 192.67397921499997,
+ "credits": 81.94964
+}
