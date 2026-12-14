@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "243cd3e5b05ac959d404e10f8bc965306383f890",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1897,
+   "explanation": "The new private helpers `_mixed_in_items` and `_picked_from` (managed_pool.py) have multi-line docstrings with parameter lists. The team's review guidelines ask for one-line docstrings on private functions.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`played_from_album` keeps its old behaviour. Only album loudness (`_plays_as_album_track`) and album-play credit (`_claim_album_credit`) switch to `played_as_part_of_album`. The rest still use `played_from_album`: the credited-albums pruning and the re-credit when an album is played again.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1288
+  },
+  {
+   "fact": "Every caller of `ManagedPool.fill` and `blend` is in queue_loader.py, and each passes the new `ResolvedItem` list to `_mixed_in_items`, or to `.item` in the held-songs filter. No provider or other controller calls the pool.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 766
+  },
+  {
+   "fact": "Before this change, `_retire_sources` sent a queue update itself. Now `_reconcile_tracks` sends one only when the batch is empty. A non-empty batch is published by the `load` in `_fill_dynamic_tracks`, and by the `finally` blocks of `_enter_dynamic_mode` and `_blend_into_tail`, so used-up sources still reach clients.",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 442
+  },
+  {
+   "fact": "Songs the mix adds now carry an origin, which other code reads. Stream selection now tries the copy the source listed first, as when the source plays on its own; the README documents this. Deezer's listen context also reads the origin and skips containers without a numeric Deezer id, such as virtual playlists.",
+   "file": "music_assistant/providers/deezer/streaming.py",
+   "line": 527
+  },
+  {
+   "fact": "Queues saved before this change have no `retired_source_items` key. `from_cache` reads a missing or half-written value as an empty list, so no migration is needed and no schema number changes.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 270
+  }
+ ],
+ "unread": [],
+ "summary": "The change is sound. The earlier threads are fixed in the code: an ended queue, an empty refill, the replace window and items keeping their mixed-in mark. Persistence is backward-compatible and no schema bump is needed. One optional style point.",
+ "request_id": "server-9006-issue-7716551065",
+ "seconds": 91.012304502,
+ "credits": 71.40588
+}
