@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The maintainer declined this on purpose: a set plays on all its speakers or none, so it couldn't play sooner anyway. The speaker connection also gives up after 10 s and power() checks again after its wait.",
+    "reason": "The extra wait only happens when a speaker of the set doesn't answer. A set plays on all its speakers or not at all, so playback couldn't start anyway. The maintainer decided not to add a second wake-up signal.",
     "file": "music_assistant/providers/airplay/control_player.py",
-    "line": 315
+    "line": 312
    },
    {
     "ids": [
@@ -20,15 +20,15 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The timeout path is a plain wait_for with suppress, then the same check as before. Tests already cover success, failure, cancellation, reconnect and dropped-channel paths, so a timeout-only test is a nice-to-have.",
-    "file": "tests/providers/airplay/test_control_player.py",
-    "line": 302
+    "reason": "The timeout path is a suppressed wait_for that falls through to the existing failure. The waiting, failed, cancelled, reconnect and dropped-channel paths are tested, so a timeout test is only nice to have.",
+    "file": "music_assistant/providers/airplay/control_player.py",
+    "line": 315
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Waiver: power() may wait for a slow or unreachable speaker of the set as well as for the Companion connection; the maintainer won't add an earlier wake-up for it.",
+    "point": "Not waking power() as soon as Companion is ready while a speaker of the set is still connecting: waived by the maintainer, since the set can't play without all its speakers.",
     "raised_by": [
      "review-4911555885"
     ],
@@ -36,18 +36,27 @@
      "review-4911555885"
     ],
     "status": "waived"
+   },
+   {
+    "point": "A reconnect starting between the idle signal and power() resuming is a new attempt after a failed one, so power() failing then is correct.",
+    "raised_by": [
+     "issue-7698424547"
+    ],
+    "settled_by": [
+     "issue-7698424547"
+    ],
+    "status": "waived"
    }
   ],
   "hardware": {
    "needed": true,
    "evidence": [
-    "issue-7695422227",
-    "body"
+    "issue-7695422227"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR lets an AirPlay power command wait up to 10 seconds for a control connection that is still being made, and use it once it is ready. Before, starting playback on an Apple TV right after a restart failed with \"Power control is unavailable\". The idle flag handles forced reconnects and dropped channels correctly. Without a connection being made, the command still fails right away. Tests cover these cases, and the fix passed on a real Apple TV 4K in the end-to-end lab.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This lets an AirPlay power command wait up to 10 seconds for a control connection that is still being made. Before, playing on an Apple TV right after a restart failed with \"Power control is unavailable\". Without a connection attempt running, the command still fails at once. The idle flag handles forced reconnects and dropped channels correctly. Tests cover these paths, and the fix was checked on a real Apple TV 4K in the end-to-end lab.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -63,9 +72,9 @@
     "draft": null
    }
   },
-  "summary": "A bug fix for Apple TV power control right after a restart, confirmed on real hardware. No changes requested; the speaker-delay point was waived by the maintainer."
+  "summary": "A sound, well-tested fix for Apple TV power right after startup, confirmed on a real Apple TV. No changes requested."
  },
- "request_id": "server-8998-refresh-2c9a4758ada9-2612141104",
- "seconds": 43.577611577,
- "credits": 30.41104
+ "request_id": "server-8998-issue-7698426205",
+ "seconds": 30.674316792,
+ "credits": 22.08852
 }
