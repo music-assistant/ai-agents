@@ -4,8 +4,9 @@
 support's own triage package, ma_triage, reads the issue's form and its attachments and finds the docs and the similar posts;
 its model calls are turned off, and the only model call made here is one embedding, for the docs and the similar posts. An
 attachment is fetched only through ma_triage.attachments and never run, and of a log the box gets only what
-ma_triage.logscan.redact leaves. Every file of the box is written without token shapes. `repo/` is the server's dev branch, fetched
-by git with no token, as respond_gather fetches a PR's code; what of it holds a token is left to `sandbox_check.py remove`.
+ma_triage.logscan.redact leaves. Every file of the box is written without token shapes. `repo/` is the server's dev branch and
+`frontend/` the frontend's main, fetched by git with no token, as respond_gather fetches a PR's code; what of them holds a token is
+left to `sandbox_check.py remove`.
 
 Environment:
   REQUEST            the dispatch's request: base64 of its JSON, as support_router.py sends it
@@ -45,7 +46,7 @@ import support_router  # noqa: E402
 import support_status  # noqa: E402
 from sandbox_check import RemovalRefused, check_plain  # noqa: E402
 
-REPO, SERVER = "support", f"{pr.ORG}/server"
+REPO, SERVER, FRONTEND = "support", f"{pr.ORG}/server", f"{pr.ORG}/frontend"
 BARE_REF = re.compile(r"(?<![\w/#\[-])#(\d+)\b")
 EVENTS = ("new", "edited", "reply", "team")
 ROLES = ("maintainer", "reporter", "other")
@@ -145,7 +146,8 @@ def gather(request, box, token, models_token):
     put(box, "memory.md", rg.public("memory.md"))
     for name, model in models.items():
         put(box, name, model)
-    fetch_server(box / "repo")
+    fetch_code(box / "repo", SERVER, "dev")
+    fetch_code(box / "frontend", FRONTEND, "main")
     try:
         check_plain(box)
     except RemovalRefused as err:
@@ -153,17 +155,17 @@ def gather(request, box, token, models_token):
     return record
 
 
-def fetch_server(folder):
-    """music-assistant/server at dev into a folder, as respond_gather fetches a PR: shallow, by git with no token and no
-    configuration, its store outside the box, and nothing of it run."""
+def fetch_code(folder, repo, branch):
+    """A repository's branch into a folder, as respond_gather fetches a PR: shallow, by git with no token and no configuration,
+    its store outside the box, and nothing of it run."""
     env = rg.git_env()
     with tempfile.TemporaryDirectory() as store:
         at = ["--git-dir", store]
         rg.run_git(env, "init", "-q", "--bare", "--template=", store)
         Path(store, "info").mkdir(exist_ok=True)
         Path(store, "info", "attributes").write_bytes(rg.ATTRIBUTES.encode())  # before any .gitattributes of the code
-        rg.run_git(env, *at, "fetch", "-q", "--depth=1", "--no-tags", "--no-recurse-submodules", "--no-auto-gc", f"{rg.HOST}/{SERVER}.git",
-                   "refs/heads/dev")
+        rg.run_git(env, *at, "fetch", "-q", "--depth=1", "--no-tags", "--no-recurse-submodules", "--no-auto-gc", f"{rg.HOST}/{repo}.git",
+                   f"refs/heads/{branch}")
         folder.mkdir()
         rg.run_git(env, *at, "--work-tree", str(folder), "checkout", "-q", "-f", "--detach", "FETCH_HEAD")
 

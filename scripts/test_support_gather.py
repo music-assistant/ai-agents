@@ -20,7 +20,7 @@ import sandbox_check  # noqa: E402
 import support_gather  # noqa: E402
 import support_status  # noqa: E402
 from fake_github import FakeGitHub, FakeWeb, comment, issue  # noqa: E402
-from test_respond import Origin  # noqa: E402
+from test_respond import Origin, git  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not os.environ.get("SUPPORT_SCRIPTS"), reason="SUPPORT_SCRIPTS is unset: there is no ma_triage to gather with")
 
@@ -44,8 +44,16 @@ RELEASES = "repos/music-assistant/server/releases?per_page=100&page=1"
 
 @pytest.fixture(scope="module")
 def server(tmp_path_factory):
-    """A music-assistant/server with dev (README.md, AGENTS.md, b.py) and a PR branch beside it (a.py)."""
-    return Origin(tmp_path_factory.mktemp("origin"))
+    """A music-assistant/server with dev (README.md, AGENTS.md, b.py) and a PR branch beside it (a.py), and a music-assistant/frontend
+    whose main has its en.json."""
+    origin = Origin(tmp_path_factory.mktemp("origin"))
+    frontend = origin.folder.parent / "frontend.git"
+    (frontend / "src/translations").mkdir(parents=True)
+    git(frontend, "init", "-q", "-b", "main")
+    (frontend / "src/translations/en.json").write_text('{"settings": {"log_levels": "Log levels"}}\n')
+    git(frontend, "add", "-A")
+    git(frontend, "commit", "-q", "-m", "x")
+    return origin
 
 
 @pytest.fixture
@@ -217,7 +225,7 @@ def test_token_shaped_text_anywhere_is_removed_before_the_box_is_handed_over(fak
     fake.mp.setattr(respond_gather, "public", lambda name: f"memory {TOKEN}\n")
     gather(fake, models="models-token")
     for path in fake.box.iterdir():
-        assert path.name == "repo" or sandbox_check.token_shapes(path.read_bytes()) == set(), path.name
+        assert path.name in sandbox_check.CODE or sandbox_check.token_shapes(path.read_bytes()) == set(), path.name
     assert "[removed]" in read(fake, "issue.md") and "[removed]" in read(fake, "docs.md") and "[removed]" in read(fake, "related.md")
 
 
@@ -232,7 +240,7 @@ def test_an_index_or_search_that_fails_leaves_one_fixed_line_and_the_rest_of_the
     assert gather(fake, models="models-token")["write"] is True
     for name in ("docs.md", "related.md", "server.md", "releases.md"):
         assert read(fake, name) == "Not available this run.\n"
-    assert len(list(fake.box.iterdir())) == 20
+    assert len(list(fake.box.iterdir())) == 21
     assert "Reported version: 2.9.5" in read(fake, "facts.md") and "comment-103" in read(fake, "thread.md")
 
 
@@ -294,17 +302,19 @@ def test_repo_is_the_servers_dev_fetched_shallow_with_no_token(fake, monkeypatch
 
     monkeypatch.setattr(respond_gather.subprocess, "run", run)
     support_gather.gather(asked(), fake.box, "read-token-1234", "models-token-5678")
-    repo = fake.box / "repo"
+    repo, frontend = fake.box / "repo", fake.box / "frontend"
     assert (repo / "README.md").read_text() == "base\n" and (repo / "b.py").read_text() == "newer base\n" and not (repo / "a.py").exists()
-    assert not (repo / ".git").exists() and not list(fake.box.rglob(".git*"))
+    assert (frontend / "src/translations/en.json").read_text() == '{"settings": {"log_levels": "Log levels"}}\n'
+    assert not (repo / ".git").exists() and not (frontend / ".git").exists() and not list(fake.box.rglob(".git*"))
     for path in [path for path in fake.box.rglob("*") if path.is_file()]:
         assert b"read-token-1234" not in path.read_bytes() and b"models-token-5678" not in path.read_bytes(), path
     assert envs and all(set(env) <= {"PATH", "SYSTEMROOT", "TMPDIR", "TEMP", "TMP", "GIT_CONFIG_NOSYSTEM", "GIT_CONFIG_GLOBAL", "GIT_TERMINAL_PROMPT"}
                         for env in envs)
     assert not [args for args in commands if "token" in " ".join(map(str, args))]
     fetches = [args for args in commands if "fetch" in args]
-    assert len(fetches) == 1 and fetches[0][-1] == "refs/heads/dev"
-    assert all(flag in fetches[0] for flag in ("--depth=1", "--no-tags", "--no-recurse-submodules", "--no-auto-gc"))
+    assert [args[-2:] for args in fetches] == [[f"{respond_gather.HOST}/music-assistant/server.git", "refs/heads/dev"],
+                                               [f"{respond_gather.HOST}/music-assistant/frontend.git", "refs/heads/main"]]
+    assert all(flag in args for args in fetches for flag in ("--depth=1", "--no-tags", "--no-recurse-submodules", "--no-auto-gc"))
 
 
 def test_no_code_is_fetched_when_write_is_false(fake, monkeypatch):
@@ -372,7 +382,7 @@ def test_main_writes_the_box_the_record_and_the_step_output_and_nothing_to_the_l
     assert {path.name for path in fake.box.iterdir()} == {
         "request.json", "issue.md", "edits.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md",
         "releases.md", "status.json", "earlier.md", "guidelines.md", "repo-standards.md", "memory-index.md", "memory.md", "model.txt",
-        "check-model.txt", "repo"}
+        "check-model.txt", "repo", "frontend"}
     assert "Not known" in read(fake, "edits.md")  # the status comment names no version
 
 

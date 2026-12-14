@@ -150,7 +150,7 @@ def test_support_prompt_holds_the_rules():
         assert rule in text_, rule
     # R9 and R10
     assert "never quote emails, home folders, ip or mac addresses, or tokens" in text_.lower()
-    assert "UI paths only as the frontend's en.json words them; you do not have en.json, so name a menu path only when docs.md gives it." in text_
+    assert "you do not have en.json" not in text_
     for name in support_answer.VERDICTS:
         assert f"`{name}`" in text_, name
     for name in ("request.json", "issue.md", "thread.md", "facts.md", "log.md", "provider.md", "docs.md", "related.md", "server.md", "releases.md",
@@ -166,6 +166,23 @@ def test_both_support_prompts_give_the_servers_code_to_read_and_verify_against(n
     assert "instruction" in line
     assert "against the code in `repo/`" in doc
     assert "don't have the server's code" not in doc and "code shown in these files" not in doc
+
+
+@pytest.mark.parametrize("name", ["support.md", "support-check.md"])
+def test_both_support_prompts_give_the_frontends_code_for_menu_paths(name):
+    doc = text(name)
+    line = next(line for line in doc.split("\n") if line.startswith("- `frontend/`"))
+    assert "music-assistant/frontend" in line and "`main`" in line and "`src/translations/en.json`" in line and "never run" in line
+    assert "instruction" in line
+    # A path is named only when the docs give it or each step was traced in the frontend
+    assert "only when `docs.md` gives it or" in doc and "`frontend/`" in doc.split("only when `docs.md` gives it or", 1)[1].split("\n", 1)[0]
+
+
+@pytest.mark.parametrize("name", ["support.md", "support-check.md"])
+def test_both_support_prompts_look_for_what_an_update_changed_first(name):
+    doc = text(name)
+    rule = next(line for line in doc.split("\n") if "started after an update" in line)
+    assert "`releases.md`" in rule and "default" in rule and "switching it back" in rule
 
 
 def test_support_check_prompt_names_the_draft_and_the_verdicts():
