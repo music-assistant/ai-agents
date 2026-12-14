@@ -6,43 +6,43 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This is real but rare. `refreshSeries` only reloads a series that already holds the changed book, so a book newly added to the series stays out of the card until the screen is reopened. Adding a library book while this book's details screen is open is unusual, and nothing breaks.",
+    "severity": "problem",
+    "reason": "refreshSeries only reloads a series whose cached items already hold the changed book. A book newly added to the series never matches, so the card stays stale until the screen is reopened. That is a stale view, not broken functionality. A maintainer has already raised the same point.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
-    "line": 302
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The `mapLatest` reload only runs again when the open book's own series titles change. A lookup has to fail at that same moment for a card to drop, and it comes back when the screen is reopened. That is an unlikely edge case.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
-    "line": 236
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The series header test doesn't click anything. The handlers are one-line `navigate(collection)` and `navigate(book)` calls, though, so a click test would be a nice extra rather than missing coverage.",
-    "file": "androidApp/src/test/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsTest.kt",
-    "line": 478
+    "line": 303
    },
    {
     "ids": [
      "B1"
     ],
     "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The collector reloads one collection per changed member book, one after another. This only affects member books of an open series, so the load is small.",
+    "severity": "problem",
+    "reason": "Each matching Audiobook change calls getItemById for the collection, one call after another inside the itemChanges collect. A library sync that touches N member books loads the same collection N times. A maintainer has asked for a debounce.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
-    "line": 241
+    "line": 240
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The mapLatest re-fetches every title only when the open book's set of series titles changes, which is rare. It also needs a transient failure during that rare change to drop a card, so it is unlikely in normal use.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+    "line": 236
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The header test checks the text and the volume numbers but never taps a link. The navigation wiring is simple, and the tests asked for earlier are already there, so this is a nice-to-have.",
+    "file": "androidApp/src/test/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsTest.kt",
+    "line": 496
    },
    {
     "ids": [
@@ -50,7 +50,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`item_volume` sits between `item_error` and `item_finished`, which breaks the alphabetical order of the block.",
+    "reason": "item_volume sits between item_error and item_finished in an otherwise alphabetical block. This is cosmetic.",
     "file": "composeApp/src/commonMain/composeResources/values/strings.xml",
     "line": 327
    }
@@ -58,33 +58,50 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Discuss the feature in an issue before opening a PR.",
+    "point": "PRs need an issue and discussion first. The PR was closed until an issue is written and agreed.",
     "raised_by": [
      "issue-7678531666"
     ],
     "settled_by": [
-     "pullreview-6323122091"
+     "issue-7683371847"
     ],
     "status": "addressed"
    },
    {
-    "point": "Add tests for loading the series, decoding `collections`/`sequence` and rendering the series card.",
+    "point": "Refresh a series when the changed book's metadata.collections holds its title, so a newly added book updates the card.",
     "raised_by": [
+     "issue-7683524322"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Collect the affected series and debounce (~300 ms), so a library sync loads each series once per burst instead of once per changed book.",
+    "raised_by": [
+     "issue-7683524322"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add tests for loading, decoding and rendering the series.",
+    "raised_by": [
+     "pullreview-6320924786",
      "review-4905070028"
     ],
     "settled_by": [
-     "review-4905144255",
-     "review-4905182571"
+     "review-4905144255"
     ],
     "status": "addressed"
    },
    {
-    "point": "Don't build the server's private `audiobook___<title>` collection id in the client.",
+    "point": "Don't rebuild the server's private collection id from the title in the client.",
     "raised_by": [
+     "pullreview-6321205312",
      "review-4905326456"
     ],
     "settled_by": [
-     "pullreview-6323122091"
+     "issue-7683524322"
     ],
     "status": "waived"
    }
@@ -95,7 +112,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @ProjectProcrastinator! This adds a series card above the description of library audiobooks. It shows the series name and the book's number, links to the full collection, and has a row you can swipe to open the other books. Each distinct series now loads with one direct `get_collection` request, using the id format discussed in the linked issue and documented under Collections in `.claude/architecture.md`. A series reloads only when one of its books changes. The new `collections` metadata is optional, so older servers and existing `ItemHeader` callers keep working. Tests cover loading, decoding, refresh and rendering.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @ProjectProcrastinator! This adds a series card above the description of library audiobooks. It shows the series name and the book's number, links to the full collection, and has a row you can swipe to open the other books. Each distinct series loads with one direct `get_collection` request. The new `collections` metadata is optional, so older servers and existing `ItemHeader` callers keep working.\n\nThe code is in good shape. The only things left are the two `refreshSeries` points @formatBCE raised: refresh the card when a new book joins the series, and debounce bursts of changes during a library sync.\n\n**Requested changes**\n\nNothing beyond those two points. Once they're in, a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -107,13 +124,13 @@
    "board": {
     "fit": "no",
     "items": [],
-    "covers": "Adds the audiobook series card and series navigation to the book details screen requested in #1554.",
+    "covers": "Adds the audiobook series card with collection and other-book links to the details screen, as asked in #1554.",
     "draft": null
    }
   },
-  "summary": "Only minor points remain. The earlier test request is resolved, and the collection id approach follows the maintainer's pointer to the linked issue."
+  "summary": "The series card is in good shape. The two refreshSeries changes the maintainer asked for (refresh when a new book joins a series, and debounce reloads) are still open. No other problems were confirmed."
  },
- "request_id": "mobile-app-1546-push-a5385613386e",
- "seconds": 152.22918695699997,
- "credits": 59.26312
+ "request_id": "mobile-app-1546-refresh-a5385613386e-2612140024",
+ "seconds": 63.01593474699999,
+ "credits": 40.39578
 }
