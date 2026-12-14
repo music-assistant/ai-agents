@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "488f9ec86a951a919452b1bd09b1aa75088d94e4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 247,
+   "explanation": "The fix for 'twenty one pilots' versus '21 pilots' and 'Hoodie Ellen' has grown into a hand-written number-word parser and an alternate grouping for ambiguous phrases like 'two forty thousand'. It also adds a second fallback query pass, trigram-overlap SQL ranking and a new num2words dependency. Typo tolerance plus a simple digit/word mapping would cover the reported cases with far less code to maintain.",
+   "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 905,
+   "explanation": "Every library search now goes through search_library_items, including the main UI search across all media types. That is broader than the local-media change described in the PR. Each album or track search can now run a nested artist search with its own fuzzy passes, plus related-artist queries and one get_library_item call per fuzzy match, where it used to run one library_items query.",
+   "principle": "Keep pull requests small and single-purpose; fix a problem at its root cause and correct owning location rather than with a change to a broadly-shared path with wide blast radius.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3240,
+   "explanation": "Filtering an 'artist_ids' kwarg out of _localized_search_fallback has nothing to do with fuzzy search. No caller passes artist_ids, so this is unrelated churn.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated fixes or refactors into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 296,
+   "explanation": "This rewrites the existing artist + title search block with no change in behavior. The same unneeded rewrite is in tracks.py, which also gains a stray blank line. It is churn this feature doesn't need, and it removes an existing explanatory comment.",
+   "principle": "Keep pull requests small and single-purpose; respect existing comments and avoid unrelated refactors.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 938,
+   "explanation": "The new public method search_library_items, like the new public helpers fuzzy_search_clause and fuzzy_search_items, has a one-line docstring and no :param: entries. Each of them takes several non-obvious parameters, such as provider_filter, normalize_numbers and alternate_number_grouping.",
+   "principle": "Write Sphinx-style docstrings with :param: syntax (summary on its own next line).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8874-push-488f9ec86a95",
+ "seconds": 505.491909803,
+ "credits": 171.68452
+}
