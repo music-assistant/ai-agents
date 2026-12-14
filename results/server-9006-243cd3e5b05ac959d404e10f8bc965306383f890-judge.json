@@ -6,47 +6,38 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Mixed-in picks now carry an album origin, so the first branch of `_same_album` matches them. But the second branch already matched consecutive tracks from the same album through `media_item.album` before this PR, so crossfade was already skipped in that case. The pool also spreads its picks among other sources. Behaviour only changes in rare cases where album metadata is missing. That is a small inconsistency with the README's 'plays on its own', not a broken feature.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "`_same_album` falls back to comparing the tracks' own albums with `compare_item_ids`. Two songs in a row picked from one album already match there, so the new origin doesn't change the crossfade in normal use.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 5101
    },
    {
     "ids": [
-     "A1",
-     "B4",
+     "A2",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private `_retire_sources` docstring grew from one line to several. The team guidelines ask for one-line docstrings on private methods.",
+    "file": "music_assistant/controllers/player_queues/managed_pool.py",
+    "line": 464
+   },
+   {
+    "ids": [
+     "A3",
+     "A4",
+     "B1",
+     "B2",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private `_mixed_in_items` has a multi-line docstring with a `:param:` list. This is a style nit under the docstring guideline.",
+    "reason": "The new private helpers `_picked_from` and `_mixed_in_items` have multi-line docstrings with `:param:` lists, which the guidelines say private methods shouldn't have. This is style only.",
     "file": "music_assistant/controllers/player_queues/queue_loader.py",
     "line": 1897
-   },
-   {
-    "ids": [
-     "B3",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private `_picked_from` has a multi-line docstring with a `:param:` list. This is a style nit.",
-    "file": "music_assistant/controllers/player_queues/managed_pool.py",
-    "line": 705
-   },
-   {
-    "ids": [
-     "B2",
-     "C3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The `_retire_sources` docstring grew from one line to several. This is a style nit.",
-    "file": "music_assistant/controllers/player_queues/managed_pool.py",
-    "line": 465
    }
   ],
   "spec": [],
@@ -57,7 +48,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This keeps a playlist or album in the Endless Mix header until its last queued song has played, including after a restart, a queue transfer or an announcement. Songs the mix adds now record the source they came from. Songs the mix picks from an album play as loose songs, with their own loudness and no album-play credit, while an album picked to play next still plays as an album. Older saved queues still load without a migration. The earlier review threads are marked fixed, and tests cover the new paths.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This keeps a playlist or album in the Endless Mix header until its last queued song has played, also after a restart, a queue transfer or an announcement. Songs the mix adds now record the source they came from. Songs the mix picks from an album play as loose songs, so they get no album loudness and no album-play credit. Older saved queues load without a migration, and tests cover the new paths.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -73,9 +64,9 @@
     "draft": null
    }
   },
-  "summary": "This bug fix keeps used-up Endless Mix sources listed in the header until their last song has played. Only minor style points remain, and no changes are requested."
+  "summary": "A bug fix to the core queue code that keeps used-up Endless Mix sources in the header. Only minor docstring style points came up, and no changes are requested."
  },
- "request_id": "server-9006-push-243cd3e5b05a",
- "seconds": 38.897012201999985,
- "credits": 26.65472
+ "request_id": "server-9006-issue-7716914536",
+ "seconds": 56.63625811700001,
+ "credits": 33.78494
 }
