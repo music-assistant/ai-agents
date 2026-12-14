@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2bdcc4c29762682de20dbf7592d30e4cd97fb201",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/SelectPlayerSheet.kt",
+   "line": 480,
+   "explanation": "Unreachable players now get a row in the list, and `offersGrouping` is true for every non-local player, so their row still shows the group button. Tapping it opens group settings whose `set_members` and volume commands the server drops, the same reason the play/pause button was hidden. A maintainer already raised this in the conversation and it is still in the code.",
+   "fix": "Use `if (item.offersGrouping && item.player.isSelectable)`, and assert in `shows no transport button for an unavailable player` that the group button does not exist."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`pageable` is now `listable(showGrouped).filter { isSelectable }`. It drops members whose leader is selectable, then keeps only selectable players, which gives the same result as before. So `MainDataSource.displayedPlayers`, the selection and the pager are unchanged.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/PlayerData.kt",
+   "line": 88
+  },
+  {
+   "fact": "Only the Players sheet gets the new `playerListData`. Selecting a player still looks it up in the pager's `playerData`, and reordering still merges against `allPlayerData`, so a row that can't be selected can't change the selection.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
+   "line": 365
+  }
+ ],
+ "unread": [],
+ "summary": "The `listable`/`pageable` split brings back unreachable players and the \"Hide unavailable\" option, and the pager is unchanged. One problem is left: the group button still shows on rows of unreachable players.",
+ "request_id": "mobile-app-1566-push-2bdcc4c29762",
+ "seconds": 40.527830001,
+ "credits": 25.45126
+}
