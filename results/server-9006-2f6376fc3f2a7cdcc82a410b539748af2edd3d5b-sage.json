@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2f6376fc3f2a7cdcc82a410b539748af2edd3d5b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2224,
+   "explanation": "`_reconcile_tracks` moves a used-up album or playlist to the retired list before its last songs are loaded, but `signal_update` prunes that list on every update, including while the queue is `transitioning`. With REPLACE, `_enter_dynamic_mode` awaits `_cleanup_queue_audio_data` between the fill and the load, so an update in that gap (for example a player state update) removes the source from the header before its songs reach the queue. That is the bug this PR sets out to fix.",
+   "principle": "Fix a problem at its root and in the place that owns it. Skip pruning used-up sources while the queue is transitioning, or retire them only after the batch is loaded, so the fix does not depend on no update arriving during an await.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  }
+ ],
+ "request_id": "server-9006-issue-7714472737",
+ "seconds": 589.506989015,
+ "credits": 241.71024
+}
