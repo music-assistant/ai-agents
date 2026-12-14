@@ -9,38 +9,62 @@
      "B1"
     ],
     "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The field holds the raw Accept-Language header, while the comment promises a single lowercase locale; only SqueezePlay sends it in that form.",
-    "file": "aioslimproto/cli.py",
-    "line": 91
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Pipelined requests on the open stream go through _handle_pipelined_cometd_request without a language, so they keep the one from the handshake or connect. A controller switching its UI language while one stream stays open isn't normal use.",
+    "severity": "problem",
+    "reason": "Requests pipelined on the open stream go through _handle_pipelined_cometd_request, which calls _process_cometd_messages without a language. So a new Accept-Language on that connection is never stored. A maintainer already raised this.",
     "file": "aioslimproto/cli.py",
     "line": 1632
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "It needs two requests on one CometD session with different Accept-Language values before either task runs. A controller sends one locale, so this doesn't happen in practice.",
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_handle reads client.language only when the task runs. A second request from the same client can overwrite the field first, so both commands get the second language. A maintainer reproduced this.",
     "file": "aioslimproto/cli.py",
     "line": 862
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment describes SqueezePlay's lowercase locale, but the field holds the raw header. Browser JSON-RPC clients send a full q-value list.",
+    "file": "aioslimproto/cli.py",
+    "line": 91
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Author asks a maintainer to add the new-feature label.",
+    "point": "Please add the new-feature label.",
     "raised_by": [
      "issue-7684478183"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Forward Accept-Language on pipelined CometD requests sent on the open stream.",
+    "raised_by": [
+     "issue-7692933905"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Capture the language before scheduling each command, so back-to-back requests in different languages each get their own.",
+    "raised_by": [
+     "issue-7692933905"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "When rebasing over #643, keep both sets of tests and use command_handler in the ID-less request test, because its _handle_command mock fails with the new language argument.",
+    "raised_by": [
+     "issue-7692933905"
     ],
     "settled_by": [],
     "status": "open"
@@ -53,8 +77,8 @@
    ]
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @d0np3p3! This keeps the controller's `Accept-Language` header on CometD clients and JSON-RPC requests and passes it to command handlers as `SlimCLICommand.language`, the same way `sender_address` is passed. The new field defaults to an empty string, so existing handlers keep working. New tests cover both paths, and the description says you tested it on Squeezebox Radios set to German.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "verdict": "not-ready-yet",
+  "review": "Thanks @d0np3p3! This keeps the controller's `Accept-Language` header on CometD clients and JSON-RPC requests and passes it to command handlers as `SlimCLICommand.language`, following the same path as `sender_address`. The approach is sound, and there are new tests for both paths.\n\nThe open points are the ones a maintainer already raised on this PR: pipelined requests on the open stream, taking the language before scheduling each command, and the rebase over #643. They need to be fixed before this can move on.\n\n**Requested changes**\n\nNo further changes beyond the maintainer's open points above.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -70,9 +94,9 @@
     "draft": null
    }
   },
-  "summary": "Small, well-tested change that passes the controller's language to command handlers; no blocking issues, only minor notes."
+  "summary": "Both language-handling bugs are confirmed but were already raised by a maintainer and are still open. No new problems need requesting."
  },
- "request_id": "aioslimproto-644-push-3383a78327de",
- "seconds": 34.99260580699999,
- "credits": 22.00774
+ "request_id": "aioslimproto-644-refresh-3383a78327de-2612140854",
+ "seconds": 38.21833040899999,
+ "credits": 24.02288
 }
