@@ -6,39 +6,39 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A maintainer asked for the ID-less test to be rewritten to use `command_handler`. The new assertion still checks that the command and its arguments arrive without a reply. Only the player-id check was lost, and that is a small loss of coverage, not a hidden regression.",
+    "reason": "The rewritten test still checks that an id-less request runs the command with the right arguments and sends no reply, which is what the test is for. Dropping the player id from the assertion loses only a little coverage. The maintainer asked for the switch to `command_handler`.",
     "file": "tests/cli_test.py",
     "line": 1276
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This is only a type-hint mismatch in test helpers. At runtime `_handle_command` accepts dict results (cli.py:934), and the mypy pre-commit hook is commented out, so nothing breaks.",
+    "reason": "The `-> dict[str, Any]` hint is only on test helpers. `_handle_command` passes a dict result through as it is (cli.py:937), and mypy is not enabled in pre-commit, so nothing breaks. This is a typing nit.",
     "file": "tests/cli_test.py",
-    "line": 1246
+    "line": 1251
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The guidelines flag private-method docstrings with parameter lists as minor. The new `:param language:` lines extend docstrings that already had parameter lists.",
+    "reason": "The guidelines treat parameter lists in private-method docstrings as minor. The PR only extends docstrings that already had parameter lists.",
     "file": "aioslimproto/cli.py",
-    "line": 482
+    "line": 481
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Pipelined CometD requests on the open stream drop Accept-Language; forward the header on the streaming path.",
+    "point": "Pipelined CometD requests drop Accept-Language; forward the header on the streaming path.",
     "raised_by": [
      "issue-7692933905"
     ],
@@ -60,14 +60,6 @@
     ],
     "settled_by": [],
     "status": "open"
-   },
-   {
-    "point": "Author asks a maintainer to add the `new-feature` label.",
-    "raised_by": [
-     "issue-7684478183"
-    ],
-    "settled_by": [],
-    "status": "open"
    }
   ],
   "hardware": {
@@ -79,7 +71,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @d0np3p3! This passes the controller's `Accept-Language` on to command handlers as `SlimCLICommand.language`. It covers CometD clients, pipelined requests on an open stream and JSON-RPC. Each command now takes the language when it is scheduled, so back-to-back requests in different languages each keep their own. The new field defaults to an empty string, so existing handlers are unaffected. New tests cover each path, and you tested it on a Squeezebox Radio.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @d0np3p3! This PR keeps the controller's `Accept-Language` header on CometD clients, on pipelined requests on an open stream and on JSON-RPC requests. It passes the header to command handlers as `SlimCLICommand.language`. The language is captured before each command is scheduled, so back-to-back requests in different languages each keep their own. The field defaults to `\"\"`, so existing handlers are unaffected. Tests cover the CometD, pipelined (including over a real stream) and JSON-RPC paths, and you tested it on a Squeezebox Radio.\n\n**Requested changes**\n\nNone. The code changes for the points raised earlier on this PR are in place, and the maintainer who raised them will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -89,15 +81,15 @@
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "no",
+    "fit": "new",
     "items": [],
     "covers": "",
     "draft": null
    }
   },
-  "summary": "No changes are required: the findings are minor or about tests only, and the fixes for the maintainer's two reported issues are in the code. The maintainer still needs to confirm those fixes and add the requested label."
+  "summary": "The PR passes the controller's language on to command handlers on every request path and has tests for each. There are no real problems, only minor nits, and the maintainer's earlier points still need that maintainer's sign-off."
  },
- "request_id": "aioslimproto-644-refresh-527cd661ace1-2612141030",
- "seconds": 67.70898590299998,
- "credits": 34.91738
+ "request_id": "aioslimproto-644-refresh-527cd661ace1-2612141445",
+ "seconds": 37.22554444299999,
+ "credits": 26.03184
 }
