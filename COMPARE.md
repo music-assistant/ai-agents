@@ -1,9 +1,9 @@
-# Compare, 2026-12-13 23:18 UTC
+# Compare, 2026-12-14 00:47 UTC
 
-- PRs compared: 66
+- PRs compared: 65
 - Carried over: 4
-- Verdicts agreeing: 42, differing: 20
-- Statuses agreeing: 34, differing: 28
+- Verdicts agreeing: 43, differing: 18
+- Statuses agreeing: 33, differing: 28
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -39,7 +39,7 @@
 | frontend#3333 | attention_since | 2026-11-25T07:05:10Z | - |
 | frontend#3553 | badges | - | first-time contributor |
 | frontend#3610 | badges | maintainer merges | - |
-| frontend#3620 | verdict | ready to merge | almost ready |
+| frontend#3620 | verdict | ready to merge | not ready yet |
 | frontend#3620 | status | needs maintainer attention | waiting for author |
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | - |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
@@ -47,9 +47,6 @@
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
-| mobile-app#1545 | verdict | not ready yet | almost ready |
-| mobile-app#1545 | reviewed_head_sha | c279c0f453ceb34b141ecc0daeed5262ee8ed070 | 0c104962fd8e9e73976dc5d18f1c6cd3cdcc95fc |
-| mobile-app#1545 | badges | - | first-time contributor |
 | server#5928 | verdict | almost ready | not ready yet |
 | server#5928 | status | needs maintainer attention | waiting for author |
 | server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
@@ -113,10 +110,6 @@
 | server#8786 | badges | board question, open maintainer point | - |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | - |
-| server#8894 | verdict | ready to merge | almost ready |
-| server#8894 | reviewed_head_sha | 690fe45a0b8dc2fe855b78b7b9085f7796a13cb4 | cc2bb5058563cefd99c217f6d9a6a1892560228a |
-| server#8894 | attention_since | 2026-12-11T06:44:18Z | 2026-12-13T23:05:23Z |
-| server#8894 | badges | - | open maintainer point |
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
 | server#8908 | status | needs maintainer attention | waiting for author |
@@ -163,8 +156,7 @@
 
 ## Only in the routine
 
-- frontend#3626
-- mobile-app#1558
+- server#8989
 
 ## Only here
 
@@ -172,12 +164,16 @@
 - frontend#3616
 - frontend#3622
 - frontend#3628
-- frontend#3632
-- frontend#3633
+- frontend#3635
+- frontend#3636
+- frontend#3637
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1538
+- mobile-app#1546
+- mobile-app#1559
+- mobile-app#1560
 - models#497
 - models#498
 - models#499
@@ -280,6 +276,4 @@
 - server#8983
 - server#8984
 - server#8986
-- server#8988
-- server#8989
-- server#8990
+- server#8991
