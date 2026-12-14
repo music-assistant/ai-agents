@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "15396a77f78c4054a24c9499632087b58633bf9e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 190,
+   "explanation": "Numeric terms shorter than 3 characters skip the `MAX_FUZZY_SEARCH_CANDIDATES` cap. The raw query is always a candidate term, so a track or album search for \"1\" or \"5\", or a number word that normalizes to one digit, becomes an uncapped `LIKE '%1%'`. The query runs with `limit=0`, so it can return most of a large table, and every row is parsed on the event loop before RapidFuzz runs.",
+   "principle": "A listing that can grow large must not be read on the event loop without yielding. Candidate queries must stay bounded.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1058,
+   "explanation": "When an album or track search comes back short, it now runs a second fuzzy artist search and adds all items by those artists. `tracks.library_items` and `albums.library_items` already add items by artist name, so this duplicates that logic. A global search also repeats the artist fuzzy pass up to three times, once each for artists, albums and tracks.",
+   "principle": "Prefer the simplest solution that works and avoid overengineered, duplicated logic.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5041,
+   "explanation": "Each artist clause requires `related_artist.artist_id = :id` and also an FTS match of that same artist's own name. The name match adds nothing for the artist it already selected by ID, and it adds one FTS subquery per artist.",
+   "principle": "Prefer the simplest solution that works.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3250,
+   "explanation": "`_localized_search_fallback` now removes an `artist_ids` kwarg, but no caller passes one. The change is dead code and unrelated to this PR.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 295,
+   "explanation": "The \"artist - title\" block in `library_items` is restructured but behaves the same, and `tracks.py` around line 490 gets the same change plus a blank line. This churn is unrelated to the fuzzy search feature.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated refactors into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 944,
+   "explanation": "`search_library_items` is a new public method with three parameters that callers depend on, including the provider filter. Its docstring is a single line with no `:param:` entries. The same applies to `fuzzy_search_clause` and `fuzzy_search_items` in `helpers.py`.",
+   "principle": "Use Sphinx-style docstrings with `:param:` syntax that tell the caller what the method does.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8874-push-15396a77f78c",
+ "seconds": 861.11174686,
+ "credits": 298.07978
+}
