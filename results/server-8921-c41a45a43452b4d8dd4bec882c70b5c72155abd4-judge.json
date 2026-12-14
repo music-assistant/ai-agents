@@ -7,85 +7,94 @@
    {
     "ids": [
      "A1",
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This point was already raised on this head. A maintainer waived it because the model's `enabled_by_default` defaults to False, so the rows are already off by default.",
+    "reason": "A maintainer waived this on unchanged code: he says RecommendationFolder already defaults enabled_by_default to False, so these rows start off.",
     "file": "music_assistant/providers/qqmusic/__init__.py",
     "line": 228
    },
    {
     "ids": [
-     "A2",
-     "B1"
+     "B2",
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This point was already raised on this head. A maintainer waived it because `creator` is a required field of SonglistInfo in qqmusic-api-python 0.9.1. A missing creator fails validation in `_run_with_session` and never reaches this line as None.",
+    "reason": "A maintainer waived this on unchanged code: creator is a required field of SonglistInfo in qqmusic-api-python 0.9.1, so it can't be None in get_playlist.",
     "file": "music_assistant/providers/qqmusic/__init__.py",
     "line": 599
    },
    {
     "ids": [
-     "B2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The timestamp is set before the check, so other calls can skip ahead while a refresh is running. A failed check also delays the next one by 5 minutes. Both are narrow, rare windows, and an expired credential then surfaces as LoginFailed rather than corrupting anything.",
-    "file": "music_assistant/providers/qqmusic/__init__.py",
-    "line": 786
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Both methods reuse the same singer song list, which QQ sorts by popularity. The only cost is one extra cached request per artist, not a functional bug.",
-    "file": "music_assistant/providers/qqmusic/__init__.py",
-    "line": 395
-   },
-   {
-    "ids": [
-     "B4"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The loop only does dict lookups over the IDs being added and doesn't read a playlist listing. The network work in `_resolve_song_info_batch` already awaits once per batch.",
-    "file": "music_assistant/providers/qqmusic/__init__.py",
-    "line": 650
-   },
-   {
-    "ids": [
-     "B5"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Each page round suspends on the network call. The inner loop does cheap position checks over at most 200 songs, so it doesn't hold the event loop.",
-    "file": "music_assistant/providers/qqmusic/__init__.py",
-    "line": 689
-   },
-   {
-    "ids": [
-     "B6",
-     "B7"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The repo standard prefers Sphinx-style multi-line docstrings with `:param:`. A single line is only allowed, not required.",
-    "file": "music_assistant/providers/qqmusic/__init__.py",
-    "line": 1155
+    "reason": "The description now says 0.9.1 and per-media-type search, which matches the search_by_type calls and the manifest pin.",
+    "file": "music_assistant/providers/qqmusic/manifest.json",
+    "line": 10
    },
    {
     "ids": [
      "C2"
     ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Setting the timestamp before the check only matters in two rare cases: a short window while a refresh is running, or a failed expiry check that happens just as the credential expires. Normal use isn't affected.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 786
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Both methods return the same QQ song list via _get_artist_song_list. Only a duplicate cached request; no wrong behaviour.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 395
+   },
+   {
+    "ids": [
+     "C4"
+    ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The current description says search runs per media type on 0.9.1, which matches the code and the manifest pin `qqmusic-api-python==0.9.1`.",
-    "file": "music_assistant/providers/qqmusic/manifest.json",
-    "line": 10
+    "reason": "Each pass is just a dict lookup on resolved ids, and the batch resolution before it already suspends on each API call. Even a large add can't stall the loop.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 650
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Each pass covers at most one 200-song page with cheap set checks, and every page fetch is a suspending API call.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 689
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_parse_items and _resolve_song_info_batch have multi-line docstrings with parameter lists; the guidelines flag this as minor.",
+    "file": "music_assistant/providers/qqmusic/__init__.py",
+    "line": 1107
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_run_qr_login has a multi-line docstring with parameter lists; the guidelines flag this as minor.",
+    "file": "music_assistant/providers/qqmusic/setup_flow.py",
+    "line": 51
    }
   ],
   "spec": [],
@@ -115,7 +124,7 @@
     "status": "open"
    },
    {
-    "point": "Choose between keeping the provider built into the server or maintaining it as a community provider.",
+    "point": "Keep QQ Music in the server or maintain it as a community provider?",
     "raised_by": [
      "issue-7655910201"
     ],
@@ -125,7 +134,7 @@
     "status": "addressed"
    },
    {
-    "point": "Test the maintainer's pushed fixes with a real QQ account.",
+    "point": "Test the maintainer's fixes with a real QQ Music account.",
     "raised_by": [
      "issue-7673683236"
     ],
@@ -135,7 +144,7 @@
     "status": "addressed"
    },
    {
-    "point": "Run a final regression pass now that the remaining findings are addressed.",
+    "point": "Run a last regression pass with a real account now that all review findings are addressed.",
     "raised_by": [
      "issue-7675055886"
     ],
@@ -143,126 +152,64 @@
     "status": "open"
    },
    {
-    "point": "remove_playlist_tracks read only the first page and went through the cache.",
+    "point": "Playlist track removal read only the first page, through a stale cache, and made one get_detail call per track.",
     "raised_by": [
      "pullreview-6312568876",
-     "review-4898259304"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Playlist edits made one get_detail request per track.",
-    "raised_by": [
+     "review-4898259304",
      "review-4898259307"
     ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Recommendations used a provider-side TTL cache.",
-    "raised_by": [
-     "review-4898259309"
+    "settled_by": [
+     "issue-7651562882"
     ],
-    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "The provider was added to the private-methods lint baseline.",
+    "point": "Throttle API calls and use the server cache instead of a provider TTL dict; drop the lint baseline entry.",
     "raised_by": [
-     "review-4898259310"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "API calls were not throttled.",
-    "raised_by": [
+     "pullreview-6312568876",
+     "review-4898259309",
+     "review-4898259310",
      "review-4898259312"
     ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "parse_playlist crashed on creator None.",
-    "raised_by": [
-     "review-4898552088"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "parse_track nested a name-only Album instead of an ItemMapping.",
-    "raised_by": [
-     "review-4898552103"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Rate limits silently dropped tracks during playlist additions.",
-    "raised_by": [
-     "review-4898552105"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Manual cooldown sleeps duplicated the throttler.",
-    "raised_by": [
-     "review-4898552114"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Malformed tracks were dropped without logging.",
-    "raised_by": [
-     "review-4898552118",
-     "review-4898777376"
-    ],
     "settled_by": [
-     "review-4904452585"
+     "issue-7651562882"
     ],
     "status": "addressed"
    },
    {
-    "point": "Own playlists were never marked editable.",
+    "point": "Make playlists the account owns editable.",
     "raised_by": [
+     "pullreview-6313197334",
      "review-4898777370"
     ],
     "settled_by": [
-     "review-4904452452"
+     "review-4904463985"
     ],
     "status": "addressed"
    },
    {
-    "point": "The throttler slot was taken before the semaphore.",
+    "point": "Log items skipped while parsing instead of dropping them silently.",
     "raised_by": [
-     "review-4904560066"
+     "pullreview-6313197334",
+     "review-4898777376"
     ],
     "settled_by": [
-     "review-4904575659"
+     "review-4904464096"
     ],
     "status": "addressed"
    },
    {
-    "point": "Library and playlist loops didn't yield per item.",
+    "point": "Take the semaphore before the throttler, yield per item in library loops, and set track and disc numbers.",
     "raised_by": [
-     "review-4904560069"
-    ],
-    "settled_by": [
-     "review-4904575751"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "parse_track didn't set disc and track numbers.",
-    "raised_by": [
+     "pullreview-6320366849",
+     "review-4904560066",
+     "review-4904560069",
      "review-4904560071"
     ],
     "settled_by": [
-     "review-4904575810"
+     "review-4904589195",
+     "review-4904589290",
+     "review-4904589377"
     ],
     "status": "addressed"
    },
@@ -278,7 +225,7 @@
     "status": "waived"
    },
    {
-    "point": "get_playlist should guard a None creator.",
+    "point": "Guard response.info.creator being None in get_playlist.",
     "raised_by": [
      "review-4904560067",
      "pullreview-6320663137"
@@ -289,7 +236,7 @@
     "status": "waived"
    },
    {
-    "point": "Update the PR description: search_by_type and version 0.9.1.",
+    "point": "Update the PR description: per-type search and library 0.9.1.",
     "raised_by": [
      "pullreview-6320663137"
     ],
@@ -303,7 +250,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @duanyudan86! This restores QQ Music as a built-in provider on qqmusic-api-python 0.9.1. It has App QR login, a shared 2 requests/s throttler with a cooldown for QQ's rate-limit responses, and search per media type. You can edit your own playlists, recommendations use the server cache, and skipped items are logged. The earlier points are fixed or were settled by @marcelveldt, and the description now matches the code.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. @OzGav still needs to confirm his points on translations, rate limiting and search, and the final regression pass with a real account is still to come.",
+  "review": "Thanks @duanyudan86! This brings QQ Music back as a built-in provider on qqmusic-api-python 0.9.1. It has App QR login only, a shared 2 requests/s throttler with a cooldown for QQ's rate-limit responses, per-type search, editable own playlists, and track and disc numbers. All earlier requested changes are now fixed or were waived by @marcelveldt: the recommendation rows' default and the playlist creator guard. The description also matches the code now.\n\n**Requested changes**\n\nNo further code changes needed; it looks good. @OzGav still needs to confirm his points on translations, rate limiting and search. A last regression pass on your real account, as you offered, would help too. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -319,9 +266,9 @@
     "draft": null
    }
   },
-  "summary": "No open problems remain: the earlier points are fixed or were waived by a maintainer. OzGav's confirmation and the author's final regression pass are still pending."
+  "summary": "No confirmed problems remain; earlier points are fixed or were waived by a maintainer. OzGav's three points still need his confirmation."
  },
- "request_id": "server-8921-refresh-c41a45a43452-2612131554",
- "seconds": 118.536513385,
- "credits": 61.09278
+ "request_id": "server-8921-refresh-c41a45a43452-2612140349",
+ "seconds": 108.77001124000003,
+ "credits": 63.91986
 }
