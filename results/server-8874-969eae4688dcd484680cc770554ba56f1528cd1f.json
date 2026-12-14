@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "969eae4688dcd484680cc770554ba56f1528cd1f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 987,
+   "explanation": "TracksController.library_items can append up to another full page of artist matches after its title matches. Returning exact_items unchanged therefore lets filesystem searches exceed their requested per-type limit; slice the result to limit before returning."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 961,
+   "explanation": "Limiting artist resolution before matching the title can discard the correct artist when several names contain the query. If an earlier artist has a fuzzy title match, the literal compound-search fallback never runs, so a previously findable exact artist/title pair can disappear; run the literal compound lookup first."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 197,
+   "explanation": "Short numeric variants bypass the candidate cap entirely. A search for a spoken number such as 'one' can load every album containing '1' through the unlimited candidate query, hydrating and filtering them on the event loop; apply the candidate limit to the LIKE branch too."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5083,
+   "explanation": "Compound searches expand number variants and normalize scores even for tracks and when literal title matches already exist, contrary to the documented artist/album-only, literal-miss policy. Apply the same normalization gate as the ordinary search path and cover compound queries in the tests."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3250,
+   "explanation": "Neither localized fallback caller supplies artist_ids, and the new search implementation does not introduce that argument. Remove this unrelated filtering so localized retries continue forwarding all caller filters unchanged."
+  }
+ ],
+ "request_id": "server-8874-push-969eae4688dc",
+ "seconds": 34.51236073000001,
+ "credits": 195.20524
+}
