@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c99a9f3cef57848250849dedaeaa0ffb6fcdd8c0",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 2332,
+   "explanation": "Direct radio completion excludes only queued IDs, unlike prefetch, which also excludes recently appended recommendations. If a phone update omits an appended track but retains the same recommendation window, completion can append that track again; share the recommendation filtering and recording logic across both paths."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 2136,
+   "explanation": "Recommendations are recorded as appended even when `_update_queue_list` drops the update because of disconnection, a superseded generation or a send failure. Return a publication success indicator and record IDs only after a successful publication so retries do not skip unseen tracks."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 2064,
+   "explanation": "Recommendation history is cleared only when the station ID changes, so restarting My Wave under a new session retains every previously appended ID and can unnecessarily force Rotor fallback. Scope this history to the wave session and clear it on handoff."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 1280,
+   "explanation": "The `not reindexed` guard also skips same-track resume and seek handling. If a queue edit shifts the current index while playback is paused, reselecting the source can start from zero instead of the reported position; suppress only the track-change restart, not the independent resume decision."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+   "line": 1718,
+   "explanation": "`is_echo and not suppress_status` also matches fully authored navigation echoes, not just rounded heartbeats. This prevents `_remember_server_status` from replacing the previous track's position baseline when navigation resets progress, so `estimated_progress_ms()` can report the old track's position; restrict the relay exception to matched heartbeat echoes."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+   "line": 1144,
+   "explanation": "`baseline.matches` permits a two-second difference from extrapolated progress, so an older heartbeat can qualify as the latest send after two closely spaced position updates and roll retained progress backward. Match the newest watermark against the actual sent baseline with the one-millisecond rounding tolerance instead."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 1218,
+   "explanation": "The six-line comment explaining live-source reuse can be reduced to one or two lines describing why a stopped session's stream ID is insufficient."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 2430,
+   "explanation": "The expanded private-method docstring includes parameter documentation and implementation details; keep it to a single line describing the returned queue."
+  }
+ ],
+ "request_id": "server-8907-push-c99a9f3cef57",
+ "seconds": 33.718202563999995,
+ "credits": 169.84468
+}
