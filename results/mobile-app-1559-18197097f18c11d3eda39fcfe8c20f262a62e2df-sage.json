@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "18197097f18c11d3eda39fcfe8c20f262a62e2df",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/HomeScreenViewModel.kt",
+   "line": 644,
+   "explanation": "saveHomeRows shows the edit in `_state` before the save and ignores the result of `editDiscoverRows`. If the `auth/me` read fails, `update` returns false without changing `raw`, so nothing sends the server layout back. The phone keeps showing a layout the server never saved, while Android Auto and CarPlay read the old one, and the user gets no error. This contradicts the docstring's \"a failed save puts the server layout back\". `update()` already shows the pending value itself, so the second early update in the ViewModel adds complexity and introduces this gap.",
+   "principle": "MUST never silently swallow errors or anomalous data; prefer the simplest solution that works",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/HomeRowsConfig.kt",
+   "line": 70,
+   "explanation": "migratedDiscoverRows writes a local id that matches no current folder to the shared `discover.rows` preference unchanged. A row of a provider that is offline during the one-time migration is stored under its bare `itemId`, which never matches its uri-based id. The user's hidden or order setting for that row is lost, and a stale id stays in the preference the web shares.",
+   "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 959,
+   "explanation": "LOCAL_HOME_ROWS_KEY and LEGACY_HIDDEN_FOLDERS_KEY are placed under the comment \"Keys below live in `secrets`, not in `settings`\", but both are read and removed through `settings`. The comment now gives the wrong storage for these keys.",
+   "principle": "Comments must describe the current code accurately",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1559-push-18197097f18c",
+ "seconds": 131.38762886700002,
+ "credits": 62.7009
+}
