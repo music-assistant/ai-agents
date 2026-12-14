@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1749a5978277ad7b1e1f132af7b5f6efbeb08d13",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new early return in _handle_cometd_client_request skips only requests without an id. Stored /slim/subscribe messages replayed through this helper always carry an id, since other code already reads sub[\"id\"] directly. So subscription updates are still queued.",
+   "file": "aioslimproto/cli.py",
+   "line": 1495
+  },
+  {
+   "fact": "The only other callers are /slim/subscribe (line 671), /slim/request with an id (line 728), and subscription replays (lines 1482, 1486, 1589). All of them pass a message with an id, so their replies are still queued as before.",
+   "file": "aioslimproto/cli.py",
+   "line": 728
+  }
+ ],
+ "unread": [],
+ "summary": "Requests sent over CometD /slim/request without an id now run, and only the reply is left out, which matches what LMS does. A test that fails without the fix covers it, and no caller depended on the old drop-the-request behavior.",
+ "request_id": "aioslimproto-643-push-1749a5978277",
+ "seconds": 31.170092943,
+ "credits": 17.581
+}
