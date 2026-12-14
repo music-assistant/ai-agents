@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "488f9ec86a951a919452b1bd09b1aa75088d94e4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 987,
+   "explanation": "TracksController.library_items appends artist matches using the full limit, so it can return more than the requested number of tracks when both titles and artists match. Returning exact_items unsliced breaks the per-type limit for filesystem searches; return exact_items[:limit]."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 186,
+   "explanation": "A spoken album title such as \u201ctwenty one\u201d normalizes to \u201c21\u201d, which is discarded because it has fewer than three characters, and the original words share no trigrams with the stored title \u201c21\u201d. Retry short numeric variants with the existing literal LIKE fallback before fuzzy scoring."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3313,
+   "explanation": "Compound album searches never expand or normalize the title's number words, so \u201cAdele - twenty one\u201d cannot find Adele's album \u201c21\u201d. Reuse the album number-variant and scoring logic while retaining the resolved artist constraint."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 209,
+   "explanation": "The candidate cap is applied across the entire database before provider, library-membership and artist filters. For common titles, 500 higher-ranked or earlier rows from unrelated sources or artists can exclude every eligible candidate; apply the scope restrictions before ranking and limiting."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1001,
+   "explanation": "The shared search also runs for genres, which have no provider mappings, but in_library_only=True requires an in-library provider mapping. This makes every fuzzy genre lookup return nothing; preserve the genre controller's library-only semantics."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1044,
+   "explanation": "Hydrating every fuzzy result through get_library_item issues a separate database query per match, repeated for artist resolution in album and track searches. Fetch the matching IDs in one query and restore their score order, including in the related-title path."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3240,
+   "explanation": "Neither caller of the localized genre/playlist fallback supplies artist_ids, so filtering it out adds unrelated logic and contradicts the method's promise to forward filters unchanged. Keep forwarding call_kwargs directly."
+  }
+ ],
+ "request_id": "server-8874-push-488f9ec86a95",
+ "seconds": 40.437237047999986,
+ "credits": 201.63588
+}
