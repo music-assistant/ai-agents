@@ -1,9 +1,9 @@
-# Compare, 2026-12-14 22:20 UTC
+# Compare, 2026-12-14 23:20 UTC
 
-- PRs compared: 64
+- PRs compared: 62
 - Carried over: 4
-- Verdicts agreeing: 39, differing: 21
-- Statuses agreeing: 36, differing: 24
+- Verdicts agreeing: 38, differing: 20
+- Statuses agreeing: 35, differing: 23
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -38,11 +38,6 @@
 | frontend#3333 | status | needs maintainer attention | waiting for author |
 | frontend#3333 | attention_since | 2026-11-25T07:05:10Z | - |
 | frontend#3553 | badges | - | first-time contributor |
-| frontend#3610 | verdict | ready to merge | - |
-| frontend#3610 | status | needs maintainer attention | waiting for author |
-| frontend#3610 | reviewed_head_sha | f6fc9499e41ce76dfacbede13cca3e5217ef4e6f | - |
-| frontend#3610 | attention_since | 2026-12-09T05:03:28Z | - |
-| frontend#3610 | badges | maintainer merges | not reviewed on this head |
 | frontend#3620 | verdict | ready to merge | almost ready |
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | 2026-12-14T16:21:50Z |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
@@ -51,7 +46,6 @@
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | 2026-12-14T21:30:01Z |
 | mobile-app#1548 | badges | maintainer change request open | - |
 | mobile-app#1565 | badges | CI compile failing, iOS test pending, reviewed on Actions | - |
-| mobile-app#1568 | badges | reviewed on Actions | - |
 | server#5928 | verdict | almost ready | not ready yet |
 | server#5928 | status | needs maintainer attention | waiting for author |
 | server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
@@ -110,10 +104,9 @@
 | server#8449 | verdict | almost ready | not ready yet |
 | server#8449 | attention_since | 2026-12-12T09:46:45Z | 2026-12-06T18:12:01Z |
 | server#8449 | badges | author answered marcelveldt: pk/pi stay the same across restarts, reviewed on Actions | - |
-| server#8555 | verdict | not ready yet | - |
+| server#8555 | verdict | not ready yet | almost ready |
 | server#8555 | size | XL | L |
-| server#8555 | reviewed_head_sha | 65b4e0bff9ae7845d394fe2b3db70522ef7acc7e | - |
-| server#8555 | badges | open maintainer point | not reviewed on this head |
+| server#8555 | reviewed_head_sha | 65b4e0bff9ae7845d394fe2b3db70522ef7acc7e | c82693958743b017388555e2bf7317778a7cb4ea |
 | server#8786 | status | needs maintainer attention | waiting for author |
 | server#8786 | attention_since | 2026-12-11T19:49:09Z | - |
 | server#8786 | badges | board question, open maintainer point | - |
@@ -138,9 +131,6 @@
 | server#8991 | badges | reviewed on Actions | - |
 | server#9001 | badges | github-actions approved, maintainer merges, reviewed on Actions | - |
 | server#9003 | badges | maintainer approves | - |
-| server#9008 | size | L | M |
-| server#9008 | attention_since | 2026-12-14T21:28:44Z | 2026-12-13T22:28:21Z |
-| server#9008 | badges | maintainer merges | - |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -156,6 +146,7 @@
 
 ## Only in the routine
 
+- mobile-app#1568
 
 ## Only here
 
@@ -266,4 +257,3 @@
 - server#9005
 - server#9006
 - server#9007
-- server#9009
