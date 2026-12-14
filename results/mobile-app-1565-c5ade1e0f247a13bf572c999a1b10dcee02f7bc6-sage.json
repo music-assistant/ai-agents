@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c5ade1e0f247a13bf572c999a1b10dcee02f7bc6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "iosApp/iosApp/iOSApp.swift",
+   "line": 322,
+   "explanation": "This adds a `#if !MA_NO_SIRI` guard for free signing teams, and `.gitignore` line 83 adds `FreeTeam.entitlements`. Neither has anything to do with extracting the `:client` module, and the PR description says there are no unrelated changes. The new `MA_NO_SIRI` flag is also missing from `docs/IOS-BUILD-INSTRUCTIONS.md`, which documents the `Local.xcconfig` overrides. Move both changes into their own PR.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "client/build.gradle.kts",
+   "line": 37,
+   "explanation": "The comment says `ktor-client-json` is not used as a WebSocket content converter in this module. That is wrong: `KtorServiceClient` installs `KotlinxWebsocketSerializationConverter(myJson)` at lines 95 and 110, and that class comes from this dependency. The comment would mislead someone into thinking the dependency can be removed.",
+   "principle": "Comments must describe the current behaviour accurately and explain only what needs explaining.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
+   "line": 1047,
+   "explanation": "This comment explains where `getTrackLyrics` went, above a now-empty `data object Metadata`. It records a move rather than describing the code. The same kind of 'X lives in :client' note appears in `MediaTypeStringResource.kt:14`, `SortConfig.kt:9` and `ArtworkRequest.kt:11`. Drop these comments, or reduce each to one line about the current code.",
+   "principle": "Comment only complex blocks and describe current behaviour, never change history.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "settings.gradle.kts",
+   "line": 51,
+   "explanation": "The PR adds the `:client` module and moves `api/`, `webrtc/` and the server DTOs out of `composeApp`, but the project docs were not updated. `.claude/project-structure.md` still lists these packages under `composeApp` and has no row for `:client`, and `.claude/project.md` has no `:client` test command. The repository's guidelines ask for the architecture docs to be updated when patterns change.",
+   "principle": "Update .claude/architecture.md and the related project docs when changing patterns (repository maintenance rules).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1565-push-c5ade1e0f247",
+ "seconds": 196.70513314700003,
+ "credits": 131.42934
+}
