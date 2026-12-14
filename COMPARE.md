@@ -1,13 +1,15 @@
-# Compare, 2026-12-14 15:22 UTC
+# Compare, 2026-12-14 16:23 UTC
 
-- PRs compared: 63
+- PRs compared: 61
 - Carried over: 4
-- Verdicts agreeing: 39, differing: 20
-- Statuses agreeing: 33, differing: 26
+- Verdicts agreeing: 37, differing: 20
+- Statuses agreeing: 32, differing: 25
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
 | aioslimproto#626 | badges | author answered scope question, scope question for author | - |
+| aioslimproto#644 | status | needs maintainer attention | waiting for author |
+| aioslimproto#644 | attention_since | 2026-12-14T10:29:09Z | - |
 | aioslimproto#644 | badges | M, needs maintainer approval: first-time contributor, reviewed on Actions | - |
 | frontend#2615 | verdict | ready to merge | not ready yet |
 | frontend#2615 | status | needs maintainer attention | waiting for author |
@@ -40,16 +42,16 @@
 | frontend#3553 | badges | - | first-time contributor |
 | frontend#3610 | badges | maintainer merges | - |
 | frontend#3620 | verdict | ready to merge | not ready yet |
-| frontend#3620 | status | needs maintainer attention | waiting for author |
-| frontend#3620 | attention_since | 2026-12-12T22:19:41Z | - |
+| frontend#3620 | attention_since | 2026-12-12T22:19:41Z | 2026-12-14T16:21:50Z |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
 | frontend#3639 | badges | reviewed on Actions | - |
-| frontend#3640 | reviewed_head_sha | dc788f1eff5543c8e654a6cd2fef3f242a9892ea | 466e8e252c6148c29c86f0efaf53e9737c10f26b |
-| frontend#3640 | badges | auto approved on Actions | - |
+| frontend#3640 | verdict | ready to merge | - |
+| frontend#3640 | size | M | L |
+| frontend#3640 | reviewed_head_sha | 466e8e252c6148c29c86f0efaf53e9737c10f26b | - |
+| frontend#3640 | badges | auto approved on Actions | not reviewed on this head |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
-| mobile-app#1459 | badges | on hold per maintainer | - |
 | mobile-app#1548 | badges | maintainer change request open | - |
 | server#5928 | verdict | almost ready | not ready yet |
 | server#5928 | status | needs maintainer attention | waiting for author |
@@ -114,9 +116,7 @@
 | server#8786 | badges | board question, open maintainer point | - |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | - |
-| server#8874 | verdict | almost ready | - |
-| server#8874 | reviewed_head_sha | 15396a77f78c4054a24c9499632087b58633bf9e | - |
-| server#8874 | badges | - | not reviewed on this head |
+| server#8874 | verdict | almost ready | not ready yet |
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
 | server#8908 | status | needs maintainer attention | waiting for author |
@@ -135,10 +135,6 @@
 | server#8991 | badges | reviewed on Actions | - |
 | server#8993 | attention_since | 2026-12-14T09:51:49Z | 2026-12-14T06:55:10Z |
 | server#8993 | badges | CI green, reviewed on Actions | - |
-| server#8996 | verdict | almost ready | ready to merge |
-| server#8996 | status | waiting for author | needs maintainer attention |
-| server#8996 | attention_since | - | 2026-12-14T13:15:23Z |
-| server#8996 | badges | CI green, needs hardware test, reviewed on Actions | first-time contributor |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -154,7 +150,7 @@
 
 ## Only in the routine
 
-- server#8998
+- mobile-app#1459
 
 ## Only here
 
@@ -167,6 +163,7 @@
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1538
+- mobile-app#1565
 - models#497
 - models#498
 - models#499
@@ -263,3 +260,4 @@
 - server#8983
 - server#8984
 - server#8986
+- server#8999
