@@ -6,55 +6,44 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The element ref `names` does share a name with the `names` computed. But in Vue 3.5, when a template ref is bound to a setup ref, `setRef` also writes `refs[ref_key]`, and `useTemplateRef(\"names\")` reads it. Writing to the read-only computed only warns in dev. So the observer still attaches, and the tests cover the overflow menu. Renaming the ref is cleaner but not a break.",
+    "reason": "In Vue 3.5 setRef, writing to a computed that has no setter only warns in dev and doesn't throw, and refs[ref_key] is still set, so useTemplateRef('names') gets the element and the resize observer attaches. The name collision is confusing, though, and causes a readonly warning in dev; renaming the ref would be cleaner.",
     "file": "src/layouts/default/PlayerOSD/QueueContextBar.vue",
-    "line": 25
+    "line": 24
    },
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`dialog_focus.ts` already defines the same selector as `LAYER_SELECTOR` but doesn't export it. The duplicate is small and low-risk.",
+    "reason": "The same selector string is defined as LAYER_SELECTOR in dialog_focus.ts (not exported). Sharing it would be tidier, but this is optional.",
     "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
     "line": 1440
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The branch comments mostly repeat what the conditions say. This is cosmetic.",
+    "reason": "The branch comments mostly repeat what the v-if conditions show. This is a style point only.",
     "file": "src/layouts/default/PlayerOSD/QueueContextBar.vue",
     "line": 21
    }
   ],
   "spec": [],
-  "human_points": [
-   {
-    "point": "Pressing Escape in the new sources menu also closed the fullscreen player.",
-    "raised_by": [
-     "review-4913688115"
-    ],
-    "settled_by": [
-     "review-4913840781"
-    ],
-    "status": "addressed"
-   }
-  ],
+  "human_points": [],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This replaces the queue-source pills in the fullscreen player with one compact header line, styled like the \"Now playing\" and \"Up next\" headers. Sources that fit are shown as links, and the rest collapse into a menu that links to each one. A single source links directly. \"Endless mix of\" now uses the orbit icon. Pressing Escape inside an open menu or popover now closes only that menu, and tests cover this. The earlier Escape problem stays fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @stvncode! This replaces the queue-source pills in the fullscreen player with one compact header line, styled like the \"Now playing\" and \"Up next\" headers. Sources that fit are shown as links, and the rest collapse into a menu that links to each one. A single source links directly. \"Endless mix of\" now uses the orbit icon, and the unused `queue_playing_from_more` string is gone. Pressing Escape inside an open menu or popover now closes only that menu, and tests cover it. The earlier Escape problem stays fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -70,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "A frontend change that reworks the queue-sources header; only minor points remain and nothing needs to change before merge."
+  "summary": "A clean UI enhancement to the queue-source header with tests. Only minor points remain, and the earlier Escape problem is fixed."
  },
- "request_id": "frontend-3640-push-3d3fce0874ae",
- "seconds": 61.339112607000004,
- "credits": 28.72736
+ "request_id": "frontend-3640-refresh-3d3fce0874ae-2612141627",
+ "seconds": 128.697422321,
+ "credits": 46.08864
 }
