@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0836e2be935f8c9d71ff3f6e84318367653eb22e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1014,
+   "explanation": "The \"track also holds other files\" check counts every other mapping, including streaming mappings added by provider matching. So a retagged file that is alone on its track but matched to Spotify or Tidal is still detached. The old row is left holding only the streaming mapping, and the file's play progress is removed. This contradicts the PR description and the README line, which say the file must share the track with another of the user's own files.",
+   "principle": "Fix a problem at its root and in the place that owns it, without side effects beyond the case being fixed. Only the user's own file mappings should count as the other files on the track.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2313,
+   "explanation": "The stored recording ids are used exactly as `external_id_lookup` holds them, while `_recording_ids(prov_track)` normalizes the provider's ids. A legacy row (uppercase or `{braced}` UUID, which `external_id_lookup_values` still allows for) then never overlaps the provider's value, so a file whose recording id did not change gets detached. Normalize these values with `normalize_external_id(ExternalID.MB_RECORDING, ...)` before comparing.",
+   "principle": "Reuse the shared helpers (here the external id normalization in helpers/external_ids.py) instead of comparing raw stored values against normalized ones.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8991-push-0836e2be935f",
+ "seconds": 81.85277332200002,
+ "credits": 58.06404
+}
