@@ -1,9 +1,9 @@
-# Compare, 2026-12-14 20:20 UTC
+# Compare, 2026-12-14 21:19 UTC
 
-- PRs compared: 61
+- PRs compared: 62
 - Carried over: 4
-- Verdicts agreeing: 37, differing: 20
-- Statuses agreeing: 32, differing: 25
+- Verdicts agreeing: 39, differing: 19
+- Statuses agreeing: 34, differing: 24
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -11,6 +11,7 @@
 | aioslimproto#644 | status | needs maintainer attention | waiting for author |
 | aioslimproto#644 | attention_since | 2026-12-14T10:29:09Z | - |
 | aioslimproto#644 | badges | M, needs maintainer approval: first-time contributor, reviewed on Actions | - |
+| aiosonos#215 | badges | approved by Bot-MArley, maintainer merges, reviewed on Actions | - |
 | frontend#2615 | verdict | ready to merge | not ready yet |
 | frontend#2615 | status | needs maintainer attention | waiting for author |
 | frontend#2615 | attention_since | 2026-11-19T05:19:47Z | - |
@@ -42,17 +43,12 @@
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | 2026-12-14T16:21:50Z |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
 | frontend#3640 | badges | approved before latest changes, reviewed on Actions | - |
-| frontend#3641 | verdict | ready to merge | - |
-| frontend#3641 | status | needs maintainer attention | - |
-| frontend#3641 | reviewed_head_sha | 987a3f5f6345206766658f7585e3e3471fb189ad | - |
-| frontend#3641 | attention_since | 2026-12-14T18:14:06Z | - |
-| frontend#3641 | badges | approve requested, merge requested: Actions queues it, checks green, reviewed on Actions | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1548 | badges | maintainer change request open | - |
-| mobile-app#1565 | reviewed_head_sha | 9dfe0a0c189dc00d36756ac32ddd84ccf3c28cdb | c5ade1e0f247a13bf572c999a1b10dcee02f7bc6 |
 | mobile-app#1565 | badges | CI compile failing, iOS test pending, reviewed on Actions | - |
+| mobile-app#1568 | badges | reviewed on Actions | - |
 | server#5928 | verdict | almost ready | not ready yet |
 | server#5928 | status | needs maintainer attention | waiting for author |
 | server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
@@ -149,12 +145,9 @@
 
 ## Only in the routine
 
-- frontend#3049
-- server#8993
 
 ## Only here
 
-- aiosonos#215
 - frontend#3369
 - frontend#3616
 - frontend#3622
@@ -167,7 +160,6 @@
 - mobile-app#809
 - mobile-app#1538
 - mobile-app#1566
-- mobile-app#1568
 - models#497
 - models#498
 - models#499
@@ -265,3 +257,9 @@
 - server#8984
 - server#8986
 - server#8999
+- server#9003
+- server#9004
+- server#9005
+- server#9006
+- server#9007
+- server#9008
