@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2c9a4758ada9be008b9dbb97aa745756a8f9715c",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the AirPlay provider. power() waits only when no device can serve the command and a connection pass is running (_connection_idle is clear). Otherwise it fails at once, as before.",
+   "file": "music_assistant/providers/airplay/control_player.py",
+   "line": 312
+  },
+  {
+   "fact": "A forced reconnect starts its replacement task eagerly before the cancelled loop reaches its finally block. The finally block sets the idle flag only when its task is still the current connection task, so a waiting power command keeps waiting for the replacement pass. on_detach cancels the current task, so that path does set the flag.",
+   "file": "music_assistant/providers/airplay/control_player.py",
+   "line": 592
+  },
+  {
+   "fact": "The idle flag is set only before the backoff wait and when the loop ends. Back-to-back passes after a dropped channel therefore keep it clear, so power() does not wake early.",
+   "file": "music_assistant/providers/airplay/control_player.py",
+   "line": 587
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The wait for a connection pass in progress is correct across forced reconnects, dropped-channel retries and detach, and tests cover these cases. Both schema numbers are unchanged, and nothing in this PR needs a bump.",
+ "request_id": "server-8998-push-2c9a4758ada9",
+ "seconds": 90.231138928,
+ "credits": 34.94048
+}
