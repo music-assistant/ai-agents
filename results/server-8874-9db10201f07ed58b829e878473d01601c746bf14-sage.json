@@ -1,0 +1,74 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9db10201f07ed58b829e878473d01601c746bf14",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1058,
+   "explanation": "When an album or track search returns fewer results than the limit, it runs a second fuzzy artist search and adds every album or track by the matched artists. `AlbumsController.library_items` and `TracksController.library_items` already add the albums or tracks of matching artists, so this repeats that work. The fuzzy artist match also adds unrelated items, such as the whole catalogue of a near-named artist when someone searches for a track title.",
+   "principle": "Prefer the simplest solution that works; reuse existing logic instead of re-implementing it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 227,
+   "explanation": "Library searches rarely fill the limit with literal matches, so the fuzzy path runs on almost every global search, for every media type. Its candidate subquery ORs all trigrams in the FTS MATCH, so common trigrams match much of a large library. It then computes `instr()` for each trigram on every matching row and sorts all of them before applying the cap. Album and track searches also repeat the artist fuzzy search.",
+   "principle": "Prefer the simplest solution that works and avoid redundant per-search queries.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 345,
+   "explanation": "Number handling has several layers: a hand-written word-to-number parser, a 'colloquial' digit-to-word expansion using the new num2words dependency, and a second 'alternate grouping' pass for phrases like 'two forty thousand'. The voice-assistant cases in the PR are '21' vs 'twenty one' and typos, which do not need all of this.",
+   "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 905,
+   "explanation": "The PR is titled and described as improving local media search, but it also sends the core library search (`search(..., \"library\")`, used by global search for every user and media type) through the new fuzzy path. That changes library results for streaming-provider items and makes the global search skip some provider searches based on them. This should be stated as a core change, or the scope should be limited.",
+   "principle": "Keep pull requests small and single-purpose; the PR description must describe what actually changed.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3250,
+   "explanation": "Removing `artist_ids` from the localized fallback kwargs has nothing to do with this feature. No caller passes `artist_ids` to `library_items`, so this is dead churn.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 296,
+   "explanation": "Restructuring the existing 'artist - title' SQL building in `library_items` (and the same change in tracks.py) does not change behaviour and is not needed for the fuzzy search. It is unrelated churn.",
+   "principle": "Keep pull requests small and single-purpose; avoid unrelated refactors.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1000,
+   "explanation": "Genres have no provider mappings, but the fuzzy candidate query always applies the `in_library_only` provider-mapping filter. Every genre library search therefore runs an extra FTS query that can never return a result.",
+   "principle": "Prefer the simplest solution that works; skip work that cannot apply.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 140,
+   "explanation": "The token pattern includes 'trillion', but `_NUMBER_WORD_SCALES` has no entry for it, so any phrase containing it is returned unchanged. Either drop the token or add the scale.",
+   "principle": "Prefer the simplest solution that works; keep the code consistent and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  }
+ ],
+ "request_id": "server-8874-push-9db10201f07e",
+ "seconds": 686.5156706340001,
+ "credits": 233.8075
+}
