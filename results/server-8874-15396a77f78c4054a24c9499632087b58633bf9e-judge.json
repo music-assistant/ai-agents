@@ -6,102 +6,148 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B2"
+     "A2",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The new branch for short numeric terms adds a bare LIKE clause with no LIMIT, and the outer candidate query runs with limit=0. An artist or album search like \"twenty one\" finds no literal match, so its \"21\" variant becomes an uncapped LIKE '%21%'. All matching rows are then loaded as summaries on the event loop. The trigram branch is still capped at MAX_FUZZY_SEARCH_CANDIDATES.",
+    "reason": "The short digit-only branch adds a bare LIKE clause with no LIMIT. The candidate query then runs with limit=0, so a variant such as \"21\" can load every matching row. The last review on this same commit already raised this, and it is still open.",
     "file": "music_assistant/controllers/music/helpers.py",
     "line": 190
    },
    {
     "ids": [
-     "A2",
-     "C1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Album and track searches do add a nested fuzzy artist search and a related-items query when results come back short, which costs more on a global search. The artist step adds typo-tolerant artist matching that library_items can't do, so it isn't pure duplication. Reading the code can't show a concrete failure; the extra cost is a performance trade-off.",
+    "reason": "tracks.library_items can append artist matches past the limit, so the exact pass can return more than limit items. The library search path already returned this before the PR. Extra results are merged and sorted later, so nothing breaks.",
     "file": "music_assistant/controllers/music/media/base.py",
-    "line": 1058
+    "line": 985
    },
    {
     "ids": [
      "A3"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The query already selects the artist by ID, so also matching that artist's own name adds nothing but an extra subquery.",
-    "file": "music_assistant/controllers/music/media/base.py",
-    "line": 5035
-   },
-   {
-    "ids": [
-     "A4",
-     "B5",
-     "C2",
-     "A5"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Neither caller (base.py:754, genres.py:388) passes artist_ids, so the filter is dead code. The reworked dash handling in albums.py and tracks.py behaves the same as before. Both are churn the feature doesn't need.",
-    "file": "music_assistant/controllers/music/media/base.py",
-    "line": 3250
-   },
-   {
-    "ids": [
-     "A6"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "search_library_items is a new public method with a one-line docstring and no :param: entries. The same goes for the new public helpers.",
-    "file": "music_assistant/controllers/music/media/base.py",
-    "line": 944
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "tracks.library_items already appended artist matches beyond the limit before this PR, and the library branch of search() returned that list unchanged. Returning a few extra tracks only matters for the filesystem provider, and it doesn't break anything.",
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 532
-   },
-   {
-    "ids": [
-     "B3"
-    ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Normalizing numbers in the title of an artist-scoped search was asked for in an earlier review so that \"Adele - twenty one\" works. The candidates are already limited to the resolved artist's items.",
+    "reason": "Number normalization in the artist-scoped title path was requested on purpose so that \"Adele - twenty one\" finds \"21\". It only applies to items already tied to the resolved artist, so the risk of a wrong match is low.",
     "file": "music_assistant/controllers/music/media/base.py",
     "line": 5083
    },
    {
     "ids": [
-     "B4"
+     "A4"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Losing the literal match needs three things at once: a non-library credited artist, a library artist with a near-identical name, and a near-matching title by that artist. That isn't a plausible case in normal use.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The fallback runs only when no artist-scoped match is found. To miss a literal match, a fuzzy-matched artist with a same-titled item would have to win while the real credited artist is not in the library. That is a rare edge case.",
     "file": "music_assistant/controllers/music/media/base.py",
     "line": 971
+   },
+   {
+    "ids": [
+     "A5",
+     "B4",
+     "C2",
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No caller passes artist_ids, so the filter is dead code. The dash-handling rewrite in albums.py and tracks.py behaves the same as before. Both are unrelated churn.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3250
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The related-artist pass adds fuzzy artist resolution that library_items doesn't do, so it isn't a pure duplicate. It runs only when results come back short, and the candidate queries are capped. Any added cost is a performance concern that can't be shown from the code alone.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1058
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The artist name match is redundant once the artist ID is fixed. It costs one extra FTS subquery per artist but gives correct results.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 5041
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "search_library_items is a new public method with only a one-line docstring and no :param: entries. This is a style point.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 944
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Searching \"21 Pilots - blurryface\" or \"twenty one pilots - blurry faces\" should find the same album as \"twenty one pilots - blurryface\".",
+    "point": "Skip the fuzzy pass when the exact search already filled the limit.",
     "raised_by": [
-     "issue-7613803301"
+     "pullreview-6277277070",
+     "review-4870277522"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "For \"two forty thousand\", try the \"2 40000\" reading first and fall back to separate numbers.",
+    "point": "Unsorted trigram candidate cap can miss the intended item; rank or require minimum overlap.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277574"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Move fuzzy and number matching from filesystem_local into the library search in controllers/music.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277587"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "num2words and rapidfuzz were provider-only but listed as core dependencies.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277606"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy candidate query had no cap (limit=0).",
+    "raised_by": [
+     "pullreview-6279520402",
+     "review-4872080778"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "normalize_number_words raised KeyError on phrases like \"two forty thousand\".",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465924"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Author proposed resolving ambiguous number phrases by trying one grouping first, then the other.",
     "raised_by": [
      "review-4874540109"
     ],
@@ -109,81 +155,75 @@
     "status": "addressed"
    },
    {
-    "point": "Fuzzy pass ran even when exact results filled the limit.",
+    "point": "\"artist - title\" queries were fuzzy-scored against the item name only, matching another artist's item.",
     "raised_by": [
-     "review-4870277522",
-     "pullreview-6277277070"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Candidate lookup must be ranked and capped instead of an unsorted OR over trigrams.",
-    "raised_by": [
-     "review-4870277574",
-     "review-4872080778",
-     "pullreview-6279520402"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Fuzzy and number matching belong in the library search in controllers/music, not in the provider.",
-    "raised_by": [
-     "review-4870277587"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Provider-only dependencies shouldn't be core dependencies.",
-    "raised_by": [
-     "review-4870277606"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "KeyError in normalize_number_words for a scale word in third position.",
-    "raised_by": [
-     "review-4873465924",
-     "review-4874591292"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "\"artist - title\" queries must not fuzzy-match another artist's title (tracks and albums).",
-    "raised_by": [
+     "pullreview-6281248817",
      "review-4873465949",
+     "pullreview-6283708670",
      "review-4875440359"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Replace the copied helpers file with real tests.",
+    "point": "test_search_matching.py was a copy of helpers.py with no real tests.",
     "raised_by": [
+     "pullreview-6283708670",
      "review-4875440346"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Short numeric variants such as \"21\" must be matchable.",
+    "point": "Document the new library search in the music controller README.",
     "raised_by": [
+     "pullreview-6294206976"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "\"21 Pilots - blurryface\" and \"twenty one pilots - blurryface\" should find the same results; author to rework the search flow.",
+    "raised_by": [
+     "issue-7613803301"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy matches were loaded one get_library_item query at a time.",
+    "raised_by": [
+     "pullreview-6314028134"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Short numeric variants like \"21\" were dropped, and the artist-scoped title was not number-normalized.",
+    "raised_by": [
+     "pullreview-6326536096",
      "review-4909791912"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Apply the provider, library and artist filters inside the capped candidate subquery.",
+    "point": "Candidate LIMIT applied before provider, library and artist filters.",
     "raised_by": [
+     "pullreview-6328206444",
      "review-4911111579"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "The short numeric LIKE branch in fuzzy_search_clause has no LIMIT, so candidates are unbounded.",
+    "raised_by": [
+     "pullreview-6329307521",
+     "review-4911969064"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -191,16 +231,9 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization to the shared library search. It also resolves \"artist - title\" queries by artist first, and the local file provider now uses this search. The points from the last review are fixed: short numeric variants like \"21\" are now matched, the title in the artist-scoped path is number-normalized, and the candidate filters run inside the capped subquery. One thing is left.\n\n**Requested changes**\n\n1. [PROBLEM] The new branch for short numeric terms has no cap (`music_assistant/controllers/music/helpers.py:190`). An album or artist search such as \"twenty one\" finds no literal match, so its \"21\" variant becomes `LIKE '%21%'` with no `LIMIT`, and the outer query runs with `limit=0`. In a large library this loads every matching row onto the event loop, the case the trigram branch now avoids. Wrap the short clause in a bounded subquery (for example `item_id IN (SELECT item_id FROM ... WHERE ... LIMIT MAX_FUZZY_SEARCH_CANDIDATES)`).",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/music/helpers.py",
-    "line": 190,
-    "body": "[PROBLEM] This short numeric branch adds a bare `LIKE` with no `LIMIT`, and the candidate query runs with `limit=0`. So the \"21\" variant of \"twenty one\" can load every matching row of a large table onto the event loop. Bound it like the trigram branch, for example with a subquery that applies the candidate filters and `LIMIT {MAX_FUZZY_SEARCH_CANDIDATES}`.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization to the shared library search. It resolves \"artist - title\" queries by artist first, and the local file provider now uses the same search. Voice requests like \"twenty one pilots\" or \"Hoodie Ellen\" can then find library items. The rework holds up: the trigram candidates are ranked, capped and filtered before the limit, and the helpers have real tests. One point from the last review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] Still open: the short numeric branch in `fuzzy_search_clause` adds a bare `LIKE` with no `LIMIT` (`music_assistant/controllers/music/helpers.py:190`), and the candidate query runs with `limit=0`. So the \"21\" variant of \"twenty one\" can load every matching row of a large table onto the event loop. Bound it like the trigram branch, with a subquery that applies the candidate filters and `LIMIT {MAX_FUZZY_SEARCH_CANDIDATES}`.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -215,9 +248,9 @@
     "draft": null
    }
   },
-  "summary": "The earlier points are fixed. One problem remains: the new branch for short numeric terms skips the candidate cap."
+  "summary": "Fuzzy and number-aware library search is in good shape, but the uncapped short numeric LIKE branch from the last review is still open. The other findings are minor or rejected."
  },
- "request_id": "server-8874-push-15396a77f78c",
- "seconds": 275.28149188300006,
- "credits": 105.78348
+ "request_id": "server-8874-refresh-15396a77f78c-2612141104",
+ "seconds": 186.738829564,
+ "credits": 89.2248
 }
