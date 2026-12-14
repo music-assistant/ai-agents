@@ -1,20 +1,15 @@
-# Compare, 2026-12-14 08:28 UTC
+# Compare, 2026-12-14 09:27 UTC
 
-- PRs compared: 66
+- PRs compared: 61
 - Carried over: 4
-- Verdicts agreeing: 39, differing: 23
-- Statuses agreeing: 31, differing: 31
+- Verdicts agreeing: 35, differing: 22
+- Statuses agreeing: 29, differing: 28
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
 | aioslimproto#626 | badges | author answered scope question, scope question for author | - |
-| aioslimproto#643 | status | waiting for author | needs maintainer attention |
-| aioslimproto#643 | size | S | M |
-| aioslimproto#643 | attention_since | - | 2026-12-14T01:17:00Z |
-| aioslimproto#643 | badges | S, needs maintainer approval: first-time contributor, reviewed on Actions | first-time contributor |
-| aioslimproto#644 | status | waiting for author | needs maintainer attention |
-| aioslimproto#644 | attention_since | - | 2026-12-14T01:17:22Z |
-| aioslimproto#644 | badges | M, needs maintainer approval: first-time contributor, reviewed on Actions | first-time contributor |
+| aioslimproto#644 | verdict | almost ready | not ready yet |
+| aioslimproto#644 | badges | M, needs maintainer approval: first-time contributor, reviewed on Actions | open maintainer point |
 | frontend#2615 | verdict | ready to merge | not ready yet |
 | frontend#2615 | status | needs maintainer attention | waiting for author |
 | frontend#2615 | attention_since | 2026-11-19T05:19:47Z | - |
@@ -49,7 +44,6 @@
 | frontend#3620 | status | needs maintainer attention | waiting for author |
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | - |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
-| frontend#3636 | badges | needs real-hardware test, reviewed on Actions | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -122,7 +116,6 @@
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | - |
 | server#8874 | verdict | almost ready | not ready yet |
-| server#8874 | reviewed_head_sha | 4bec937b78e60cd259dabf3b2b5bf7a5097bb4c8 | 488f9ec86a951a919452b1bd09b1aa75088d94e4 |
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
 | server#8908 | status | needs maintainer attention | waiting for author |
@@ -138,26 +131,16 @@
 | server#8925 | attention_since | 2026-12-12T17:19:49Z | 2026-12-12T21:05:47Z |
 | server#8925 | badges | first-time contributor, needs maintainer approval, reviewed on Actions | - |
 | server#8926 | badges | first-time contributor | - |
-| server#8961 | size | S | M |
-| server#8961 | badges | - | first-time contributor, maintainer approved |
-| server#8967 | verdict | ready to merge | - |
-| server#8967 | status | needs maintainer attention | - |
-| server#8967 | reviewed_head_sha | bc47ddc455e33bfd29629dce4488f0101e55cc7f | - |
-| server#8967 | attention_since | 2026-12-13T19:19:21Z | - |
-| server#8967 | badges | maintainer merges | - |
-| server#8968 | verdict | ready to merge | - |
-| server#8968 | status | needs maintainer attention | - |
-| server#8968 | reviewed_head_sha | 28b8bde5bc051e7aa335cbf9ee9a648ce72a12cd | - |
-| server#8968 | attention_since | 2026-12-13T18:45:43Z | - |
-| server#8968 | badges | S, reviewed on Actions | - |
+| server#8970 | status | needs maintainer attention | waiting for author |
 | server#8970 | reviewed_head_sha | 9164afbb667c59b26c02b9cb0fad0a4a3deac57a | 01cd067fe2dd338c18d4d8cdb7321069a2532cac |
-| server#8970 | attention_since | 2026-12-13T17:52:30Z | 2026-12-14T08:14:36Z |
+| server#8970 | attention_since | 2026-12-13T17:52:30Z | - |
 | server#8970 | badges | needs real-device test | - |
 | server#8991 | badges | reviewed on Actions | - |
-| server#8993 | verdict | almost ready | ready to merge |
+| server#8993 | verdict | almost ready | - |
 | server#8993 | status | waiting for author | needs maintainer attention |
+| server#8993 | reviewed_head_sha | 0354ee65a417ed083d0aa83ff9a0bd37edc9513b | - |
 | server#8993 | attention_since | - | 2026-12-14T06:55:10Z |
-| server#8993 | badges | CI failing: test_translations | - |
+| server#8993 | badges | CI failing: test_translations | not reviewed on this head |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -173,13 +156,12 @@
 
 ## Only in the routine
 
-- server#8911
-- server#8912
-- server#8969
+- aioslimproto#643
+- client#386
+- frontend#3636
 
 ## Only here
 
-- client#386
 - frontend#3369
 - frontend#3616
 - frontend#3622
@@ -280,6 +262,7 @@
 - server#8964
 - server#8965
 - server#8966
+- server#8968
 - server#8972
 - server#8973
 - server#8978
@@ -288,4 +271,4 @@
 - server#8983
 - server#8984
 - server#8986
-- server#8995
+- server#8996
