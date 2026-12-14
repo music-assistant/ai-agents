@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "isMusicSource checks only grouping, playback state and the queue of each player in api.players. It never checks visibility: hide_in_ui/private, or the admin player_filter that playerVisible applies on the client. So another person's hidden private web player that is playing can be offered, and its music moved away. The backend already filters players for users who aren't admins, and nothing leaks beyond what an admin can already reach, so this is a problem rather than a critical.",
+    "reason": "The finding holds. `getMoveOrJoinSource` filters `api.players` without `playerVisible`, so it skips the `hide_in_ui` and admin `player_filter` checks for the source player. `isQueueTransferTarget` checks only the target. This is the same point the earlier review on this head raised as a problem. It is a privacy and UX issue for admins, not broken functionality, so it stays a problem and remains open.",
     "file": "src/helpers/move_or_join.ts",
-    "line": 50
+    "line": 39
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Both actions switch the selected player and the line goes away, which is visible feedback. Move here reuses the existing transferQueue, which never had a success toast. The api reports a failed set_members. A success toast would be nice to have, but it isn't needed.",
+    "reason": "Both actions give visible feedback. The selected player changes, and the offer row goes away. Failures still reach the global API error toast. Move here reuses the existing transfer flow unchanged, and that flow never had a success toast. A success toast would be a nice-to-have, not a defect.",
     "file": "src/composables/useMoveOrJoinOffer.ts",
     "line": 74
    }
@@ -28,13 +28,14 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Join must unlock this tab's audio before it sends set_members, so the web player isn't silent on iOS.",
+    "point": "Join must unlock this tab's audio before it sends set_members, or the web player can stay silent on iOS.",
     "raised_by": [
      "pullreview-6323387974",
      "review-4907233039"
     ],
     "settled_by": [
-     "review-4907320397"
+     "review-4907320397",
+     "issue-7684593453"
     ],
     "status": "addressed"
    },
@@ -45,9 +46,19 @@
      "review-4907233043"
     ],
     "settled_by": [
-     "review-4907320529"
+     "review-4907320529",
+     "issue-7684593453"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Move-or-join sources skip the player list's visibility checks, so hidden or private players, or players outside an admin's filter, can be offered.",
+    "raised_by": [
+     "pullreview-6323669182",
+     "review-4907469353"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -55,20 +66,13 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When you pick a silent player while another one is playing, this shows a line offering to move or join that music. It adds a display option to turn the offer back on and a tour step that explains it. The two earlier requested changes are fixed: Join now unlocks this tab's audio first, and the new helpers have colocated tests. One more thing needs a look before this goes in.\n\n**Requested changes**\n\n1. [PROBLEM] `getMoveOrJoinSource` takes its sources from every player in `api.players` without the player list's visibility checks (`src/helpers/move_or_join.ts:50`). For an admin, another person's hidden private web player that is playing can show up in the offer, and Move here would take their music away. Skip players that `playerVisible` would hide before counting sources.",
-  "inline": [
-   {
-    "file": "src/helpers/move_or_join.ts",
-    "line": 50,
-    "body": "[PROBLEM] Sources here aren't checked for visibility. A playing player that is hidden or private (for example another person's browser tab), or that an admin's player filter excludes, can be offered, and Move here would take its music away. Leave out players that `playerVisible` would hide, the same way the player list does.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! When you pick a silent player while another one is playing, this shows a line offering to move or join that music. It also adds a display option to turn the offer back on, and a guided tour step that explains it. The queue transfer logic is now shared, Join unlocks the tab's audio first, and the new helpers have good colocated tests. One point from the last review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] Still open: `getMoveOrJoinSource` takes its sources from every player in `api.players` without the player list's visibility checks (`src/helpers/move_or_join.ts:39`). A hidden or private player, or one outside an admin's player filter, can show up in the offer, and Move here would take its music away. Skip players that `playerVisible` would hide before counting sources.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "iPhone with the web player and a second speaker",
+   "device": "iPhone with the web player",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -79,9 +83,9 @@
     "draft": null
    }
   },
-  "summary": "Both earlier requested changes are fixed. One problem remains: the offer doesn't apply the player visibility checks, so it can include other people's hidden private players."
+  "summary": "The earlier Join audio-unlock and missing-test requests are fixed. One problem from the last review is still open: sources are not filtered by player visibility. The missing success toast was downgraded to minor."
  },
- "request_id": "frontend-3636-push-e5ffaf45a32b",
- "seconds": 95.1149080890001,
- "credits": 47.57938
+ "request_id": "frontend-3636-issue-7684622569",
+ "seconds": 84.893428454,
+ "credits": 43.5883
 }
