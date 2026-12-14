@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "db9f419d8e18517a017d46059d2d7562cce2c086",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/helpers.py",
+   "line": 405,
+   "explanation": "`play_next_item_ids` is not a durable record of how a track was added: `_play_next_picks` discards IDs for current and already-buffered tracks when another source is blended in. Adding a source while a play-next album is playing can therefore suppress its album credit and change its loudness on reload; preserve album-play intent independently of the upcoming-picks set."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 719,
+   "explanation": "Giving pool picks an album origin also makes `StreamsAudio._same_album` suppress crossfades between consecutive picks from that album, even though the mix should play them as loose songs. Apply the album-play distinction to the crossfade decision as well, while retaining normal behavior for albums explicitly picked to play next."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 480,
+   "explanation": "Removing the retirement notification assumes every refill publishes a batch, but both `_fill_dynamic_tracks` and `_blend_into_tail` return without an update when no playable items are produced. An exhausted empty or missing source can consequently remain in the header and cached state until an unrelated update; publish the retirement when there is no batch to append."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 461,
+   "explanation": "Keep the private `_retire_sources` docstring to one line and describe exhaustion rather than saying the tracks have already played."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 704,
+   "explanation": "The new private `_picked_from` helper has a multiline docstring with a parameter list; reduce it to a single-line description of the returned pick."
+  }
+ ],
+ "request_id": "server-9006-issue-7713885913",
+ "seconds": 31.58938287400001,
+ "credits": 38.4822
+}
