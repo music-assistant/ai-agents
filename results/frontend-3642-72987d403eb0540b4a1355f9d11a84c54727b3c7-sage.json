@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "72987d403eb0540b4a1355f9d11a84c54727b3c7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/plugins/api/index.ts",
+   "line": 2025,
+   "explanation": "`getRadioSongLyrics` builds a fake `Track` in the frontend to call `metadata/get_track_lyrics`. It uses the hardcoded provider `\"builtin\"`, sets `item_id` to the display label and sets the artist's `item_id` to the artist name. Radio-song lyrics lookup is something every client needs, so the server should expose it, for example as a command that takes artist, title and duration. A frontend workaround that depends on how the server treats a fabricated track will break silently when that changes.",
+   "principle": "Logic every API client needs belongs in the server, not in a frontend workaround; no magic strings.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4124730842"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 9,
+   "explanation": "This replaces the existing docstring paragraph. That paragraph explained why the position comes from the queue, and it still applies to every non-radio item. Add the radio case to it instead of deleting the explanation.",
+   "principle": "Don't rewrite existing comments without a good reason; comments explain rationale for non-obvious decisions.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/layouts/PlayerFullscreen.test.ts",
+   "line": 591,
+   "explanation": "The new test hand-rolls the radio media item as `{ media_type: MediaType.RADIO, metadata: {} }`. It should use the typed `radio()` factory that already exists in `tests/fixtures/radio.ts`.",
+   "principle": "Reuse the typed factories in tests/fixtures/ instead of hand-rolling mock objects.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": null,
+   "explanation": "The PR changes visible UI: it opens the lyrics panel for radio and shows the radio song's title and artist in the intro card. The description has no before or after screenshots or video.",
+   "principle": "Include screenshots (or a short video) of the visual end result in any PR that changes UI.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+  }
+ ],
+ "request_id": "frontend-3642-issue-7712279244",
+ "seconds": 117.956401543,
+ "credits": 55.88806
+}
