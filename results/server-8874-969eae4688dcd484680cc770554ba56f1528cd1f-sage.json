@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "969eae4688dcd484680cc770554ba56f1528cd1f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 938,
+   "explanation": "`search_library_items` is very complex for one search feature. It loops over every \" - \" split point, runs a first and a second number-grouping pass, and repeats the 'add items of matching artists' step that `AlbumsController`/`TracksController.library_items` already do when results are under 25. On top of that it adds a hand-written spoken-number parser plus two new core dependencies. A literal search followed by one RapidFuzz pass over trigram candidates would fix both reported cases and be much easier to maintain.",
+   "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 262,
+   "explanation": "`normalize_number_words` adds special cases such as 'two forty thousand' becoming '2 40000' or '2 40 1000'. The separate `alternate_ambiguous` fallback pass exists only for these, and the linked discussion never asks for them. This handles unlikely voice inputs at the cost of a lot of hard-to-follow code.",
+   "principle": "Prefer the simplest solution that works; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3250,
+   "explanation": "`_localized_search_fallback` now drops an `artist_ids` kwarg, but no caller passes `artist_ids` and fuzzy search does not need this change. It is unrelated churn in an already XL PR.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated fixes or refactors into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 295,
+   "explanation": "The rewrite of the \" - \" artist/title block here and in tracks.py changes nothing in behaviour. It also deletes the existing comment '# handle combined artist + title search' and adds a stray blank line in tracks.py, so it is unrelated churn.",
+   "principle": "Keep pull requests small and single-purpose; respect existing comments and don't remove them unless needed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5048,
+   "explanation": "The relation clause filters on `artist_id = :id` and also requires that artist's own `search_name` to match its own name. That second check is always true, so it adds an FTS subquery per artist for nothing.",
+   "principle": "Prefer the simplest solution that works.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5148,
+   "explanation": "`_fuzzy_search_filter_parts` always requires a provider mapping with `in_library = 1`. Genres have no provider mappings, so the fuzzy and number-fallback queries that library genre searches now run can never return anything.",
+   "principle": "Prefer the simplest solution that works; don't add code paths that cannot have any effect.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 945,
+   "explanation": "The new public `search_library_items`, which `filesystem_local` also calls, has a one-line docstring with no `:param:` entries for `search_query`, `limit` and `provider_filter`. The new public helpers `fuzzy_search_clause` and `fuzzy_search_items` describe internals (RapidFuzz, trigram overlap) instead of what a caller needs.",
+   "principle": "Write Sphinx-style docstrings with `:param:` syntax that are aimed at the caller, not at internals.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8874-push-969eae4688dc",
+ "seconds": 580.088125862,
+ "credits": 200.49304
+}
