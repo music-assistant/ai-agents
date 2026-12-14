@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "97a05b75cfca5d0d41087296ba84627018382c69",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/item/ChapterGridKeyTest.kt",
+   "line": 9,
+   "explanation": "These tests only check that prefix plus index gives distinct strings. The `positions` list is never passed to the code under test, so the tests would pass even if `ChaptersTabContent` still used `chapter.position` as the key.",
+   "fix": "Drop the test, or have it build keys from a chapter list with repeated positions the same way `ChaptersTabContent` does."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsScreen.kt",
+   "line": 1391,
+   "explanation": "When chapter positions repeat, `isResumePoint` and `onChapterClick` still use `chapter.position`. Several rows can show as the resume point, and tapping one can seek to a chapter with the same position from the other provider mapping. This is not a crash, and the same handling existed before this PR.",
+   "fix": null
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The key prefix is private, and `chapterGridKey` is used only by `ChaptersTabContent` and its test. No scroll or lookup code depends on position-based keys, so switching to index keys is safe.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsScreen.kt",
+   "line": 1657
+  }
+ ],
+ "unread": [],
+ "summary": "A small, correct fix: keying chapter rows by list index stops the duplicate-key crash. Only minor points: the test doesn't really cover the change, and repeated positions are still used for resume and click.",
+ "request_id": "mobile-app-1568-push-97a05b75cfca",
+ "seconds": 20.573870744999994,
+ "credits": 11.82856
+}
