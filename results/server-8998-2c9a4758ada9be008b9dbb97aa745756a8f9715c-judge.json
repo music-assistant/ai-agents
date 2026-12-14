@@ -1,0 +1,71 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2c9a4758ada9be008b9dbb97aa745756a8f9715c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The maintainer already decided against this in review-4911555885. A home theater set plays on all of its speakers or none, so it can't play before the slow speaker answers anyway. Power still waits at most the 10-second timeout.",
+    "file": "music_assistant/providers/airplay/control_player.py",
+    "line": 315
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The timeout path is only a suppressed TimeoutError and a recheck, which fails with the same PlayerCommandFailed that the tests for failed and cancelled passes cover. An extra test would be nice to have, but the path is not a real risk.",
+    "file": "music_assistant/providers/airplay/control_player.py",
+    "line": 314
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Power commands may wait for a slow or unreachable speaker of a home theater set even when Companion is ready. The maintainer decided not to change this.",
+    "raised_by": [
+     "review-4911555885"
+    ],
+    "settled_by": [
+     "review-4911555885"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7695422227",
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This PR lets an AirPlay power command wait up to 10 seconds for a control connection that is still being made. Before, starting playback on an Apple TV right after a restart failed with \"Power control is unavailable\". The idle flag now handles forced reconnects and dropped channels correctly. Tests cover waiting, failing straight away, reconnects and failed or cancelled passes, and the fix was checked on a real Apple TV 4K in the end-to-end lab.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Apple TV with a Companion pairing",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "This bug fix lets Apple TV power commands wait for a control connection that is still being made, and it was verified on real hardware. The one remaining finding is minor, so it is almost ready."
+ },
+ "request_id": "server-8998-push-2c9a4758ada9",
+ "seconds": 28.432691651,
+ "credits": 25.83404
+}
