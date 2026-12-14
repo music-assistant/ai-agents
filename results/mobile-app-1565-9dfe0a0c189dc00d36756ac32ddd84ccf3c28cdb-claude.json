@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9dfe0a0c189dc00d36756ac32ddd84ccf3c28cdb",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/build.gradle.kts",
+   "line": 47,
+   "explanation": "The ComposeApp iOS framework does not `export(project(\":client\"))`. Kotlin/Native gives types from a non-exported dependency a module prefix in Objective-C and Swift, so the Swift references to `QueueOption` (CarPlayContentManager.swift:141), `RepeatMode` (NowPlayingCoordinator.swift:384) and `ServerAiRadioStation` (CarPlayContentManager.swift:156) are likely to stop resolving, which would break the iOS app build.",
+   "fix": "Add `export(project(\":client\"))` to the `binaries.framework` block, then confirm with the iOS simulator build."
+  },
+  {
+   "severity": "problem",
+   "file": "client/build.gradle.kts",
+   "line": 25,
+   "explanation": "`:client` now has the iOS targets, the ktor-client-webrtc dependency and the WebRTC tests, including `WebRTCDiagnosticsIosTest`. It lacks the WebRTC.xcframework linker options and the copy task that `composeApp` sets up for its iOS test executables, so `./gradlew iosSimulatorArm64Test` in iOS CI will probably fail to link or load `:client`'s tests.",
+   "fix": "Copy the `TestExecutable` `linkerOpts(\"-F\u2026/WebRTC.xcframework/<slice>\")` and the `copyWebRtcFor*Tests` task from composeApp/build.gradle.kts into `:client`."
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/WebRTCConnectionManager.kt",
+   "line": 57,
+   "explanation": "The usage example in the KDoc still shows the old two-argument constructor `WebRTCConnectionManager(signalingClient, scope)`.",
+   "fix": "Add `webRtcClient` to the example."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/project-structure.md",
+   "line": 14,
+   "explanation": "The module table, the package layout and the test commands don't list the new `:client` module. The api/, webrtc/ and server-DTO packages are still described under composeApp.",
+   "fix": "Add a `client` row and its test command, e.g. `./gradlew :client:testAndroidHostTest`."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/SortConfig.kt",
+   "line": 9,
+   "explanation": "Several new comments only record where code moved: here, in MediaTypeStringResource.kt, in ArtworkRequest.kt and on `Request.Metadata`. They describe the refactor, not the current code.",
+   "fix": "Drop the move notes. Keep at most a one-line pointer where it helps."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The `KtorServiceClient` constructor now takes injected dependencies. It is built in only one place, the default `serviceClientConstructor`, and tests use `FakeServiceClient`.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 119
+  },
+  {
+   "fact": "The new `get<WebRtcClient>()` and `get(named(\"webrtcHttpClient\"))` resolve because both platform modules bind `WebRtcClient` and webrtcModule binds the named client.",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/di/AndroidModule.kt",
+   "line": 50
+  },
+  {
+   "fact": "Every caller of the removed `Request` factories (`Playlist.create`, `Library.markPlayed`/`markUnplayed`, `Metadata.getTrackLyrics`) now imports the matching extension from `io.music_assistant.client.data`.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/viewmodel/ActionsViewModel.kt",
+   "line": 10
+  },
+  {
+   "fact": "No code in composeApp or androidApp uses a declaration that is still `internal` in `:client`. The symbols used across the boundary (`ConnectionLostException`, `LABEL_ROUTED_CHANNELS_SCHEMA`, `Scope.ALL`, the `DataChannelWrapper` constructor) were made public.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 4
+  }
+ ],
+ "unread": [],
+ "summary": "The `:client` split is clean at the Kotlin level, but the iOS framework likely no longer shows the moved types to Swift under their old names, and `:client`'s iOS tests lack the WebRTC linker setup. There are also a few small doc and comment points.",
+ "request_id": "mobile-app-1565-push-9dfe0a0c189d",
+ "seconds": 181.18494718299996,
+ "credits": 122.66054
+}
