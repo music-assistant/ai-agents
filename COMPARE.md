@@ -1,9 +1,9 @@
-# Compare, 2026-12-14 16:23 UTC
+# Compare, 2026-12-14 17:20 UTC
 
-- PRs compared: 61
+- PRs compared: 62
 - Carried over: 4
-- Verdicts agreeing: 37, differing: 20
-- Statuses agreeing: 32, differing: 25
+- Verdicts agreeing: 39, differing: 19
+- Statuses agreeing: 32, differing: 26
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -41,18 +41,18 @@
 | frontend#3333 | attention_since | 2026-11-25T07:05:10Z | - |
 | frontend#3553 | badges | - | first-time contributor |
 | frontend#3610 | badges | maintainer merges | - |
-| frontend#3620 | verdict | ready to merge | not ready yet |
+| frontend#3620 | verdict | ready to merge | almost ready |
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | 2026-12-14T16:21:50Z |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
 | frontend#3639 | badges | reviewed on Actions | - |
-| frontend#3640 | verdict | ready to merge | - |
-| frontend#3640 | size | M | L |
-| frontend#3640 | reviewed_head_sha | 466e8e252c6148c29c86f0efaf53e9737c10f26b | - |
-| frontend#3640 | badges | auto approved on Actions | not reviewed on this head |
+| frontend#3640 | badges | approved before latest changes, reviewed on Actions | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1548 | badges | maintainer change request open | - |
+| mobile-app#1565 | status | waiting for author | needs maintainer attention |
+| mobile-app#1565 | attention_since | - | 2026-12-14T16:59:15Z |
+| mobile-app#1565 | badges | CI compile failing, reviewed on Actions | - |
 | server#5928 | verdict | almost ready | not ready yet |
 | server#5928 | status | needs maintainer attention | waiting for author |
 | server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
@@ -150,7 +150,6 @@
 
 ## Only in the routine
 
-- mobile-app#1459
 
 ## Only here
 
@@ -163,7 +162,6 @@
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1538
-- mobile-app#1565
 - models#497
 - models#498
 - models#499
@@ -261,3 +259,4 @@
 - server#8984
 - server#8986
 - server#8999
+- server#9000
