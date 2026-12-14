@@ -1,13 +1,14 @@
-# Compare, 2026-12-14 01:28 UTC
+# Compare, 2026-12-14 02:28 UTC
 
-- PRs compared: 65
+- PRs compared: 68
 - Carried over: 4
-- Verdicts agreeing: 43, differing: 18
-- Statuses agreeing: 33, differing: 28
+- Verdicts agreeing: 45, differing: 19
+- Statuses agreeing: 36, differing: 28
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
 | aioslimproto#626 | badges | author answered scope question, scope question for author | - |
+| aioslimproto#642 | badges | maintainer merges, reviewed on Actions | - |
 | client#385 | badges | maintainer merges | - |
 | frontend#2615 | verdict | ready to merge | not ready yet |
 | frontend#2615 | status | needs maintainer attention | waiting for author |
@@ -43,6 +44,9 @@
 | frontend#3620 | status | needs maintainer attention | waiting for author |
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | - |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
+| frontend#3636 | verdict | not ready yet | almost ready |
+| frontend#3636 | reviewed_head_sha | e5ffaf45a32b9451ab166cad8c4bbfd0f059c51e | ba4ae651d826e128e3e5590108b73b76c2950b34 |
+| frontend#3636 | badges | approval not given: XL, author is a maintainer and a problem is open, reviewed on Actions | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -141,6 +145,7 @@
 | server#8970 | status | needs maintainer attention | waiting for author |
 | server#8970 | attention_since | 2026-12-13T17:52:30Z | - |
 | server#8970 | badges | needs real-device test | - |
+| server#8991 | badges | reviewed on Actions | - |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -156,11 +161,9 @@
 
 ## Only in the routine
 
-- server#8989
 
 ## Only here
 
-- aioslimproto#642
 - aioslimproto#643
 - aioslimproto#644
 - frontend#3369
@@ -168,7 +171,6 @@
 - frontend#3622
 - frontend#3628
 - frontend#3635
-- frontend#3636
 - frontend#3637
 - home-assistant-addon#52
 - local-audio-addon#71
@@ -275,4 +277,4 @@
 - server#8983
 - server#8984
 - server#8986
-- server#8991
+- server#8992
