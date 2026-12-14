@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "527cd661ace173cca872fa42f014e38c2c893830",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`SlimCLICommand.language`, `_handle_command`, `_process_cometd_messages` and `_handle_pipelined_cometd_request` all add the new value as a trailing argument with the default \"\". Existing callers, such as the subscription reruns at lines 1501, 1505 and 1608 and the tests that call `_handle_command` directly, keep working unchanged.",
+   "file": "aioslimproto/cli.py",
+   "line": 893
+  },
+  {
+   "fact": "`_PipelinedCometDParser` now calls `on_request(body, language)`. Its only creator binds `_handle_pipelined_cometd_request` with a partial of client and address, so the body and language land on the third and fourth parameters.",
+   "file": "aioslimproto/cli.py",
+   "line": 826
+  },
+  {
+   "fact": "The language is read from the client before the command task is scheduled. `_process_cometd_messages` updates `client.language` before it dispatches each message, so back-to-back requests in different languages each keep their own. This resolves the race the maintainer reported.",
+   "file": "aioslimproto/cli.py",
+   "line": 863
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. Both points the maintainer raised are fixed: requests sent on an open stream now pass on their own Accept-Language, and each command takes its language before it is scheduled. The ID-less request test now uses `command_handler`, as requested.",
+ "request_id": "aioslimproto-644-push-527cd661ace1",
+ "seconds": 66.53606230599999,
+ "credits": 33.94792
+}
