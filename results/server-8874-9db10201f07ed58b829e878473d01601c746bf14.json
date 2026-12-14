@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "9db10201f07ed58b829e878473d01601c746bf14",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 987,
+   "explanation": "The early return can exceed the requested per-type limit because TracksController.library_items appends up to another full page of artist matches to its title matches. This also regresses filesystem searches, which previously queried with a single limit; return exact_items[:limit]."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 961,
+   "explanation": "Resolving artists through their own in-library listing excludes artists credited on library tracks or albums whose artist mappings are not themselves in-library. Consequently, a typo in the title of an otherwise valid artist-title search cannot be recovered by the literal fallback; resolve artists through eligible related items instead."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5083,
+   "explanation": "Compound searches unconditionally expand number variants for both tracks and albums, even when literal matches exist. Apply the same album-only, no-literal-results condition used by the standalone title search, including when enabling number normalization for scoring."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5153,
+   "explanation": "The fuzzy candidate filter always requires an in-library provider mapping, but genres have no provider mappings. Every genre search with room remaining therefore executes a fuzzy lookup that cannot return anything; skip this path for genres or use their genre-specific listing conditions throughout candidate selection and hydration."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 312,
+   "explanation": "Adding adjacent number words together misinterprets common spoken artist names: 'three six mafia' becomes '9 mafia' rather than '36 mafia', and 'five five five' becomes '15'. Preserve digit-by-digit pronunciations as a bounded alternative rather than treating every sequence as a cardinal number."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3250,
+   "explanation": "Neither caller of the localized genre/playlist fallback supplies artist_ids, and removing it contradicts the method's contract to forward controller-specific filters unchanged. Remove this unrelated special case."
+  }
+ ],
+ "request_id": "server-8874-push-9db10201f07e",
+ "seconds": 38.62298140499999,
+ "credits": 91.20252
+}
