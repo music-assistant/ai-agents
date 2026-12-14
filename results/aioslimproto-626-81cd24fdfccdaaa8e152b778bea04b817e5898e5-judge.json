@@ -7,13 +7,14 @@
    {
     "ids": [
      "A1",
-     "C4"
+     "B4",
+     "C1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The `restore_alarm` docstring says the alarm survives a server restart, but `_alarms` is only kept in memory. The alarm docstrings also describe internals. This is a docstring-only issue.",
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "`SlimServer._alarms` is only kept in memory, so the alarm survives a reconnect inside the same process but not a server restart. The `restore_alarm` docstring still says it survives a restart, so a host that trusts it won't set the alarm again and the next status disarms the player. The host can still call `set_alarm()` on `PLAYER_CONNECTED`, and that sends a PLAYER_UPDATED with the alarm set. So this isn't critical, but the docstring needs fixing and should tell the caller what to do rather than describe internals.",
     "file": "aioslimproto/client.py",
-    "line": 632
+    "line": 637
    },
    {
     "ids": [
@@ -21,66 +22,57 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The reconnect point was decided as fixed on an earlier head. After a process restart the host runs in the same process and has to set its alarms again anyway, and the next set_alarm pushes a fresh status. What's left is the misleading docstring.",
+    "reason": "This branch only runs when a client is still registered but `connected` is False. The reader's EOF path sets `_connected = False` and fires PLAYER_DISCONNECTED in the same step, so the alarm is saved there. A half-open socket that is still connected goes to the duplicate branch instead. The only way in is a host calling `disconnect()` on a registered client, which is rare. Taking `existing.alarm` there would still be a cheap improvement.",
     "file": "aioslimproto/server.py",
-    "line": 98
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "A registered client that is no longer connected only exists after something outside the reader calls `disconnect()`. A normal EOF sets `_connected=False` and fires PLAYER_DISCONNECTED in the same step, which stores the alarm. The path is narrow, though copying `existing.alarm` there would be cheap.",
-    "file": "aioslimproto/server.py",
-    "line": 238
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "A maintainer already raised the scope question (issue-7449580545) and said he is fine with making the library complete. The change is inert unless `set_alarm` is called. The scope call is left to the maintainer and isn't raised again.",
-    "file": "aioslimproto/client.py",
-    "line": 571
-   },
-   {
-    "ids": [
-     "C3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "`result` already holds `alarm_fields()` from line 988, so spreading it again is redundant, and the 'last' comment is wrong because count, offset and other keys follow it.",
-    "file": "aioslimproto/cli.py",
-    "line": 1012
+    "line": 240
    },
    {
     "ids": [
      "B2"
     ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The library already serves SqueezePlay players through cometd and the menu status, which used to hardcode the alarm keys. The new code only fills in keys that were already there. Whether the library should carry this at all is the scope question the maintainer already asked on the PR, and it is tracked as an open point.",
+    "file": "aioslimproto/cli.py",
+    "line": 1046
+   },
+   {
+    "ids": [
+     "B3"
+    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A past `next_at` isn't rejected. The docstring states the precondition and the player just ignores the alarm, so the impact is small.",
+    "reason": "`result` already holds `player.alarm_fields()` from line 1021, so spreading it again in the menu branch changes nothing, and the 'last' comment is wrong because other keys follow it.",
+    "file": "aioslimproto/cli.py",
+    "line": 1045
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring says `next_at` must be in the future, but `set_alarm` never checks it. That only matters when a caller passes a wrong value.",
     "file": "aioslimproto/client.py",
-    "line": 571
+    "line": 596
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Alarm is lost when a player reconnects; document it or carry it over in server.py.",
+    "point": "A reconnect creates a new client with no alarm, and the next status disarms the player. Document this, or carry the alarm over to the new client.",
     "raised_by": [
      "pullreview-5966510940",
      "review-4621983374"
     ],
     "settled_by": [
+     "issue-7239161130",
      "issue-7239278366"
     ],
     "status": "addressed"
    },
    {
-    "point": "The `Verify` check needs the `new-feature` label, which the author can't add.",
+    "point": "The PR needs the `new-feature` label for the Verify check.",
     "raised_by": [
      "issue-7239247167"
     ],
@@ -88,9 +80,17 @@
     "status": "addressed"
    },
    {
-    "point": "Music Assistant has no alarm support, so what is the intention of adding this to the library?",
+    "point": "Music Assistant has no alarm support, so what is this for, given that MA can't use it?",
     "raised_by": [
      "issue-7449580545"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A squeezelite provider fork could use set_alarm()/clear_alarm(), so please don't close the PR for lack of a user. The device-side test result is still to come.",
+    "raised_by": [
+     "issue-7684403221"
     ],
     "settled_by": [],
     "status": "open"
@@ -105,8 +105,15 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @PeterPablo! This review covers the changes since the last one. The PR lets a host set the alarm a SqueezePlay player keeps itself, through `set_alarm()` and `clear_alarm()` on `SlimClient`. Both status answers report the alarm, and the server carries it over when a player reconnects. With no alarm set, the status answers stay as they were. No earlier requested changes were open, and the code looks good.\n\n**Requested changes**\n\nNone. @marcelveldt asked whether this belongs in the library, since Music Assistant itself has no alarms. A maintainer will take it from here.",
-  "inline": [],
+  "review": "Thanks @PeterPablo! This lets a host set the alarm that a SqueezePlay player keeps itself. It adds `set_alarm()`/`clear_alarm()`, puts the alarm keys in both status answers and keeps the alarm across a reconnect in `server.py`. It's tidy and well tested, and with no alarm set the answers are unchanged. One docstring is misleading. Marcel's question about whether this belongs in the library is still open for the maintainers to decide.\n\n**Requested changes**\n\n1. [PROBLEM] The `restore_alarm` docstring (`aioslimproto/client.py`, around the 'Wi-Fi drop or a server restart' line) says the alarm survives a server restart. `SlimServer._alarms` is only kept in memory, so after a restart the first status sends `alarm_state: \"none\"` and disarms the player, unless the host calls `set_alarm()` again. Please drop the restart claim and tell callers to set the alarm again on `PLAYER_CONNECTED` after a restart. Keep these docstrings to what a caller needs ([project standard](https://github.com/music-assistant/server/pull/3387#discussion_r3011674453)).",
+  "inline": [
+   {
+    "file": "aioslimproto/client.py",
+    "line": 628,
+    "body": "[PROBLEM] The server keeps the alarm only in memory (`SlimServer._alarms`), so it doesn't survive a server restart. The first status after a restart disarms the player unless the host calls `set_alarm()` again. Please drop the restart claim here and tell callers to set the alarm again on `PLAYER_CONNECTED` after a restart.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -121,9 +128,9 @@
     "draft": null
    }
   },
-  "summary": "The code has only minor findings and no requested changes. A maintainer still has to answer the open question of whether the library should carry an alarm feature that Music Assistant doesn't use."
+  "summary": "One problem: the restore_alarm docstring says the alarm survives a server restart, but the server keeps it only in memory. The maintainer's question about whether the library should carry this feature is still open."
  },
- "request_id": "aioslimproto-626-push-81cd24fdfccd",
- "seconds": 127.74734176699997,
- "credits": 51.19586
+ "request_id": "aioslimproto-626-refresh-81cd24fdfccd-2612140117",
+ "seconds": 181.107744573,
+ "credits": 64.37132
 }
