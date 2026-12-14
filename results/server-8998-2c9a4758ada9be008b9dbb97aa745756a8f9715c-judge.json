@@ -6,29 +6,29 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on the PR and declined by a maintainer: the wait only runs past the Companion connect when a speaker of the set doesn't answer, and a home theater set plays on all its speakers or not at all, so playback couldn't start anyway. The connection pass gathers all three channels together.",
+    "reason": "The maintainer declined this on purpose: a set plays on all its speakers or none, so it couldn't play sooner anyway. The speaker connection also gives up after 10 s and power() checks again after its wait.",
     "file": "music_assistant/providers/airplay/control_player.py",
-    "line": 601
+    "line": 315
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The timeout path is a plain suppressed wait_for on an Event followed by a recheck. Cancelling the wait doesn't touch the connection task, so the risk is low. The success, immediate-fail, reconnect, dropped-channel and failed/cancelled cases are all tested.",
-    "file": "music_assistant/providers/airplay/control_player.py",
-    "line": 315
+    "reason": "The timeout path is a plain wait_for with suppress, then the same check as before. Tests already cover success, failure, cancellation, reconnect and dropped-channel paths, so a timeout-only test is a nice-to-have.",
+    "file": "tests/providers/airplay/test_control_player.py",
+    "line": 302
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Waiver: power commands may wait for the whole connection pass (including a slow speaker of the set) rather than waking as soon as Companion is ready.",
+    "point": "Waiver: power() may wait for a slow or unreachable speaker of the set as well as for the Companion connection; the maintainer won't add an earlier wake-up for it.",
     "raised_by": [
      "review-4911555885"
     ],
@@ -41,12 +41,13 @@
   "hardware": {
    "needed": true,
    "evidence": [
-    "issue-7695422227"
+    "issue-7695422227",
+    "body"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR lets an AirPlay power command wait up to 10 seconds for a control connection that is still being made. Before, starting playback on an Apple TV right after a restart failed with \"Power control is unavailable\". Without a connection attempt in progress, the command still fails straight away. The idle flag handles forced reconnects and dropped channels. Tests cover the main paths, and the fix passed the end-to-end lab on a real Apple TV 4K.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR lets an AirPlay power command wait up to 10 seconds for a control connection that is still being made, and use it once it is ready. Before, starting playback on an Apple TV right after a restart failed with \"Power control is unavailable\". The idle flag handles forced reconnects and dropped channels correctly. Without a connection being made, the command still fails right away. Tests cover these cases, and the fix passed on a real Apple TV 4K in the end-to-end lab.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -62,9 +63,9 @@
     "draft": null
    }
   },
-  "summary": "A small AirPlay bug fix that lets power commands wait for an in-progress control connection; no problems remain, and it was verified on a real Apple TV."
+  "summary": "A bug fix for Apple TV power control right after a restart, confirmed on real hardware. No changes requested; the speaker-delay point was waived by the maintainer."
  },
- "request_id": "server-8998-issue-7696247288",
- "seconds": 42.27261331,
- "credits": 24.16466
+ "request_id": "server-8998-refresh-2c9a4758ada9-2612141104",
+ "seconds": 43.577611577,
+ "credits": 30.41104
 }
