@@ -188,7 +188,7 @@ def test_every_steps_env_is_the_one_listed():
         "check": {**GIVEN, "SUPPORT_SCRIPTS_SHA": "${{ vars.SUPPORT_SCRIPTS_SHA }}"},
         # Only what support_gather reads: the other inputs are act's to check
         "gather": {"REQUEST": "${{ inputs.request }}", "READ_TOKEN": "${{ github.token }}", "GH_MODELS_TOKEN": "${{ secrets.GH_MODELS_TOKEN }}",
-                   "SUPPORT_SCRIPTS": SUPPORT_SCRIPTS, "WRITER_MODEL": "${{ vars.WRITER_MODEL }}", "GPT_MODEL": "${{ vars.GPT_MODEL }}"},
+                   "SUPPORT_SCRIPTS": SUPPORT_SCRIPTS, "WRITER_MODEL": "${{ vars.WRITER_MODEL }}", "SUPPORT_CHECK_MODEL": "${{ vars.SUPPORT_CHECK_MODEL }}"},
         "write": {"IMAGE_TAG": "${{ steps.sandbox.outputs.image-tag }}", "COPILOT_GITHUB_TOKEN": "${{ secrets.COPILOT_GITHUB_TOKEN }}"},
         "copy": {"WRITE": "${{ steps.gather.outputs.write }}"},
         "Say what happened": {"OUTCOMES": outcomes, "STARTED": "${{ steps.check.outputs.at }}", "FOLDERS": "${{ steps.folders.outputs.at }}",

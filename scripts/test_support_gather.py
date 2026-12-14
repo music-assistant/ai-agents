@@ -54,7 +54,7 @@ def fake(monkeypatch, tmp_path, server):
     is checked against the hosts gather may reach, and git fetches the server from a folder."""
     monkeypatch.setenv("GITHUB_REPOSITORY", TRIAGE)
     monkeypatch.setenv("WRITER_MODEL", "claude-opus-5.5")
-    monkeypatch.setenv("GPT_MODEL", "gpt-sol-6.1")
+    monkeypatch.setenv("SUPPORT_CHECK_MODEL", "gpt-sol-6.1")
     monkeypatch.setattr(respond_gather, "HOST", server.folder.parent.parent.as_uri())
     monkeypatch.setattr(respond_gather, "GIT", [word.replace("protocol.https.allow", "protocol.file.allow") for word in respond_gather.GIT])
     monkeypatch.setattr(respond_gather, "WAITS", (0, 0))
@@ -273,7 +273,7 @@ def test_the_box_names_the_writer_and_the_check_models(fake):
     assert read(fake, "model.txt") == "claude-opus-5.5" and read(fake, "check-model.txt") == "gpt-sol-6.1"
 
 
-@pytest.mark.parametrize("variable", ["WRITER_MODEL", "GPT_MODEL"])
+@pytest.mark.parametrize("variable", ["WRITER_MODEL", "SUPPORT_CHECK_MODEL"])
 @pytest.mark.parametrize("name", ["", "-rf", "opus 5.5", "opus;id", "../x"])
 def test_a_model_that_isnt_a_models_name_fails_gather(fake, variable, name):
     fake.mp.setenv(variable, name)

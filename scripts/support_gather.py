@@ -14,7 +14,7 @@ Environment:
                      ranked on words
   SUPPORT_SCRIPTS    the folder that holds support's ma_triage
   WRITER_MODEL       the writer's model, for the box's model.txt
-  GPT_MODEL          the check's model, for the box's check-model.txt
+  SUPPORT_CHECK_MODEL  the check's model, for the box's check-model.txt
   GITHUB_REPOSITORY  this repo (music-assistant/pr-triage)
   BOT_BOX            the box, an empty folder
   GATHERED           the file for what act needs; not in the box
@@ -80,9 +80,9 @@ MAX_EDITS = 20_000  # characters of edits.md
 def gather(request, box, token, models_token):
     """Fill the box for a request, and return what act needs. With write false (the issue is closed, muted, skipped or a translation)
     the box stays empty."""
-    models = {name: os.environ[env] for name, env in (("model.txt", "WRITER_MODEL"), ("check-model.txt", "GPT_MODEL"))}
+    models = {name: os.environ[env] for name, env in (("model.txt", "WRITER_MODEL"), ("check-model.txt", "SUPPORT_CHECK_MODEL"))}
     if not all(re.fullmatch(MODEL, model, re.A) for model in models.values()):
-        raise RuntimeError("WRITER_MODEL or GPT_MODEL isn't a model's name")
+        raise RuntimeError("WRITER_MODEL or SUPPORT_CHECK_MODEL isn't a model's name")
     ma = load_ma_triage()
     triage, number = os.environ["GITHUB_REPOSITORY"], request["issue"]
     issue = rg.api("GET", f"repos/{pr.ORG}/{REPO}/issues/{number}", token)
