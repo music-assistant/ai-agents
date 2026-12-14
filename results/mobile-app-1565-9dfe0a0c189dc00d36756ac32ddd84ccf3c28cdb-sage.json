@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9dfe0a0c189dc00d36756ac32ddd84ccf3c28cdb",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 125,
+   "explanation": "Before this PR, `PeerConnectionWrapper` got the Ktor `WebRtcClient` from Koin only when a WebRTC connection was made. Now `get()` builds it when the `ServiceClient` singleton is created, which happens at startup through the eager `ConnectionManager`. Every user now pays to start the native WebRTC engine, even on a direct connection. A PR described as a module split should not quietly change startup behaviour; passing a provider (`() -> WebRtcClient`) would keep it lazy.",
+   "principle": "MUST keep pull requests small and single-purpose; unrelated behavioural changes should not slip into a refactor PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/WebRTCConnectionManager.kt",
+   "line": 57,
+   "explanation": "The usage example in the class KDoc still shows `WebRTCConnectionManager(signalingClient, scope)`. The PR added a leading `webRtcClient` parameter, so the example now shows a call that no longer exists.",
+   "principle": "MUST write caller-facing docstrings that describe the current behaviour.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/SortConfig.kt",
+   "line": 9,
+   "explanation": "This comment records where `SortField`/`SortOption` moved and that no import is needed. It describes the refactor, not the code in this file. The same kind of move-note was added in `ArtworkRequest.kt:11`, `MediaTypeStringResource.kt:14` and `Request.kt:1047`.",
+   "principle": "Comments describe current behaviour, never change history; comment only complex blocks.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/RequestClientExtensions.kt",
+   "line": 15,
+   "explanation": "This is meant as a file-level comment, but it is a `/** */` KDoc block directly above `Request.Playlist.create`, so it becomes that function's docstring. It also explains the module split instead of telling the caller what the function does. A plain `//` comment, or one line per function, would fix both.",
+   "principle": "MUST write caller-facing docstrings (what the method does, not its internals).",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "settings.gradle.kts",
+   "line": 51,
+   "explanation": "This adds the `:client` module and moves `api/`, `webrtc/` and the server DTOs into it. The repo's own instructions in `.claude/project-structure.md` (module table and package tree) and `.claude/project.md` (test commands) still list them under `composeApp` and say nothing of `:client:testAndroidHostTest`. Agents following those instructions will look in the wrong place and skip the moved tests.",
+   "principle": "Review against the repository's own CLAUDE.md instructions and keep them accurate.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/main/CLAUDE.md"
+  }
+ ],
+ "request_id": "mobile-app-1565-push-9dfe0a0c189d",
+ "seconds": 281.335401543,
+ "credits": 162.82464
+}
