@@ -1,9 +1,9 @@
-# Compare, 2026-12-14 07:32 UTC
+# Compare, 2026-12-14 08:28 UTC
 
-- PRs compared: 69
+- PRs compared: 66
 - Carried over: 4
-- Verdicts agreeing: 44, differing: 21
-- Statuses agreeing: 33, differing: 32
+- Verdicts agreeing: 39, differing: 23
+- Statuses agreeing: 31, differing: 31
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -121,18 +121,13 @@
 | server#8786 | badges | board question, open maintainer point | - |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | - |
-| server#8874 | verdict | almost ready | - |
-| server#8874 | status | waiting for author | needs maintainer attention |
-| server#8874 | reviewed_head_sha | 4bec937b78e60cd259dabf3b2b5bf7a5097bb4c8 | - |
-| server#8874 | attention_since | - | 2026-12-14T07:07:59Z |
-| server#8874 | badges | - | not reviewed on this head, review failed on Actions |
+| server#8874 | verdict | almost ready | not ready yet |
+| server#8874 | reviewed_head_sha | 4bec937b78e60cd259dabf3b2b5bf7a5097bb4c8 | 488f9ec86a951a919452b1bd09b1aa75088d94e4 |
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
 | server#8908 | status | needs maintainer attention | waiting for author |
 | server#8908 | attention_since | 2026-12-11T16:04:23Z | - |
 | server#8908 | badges | hardware: no-position case untested | - |
-| server#8911 | badges | unresolved conversations? | - |
-| server#8912 | badges | maintainer merges | first-time contributor |
 | server#8913 | verdict | ready to merge | almost ready |
 | server#8913 | status | needs maintainer attention | waiting for author |
 | server#8913 | attention_since | 2026-12-11T17:33:15Z | - |
@@ -144,15 +139,19 @@
 | server#8925 | badges | first-time contributor, needs maintainer approval, reviewed on Actions | - |
 | server#8926 | badges | first-time contributor | - |
 | server#8961 | size | S | M |
-| server#8961 | badges | - | first-time contributor |
-| server#8967 | attention_since | 2026-12-13T19:19:21Z | 2026-12-13T17:56:36Z |
+| server#8961 | badges | - | first-time contributor, maintainer approved |
+| server#8967 | verdict | ready to merge | - |
+| server#8967 | status | needs maintainer attention | - |
+| server#8967 | reviewed_head_sha | bc47ddc455e33bfd29629dce4488f0101e55cc7f | - |
+| server#8967 | attention_since | 2026-12-13T19:19:21Z | - |
 | server#8967 | badges | maintainer merges | - |
+| server#8968 | verdict | ready to merge | - |
+| server#8968 | status | needs maintainer attention | - |
+| server#8968 | reviewed_head_sha | 28b8bde5bc051e7aa335cbf9ee9a648ce72a12cd | - |
+| server#8968 | attention_since | 2026-12-13T18:45:43Z | - |
 | server#8968 | badges | S, reviewed on Actions | - |
-| server#8969 | status | needs maintainer attention | waiting for author |
-| server#8969 | attention_since | 2026-12-13T17:52:25Z | - |
-| server#8969 | badges | needs real-device test | - |
-| server#8970 | status | needs maintainer attention | waiting for author |
-| server#8970 | attention_since | 2026-12-13T17:52:30Z | - |
+| server#8970 | reviewed_head_sha | 9164afbb667c59b26c02b9cb0fad0a4a3deac57a | 01cd067fe2dd338c18d4d8cdb7321069a2532cac |
+| server#8970 | attention_since | 2026-12-13T17:52:30Z | 2026-12-14T08:14:36Z |
 | server#8970 | badges | needs real-device test | - |
 | server#8991 | badges | reviewed on Actions | - |
 | server#8993 | verdict | almost ready | ready to merge |
@@ -174,9 +173,13 @@
 
 ## Only in the routine
 
+- server#8911
+- server#8912
+- server#8969
 
 ## Only here
 
+- client#386
 - frontend#3369
 - frontend#3616
 - frontend#3622
@@ -285,3 +288,4 @@
 - server#8983
 - server#8984
 - server#8986
+- server#8995
