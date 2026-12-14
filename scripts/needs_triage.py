@@ -742,9 +742,12 @@ def main():
         for key, head in list(gate.get("given_up", {}).items()):  # the PR's head moved, or it closed
             if (heads.get(key) or {}).get("head") != head:
                 del gate["given_up"][key]
-        for kept in (gate.get("handled", {}), gate.get("held", {})):
-            for key in [key for key in kept if key not in heads]:  # closed PRs
-                del kept[key]
+        # A closed PR's cutoff stays as long as its ended refreshes do: if it opens again, they mustn't answer its news from then
+        handled = gate.get("handled", {})
+        for key in [key for key, at in handled.items() if key not in heads and parse_time(at) < NOW - refreshes.KEPT_FOR]:
+            del handled[key]
+        for key in [key for key in gate.get("held", {}) if key not in heads]:  # closed PRs
+            del gate["held"][key]
         for key, reasons in gate.get("held", {}).items():
             work[key] = sorted(set(work.get(key, [])) | set(reasons))
         if live:

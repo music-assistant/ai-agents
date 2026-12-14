@@ -733,11 +733,15 @@ def test_since_seeded_once(monkeypatch):
     first = gate.state["last_run_at"]
     gate.run(monkeypatch, triage="github")
     assert gate.gh.gate["since"] == first and gate.gh.gate["handled"] == {KEY: gate.gh.now.isoformat()}  # the push's start
-    gate.gh.gate["handled"]["server#99"] = first  # a PR that has closed since
+    gate.gh.gate["handled"]["server#99"] = gate.gh.now.isoformat()  # a PR that has closed since: kept a day, in case it opens again
     gate.gh.later(90)
     gate.state["last_run_at"] = gate.gh.now.isoformat()
     gate.run(monkeypatch, triage="github")
-    assert gate.gh.gate["since"] == first and set(gate.gh.gate["handled"]) == {KEY}
+    assert gate.gh.gate["since"] == first and set(gate.gh.gate["handled"]) == {KEY, "server#99"}
+    gate.gh.later(24 * 60)
+    gate.state["last_run_at"] = gate.gh.now.isoformat()
+    gate.run(monkeypatch, triage="github")
+    assert set(gate.gh.gate["handled"]) == {KEY}
 
 
 def test_cutoff_moves_with_each_started_push_or_refresh(monkeypatch):
@@ -762,6 +766,25 @@ def test_cutoff_moves_with_each_started_push_or_refresh(monkeypatch):
     assert len(gate.gh.review_dispatched) == 2
     gate.nodes[0]["comments"]["nodes"].append({"createdAt": (gate.gh.now - timedelta(minutes=5)).isoformat(), "author": PERSON})
     gate.run(monkeypatch, event="repository_dispatch", triage="github")  # one after it
+    assert [d["action"] for d in gate.gh.review_dispatched] == ["push", "refresh", "refresh"]
+
+
+def test_a_pr_that_closes_and_opens_again_gets_a_refresh_for_its_news(monkeypatch):
+    gate = Gate()
+    gate.run(monkeypatch, triage="github")
+    gate.end_push("done")
+    gate.state["prs"][KEY]["reviewed_head_sha"] = HEAD
+    gate.nodes[0]["comments"]["nodes"].append({"createdAt": (gate.gh.now + timedelta(minutes=10)).isoformat(), "author": PERSON})
+    gate.gh.later(20)
+    gate.run(monkeypatch, event="repository_dispatch", triage="github")
+    gate.gh.end_run(gate.gh.review_dispatched[-1]["request_id"], "done")
+    node = gate.nodes.pop(0)  # it closes
+    gate.gh.later(60)
+    gate.run(monkeypatch, event="repository_dispatch", triage="github")
+    gate.nodes.insert(0, node)  # and opens again, with a maintainer's comment
+    node["comments"]["nodes"].append({"createdAt": (gate.gh.now + timedelta(minutes=5)).isoformat(), "author": PERSON})
+    gate.gh.later(10)
+    gate.run(monkeypatch, event="repository_dispatch", triage="github")
     assert [d["action"] for d in gate.gh.review_dispatched] == ["push", "refresh", "refresh"]
 
 

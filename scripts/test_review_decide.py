@@ -139,6 +139,15 @@ def test_an_open_point_stays_open_and_an_unknown_comment_leaves_it_open():
     assert status_of(["issue-404"], ["issue-2"]) == "open"
 
 
+def test_a_point_only_the_author_raised_is_left_out():
+    points = [point(["issue-2"], [], "open"), point(["issue-1", "issue-2"], [], "open"), point(["issue-9"], [], "open")]
+    assert [p["raised_by"] for p in verify_points(points, TALK, TEAM, "author")] == [["issue-1", "issue-2"], ["issue-9"]]
+
+
+def test_a_team_member_authors_own_point_is_left_out_too():
+    assert verify_points([point(["issue-1"], [], "open")], TALK, TEAM, "marcelveldt") == []
+
+
 def test_verify_points_does_not_change_the_points_it_is_given():
     points = [point(["issue-1"], ["issue-2"])]
     verify_points(points, TALK, TEAM, "author")
