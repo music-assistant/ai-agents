@@ -101,7 +101,7 @@ def test_reminders_carry_the_note_and_skip_muted_and_team_waiting(fake):
     fake.comments[5].append(status(51, "reporter"))
     fake.comments[7].append(status(71, "release"))
     results = support_sweep.run(fake, {2})
-    assert results[1:4] == ["#2: muted, skipped", "#3: waiting on the Team, skipped", "#4: waiting on Bot-MArley, skipped"]
+    assert results[1:4] == ["#2: muted, skipped", "#3: waiting on the maintainers, skipped", "#4: waiting on Bot-MArley, skipped"]
     assert [number for number, _ in fake.posted] == [1, 5, 6, 7]
     messages = {1: config.REMINDER_1_MESSAGE, 5: config.REMINDER_2_MESSAGE.format(days=config.AUTO_CLOSE_DAYS), 6: config.AUTO_CLOSE_MESSAGE,
                 7: config.REMINDER_1_MESSAGE}
