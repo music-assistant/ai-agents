@@ -250,6 +250,16 @@ def test_unwritable_preview_does_not_retry_a_posted_review(gh, preview):
     assert entry(gh)["outcome"] == "done" and len(gh.posted) == 1
 
 
+@pytest.mark.parametrize("numbers,marked", [("1, 2", True), ("2", False), ("*", False), ("", False)])
+def test_live_act_marks_only_pilot_results_and_never_publishes(gh, monkeypatch, numbers, marked):
+    monkeypatch.setenv("SERVER_REVIEW_CHECKS", "live")
+    monkeypatch.setenv("SERVER_REVIEW_CHECK_PRS", numbers)
+    monkeypatch.setenv("GITHUB_RUN_ID", "123")
+    assert act(gh) == "done"
+    assert entry(gh).get("check") == ({"run": "123", "last": False, "earlier_open": False} if marked else None)
+    assert not any("check-runs" in call for call in gh.calls)
+
+
 # ---- the ten of the brief ----
 
 def test_a_run_started_again_after_posting_posts_nothing_twice(gh):

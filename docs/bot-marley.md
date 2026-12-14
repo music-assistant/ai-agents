@@ -189,6 +189,36 @@ match the PR number and current commit or issue number to its saved record.
 | Support reply missing | [Support router](../.github/workflows/support-router.yml): `support-wake` or every five minutes; [Support](../.github/workflows/support.yml) | `support-state`: `support.json`; `responses`: `responses/support-{n}.json` |
 | Support status stale | [Support daily](../.github/workflows/support-daily.yml): dashboard hourly at :15, sweep daily at 07:00 | Issue status comment, labels and `SUPPORT.md` on `main` |
 
+### Optional server review check
+
+`Bot-MArley / Review` reports review progress, not approval or CI. **Success**
+means no blocking review findings. **Neutral** means feedback, missing evidence
+or incomplete coverage; read the summary for the next step. A superseded
+review can be **cancelled**. Use the PR conversation for replies and rechecks.
+
+The [publisher](../.github/workflows/review-checks.yml) runs separately from
+Review, on start and completion and every 15 minutes for recovery. It reads
+the poller, gate and saved Act outcomes, not PR code or review artifacts.
+It records the current request, commit and check ID per PR in
+`review-checks.json` on `responses`. A publisher failure does not fail Review.
+
+To pilot it, use **Settings > Secrets and variables > Actions** in `pr-triage`:
+
+1. Leave `SERVER_REVIEW_CHECKS=dry-run` to preview the result in the Review
+   run summary without publishing anything. This mode needs no App key.
+2. For live operation, store the `bot-marley-checks` App's private key as the
+   Actions secret `MARLEY_CHECKS_PRIVATE_KEY`. Only the publisher requests a
+   token, restricted to Checks on `server`. Do not put the key in a variable.
+3. Set the variable `SERVER_REVIEW_CHECK_PRS` to 1-10 comma-separated PR
+   numbers without `#`. Set `SERVER_REVIEW_CHECKS=live` last. Only open,
+   non-draft PRs into `server:dev` qualify. Muted PRs and refreshes are excluded.
+   Keep the check optional in branch protection.
+4. Check **Server review checks** in Actions and the PR's **Checks** tab.
+   A manual run reconciles the pilot; it does not request another review.
+5. To stop, set `SERVER_REVIEW_CHECKS=drain` and run **Server review checks**
+   on `main`. After it succeeds, switch back to `dry-run` or remove the mode
+   variable. Disabling the workflow or removing the key first prevents cleanup.
+
 ### Who publishes the PR dashboard?
 
 **Deployment snapshot, 2026-12-14:** The repository listed `COMMANDS_BY`,

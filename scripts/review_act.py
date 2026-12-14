@@ -12,7 +12,7 @@ Environment:
   STATE_TOKEN         token with contents:write and actions:write on this repo
   GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
   REVIEWS_BY          "github"; anything else posts nothing
-  SERVER_REVIEW_CHECKS  "dry-run" previews the advisory server check in the Actions summary only
+  SERVER_REVIEW_CHECKS  "dry-run" previews in the Actions summary; "live" marks eligible results for the separate publisher
   TRIAGE_BY           "shadow" adds what the hourly routine would decide on bumps and backports to the entry; it posts nothing more.
                       "github" adds them too, and lets a push or a refresh approve a head reviewed elsewhere or before every leg was ok
   GPT_MODEL, SAGE_MODEL, REVIEW_MODEL, WRITER_MODEL   the models the saved results name
@@ -108,13 +108,19 @@ def act(request, files, tokens):
         if outcome == "done" and judge_ok and not quiet and not refreshed:
             more["memory"] = propose(judge["answer"]["memory_candidates"], request, now()[:10], tokens)
         entry.update(outcome=outcome, time=now(), review={"full_head": head if complete else earlier, "mode": mode}, **more)
+        earlier_open = SAID_OPEN in entry.get("blocked", [])
+        if (os.environ.get("SERVER_REVIEW_CHECKS") == "live" and os.environ.get("GITHUB_RUN_ID")
+                and not quiet and not moved and outcome != "moved"
+                and number in review_checks.pilot(os.environ.get("SERVER_REVIEW_CHECK_PRS", ""))
+                and review_checks.eligible(request, pull)):
+            entry["check"] = {"run": os.environ["GITHUB_RUN_ID"], "last": request["last"], "earlier_open": earlier_open}
         save()
         if push:
             start_gate(triage, state)
         elif outcome != "done" and not refreshed:
             start_poller(triage, state)
         try:
-            review_checks.preview(request, entry, pull, cancelled=quiet, earlier_open=SAID_OPEN in entry.get("blocked", []))
+            review_checks.preview(request, entry, pull, cancelled=quiet, earlier_open=earlier_open)
         except Exception as err:
             pr.log(f"warning: couldn't preview the review check: {type(err).__name__}")
         return outcome

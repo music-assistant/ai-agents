@@ -1,9 +1,16 @@
-"""Preview the server review check in the Act job's summary, without writing to the Checks API."""
+"""Fixed copy and eligibility shared by the Actions preview and the advisory server check."""
 import os
 import re
 
 APP_ID = 6216649  # music-assistant's bot-marley-checks
 NAME = "Bot-MArley / Review"
+
+
+def pilot(numbers):
+    """A missing or invalid allowlist never authorizes publication."""
+    if not re.fullmatch(r"[1-9][0-9]{0,9}(?:\s*,\s*[1-9][0-9]{0,9}){0,9}", numbers.strip()):
+        return set()
+    return {int(n) for n in numbers.split(",")}
 
 
 def is_review_check(run):
@@ -27,17 +34,24 @@ def result(request, entry, cancelled, earlier_open):
     return "Success", "Review complete with no blocking findings. Approval and CI are separate."
 
 
+def eligible(request, pull):
+    return (request["repo"] == "server" and request["action"] != "refresh" and pull
+            and pull["base"]["ref"] == "dev" and not pull.get("draft"))
+
+
+def review_url(number, entry):
+    url = f"https://github.com/music-assistant/server/pull/{number}"
+    return next((link for link in reversed(entry["posted"])
+                 if re.fullmatch(re.escape(url) + r"#pullrequestreview-[0-9]+", link)), None)
+
+
 def preview(request, entry, pull, cancelled, earlier_open):
     path = os.environ.get("GITHUB_STEP_SUMMARY")
-    if not path or os.environ.get("SERVER_REVIEW_CHECKS") != "dry-run":
-        return
-    if (request["repo"] != "server" or request["action"] == "refresh" or not pull
-            or pull["base"]["ref"] != "dev" or pull.get("draft")):
+    if not path or os.environ.get("SERVER_REVIEW_CHECKS") != "dry-run" or not eligible(request, pull):
         return
     status, message = result(request, entry, cancelled, earlier_open)
     url = f"https://github.com/music-assistant/server/pull/{request['pr']}"
-    review = next((link for link in reversed(entry["posted"])
-                   if re.fullmatch(re.escape(url) + r"#pullrequestreview-[0-9]+", link)), None)
+    review = review_url(request["pr"], entry)
     link = f"[View review]({review})" if review else f"[View PR]({url})"
     with open(path, "a", encoding="utf-8") as summary:
         summary.write(f"### {NAME} (dry run)\n\n**{status}** on `{request['head_sha'][:12]}` — {message}\n\n{link}\n\n")
