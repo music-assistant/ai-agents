@@ -6,13 +6,15 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1",
+     "B2",
+     "C6"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The player runs as the same uid that owns the mounted runtime directory, and PulseAudio lets a same-uid client in through socket credentials without a cookie. pipewire-pulse doesn't check cookies at all. If the cookie file is missing, libpulse only logs a warning and still connects.",
-    "file": "docker-examples/docker-compose.pulse.yml",
-    "line": 36
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still tells users to uncomment lines in docker-compose.yml. This example uses docker-compose.pulse.yml, which already sets the Pulse environment and mounts the runtime directory.",
+    "file": "docker-examples/.env.example",
+    "line": 51
    },
    {
     "ids": [
@@ -21,17 +23,27 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The defaults on lines 34-36 have no fallback, but the mount on line 75 falls back to 1000, so the two disagree only when SENDSPIN_USER_ID is unset. The example .env sets it to 1000, and running the PulseAudio example as root by removing it is an unlikely edge case.",
+    "reason": "The example's .env.example sets SENDSPIN_USER_ID=1000, so the defaults line up. The mismatch only shows if a user removes it to run the player as root, which is unusual with a per-user Pulse socket. The earlier review on this head already accepted the derived defaults.",
     "file": "docker-examples/docker-compose.pulse.yml",
     "line": 34
    },
    {
     "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The cookie path is misleading because the cookie isn't in the runtime directory. But libpulse connects without a cookie when it can't load one, and the server accepts the client by its uid on the unix socket. The player runs as the socket owner, and pipewire-pulse doesn't check cookies, so normal use doesn't fail.",
+    "file": "docker-examples/docker-compose.pulse.yml",
+    "line": 36
+   },
+   {
+    "ids": [
      "C3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "With SENDSPIN_USER_ID unset, the mount target and the PULSE_SERVER/XDG_RUNTIME_DIR defaults all expand to the same /run/user//... path, so the client still finds the socket. These lines are commented, opt-in lines in the build file.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Without a .env, both the container mount path and the commented PULSE_SERVER default expand to /run/user//pulse/native. That is the same path, so uncommenting both still works. Compose only warns that the variable is blank.",
     "file": "docker-compose.build.yml",
     "line": 29
    },
@@ -39,9 +51,9 @@
     "ids": [
      "C4"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This line is unchanged and still true for the build file. The new section already says the regular user must be allowed to use the host's audio socket (README.md:36-39), and with the default uid 1000 that user owns the directory. This is a small wording update.",
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PulseAudio section still says the container runs as root with CAP_DAC_OVERRIDE and that the uid doesn't matter. The new default Compose project runs the player as SENDSPIN_USER_ID, so a 0700 runtime directory owned by another uid does block it. This contradicts the new section, which says the user must be allowed to use the audio socket.",
     "file": "README.md",
     "line": 316
    },
@@ -51,73 +63,60 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The SENDSPIN_* table starts around line 80, below this sentence, so 'the table above' is wrong.",
+    "reason": "The new section refers to the SENDSPIN_* table 'above', but that table comes later, in the Quickstart section.",
     "file": "README.md",
     "line": 55
-   },
-   {
-    "ids": [
-     "A1",
-     "B2",
-     "C6"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The delta replaced an accurate comment with text copied from the root .env.example. It tells users to uncomment lines in docker-compose.yml, but docker-compose.pulse.yml already sets the environment and mounts the runtime directory. This is a docs-only inaccuracy.",
-    "file": "docker-examples/.env.example",
-    "line": 51
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Resolve the branch conflict with main in CHANGELOG.md and config.yaml.",
+    "point": "Resolve the merge conflict with main in CHANGELOG.md and config.yaml.",
     "raised_by": [
      "pullreview-6176413848"
     ],
     "settled_by": [
-     "issue-7425731848"
+     "review-4791466300"
     ],
     "status": "addressed"
    },
    {
-    "point": "Don't mount the whole XDG_RUNTIME_DIR by default; mount only the single sound-server socket, opt-in.",
+    "point": "Don't mount the whole XDG_RUNTIME_DIR by default; mount only the single sound-server socket, and only as an opt-in.",
     "raised_by": [
      "pullreview-6176413848",
      "review-4789837874",
      "review-4791543777"
     ],
     "settled_by": [
-     "issue-7425731848"
+     "issue-7425651709"
     ],
     "status": "addressed"
    },
    {
-    "point": "The PulseAudio example's XDG_RUNTIME_DIR/PULSE_SERVER/PULSE_COOKIE defaults were fixed to /run/user/1000 while the mount followed SENDSPIN_USER_ID.",
+    "point": "Derive the Pulse environment defaults in docker-compose.pulse.yml from SENDSPIN_USER_ID instead of a fixed /run/user/1000.",
     "raised_by": [
      "pullreview-6197976228",
      "review-4806934096"
     ],
-    "settled_by": [
-     "pullreview-6198594495"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
   "hardware": {
-   "needed": true,
+   "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @florian-asche! This review covers the changes since the last full review. The sound-server paths are now derived from `SENDSPIN_USER_ID` in all three Compose files and in both `.env.example` files. The version moves to 0.3.5 under a new 0.3.4 entry for #72, and the smoke test follows the new manufacturer name. The earlier requested change in `docker-examples/docker-compose.pulse.yml` is fixed: the `/run/user/1000` defaults now follow the user id the mount uses.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. The description says the current files haven't been started yet, so a run on a real host with audio output would still be good before merging.",
+  "review": "Thanks @florian-asche! This review covers the changes since the last full review. The PR makes `docker-compose.yml` the standalone project that uses the published image and moves the build-from-source file to `docker-compose.build.yml`. It also adds a PulseAudio example under `docker-examples/`. The sound-server paths now follow `SENDSPIN_USER_ID` in all Compose files, and the earlier requested changes (the merge conflict, the full runtime-directory mount by default, and the fixed `/run/user/1000` Pulse defaults) are fixed. One documentation point is left.\n\n**Requested changes**\n\n1. [PROBLEM] `README.md:313-316` (PulseAudio section) still says the container runs as root with `CAP_DAC_OVERRIDE`, so neither the `0700` mode nor the uid matters. The new default Compose project runs the player as `SENDSPIN_USER_ID`, so the uid does matter: it must own the runtime directory or be allowed to use the socket. Please update this paragraph so it matches the new default and doesn't contradict the new section at the top.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": true,
-   "device": "Linux host with ALSA and a PulseAudio/PipeWire sound server",
+   "device": "",
    "bugfix": false,
    "breaking": false,
+   "held": false,
    "board": {
     "fit": "no",
     "items": [],
@@ -125,9 +124,9 @@
     "draft": null
    }
   },
-  "summary": "The only remaining findings are minor docs and config inconsistencies; the earlier requested change is fixed. The current files still need a run on real hardware."
+  "summary": "The earlier requested changes are fixed. One problem is left: the README's PulseAudio section still describes a container running as root, which doesn't match the new default."
  },
- "request_id": "local-audio-addon-69-push-66d8497788dc",
- "seconds": 207.78990219399998,
- "credits": 70.99968
+ "request_id": "local-audio-addon-69-refresh-66d8497788dc-2612142131",
+ "seconds": 143.53551452899998,
+ "credits": 57.18004
 }
