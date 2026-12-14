@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ad947b4781f0942d29db5cc9fdec2aa054d91b3a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new guard only matters for the tail entry. A still-streaming tail already used the one-week sentinel, so it still breaks there as before. The only new behavior is for a position past the end of a finished tail: it now maps to that entry, clamped to its streamed length, where it used to fall out of the loop at 0 s with no playing entry.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 440
+  },
+  {
+   "fact": "`_get_flow_position` is the only production caller. The existing tests that call it directly (test_flow_progress, test_resume_on_advance, test_crossfade_transition) all use positions inside a still-streaming tail or a non-tail entry, so none of them relied on the old fall-through.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 481
+  }
+ ],
+ "unread": [],
+ "summary": "The fix only changes positions past the end of a finished last flow entry: they now stay at that entry's end instead of resetting to 0 s. The README and the new tests cover it, no schema bump is needed, and I found no issues.",
+ "request_id": "server-8999-issue-7714100733",
+ "seconds": 51.027234029,
+ "credits": 24.59272
+}
