@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8fb5a07cb716719fd6b178e3ff232f2b7f3ee4ce",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Nothing tests that _convert_menu hides the Schedules entry. The only menu test mocks _convert_menu out (tests/providers/bbc_sounds/test_menu.py:66), even though the conftest fixtures already contain a 'schedules' item. The project's standards count missing tests for new behaviour as a problem.",
+    "file": "music_assistant/providers/bbc_sounds/browse.py",
+    "line": 297
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @kieranhogg! As a temporary fix for 2.11, this hides the Station Schedules entry from the BBC Sounds root menu. Direct `schedules/...` paths still route through `_STATION_DATE_MENUS`, so saved URLs keep working. The change is small and correct. It just needs a test.\n\n**Requested changes**\n\n1. [PROBLEM] Nothing tests the new filtering in `_convert_menu` (`music_assistant/providers/bbc_sounds/browse.py:297`). The existing menu test mocks `_convert_menu` out. Please add a short test that runs the real `_convert_menu` with the conftest menu fixture, which already has a `schedules` item, and checks that Schedules is left out while the other entries stay.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/bbc_sounds/browse.py",
+    "line": 297,
+    "body": "[PROBLEM] Nothing tests this filtering. The existing menu test mocks `_convert_menu` out. Please add a test that uses the conftest menu fixture, which already has a `schedules` item, and checks that Schedules is hidden while the other entries stay.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "This small temporary fix hides BBC Sounds Schedules from the root menu, and the code is correct. The one problem is that no test covers the new filtering."
+ },
+ "request_id": "server-9009-push-8fb5a07cb716",
+ "seconds": 26.246433797999998,
+ "credits": 22.76902
+}
