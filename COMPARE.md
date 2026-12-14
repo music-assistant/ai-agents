@@ -1,9 +1,9 @@
-# Compare, 2026-12-14 11:21 UTC
+# Compare, 2026-12-14 12:29 UTC
 
-- PRs compared: 61
+- PRs compared: 62
 - Carried over: 4
-- Verdicts agreeing: 37, differing: 20
-- Statuses agreeing: 31, differing: 26
+- Verdicts agreeing: 38, differing: 20
+- Statuses agreeing: 31, differing: 27
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -56,6 +56,7 @@
 | server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
 | server#5928 | badges | behind dev | - |
 | server#6434 | status | needs maintainer attention | waiting for author |
+| server#6434 | reviewed_head_sha | ebd78efee5c7e9b74cc5e413dc53ee1f57521252 | 7a3ddbfa8bf79a5ddc8af0dd15eb788c9cfdb051 |
 | server#6434 | attention_since | 2026-12-11T11:41:03Z | - |
 | server#6434 | badges | OzGav finishing the icons himself, behind dev | - |
 | server#6805 | size | - | L |
@@ -63,7 +64,7 @@
 | server#6805 | badges | - | not reviewed on this head |
 | server#6949 | size | - | XL |
 | server#6949 | reviewed_head_sha | 1b1b04ba61e16ce2d24fcd484f1a15b04a9f47a2 | - |
-| server#6949 | badges | - | first-time contributor, not reviewed on this head |
+| server#6949 | badges | - | not reviewed on this head |
 | server#7445 | status | - | draft |
 | server#7445 | size | - | L |
 | server#7445 | badges | - | first-time contributor, not reviewed on this head |
@@ -115,8 +116,6 @@
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | - |
 | server#8874 | verdict | almost ready | not ready yet |
-| server#8874 | size | L | XL |
-| server#8874 | reviewed_head_sha | 488f9ec86a951a919452b1bd09b1aa75088d94e4 | 15396a77f78c4054a24c9499632087b58633bf9e |
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
 | server#8908 | status | needs maintainer attention | waiting for author |
@@ -136,6 +135,9 @@
 | server#8993 | attention_since | 2026-12-14T09:51:49Z | 2026-12-14T06:55:10Z |
 | server#8993 | badges | CI green, reviewed on Actions | - |
 | server#8996 | badges | CI green, needs hardware test, reviewed on Actions | first-time contributor |
+| server#8998 | status | needs maintainer attention | waiting for author |
+| server#8998 | attention_since | 2026-12-14T10:56:36Z | - |
+| server#8998 | badges | reviewed on Actions | open maintainer point |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -151,8 +153,6 @@
 
 ## Only in the routine
 
-- server#8970
-- server#8997
 
 ## Only here
 
@@ -264,4 +264,3 @@
 - server#8983
 - server#8984
 - server#8986
-- server#8998
