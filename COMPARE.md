@@ -1,9 +1,9 @@
-# Compare, 2026-12-14 13:23 UTC
+# Compare, 2026-12-14 14:24 UTC
 
-- PRs compared: 63
+- PRs compared: 64
 - Carried over: 4
-- Verdicts agreeing: 37, differing: 22
-- Statuses agreeing: 31, differing: 28
+- Verdicts agreeing: 39, differing: 21
+- Statuses agreeing: 32, differing: 28
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -44,14 +44,12 @@
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | - |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
 | frontend#3639 | badges | reviewed on Actions | - |
+| frontend#3640 | badges | auto approved on Actions | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
-| mobile-app#1548 | verdict | almost ready | ready to merge |
-| mobile-app#1548 | status | waiting for author | needs maintainer attention |
-| mobile-app#1548 | attention_since | - | 2026-12-13T17:04:00Z |
-| mobile-app#1548 | badges | maintainer change request open, open maintainer point | - |
+| mobile-app#1548 | badges | maintainer change request open | - |
 | server#5928 | verdict | almost ready | not ready yet |
 | server#5928 | status | needs maintainer attention | waiting for author |
 | server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
@@ -107,15 +105,19 @@
 | server#8307 | size | S | M |
 | server#8307 | attention_since | 2026-11-30T03:12:52Z | - |
 | server#8307 | badges | OzGav: will be closed soon, no follow-up | open maintainer point |
-| server#8449 | verdict | almost ready | ready to merge |
+| server#8449 | verdict | almost ready | not ready yet |
 | server#8449 | attention_since | 2026-12-12T09:46:45Z | 2026-12-06T18:12:01Z |
-| server#8449 | badges | author answered marcelveldt: pk/pi stay the same across restarts, open maintainer point, reviewed on Actions | - |
+| server#8449 | badges | author answered marcelveldt: pk/pi stay the same across restarts, reviewed on Actions | - |
 | server#8786 | status | needs maintainer attention | waiting for author |
 | server#8786 | attention_since | 2026-12-11T19:49:09Z | - |
 | server#8786 | badges | board question, open maintainer point | - |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | - |
-| server#8874 | verdict | almost ready | not ready yet |
+| server#8874 | verdict | almost ready | - |
+| server#8874 | status | waiting for author | needs maintainer attention |
+| server#8874 | reviewed_head_sha | 15396a77f78c4054a24c9499632087b58633bf9e | - |
+| server#8874 | attention_since | - | 2026-12-14T14:19:42Z |
+| server#8874 | badges | - | not reviewed on this head |
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
 | server#8908 | status | needs maintainer attention | waiting for author |
@@ -165,7 +167,6 @@
 - frontend#3622
 - frontend#3628
 - frontend#3638
-- frontend#3640
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -205,7 +206,6 @@
 - server#8742
 - server#8744
 - server#8745
-- server#8746
 - server#8748
 - server#8753
 - server#8763
