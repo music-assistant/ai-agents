@@ -1,0 +1,230 @@
+# How Bot-MArley works
+
+Bot-MArley is the GitHub account contributors interact with. This repository
+coordinates reviews, replies, support and follow-up work across Music Assistant.
+**A review verdict is not a GitHub approval, and an approval is not a merge
+request.** The bot needs separate authorization to merge a specific commit.
+
+[PR commands](#talking-to-the-bot) | [Support](#support-issues) |
+[Operations](#where-to-look-when-nothing-happens) | [Review findings](#review-findings-and-suggestions)
+
+```mermaid
+flowchart TD
+    PR[PR opened or updated] --> Gate[Triage gate]
+    Talk[PR comments and inline replies] --> Poll[Reply poller]
+    Poll -->|Review or approval request| Review[Review]
+    Gate -->|New commit or refresh| Review
+    Poll -->|Reply or recheck| Respond[Respond]
+    Poll -->|Help or mute controls| Thread[PR conversation]
+    Review --> Thread
+    Respond --> Thread
+    Review --> Records[(Saved results and responses)]
+    Respond --> Records
+    Poll -->|Merge and board requests| Hourly[Hourly dashboard build]
+    Records --> Hourly
+    Hourly -->|Hardware questions or draft| Thread
+    Hourly --> Board[Backlog issues and project board]
+    Hourly --> Merge[Server queue or squash merge]
+    Hourly --> Shadow[Dashboard branch]
+    Issue[Support issue or follow-up] --> Router[Support router]
+    Router --> Answer[Support writer and checker]
+    Answer --> Status[Issue reply, labels and status]
+    Status --> Support[Support dashboard and daily sweep]
+```
+
+The [PR watch list](../scripts/poll_replies.py) covers `server`, `frontend`,
+`models`, `client`, `home-assistant-addon`, `aioslimproto`, `aiosonos`,
+`support`, `mobile-app`, `desktop-app` and `local-audio-addon`. An **issue**
+in `support` takes a different route from a **PR** there. `backlog` supplies
+requirements and receives board updates; it is not another watched PR repo.
+
+## Talking to the bot
+
+On an open, unmuted PR, the author or a maintainer can mention `@Bot-MArley`
+or reply directly in an inline thread the bot started. After the bot's first
+post, **a top-level comment by the author can also trigger a reply without
+a mention**. Other participants should not expect an answer from the PR poller.
+
+Put a command on its own line, outside a fenced code block. The first recognized
+command wins. For example, after addressing feedback, write `@Bot-MArley recheck`
+to revisit earlier points rather than requesting a whole new review.
+
+| Command after `@Bot-MArley` | Who can ask | What to expect |
+| --- | --- | --- |
+| `help`, `review`, `recheck` | Author or maintainer | Command list, full review or follow-up. An author who is not a maintainer gets one requested review per commit. |
+| `review again` | Maintainer | Force a fresh review of the same commit. |
+| `stop`, `start` | Maintainer | Mute or unmute this PR. Stopping clears pending poller requests, including merge and board requests. Starting does not restore them. |
+| `add to board`, `link backlog#N` | Maintainer | Request creation of a backlog item or a link to an existing one. The hourly pass handles the work. |
+| `approve` | Repository admin on their own eligible PR | Request a review and approval of the current commit, not a bypass of review. |
+| `merge` | See below | Record the commit named in the acknowledgement. **Ask again after pushing.** |
+
+The [poller](../scripts/poll_replies.py) reads maintainers from the
+[maintainer list](../CLAUDE.md#maintainers), not public organization badges.
+It checks repository admin rights separately. A reaction acknowledges receipt,
+not completion. Unauthorized commands may be ignored.
+
+## From a push to a merge
+
+```mermaid
+sequenceDiagram
+    actor Author
+    participant GH as GitHub PR
+    participant Bot as Gate or poller
+    participant Box as Isolated reviewers and judge
+    participant Act as Posting job
+    participant Hour as Hourly actions
+    Author->>GH: Push a commit or request review
+    GH->>Bot: Relay event or scheduled discovery
+    Bot->>Box: Gather context for this commit
+    Box-->>Act: Findings, decisions and proposed text
+    Act->>GH: Re-read head, mute state and review evidence
+    alt Closed, muted or stale
+        Act-->>Bot: No review on the wrong commit
+    else Eligible to post
+        Act->>GH: Review, follow-up or qualifying approval
+    end
+    opt Authorized person requested merge
+        Hour->>GH: Check recorded commit, approval and CI
+        alt Commit changed
+            Hour-->>GH: No merge under the old request
+        else All conditions met
+            Hour->>GH: Dispatch checked queue or squash operation
+        end
+    end
+```
+
+1. **Gather.** The [gate](../scripts/needs_triage.py) finds new commits and
+   changes worth reassessing. [Review gathering](../scripts/review_gather.py)
+   assembles the code, diff, discussion, earlier results, repository instructions,
+   linked backlog requirements and shared standards. Incremental reviews can
+   reuse earlier work. Push reviews skip drafts; merging only the base branch
+   can produce new feedback but not an approval on that path.
+2. **Review.** [Review](../.github/workflows/review.yml) runs three review
+   passes, including a standards review, then a separate judge reconciles
+   findings. The model jobs cannot post to GitHub. A non-model
+   [posting job](../scripts/review_act.py) checks the result against live
+   GitHub data, cleans the text and places feedback inline or in the summary.
+   Request and commit markers help avoid duplicate posts during retries.
+3. **Resolve.** [Verdict rules](../scripts/review_decide.py) make critical
+   findings or unmet requirements **not ready yet**. Problems, incomplete
+   review coverage, missing hardware confirmation, conflicts or unresolved
+   human feedback can limit the verdict to **almost ready**. A partial review
+   can be posted but cannot approve. [Replies](../scripts/respond_act.py) can
+   record an eligible maintainer waiver alongside the public answer; a critical
+   finding cannot be waived this way.
+4. **Approve.** Even **ready to merge** must pass [repository-specific
+   checks](../scripts/post_checked.py). For example, ordinary server auto-approval
+   is limited to eligible single-provider changes into `dev`. Frontend changes
+   must meet size and path limits. Human-authored `models` PRs require an
+   eligible author's explicit approval request. Elsewhere only qualifying
+   automated dependency bumps are candidates, under [separate rules](../scripts/bump_check.py).
+5. **Merge.** The [hourly planner](../scripts/planned.py) waits for approval
+   of that commit by the bot or a maintainer and the required green checks.
+   [Queue merge](../.github/workflows/queue-merge.yml) rechecks authority and
+   approval before acting. A failed queue workflow needs maintainer attention.
+
+| Target | Who may request a merge besides a repository admin on their own PR | Result |
+| --- | --- | --- |
+| `server` into `dev` | A codeowner of the single provider changed, from the **base** manifest. The provider-only route excludes manifest removal and changes to `codeowners`, `tier` or `support_url`. | Enter GitHub's merge queue |
+| `frontend` or `models` into `main` | A maintainer | Squash merge |
+| Other targets | No bot merge route | Human handling |
+
+### Other effects of a PR
+
+- **Hardware:** If real-device evidence is missing, the bot can ask for it.
+  An explicit statement that hardware was not tested can lead to conversion
+  to draft when [the draft rules](../scripts/planned.py) allow it.
+- **Backlog:** A PR that names an item can be linked automatically. A suggested
+  match alone does not authorize linking or creating an issue. After merge,
+  [board update](../scripts/board_update.py) can tick fulfilled requirements
+  and close completed non-Epic items when no other open PR links them.
+- **Shared knowledge:** A review can [propose a memory entry](../.github/workflows/propose-memory.yml)
+  as a separate PR. Code owners review it before merge.
+  [Publication](../.github/workflows/publish-memory.yml) checks and publishes
+  the shared material to Pages for future reviews. A suggestion is not a rule.
+
+## Support issues
+
+```mermaid
+flowchart LR
+    Event[New issue, reporter update or team mention] --> Route{Eligible?}
+    Route -->|No| Skip[No answer]
+    Route -->|Yes| Gather[Form, redacted logs, docs and code]
+    Gather --> Write[Draft answer]
+    Write --> Check{Independent check}
+    Check -->|Revise once| Write
+    Check -->|Hold or exhausted retries| Team[Needs maintainer]
+    Check -->|Post| Act[Update issue and status]
+    Act -->|Waiting for reporter| Sweep[Daily reminders and possible closure]
+    Sweep -->|Reporter replies after bot auto-close| Reopen[Reopen eligible issue]
+    Reopen --> Route
+```
+
+Reporters can reply normally or edit the issue body. A maintainer can mention
+the bot or use `@Bot-MArley stop` and `@Bot-MArley start` on the issue.
+The [router](../scripts/support_router.py) uses `SUPPORT_SINCE` for unsolicited
+first answers; older issues can still receive follow-up. `triage/hold` and
+`triage/skip` suppress routing. Translation requests skip the answer writer.
+
+[Gathering](../scripts/support_gather.py) uses a pinned version of `support`'s
+`ma_triage` package, documentation, similar reports, server `dev` and frontend
+`main`. Attachments are not executed. The [posting job](../scripts/support_act.py)
+can update labels and a persistent status comment without posting a held draft.
+The [daily sweep](../scripts/support_sweep.py) targets `waiting-for-user`, not
+muted issues or cases waiting on maintainers or the bot. See [SUPPORT.md](../SUPPORT.md)
+for handoffs, including hardware cases.
+
+## Where to look when nothing happens
+
+Relay events accelerate discovery; scheduled scans are a fallback, not a
+response-time guarantee. Times below are UTC. Start with the relevant
+[Actions run](https://github.com/music-assistant/pr-triage/actions), then
+match the PR number and current commit or issue number to its saved record.
+
+| Symptom | Entry point | Evidence in this repository |
+| --- | --- | --- |
+| Push not reviewed | [Triage gate](../.github/workflows/triage-gate.yml): `bot-push` or hourly at :40 | `gate-state` branch: `gate.json` for pending work, retries and cutoffs; `gpt-results`: `results/` by commit |
+| Command or reply missing | [Reply poller](../.github/workflows/reply-poller.yml): `bot-wake` or every five minutes; [Respond](../.github/workflows/respond.yml) for conversation | `poller-state`: `poller.json` for mute and request state; `responses`: `responses/{repo}-{pr}.json` |
+| Board, hardware, bump or merge action pending | [Dashboard](../.github/workflows/dashboard.yml): hourly at :15 | `dashboard-shadow`: `actions.json`, `cache.json`, `summaries.json` and built dashboard. Compare dispatch with the downstream workflow outcome. |
+| Support reply missing | [Support router](../.github/workflows/support-router.yml): `support-wake` or every five minutes; [Support](../.github/workflows/support.yml) | `support-state`: `support.json`; `responses`: `responses/support-{n}.json` |
+| Support status stale | [Support daily](../.github/workflows/support-daily.yml): dashboard hourly at :15, sweep daily at 07:00 | Issue status comment, labels and `SUPPORT.md` on `main` |
+
+### Who publishes the PR dashboard?
+
+**Deployment snapshot, 2026-12-14:** The repository listed `COMMANDS_BY`,
+`REVIEWS_BY`, `PUSHES_BY` and `TRIAGE_BY` as `github`, and `SUPPORT_ISSUES`
+as `on`. `DASHBOARD_BY` was not listed. Recent `main` updates came through
+triage PRs, while Actions wrote `COMPARE.md` on `dashboard-shadow`.
+**The branch name does not mean hourly actions are dry runs.**
+
+With push and review routing on GitHub, `TRIAGE_BY=shadow` builds a comparison
+without acting. `TRIAGE_BY=github` enables hourly actions subject to the
+[overlap check](../scripts/dashboard_build.py). Only when `DASHBOARD_BY=github`
+too does the build also publish [DASHBOARD.md](../DASHBOARD.md) and `state.json`
+on `main` and the gate stop waking the triage routine. Check both switches
+before diagnosing stale output. Support publication is independent.
+
+[TRIAGE.md](../TRIAGE.md) and [RESPONDER.md](../RESPONDER.md) describe the
+routine paths. Their [external review](../.github/workflows/gpt-review.yml),
+[posting](../.github/workflows/post-review.yml) and
+[response recording](../.github/workflows/record-response.yml) helpers are
+not extra stages every Actions review must pass through.
+
+## Review findings and suggestions
+
+These are proposed changes, not current behavior.
+
+1. **Keep one unavailable backlog item from delaying unrelated reviews.**
+   In [gate run 49349643723](https://github.com/music-assistant/pr-triage/actions/runs/49349643723),
+   a GitHub 503 in `backlog_reasons` escaped `find_work` before new push
+   dispatch. Isolate that read per PR, preserve the affected PR's cutoff for
+   retry and report degraded coverage. Test with two PRs and one failed lookup:
+   the unaffected review should start without treating missing evidence as success.
+2. **Show ownership and freshness on the dashboards.** The live action ledger
+   and the published PR dashboard can reflect different runs. Display their
+   writers, last successful timestamps and run links separately. Distinguish
+   a dispatched merge or board request from a completed one.
+3. **Make the first interaction predictable.** Add a short link to the command
+   guide in first-review feedback. Explain that unmentioned author comments
+   may trigger replies and that pushing invalidates merge requests. Keep the
+   examples aligned with the poller's `HELP` and role tests.
