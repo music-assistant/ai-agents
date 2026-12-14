@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d94db7f56b23ebb2b7e2f44813ae47b90fef63ed",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1013,
+   "explanation": "The guard counts every other mapping on the track, including streaming matches added by match_providers, as another file. If a user's only file is retagged while its track also has a streaming mapping, the file is detached and moved to a new track. The old library track is left with only the streaming match, which the user never added. The PR and README say a file is split off only when the track holds other files. The check should count only other mappings from providers that serve the user's own files.",
+   "principle": "MUST keep the library scoped to the user's own curated/favorited items; never silently auto-add \u2014 additions always come from an explicit user action.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2339#discussion_r2449068587"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2313,
+   "explanation": "recording_ids holds the raw values stored in external_id_lookup. Rows backfilled by the v50 migration were never normalized (the lookup helpers exist because of these legacy formats), but they are compared with the normalized ids from _recording_ids. A legacy uppercase or braced MBID therefore never overlaps the file's own id, and files that still share a recording get split. Pass the stored values through normalize_external_id(ExternalID.MB_RECORDING, ...) when parsing.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing per-provider.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8991-push-d94db7f56b23",
+ "seconds": 86.750763472,
+ "credits": 55.97106
+}
