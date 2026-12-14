@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9db10201f07ed58b829e878473d01601c746bf14",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3250,
+   "explanation": "Removing `artist_ids` from `call_kwargs` changes nothing: neither caller of `_localized_search_fallback` (the genres controller and the base `library_items`) passes `artist_ids`. The line is unrelated to this PR.",
+   "fix": "Drop `fallback_kwargs` and pass `**call_kwargs` as before."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 296,
+   "explanation": "The rewrite of the \"artist - title\" block in `library_items` behaves the same as before here and in `tracks.py:492`. It is churn this PR doesn't need.",
+   "fix": "Revert the `library_items` changes in `albums.py` and `tracks.py`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`library_items` defaults `collapse_collections` to False, so dropping the explicit `collapse_collections=False` from the library branch of `search()` changes nothing.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 694
+  },
+  {
+   "fact": "The albums `library_items` no longer sets `artist_table_joined = True` after adding the artist join. This is safe because `search` is set to None there, so the later block that reads the flag (`if search and ...`) never runs. The same holds for `artist_join_added` in `tracks.py`.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 341
+  },
+  {
+   "fact": "Before, the filesystem provider's search called `get_library_items_by_query` without `in_library_only`. The new path requires `in_library = 1`. This is safe because filesystem sync writes every mapping with `in_library=True`.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1099
+  },
+  {
+   "fact": "Library search now adds fuzzy results, which reach voice playback. Its callers still apply their own checks: `sort_search_result` ranks literal name matches first, and the radio metadata lookups keep only `compare_strings` matches.",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 455
+  }
+ ],
+ "unread": [],
+ "summary": "The shared fuzzy and number-word library search looks correct, and every point from earlier reviews is fixed. Only two minor points are left, both unrelated churn: a no-op `artist_ids` filter and a rewrite of `library_items` that doesn't change its behavior.",
+ "request_id": "server-8874-push-9db10201f07e",
+ "seconds": 288.687582807,
+ "credits": 130.66868
+}
