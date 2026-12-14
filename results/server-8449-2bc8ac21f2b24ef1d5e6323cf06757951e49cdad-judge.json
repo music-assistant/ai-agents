@@ -8,107 +8,112 @@
     "ids": [
      "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "When both sides got the same MAC from ARP, it is already in the stored identifiers or cached_arp_mac. _store_protocol writes the ARP-resolved device MAC to both. So the earlier stored_macs/macs check returns True before the arp_mac check. No reachable state stores a matching arp_mac that is missing from stored_macs.",
-    "file": "music_assistant/controllers/players/protocol_linking.py",
-    "line": 352
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Every AirPlay protocol now gets a forced ARP lookup. When ARP returns a MAC that differs from the reported one, enrich_device_mac_address puts it in place of the reported MAC as the MAC_ADDRESS identifier, and MAC_ADDRESS identifies a device on its own. Behind a MAC-NAT extender or bridge, ARP returns the bridge's MAC, so an AirPlay speaker can now share a MAC with another device behind it and match that device's player. Before this change, the speaker's real reported MAC kept the two apart. The forced lookup is only needed to fill arp_mac.",
+    "file": "music_assistant/controllers/players/lifecycle.py",
+    "line": 1134
    },
    {
     "ids": [
      "A2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Dropping the old identifiers on a takeover is intended. A lost arp_mac only matters when ARP fails on one return and the receiver also gets a new IP on the next one. Even then a kept arp_mac would not match: stored_macs doesn't read CONF_ARP_MAC, and the arp_mac check only returns False.",
-    "file": "music_assistant/controllers/players/protocol_linking.py",
-    "line": 774
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Only AirPlay forces ARP. Two AirPlay protocols can't share one player (one protocol per domain), and the reported MAC is kept when it differs. A wrong merge behind a MAC-NAT extender needs a non-AirPlay device whose MAC was also ARP-resolved to the extender's MAC, and existing behaviour already has that risk.",
-    "file": "music_assistant/controllers/players/lifecycle.py",
-    "line": 1126
-   },
-   {
-    "ids": [
-     "B2"
-    ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Storing the ARP result in its own key is what the last review asked for. Changing what cached_arp_mac means would affect every provider that relies on it.",
+    "reason": "The separate arp_mac key is what the previous review asked for: keep the MAC that ARP actually found apart from cached_arp_mac, which can hold a reported random id. Folding the two together would change how cached_arp_mac is used for fast matching after a restart, for every provider. Whether to drop this approach for a stable AirPlay identifier is the maintainer's open question.",
     "file": "music_assistant/controllers/players/protocol_linking.py",
-    "line": 733
+    "line": 720
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The description keeps the template's headings and puts its detail as bullets under 'What does this implement/fix?'. The automated description check passed. It is long but specific to the change.",
+    "reason": "Every template section is there unchanged. The extra bullets sit inside the first section, and the description check passed (issue-7358340334). It is long, but that is a style nit.",
     "file": "pr.md",
     "line": null
    },
    {
     "ids": [
-     "B4"
+     "A4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of the private method explains internals over several lines; the repository's docstring style asks for a short, caller-facing one.",
+    "reason": "The docstring of this private method is several lines long, explains internals and lists its parameters. Under the repository's docstring rule that detail belongs in comments.",
     "file": "music_assistant/controllers/players/protocol_linking.py",
     "line": 320
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Equal ARP MACs never reach the early return. Whenever a lookup succeeds, its MAC becomes the protocol's MAC_ADDRESS identifier and cached_arp_mac, and lifecycle puts the cached MAC back before a later lookup that fails. So the earlier isdisjoint check on the stored MACs already returns True for equal MACs.",
+    "file": "music_assistant/controllers/players/protocol_linking.py",
+    "line": 353
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Losing the MAC only matters when two unusual things happen in a row: ARP fails on one return, and the receiver comes back on a different IP the next time. On the next return where ARP works, the record gets an arp_mac again, and until then the address fallback still matches. Not a merge blocker.",
+    "file": "music_assistant/controllers/players/protocol_linking.py",
+    "line": 774
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Make the returns-under-a-new-id takeover opt-in (AirPlay only) and keep the device match and UUID veto for other providers.",
+    "point": "Check whether the stick reports something that stays the same across restarts (pk, pi, a serial or a MAC in its TXT records or /info), so the AirPlay provider could recognise it by that instead of by name and address matching and an ARP lookup for every AirPlay speaker.",
+    "raised_by": [
+     "issue-7463255663"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Limit the return-under-a-new-id takeover to AirPlay, and keep the veto for other providers (MPD test failing).",
     "raised_by": [
      "pullreview-6159716869",
      "review-4776634418"
     ],
     "settled_by": [
-     "review-4777657794",
      "review-4777694885"
     ],
     "status": "addressed"
    },
    {
-    "point": "Don't link on an away protocol's stored IP when both sides have hardware MACs that differ.",
+    "point": "Use the away protocol's stored IP only while one side has no hardware MAC.",
     "raised_by": [
      "pullreview-6159716869",
-     "review-4776634432",
-     "review-4777695145"
+     "review-4776634432"
     ],
     "settled_by": [
-     "review-4817975577",
      "review-4817989774"
     ],
     "status": "addressed"
    },
    {
-    "point": "Update the player controller and AirPlay READMEs for the new name-and-host path and the forced ARP lookup.",
+    "point": "Update the players README and the AirPlay README for the new name-and-host path and the forced ARP lookup.",
     "raised_by": [
      "pullreview-6159716869"
     ],
     "settled_by": [
-     "review-4777658063"
+     "pullreview-6212565144"
     ],
     "status": "addressed"
    },
    {
-    "point": "Only count a stored MAC as a hardware MAC when an ARP lookup actually found it, with a test for a record holding a globally administered random id.",
+    "point": "Count the stored MAC as a hardware MAC only when an ARP lookup actually returned it.",
     "raised_by": [
+     "pullreview-6212202980",
      "review-4818018782"
     ],
     "settled_by": [
-     "review-4818137637",
      "review-4818152328"
     ],
     "status": "addressed"
@@ -121,13 +126,33 @@
    ]
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @JavanPoirier! This keeps an AirPlay receiver that makes up a new random id at every start on one player. An AirPlay protocol now takes the place of an away protocol with the same name and the same MAC. It also does so with the same old IP, but only while one side has no MAC from ARP. A new id under the same service name also takes the old receiver offline. Every earlier requested change is fixed: the takeover is opt-in for AirPlay, the IP fallback respects hardware MACs, the READMEs describe the path, and only a MAC from ARP counts as a hardware MAC. Thanks also for running it on your own stick for a week.\n\n**Requested changes**\n\nNone: this looks good, and a maintainer will take it from here.",
-  "inline": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @JavanPoirier! This keeps an AirPlay receiver that makes up a new random id at every start on one player. A new AirPlay protocol takes the place of an away protocol with the same name when they share a MAC, or the old IP while one side has no MAC from ARP. It also takes the old receiver offline when a new id appears under its service name. The earlier points are all fixed, and thanks for capturing the TXT records and `/info`. One change is still needed in the forced ARP lookup. The question of whether `pk`/`pi` could replace the name-and-address matching is still open for the maintainer.\n\n**Requested changes**\n\n1. [PROBLEM] `force_arp` in `music_assistant/controllers/players/lifecycle.py:1134` now runs ARP for every AirPlay speaker. When the result differs, it replaces the speaker's reported MAC as its MAC identifier. Behind a MAC-NAT Wi-Fi extender or bridge, ARP returns the bridge's MAC, so an AirPlay speaker can now match another device's player behind that bridge, where its real reported MAC used to keep them apart. Please use the forced lookup only to fill `arp_mac` for the return-under-a-new-id check, and leave the reported MAC as the identifier when it already looks like a hardware MAC.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/players/lifecycle.py",
+    "line": 1134,
+    "body": "[PROBLEM] With `force_arp`, every AirPlay speaker gets an ARP lookup. When the result differs, it replaces the speaker's reported hardware MAC as its MAC identifier. Behind a MAC-NAT extender or bridge, that is the bridge's MAC, so the speaker can match another device's player behind it. Please keep the forced result for `arp_mac` only, and leave the identifier alone when the reported MAC already looks like a hardware MAC.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
-  "summary": "No confirmed critical or problem findings, and all earlier requested changes are fixed. The PR changes a player provider and needs a hardware test; the PR description reports one on a real device."
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay receiver",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One confirmed problem: the forced ARP lookup puts the ARP result in place of the reported MAC for every AirPlay speaker, which can merge devices behind a MAC-NAT bridge. The maintainer's question about a stable AirPlay identifier is still open."
  },
- "request_id": "server-8449-push-2bc8ac21f2b2",
- "seconds": 235.701417726,
- "credits": 76.3593
+ "request_id": "server-8449-refresh-2bc8ac21f2b2-2612141408",
+ "seconds": 297.84517951600003,
+ "credits": 110.27944
 }
