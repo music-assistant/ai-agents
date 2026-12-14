@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "15396a77f78c4054a24c9499632087b58633bf9e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 988,
+   "explanation": "Every library search for tracks and albums now runs the fuzzy trigram pass whenever literal results come in under the limit, which is almost always at the default of 25. It then runs a nested fuzzy artist search and a related-items query on top. The global `music/search` does this for each media type on every query, so large libraries may notice slower searches; reading the code alone can't settle how much slower.",
+   "fix": "Run the fuzzy and related-artist passes only when the literal pass returns few or no results, or measure the extra cost on a large library first."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3250,
+   "explanation": "`_localized_search_fallback` now drops an `artist_ids` kwarg, but no caller passes one. Together with the reshuffled \" - \" handling in `albums.py:295` and `tracks.py:490`, which keeps the same behavior, this is churn the feature doesn't need.",
+   "fix": "Drop the unrelated `artist_ids` filter and keep the original `library_items` dash handling."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The library branch of `search()` now calls `search_library_items`, which drops `collapse_collections=False`. That is already the default of `library_items`, so collapsing behavior is unchanged.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 694
+  },
+  {
+   "fact": "The radio metadata lookup, which now gets fuzzy library results, still keeps only items that pass `compare_strings` on both the track and the artist name. Extra fuzzy hits can't change which image it picks.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 596
+  },
+  {
+   "fact": "Global search still runs `sort_search_result` on the merged results, which puts literal name matches first. A fuzzy library hit can't push a provider's exact match out of first place for `get_item_by_name`.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 938
+  },
+  {
+   "fact": "`library_items` no longer sets `artist_table_joined` after adding the join in the dash path. This is safe because that path sets `search = None`, so the later block that reads the flag never runs.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 341
+  },
+  {
+   "fact": "`tracks.library_items` no longer sets `artist_join_added` in the dash path. This is safe because `search` is None there, so the later block that reads the flag is skipped.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 533
+  },
+  {
+   "fact": "The fuzzy candidate subquery now applies the provider, listing and artist filters before its LIMIT of 500, so the cap no longer cuts eligible rows.",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 214
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier points are addressed: short spoken numbers now match, artist-scoped titles are number-normalized, and filters run before the candidate cap. Two minor points remain: possible extra search load, and some unrelated churn.",
+ "request_id": "server-8874-push-15396a77f78c",
+ "seconds": 489.18728002500006,
+ "credits": 186.95956
+}
