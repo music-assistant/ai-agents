@@ -1,9 +1,9 @@
-# Compare, 2026-12-14 04:25 UTC
+# Compare, 2026-12-14 05:24 UTC
 
-- PRs compared: 69
+- PRs compared: 70
 - Carried over: 4
-- Verdicts agreeing: 47, differing: 18
-- Statuses agreeing: 36, differing: 29
+- Verdicts agreeing: 47, differing: 19
+- Statuses agreeing: 36, differing: 30
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -56,6 +56,10 @@
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
+| mobile-app#1548 | verdict | almost ready | ready to merge |
+| mobile-app#1548 | status | waiting for author | needs maintainer attention |
+| mobile-app#1548 | attention_since | - | 2026-12-13T17:04:00Z |
+| mobile-app#1548 | badges | maintainer change request open, open maintainer point | - |
 | server#5928 | verdict | almost ready | not ready yet |
 | server#5928 | status | needs maintainer attention | waiting for author |
 | server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
@@ -163,7 +167,6 @@
 
 ## Only in the routine
 
-- server#8921
 
 ## Only here
 
@@ -177,7 +180,6 @@
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1538
-- mobile-app#1561
 - models#497
 - models#498
 - models#499
