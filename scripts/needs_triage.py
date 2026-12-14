@@ -24,6 +24,7 @@ Environment:
   ALARM_WEBHOOK_URL    optional Discord webhook, also told when the triage run stops saving its state
   DRY_RUN=1            print what would happen, change nothing
   FORCE=1              fire even if nothing changed
+  REFRESH              PRs to refresh now though they have no news, such as "server#8449 mobile-app#1548"; refreshes post nothing
 """
 
 import base64
@@ -586,10 +587,22 @@ def judge_saved(triage_repo, token):
     return saved
 
 
-def run_refreshes(gate, work, heads, triage_repo, token, save, since_of, routine_reasons=None):
+def asked_refreshes(text):
+    """The PRs named in REFRESH, such as "server#8449 mobile-app#1548", for a refresh someone started the gate for; anything else is
+    logged and left out."""
+    asked = set()
+    for name in re.split(r"[\s,]+", text or ""):
+        if re.fullmatch(r"[a-z0-9-]+#[1-9]\d*", name) and name.split("#")[0] in REPOS:
+            asked.add(name)
+        elif name:
+            log(f"ignoring {name!r}: not a PR such as server#123")
+    return asked
+
+
+def run_refreshes(gate, work, heads, triage_repo, token, save, since_of, routine_reasons=None, asked=frozenset()):
     """Follow the started refreshes, drop and queue the pending ones for the PRs whose only news is talk, labels or a backlog edit, and
     start those within the caps: after the pushes, which take the running slots first. A refresh never touches the routine's work.
-    routine_reasons: {key: the reasons only the routine answers}, for mark_started."""
+    routine_reasons: {key: the reasons only the routine answers}, for mark_started. asked: the PRs someone started the gate to refresh."""
     refreshes.prune(gate, NOW)
     if any(r["status"] == "started" for r in gate.get("refreshes", {}).values()):
         try:
@@ -607,7 +620,8 @@ def run_refreshes(gate, work, heads, triage_repo, token, save, since_of, routine
             if (since := refreshes.give_back(gate, rid)) and gate.get("handled", {}).get(key) == ended["started_at"]:
                 gate["handled"][key] = since
     drafts = {key for key, pr in heads.items() if pr["draft"]}
-    for rid in refreshes.want(gate, work, {key: pr["head"] for key, pr in heads.items()}, drafts, NOW, since_of, judge_saved(triage_repo, token)):
+    for rid in refreshes.want(gate, work, {key: pr["head"] for key, pr in heads.items()}, drafts, NOW, since_of, judge_saved(triage_repo, token),
+                              asked):
         log(f"queued {rid}")
     save(gate)
     refused = 0  # in a row
@@ -760,7 +774,7 @@ def main():
             try:
                 refreshable = {key: live_reasons(reasons) for key, reasons in work.items()} if github else work
                 run_refreshes(gate, refreshable, heads, triage_repo, state_token, save, since_of or (lambda key: last_run),
-                              {key: routine_only(reasons) for key, reasons in work.items()})
+                              {key: routine_only(reasons) for key, reasons in work.items()}, asked_refreshes(os.environ.get("REFRESH")))
             except Exception as err:  # the routine's hourly wake-up never waits on the refreshes
                 log(f"warning: refreshing failed: {err}")
         if routine:

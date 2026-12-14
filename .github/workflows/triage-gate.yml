@@ -19,6 +19,10 @@ on:
         description: "Wake the triage run even if nothing changed"
         type: boolean
         default: false
+      refresh:
+        description: "Judge these PRs again now, such as server#8449 mobile-app#1548 (posts nothing; needs dry_run off)"
+        type: string
+        default: ""
   # Sent after a push, by review.yml's act and server's relay. Anyone holding the app's key can send it, so it only means
   # "look at the pushes now": its payload is never read, and it never wakes the routine.
   repository_dispatch:
@@ -61,4 +65,5 @@ jobs:
           ALARM_WEBHOOK_URL: ${{ secrets.ALARM_WEBHOOK_URL }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
           FORCE: ${{ inputs.force && '1' || '' }}
+          REFRESH: ${{ inputs.refresh }}
         run: python3 scripts/needs_triage.py

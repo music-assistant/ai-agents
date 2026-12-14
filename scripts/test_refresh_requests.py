@@ -200,6 +200,29 @@ def test_follow_logs_an_entry_it_cannot_read_and_looks_again_next_time(capsys):
     assert rid in g["refreshes"] and capsys.readouterr().out == f"warning: couldn't read the entry of {rid} (server#1): ValueError\n"
 
 
+def test_an_asked_refresh_needs_no_news_and_no_earlier_refresh_answers_it():
+    ended = {"x": {"repo": "server", "pr": 1, "head_sha": HEAD, "outcome": "done", "at": NOW.isoformat(),
+                   "queued_at": (NOW - timedelta(minutes=30)).isoformat(), "started_at": None}}
+    g = gate(refreshes_ended=ended)
+    assert rr.want(g, {}, {"server#1": HEAD}, set(), NOW, lambda key: NOW - timedelta(minutes=40), JUDGED) == []
+    assert len(rr.want(g, {}, {"server#1": HEAD}, set(), NOW, lambda key: NOW - timedelta(minutes=40), JUDGED, asked={"server#1"})) == 1
+
+
+def test_an_asked_refresh_still_needs_an_open_ready_pr_an_ok_judge_and_nothing_in_flight(capsys):
+    asked, heads = {"server#1"}, {"server#1": HEAD}
+    assert rr.want(gate(), {}, {}, set(), NOW, SINCE, JUDGED, asked=asked) == []
+    assert rr.want(gate(), {}, heads, {"server#1"}, NOW, SINCE, JUDGED, asked=asked) == []
+    assert rr.want(gate(), {}, heads, set(), NOW, SINCE, lambda key, head: False, asked=asked) == []
+    rid, pending = refresh()
+    assert rr.want(gate(refreshes={rid: pending}), {}, heads, set(), NOW, SINCE, JUDGED, asked=asked) == []
+    pushing = {"server-1-push-x": {"repo": "server", "pr": 1, "head_sha": HEAD, "status": "started"}}
+    assert rr.want(gate(pushes=pushing), {}, heads, set(), NOW, SINCE, JUDGED, asked=asked) == []
+    logged = capsys.readouterr().out
+    for why in ("it isn't an open PR", "it's a draft", "Actions hasn't judged its head", "a refresh of it is already queued",
+                "a push of it is in flight"):
+        assert f"not refreshing server#1: {why}" in logged
+
+
 def test_board_requests_want_a_refresh():
     assert rr.wanted(["board item requested"])
     assert rr.wanted(["board link requested", "new comment"])
