@@ -1,0 +1,48 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fbb143569031cf6c9b386c018a73caf223f0f282",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/hue_entertainment/README.md",
+   "line": 112,
+   "explanation": "The setup steps still list only Hue Bridge and ZHA as backend choices. Step 5 now describes Zigbee2MQTT, so step 2 no longer matches the form.",
+   "fix": "Add Zigbee2MQTT (always offered) to step 2."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/hue_entertainment/targets.py",
+   "line": 205,
+   "explanation": "The comment says `_holder` is shared by all ZHA instances, but Zigbee2MQTT targets now share it too. As a result, a ZHA player and a Zigbee2MQTT player take the single stream from each other even though they are on separate networks.",
+   "fix": "Change the comment to say all Zigbee instances. If the two networks should stream at the same time, key the holder by network."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/hue_entertainment/setup_flow.py",
+   "line": 358,
+   "explanation": "`_read_z2m_zones` copies `_read_zones` almost line for line. The only difference is where the URL and devices come from.",
+   "fix": "Give `_read_zones` a lookup callable, as `ZigbeeTarget` already takes, and drop the copy."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/hue_entertainment/setup_flow.py",
+   "line": 67,
+   "explanation": "The `run_setup` docstring still says the flow pairs a Hue bridge or chooses lamps on ZHA. It doesn't mention Zigbee2MQTT.",
+   "fix": "Say 'choose the lamps on ZHA or Zigbee2MQTT'."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All changes are inside the hue_entertainment provider. `ZigbeeTarget` defaults to `network=\"ZHA\"` with no lookup, which falls back to ZHA's `stream_info`, so existing ZHA instances and other callers behave the same.",
+   "file": "music_assistant/providers/hue_entertainment/targets.py",
+   "line": 287
+  }
+ ],
+ "unread": [],
+ "summary": "The new Zigbee2MQTT backend correctly uses hue-entertainment 0.7.0 and the external extension, and no schema numbers are affected. There are only minor points about stale docs and comments and one duplicated helper. The PR description still has the author's note to confirm the rc9 test before posting, so that hands-on test claim may not be confirmed.",
+ "request_id": "server-8555-push-fbb143569031",
+ "seconds": 65.090236037,
+ "credits": 56.52132
+}
