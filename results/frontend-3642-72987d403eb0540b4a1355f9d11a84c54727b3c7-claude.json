@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "72987d403eb0540b4a1355f9d11a84c54727b3c7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/index.ts",
+   "line": 2025,
+   "explanation": "`getRadioSongLyrics` builds a fake `Track` with provider `builtin`, a made-up `item_id` (\"Artist \u2013 Title\") and empty provider mappings so it can reuse `metadata/get_track_lyrics`. Any change in how the server handles a track's provider or `item_id` in that command will quietly break or misdirect this lookup. The standards say logic like this belongs in the server, not in a frontend workaround.",
+   "fix": "Add a server command or parameter that looks up lyrics by artist, title and duration, and call that instead."
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 995,
+   "explanation": "The duration is passed twice: `song` already carries `duration`, and it is passed again as a separate argument. This makes the signature more complex than it needs to be.",
+   "fix": "Add `duration` to `RadioSong` or to a derived type, and drop the extra parameter."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`useLyricsElapsedTime` now follows the radio song clock for radio media. Its only other caller, the party dashboard, fetches lyrics for tracks only, so it never shows radio lyrics that would follow the changed clock.",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 578
+  },
+  {
+   "fact": "For radio media without song timing, `resolveActiveTiming` still uses the queue's timing first, so radio playback without a song clock gets the same position as before.",
+   "file": "src/helpers/activeElapsedTime.ts",
+   "line": 53
+  },
+  {
+   "fact": "The new `radioSong` prop on `LyricsViewer` is optional and defaults to undefined, so the party dashboard's two `LyricsViewer` uses, which don't pass it, keep the old title and artist.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 141
+  }
+ ],
+ "unread": [],
+ "summary": "Radio lyrics are wired in cleanly and the changed timing is safe for the other callers. Only two minor points: the hand-built fake track for the lyrics lookup, and the duration passed twice.",
+ "request_id": "frontend-3642-issue-7712279244",
+ "seconds": 93.24076231100001,
+ "credits": 41.79512
+}
