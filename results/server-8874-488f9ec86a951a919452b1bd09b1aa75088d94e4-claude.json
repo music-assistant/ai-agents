@@ -1,10 +1,61 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "488f9ec86a951a919452b1bd09b1aa75088d94e4",
- "error": "exit",
- "findings": [],
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1044,
+   "explanation": "Fuzzy candidates are loaded as summaries, and then each match is loaded again with its own `get_library_item` query through `asyncio.gather`. A short search can run up to `limit` extra single-row queries. The same happens at line 3337. This was raised on the earlier commit and is still open.",
+   "fix": "Load the matched ids in one query with `summary=False` (`item_id IN (...)`), and keep the RapidFuzz order."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 996,
+   "explanation": "Genres have no provider mappings (see the comment in `GenreController.library_items`). The fuzzy candidate query passes `in_library_only=True`, so for genres it never returns a row. Every genre search that comes back short still runs the ranked trigram query for nothing.",
+   "fix": "Skip the fuzzy pass for `MediaType.GENRE`, or build the genre candidate query without the provider-mapping filter."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3240,
+   "explanation": "The `artist_ids` filter in `_localized_search_fallback`, and the rewrite of the \" - \" branches in `albums.py` and `tracks.py`, change nothing: no caller passes `artist_ids`, and `search` is already None after the split. This is churn the feature doesn't need.",
+   "fix": "Revert these unrelated edits."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Library callers of `search(..., \"library\")` outside the global search check each result by name before using it, so the extra fuzzy results can't be taken as a match.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 596
+  },
+  {
+   "fact": "In global search, `sort_search_result` puts items whose name literally matches the query first. A library fuzzy hit therefore doesn't come before a provider's exact match for `get_item_by_name`.",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 428
+  },
+  {
+   "fact": "Filesystem mappings are always stored with `in_library=True`. Moving the local provider's search from `get_library_items_by_query` (`in_library_only=False`) to `library_items` (`in_library_only=True`) drops no local items.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1099
+  },
+  {
+   "fact": "Removing `artist_table_joined = True` from the \" - \" branch is safe because `search` is set to None there, so the later artist-append block (`if search and ...`) never runs for such queries.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 341
+  },
+  {
+   "fact": "No caller passes `artist_ids` to `library_items`, so filtering it out in `_localized_search_fallback` changes nothing.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3240
+  }
+ ],
+ "unread": [],
+ "summary": "The rework is sound, and the earlier points about the candidate cap, the \"artist - title\" handling, tests and the README stay fixed. One problem is still open: each fuzzy match is loaded again with its own query. There are also two minor points: a fuzzy query for genres that can never return anything, and unrelated churn.",
  "request_id": "server-8874-push-488f9ec86a95",
- "seconds": 653.811548959,
- "credits": 226.82986
+ "seconds": 1188.958665231,
+ "credits": 360.03932
 }
