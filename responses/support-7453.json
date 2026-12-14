@@ -18,5 +18,20 @@
   "draft": "Thanks for the detailed write-up and for checking the results in Music.app on both macOS and iOS.\n\nOn the current `dev` code, removing a favorite asks the Apple Music provider to drop the rating: `set_favorite()` then sends a `DELETE` on the rating instead of a `PUT` with `-1`. We can't tell from the code or the release notes whether 2.10.16 behaves differently, and no release lists a change here.\n\nThe `DELETE` goes to each Apple Music id Music Assistant has linked to the item, and the provider doesn't look up other library copies. If those linked ids don't include the `library-songs` copies your test found, that could explain why the star stays on. A log from an un-favorite would confirm which ids get the call. Finding the copies by a library search on the name costs extra API calls and can match the wrong song, so a maintainer needs to decide on that part.\n\n@MarvinSchenkel, could you take a look at whether removing an Apple Music favorite should also clear the ratings on matching library copies?",
   "first_reply": "Thanks for the detailed write-up and for checking the results in Music.app on both macOS and iOS.\n\nOn the current `dev` code, removing a favorite no longer looks like it sends `-1`. `music/favorites/remove_item` now passes `None` to the provider, and the Apple Music `set_favorite()` then sends a `DELETE` on the rating instead of the `PUT` with `-1`. `False`, which sends `-1`, is only used for an explicit dislike. The Apple Music provider has had only one unrelated commit on `dev` since 2.10.16, so the change must be in the shared favorites code. No release note says when it landed, so I can't name a release that has it. If you'd like to check, the 2.11.0rc8 beta would show whether un-favoriting still turns into \"Suggest Less\" on your account.\n\nThe second part is still there on `dev`. The `DELETE` only goes to the one id Music Assistant has for the track. Your test shows that Apple keeps the favorite on the `library-songs` copies, so the star stays on. The only way you found those copies is a library search by name, which costs extra API calls and can match the wrong song. A maintainer needs to decide whether to do that.\n\n@MarvinSchenkel, could you take a look at the library-copy part of `set_favorite()` in the Apple Music provider?",
   "check_reason": "The Apple Music client doesn't log successful DELETE requests, so a regular log won't confirm which IDs were targeted. The controller also limits writes to eligible provider mappings, not every linked ID; correct this in the reply and status."
+ },
+ {
+  "request_id": "support-7453-reply-7695839617",
+  "issue": 7453,
+  "attempt": 1,
+  "time": "2026-12-14T10:46:41Z",
+  "outcome": "posting",
+  "verdict": "NOTHING_TO_SAY",
+  "posted": [],
+  "labels": {
+   "added": [],
+   "removed": []
+  },
+  "summary": "Maintainer took over and said 2.11 fixes this. Reporter suspects from the rc9 code that library-copy favorites stay and will test on 2.11. No reply posted; flagged for the team.",
+  "credits": 59.73312
  }
 ]
