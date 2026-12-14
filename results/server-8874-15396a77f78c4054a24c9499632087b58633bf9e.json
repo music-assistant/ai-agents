@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "15396a77f78c4054a24c9499632087b58633bf9e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 987,
+   "explanation": "Returning `exact_items` unchanged can exceed the requested per-type limit because `TracksController.library_items` appends up to another full page of artist matches after title matches. Slice the result to `limit` before returning, particularly for filesystem searches that previously enforced the limit in SQL."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 197,
+   "explanation": "The short numeric LIKE branch bypasses the candidate cap, so a spoken query such as `one` can load every album containing `1` before scoring. Apply the same bounded candidate selection as the trigram branch to avoid hydrating an unbounded result set on the event loop."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5083,
+   "explanation": "Compound searches always expand and normalize numeric titles, including tracks and albums that already have literal matches, contrary to the documented artist/album-only fallback behavior. Apply the same media-type and empty-literal-result checks used by standalone searches to both candidate expansion and scoring."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 971,
+   "explanation": "The original compound literal search runs only when no fuzzy matches were found. An artist that is credited on a library track but is not independently in the library can therefore lose its exact match whenever a similarly named library artist produces a fuzzy result; collect literal compound matches first and fill only the remaining slots."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3250,
+   "explanation": "Removing `artist_ids` from localized fallback arguments is unrelated to the new search path, and neither existing fallback caller supplies it. Keep forwarding `call_kwargs` unchanged as documented."
+  }
+ ],
+ "request_id": "server-8874-push-15396a77f78c",
+ "seconds": 36.397988998,
+ "credits": 194.70956
+}
