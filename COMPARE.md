@@ -1,9 +1,9 @@
-# Compare, 2026-12-14 17:20 UTC
+# Compare, 2026-12-14 18:22 UTC
 
-- PRs compared: 62
+- PRs compared: 61
 - Carried over: 4
-- Verdicts agreeing: 39, differing: 19
-- Statuses agreeing: 32, differing: 26
+- Verdicts agreeing: 38, differing: 19
+- Statuses agreeing: 32, differing: 25
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -44,14 +44,11 @@
 | frontend#3620 | verdict | ready to merge | almost ready |
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | 2026-12-14T16:21:50Z |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
-| frontend#3639 | badges | reviewed on Actions | - |
 | frontend#3640 | badges | approved before latest changes, reviewed on Actions | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1548 | badges | maintainer change request open | - |
-| mobile-app#1565 | status | waiting for author | needs maintainer attention |
-| mobile-app#1565 | attention_since | - | 2026-12-14T16:59:15Z |
 | mobile-app#1565 | badges | CI compile failing, reviewed on Actions | - |
 | server#5928 | verdict | almost ready | not ready yet |
 | server#5928 | status | needs maintainer attention | waiting for author |
@@ -150,6 +147,7 @@
 
 ## Only in the routine
 
+- frontend#3639
 
 ## Only here
 
@@ -158,10 +156,12 @@
 - frontend#3622
 - frontend#3628
 - frontend#3638
+- frontend#3641
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1538
+- mobile-app#1566
 - models#497
 - models#498
 - models#499
@@ -259,4 +259,5 @@
 - server#8984
 - server#8986
 - server#8999
-- server#9000
+- server#9001
+- server#9002
