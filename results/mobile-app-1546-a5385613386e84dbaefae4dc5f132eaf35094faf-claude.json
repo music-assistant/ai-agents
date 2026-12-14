@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a5385613386e84dbaefae4dc5f132eaf35094faf",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 240,
+   "explanation": "Every update to a member book reloads the whole collection, one request after another inside the `itemChanges` collector. A library sync that updates many books in the open series sends one `get_collection` per book, and each request also holds up delivery of the shared event stream.",
+   "fix": "Send the matching changes through a conflated flow or `mapLatest`, so a burst of changes leads to one reload."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/composeResources/values/strings.xml",
+   "line": 327,
+   "explanation": "`item_volume` sits between `item_error` and `item_finished`. The other keys in this block are in alphabetical order.",
+   "fix": "Move it after `item_time_left` and the other `item_t\u2026` keys."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `series` parameter of `ItemHeader` defaults to an empty list, so the existing callers and tests keep their old layout.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemHeader.kt",
+   "line": 140
+  },
+  {
+   "fact": "`ServerMetadata.collections` is nullable and defaults to null. Items echoed to `mark_played` now send back the `collections` field the server sent, which is the server's own data.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/factory/AppMediaItemMapper.kt",
+   "line": 17
+  }
+ ],
+ "unread": [],
+ "summary": "Each library audiobook gets a series card, loaded with one direct `get_collection` request per series, using the ID format the author says the maintainers confirmed in #1554. Only two minor points: member-book changes trigger reloads that aren't merged, and one string key is out of order.",
+ "request_id": "mobile-app-1546-push-a5385613386e",
+ "seconds": 137.399488717,
+ "credits": 59.33832
+}
