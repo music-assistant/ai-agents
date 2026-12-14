@@ -1,0 +1,280 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9db10201f07ed58b829e878473d01601c746bf14",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "When an album or track search comes back short, it runs a fuzzy artist search on the whole query and appends every item by the matched artists. WRatio's partial scoring lets a title such as \"Yellow\" match an artist such as \"Yellowcard\" (about 90, above the 80 cutoff), so that artist's whole catalogue fills the remaining slots. library_items already appends exact artist-name matches, so this adds noise and two extra queries to most library searches.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1058
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Before this PR, library search returned library_items directly with the same possible overflow, so core search doesn't regress. The filesystem path can return more than limit items, but no caller breaks on that.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 987
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When no in-library artist resolves, the code falls back to the exact library_items artist-title search (base.py:972). Only typo recovery is missing in a narrow case, which worked no better before this PR.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 972
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Number-normalizing the title in the artist-scoped path was asked for in an earlier review and is now fixed. The candidates are limited to the resolved artists' items, so the cost is small.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 5083
+   },
+   {
+    "ids": [
+     "B4",
+     "C7"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Genres have no provider mappings, so the in-library filter in _fuzzy_search_filter_parts means genre searches can't return fuzzy results. The cost is one wasted query on the small genres table. Nothing breaks.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 5148
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The general parser does add adjacent digits together (\"three six\" becomes 9). Without this PR such names weren't found either, and RapidFuzz scoring still applies, so this is a limitation, not a regression.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 288
+   },
+   {
+    "ids": [
+     "A1",
+     "B6",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Neither caller passes artist_ids, so the filtering is unrelated churn.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3250
+   },
+   {
+    "ids": [
+     "A2",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The rewrite of the artist-title block behaves the same and isn't needed for this feature. Dropping artist_table_joined is safe because search is None afterwards.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 296
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Capping and ranking the candidate query was settled in earlier reviews. It is now ranked, filtered and limited to MAX_FUZZY_SEARCH_CANDIDATES per term, and scoring runs in a worker thread. The repeated artist search is covered by the confirmed point above.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 222
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The number handling has several layers, but each is tested, and the alternate grouping came out of the earlier review discussion. Simplifying it is optional.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 345
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Moving fuzzy matching into the shared library search was requested in an earlier review, and the description mentions library search.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 905
+   },
+   {
+    "ids": [
+     "C8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "'trillion' is in the token pattern but not in _NUMBER_WORD_SCALES, so such phrases are left unchanged. Harmless but inconsistent.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 140
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Only run the fuzzy pass when the exact search left room.",
+    "raised_by": [
+     "pullreview-6277277070"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Rank fuzzy candidates or require minimum trigram overlap instead of a fixed unsorted cap.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Move fuzzy and number matching from the provider into library search in controllers/music.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Provider-only dependencies belong in the provider manifest.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Cap the fuzzy candidate query.",
+    "raised_by": [
+     "pullreview-6279520402"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "KeyError in normalize_number_words for a scale word in third position.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "pullreview-6282398752"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Artist-title queries must not fuzzy-match another artist's track or album.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "pullreview-6283708670"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Replace the copied helpers file with real tests.",
+    "raised_by": [
+     "pullreview-6283708670",
+     "pullreview-6294206976"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Document library search in the music controller README.",
+    "raised_by": [
+     "pullreview-6294206976"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Load fuzzy matches in one query instead of one per item.",
+    "raised_by": [
+     "pullreview-6314028134"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Short numeric variants and the artist-scoped title must be number-normalized.",
+    "raised_by": [
+     "pullreview-6326536096",
+     "pullreview-6328206444"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Apply candidate filters inside the capped FTS subquery.",
+    "raised_by": [
+     "pullreview-6328206444"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Cap the short numeric LIKE branch.",
+    "raised_by": [
+     "pullreview-6329307521"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization to the shared library search, resolves \"artist - title\" queries by artist first, and makes the local file provider use the same search. The earlier points stay fixed: the candidate query is ranked, filtered and capped, short numeric variants are bounded, and the helpers have real tests. One change is still needed in how short album and track results get filled.\n\n**Requested changes**\n\n1. [PROBLEM] When an album or track search returns fewer than `limit` results, the code runs a fuzzy artist search on the whole query and appends items by every matched artist (`music_assistant/controllers/music/media/base.py:1058`). WRatio's partial scoring lets a title like \"Yellow\" match an artist like \"Yellowcard\", so that artist's catalogue fills the remaining slots. `library_items` already appends exact artist-name matches. Drop this extra pass, or only use it when the fuzzy artist match is close to the whole query.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1058,
+    "body": "[PROBLEM] This fuzzy-searches artists with the full album or track query and appends their items. Partial scoring makes \"Yellow\" match \"Yellowcard\", so unrelated catalogues fill the remaining slots on most short searches. `library_items` already adds exact artist matches. Drop this pass, or require a near-full match on the artist name.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem is confirmed: a fuzzy artist pass adds unrelated artists' catalogues to short album and track results. All earlier requested changes are fixed, and the other findings are minor or rejected."
+ },
+ "request_id": "server-8874-push-9db10201f07e",
+ "seconds": 243.196813991,
+ "credits": 128.12036
+}
