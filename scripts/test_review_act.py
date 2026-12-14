@@ -197,6 +197,59 @@ def approvable(gh):
     return artifact(("minor", 2, "A nit."))
 
 
+@pytest.fixture
+def preview(monkeypatch, tmp_path):
+    path = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(path))
+    monkeypatch.setenv("SERVER_REVIEW_CHECKS", "dry-run")
+    return path
+
+
+def test_preview_uses_the_actual_review_link_but_not_model_text(gh, preview):
+    assert act(gh, push_files(), pushed()) == "done"
+    text = preview.read_text(encoding="utf-8")
+    assert "**Success**" in text and H[:12] in text and bot_reviews(gh)[0]["html_url"] in text
+    assert JUDGE_REVIEW not in text and "A nit." not in text
+    assert len(gh.posted) == 1 and not any("check-runs" in call for call in gh.calls)
+
+
+@pytest.mark.parametrize("case", ["problem", "hardware", "moved", "retry", "last"])
+def test_preview_distinguishes_feedback_from_incomplete_and_stale_reviews(gh, preview, case):
+    files = artifact(("problem", 2, "Outstanding feedback."))
+    if case == "hardware":
+        files = blocked_by_hardware(gh, artifact())
+    if case == "moved":
+        gh.prs[KEY]["head"]["sha"] = NEW
+    if case in ("retry", "last"):
+        files = artifact(judge=False)
+    act(gh, files, asked(last=case == "last"))
+    text = preview.read_text(encoding="utf-8")
+    expected = {"problem": "outstanding feedback", "hardware": "real hardware", "moved": "**Cancelled**",
+                "retry": "**In progress**", "last": "Review incomplete"}
+    assert expected[case] in text and "**Success**" not in text
+    if case in ("problem", "hardware", "last"):
+        assert "**Neutral**" in text
+
+
+@pytest.mark.parametrize("case", ["off", "live", "branch", "draft", "refresh"])
+def test_preview_is_opt_in_and_scoped_to_server_dev_reviews(gh, preview, monkeypatch, case):
+    if case in ("off", "live"):
+        monkeypatch.setenv("SERVER_REVIEW_CHECKS", case)
+    if case == "branch":
+        gh.prs[KEY]["base"]["ref"] = "main"
+    if case == "draft":
+        gh.prs[KEY]["draft"] = True
+    request = refreshed() if case == "refresh" else asked()
+    act(gh, artifact(rid=request["request_id"]), request)
+    assert not preview.exists()
+
+
+def test_unwritable_preview_does_not_retry_a_posted_review(gh, preview):
+    preview.mkdir()
+    assert act(gh) == "done"
+    assert entry(gh)["outcome"] == "done" and len(gh.posted) == 1
+
+
 # ---- the ten of the brief ----
 
 def test_a_run_started_again_after_posting_posts_nothing_twice(gh):

@@ -12,6 +12,7 @@ Environment:
   STATE_TOKEN         token with contents:write and actions:write on this repo
   GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
   REVIEWS_BY          "github"; anything else posts nothing
+  SERVER_REVIEW_CHECKS  "dry-run" previews the advisory server check in the Actions summary only
   TRIAGE_BY           "shadow" adds what the hourly routine would decide on bumps and backports to the entry; it posts nothing more.
                       "github" adds them too, and lets a push or a refresh approve a head reviewed elsewhere or before every leg was ok
   GPT_MODEL, SAGE_MODEL, REVIEW_MODEL, WRITER_MODEL   the models the saved results name
@@ -32,6 +33,7 @@ import post_checked  # noqa: E402
 import propose_memory  # noqa: E402
 import respond_gather as rg  # noqa: E402
 import responses  # noqa: E402
+import review_checks  # noqa: E402
 import review_decide  # noqa: E402
 import review_gather  # noqa: E402
 import review_judge  # noqa: E402
@@ -111,6 +113,10 @@ def act(request, files, tokens):
             start_gate(triage, state)
         elif outcome != "done" and not refreshed:
             start_poller(triage, state)
+        try:
+            review_checks.preview(request, entry, pull, cancelled=quiet, earlier_open=SAID_OPEN in entry.get("blocked", []))
+        except Exception as err:
+            pr.log(f"warning: couldn't preview the review check: {type(err).__name__}")
         return outcome
 
     def tell(reason):
