@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dfb8fa39f16e27868d275b38b5176aecb489e29f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 186,
+   "explanation": "Still open from the last review. \"twenty one\" becomes the variant \"21\", but terms under 3 characters are skipped here, and \"twentyone\" shares no trigrams with a stored \"21\". So albums like \"21\" or \"25\" still can't be found by their spoken form, which is the main voice use case.",
+   "fix": "Match short numeric variants with search_name_match_clause, which already falls back to LIKE for short terms, instead of dropping them."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5086,
+   "explanation": "Still open from the last review. In the artist-scoped path the title is fuzzy-scored without number normalization, so \"Adele - twenty one\" never matches the album \"21\" by Adele.",
+   "fix": "Apply the same number-variant handling to title_query in _search_library_items_by_artists."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3242,
+   "explanation": "The artist_ids filter in _localized_search_fallback has nothing to do with this PR. No caller passes artist_ids, so the line does nothing.",
+   "fix": "Drop this change."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 295,
+   "explanation": "The rewrite of the \"artist - title\" branch here and in tracks.py doesn't change behavior. It's churn this PR doesn't need.",
+   "fix": "Revert the reshuffle in albums.py and tracks.py."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Library search now goes through search_library_items. The radio metadata callers re-check each result with compare_strings, so the extra fuzzy hits are filtered out there.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 596
+  },
+  {
+   "fact": "The global search shortcut that skips provider searches still needs a near-exact name match (compare_strings), so fuzzy library hits can't stop a provider from being searched.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3757
+  },
+  {
+   "fact": "Dropping artist_table_joined = True is safe: search is set to None in the \"artist - title\" branch, so the later artist-append block that reads the flag never runs (the same holds in tracks.py).",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 297
+  },
+  {
+   "fact": "Filesystem search now applies in_library_only, which is safe because the provider writes its mappings with in_library=True.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1099
+  }
+ ],
+ "unread": [],
+ "summary": "The rework into the shared library search holds up, and the per-item loading from the earlier review is now one batched query. The short-numeric-title gap from the last review is still open, both in the main path and in the artist-scoped path.",
+ "request_id": "server-8874-push-dfb8fa39f16e",
+ "seconds": 336.957633381,
+ "credits": 164.08194
+}
