@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "cbb9ca986c6a23a10a1d158293922b4106f78c76",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 345,
+   "explanation": "Reusing a live buffer while the first request is still reading lets both requests consume the same destructive FIFO. If the requests overlap, the first reader can steal chunks from the second, causing audible skips; ensure the replacement reader takes over exclusively and test overlapping requests."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 345,
+   "explanation": "The discarded startup audio remains counted in `first_buffered_chunk`, which `record_inband_title()` uses to timestamp titles, while the replacement request starts playback at zero. This delays subsequent radio title changes by the discarded audio duration; account for the new reader's starting offset when comparing title positions with playback time."
+  }
+ ],
+ "request_id": "server-9007-issue-7713929573",
+ "seconds": 23.971009781999996,
+ "credits": 77.79816
+}
