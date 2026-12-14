@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "db9f419d8e18517a017d46059d2d7562cce2c086",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/helpers.py",
+   "line": 403,
+   "explanation": "On a mix, album loudness and the album play now depend on `play_next_item_ids`, but `_play_next_picks` drops the picks the player already holds whenever there is another play next, an add or a rebuild (queue_loader.py:273, 1712). If the user adds a source while a picked album plays, its current and buffered songs stop counting as album tracks, so a reload of either one uses the track's own loudness instead of the album's. I could not tell from reading the code whether a buffered item's stream details get reloaded.",
+   "fix": "Prune picks only from the current index on, or keep a pick's album status once it is loaded."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 571,
+   "explanation": "If a linear queue is playing an album and the user adds a station, the queue becomes a mix. The album song that is playing and the one already buffered are kept but are not play-next picks, so they now lose the album play credit and album loudness that they had before this change.",
+   "fix": null
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 703,
+   "explanation": "The docstring of the private `_picked_from` explains internals and lists its parameters. The guidelines ask for a one-line docstring on private functions.",
+   "fix": "Shorten it to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`fill`/`blend` now return `ResolvedItem`. All callers are in queue_loader and were updated: `_fill_dynamic_tracks`, `_fill_rebuilt_pool`/`_enter_dynamic_mode` and `_blend_into_tail`. No provider calls the managed pool.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 754
+  },
+  {
+   "fact": "`_retire_sources` no longer signals an update. Its only caller is `_reconcile_tracks`, and on every path that adds the batch, `load` \u2192 `update_items` signals the update, which then prunes the used-up sources.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2134
+  },
+  {
+   "fact": "Crossfading between songs of the same album already fell back to matching their albums, so giving mixed-in songs an album origin does not change when crossfades are skipped.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5123
+  },
+  {
+   "fact": "`retired_source_items` lives only in the cache state and is read with `.get`, so older caches still load. It changes no DB or API schema, so no version bump is needed.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 270
+  }
+ ],
+ "unread": [],
+ "summary": "The change does what it describes and comes with tests. There are only minor points: the play-next picks the album handling now relies on can be dropped while they play, a queue that turns into a mix mid-album loses its album credit, and one docstring is too long.",
+ "request_id": "server-9006-issue-7713885913",
+ "seconds": 681.1957742310001,
+ "credits": 245.8238
+}
