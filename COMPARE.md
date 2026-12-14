@@ -1,9 +1,9 @@
-# Compare, 2026-12-14 03:27 UTC
+# Compare, 2026-12-14 04:25 UTC
 
-- PRs compared: 70
+- PRs compared: 69
 - Carried over: 4
-- Verdicts agreeing: 48, differing: 18
-- Statuses agreeing: 36, differing: 30
+- Verdicts agreeing: 47, differing: 18
+- Statuses agreeing: 36, differing: 29
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -130,9 +130,6 @@
 | server#8913 | status | needs maintainer attention | waiting for author |
 | server#8913 | attention_since | 2026-12-11T17:33:15Z | - |
 | server#8913 | badges | S2 untested on hardware | - |
-| server#8921 | status | needs maintainer attention | waiting for author |
-| server#8921 | attention_since | 2026-12-13T01:49:05Z | - |
-| server#8921 | badges | XL | - |
 | server#8922 | size | M | L |
 | server#8922 | badges | first-time contributor | - |
 | server#8924 | badges | first-time contributor | - |
@@ -166,6 +163,7 @@
 
 ## Only in the routine
 
+- server#8921
 
 ## Only here
 
@@ -179,6 +177,7 @@
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1538
+- mobile-app#1561
 - models#497
 - models#498
 - models#499
@@ -210,7 +209,6 @@
 - server#8394
 - server#8435
 - server#8705
-- server#8730
 - server#8733
 - server#8734
 - server#8741
