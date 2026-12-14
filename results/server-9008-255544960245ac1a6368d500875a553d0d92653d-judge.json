@@ -8,11 +8,11 @@
     "ids": [
      "C1"
     ],
-    "decision": "downgraded",
-    "severity": "problem",
-    "reason": "Confirmed path: when several standalone books with embedded chapters share an album tag, or all lack one, and carry track tags such as 1/1, they all land in chapter_file_items. The repeated numbers keep them in filename order, and every file except the first now raises IsChapterFile, so those books leave the library. The one-time cleanup rereads exactly these folders. It needs a shared or missing album tag, so it is plausible but narrow.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Raised on this head already and the maintainer decided it does not apply: on dev, files that share an album tag and have track tags already took the multi-file path and ignored embedded markers, so this only merges identical copies.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 4752
+    "line": 4732
    },
    {
     "ids": [
@@ -20,17 +20,17 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "True that a file that fails to process is kept without setting scan_errors.incomplete, so the flag is still set. This matches the existing CONF_CHAPTER_FOLDER_REPARSE_DONE pattern. It only leaves a duplicate that existed before the PR, and any later change to the folder rereads it.",
+    "reason": "Same pattern as the existing chapter-folder and author reparse flags. A file that fails to process keeps its mapping, so at worst a duplicate stays as it was before the PR. This needs a transient read error during the one-time sync.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 930
    },
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The fallback keeps the plain lowercase filename sort from line 4712, so names without leading zeros (CD10 before CD2) still sort wrongly. This is an edge case and a nice-to-have.",
+    "reason": "The repeated-number fallback keeps the plain lowercase filename sort, so names without zero-padding such as CD10/CD2 can still be out of order. It's a nice-to-have.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 4737
    },
@@ -40,28 +40,32 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "use_alphabetical stays False in the repeated-number branch, so the log at line 4805 reports 'track' order. This only affects a log line.",
+    "reason": "use_alphabetical stays False in the repeated-number fallback, so the verbose log says 'track' order. This only affects the log.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 4805
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The new ownership check would drop standalone books with embedded chapters that share an album tag and have track tags.",
+    "raised_by": [
+     "review-4920419464"
+    ],
+    "settled_by": [
+     "review-4920452618"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! This makes a folder of chapter files always one audiobook, held by its first chapter file. When track numbers repeat, chapters fall back to filename order, and a one-time sync removes the duplicate books that earlier versions stored. The approach is clean and well tested. One case needs attention before merge.\n\n**Requested changes**\n\n1. [PROBLEM] The new ownership check in `_get_chapters_for_audiobook` (`music_assistant/providers/filesystem_local/__init__.py:4748-4752`) also applies to standalone books with embedded chapters. When several such books in one folder share an album tag (or all have none) and carry track tags like `1/1`, every file except the first alphabetically raises `IsChapterFile`, and those books disappear from the library. The one-time cleanup rereads exactly these folders. Consider skipping the check when the file has its own embedded chapters (`tags.chapters`), and add a test for a folder of such books.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 4752,
-    "body": "[PROBLEM] This also rejects standalone books with embedded chapters when several of them in one folder share an album tag (or all have none) and have track tags such as `1/1`. Only the first one survives, and the one-time cleanup rereads exactly these folders. Consider skipping this check when `tags.chapters` is set for the file being parsed.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This makes a folder of chapter files always one audiobook, held by its first chapter file. When track or disc numbers repeat, the chapters fall back to filename order, and a one-time sync rereads folders that hold more than one stored book to remove the duplicates from earlier versions. The change is focused and well tested, and the earlier point about books with embedded chapters is settled.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -76,9 +80,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: standalone books with embedded chapters that share an album tag in one folder can be dropped. The remaining findings are minor."
+  "summary": "A focused fix for duplicate multi-file audiobooks in Local files. Only minor points remain, and the earlier point about embedded chapters was settled by the maintainer."
  },
- "request_id": "server-9008-issue-7714063205",
- "seconds": 97.39847235599996,
- "credits": 47.56156
+ "request_id": "server-9008-issue-7714398617",
+ "seconds": 46.460745612,
+ "credits": 31.84482
 }
