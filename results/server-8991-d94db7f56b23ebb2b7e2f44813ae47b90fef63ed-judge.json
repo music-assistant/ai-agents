@@ -1,0 +1,108 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d94db7f56b23ebb2b7e2f44813ae47b90fef63ed",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The guard compares the shared mappings with every mapping on the track, so a streaming match counts as another file. Streaming matches do land on local-file tracks: a refresh calls `match_providers`, and adding the same song from a streaming library matches the existing track. A retagged lone file then leaves the old track holding only the streaming mapping. That contradicts the PR's own rule that the track must hold other files.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1014
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Stored ids are compared without normalizing them, but legacy uppercase or braced recording ids from tags are rare. The re-add then finds the same track again through the lookup values that handle legacy formats, and `set_external_ids` rewrites them normalized. So the damage is a one-off loss of play progress that fixes itself.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2313
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "When the second file joins the shared track, `_set_track_album` stores that file's track number. After the split, the remaining file is refreshed through `_update_library_item_from_provider`, which uses `set_album=False`, and the next sync sees no change. So the kept track keeps the other file's number for good. That is a wrong track number, not broken playback, so it counts as a problem rather than critical.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1030
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`deferred_commit` does commit on error, but the replacement add only fails in edge cases such as a retagged file with no artists. A new file like that would fail to add on any sync anyway, and `_protect_failed_sync_item` keeps the old track. This is not a realistic critical.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2299
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Two existing per-item lookups on `external_id_lookup` force `INDEXED BY external_id_lookup_item_id_idx`, because without table statistics SQLite picks the unique index and scans every id of the media type. One of them, `_has_musicbrainz_id`, has the same WHERE shape as the new subquery. The new subquery runs once per track on every sync and doesn't force the index.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2296
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @pcc0x! This makes the shared track sync split a file off its library track when the file has been retagged with a recording id the track no longer shares. The added file then gets a track of its own, or joins the track that already has its new recording. The approach is clean and well tested, but a few things need attention first.\n\n**Requested changes**\n\n1. [PROBLEM] The \"track also holds other files\" check counts every other mapping, including streaming matches such as Spotify or Tidal (`music_assistant/controllers/music/media/tracks.py:1014`). A lone local file whose track also has a streaming match gets detached on retag. The old track (with its favourite and history) is then left in the library with only the streaming mapping. Count only other mappings from instances that serve the user's own files (`_serves_own_files`), and add a test for this case.\n2. [PROBLEM] After the split, the kept file keeps the other file's track number (`music_assistant/controllers/music/media/tracks.py:1030`). The merge stored the second file's album position on the shared track. The refresh in `remove_provider_mapping` runs with `set_album=False`, and later syncs see no change. Restore the kept file's album position after detaching, and check both track numbers in the split test.\n3. [PROBLEM] The new `recording_ids` subquery doesn't force `INDEXED BY external_id_lookup_item_id_idx` (`music_assistant/controllers/music/media/tracks.py:2296`). `_external_ids_query` and `_has_musicbrainz_id` both force it because, without table statistics, SQLite otherwise scans every id of the media type for each item. This runs for every track on every sync, so please force the same index here.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1014,
+    "body": "[PROBLEM] This counts streaming matches (Spotify, Tidal, ...) as other files. A lone local file whose track also has a streaming match gets detached, and the old track stays in the library with only the streaming mapping. Count only the other mappings whose instance passes `_serves_own_files`.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1030,
+    "body": "[PROBLEM] The refresh of the remaining file inside `remove_provider_mapping` uses `set_album=False`, so the kept track keeps the album position the other file wrote during the merge. In the new test, both songs end up as track 2. Restore the kept file's disc and track number here, and check both in the test.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2296,
+    "body": "[PROBLEM] Force the item index here, as `_external_ids_query` and `_has_musicbrainz_id` do. Without table statistics, SQLite otherwise picks the unique index and scans every track id for each row of the sync.",
+    "suggestion": "                FROM external_id_lookup INDEXED BY external_id_lookup_item_id_idx"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems were found: streaming matches count as other files, the kept track keeps the wrong track number after a split, and the new subquery doesn't force the item index. No spec is linked and no hardware test is needed."
+ },
+ "request_id": "server-8991-push-d94db7f56b23",
+ "seconds": 245.126492353,
+ "credits": 103.81618
+}
