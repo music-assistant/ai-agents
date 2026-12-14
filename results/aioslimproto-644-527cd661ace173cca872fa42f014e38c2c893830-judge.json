@@ -6,47 +6,39 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The rewritten ID-less request test now checks only the command and its arguments, not the player id the original assertion covered. That makes the test weaker but doesn't break anything. Its purpose, checking that an ID-less request still runs and gets no reply, is still tested.",
+    "reason": "A maintainer asked for the ID-less test to be rewritten to use `command_handler`. The new assertion still checks that the command and its arguments arrive without a reply. Only the player-id check was lost, and that is a small loss of coverage, not a hidden regression.",
     "file": "tests/cli_test.py",
     "line": 1276
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The test handlers are annotated to return `dict[str, Any]`, which is outside `SlimCLICommandResponse`. But `_handle_command` passes dicts through at runtime, and mypy is turned off in pre-commit and CI, so this is only a typing nit inside the tests.",
+    "reason": "This is only a type-hint mismatch in test helpers. At runtime `_handle_command` accepts dict results (cli.py:934), and the mypy pre-commit hook is commented out, so nothing breaks.",
     "file": "tests/cli_test.py",
-    "line": 1251
+    "line": 1246
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private-method docstrings now have longer parameter lists, which goes against the docstring style guideline. They do follow the pattern these methods already use, so this is a style point only.",
+    "reason": "The guidelines flag private-method docstrings with parameter lists as minor. The new `:param language:` lines extend docstrings that already had parameter lists.",
     "file": "aioslimproto/cli.py",
-    "line": 481
+    "line": 482
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Asked a maintainer to add the `new-feature` label.",
-    "raised_by": [
-     "issue-7684478183"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Pipelined CometD requests drop `Accept-Language`; forward the header on the streaming path.",
+    "point": "Pipelined CometD requests on the open stream drop Accept-Language; forward the header on the streaming path.",
     "raised_by": [
      "issue-7692933905"
     ],
@@ -54,7 +46,7 @@
     "status": "open"
    },
    {
-    "point": "Back-to-back requests in different languages both get the later one; capture the language before scheduling each command.",
+    "point": "Back-to-back requests in different languages both get the last one; capture the language before scheduling each command.",
     "raised_by": [
      "issue-7692933905"
     ],
@@ -68,17 +60,26 @@
     ],
     "settled_by": [],
     "status": "open"
+   },
+   {
+    "point": "Author asks a maintainer to add the `new-feature` label.",
+    "raised_by": [
+     "issue-7684478183"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
    "needed": true,
    "evidence": [
-    "body"
+    "body",
+    "issue-7695544244"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @d0np3p3! This keeps the controller's `Accept-Language` header on CometD clients, on pipelined requests on an open stream and on JSON-RPC requests, and passes it to command handlers as `SlimCLICommand.language`. The language is now read before each command is scheduled, so back-to-back requests in different languages each keep their own. The new field defaults to an empty string, so existing handlers keep working, and new tests cover the CometD, pipelined and JSON-RPC paths.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @d0np3p3! This passes the controller's `Accept-Language` on to command handlers as `SlimCLICommand.language`. It covers CometD clients, pipelined requests on an open stream and JSON-RPC. Each command now takes the language when it is scheduled, so back-to-back requests in different languages each keep their own. The new field defaults to an empty string, so existing handlers are unaffected. New tests cover each path, and you tested it on a Squeezebox Radio.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -94,9 +95,9 @@
     "draft": null
    }
   },
-  "summary": "The PR passes the controller's Accept-Language to command handlers on every request path, and the race and pipelining issues the maintainer reported are fixed in the code. Only minor test and docstring nits remain, and the maintainer still has to confirm the fixes."
+  "summary": "No changes are required: the findings are minor or about tests only, and the fixes for the maintainer's two reported issues are in the code. The maintainer still needs to confirm those fixes and add the requested label."
  },
- "request_id": "aioslimproto-644-push-527cd661ace1",
- "seconds": 57.252303751,
- "credits": 33.4327
+ "request_id": "aioslimproto-644-refresh-527cd661ace1-2612141030",
+ "seconds": 67.70898590299998,
+ "credits": 34.91738
 }
