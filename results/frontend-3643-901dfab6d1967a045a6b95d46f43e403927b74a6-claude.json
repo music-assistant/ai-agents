@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "901dfab6d1967a045a6b95d46f43e403927b74a6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": null,
+   "explanation": "This PR changes the UI, but its description has no before and after screenshots or video. The repository standards ask for them on every UI change.",
+   "fix": "Add screenshots or a short video of browsing and seeking, at desktop and phone width."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`playerCommandSeek` now returns the command's promise and takes an optional `options` argument. Existing callers (PlayerTimeline, NextBtn, PreviousBtn, SendspinPlayer, useFullscreenQueue, PlayerBrowserMediaControls) pass only two arguments and ignore the return value, so they behave as before.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2588
+  },
+  {
+   "fact": "PartyDashboardView uses LyricsViewer without `interactive` or `can-seek`. Its viewport stays `overflow-y-hidden`, with no browse handlers and no seek buttons. Programmatic `scrollTo` still moves the active line to the anchor, so karaoke and normal party modes keep following playback.",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 236
+  },
+  {
+   "fact": "PlayerTimeline only adds `defineExpose({ canSeek })` and changes nothing in its own behavior.",
+   "file": "src/layouts/default/PlayerOSD/PlayerTimeline.vue",
+   "line": 365
+  }
+ ],
+ "unread": [],
+ "summary": "The scroll-and-seek feature looks correct. While a seek is pending, auto-follow is suppressed and the selected line stays visible, and existing LyricsViewer and playerCommandSeek callers are unaffected. The only finding is minor: the PR has no screenshots of the UI change.",
+ "request_id": "frontend-3643-issue-7712268915",
+ "seconds": 101.96010589899998,
+ "credits": 45.985
+}
