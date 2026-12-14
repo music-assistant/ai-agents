@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c5ade1e0f247a13bf572c999a1b10dcee02f7bc6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/iosTest/kotlin/io/music_assistant/client/utils/KeychainClientIdentityTest.kt",
+   "line": 25,
+   "explanation": "KeychainClientIdentity moved to :client, where inspect() is still internal (client/src/iosMain/.../KeychainClientIdentity.kt:94). This test stayed in composeApp/src/iosTest and calls inspect() four times, so composeApp's iOS test source set no longer compiles.",
+   "fix": "Move KeychainClientIdentityTest into client/src/iosTest."
+  },
+  {
+   "severity": "problem",
+   "file": "client/build.gradle.kts",
+   "line": 25,
+   "explanation": ":client now has iOS targets, depends on ktor-client-webrtc and owns WebRTCDiagnosticsIosTest. It lacks the TestExecutable linkerOpts for WebRTC.xcframework and the copyWebRtcFor*Tests task that composeApp/build.gradle.kts:69-79 sets up, so iosSimulatorArm64Test for :client will likely fail to link or load.",
+   "fix": "Copy the WebRTC TestExecutable linkerOpts and the copy task from composeApp into client/build.gradle.kts."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 118,
+   "explanation": "KtorServiceClient used to fetch WebRtcClient and the webrtcHttpClient lazily with by inject(). Now the constructor resolves them when the ServiceClient is built, which eager singletons like ConnectionManager trigger at app start. So the native WebRTC engine now starts on every launch, even for users who only connect directly.",
+   "fix": "Pass a lazy provider (for example () -> WebRtcClient) so the engine is still built on first WebRTC use."
+  },
+  {
+   "severity": "minor",
+   "file": "iosApp/iosApp/iOSApp.swift",
+   "line": 322,
+   "explanation": "The MA_NO_SIRI guard and the FreeTeam.entitlements line in .gitignore are local signing tweaks for a free personal team. They have nothing to do with the module split, yet the description says the PR has no unrelated changes.",
+   "fix": "Move these into a separate PR."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/SortConfig.kt",
+   "line": 9,
+   "explanation": "Several new comments only say where code moved, not what the current code does: SortConfig.kt:9, MediaTypeStringResource.kt:14, ArtworkRequest.kt:11 and the 'Metadata' note in Request.kt.",
+   "fix": "Drop these move notes."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The default serviceClientConstructor now passes all the new KtorServiceClient dependencies from Koin, and HttpClientFactory, webrtcHttpClient, NetworkMonitor and WebRtcClient are all bound in webrtcModule and in the platform modules.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 118
+  },
+  {
+   "fact": "Every caller of the request builders moved out of Request (create, getTrackLyrics, markPlayed, markUnplayed) imports the new extensions from io.music_assistant.client.data.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/viewmodel/ActionsViewModel.kt",
+   "line": 10
+  },
+  {
+   "fact": "Within the module, WebRTCConnectionManager and PeerConnectionWrapper are built only by WebRTCTransport and WebRTCConnectionManager, and both pass the injected WebRtcClient.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/WebRTCTransport.kt",
+   "line": 492
+  },
+  {
+   "fact": "The ComposeApp framework now exports :client, so Swift references to QueueOption, RepeatMode and ServerAiRadioStation still resolve.",
+   "file": "composeApp/build.gradle.kts",
+   "line": 54
+  }
+ ],
+ "unread": [],
+ "summary": "The Kotlin split and the Android wiring look sound, and the framework export is fixed. Two earlier iOS test points are still open: KeychainClientIdentityTest calls an internal method from another module, and :client lacks the WebRTC setup for its iOS tests. There are also three minor points.",
+ "request_id": "mobile-app-1565-push-c5ade1e0f247",
+ "seconds": 89.002145475,
+ "credits": 72.19434
+}
