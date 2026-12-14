@@ -1,0 +1,69 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c36529d5c583ddc5f92468a5b3c90a0babf0d495",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Every upcoming programme becomes a BrowseFolder with item_id \"\" and a path pointing back to the schedule day it's listed in, so opening it just reloads the same listing, and all rows share one empty id. That's confusing, but nothing breaks, so it isn't critical.",
+    "file": "music_assistant/providers/bbc_sounds/adaptor.py",
+    "line": 677
+   },
+   {
+    "ids": [
+     "B1",
+     "C3",
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "test_future_programme_is_not_playable expects new_object() to return None for a future ScheduleItem. BrowseConverter now accepts every ScheduleItem, so it returns a BrowseFolder and the test fails. No test covers the new conversion.",
+    "file": "tests/providers/bbc_sounds/test_live_rewind.py",
+    "line": 288
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @kieranhogg! This brings back upcoming programmes in BBC Sounds station schedules by turning any scheduled programme that isn't on air into a browse folder. Programmes on air now still play from the live stream, because that converter runs first. Two things need attention: the new rows point back to the listing they're in, and an existing test now fails.\n\n**Requested changes**\n\n1. [PROBLEM] `_convert_schedule_item` in `music_assistant/providers/bbc_sounds/adaptor.py:677-680` gives every upcoming programme an empty `item_id` and a path back to the current schedule day. Opening a row just reloads the same listing, and all rows share one id. Give each row a stable id, such as the programme pid plus its start time, and either link it somewhere useful or make it a row that can't be opened.\n2. [PROBLEM] `test_future_programme_is_not_playable` (`tests/providers/bbc_sounds/test_live_rewind.py:284-288`) expects `new_object()` to return `None` for a future programme. It now gets a `BrowseFolder`, so `pytest` fails. Update that test to match the intended behaviour and add a test for converting a future programme in a schedule listing.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/bbc_sounds/adaptor.py",
+    "line": 677,
+    "body": "[PROBLEM] Every upcoming programme gets this empty id. Its path (line 680) is the schedule day it's listed in, so opening it just reloads the same listing. Use a stable id per programme (pid plus start time), and either link it somewhere useful or make the row impossible to open.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Upcoming BBC Sounds schedule items come back, but each one is a self-referencing folder with an empty id, and an existing test now fails."
+ },
+ "request_id": "server-9004-issue-7713708323",
+ "seconds": 40.60848974299998,
+ "credits": 29.02598
+}
