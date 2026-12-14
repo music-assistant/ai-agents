@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dfb8fa39f16e27868d275b38b5176aecb489e29f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 905,
+   "explanation": "Library search used to call `library_items` with its default `summary=True`, so it returned compact summary items. `search_library_items` now loads exact matches with `summary=False` (line 984) and reloads fuzzy matches as full items through `_get_library_items_by_ids`. Every `music/search` library call, including the frontend's search, now returns fully hydrated rows.",
+   "principle": "Keep multi-item listings compact; only dedicated get-item endpoints return fully detailed objects.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3302#discussion_r2884140969"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 938,
+   "explanation": "One library search now runs several queries: the exact search, a trigram query (OR over every trigram, ranked by `instr()` on each match before LIMIT 500), and a possible second number-grouping pass. For albums and tracks it then runs a full artist search with its own fuzzy passes, plus related-item queries. `tracks.library_items` already appends a track's artist matches, so the track path repeats that work. The PR description scopes this to local media, but the change makes it the default for every library search in the core controller.",
+   "principle": "Prefer the simplest solution that works and reject overengineered solutions; fix at the right place without a wide blast radius.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 247,
+   "explanation": "The handwritten number-word parser has special cases for spoken hundreds and ambiguous groupings like 'two forty thousand', a separate alternate-grouping mode, and a second fallback query pass in base.py (line 1015). This is a lot of code to maintain for rare edge cases beyond the reported '21 pilots' problem.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3242,
+   "explanation": "This filters an `artist_ids` kwarg out of `_localized_search_fallback`, but no caller passes `artist_ids`. The change is unrelated to the fuzzy search feature and does nothing.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 295,
+   "explanation": "The combined artist + title branch in albums.py and tracks.py is rewritten with no change in behaviour, and the existing '# handle combined artist + title search' comment is removed without a reason.",
+   "principle": "Avoid unrelated refactor churn and respect existing comments; don't remove them unless needed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5029,
+   "explanation": "The related-items clause pins `related_artist.artist_id` to the resolved artist's id and then also adds an FTS match on that same artist's name. That is redundant, and it forces the fuzzy path to copy the `artist_name_*` params by hand (line 5074).",
+   "principle": "Prefer the simplest solution that works.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 944,
+   "explanation": "The new public `search_library_items` has three parameters but only a one-line docstring, without the Sphinx `:param:` entries that callers such as `filesystem_local` need.",
+   "principle": "Write Sphinx-style docstrings with `:param:` syntax, aimed at the caller.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8874-push-dfb8fa39f16e",
+ "seconds": 463.1942085559999,
+ "credits": 169.62006
+}
