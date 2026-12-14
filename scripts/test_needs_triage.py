@@ -149,11 +149,11 @@ class Gate:
         self.nodes = [new_commit()]
         self.state = {"last_run_at": (self.gh.now - timedelta(hours=2)).isoformat(), "prs": {KEY: {"reviewed_head_sha": OLD}}}
 
-    def run(self, monkeypatch, event="schedule", pushes="github", reviews="github", triage=None, dashboard=None):
+    def run(self, monkeypatch, event="schedule", pushes="github", reviews="github", triage=None, dashboard=None, refresh=None):
         gh = self.gh
         gh.state_json["main"] = json.dumps(self.state)
         env = {"GITHUB_REPOSITORY": gh.triage_repo, "STATE_TOKEN": "state", "BOT_TOKEN": "bot", "EVENT": event, "PUSHES_BY": pushes,
-               "REVIEWS_BY": reviews, "TRIAGE_BY": triage, "DASHBOARD_BY": dashboard, "FORCE": None}
+               "REVIEWS_BY": reviews, "TRIAGE_BY": triage, "DASHBOARD_BY": dashboard, "FORCE": None, "REFRESH": refresh}
         for name, value in env.items():
             if value is None:
                 monkeypatch.delenv(name, raising=False)
@@ -786,6 +786,17 @@ def test_a_pr_that_closes_and_opens_again_gets_a_refresh_for_its_news(monkeypatc
     gate.gh.later(10)
     gate.run(monkeypatch, event="repository_dispatch", triage="github")
     assert [d["action"] for d in gate.gh.review_dispatched] == ["push", "refresh", "refresh"]
+
+
+def test_a_refresh_asked_for_by_hand_starts_without_news(monkeypatch, capsys):
+    gate = talk_gate()
+    gate.nodes[0]["comments"] = {"nodes": []}
+    gate.run(monkeypatch, event="workflow_dispatch", triage="github")
+    assert gate.gh.review_dispatched == []
+    gate.run(monkeypatch, event="workflow_dispatch", triage="github", refresh="server#2, frontend#x server#77")
+    assert [(d["action"], d["pr"]) for d in gate.gh.review_dispatched] == [("refresh", "2")]
+    logged = capsys.readouterr().out
+    assert "ignoring 'frontend#x': not a PR such as server#123" in logged and "not refreshing server#77: it isn't an open PR" in logged
 
 
 def test_refreshes_on_a_repository_dispatch_run(monkeypatch):

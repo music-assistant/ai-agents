@@ -27,13 +27,14 @@ def wanted(reasons):
     return bool(talk) and all(r in REFRESH_REASONS or BACKLOG.match(r) for r in talk)
 
 
-def want(gate, work, heads, drafts, now, since_of, judge_saved):
+def want(gate, work, heads, drafts, now, since_of, judge_saved, asked=frozenset()):
     """Queue a refresh for each PR in work whose reasons are only talk, labels or a backlog edit; returns the IDs. A PR with a push
     in flight gets none, and its pending refresh goes. At most one refresh of a PR is pending or started, and none is queued again for
     news that an earlier refresh of the same head was queued for: since_of(key) is the time from which the gate counted the PR's news,
     so a refresh queued after it, in any state, already answers that news (a refresh is never retried), unless it ended UNANSWERED
     and fewer than MAX_UNANSWERED of that head did. Only a head with an ok judge on Actions gets one: an ended push of it with an ok
-    judge says so, or else judge_saved(key, head), whether gpt-results holds one, which is asked last."""
+    judge says so, or else judge_saved(key, head), whether gpt-results holds one, which is asked last. A PR in asked, a refresh someone
+    started the gate for, needs no news, and no earlier refresh answers it; the rest holds, and when one doesn't, the log says why."""
     refreshes = gate.setdefault("refreshes", {})
     gate.setdefault("refreshes_ended", {})
     pushing = {rules.pr_of(r) for r in gate.get("pushes", {}).values()}
@@ -42,17 +43,18 @@ def want(gate, work, heads, drafts, now, since_of, judge_saved):
             del refreshes[rid]
             poll_replies.log(f"dropping {rid} ({rules.pr_of(request)}): a push of its PR is in flight")
     queued = []
-    for key in sorted(work):
-        if key in drafts or key in pushing or not wanted(work[key]):
+    for key in sorted(set(work) | set(asked)):
+        if key not in asked and (not wanted(work[key]) or key in heads and answered(gate, key, heads[key], since_of(key))):
             continue
-        if any(rules.pr_of(r) == key for r in refreshes.values()):
-            continue
-        given_up = unanswered(gate, key, heads[key]) >= MAX_UNANSWERED
-        if any(rules.pr_of(r) == key and r["head_sha"] == heads[key] and datetime.fromisoformat(r["queued_at"]) > since_of(key)
-               and (given_up or r.get("outcome") not in UNANSWERED) for r in (*refreshes.values(), *gate["refreshes_ended"].values())):
-            continue
-        ended = pushes.ended_for(gate, key, heads[key])
-        if not (ended and ended["judge"] == "ok" or judge_saved(key, heads[key])):
+        why = ("it isn't an open PR" if key not in heads else "it's a draft" if key in drafts else "a push of it is in flight" if key in pushing
+               else "a refresh of it is already queued" if any(rules.pr_of(r) == key for r in refreshes.values()) else None)
+        if why is None:
+            ended = pushes.ended_for(gate, key, heads[key])
+            if not (ended and ended["judge"] == "ok" or judge_saved(key, heads[key])):
+                why = "Actions hasn't judged its head"
+        if why:
+            if key in asked:
+                poll_replies.log(f"not refreshing {key}: {why}")
             continue
         repo, number = key.split("#")
         rid = rules.refresh_id(repo, int(number), heads[key], now)
@@ -63,6 +65,14 @@ def want(gate, work, heads, drafts, now, since_of, judge_saved):
                           "queued_at": now.isoformat(), "started_at": None, "moved": 0, "tries": 0, "since": since_of(key).isoformat()}
         queued.append(rid)
     return queued
+
+
+def answered(gate, key, head, since):
+    """Whether a refresh of the head queued after since, the PR's news cutoff, answers that news: any that didn't end UNANSWERED, or
+    any at all once MAX_UNANSWERED of the head did."""
+    given_up = unanswered(gate, key, head) >= MAX_UNANSWERED
+    return any(rules.pr_of(r) == key and r["head_sha"] == head and datetime.fromisoformat(r["queued_at"]) > since
+               and (given_up or r.get("outcome") not in UNANSWERED) for r in (*gate["refreshes"].values(), *gate["refreshes_ended"].values()))
 
 
 def unanswered(gate, key, head):
