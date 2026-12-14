@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Raised on this head already and the maintainer decided it does not apply: on dev, files that share an album tag and have track tags already took the multi-file path and ignored embedded markers, so this only merges identical copies.",
+    "reason": "Already raised on this commit and waived by the maintainer (review-4920452618). On dev, two or more tagged files in a folder already go down the multi-file path, so these files never were standalone books. The PR only removes the duplicate copies.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 4732
+    "line": 4752
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Same pattern as the existing chapter-folder and author reparse flags. A file that fails to process keeps its mapping, so at worst a duplicate stays as it was before the PR. This needs a transient read error during the one-time sync.",
+    "reason": "This is real but rare. A file that fails to process is kept in the scan result (_keep_failed_item), and only a scan error sets the incomplete flag, so the cleanup flag is still set. One duplicate can then stay until its folder changes. It needs a temporary read error during the one-time cleanup sync. Nothing is lost, and the chapter-folder reparse flag already works the same way.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 930
    },
@@ -28,27 +28,27 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "The repeated-number fallback keeps the plain lowercase filename sort, so names without zero-padding such as CD10/CD2 can still be out of order. It's a nice-to-have.",
+    "reason": "The fallback sorts by lowercase filename (line 4711), so part names like CD1/CD10/CD2 with no leading zero would still play out of order. This only happens when track numbers repeat and the part numbers in the names have no leading zeros, so it is a small improvement on top of the fix.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 4737
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "use_alphabetical stays False in the repeated-number fallback, so the verbose log says 'track' order. This only affects the log.",
+    "reason": "use_alphabetical stays False when duplicate disc/track pairs force filename order. That only affects the log message.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 4805
+    "line": 4737
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The new ownership check would drop standalone books with embedded chapters that share an album tag and have track tags.",
+    "point": "The ownership check drops standalone books with embedded chapters that share an album tag in one folder.",
     "raised_by": [
      "review-4920419464"
     ],
@@ -64,7 +64,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This makes a folder of chapter files always one audiobook, held by its first chapter file. When track or disc numbers repeat, the chapters fall back to filename order, and a one-time sync rereads folders that hold more than one stored book to remove the duplicates from earlier versions. The change is focused and well tested, and the earlier point about books with embedded chapters is settled.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This makes a folder of chapter files always one audiobook, held by its first chapter file. When track or disc numbers repeat, the chapters follow filename order instead. A one-time sync rereads folders that hold more than one stored book, which removes the duplicates that earlier versions stored. The change is focused and well tested, and the earlier point about books with embedded chapters is settled.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -80,9 +80,9 @@
     "draft": null
    }
   },
-  "summary": "A focused fix for duplicate multi-file audiobooks in Local files. Only minor points remain, and the earlier point about embedded chapters was settled by the maintainer."
+  "summary": "A focused bug fix for duplicate multi-file audiobooks in Local files, with no requested changes. The only open points are minor, and the earlier point about books with embedded chapters was waived by the maintainer."
  },
- "request_id": "server-9008-issue-7714398617",
- "seconds": 46.460745612,
- "credits": 31.84482
+ "request_id": "server-9008-push-255544960245",
+ "seconds": 30.035831067999993,
+ "credits": 21.60014
 }
