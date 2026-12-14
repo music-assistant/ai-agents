@@ -6,32 +6,32 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Every other detail page renders its content rows only through the row registry, and comparable rows such as the album page's more_from_artist row are registry rows. The series section sits outside `visibleRows` and isn't in `AUDIOBOOK_ROWS`, so users can't hide or reorder it in RowsEditor, and its collection requests always run.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Every other audiobook detail section goes through the row registry, but this one doesn't, so users can't hide or move it. It's a reasonable consistency suggestion. The project standard asks pages to build from the shared detail parts rather than page-specific copies, and this new section isn't a copy of a shared part. It also sits right under the hero, close to the book's own details.",
     "file": "src/views/AudiobookDetails.vue",
     "line": 5
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The watcher body is about 50 lines, but the logic isn't shared, the component is small, and component tests cover it. Moving it to a composable would make it easier to read but wouldn't fix any bug.",
+    "reason": "The standard asks for stateful logic that several components share to go in composables. This logic is used by one component only. Moving the watcher body into a named function or a composable would make it easier to read, but nothing breaks as it is.",
     "file": "src/components/audiobook/AudiobookSeries.vue",
     "line": 89
    },
    {
     "ids": [
-     "A1",
-     "B3"
+     "A3",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The same `MEDIA_NOT_FOUND_ERROR_CODE = 2` is already defined in useShortcuts.ts:46. This is a small duplication.",
+    "reason": "The same constant MEDIA_NOT_FOUND_ERROR_CODE = 2 is already defined in useShortcuts.ts:46. Defining it once would be cleaner, but it's optional.",
     "file": "src/components/audiobook/AudiobookSeries.vue",
     "line": 74
    },
@@ -41,7 +41,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This is true: the watch key only covers the book's URI and its own memberships, so a volume added by a sync while the page is open won't show until the page is reopened. That needs a sync to add a volume while this exact page is open, and reopening the page fixes it. It isn't broken functionality.",
+    "reason": "The watcher only reloads when the book's uri or its series details change, so a volume added to the library while another book is open only shows after the page is reopened. That's a rare case, and the result is a briefly outdated list, not broken functionality.",
     "file": "src/components/audiobook/AudiobookSeries.vue",
     "line": 91
    }
@@ -49,7 +49,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Comment on each open conversation, in your own words, saying what was done to resolve it, then resolve it.",
+    "point": "Comment on each open conversation, in your own words, saying how it was resolved, then resolve it.",
     "raised_by": [
      "issue-7682198554"
     ],
@@ -57,53 +57,57 @@
     "status": "open"
    },
    {
-    "point": "The series section caused layout jumps and was cleared whenever metadata.collections changed.",
+    "point": "The series section disappears and comes back on every refresh, so the rows below jump. Keep the current entries until the book itself changes.",
     "raised_by": [
+     "pullreview-6312537627",
      "review-4898231946"
     ],
     "settled_by": [
-     "review-4906813151"
+     "review-4906841377"
     ],
     "status": "addressed"
    },
    {
-    "point": "Show failures other than not-found with toast.error instead of dropping them silently.",
+    "point": "Failed collection requests are dropped silently. Skip only the not-found case quietly and show other errors with toast.error.",
     "raised_by": [
+     "pullreview-6312537627",
      "review-4898231949"
     ],
     "settled_by": [
-     "review-4906813314"
+     "review-4906841468"
     ],
     "status": "addressed"
    },
    {
-    "point": "Watch a stable key so playback updates don't re-request the collections.",
+    "point": "The series request runs again on every playback progress update. Watch a stable key instead.",
     "raised_by": [
+     "pullreview-6314002423",
      "review-4899391425"
     ],
     "settled_by": [
-     "review-4906813474"
+     "review-4906841562"
     ],
     "status": "addressed"
    },
    {
-    "point": "Show the volumes around the current book instead of the first six.",
+    "point": "The preview only shows the first six books, so readers further into a long series never see the next volume.",
     "raised_by": [
+     "pullreview-6315317366",
      "review-4900531030"
     ],
     "settled_by": [
-     "review-4906783215",
      "review-4906798821"
     ],
     "status": "addressed"
    },
    {
-    "point": "The series row shouldn't take over vertical mouse-wheel scrolling.",
+    "point": "The series row takes over vertical mouse-wheel scrolling.",
     "raised_by": [
+     "pullreview-6319552461",
      "review-4903821408"
     ],
     "settled_by": [
-     "review-4906813661"
+     "review-4906841664"
     ],
     "status": "addressed"
    }
@@ -113,16 +117,9 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @ProjectProcrastinator! This adds a series section to the library audiobook details page. It shows the series name and volume number, links to the collection, and lists the other volumes in one scrollable row that starts near the current book. The page also refreshes its metadata after an audiobook sync without overwriting newer listening progress. All the earlier requested changes are still fixed, and the tests are good. One change is left: the new section should work like the page's other rows.\n\n**Requested changes**\n\n1. [PROBLEM] The series section is rendered outside the row registry (`src/views/AudiobookDetails.vue:5`), so it's the only content row on any detail page that users can't hide or reorder in RowsEditor. It also fetches its collections even for users who don't want it. Add it to `AUDIOBOOK_ROWS` in `src/components/audiobook/audiobookRows.ts` and render it inside the `visibleRows` loop, like the album page's more-from-artist row. See the [project standard on keeping new UI consistent with existing views](https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515).",
-  "inline": [
-   {
-    "file": "src/views/AudiobookDetails.vue",
-    "line": 5,
-    "body": "[PROBLEM] This is the only content row on a detail page that sits outside `visibleRows`, so users can't hide or reorder it in RowsEditor, and its collection requests always run. Add a `series` entry to `AUDIOBOOK_ROWS` and render it inside the row loop below, like the other rows.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "almost-ready",
+  "review": "Thanks @ProjectProcrastinator! This adds a series section to the library audiobook details page. It shows the series name and volume number, links to the collection, and lists the other volumes in one scrollable row that starts near the current book. The open page also refreshes its metadata after an audiobook sync, and a late response can't overwrite newer listening progress. All the earlier requested changes are still fixed, and the tests cover the main cases well.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -137,9 +134,9 @@
     "draft": null
    }
   },
-  "summary": "One problem is left: the new series section isn't part of the configurable row registry. All earlier requested changes are fixed, and the only open point is the maintainer's request to answer and resolve the review threads."
+  "summary": "A series section for library audiobooks. All earlier requested changes are fixed and only minor points remain. A maintainer's request to comment on and resolve the open conversations is still waiting for that maintainer's reply."
  },
- "request_id": "frontend-3620-refresh-cd14c34c8447-2612132323",
- "seconds": 66.60339287400001,
- "credits": 40.9664
+ "request_id": "frontend-3620-refresh-cd14c34c8447-2612141622",
+ "seconds": 47.26925559,
+ "credits": 37.064
 }
