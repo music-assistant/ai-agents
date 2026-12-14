@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c72fb8fef52e27c7f41c916f448afb0973effd7d",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only a buffer built for a radio item without a duration takes the new path. Tracks, and items that can't seek but have a length, keep the old position checks, so their callers see no change.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1135
+  },
+  {
+   "fact": "A live buffer is valid only while no party reads it. The stream path in audio.py attaches a reading BufferUser, so a second request while the first still reads gets its own buffer, as before. The prepare path (queue_loader.py:552) attaches only a waiter with reads=False, so the later stream request still joins the prepared buffer.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 349
+  },
+  {
+   "fact": "The other is_valid callers only get a live buffer reused, or a slot released, when nothing reads it and its source still runs. The callers are the resume checks (queue_loader.py:1835, audio.py:4235), _opens_new_source, prepare_next and the crossfade checks. The crossfade checks also skip non-tracks or items without a duration.",
+   "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+   "line": 533
+  },
+  {
+   "fact": "get_buffer still drops a buffer whose producer failed: it checks has_error before is_valid, so a failed station is opened again.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 645
+  }
+ ],
+ "unread": [],
+ "summary": "A focused fix: a live radio buffer is now joined where it is, but only when no other request reads it and its source still runs. The earlier point about overlapping readers is fixed and has a test, the README is updated, and no schema number changes. Nothing to flag.",
+ "request_id": "server-9007-issue-7715681468",
+ "seconds": 120.376022583,
+ "credits": 60.20164
+}
