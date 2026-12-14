@@ -1,13 +1,17 @@
-# Compare, 2026-12-14 05:24 UTC
+# Compare, 2026-12-14 06:42 UTC
 
 - PRs compared: 70
 - Carried over: 4
-- Verdicts agreeing: 47, differing: 19
-- Statuses agreeing: 36, differing: 30
+- Verdicts agreeing: 45, differing: 21
+- Statuses agreeing: 34, differing: 32
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
 | aioslimproto#626 | badges | author answered scope question, scope question for author | - |
+| aioslimproto#642 | verdict | ready to merge | - |
+| aioslimproto#642 | status | needs maintainer attention | - |
+| aioslimproto#642 | reviewed_head_sha | 8fa61c3376bec9e0775f8fd3dc74a277a1d72ac3 | - |
+| aioslimproto#642 | attention_since | 2026-12-14T01:28:24Z | - |
 | aioslimproto#642 | badges | maintainer merges, reviewed on Actions | - |
 | aioslimproto#643 | status | waiting for author | needs maintainer attention |
 | aioslimproto#643 | size | S | M |
@@ -16,6 +20,10 @@
 | aioslimproto#644 | status | waiting for author | needs maintainer attention |
 | aioslimproto#644 | attention_since | - | 2026-12-14T01:17:22Z |
 | aioslimproto#644 | badges | M, needs maintainer approval: first-time contributor, reviewed on Actions | first-time contributor |
+| client#385 | verdict | ready to merge | - |
+| client#385 | status | needs maintainer attention | - |
+| client#385 | reviewed_head_sha | 7f2b4dfd7bd7f2fed4bd99dfe4b2324f359ef3c7 | - |
+| client#385 | attention_since | 2026-12-12T15:45:35Z | - |
 | client#385 | badges | maintainer merges | - |
 | frontend#2615 | verdict | ready to merge | not ready yet |
 | frontend#2615 | status | needs maintainer attention | waiting for author |
