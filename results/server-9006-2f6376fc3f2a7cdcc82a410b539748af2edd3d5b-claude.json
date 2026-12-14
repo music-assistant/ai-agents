@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2f6376fc3f2a7cdcc82a410b539748af2edd3d5b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1609,
+   "explanation": "On a REPLACE that plays a mix with a small playlist, fill() can use the playlist up and move it to the used-up sources before the batch is loaded. `await self._cleanup_queue_audio_data` then gives way, and any signal_update in that window sees only the old items and drops the playlist from the header. Its songs then load with no header entry. The window is short, so I could not confirm by reading how often this happens.",
+   "fix": "Skip the used-up pruning in signal_update while the queue is transitioning, or move the used-up sources over only once the batch is loaded."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 702,
+   "explanation": "The new private helper `_picked_from` has a multi-line docstring with a parameter list, and `_retire_sources` now has a multi-line one too. The guidelines ask for one-line docstrings on private methods.",
+   "fix": "Cut both to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the three callers in queue_loader.py use ManagedPool.fill/blend, and each now builds its queue items from `resolved.item` and `resolved.origin`, so changing the return type to ResolvedItem breaks no caller.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 754
+  },
+  {
+   "fact": "The only places that now use played_as_part_of_album are album credit and album loudness. A queue that isn't a mix (is_dynamic False) gets the same result from played_from_album as before.",
+   "file": "music_assistant/controllers/player_queues/helpers.py",
+   "line": 403
+  },
+  {
+   "fact": "The new origins on tracks the mix adds only reach the stream source pin, the same-album crossfade check and the Deezer context. These now treat those tracks the same way as when the source is played on its own. The crossfade check already fell back to comparing track.album, so its result doesn't change.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5101
+  },
+  {
+   "fact": "A mix always keeps its dynamic source, which is never used up, so _retire_sources never passes an empty list to store_sources. That means the used-up sources are only wiped on a real clear.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2420
+  },
+  {
+   "fact": "The new retired_source_items key is read with .get() and skips entries it can't read, so a queue saved by an older version still restores.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 270
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: the used-up sources and the album origins on mixed-in songs are handled carefully and covered by tests. Two minor points remain: a short race on a replace that can drop a used-up playlist from the header, and multi-line docstrings on private methods.",
+ "request_id": "server-9006-issue-7714472737",
+ "seconds": 587.286868231,
+ "credits": 229.45242
+}
