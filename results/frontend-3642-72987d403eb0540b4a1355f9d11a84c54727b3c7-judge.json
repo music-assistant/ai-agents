@@ -1,0 +1,115 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "72987d403eb0540b4a1355f9d11a84c54727b3c7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "getRadioSongLyrics fabricates a Track (hardcoded provider \"builtin\", item_id set to the display label, artist item_id set to the name) to reuse metadata/get_track_lyrics. The repo standards put logic every API client needs in the server, and this lookup quietly depends on how the server treats a made-up track.",
+    "file": "src/plugins/api/index.ts",
+    "line": 2025
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR shows a new lyrics panel for radio and a new intro title/artist in LyricsViewer, but the description has no before/after screenshots or video, which CLAUDE.md requires for UI changes.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 19
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It's a thin command wrapper like getTrackLyrics, which has no API-level test either. A payload test would be nice to have but isn't required, and moving the lookup to the server would replace this code anyway.",
+    "file": "src/plugins/api/index.ts",
+    "line": 2025
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The test sets elapsed_time_last_updated from the real Date.now() and checks the position within 0.5s. The neighbouring transcript tests freeze Date with vi.setSystemTime. Only a very slow runner would fail it.",
+    "file": "tests/layouts/PlayerFullscreen.test.ts",
+    "line": 601
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "currentRadioSong already carries duration, yet the call is getRadioSongLyrics(song, song.duration). The redundant parameter is harmless.",
+    "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+    "line": 995
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The deleted paragraph explaining why the position comes from the queue still applies to every non-radio item. The radio case could have been added to it instead.",
+    "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+    "line": 9
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "tests/fixtures/radio.ts provides a typed radio() factory, but the test hand-rolls { media_type: RADIO, metadata: {} }.",
+    "file": "tests/layouts/PlayerFullscreen.test.ts",
+    "line": 591
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @pierosavi! This shows synced lyrics in the fullscreen player when a radio station reports the artist, title, duration and song position. The lyrics follow the song clock and refresh when the station changes songs. The timing and refresh logic look careful, and the new test covers the song change. Two things need attention first: where the lyrics lookup lives, and the screenshots the project requires for UI changes.\n\n**Requested changes**\n\n1. [PROBLEM] `getRadioSongLyrics` in `src/plugins/api/index.ts:2025` builds a fake `Track` (provider `\"builtin\"`, `item_id` set to the display label, artist `item_id` set to the name) to reuse `metadata/get_track_lyrics`. Looking up lyrics for a radio song is something every client could use, and this depends on how the server treats a made-up track. Per the [project standard](https://github.com/music-assistant/frontend/pull/1569#issuecomment-4124730842), please add a server command (or parameters) that looks up lyrics by artist, title and duration, and call that instead.\n2. [PROBLEM] This changes visible UI: the lyrics panel now opens for radio, and the intro card shows the station's song title and artist (`src/components/LyricsViewer.vue:19`). Please add before/after screenshots or a short video to the description, ideally including a song change, as the [project requires](https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327).",
+  "inline": [
+   {
+    "file": "src/plugins/api/index.ts",
+    "line": 2025,
+    "body": "[PROBLEM] This builds a fake `Track` with a hardcoded `builtin` provider and a made-up `item_id` so it can reuse `metadata/get_track_lyrics`. Looking up lyrics for a radio song belongs in the server, so every client gets it and it doesn't depend on how the server treats a fabricated track. Please add a server command that takes artist, title and duration, and call that.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems confirmed: the radio lyrics lookup fakes a track in the frontend instead of using a server command, and the UI change has no screenshots. The other findings are minor."
+ },
+ "request_id": "frontend-3642-issue-7712279244",
+ "seconds": 57.44713417899999,
+ "credits": 43.3281
+}
