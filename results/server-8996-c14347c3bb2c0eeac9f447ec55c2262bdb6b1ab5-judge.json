@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The preceding test builds the same RAOP record inline, and the private helper sits above the public tests, which the repo's file-structure standard advises against. This is cosmetic.",
+    "reason": "The earlier test builds the same AsyncServiceInfo record inline, so it could reuse the new `_raop_record` helper. The helper also sits above the public tests. This is a style point only.",
     "file": "tests/providers/airplay/test_player.py",
     "line": 498
    },
@@ -18,9 +18,9 @@
     "ids": [
      "A2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The short comments only explain why each example address was chosen. They are harmless and help readers see the regression case.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The class A/B/C comments only label the example addresses and use outdated classful terms. This is optional cleanup.",
     "file": "tests/providers/airplay/test_player.py",
     "line": 510
    }
@@ -28,11 +28,13 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Remove the conventional-commit prefix from the PR title.",
+    "point": "The PR title should not start with the conventional-commit prefix `fix(airplay):`, because release notes are generated from the title.",
     "raised_by": [
      "pullreview-6327427812"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "issue-7696507503"
+    ],
     "status": "addressed"
    }
   ],
@@ -42,7 +44,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @BartoszKaszewczuk! This narrows the AirPlay mDNS Docker address guard from `172.16.0.0/12` to the default bridge `172.17.0.0/16`. Players on real LANs in the 172.16\u201331 range no longer lose their IPv4 address after being found over IPv6. The new tests cover the regression and the Docker bridge case that still has to work. The title no longer has the conventional-commit prefix, so the earlier request is fixed.\n\nNo further changes are requested. It looks good, and a maintainer will take it from here. Because this changes a player provider, it still needs a test on a real AirPlay device before it is merged.",
+  "review": "Thanks @BartoszKaszewczuk! This narrows the AirPlay mDNS Docker address guard from `172.16.0.0/12` to the default Docker bridge `172.17.0.0/16` (`music_assistant/providers/airplay/player.py:134`). Real LAN addresses such as `172.20.x.x` are no longer dropped when a player was first found over IPv6. The guard is only used in `set_discovery_info`, so the change stays contained. The new tests cover the regression and check that the Docker bridge guard still works. The earlier title request is fixed.\n\nThe code looks good, and a maintainer will take it from here. Because this changes a player provider, it still needs a test on a real AirPlay device before merge.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -58,9 +60,9 @@
     "draft": null
    }
   },
-  "summary": "A small, correct fix that narrows the AirPlay Docker subnet guard, with tests. The earlier title request is fixed and only minor test cleanups remain, but a test on a real AirPlay device is still needed."
+  "summary": "This is a small, correct bugfix that narrows the AirPlay Docker-address guard to 172.17.0.0/16, with tests. There are only two minor test-style points, and it still needs a test on a real AirPlay device."
  },
- "request_id": "server-8996-push-c14347c3bb2c",
- "seconds": 29.58071065599998,
- "credits": 21.29936
+ "request_id": "server-8996-refresh-c14347c3bb2c-2612141104",
+ "seconds": 22.36537650199999,
+ "credits": 17.0628
 }
