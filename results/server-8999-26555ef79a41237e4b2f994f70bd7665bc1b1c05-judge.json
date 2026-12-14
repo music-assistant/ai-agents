@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The repository standard puts private helpers below public code; in the new test, _item, _controller and _report come before the test function. This is only about layout.",
+    "reason": "The module-level helpers come before the only test function. The standard puts public code first, but this is only a style point in a test file and the pre-commit ordering check only covers classes.",
     "file": "tests/controllers/player_queues/test_flow_last_item_played.py",
     "line": 22
    }
@@ -25,7 +25,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! On a flow-mode player that keeps reporting playing after the stream has fully played, the extrapolated position could pass the end of the audio. The position mapping then lost the last item, so the last track of a queue was not counted as played. Now a position past the end of a fully streamed flow stays in the last entry. A still-streaming last entry works as before. A test and a README line cover the change, and the lab A/B run on a Sendspin sync group backs it up.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! In flow mode, a player can report a position past the end of a fully streamed queue while it still says it is playing. The position mapping then lost the last track, so that track was not counted as played. Now a position past the end of a fully streamed flow stays in the last entry. A last entry that is still streaming works as before, because it already used the one-week sentinel. The regression test and the README line cover the change, and the lab A/B run on a Sendspin sync group confirms the fix.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -41,9 +41,9 @@
     "draft": null
    }
   },
-  "summary": "A small, correct fix that keeps the last flow item counted as played when the player's position runs past the end of the stream. The only finding is a minor layout point in the test file."
+  "summary": "The fix for counting the last track as played in flow mode is correct and has a test, and it passed on real devices in the lab. No changes are requested."
  },
- "request_id": "server-8999-issue-7704040630",
- "seconds": 27.125845130999977,
- "credits": 17.8787
+ "request_id": "server-8999-issue-7710305239",
+ "seconds": 23.751053518000006,
+ "credits": 18.58558
 }
