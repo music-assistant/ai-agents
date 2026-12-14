@@ -1049,9 +1049,10 @@ def support_runs(support_box, monkeypatch):
     calls, results = [], []
 
     def run(prompt, box, out, model, seconds, check, name):
-        draft = box / "draft.json"
+        draft, first = box / "draft.json", box / "first-check.json"
         calls.append({"prompt": prompt, "box": box.resolve(), "out": out, "model": model, "seconds": seconds, "check": check, "name": name,
                       "draft": json.loads(draft.read_text()) if draft.exists() else None,
+                      "first_check": json.loads(first.read_text()) if first.exists() else None,
                       "there": [path.name for path in out.iterdir()], "result": json.loads((out.parent / "result.json").read_text())})
         return {"seconds": 1.0, "credits": 2.0, **results.pop(0)}
 
@@ -1105,6 +1106,8 @@ def test_a_revision_is_written_once_and_checked_again(support_runs, support_box)
     assert (rewrite["model"], rewrite["seconds"], rewrite["out"], rewrite["name"]) == ("claude-opus-5.5", 480, support_box / "out/rewrite", "rewrite")
     assert (recheck["prompt"], recheck["model"], recheck["seconds"], recheck["out"]) == ("THE PROMPT support-check.md é", "gpt-sol-6.1", 600, support_box / "out/recheck")
     assert rewrite["draft"] == SUPPORT_ANSWER and recheck["draft"] == REVISED
+    # Only the recheck reads what the first check asked for
+    assert [call["first_check"] for call in calls] == [None, None, None, {"reason": "Say thanks."}]
 
 
 @pytest.mark.parametrize("second", ["revise", "hold"])

@@ -175,6 +175,14 @@ def test_support_check_prompt_names_the_draft_and_the_verdicts():
         assert f"`{verdict}`" in doc
 
 
+def test_support_check_prompt_keeps_hold_for_what_a_maintainer_must_see():
+    doc = text("support-check.md")
+    # The second check reads what the first asked for, and judges the fix rather than starting over
+    assert "`first-check.json`" in doc and "can't revise again" in doc
+    # Small points post: hedging, which file a fact came from, a reference that isn't linked
+    assert "Small matters are never a reason to stop it" in doc
+
+
 def example(doc):
     return json.loads(re.search(r"```json\n(.*?)\n```", doc, re.S).group(1))
 

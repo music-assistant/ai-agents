@@ -91,7 +91,8 @@ def support():
 
     Writes to BOT_OUT/result.json: the writer's status, the answer (None when the writer failed), first_reply (the first answer's reply
     when a revision replaced it, else None), check (post or hold, why, and the status of the check's own run; None when there's no
-    answer), seconds and credits. Anything but post after the second check is hold."""
+    answer), seconds and credits. Anything but post after the second check is hold; that check reads what the first asked for in the
+    box's first-check.json."""
     from support_answer import answer_errors, check_errors
     box, out, here = Path.cwd(), Path(os.environ["BOT_OUT"]), Path(__file__).resolve().parent
     prompt, asked = ((here / name).read_text(encoding="utf-8") for name in ("support.md", "support-check.md"))
@@ -122,6 +123,7 @@ def support():
             if rewritten["status"] != "ok":
                 break
             answer, first_reply = rewritten["answer"], answer["reply"]
+            save(box / "first-check.json", {"reason": verdict["reason"]})
         verdict = {"verdict": "post" if verdict["verdict"] == "post" else "hold", "reason": verdict["reason"], "status": checked["status"],
                    **({"exit_reason": checked["reason"]} if checked["status"] == "exit" else {})}
     credits = [one["credits"] for one in runs]
