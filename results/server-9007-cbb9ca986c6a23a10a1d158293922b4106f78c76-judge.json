@@ -1,0 +1,77 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cbb9ca986c6a23a10a1d158293922b4106f78c76",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "is_valid now returns True for a live stream whatever readers are attached, and _get_rolling pops each chunk for only one reader. If two requests overlap, such as a new group leader asking again while the old one still streams, they split the station's audio. Before this change, the second request got its own buffer. Whether the two Sonos requests really overlap isn't shown, so this counts as a problem, not critical.",
+    "file": "music_assistant/controllers/streams/audio_buffer.py",
+    "line": 345
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "record_inband_title positions titles at first_buffered_chunk + seconds_available, which includes the seconds the dropped first request read, while the joining request's elapsed time starts at 0. Titles change only that many seconds late, a few seconds in the Sonos case.",
+    "file": "music_assistant/controllers/streams/inband_titles.py",
+    "line": 68
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A rolling buffer holds at most about 15 seconds, so a station joined after a real pause plays at most that far behind live, not minutes. A stop or fake pause ends the session and releases the buffer, the inactivity monitor clears idle buffers, and a dropped upstream ends the buffer, so it isn't joined.",
+    "file": "music_assistant/controllers/streams/audio_buffer.py",
+    "line": 1132
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This stops a Sonos from opening a radio station twice when it starts. A live radio buffer now serves a request for any position from where it is, for as long as its source runs, and an item that can't seek but has a start still gets a fresh buffer. It's a clean, focused fix and has tests. One case needs a look before merge.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/controllers/streams/audio_buffer.py:345`: a live buffer is now valid even when another reader is still attached. A rolling buffer hands each chunk to only one reader (`_get_rolling` pops it), so two overlapping requests would split the station's audio and both would sound choppy. This can happen if a Sonos sends its second request before it drops the first, or when a new group leader asks again while the old one still streams. Before this change, the second request got its own buffer. Please join a live buffer only once the earlier reader has left, and add a test where two readers are attached at the same time. The new test closes the first reader before the second request.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/audio_buffer.py",
+    "line": 345,
+    "body": "[PROBLEM] This makes a live buffer valid even while another reader is still attached. In ROLLING mode `_get_rolling` pops each chunk for only one reader, so two overlapping requests (a Sonos whose two requests overlap, or a new group leader asking again) would split the station's audio. Join only when no earlier reader is still reading, and otherwise make a new buffer as before. A test with two readers attached at the same time would cover it.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A focused fix for a radio station opened twice on Sonos. One problem: two overlapping readers can share a live rolling buffer and split its audio."
+ },
+ "request_id": "server-9007-issue-7713929573",
+ "seconds": 61.47685083900001,
+ "credits": 32.22084
+}
