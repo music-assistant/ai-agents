@@ -1,9 +1,9 @@
-# Compare, 2026-12-14 19:18 UTC
+# Compare, 2026-12-14 20:20 UTC
 
-- PRs compared: 62
+- PRs compared: 61
 - Carried over: 4
-- Verdicts agreeing: 38, differing: 20
-- Statuses agreeing: 32, differing: 26
+- Verdicts agreeing: 37, differing: 20
+- Statuses agreeing: 32, differing: 25
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -21,9 +21,6 @@
 | frontend#2617 | badges | behind main | open maintainer point |
 | frontend#2896 | size | - | M |
 | frontend#2896 | badges | - | not reviewed on this head |
-| frontend#3049 | status | needs maintainer attention | waiting for author |
-| frontend#3049 | attention_since | 2026-10-25T17:20:13Z | - |
-| frontend#3049 | badges | - | open maintainer point |
 | frontend#3164 | verdict | ready to merge | almost ready |
 | frontend#3164 | status | needs maintainer attention | waiting for author |
 | frontend#3164 | size | S | M |
@@ -45,16 +42,17 @@
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | 2026-12-14T16:21:50Z |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
 | frontend#3640 | badges | approved before latest changes, reviewed on Actions | - |
-| frontend#3641 | badges | merge requested: Actions queues it, checks green, reviewed on Actions | merge requested |
+| frontend#3641 | verdict | ready to merge | - |
+| frontend#3641 | status | needs maintainer attention | - |
+| frontend#3641 | reviewed_head_sha | 987a3f5f6345206766658f7585e3e3471fb189ad | - |
+| frontend#3641 | attention_since | 2026-12-14T18:14:06Z | - |
+| frontend#3641 | badges | approve requested, merge requested: Actions queues it, checks green, reviewed on Actions | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1548 | badges | maintainer change request open | - |
-| mobile-app#1565 | verdict | not ready yet | - |
-| mobile-app#1565 | status | waiting for author | needs maintainer attention |
-| mobile-app#1565 | reviewed_head_sha | 9dfe0a0c189dc00d36756ac32ddd84ccf3c28cdb | - |
-| mobile-app#1565 | attention_since | - | 2026-12-14T19:15:48Z |
-| mobile-app#1565 | badges | CI compile failing, iOS test pending, reviewed on Actions | not reviewed on this head |
+| mobile-app#1565 | reviewed_head_sha | 9dfe0a0c189dc00d36756ac32ddd84ccf3c28cdb | c5ade1e0f247a13bf572c999a1b10dcee02f7bc6 |
+| mobile-app#1565 | badges | CI compile failing, iOS test pending, reviewed on Actions | - |
 | server#5928 | verdict | almost ready | not ready yet |
 | server#5928 | status | needs maintainer attention | waiting for author |
 | server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
@@ -151,15 +149,19 @@
 
 ## Only in the routine
 
+- frontend#3049
 - server#8993
 
 ## Only here
 
+- aiosonos#215
 - frontend#3369
 - frontend#3616
 - frontend#3622
 - frontend#3628
 - frontend#3638
+- frontend#3642
+- frontend#3643
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -263,4 +265,3 @@
 - server#8984
 - server#8986
 - server#8999
-- server#9002
