@@ -1,3 +1,8 @@
 # pr-triage
-State and dashboard for the automated PR triage routine (run by Bot-MArley).
-[SUPPORT.md](SUPPORT.md) is the dashboard of support issues that MArley answers.
+
+Bot-MArley reviews Music Assistant pull requests, answers contributors and
+triages support issues. [How Bot-MArley works](docs/bot-marley.md) maps the
+workflows, commands, permissions and maintainer handoffs.
+
+See the [PR dashboard](DASHBOARD.md) and [support dashboard](SUPPORT.md)
+for work that needs attention.
