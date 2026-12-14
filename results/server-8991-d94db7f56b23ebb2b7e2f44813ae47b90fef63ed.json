@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d94db7f56b23ebb2b7e2f44813ae47b90fef63ed",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1029,
+   "explanation": "Removing the mapping refreshes the remaining track with `set_album=False`, leaving its album position unchanged. In the new test's scenario, the initial merge overwrites track 1's position with track 2's, so after splitting both songs retain track number 2; restore the remaining file's album position and assert both track numbers in the regression test."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2299,
+   "explanation": "The mapping is deleted before the replacement track is successfully added, and `deferred_commit()` explicitly commits even on errors. If the retagged file lacks artists, for example, `_add_library_item` rejects it and the previously playable mapping is lost; validate the replacement before detaching and preserve the original mapping on failure."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2296,
+   "explanation": "The correlated lookup omits `INDEXED BY external_id_lookup_item_id_idx`, which `_external_ids_query` deliberately uses because SQLite can otherwise scan every external ID of the media type when statistics are missing. Force the same index here to avoid quadratic work during a large library sync."
+  }
+ ],
+ "request_id": "server-8991-push-d94db7f56b23",
+ "seconds": 33.31803967500001,
+ "credits": 122.71412
+}
