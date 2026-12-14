@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a3738c585027f28a2d77aa40a3b5a5ef4e341b98",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2334,
+   "explanation": "The \"Name (Version)\" title format now exists in two places: here and in `queue_item_media` in player_state.py at line 657. If one changes later, speakers and the now-playing screen will show different titles again.",
+   "fix": "Move the formatting into one small helper and call it from both places."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new title matches the format the now-playing screen already uses (`f\"{media_item.name} ({version})\" if version else media_item.name`), so speakers now show what Music Assistant itself shows.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 657
+  },
+  {
+   "fact": "Players and providers that call this function (sonos, raumfeld, stream_feeder, and play_media in the queue controller) only use `media.title` for display, logging or metadata. None of them parses the title or compares it with the item name.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3082
+  },
+  {
+   "fact": "Searching by title in playback.py happens only when a non-queue source is active. For a queue source the media item is taken straight from the queue item, so a version suffix can't break a lookup.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 1199
+  }
+ ],
+ "unread": [],
+ "summary": "A small, correct fix that makes the title sent to speakers match the now-playing title, with a focused test. There is one optional point about the title formatting being duplicated, and no schema bump is needed.",
+ "request_id": "server-8997-issue-7695243182",
+ "seconds": 63.73585839699999,
+ "credits": 32.54426
+}
