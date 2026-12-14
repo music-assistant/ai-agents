@@ -60,10 +60,12 @@ def box(tmp_path):
 
 
 @linux
-def test_a_token_shaped_file_is_removed_before_the_model_reads(box):
-    (box / "repo/b.py").write_text(PAT)
+@pytest.mark.parametrize("code", ["repo", "frontend"])
+def test_a_token_shaped_file_is_removed_before_the_model_reads(box, code):
+    (box / code).mkdir(exist_ok=True)
+    (box / code / "b.py").write_text(PAT)
     assert [p.name for p in sandbox_check.remove_token_shaped(box)] == ["b.py"]
-    assert (box / "repo/a.py").exists() and not (box / "repo/b.py").exists()
+    assert (box / "repo/a.py").exists() and not (box / code / "b.py").exists()
 
 
 @linux
@@ -132,14 +134,16 @@ def test_what_isnt_a_plain_file_or_folder_is_refused(box, tmp_path_factory, make
 
 
 @linux
+@pytest.mark.parametrize("code", ["repo", "frontend"])
 @pytest.mark.parametrize("what", ["folder", "file", "link"])
-def test_gits_folder_is_refused(box, what):
+def test_gits_folder_is_refused(box, what, code):
+    (box / code).mkdir(exist_ok=True)
     if what == "folder":
-        (box / "repo/.git").mkdir()
+        (box / code / ".git").mkdir()
     elif what == "file":
-        (box / "repo/.git").write_text("gitdir: elsewhere")
+        (box / code / ".git").write_text("gitdir: elsewhere")
     else:
-        (box / "repo/.git").symlink_to(box / "repo/a.py")
+        (box / code / ".git").symlink_to(box / "repo/a.py")
     (box / "repo/b.py").write_text(PAT)
     with pytest.raises(sandbox_check.RemovalRefused, match="^not-plain$"):
         sandbox_check.remove_token_shaped(box)

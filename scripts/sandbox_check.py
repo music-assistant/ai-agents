@@ -2,7 +2,7 @@
 """Search files for tokens: what a model will read, before there is one, and what the step that had one left. Prints fixed
 words and numbers only, and nothing out of a file or its name.
 
-Usage: sandbox_check.py remove <folder>       delete the files of <folder>/repo that hold a token
+Usage: sandbox_check.py remove <folder>       delete the files of <folder>/repo and <folder>/frontend that hold a token
        sandbox_check.py search <folder>...    is there a token anywhere in these folders; only OPTIONAL's may be missing
        sandbox_check.py deep-after            as root, after the wipe: is there one in Docker's and containerd's folders
 """
@@ -22,6 +22,8 @@ DEEP = ("/var/lib/containerd", "/run/containerd", "/var/lib/docker", "/run/docke
 # Where a search may find no folder: the wipe or the runner may have removed it
 OPTIONAL = ("/tmp", "/var/lib/docker/containers")
 MAX_REMOVED = 3
+# The folders of code a box may have, the only ones where a file with a token is removed rather than refused
+CODE = ("repo", "frontend")
 
 
 class RemovalRefused(Exception):
@@ -64,9 +66,9 @@ def token_shapes(data):
 
 
 def remove_token_shaped(root):
-    """Delete the files below root/repo that hold a token, and return them. Raises RemovalRefused, with nothing deleted, when
-    anything there is neither a plain file nor a folder (a link, also for root itself) or is git's folder in repo/, a file
-    can't be read, one outside repo/ holds a token, or more than three do."""
+    """Delete the files below root's CODE folders that hold a token, and return them. Raises RemovalRefused, with nothing deleted,
+    when anything there is neither a plain file nor a folder (a link, also for root itself) or is git's folder in one of CODE, a
+    file can't be read, one outside them holds a token, or more than three do."""
     root, hits = Path(root), []
     check_plain(root)
     for path, kinds in walk(root):
@@ -74,7 +76,7 @@ def remove_token_shaped(root):
             raise RemovalRefused("unreadable")
         if kinds:
             hits.append(Path(path))
-    if len(hits) > MAX_REMOVED or any(path.relative_to(root).parts[0] != "repo" for path in hits):
+    if len(hits) > MAX_REMOVED or any(path.relative_to(root).parts[0] not in CODE for path in hits):
         raise RemovalRefused("token-shapes")
     for path in hits:
         path.unlink()
@@ -131,10 +133,10 @@ def is_missing(folder):
 
 
 def check_plain(root):
-    """Raises RemovalRefused if root, or anything below it, is neither a plain file nor a folder, or for root/repo/.git."""
+    """Raises RemovalRefused if root, or anything below it, is neither a plain file nor a folder, or for git's folder in CODE's."""
     try:
         paths = [os.path.join(top, name) for top, folders, files in os.walk(root) for name in folders + files]
-        if os.path.islink(root) or os.path.join(root, "repo", ".git") in paths or not all(stat.S_ISREG(mode) or stat.S_ISDIR(mode) for mode in (os.lstat(path).st_mode for path in paths)):
+        if os.path.islink(root) or any(os.path.join(root, code, ".git") in paths for code in CODE) or not all(stat.S_ISREG(mode) or stat.S_ISDIR(mode) for mode in (os.lstat(path).st_mode for path in paths)):
             raise RemovalRefused("not-plain")
     except OSError:
         raise RemovalRefused("unreadable") from None
