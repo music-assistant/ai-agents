@@ -8,65 +8,77 @@
     "ids": [
      "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Already decided on this head: the app used to build the collection id itself, and the bot accepted the search with an exact title match and the server's id (review-4905447716). Collections are grouped by title, so two series can't share an exact name in normal use.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
-    "line": 293
-   },
-   {
-    "ids": [
-     "B1"
-    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The series loads again only when the series titles change. A failed lookup or new volumes show up only after reopening the screen. That's a small staleness issue and doesn't break anything.",
+    "reason": "The series reload only when the list of series titles changes, so refreshing the item doesn't load them again. In practice a collection rarely changes while one book's page is open, and reopening the page loads it fresh. This is a nice-to-have, not a problem.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
     "line": 237
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The header test checks the rendered links. The click handlers pass the collection or book straight to the existing navigateToItem, so a click test would only be nice to have. The bot already accepted this coverage.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Test coverage for the series card was already requested and accepted on this head (review-4905182571), and that code hasn't changed since. The earlier decision stands.",
     "file": "androidApp/src/test/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsTest.kt",
     "line": 478
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private createViewModel helper sits above the public test, which goes against the style guideline. It's a minor style point.",
+    "reason": "The private helper `createViewModel` comes before the public test method, which the review guidelines flag as a minor style point.",
     "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModelSeriesTest.kt",
     "line": 45
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Where the collection id comes from was already raised (review-4905326456) and accepted on this same head (review-4905447716). The grouped library search groups collections by title, so two series with the same title can't come back as separate collections.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+    "line": 293
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Add tests for loading the series, decoding collections/sequence and rendering the series card.",
+    "point": "Under CONTRIBUTING.md, PRs need an issue and discussion first. The commenter said they'd close this PR and asked for an issue to be opened.",
     "raised_by": [
-     "pullreview-6320924786",
+     "issue-7678531666"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A maintainer asked the author to check the issue.",
+    "raised_by": [
+     "pullreview-6323122091"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add tests for loading series, decoding `collections`/`sequence` and rendering the series card.",
+    "raised_by": [
      "review-4905070028"
     ],
     "settled_by": [
-     "review-4905144255",
      "review-4905182571"
     ],
     "status": "addressed"
    },
    {
-    "point": "Don't rebuild the server's private collection id from the title; use an id the server provides.",
+    "point": "Stop rebuilding the server's private collection id from the title.",
     "raised_by": [
-     "pullreview-6321205312",
      "review-4905326456"
     ],
     "settled_by": [
-     "review-4905354138",
      "review-4905447716"
     ],
     "status": "addressed"
@@ -78,7 +90,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @ProjectProcrastinator! This adds a series card above the description of library audiobooks. It shows the series name and the book's number, links to the full collection, and has a row you can swipe to open the other books. The collection is found with the grouped library search and loaded with the id the server returns. The new `collections` metadata is optional, so older servers and existing `ItemHeader` callers keep working. Tests cover loading, decoding and rendering, and the earlier points are resolved.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @ProjectProcrastinator! This adds a series card above the description of library audiobooks. It shows the series name and the book's volume number, links to the full collection, and has a row you can swipe to open the other volumes. The collection is found through the grouped library search and loaded with the id the server returns. The `collections` metadata is optional, so older servers and existing `ItemHeader` callers keep working. Tests cover loading, decoding and rendering.\n\n**Requested changes**\n\nNone. The code looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -94,9 +106,9 @@
     "draft": null
    }
   },
-  "summary": "A contained UI enhancement that adds an audiobook series card to the details screen. The earlier points are resolved and only minor findings remain."
+  "summary": "No confirmed problems, only minor points. Two comments on the PR are still open: one cites the project's issue-first contribution rule, and a maintainer asked the author to check the issue."
  },
- "request_id": "mobile-app-1546-push-59cd000d2aec",
- "seconds": 42.641457454999966,
- "credits": 35.45826
+ "request_id": "mobile-app-1546-refresh-59cd000d2aec-2612140009",
+ "seconds": 61.725232555999995,
+ "credits": 42.5855
 }
