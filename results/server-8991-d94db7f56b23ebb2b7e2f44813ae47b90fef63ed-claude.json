@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d94db7f56b23ebb2b7e2f44813ae47b90fef63ed",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1015,
+   "explanation": "The \"track also holds other files\" check counts every mapping on the track, including streaming-service matches like Spotify or Tidal. So a lone local file whose track picked up a streaming match gets detached on retag: the user's file moves to a new track, and the old track (with its favorite and play history) stays in the library holding only the streaming mapping, refreshed from that service.",
+   "fix": "Count only the other mappings whose instance serves the user's own files (`_serves_own_files`) before detaching, and add a test where the lone file's track also has a streaming mapping."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2313,
+   "explanation": "The provider's recording IDs are normalized, but the stored ones are compared exactly as they come from the database. Rows the v50 migration copied over raw (uppercase or in braces) can share no value with them even when they are the same ID, so a shared file is detached, re-added to the same track, and loses its play progress once.",
+   "fix": "Normalize the stored values with `normalize_external_id(ExternalID.MB_RECORDING, v)` when building `recording_ids`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`recording_ids` has a default and `TrackSyncDetails` is only built in tracks.py, so other users of the sync details are unaffected; `JSON_GROUP_ARRAY` gives '[]' rather than NULL when a track has none, so `json_loads` is safe.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2306
+  },
+  {
+   "fact": "The detach runs only in the track sync, inside the same deferred commit, and an add with a different recording ID can't match the old track because compare_track returns False when the MB_RECORDING ids differ.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 453
+  },
+  {
+   "fact": "The query adds no columns or tables, so no DB_SCHEMA_VERSION bump or migration is needed; the schema.json constants are unchanged and that is correct.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2294
+  }
+ ],
+ "unread": [],
+ "summary": "The retag split fits the sync loop and is tested, but a lone file whose track also has a streaming-service match is split off too, leaving a streaming-only copy of the track in the library. Stored recording IDs should also be normalized before comparing.",
+ "request_id": "server-8991-push-d94db7f56b23",
+ "seconds": 111.50843910299999,
+ "credits": 60.91374
+}
