@@ -7,14 +7,24 @@
    {
     "ids": [
      "A1",
-     "B3",
-     "C1"
+     "B1",
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Quick Setup step 2 still offers only Hue Bridge or ZHA, but Zigbee2MQTT is always offered now and step 5 relies on it. The repository standards treat a README the change makes incomplete as a problem.",
+    "reason": "Quick Setup step 2 still offers only Hue Bridge or ZHA, but step 5 describes the Zigbee2MQTT choice, which is always offered. This was already raised on this head and is still open.",
     "file": "music_assistant/providers/hue_entertainment/README.md",
     "line": 112
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "This was already decided on this head (fbb1435) in the last review and is still open: the description still has a hidden note asking the author to check the rc9 real-device run before posting.",
+    "file": "pr.md",
+    "line": null
    },
    {
     "ids": [
@@ -22,19 +32,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The `_holder` comment still says ZHA instances only, but Zigbee2MQTT targets share it too. Having both networks at once is rare, so changing the comment is enough.",
+    "reason": "Zigbee2MQTT targets now share the class-level `_holder`, so the comment saying it is shared only by ZHA instances is outdated. Running ZHA and Zigbee2MQTT instances at the same time is unusual, and handing over the single stream is safe, so the impact is small.",
     "file": "music_assistant/providers/hue_entertainment/targets.py",
     "line": 205
    },
    {
     "ids": [
      "A3",
-     "B2",
-     "C3"
+     "B3",
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "`_read_z2m_zones` matches `_read_zones` except for the lookup. It is a small copy of about ten lines, and both copies behave correctly today, so this is a refactor to consider.",
+    "reason": "`_read_z2m_zones` copies the eight lines of `_read_zones` and differs only in the lookup. Passing the lookup in would be tidier, but this is a small refactor, not a bug.",
     "file": "music_assistant/providers/hue_entertainment/setup_flow.py",
     "line": 358
    },
@@ -44,56 +54,37 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The `run_setup` docstring still names only the Hue bridge and ZHA.",
+    "reason": "The `run_setup` docstring still says it pairs a Hue bridge or chooses lamps on ZHA, with no mention of Zigbee2MQTT.",
     "file": "music_assistant/providers/hue_entertainment/setup_flow.py",
     "line": 67
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "`mass.create_task` is a MagicMock, so `_check_zigbee2mqtt` never runs in the tests. It only catches ZigguratError and logs a warning, so testing it is nice to have.",
+    "reason": "`mass` is a MagicMock, so `_check_zigbee2mqtt` is never run. It only logs a warning, and pytest's config ignores unawaited-coroutine warnings, so the missing test is a nice-to-have.",
     "file": "tests/providers/hue_entertainment/test_provider.py",
     "line": 90
    },
    {
     "ids": [
-     "B4",
-     "B5",
-     "B6"
+     "C4",
+     "C5",
+     "C6"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "These private helpers have multiline docstrings with parameter lists, which the team's guidelines count as minor.",
+    "reason": "The private helpers `_setup_zigbee`, `_choose_lamps` and `_read_z2m_zones` have multi-line docstrings with parameter lists. The guidelines flag this as a minor style point.",
     "file": "music_assistant/providers/hue_entertainment/setup_flow.py",
     "line": 247
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The description still has a hidden note telling the author to confirm the rc9 real-device run before posting, so the claimed hardware test may not have happened.",
-    "file": "pr.md",
-    "line": null
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Add the Z2M-specific handling to the hue-entertainment library first, then switch this PR over to the released library.",
-    "raised_by": [
-     "issue-7444728588",
-     "pullreview-6205715328"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "The Zigbee2MQTT extension does not belong in the provider code, but in Z2M or a Z2M user extension.",
+    "point": "Move the Zigbee2MQTT extension out of the provider code, into Zigbee2MQTT or a user extension for it.",
     "raised_by": [
      "review-4813148497"
     ],
@@ -103,7 +94,16 @@
     "status": "addressed"
    },
    {
-    "point": "Add an error listener on every websocket connection of the extension, so one malformed frame can't crash Zigbee2MQTT.",
+    "point": "Add the Zigbee2MQTT handling to the hue-entertainment library first, then switch this PR over to it.",
+    "raised_by": [
+     "issue-7444728588",
+     "pullreview-6205715328"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add an error listener on every websocket connection so a malformed frame can't crash Zigbee2MQTT.",
     "raised_by": [
      "review-4803588089"
     ],
@@ -113,7 +113,7 @@
     "status": "addressed"
    },
    {
-    "point": "Add an error listener on the extension's WebSocketServer, so a busy port 9999 fails cleanly.",
+    "point": "Add an error listener on the WebSocketServer so a busy port makes start() fail cleanly.",
     "raised_by": [
      "review-4803588109"
     ],
@@ -121,6 +121,23 @@
      "review-4806364741"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "README Quick Setup step 2 should list Zigbee2MQTT as a backend choice.",
+    "raised_by": [
+     "pullreview-6339956805",
+     "review-4920533852"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Confirm the real-device run of this exact version, remove the hidden note and keep the description close to the template.",
+    "raised_by": [
+     "pullreview-6339956805"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -129,15 +146,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @arno0392! This adds Zigbee2MQTT as a third Hue Lights Sync backend. It uses `hue-entertainment` 0.7.0 and the extension that now lives in the Zigbee2MQTT user extensions repository, so no JavaScript ships here anymore. The lamp step is now shared, and `ZigbeeTarget` takes a lookup. Existing Hue bridge and ZHA instances behave as before. Two things still need attention, plus a real-device check.\n\n**Requested changes**\n\n1. [PROBLEM] The README's Quick Setup step 2 still lists only Hue Bridge and ZHA as backend choices, while step 5 describes Zigbee2MQTT (`music_assistant/providers/hue_entertainment/README.md:112`). Please add Zigbee2MQTT there.\n2. [PROBLEM] The PR description still has a hidden note to confirm the rc9 real-device run before posting. Please confirm in a comment that you ran this exact version (library 0.7.0, a Lightstrip following playback) on your Zigbee2MQTT setup. Then remove the note and keep the description short and close to the template, as the [AI policy](https://github.com/music-assistant/.github/blob/main/AI_POLICY.md) asks.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/hue_entertainment/README.md",
-    "line": 112,
-    "body": "[PROBLEM] Step 2 doesn't mention the new Zigbee2MQTT choice (always offered), but step 5 depends on it.",
-    "suggestion": "2. Choose the backend: Hue Bridge, ZHA via Ziggurat (greyed out unless the Home Assistant plugin is connected and ZHA runs on Ziggurat), or Zigbee2MQTT (always offered)"
-   }
-  ],
+  "review": "Thanks @arno0392! This adds Zigbee2MQTT as a third Hue Lights Sync backend. It builds on `hue-entertainment` 0.7.0 and on the extension that now lives in the Zigbee2MQTT user extensions repository, so no JavaScript ships here. The lamp step is shared between ZHA and Zigbee2MQTT, and `ZigbeeTarget` now takes a lookup. Existing Hue bridge and ZHA instances behave as before. Nothing new turned up beyond the two points from the last review on this commit, and both are still open.\n\n**Requested changes**\n\n1. [PROBLEM] The README's Quick Setup step 2 still lists only Hue Bridge and ZHA as backends, while step 5 describes Zigbee2MQTT (`music_assistant/providers/hue_entertainment/README.md:112`). See the earlier inline suggestion.\n2. [PROBLEM] The PR description still has a hidden note to confirm the rc9 real-device run before posting. Please confirm in a comment that you ran this exact version (library 0.7.0) with your Zigbee2MQTT lamps following playback. Then remove the note and keep the description short and close to the template, as the [AI policy](https://github.com/music-assistant/.github/blob/main/AI_POLICY.md) asks.\n\nThis change streams to physical Hue lamps, so it still needs a confirmed test on real hardware.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -152,9 +162,9 @@
     "draft": null
    }
   },
-  "summary": "Two problems: the README's setup step 2 is out of date, and a leftover note in the description makes the real-device test uncertain. A maintainer still needs to accept the switch to the library."
+  "summary": "No new problems on this head: the README backend list and the unconfirmed real-device claim in the description are still open from the last review, and a test on real hardware is needed."
  },
- "request_id": "server-8555-push-fbb143569031",
- "seconds": 82.72305881600002,
- "credits": 58.18796
+ "request_id": "server-8555-refresh-fbb143569031-2612142131",
+ "seconds": 94.981650688,
+ "credits": 51.06298
 }
