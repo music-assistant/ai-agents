@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2a1b30e16773e964efbd9528c9b027fb530eec87",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "aioslimproto/cli.py",
+   "line": 91,
+   "explanation": "The field comment says the value looks like \"de\", but `language` is the raw Accept-Language header. Browsers and other JSON-RPC clients send values like \"de-DE,de;q=0.9,en;q=0.8\", so a handler that relies on the comment and compares the value directly would miss them.",
+   "fix": "Say in the comment that this is the raw Accept-Language header value, or reduce it to the first language tag before passing it on."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `language` field is added last in `SlimCLICommand` with a default of \"\", so existing code that builds the command, by position or by keyword, and existing handlers keep working unchanged.",
+   "file": "aioslimproto/cli.py",
+   "line": 92
+  },
+  {
+   "fact": "`_handle_command` and `_process_cometd_messages` only gain a trailing `language` parameter defaulting to \"\". The callers that don't pass it (the pipelined stream at line 1632 and the subscription repeats at lines 1493, 1497 and 1600) keep their old behavior, and the repeats read the last stored `client.language`.",
+   "file": "aioslimproto/cli.py",
+   "line": 888
+  }
+ ],
+ "unread": [],
+ "summary": "The language from the Accept-Language header is passed to command handlers on both the CometD and JSON-RPC paths, and each CometD client keeps the last value it sent. The only point is minor: the field comment describes the value as a short code like \"de\", but handlers actually get the raw header.",
+ "request_id": "aioslimproto-644-push-2a1b30e16773",
+ "seconds": 37.726392278999995,
+ "credits": 18.07468
+}
