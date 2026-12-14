@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ee92e2d12c270cba52c7bb2d1ca06c7d7a84593a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/bbc_sounds/adaptor.py",
+   "line": 560,
+   "explanation": "`_programme_id` also gets a `RadioShow`: `provider.live_programme` (provider.py:382) returns one for a programme that has already aired, and `_get_live_programme_episode` passes it in (provider.py:463). The PR says only `ScheduleItem` gains `service_id` in auntie-sounds 3.4.0. If `RadioShow` has no such attribute, `item.service_id` raises AttributeError when an aired live-rewind programme is resolved. The library source isn't in `repo/`, so this couldn't be confirmed.",
+   "fix": "Use `self._get_attr(item, \"service_id\") or self._get_attr(item, \"network.id\")`, or confirm that `RadioShow` has `service_id` in 3.4.0."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/bbc_sounds/test_ids.py",
+   "line": 100,
+   "explanation": "No test covers the fix. `TestRadioFourId` checks Radio 4's service ID for search and live lookup, but not for a live-rewind programme, whose network ID differs from its service ID.",
+   "fix": "Add a case where `new_live_programme` gets a `ScheduleItem` with `service_id=\"bbc_radio_fourfm\"` and network `bbc_radio_four`, and assert the item_id uses the service ID."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [],
+ "unread": [],
+ "summary": "A small, sensible fix that prefers the service ID over the network ID for live rewind. Two minor points: `RadioShow` may not have `service_id` (couldn't confirm), and there is no test for the fix.",
+ "request_id": "server-9003-issue-7713605987",
+ "seconds": 50.228047731999965,
+ "credits": 28.3386
+}
