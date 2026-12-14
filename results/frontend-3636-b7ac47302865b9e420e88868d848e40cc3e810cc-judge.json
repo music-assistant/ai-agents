@@ -10,19 +10,19 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The preference write only fails when the server rejects it, which is rare in normal use. When it does, the API shows its own error toast and the preference helper rolls back, so the user is not left without word of it.",
+    "reason": "setPreference waits for the write, and when the server rejects it the API shows its own error toast because no options are passed. The user still finds out, so this is a small wording issue.",
     "file": "src/composables/userPreferences.ts",
-    "line": 132
+    "line": 125
    },
    {
     "ids": [
      "A2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This needs the user to pick another player while the set_members call is still pending. That call is short, so the race is unlikely in normal use.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "To hit this, the user has to pick another player in the short time a set_members call is pending. That is not realistic in normal use, and the user can just pick the player again.",
     "file": "src/composables/useMoveOrJoinOffer.ts",
-    "line": 77
+    "line": 78
    },
    {
     "ids": [
@@ -30,9 +30,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Both actions switch the selected player and the offer disappears, which the user sees. transferQueue keeps the no-toast behaviour of the existing Move queue menu, and failures do show a toast.",
+    "reason": "When Join or Move here works, the player bar switches and the music plays on the chosen player, so the user can see it worked. Failures already show a toast. The existing Move queue menu (now transferQueue) also has no success toast.",
     "file": "src/helpers/queue_transfer.ts",
-    "line": 51
+    "line": 48
    },
    {
     "ids": [
@@ -40,15 +40,15 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Called without allowGroupChilds, playerVisible already returns false for grouped players, so the earlier getGroupedWithPlayerId check is redundant.",
+    "reason": "playerVisible already returns false for grouped players by default, so the earlier check is redundant.",
     "file": "src/helpers/players.ts",
-    "line": 198
+    "line": 199
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Join must unlock this tab's audio before sending set_members, so the web player isn't silent on iOS.",
+    "point": "Join must unlock this tab's audio before sending the grouping command (iOS silence).",
     "raised_by": [
      "review-4907233039"
     ],
@@ -59,7 +59,7 @@
     "status": "addressed"
    },
    {
-    "point": "Add a colocated test for queue_transfer.ts and direct canAddGroupMember tests.",
+    "point": "Add colocated tests for queue_transfer.ts and direct canAddGroupMember cases.",
     "raised_by": [
      "review-4907233043"
     ],
@@ -70,7 +70,7 @@
     "status": "addressed"
    },
    {
-    "point": "Don't offer music sources that playerVisible would hide (hidden or private players, or players outside an admin's player filter).",
+    "point": "Do not offer hidden or private players, or players outside the admin's filter, as sources.",
     "raised_by": [
      "review-4907469353"
     ],
@@ -81,12 +81,13 @@
     "status": "addressed"
    },
    {
-    "point": "Join swallowed errors that the API doesn't report itself, such as ConnectionLostError; show toast.error for them.",
+    "point": "Join must show an error toast for errors the API doesn't report itself (ConnectionLostError).",
     "raised_by": [
      "review-4907694492"
     ],
     "settled_by": [
-     "review-4907734018"
+     "review-4907734018",
+     "review-4907748147"
     ],
     "status": "addressed"
    }
@@ -97,7 +98,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When you pick a silent player while another one is playing, this shows a line offering to Join or Move here. The line can be hidden with Undo and turned back on with a new display option. The tour explains it too, and the queue transfer logic now lives in a shared helper.\n\nAll earlier requested changes are fixed:\n- Join unlocks this tab's audio first.\n- The new helpers have colocated tests.\n- Hidden or private players are no longer offered.\n- Join now shows an error toast for errors the API doesn't report itself.\n\nNo further changes are needed. This looks good, and a maintainer will take it from here. It still needs a test on real speakers.",
+  "review": "Thanks @marcelveldt! When you pick a silent player while another one is playing, this shows a line above the player bar that offers to Join that music or Move it here. The line can be hidden, with an Undo, and turned back on with a new display option. The guided tour now explains it, and the queue transfer logic is in a shared helper with its own tests.\n\nAll earlier requested changes are fixed, and I found nothing new that needs changing. This looks good, and a maintainer will take it from here. Join and Move here still need a test with real speakers.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -113,9 +114,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are requested and all earlier bot points are fixed; the remaining findings are minor. A test on real speakers is still needed and nobody has confirmed one."
+  "summary": "No critical issues or problems remain, and every earlier point is fixed. The open items are a few small ones and a test on real speakers."
  },
- "request_id": "frontend-3636-push-b7ac47302865",
- "seconds": 74.260709711,
- "credits": 42.47894
+ "request_id": "frontend-3636-issue-7685684107",
+ "seconds": 54.512384559,
+ "credits": 35.20532
 }
