@@ -1,0 +1,283 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dfb8fa39f16e27868d275b38b5176aecb489e29f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "fuzzy_search_clause skips terms under 3 characters, so the '21' variant of 'twenty one' is dropped and the word form shares no trigrams with a stored '21'. Still open from the last review.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 186
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The artist-scoped path calls fuzzy_search_items on title_query without normalize_numbers and builds candidates only from the raw title, so 'Adele - twenty one' can't reach '21'. Part of the same open point from the last review.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 5086
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs more than `limit` artists to match the artist part before the right one is cut off. Exact artist matches come first, and if nothing matches the code falls back to the literal search. That isn't realistic in normal use.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 961
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The LIMIT 500 sits inside the FTS subquery, ordered by overlap then rowid, while the provider filter, in_library and relation_clause are applied in the outer query. For a typo'd short title such as 'Adele - helo', thousands of rows tie at overlap 1, and the right track can fall outside the 500 before the artist filter runs.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 209
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "'One and Only' does become '1 Only'. But the same normalization is applied to both the query and the candidate names, so the fuzzy scores still line up. The effect is small.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 140
+   },
+   {
+    "ids": [
+     "A5",
+     "B3",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No caller passes artist_ids to _localized_search_fallback, so this filter does nothing and isn't related to the PR.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3242
+   },
+   {
+    "ids": [
+     "B4",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The 'artist - title' branch is rewritten without any change in behavior, and the existing comment is removed.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 295
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Library search already called library_items with summary=False before this PR (see the removed lines in search()), so the results aren't any heavier now.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 905
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The fuzzy pass only runs when the exact results leave room, and every candidate query is capped. Moving this into core library search was requested in an earlier review, so the scope part doesn't hold. The leftover duplicate artist lookup for tracks is minor.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1050
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The special cases are contained in one helper and covered by tests. The scale-word branch came from fixing an earlier crash. The extra complexity is a nice-to-have cleanup, not a blocker.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 247
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The relation clause pins artist_id and also matches the same artist's name, which is redundant.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 5029
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new public search_library_items has a one-line docstring without :param: entries.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 944
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Fuzzy pass ran even when exact results filled the limit.",
+    "raised_by": [
+     "pullreview-6277277070"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Unranked, fixed-cap trigram candidate lookup could miss the intended item.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy and number matching belong in the library search in controllers/music, not raw FTS SQL in the provider.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "num2words and rapidfuzz were provider-only core dependencies.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy candidate query was uncapped.",
+    "raised_by": [
+     "pullreview-6279520402"
+    ],
+    "settled_by": [
+     "issue-7586997854"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "KeyError in normalize_number_words for phrases like 'two forty thousand'.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "pullreview-6282398752"
+    ],
+    "settled_by": [
+     "issue-7592136811"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy fallback for 'artist - title' queries matched other artists' tracks and albums.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "pullreview-6282398752",
+     "pullreview-6283708670",
+     "pullreview-6294206976"
+    ],
+    "settled_by": [
+     "issue-7622927567"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Helper test file was a copy of helpers.py with no tests.",
+    "raised_by": [
+     "pullreview-6283708670",
+     "pullreview-6294206976"
+    ],
+    "settled_by": [
+     "issue-7622927567"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Controller README should describe the new library search.",
+    "raised_by": [
+     "pullreview-6294206976"
+    ],
+    "settled_by": [
+     "issue-7622927567"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "'21 Pilots' and 'twenty one pilots' should find the same results; search flow to be reworked.",
+    "raised_by": [
+     "issue-7613803301"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy matches were loaded one get_library_item query each instead of one IN query.",
+    "raised_by": [
+     "pullreview-6314028134"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Short numeric titles ('21', '25') can't be found by their spoken form, and the artist-scoped title isn't number-normalized.",
+    "raised_by": [
+     "pullreview-6326536096"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization to the shared library search. It also resolves \"artist - title\" queries by artist first, and the local file provider now uses this search. The earlier point about loading each fuzzy match with its own query is fixed: matches are now fetched in one `IN` query. The main voice use case still has a gap, and the candidate cap can hide valid matches in larger libraries.\n\n**Requested changes**\n\n1. [PROBLEM] Still open: short numeric titles can't be found by their spoken form (`music_assistant/controllers/music/helpers.py:186`). \"twenty one\" becomes \"21\", but terms under 3 characters are skipped and the word form shares no trigrams with a stored \"21\". Match short numeric variants with `search_name_match_clause`, which already falls back to LIKE.\n2. [PROBLEM] Still open: in the artist-scoped path the title isn't number-normalized (`music_assistant/controllers/music/media/base.py:5086`), so \"Adele - twenty one\" never finds \"21\" by Adele.\n3. [PROBLEM] The 500-candidate `LIMIT` sits inside the FTS subquery, while the provider, library and artist filters run in the outer query (`music_assistant/controllers/music/helpers.py:209`). A typo'd short title can have thousands of rows tied at the minimum overlap, so the right item can be cut before the artist or provider filter applies. Apply those filters inside the subquery, before the `LIMIT`.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 209,
+    "body": "[PROBLEM] This `LIMIT` is applied before the provider, in-library and artist filters in the outer query. For a short typo'd title like \"Adele - helo\", thousands of rows tie at overlap 1 and are ordered by rowid, so the right track can be cut here before the artist filter runs. Apply those filters inside the subquery, before the limit.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems remain: two still-open gaps in matching spoken numbers to short numeric titles, and a candidate cap applied before the scoping filters. Earlier points are fixed."
+ },
+ "request_id": "server-8874-push-dfb8fa39f16e",
+ "seconds": 224.50906744999997,
+ "credits": 102.01934
+}
