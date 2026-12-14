@@ -46,11 +46,13 @@ def _when(item):
 
 
 def verify_points(points, talk, team, author):
-    """The points, each with the status it keeps only where TRIAGE.md step 6's evidence is in the talk, else "open"."""
+    """The points, each with the status it keeps only where TRIAGE.md step 6's evidence is in the talk, else "open". A point only the
+    author raised is left out: their own plans and notes ask nothing of them."""
     team, author = {name.lower() for name in team}, author.lower()
     items = _items(talk)
     everything = [*talk["issue"], *talk["review"], *(r for r in talk["reviews"] if r.get("submitted_at"))]
-    return [{**point, "status": point["status"] if _settled(point, items, everything, team, author, talk) else "open"} for point in points]
+    others = [p for p in points if not (p["raised_by"] and all(name in items and _login(items[name]) == author for name in p["raised_by"]))]
+    return [{**point, "status": point["status"] if _settled(point, items, everything, team, author, talk) else "open"} for point in others]
 
 
 def _settled(point, items, everything, team, author, talk):
