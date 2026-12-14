@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "97a05b75cfca5d0d41087296ba84627018382c69",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The test only maps `positions.indices` through `chapterGridKey`, so it never runs the `ChaptersTabContent` mapping and would still pass if that went back to `chapter.position`. The fix itself is correct, and a weak test is not worth blocking this small crash fix, so this stays optional.",
+    "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/item/ChapterGridKeyTest.kt",
+    "line": 13
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`chapterGridKey` has one real caller and seems to exist only for a test that proves very little. Inlining it would be simpler. This is optional. The cited server PR is not a recorded rule, so the point was checked on its own merits.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsScreen.kt",
+    "line": 1650
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`isResumePoint` and `onChapterClick` still use `chapter.position`, so with repeated positions several rows can show as the resume point. This behaviour was already there before the PR, does not crash, and is outside the PR's scope.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsScreen.kt",
+    "line": 1391
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MF1DD! This fixes a crash when scrolling the audiobook chapter list. Each chapter row is now keyed by its list index instead of `chapter.position`, which the server can repeat (for example when chapters come from two provider mappings). The fix is small and correct, and resume and click handling stay as they were.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A small, correct fix for a crash caused by duplicate lazy-grid keys in the chapter list. Only minor points remain, about the helper and its weak test."
+ },
+ "request_id": "mobile-app-1568-push-97a05b75cfca",
+ "seconds": 22.434002671000002,
+ "credits": 16.2237
+}
