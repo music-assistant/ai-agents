@@ -1,0 +1,98 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "43f62b007687f6364eadbcc351647454146f25c7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A3",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "showHint has a three-times-per-device limit, a counter stored on the device, a fallback when site data is blocked and a 2.5 s timeout, and no test covers any of them. The PlayerSelect tests mount the panel already open, so the watcher that calls showHint never runs.",
+    "file": "src/composables/useMoveOrJoinOffer.ts",
+    "line": 140
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is real but cosmetic and temporary. The watcher at line 442 reruns takePanelOrder only for showSelectedPlayerFirst and showActivePlayersFirst. So grouped players shown while the panel is open get no section, and keepPlayerOrder adds them to the end, below the Idle header. Reopening the panel fixes it, and the players were already added to the end before this PR.",
+    "file": "src/layouts/default/PlayerSelect.vue",
+    "line": 442
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Each arrow sits inside the PlayerCard row that names the player, and has an aria-label as the standard asks. The other controls in the row (play, more options) also use labels that don't name the player. Adding the destination would help, but it is optional.",
+    "file": "src/components/MoveHereButton.vue",
+    "line": 8
+   },
+   {
+    "ids": [
+     "A4",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "PLAYER_SECTION_BY_PRIORITY repeats the bare 2 and 3 that getPlayerPriority returns. If those change, the headers end up on the wrong rows. Named shared priorities would remove the hidden link.",
+    "file": "src/composables/useOrderedPlayers.ts",
+    "line": 53
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "PlayerSelect.vue is now 773 lines, well over the 300 to 400 lines the standard allows. It was already over before this PR, and this PR adds about 70 lines.",
+    "file": "src/layouts/default/PlayerSelect.vue",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This splits the player list into Active and Idle sections when active players come first. It also adds a one-tap arrow that moves the selected player's music to an idle player. The arrow replaces the group button on that row, and its tooltip shows by itself the first three times the list opens. The structure is clean, and the new helpers, PlayerCard slot and list behaviour are well tested. One gap remains, in the tests for the automatic hint.\n\n**Requested changes**\n\n1. [PROBLEM] No test covers the hint that shows by itself in `useMoveMusicHere().showHint` (`src/composables/useMoveOrJoinOffer.ts:140`). That includes the limit of three times per device, the counter stored on the device, backing off when site data is blocked, and closing after its timer. The PlayerSelect tests mount the panel already open, so they would still pass if the hint never appeared. A few focused tests with a stubbed `localStorage` and fake timers would cover it.",
+  "inline": [
+   {
+    "file": "src/composables/useMoveOrJoinOffer.ts",
+    "line": 140,
+    "body": "[PROBLEM] No test covers `showHint`/`hideHint`: the limit of three showings, the stored counter, the fallback when site data is blocked, or the 2.5 s timeout. The PlayerSelect tests open the panel already mounted, so this path never runs there. Please add a few tests with a stubbed `localStorage` and fake timers.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the hint that shows by itself has no tests. The rest are minor points, and there is no spec."
+ },
+ "request_id": "frontend-3637-issue-7683244542",
+ "seconds": 93.999785793,
+ "credits": 58.44668
+}
