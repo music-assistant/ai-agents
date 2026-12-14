@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "dfb8fa39f16e27868d275b38b5176aecb489e29f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 989,
+   "explanation": "Number-normalized variants are searched exclusively through the trigram index, which skips terms shorter than three characters. Searching for \u201ctwenty one\u201d therefore cannot find an album named \u201c21\u201d, despite the promised bidirectional normalization; use the existing short-term LIKE fallback for normalized variants."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 961,
+   "explanation": "Compound searches limit the artist candidates before checking their titles, so a literal artist/title match outside that artist page can be displaced by a fuzzy match from another artist. Run the existing literal compound search first and use fuzzy matching only to fill remaining slots."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 209,
+   "explanation": "The candidate limit is applied before provider, library membership and artist relationship filters. In a large library, 500 matching rows from other sources or artists can exhaust the candidate pool and prevent a valid scoped fuzzy match from ever being scored; apply those constraints before limiting candidates."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 222,
+   "explanation": "The number-word pattern consumes adjacent conjunctions, so names such as \u201cEarth, Wind and Fire\u201d remain unchanged but \u201cOne and Only\u201d becomes \u201c1 Only\u201d rather than \u201c1 and Only\u201d. Preserve conjunctions outside valid numeric expressions so normalization does not discard meaningful title or artist words."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3242,
+   "explanation": "The localized fallback now silently drops `artist_ids`, although no caller introduced by this PR supplies that argument. Remove this unrelated special case rather than making localized retries discard a potential search constraint."
+  }
+ ],
+ "request_id": "server-8874-push-dfb8fa39f16e",
+ "seconds": 34.27911901,
+ "credits": 41.21824
+}
