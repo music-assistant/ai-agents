@@ -1,0 +1,98 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0836e2be935f8c9d71ff3f6e84318367653eb22e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "When the two files first merge, the add path runs `_set_track_album` with file 2's track number and overwrites the shared album row. After the detach, `remove_provider_mapping` rebuilds the remaining track with `set_album=False`, and file 1 needs no update on later syncs, so it keeps file 2's number. The split result is wrong, but it is a wrong album position, not broken playback, so it counts as a problem rather than critical.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1029
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new correlated subquery runs once per track during sync. It doesn't force `external_id_lookup_item_id_idx`, which `_external_ids_query` and the metadata controller both force because, without statistics, SQLite picks the unique index and scans every track id.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2296
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The check `len(sync_details.provider_mappings) == len(shared_keys)` counts streaming mappings too. A retagged file that is alone on its track but matched to Spotify or Tidal is still detached. The old track is left with only the streaming mapping, and the file loses its play progress. The PR description and the README line both say the track must hold another of the user's own files.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1014
+   },
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`set_external_ids` normalizes on every write, so only rows copied raw by the old migration and never updated since could differ. Any later update normalizes them, so the problem happens at most once. It is unlikely in practice, but normalizing the values when parsing is a cheap fix.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2313
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @pcc0x! This PR makes the shared library sync split a file off its library track when the file has been retagged with a different MusicBrainz recording id and other files still share that track. The file is then added again. The approach is clean and well scoped, and the tests cover the main split and the cases that must not split. Three things need attention before this can go in.\n\n**Requested changes**\n\n1. [PROBLEM] After a split, the file that stays on the old track keeps the other file's album position. When the two files first merged, file 2's track number overwrote the shared `album_tracks` row. `remove_provider_mapping` rebuilds the remaining track with `set_album=False`, so both songs now show the same track number (`music_assistant/controllers/music/media/tracks.py:1029`). Please restore the remaining file's album position and check both track numbers in the split test.\n2. [PROBLEM] The new `recording_ids` subquery doesn't force `INDEXED BY external_id_lookup_item_id_idx`. `_external_ids_query` in `base.py` forces it because, without table statistics, SQLite picks the unique index and scans every track id. This query runs once per track during sync (`music_assistant/controllers/music/media/tracks.py:2296`).\n3. [PROBLEM] The check that the track holds other files counts every mapping, streaming ones included. A retagged file that is alone on its track but matched to Spotify or Tidal is still detached. The old track is left with only the streaming mapping, and the file loses its play progress. This goes against the PR description and the README line. Please count only mappings of providers that serve the user's own files, and add a test for this case (`music_assistant/controllers/music/media/tracks.py:1014`).",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1029,
+    "body": "[PROBLEM] When the two files merged, file 2's track number overwrote the shared album row. With one mapping left, this call rebuilds the track with `set_album=False`, so the remaining file keeps file 2's album position and both songs show the same track number. Please restore the remaining file's album position, and check both track numbers in `test_sync_splits_a_retagged_file`.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2296,
+    "body": "[PROBLEM] This subquery runs once per track during sync. Please force the item index, as `_external_ids_query` does: without table statistics, SQLite picks the unique index and scans every track id.",
+    "suggestion": "                FROM external_id_lookup INDEXED BY external_id_lookup_item_id_idx"
+   },
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1014,
+    "body": "[PROBLEM] This counts every other mapping, streaming ones included. A retagged file that is alone on its track but matched to Spotify or Tidal is still detached, leaving the old track with only the streaming mapping and dropping the file's play progress. Please count only mappings of providers that serve the user's own files (`_serves_own_files`), as the description and README say.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The fix that splits retagged files is sound overall, but three problems remain: a wrong album position after a split, a sync subquery that doesn't force the item index, and streaming mappings counted as other files."
+ },
+ "request_id": "server-8991-push-0836e2be935f",
+ "seconds": 239.308662411,
+ "credits": 93.56148
+}
