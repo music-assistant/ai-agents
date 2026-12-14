@@ -3,15 +3,20 @@
   "request_id": "support-7464-new-9d712a8f9bff",
   "issue": 7464,
   "attempt": 1,
-  "time": "2026-12-14T12:17:52Z",
-  "outcome": "posting",
+  "time": "2026-12-14T12:17:57Z",
+  "outcome": "held",
   "verdict": "CONFIRMED_FROM_CODE",
   "posted": [],
   "labels": {
-   "added": [],
+   "added": [
+    "needs-attention"
+   ],
    "removed": []
   },
   "summary": "Sonos radio restart confirmed from code (is_valid rejects the rolling buffer on the second GET). The lingering source after stop is unconfirmed; pointed to server#6573 in 2.11.0b4 and asked for a check on 2.11.0rc9.",
-  "credits": 111.94396
+  "credits": 111.94396,
+  "draft": "Thanks for the clear write-up and the log lines, @kbhsn4! The code on `dev` explains why the station starts twice. A live station gets a rolling buffer, and each chunk handed out is removed from it and counted as discarded. When the Sonos makes its second request at position 0, `is_valid()` in `controllers/streams/audio_buffer.py` sees `seek_chunk < _discarded_chunks` (0 < 1) and rejects the buffer. `get_buffer()` then detaches it and starts a new source. That matches the \"Existing buffer invalid ... discarded: 1\" line in your log.\n\nThe cause of the first source running on after stop isn't confirmed. On `dev`, stopping a queue clears the buffer the stream details point to. It also releases every other buffer the queue recorded, including replaced ones, unless something still reads from them. The 2.11.0b4 notes also list music-assistant/server#6573 (\"Fix a stopped queue keeping a stream open at the music source\"), and your 2.10.16 doesn't have it. If you can try 2.11.0rc9, please check whether the first ffmpeg process still fetches segments after you stop. That would show whether this part is still open.\n\nAbout the slower start with normalization: music-assistant/server#8496 (\"Start playback sooner and keep the volume steady with Automatic volume normalization\") is in 2.11.0rc1 and later. It deals with the normalization delay, not with the rejected buffer. A maintainer will look at how a rolling buffer should handle the second request.",
+  "first_reply": "Thanks for the clear write-up and the log lines, @kbhsn4! The code on `dev` behaves the way you describe. A live station gets a rolling buffer, and each chunk handed out is removed from it and counted as discarded. When the Sonos makes its second request at position 0, `is_valid()` in `controllers/streams/audio_buffer.py` sees `seek_chunk < _discarded_chunks` (0 < 1) and turns the buffer down. Then `get_buffer()` detaches it from the stream details and starts a new source, which matches the \"Existing buffer invalid ... discarded: 1\" line in your log.\n\nThe source that keeps running after stop fits this too. The stop clears only the buffer the stream details still point to, which is the replacement. The first buffer is only given up through `release_if_unneeded()`, and it stays alive while it's still counted as needed. That part is a reading of the code, not something your log fully proves.\n\nOn the slower start with normalization: music-assistant/server#8496 (\"Start playback sooner and keep the volume steady with Automatic volume normalization\") is in 2.11.0rc1 and later RCs (the latest is 2.11.0rc9). It covers the normalization delay, not the discarded buffer. A maintainer will look at how to handle the second request on a rolling buffer.",
+  "check_reason": "The status summary and cause use `server#6573` instead of the required `music-assistant/server#6573`. Correct both references; the rolling-buffer diagnosis is supported by the log and code."
  }
 ]
