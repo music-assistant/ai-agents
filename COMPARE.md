@@ -1,9 +1,9 @@
-# Compare, 2026-12-14 21:19 UTC
+# Compare, 2026-12-14 22:20 UTC
 
-- PRs compared: 62
+- PRs compared: 64
 - Carried over: 4
-- Verdicts agreeing: 39, differing: 19
-- Statuses agreeing: 34, differing: 24
+- Verdicts agreeing: 39, differing: 21
+- Statuses agreeing: 36, differing: 24
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -38,14 +38,17 @@
 | frontend#3333 | status | needs maintainer attention | waiting for author |
 | frontend#3333 | attention_since | 2026-11-25T07:05:10Z | - |
 | frontend#3553 | badges | - | first-time contributor |
-| frontend#3610 | badges | maintainer merges | - |
+| frontend#3610 | verdict | ready to merge | - |
+| frontend#3610 | status | needs maintainer attention | waiting for author |
+| frontend#3610 | reviewed_head_sha | f6fc9499e41ce76dfacbede13cca3e5217ef4e6f | - |
+| frontend#3610 | attention_since | 2026-12-09T05:03:28Z | - |
+| frontend#3610 | badges | maintainer merges | not reviewed on this head |
 | frontend#3620 | verdict | ready to merge | almost ready |
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | 2026-12-14T16:21:50Z |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
 | frontend#3640 | badges | approved before latest changes, reviewed on Actions | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
-| local-audio-addon#69 | status | needs maintainer attention | waiting for author |
-| local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
+| local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | 2026-12-14T21:30:01Z |
 | mobile-app#1548 | badges | maintainer change request open | - |
 | mobile-app#1565 | badges | CI compile failing, iOS test pending, reviewed on Actions | - |
 | mobile-app#1568 | badges | reviewed on Actions | - |
@@ -107,6 +110,10 @@
 | server#8449 | verdict | almost ready | not ready yet |
 | server#8449 | attention_since | 2026-12-12T09:46:45Z | 2026-12-06T18:12:01Z |
 | server#8449 | badges | author answered marcelveldt: pk/pi stay the same across restarts, reviewed on Actions | - |
+| server#8555 | verdict | not ready yet | - |
+| server#8555 | size | XL | L |
+| server#8555 | reviewed_head_sha | 65b4e0bff9ae7845d394fe2b3db70522ef7acc7e | - |
+| server#8555 | badges | open maintainer point | not reviewed on this head |
 | server#8786 | status | needs maintainer attention | waiting for author |
 | server#8786 | attention_since | 2026-12-11T19:49:09Z | - |
 | server#8786 | badges | board question, open maintainer point | - |
@@ -130,6 +137,10 @@
 | server#8926 | badges | first-time contributor | - |
 | server#8991 | badges | reviewed on Actions | - |
 | server#9001 | badges | github-actions approved, maintainer merges, reviewed on Actions | - |
+| server#9003 | badges | maintainer approves | - |
+| server#9008 | size | L | M |
+| server#9008 | attention_since | 2026-12-14T21:28:44Z | 2026-12-13T22:28:21Z |
+| server#9008 | badges | maintainer merges | - |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -191,10 +202,6 @@
 - server#8394
 - server#8435
 - server#8705
-- server#8741
-- server#8742
-- server#8744
-- server#8745
 - server#8753
 - server#8763
 - server#8766
@@ -256,10 +263,7 @@
 - server#8983
 - server#8984
 - server#8986
-- server#8999
-- server#9003
-- server#9004
 - server#9005
 - server#9006
 - server#9007
-- server#9008
+- server#9009
