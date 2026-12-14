@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cbb9ca986c6a23a10a1d158293922b4106f78c76",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 345,
+   "explanation": "A live rolling buffer now accepts a second reader while the first is still reading. Both readers pop chunks from the same FIFO in `_get_rolling`, so each one gets about every other second of audio. This can happen when a Sonos's two requests overlap, or when a new group leader asks again while the old leader still streams (see the comment in queue_stream_requests.py near line 215). Before this change, the second request got its own buffer. Reading the code doesn't settle whether these requests really overlap in practice.",
+   "fix": "Join a live buffer only when it has no reader (`not existing_buffer.has_readers`), and otherwise make a new buffer as before."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1132,
+   "explanation": "A paused station whose session stays open keeps its buffer, which stops filling once it holds 15 seconds. A later request for the item now joins that buffer and plays the held audio first, instead of opening the station fresh at its live point. This holds as long as nothing ends the session (a fake pause ends it) and the upstream connection survives the stall.",
+   "fix": null
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only buffers made by `_new_buffer` for a RADIO item without a duration get `is_live_stream`. Every other buffer goes through the unchanged `is_valid` path, so tracks, podcasts and audio sources behave as before.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1132
+  },
+  {
+   "fact": "`_opens_new_source` now reports that a playable live radio buffer needs no new source. That is correct, because `get_buffer` joins that buffer instead of opening the station again.",
+   "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+   "line": 533
+  },
+  {
+   "fact": "The crossfade prefetch and the fade selection only handle TRACK items with a duration, so the new radio result of `is_valid()` doesn't reach them.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 721
+  },
+  {
+   "fact": "A stop or fake pause ends the session, and `audio_in_scope` then releases a radio buffer nobody reads. A stopped station is therefore not joined later.",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 93
+  }
+ ],
+ "unread": [],
+ "summary": "The change is small, matches the linked issue and updates the README. Two minor risks: two overlapping readers of a live radio buffer now split its chunks, and a paused station can resume from stale buffered audio.",
+ "request_id": "server-9007-issue-7713929573",
+ "seconds": 251.741223188,
+ "credits": 100.35694
+}
