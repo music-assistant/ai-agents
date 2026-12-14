@@ -3,6 +3,8 @@ lockfile hunks are third-party text: only read here, never followed."""
 
 import re
 
+import review_checks
+
 OWNED_PREFIXES = ("music-assistant", "music_assistant")
 OWNED = {"aiosonos", "aioslimproto"}
 HOSTS = {"registry.npmjs.org", "registry.yarnpkg.com", "pypi.org", "files.pythonhosted.org"}
@@ -316,6 +318,8 @@ def versions(files, name):
 
 
 def ci_green(check_runs):
+    # An advisory review must neither block a bump nor count as its only CI evidence.
+    check_runs = [run for run in check_runs if not review_checks.is_review_check(run)]
     return bool(check_runs) and all(run.get("status") == "completed" and run.get("conclusion") in GREEN for run in check_runs)
 
 

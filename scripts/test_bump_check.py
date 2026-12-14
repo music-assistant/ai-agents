@@ -184,6 +184,15 @@ def test_ci_green(runs, green):
     assert (bc.problems(pull(), [UV], runs, NOTES) == []) is green
 
 
+def test_only_the_dedicated_apps_review_is_ignored_for_bump_ci():
+    review = {"name": "Bot-MArley / Review", "app": {"id": 6216649}, "status": "in_progress"}
+    assert bc.problems(pull(), [UV], [*GREEN, review], NOTES) == []
+    assert not bc.ci_green([{**review, "status": "completed", "conclusion": "success"}])
+    assert not bc.ci_green([review, {"status": "completed", "conclusion": "failure"}])
+    assert not bc.ci_green([*GREEN, {**review, "app": {"id": 123}}])
+    assert not bc.ci_green([*GREEN, {**review, "name": "test"}])
+
+
 def test_the_bots_emoji_title_names_its_package():
     files = [lock("requirements.txt", "-music-assistant-models==1.1.258", "+music-assistant-models==1.1.259")]
     assert bc.problems(pull("⬆️ Update music-assistant-models to 1.1.259"), files, GREEN, {}) == []
