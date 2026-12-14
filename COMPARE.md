@@ -1,9 +1,9 @@
-# Compare, 2026-12-14 12:29 UTC
+# Compare, 2026-12-14 13:23 UTC
 
-- PRs compared: 62
+- PRs compared: 63
 - Carried over: 4
-- Verdicts agreeing: 38, differing: 20
-- Statuses agreeing: 31, differing: 27
+- Verdicts agreeing: 37, differing: 22
+- Statuses agreeing: 31, differing: 28
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -43,6 +43,7 @@
 | frontend#3620 | status | needs maintainer attention | waiting for author |
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | - |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
+| frontend#3639 | badges | reviewed on Actions | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -56,9 +57,8 @@
 | server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
 | server#5928 | badges | behind dev | - |
 | server#6434 | status | needs maintainer attention | waiting for author |
-| server#6434 | reviewed_head_sha | ebd78efee5c7e9b74cc5e413dc53ee1f57521252 | 7a3ddbfa8bf79a5ddc8af0dd15eb788c9cfdb051 |
 | server#6434 | attention_since | 2026-12-11T11:41:03Z | - |
-| server#6434 | badges | OzGav finishing the icons himself, behind dev | - |
+| server#6434 | badges | OzGav finishing the icons himself, behind dev, reviewed on Actions | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -134,7 +134,11 @@
 | server#8991 | badges | reviewed on Actions | - |
 | server#8993 | attention_since | 2026-12-14T09:51:49Z | 2026-12-14T06:55:10Z |
 | server#8993 | badges | CI green, reviewed on Actions | - |
+| server#8996 | verdict | almost ready | ready to merge |
+| server#8996 | status | waiting for author | needs maintainer attention |
+| server#8996 | attention_since | - | 2026-12-14T13:15:23Z |
 | server#8996 | badges | CI green, needs hardware test, reviewed on Actions | first-time contributor |
+| server#8998 | verdict | ready to merge | almost ready |
 | server#8998 | status | needs maintainer attention | waiting for author |
 | server#8998 | attention_since | 2026-12-14T10:56:36Z | - |
 | server#8998 | badges | reviewed on Actions | open maintainer point |
@@ -161,7 +165,7 @@
 - frontend#3622
 - frontend#3628
 - frontend#3638
-- frontend#3639
+- frontend#3640
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
