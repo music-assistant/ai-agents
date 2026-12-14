@@ -1,0 +1,85 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d8858300dea93c58a57c4bf4fbe5169c772cd684",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Each synced line renders a focusable button when canSeek is on, including lines hidden with opacity-0 and pointer-events-none. The fullscreen player's controls come after the lyrics panel in DOM order, so keyboard users have to tab through the whole song to reach them. Before this PR, lyrics had no tab stops.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 53
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "No other seek caller shows a success toast: PlayerTimeline, PreviousBtn, NextBtn and useFullscreenQueue don't. The lyrics and timeline jumping is already visible feedback. Failure is reported with a toast.",
+    "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+    "line": 818
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "This visibly changes the lyrics UI: scrolling, seekable lines and a floating button. The description has no screenshots or video, which the frontend standards and CLAUDE.md require for UI changes.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": null
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The composable is only tested through three component tests. The cited rule for composable unit tests isn't among the repo's recorded standards, so this stays a nice-to-have.",
+    "file": "src/composables/lyrics/useLyricsScroll.ts",
+    "line": 6
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @pierosavi! This makes synced lyrics in the fullscreen player scrollable and lets you pick a line to seek to. Lyrics go back to the current line after five seconds without input, or when you select the new 'Back to current lyric' button. The scroll logic now lives in a small composable, the seek API returns its promise, and a failed seek shows an error toast. Party views keep the old behaviour. Overall this is solid. Two things need attention.\n\n**Requested changes**\n\n1. [PROBLEM] Every lyric line is now a focusable button, including lines that are hidden (`src/components/LyricsViewer.vue:53`). The playback controls come after the lyrics, so keyboard users have to tab through the whole song to reach them. Consider a roving tabindex: only the current line gets tab focus, and the arrow keys move between lines.\n2. [PROBLEM] This changes the UI, but the description has no before and after screenshots or short video. The [frontend standards](https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327) require them. Please include one at phone width.",
+  "inline": [
+   {
+    "file": "src/components/LyricsViewer.vue",
+    "line": 53,
+    "body": "[PROBLEM] Every line, including hidden ones, becomes a tab stop. Keyboard users have to tab through the whole song to reach the playback controls below. Consider a roving tabindex: give only the active or focused line `tabindex=0`, give the rest `-1`, and move between lines with the arrow keys.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Synced lyrics become scrollable and seekable. Two problems remain: every lyric line is a keyboard tab stop, and the description has no screenshots."
+ },
+ "request_id": "frontend-3643-issue-7712268915",
+ "seconds": 70.06747144899998,
+ "credits": 42.3869
+}
