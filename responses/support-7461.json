@@ -3,15 +3,20 @@
   "request_id": "support-7461-new-d2afaa7ef1c1",
   "issue": 7461,
   "attempt": 1,
-  "time": "2026-12-14T07:14:33Z",
-  "outcome": "posting",
+  "time": "2026-12-14T07:14:38Z",
+  "outcome": "held",
   "verdict": "NEEDS_HARDWARE_TEST",
   "posted": [],
   "labels": {
-   "added": [],
+   "added": [
+    "needs-attention"
+   ],
    "removed": []
   },
   "summary": "Sonos volume ignored while playing through the Sendspin/AirPlay bridge on 2.10.16; asked for a test on 2.11.0rc9, which includes music-assistant/server#8195 and music-assistant/server#7732",
-  "credits": 94.1656
+  "credits": 94.1656,
+  "draft": "Thanks for the detailed report and the log! A note on the log first: with volume control set to native, Music Assistant sends the command straight to the Sonos provider. That path writes no \"Redirecting volume command\" line, so the missing line doesn't show where the command stopped.\n\nYou're on 2.10.16. Two later releases change Sonos volume during AirPlay playback: \"Pass Sonos volume changes through quickly during AirPlay playback\" (music-assistant/server#7732, in 2.11.0b10) and \"Apply volume changes on a Sonos while it plays over AirPlay\" (music-assistant/server#8195, in 2.11.0b12). The Sonos app slider jumping back after a few seconds is the kind of behaviour these changes deal with. Neither says it covers playback through a Sendspin bridge, though, so we don't know yet whether they fix your setup. It may also be related to #6664, but we can't tell yet whether it has the same cause.\n\nCould you test it on the latest release candidate (2.11.0rc9)?\n\n1. Install the beta version of the Music Assistant add-on, which is now at 2.11.0rc9.\n2. Set up Back Deck the same way: Sendspin as the active output, volume control native, grouped with the Echo Show.\n3. Play the TuneIn station, then change the Back Deck volume once from Music Assistant and once from the Sonos app.\n4. Tell us whether each change can be heard and whether it stays.",
+  "first_reply": "Thanks for the detailed report and the log! One note on the log first: with the volume control set to native, Music Assistant sends the command straight to the Sonos provider. That path writes no \"Redirecting volume command\" line, so that line being missing doesn't show where the command stopped.\n\nYou're on 2.10.16, and the 2.11 betas after it change this part of the code, notably \"Apply volume changes on a Sonos while it plays over AirPlay\" (music-assistant/server#8195, in 2.11.0b12) and \"Pass Sonos volume changes through quickly during AirPlay playback\" (music-assistant/server#7732, in 2.11.0b10). Your symptom of the Sonos app slider jumping back after a few seconds is the kind of behaviour these changes deal with. Neither says it covers playback through a Sendspin bridge, so only a test on your speaker can tell. Could you try it on the latest release candidate (2.11.0rc9)?\n\n1. Install the beta version of the Music Assistant add-on, which is now at 2.11.0rc9.\n2. Set up Back Deck the same way: Sendspin as the active output, volume control native, grouped with the Echo Show.\n3. Play the TuneIn station, then change the Back Deck volume once from the MA UI and once from the Sonos app.\n4. Tell us whether each change is heard and whether it stays. If it doesn't, please attach a new log with the same log levels and the time of each change.\n\nThe delayed volume in #6664 is a separate problem, since there the command does reach the Sendspin player.",
+  "check_reason": "The reproduction evidence attributes the 16:28:01 command and subsequent absence of SET_PARAMETER to log.md, but that excerpt contains neither. Attribute those observations to the reporter's analysis in issue.md instead; the proposed reply and hardware test are otherwise supported."
  }
 ]
