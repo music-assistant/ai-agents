@@ -1,14 +1,21 @@
-# Compare, 2026-12-14 02:28 UTC
+# Compare, 2026-12-14 03:27 UTC
 
-- PRs compared: 68
+- PRs compared: 70
 - Carried over: 4
-- Verdicts agreeing: 45, differing: 19
-- Statuses agreeing: 36, differing: 28
+- Verdicts agreeing: 48, differing: 18
+- Statuses agreeing: 36, differing: 30
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
 | aioslimproto#626 | badges | author answered scope question, scope question for author | - |
 | aioslimproto#642 | badges | maintainer merges, reviewed on Actions | - |
+| aioslimproto#643 | status | waiting for author | needs maintainer attention |
+| aioslimproto#643 | size | S | M |
+| aioslimproto#643 | attention_since | - | 2026-12-14T01:17:00Z |
+| aioslimproto#643 | badges | S, needs maintainer approval: first-time contributor, reviewed on Actions | first-time contributor |
+| aioslimproto#644 | status | waiting for author | needs maintainer attention |
+| aioslimproto#644 | attention_since | - | 2026-12-14T01:17:22Z |
+| aioslimproto#644 | badges | M, needs maintainer approval: first-time contributor, reviewed on Actions | first-time contributor |
 | client#385 | badges | maintainer merges | - |
 | frontend#2615 | verdict | ready to merge | not ready yet |
 | frontend#2615 | status | needs maintainer attention | waiting for author |
@@ -44,9 +51,7 @@
 | frontend#3620 | status | needs maintainer attention | waiting for author |
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | - |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
-| frontend#3636 | verdict | not ready yet | almost ready |
-| frontend#3636 | reviewed_head_sha | e5ffaf45a32b9451ab166cad8c4bbfd0f059c51e | ba4ae651d826e128e3e5590108b73b76c2950b34 |
-| frontend#3636 | badges | approval not given: XL, author is a maintainer and a problem is open, reviewed on Actions | - |
+| frontend#3636 | badges | needs real-hardware test, reviewed on Actions | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -164,8 +169,6 @@
 
 ## Only here
 
-- aioslimproto#643
-- aioslimproto#644
 - frontend#3369
 - frontend#3616
 - frontend#3622
@@ -277,4 +280,3 @@
 - server#8983
 - server#8984
 - server#8986
-- server#8992
