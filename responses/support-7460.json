@@ -3,15 +3,20 @@
   "request_id": "support-7460-new-441857295852",
   "issue": 7460,
   "attempt": 1,
-  "time": "2026-12-14T04:25:39Z",
-  "outcome": "posting",
+  "time": "2026-12-14T04:25:43Z",
+  "outcome": "held",
   "verdict": "NEEDS_HARDWARE_TEST",
   "posted": [],
   "labels": {
-   "added": [],
+   "added": [
+    "needs-attention"
+   ],
    "removed": []
   },
   "summary": "Pandora station stops after 'Source stalled: no audio for 20s' on 2.10.15. The cause is unproven. Stations play song by song on dev, but no release is shown to have that. Asked the reporter to test 2.11.0rc8 and send a log if it still stops.",
-  "credits": 111.67928
+  "credits": 111.67928,
+  "draft": "Thanks for the detailed report and for walking through the code, @kbickar! The log lines you pasted show the whole station failing as a single queue item (`Adele Radio`) after 20 seconds without audio. That's why playback stops instead of moving on to the next song. They don't show what stalled, though, so your reading of the concat path is plausible but not proven yet.\n\nPandora stations work differently in the current development code. A station is a dynamic radio station, and each song is queued and streamed as its own HTTP stream. No release note or commit we can see names this change, so we can't tell you which beta has it or whether it stops the stalls. Only a test on your network can show that.\n\nCould you try the current beta, 2.11.0rc8, on a test setup?\n\n1. Back up your Music Assistant data folder first. A beta updates the database, and you can't go back to 2.10 with the same data afterwards.\n2. Run the beta image of the container and start a Pandora station on the same player.\n3. Leave it playing for an hour or two, as before.\n\nThen let us know whether playback still stops. If it does, please attach the full log from that session. We'd like to see whether it still says `Source stalled`, and whether the queue moves on to the next song or still goes idle.",
+  "first_reply": "Thanks for the detailed report and the walk through the code, @kbickar! Your log shows the whole station failing as one queue item (`Adele Radio`). That fits your reading: one stalled part ends the whole station.\n\nThe current development code plays Pandora stations differently. A station is a dynamic radio station, so its songs go into the queue one at a time, in batches of about four. Each song is its own HTTP stream with ffmpeg's reconnect options, and the multi-part path with the `_stream?station_id=\u2026&track_num=N` redirects isn't there any more. No release note names this change, so I can't say it fixes your stops. Only your network can show whether it does.\n\nCould you try the current beta, 2.11.0rc8, on a test setup?\n\n1. Back up your Music Assistant data folder first. A beta updates the database, and you can't go back to 2.10 with the same data afterwards.\n2. Run the beta image of the container, and start a Pandora station on the same player.\n3. Leave it playing for an hour or two, like before.\n\nThen let us know if playback still stops. If it does, please attach the log from that session. We'd like to know whether it still says `Source stalled`, and whether the queue now moves on to the next song or still goes idle.",
+  "check_reason": "The reply and status present the single-queue-item explanation as proven, but the logs establish only the stall. The database downgrade warning is also unsupported, and 2.11.0rc1 lists a Pandora station playback change (music-assistant/server#8409) worth acknowledging without claiming it fixes this"
  }
 ]
