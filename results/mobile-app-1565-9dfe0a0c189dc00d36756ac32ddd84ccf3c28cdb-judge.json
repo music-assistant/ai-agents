@@ -6,94 +6,94 @@
   "decisions": [
    {
     "ids": [
-     "B1",
+     "A1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "Already decided on this head commit. The `binaries.framework` block has no `export(project(\":client\"))`, but Swift still uses `QueueOption`, `ServerAiRadioStation` and `RepeatMode` without a prefix (CarPlayContentManager.swift:141/156, NowPlayingCoordinator.swift:384). The author also reports that the iOS build fails.",
+    "reason": "Already decided on this same head commit: the binaries.framework block has no export(project(\":client\")), so Swift references to QueueOption, RepeatMode and ServerAiRadioStation lose their unprefixed names; the author also reports the iOS build fails.",
     "file": "composeApp/build.gradle.kts",
     "line": 47
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "critical",
-    "reason": "Already decided on this head commit. `inspect()` is internal in `:client` (line 94), and `KeychainClientIdentityTest` is still in composeApp/src/iosTest calling it. There is no client/src/iosTest.",
-    "file": "client/src/iosMain/kotlin/io/music_assistant/client/utils/KeychainClientIdentity.kt",
-    "line": 94
    },
    {
     "ids": [
      "C2"
     ],
     "decision": "confirmed",
+    "severity": "critical",
+    "reason": "Already decided on this same head commit: KeychainClientIdentityTest still lives in composeApp/src/iosTest and calls the internal inspect() that moved to :client.",
+    "file": "client/src/iosMain/kotlin/io/music_assistant/client/utils/KeychainClientIdentity.kt",
+    "line": 94
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
     "severity": "problem",
-    "reason": "Already decided on this head commit. client/build.gradle.kts declares iOS targets and has api ktor-client-webrtc, but it has none of the TestExecutable linkerOpts or the copyWebRtcFor*Tests task that composeApp sets up (composeApp/build.gradle.kts:59-75).",
+    "reason": "Already decided on this same head commit: client/build.gradle.kts declares iOS targets and depends on ktor-client-webrtc but has none of the WebRTC.xcframework linkerOpts or copy tasks composeApp uses for test executables.",
     "file": "client/build.gradle.kts",
     "line": 25
    },
    {
     "ids": [
-     "A2",
-     "B3",
+     "A3",
+     "B2",
      "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The KDoc example still calls `WebRTCConnectionManager(signalingClient, scope)`, but the constructor now takes webRtcClient first (line 79).",
+    "reason": "The KDoc example still shows the old two-argument constructor.",
     "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/WebRTCConnectionManager.kt",
     "line": 57
    },
    {
     "ids": [
-     "A1"
+     "A4",
+     "B5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The serviceClientConstructor now calls `get()` for WebRtcClient when the ServiceClient singleton is built, which happens at startup through the eager singletons. The platform engine is no longer created lazily. The cost is small.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
-    "line": 125
+    "reason": "The .claude project-structure docs don't mention the new :client module or its tests; documentation only.",
+    "file": ".claude/project-structure.md",
+    "line": 14
    },
    {
     "ids": [
-     "A3",
-     "C5"
+     "A5",
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new comments record where code moved, not what the current code does.",
+    "reason": "Move-note comments describe the refactor rather than the current code.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/SortConfig.kt",
     "line": 9
    },
    {
     "ids": [
-     "A4"
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "This /** */ block sits directly above `Request.Playlist.create`, so it becomes that function's KDoc. It explains the module split instead of what the function does.",
+    "reason": "The /** */ block sits right above Request.Playlist.create, so it becomes that function's KDoc and explains the module split instead of the function.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/RequestClientExtensions.kt",
     "line": 15
    },
    {
     "ids": [
-     "A5",
-     "C4"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": ".claude/project-structure.md lists only composeApp and :composeApp:testAndroidHostTest, with no :client module.",
-    "file": ".claude/project-structure.md",
-    "line": 7
+    "reason": "The default serviceClientConstructor now resolves WebRtcClient eagerly via get(), so the platform engine is built when the service client is created; it is a small startup cost, not a functional break.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+    "line": 125
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The iOS framework doesn't export :client, so Swift references to QueueOption, RepeatMode and ServerAiRadioStation break.",
+    "point": "Export :client from the ComposeApp iOS framework so Swift references to QueueOption, RepeatMode and ServerAiRadioStation resolve.",
     "raised_by": [
      "pullreview-6334885859",
      "review-4916416976"
@@ -102,7 +102,7 @@
     "status": "open"
    },
    {
-    "point": "KeychainClientIdentityTest stays in composeApp/iosTest but calls the internal inspect() that now lives in :client.",
+    "point": "Move KeychainClientIdentityTest into client/src/iosTest, since inspect() is internal to :client.",
     "raised_by": [
      "pullreview-6334885859",
      "review-4916416998"
@@ -111,7 +111,7 @@
     "status": "open"
    },
    {
-    "point": ":client is missing the WebRTC.xcframework linker options and copy task for its iOS test executables.",
+    "point": "Add the WebRTC.xcframework linkerOpts and copy tasks for :client's iOS test executables.",
     "raised_by": [
      "pullreview-6334885859",
      "review-4916417007"
@@ -122,16 +122,18 @@
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7709896801"
+   ]
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @MrSnowflake! This PR moves the API, WebRTC, server DTO and wire-enum layers into a new UI-free `:client` module, as groundwork for the wearable apps. It also injects the service client's dependencies instead of pulling them from Koin. The Kotlin side looks careful and the Android wiring resolves. The iOS points from the earlier review on this commit still apply, and you've confirmed the iOS build fails. Thanks for looking into it.\n\n**Requested changes**\n\n1. [CRITICAL] The ComposeApp iOS framework doesn't export `:client` (`composeApp/build.gradle.kts:47`), so Swift references to `QueueOption`, `ServerAiRadioStation` and `RepeatMode` don't resolve. Add `export(project(\":client\"))` to the `binaries.framework` block.\n2. [CRITICAL] `KeychainClientIdentityTest` is still in `composeApp/src/iosTest` but calls the internal `inspect()`, which now lives in `:client` (`client/src/iosMain/kotlin/io/music_assistant/client/utils/KeychainClientIdentity.kt:94`). Move the test into `client/src/iosTest`.\n3. [PROBLEM] `:client` builds iOS test executables against ktor-client-webrtc but lacks the WebRTC.xcframework `linkerOpts` and the `copyWebRtcFor*Tests` task that `composeApp` has (`client/build.gradle.kts:25`).\n\nPlease also run this on a real iPhone and a real Android phone once the iOS build is green.",
+  "review": "Thanks @MrSnowflake! This splits the API, WebRTC, server DTO and wire-enum layers into a new UI-free `:client` module as groundwork for the wearable apps, and injects the service client's dependencies instead of pulling them from Koin. The Kotlin and Android side of the split looks careful. Thanks for testing on your Android phone and WearOS watch.\n\nThe head commit hasn't changed since the last review, so the changes requested there still stand. They all affect iOS: the framework export of `:client`, the Keychain test that stayed in `composeApp`, and the WebRTC linker setup for `:client`'s iOS tests. Once the iOS build is fixed, please also run it on a real iPhone, as you planned.\n\n**Requested changes**\n\n1. [CRITICAL] The ComposeApp iOS framework still doesn't export `:client` (`composeApp/build.gradle.kts:47`). This was raised in the earlier review and is still open.\n2. [CRITICAL] `KeychainClientIdentityTest` still calls the internal `inspect()` from `composeApp/src/iosTest` (`client/src/iosMain/kotlin/io/music_assistant/client/utils/KeychainClientIdentity.kt:94`). This was raised in the earlier review and is still open.\n3. [PROBLEM] `:client` still lacks the WebRTC.xcframework linker options and copy tasks for its iOS tests (`client/build.gradle.kts:25`). This was raised in the earlier review and is still open.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "iPhone and Android phone",
+   "device": "iPhone",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -142,9 +144,9 @@
     "draft": null
    }
   },
-  "summary": "This refactor splits out a `:client` module. Two critical iOS build and test breakages and one iOS test-linking problem, all raised earlier on this commit, are still open."
+  "summary": "A refactor into a new :client module. The three iOS build and test issues from the earlier review on this commit are still open, and the change needs testing on an iPhone."
  },
- "request_id": "mobile-app-1565-refresh-9dfe0a0c189d-2612141714",
- "seconds": 71.837418361,
- "credits": 44.41196
+ "request_id": "mobile-app-1565-refresh-9dfe0a0c189d-2612141846",
+ "seconds": 46.05000023300002,
+ "credits": 31.90494
 }
