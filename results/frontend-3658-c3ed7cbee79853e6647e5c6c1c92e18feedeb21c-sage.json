@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c3ed7cbee79853e6647e5c6c1c92e18feedeb21c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/App.vue",
+   "line": 699,
+   "explanation": "The `USER_UPDATED` subscription has no `object_id` filter, even though the enum comment says `object_id` is the user id. If the server sends the event to every connection, any user's preference save, or an admin editing another account, makes every open tab of every user call `auth/me` and wait behind its own preference writes. Party guest and dashboard viewer sessions are not skipped either, although the `PROVIDERS_UPDATED` handler right above skips them. Check `evt.object_id` against `store.currentUser?.user_id` inside the callback, and skip guest and dashboard viewer sessions.",
+   "principle": "Avoid needless background work: no fetch fan-out the user didn't ask for.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2141#discussion_r3634158277"
+  }
+ ],
+ "request_id": "frontend-3658-push-c3ed7cbee798",
+ "seconds": 64.95257256599999,
+ "credits": 50.16626
+}
