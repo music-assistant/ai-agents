@@ -1,0 +1,60 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2ead50a2486befd83ac10a58468f0103f793421b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new `_item_xml` helper builds the same item XML as the existing `_item` helper at line 28. The parser finds the parts with regex search, so calling `_item(...).decode()` would work. It's an optional cleanup.",
+    "file": "tests/providers/airplay_receiver/test_metadata_reader.py",
+    "line": 238
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It's true that both binary test payloads are invalid UTF-8 (`\\xd4\\x01` and `\\xff`), so no test covers the NUL-byte branch. But the main case the PR fixes, a plist with a JPEG inside, is invalid UTF-8 and is covered. A test for valid UTF-8 with a NUL byte would be nice to have.",
+    "file": "music_assistant/providers/airplay_receiver/metadata.py",
+    "line": 235
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @mariusdkm! This stops the AirPlay Receiver from decoding binary metadata, such as the `copl` plist iOS sends, as UTF-8 text and dumping it into verbose logs. Artist, album and title still decode leniently. Other items stay text only when they are clean UTF-8 with no NUL bytes; everything else stays bytes and is logged by its size. The change is small and focused, and the new tests cover the main cases.\n\nIt looks good to me, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "iOS device streaming to the AirPlay Receiver",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A focused fix that keeps binary AirPlay metadata out of verbose logs. There are only minor test notes and no requested changes."
+ },
+ "request_id": "server-9021-push-2ead50a2486b",
+ "seconds": 25.619378059000013,
+ "credits": 17.96162
+}
