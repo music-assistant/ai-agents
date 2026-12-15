@@ -142,7 +142,7 @@ def published(issue, rid, run, folder, tokens, triage):
     commit_on(issue, branch, revision, changed, bot)
     pull = act.made(lambda: pr.api("POST", f"repos/{SERVER}/pulls", bot, {
         "title": TITLE, "head": branch, "base": BASE, "body": description(issue, run, revision, triage),
-        "draft": True, "maintainer_can_modify": True}), lambda: (api("GET", listed, bot) or [None])[0])
+        "draft": True}), lambda: (api("GET", listed, bot) or [None])[0])
     if not pull:
         raise RuntimeError("the PR can't be found")
     return ours_at(pull)
@@ -194,6 +194,9 @@ def commit_on(issue, branch, revision, changed, token):
         pr.api("POST", f"repos/{SERVER}/git/refs", token, {"ref": f"refs/heads/{branch}", "sha": revision})
     made = pr.api("POST", f"repos/{SERVER}/git/commits", token, {
         "message": f"{TITLE}\n\nRelated to music-assistant/support#{issue}.", "tree": tree, "parents": [revision]})
+    # A forced move can't name the head it replaces: read it again just before, to leave a push since alone
+    if force and ((api("GET", f"repos/{SERVER}/git/ref/heads/{branch}", token) or {}).get("object") or {}).get("sha") != head:
+        raise Unsafe("branch")
     try:
         moved = pr.api("PATCH", f"repos/{SERVER}/git/refs/heads/{branch}", token, {"sha": made["sha"], "force": force})
     except RuntimeError as err:

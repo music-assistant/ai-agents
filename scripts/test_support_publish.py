@@ -361,3 +361,26 @@ def test_a_maintainers_commit_on_an_older_dev_is_never_moved_even_with_the_bots_
     theirs = server.commit("e" * 40, [old], f"{publish.TITLE}\n\nRelated to music-assistant/support#7.")
     server.refs[BRANCH] = theirs
     assert run(world) == 1 and server.refs[BRANCH] == theirs and entry(world)["publish"]["reason"] == "branch"
+
+
+def test_a_push_while_a_stranded_commit_is_moved_on_is_left_alone(world):
+    server = world.server
+    server.refused = {f"POST repos/{pr.ORG}/server/pulls": 502}
+    assert run(world) == 1
+    server.refused = {}
+    server.head = server.commit("b" * 40, [server.head])
+    server.files[(server.head, replay.SOURCE)] = SOURCE
+    for path in world.evidence.iterdir():
+        path.unlink()
+    evidence(world)
+    real = server.on_git
+
+    def on_git(method, rest, body):
+        result = real(method, rest, body)
+        if rest == "git/commits":
+            server.refs[BRANCH] = server.commit("d" * 40, [server.refs[BRANCH]])
+        return result
+
+    server.on_git = on_git
+    assert run(world) == 1 and server.pulls == {} and entry(world)["publish"]["reason"] == "branch"
+    assert server.commits[server.refs[BRANCH]]["tree"] == "d" * 40
