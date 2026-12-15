@@ -1,9 +1,9 @@
-# Compare, 2026-12-15 11:21 UTC
+# Compare, 2026-12-15 12:28 UTC
 
-- PRs compared: 60
+- PRs compared: 59
 - Carried over: 4
-- Verdicts agreeing: 36, differing: 20
-- Statuses agreeing: 32, differing: 24
+- Verdicts agreeing: 34, differing: 21
+- Statuses agreeing: 30, differing: 25
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -114,7 +114,11 @@
 | server#8874 | badges | maintainer decision needed, open maintainer point | - |
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
-| server#8904 | badges | approved on request, maintainer merges | approve requested |
+| server#8904 | verdict | ready to merge | - |
+| server#8904 | status | needs maintainer attention | - |
+| server#8904 | reviewed_head_sha | 83fa6a47c7e25b21120cd96c141ffb00c2e1cfd1 | - |
+| server#8904 | attention_since | 2026-12-15T10:39:10Z | - |
+| server#8904 | badges | approved on request, maintainer merges | - |
 | server#8908 | status | needs maintainer attention | waiting for author |
 | server#8908 | attention_since | 2026-12-11T16:04:23Z | - |
 | server#8908 | badges | hardware: no-position case untested | - |
@@ -129,8 +133,6 @@
 | server#8925 | badges | first-time contributor, needs maintainer approval, reviewed on Actions | - |
 | server#8926 | badges | first-time contributor | - |
 | server#8991 | badges | reviewed on Actions | - |
-| server#9005 | size | S | M |
-| server#9005 | badges | - | approve requested |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -146,6 +148,7 @@
 
 ## Only in the routine
 
+- server#9005
 
 ## Only here
 
@@ -255,3 +258,4 @@
 - server#9006
 - server#9007
 - server#9014
+- server#9015
