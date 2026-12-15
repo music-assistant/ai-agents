@@ -269,13 +269,13 @@ contributors; Bot-MArley is the maintainers' own bot. Then:
 
 1. Make sure `BOT_GITHUB_TOKEN` can push branches to server and open PRs
    there: a classic token with `public_repo`, or a fine-grained one with
-   contents write and pull requests write on server. If a ruleset on server
-   limits who may create branches, let Bot-MArley create `marley/support-*`.
-   The token already has write on server for queue-merge; a ruleset that lets
-   Bot-MArley push only to `marley/support-*` among server's branches limits
-   what this job could ever touch. The job checks that the account has `push`
-   on server and publishes nothing otherwise. That check can't see a token's scopes: a 403 fails the job and
-   leaves any branch it made, which the next attempt reuses.
+   contents write and pull requests write on server. It has both already for
+   queue-merge, and server's "protect dev" ruleset keeps it off `dev`. If a
+   ruleset ever limits who may create branches, let Bot-MArley create
+   `marley/support-*`. The job checks that the account has `push` on server
+   and publishes nothing otherwise. That check can't see a token's scopes: a
+   403 fails the job and leaves any branch it made, which the next attempt
+   reuses.
 2. Set `SUPPORT_PUBLISH=on`. The workflows' own tokens need nothing new.
 
 **Inspect** with `publish` in `responses/support-{n}.json` (`published`,
