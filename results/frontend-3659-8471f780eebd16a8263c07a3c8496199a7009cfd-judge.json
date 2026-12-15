@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8471f780eebd16a8263c07a3c8496199a7009cfd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The repo's CLAUDE.md says to reuse the typed factories in tests/fixtures/ instead of hand-rolling mocks. tests/fixtures/user.ts already has a full user() factory, but the test builds the user by hand and casts it with `as unknown as User`. Going against a project standard counts as a problem.",
+    "file": "tests/components/statistics/StatisticsTopItemsTable.test.ts",
+    "line": 22
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This saves the tab picked in the Statistics top items table (Tracks / Albums / Artists / Playlists) in the user's preferences, so the page opens on the last tab picked. It falls back to Tracks when nothing valid is saved. The change is small and stays inside the component, it uses the existing `setUserPreference` helper, and the tests cover the default, a restored tab, invalid saved values and writing only when the tab changes. One small change to the test is needed.\n\n**Requested changes**\n\n1. [PROBLEM] `tests/components/statistics/StatisticsTopItemsTable.test.ts:22` builds the user by hand and casts it with `as unknown as User`. The project's testing guidelines in `CLAUDE.md` ask tests to reuse the typed factories in `tests/fixtures/`. Use `user({ user_id: \"user-1\", preferences })` from `tests/fixtures/user.ts` and drop the cast.",
+  "inline": [
+   {
+    "file": "tests/components/statistics/StatisticsTopItemsTable.test.ts",
+    "line": 22,
+    "body": "[PROBLEM] Please use the typed `user()` factory from `tests/fixtures/user.ts` instead of a hand-built object with `as unknown as User`, as the testing guidelines in `CLAUDE.md` ask. For example: `store.currentUser = user({ user_id: \"user-1\", preferences });`. Then the `User` type import is no longer needed.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The tab is now saved and restored correctly. One problem: the new test hand-builds a user instead of using the shared user fixture."
+ },
+ "request_id": "frontend-3659-issue-7752967831",
+ "seconds": 29.090636065000012,
+ "credits": 26.7678
+}
