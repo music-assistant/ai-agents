@@ -68,6 +68,16 @@ def legs_of(box):
     return json.loads((box / "legs.json").read_text(encoding="utf-8"))
 
 
+def test_covered_push_does_not_start_the_judge(box, tmp_path, monkeypatch):
+    monkeypatch.setattr(review_judge, "read", lambda path: None)  # no fresh leg files
+    (tmp_path / "gathered.json").write_text(json.dumps({"sage_standards": True, "reused": RESULTS, "covered_by": "server-1-issue-5"}))
+    for name, value in (("BOT_BOX", box), ("BOT_OUT", tmp_path / "out"), ("LETTERS", tmp_path / "letters.json"),
+                        ("REQUEST_ID", "server-1-push-aaaaaaaaaaaa"), ("GITHUB_OUTPUT", tmp_path / "output")):
+        monkeypatch.setenv(name, str(value))
+    assert review_judge.main() == 0
+    assert (tmp_path / "output").read_text() == "judge=false\n"
+
+
 def entry(box, letter):
     return next(item for item in legs_of(box)["findings"] if item["letter"] == letter)
 

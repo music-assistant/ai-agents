@@ -289,6 +289,9 @@ class FakeGitHub:
             return None if there is None else {"content": base64.b64encode(json.dumps(there).encode()).decode(), "sha": "r0"}
         if match := re.fullmatch(r"contents/(responses|drafts)/([\w-]+)\.json", rest):
             return self._entries(method, match.group(1), match.group(2), body, query)
+        if rest == "actions/workflows/review-checks.yml/dispatches":
+            assert method == "POST" and body == {"ref": "main"}
+            return {}
         if rest == "actions/workflows/review.yml/dispatches":
             inputs = body["inputs"]
             assert body["ref"] == "main" and all(isinstance(value, str) for value in inputs.values())

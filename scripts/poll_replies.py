@@ -34,6 +34,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 import responses
+import review_checks
 from bump_check import GREEN
 from requests_state import (ACTIONS, APPROVE_MOVED_LINE, BOUND, REVIEW_ACTIONS, add_comment, current_outcome, due_posted_without,
                             failure_step, hand_over, held, is_last, is_retry, next_step, note_legs, note_posted_without, note_writer, pr_of,
@@ -565,6 +566,21 @@ def dispatch(workflow, request, rid, inputs, token):
     return found
 
 
+def wake_checks(request, token):
+    """Wake the independent publisher. A missed dispatch leaves reconciliation to its schedule."""
+    if (os.environ.get("SERVER_REVIEW_CHECKS") != "live" or request["repo"] != "server"
+            or request["action"] not in REVIEW_ACTIONS + BOUND + ("push",)
+            or request["pr"] not in review_checks.pilot(os.environ.get("SERVER_REVIEW_CHECK_PRS", ""))):
+        return
+    try:
+        path = f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/review-checks.yml/dispatches"
+        if api("POST", path, token, {"ref": "main"}) is not None:
+            return
+    except RuntimeError:
+        pass
+    log("warning: review checks will reconcile on schedule")
+
+
 def start(request, dry_run, token):
     """Dispatch the request's workflow: respond.yml, or review.yml for a review or an approve, which is never a dry run. False when GitHub
     answered with an error; True also when the call was cut off and may have landed."""
@@ -580,6 +596,8 @@ def start(request, dry_run, token):
     found = dispatch(workflow, request, rid, inputs, token)
     if found:
         log(f"started {rid} attempt {request['attempt']}{' (dry run)' if dry_run else ''}")
+        if not dry_run:
+            wake_checks(request, token)
     return found
 
 

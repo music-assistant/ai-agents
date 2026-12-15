@@ -17,6 +17,7 @@ Environment:
   SHADOW              "true" for a shadow review, which reuses no earlier result
   GITHUB_OUTPUT       gets leg_minutes and leg_credits, the legs' limits, and legs, how many legs run
 """
+import hashlib
 import http.client
 import json
 import os
@@ -24,7 +25,7 @@ import re
 import shutil
 import sys
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from itertools import islice
 from pathlib import Path
 from urllib.parse import quote as url_quote
@@ -129,7 +130,8 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
         numbers = schema_numbers(box / "repo", on_base)
         put(box, "schema.json", json.dumps({**cut, **numbers}, indent=1))
         schema = {key: found["merged"] for key, found in numbers.items() if found["merged"] is not None and found["merged"] != found["base"]}
-    earlier = last_review(responses.read(rg.api, triage, repo, number, token), state_entry(triage, repo, number, token))
+    log = responses.read(rg.api, triage, repo, number, token)
+    earlier = last_review(log, state_entry(triage, repo, number, token))
     change = None
     if earlier and earlier["full_head"] and request["action"] != "review_again":
         change = delta(repo, base, earlier["full_head"], head, token)
@@ -139,6 +141,16 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
         put(box, "delta.diff", change["diff"])
     lines = pull["additions"] + pull["deletions"]
     reused = {} if shadow else reusable_legs(triage, repo, number, head, request, token, forced)
+    coverage = {}
+    if (not shadow and repo == "server" and request["action"] in ACTIONS + ("approve", "push")
+            and not talk["cut"] and not pull.get("draft") and head == request["head_sha"]):
+        context = review_context(box, talk, team)
+        coverage["context"] = context
+        if request["action"] == "push" and len(reused) == len(LEGS) and standards.strip():
+            source = covered_by(log, talk, context, when(talk_at))
+            if source:
+                coverage["covered_by"] = source
+                coverage["discussion"] = discussion_digest(talk)
     return {"head": head, "merged": merged, "conflicts": conflicts, "mode": mode, "reason": reason, "lines": lines,
             "limits": limits_of(lines, request["attempt"]), "sage_standards": bool(standards.strip()),
             # What the judge's answer is checked against, kept where no sandbox can change it
@@ -146,7 +158,43 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
             **({"schema": schema} if repo == "server" else {}),
             # A push whose own patches are those of the last full review: only the base was merged in
             "base_only": request["action"] == "push" and change is not None and not change["own"],
-            "backport_applies": backport, "talk_at": talk_at}
+            "backport_applies": backport, "talk_at": talk_at, **coverage}
+
+
+def discussion_digest(talk):
+    """Ignore the bot's own new review but include edits, inline replies and changed review states."""
+    discussion = {kind: [{key: item.get(key) for key in ("id", "body", "state", "commit_id", "updated_at", "path", "line")}
+                         for item in talk[kind] if not rg.by_bot(item)]
+                  for kind in ("issue", "review", "reviews")}
+    pull = talk["pull"]
+    fields = {key: pull.get(key) for key in ("title", "body", "labels", "mergeable", "draft")}
+    return hashlib.sha256(json.dumps([discussion, fields, pull["base"].get("sha")], sort_keys=True).encode()).hexdigest()
+
+
+def review_context(box, talk, team):
+    """Match the actual review inputs apart from per-request bookkeeping."""
+    digest = hashlib.sha256(json.dumps([discussion_digest(talk), sorted(team)]).encode())
+    for name in ("pr.md", "pr.diff", "spec.md", "board-request.md", "backlog.md", "schema.json", "repo-standards.md",
+                 "guidelines.md", "memory-index.md", "memory.md", "standards.md", "review-corpus.jsonl"):
+        if (box / name).is_file():
+            digest.update(name.encode() + hashlib.sha256((box / name).read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def covered_by(log, talk, context, now):
+    """Only a complete, recent, still visible requested review can stand in for an automatic push."""
+    head = talk["pull"]["head"]["sha"]
+    prior = next((e for e in reversed(log) if e.get("action") in REQUEST_ACTIONS and not e.get("covered_by")), None)
+    if (not prior or prior.get("action") not in ACTIONS + ("approve",) or prior.get("head_sha") != head
+            or not context or prior.get("context") != context or prior.get("outcome") != "done"
+            or prior.get("judge") != "ok" or not prior.get("read_all")
+            or not all(prior.get("legs", {}).get(leg) == "ok" for leg, *_ in LEGS)
+            or not timedelta(0) <= now - when(prior.get("time")) < timedelta(hours=1)):
+        return None
+    if any(rg.by_bot(r) and r.get("commit_id") == head and r.get("state") in ("COMMENTED", "APPROVED")
+           and r.get("html_url") in prior.get("posted", []) for r in talk["reviews"]):
+        return prior["request_id"]
+    return None
 
 
 def reusable_legs(triage, repo, number, head, request, token, forced):
@@ -297,7 +345,7 @@ def last_review(log, entry):
         incomplete = entry.get("review_incomplete") is True or bool(entry.get("skipped_files"))
         records.append((entry.get("last_run_reviewed"), {"full_head": full.get("head"), "conflicts": conflicts, "open": open_findings(entry.get("findings")),
                                                          "incomplete": incomplete}))
-    reviews = [e for e in log if isinstance(e, dict) and e.get("action") in ACTIONS + ("push", "refresh")]
+    reviews = [e for e in log if isinstance(e, dict) and e.get("action") in ACTIONS + ("push", "refresh") and not e.get("covered_by")]
     if reviews:
         latest = reviews[-1]
         review = latest.get("review") if isinstance(latest.get("review"), dict) else {}

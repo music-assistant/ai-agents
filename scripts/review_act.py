@@ -72,11 +72,11 @@ BASE_ADDS = "This adds to my earlier review of this PR, now that the base branch
 MORE = "{count} more weren't listed here for length."
 ON_REQUEST = "Approved at @{login}'s request."
 NOT_READY = "the review doesn't find it ready to merge"
-NOT_MERGED = "it doesn't merge cleanly onto the base branch yet"
+NOT_MERGED = review_checks.NOT_MERGED
 NOT_CHECKED = "GitHub hasn't finished checking its merge onto the base branch"
 OPEN_POINT = "a point in the conversation is still open"
 NO_HARDWARE = "it needs a test on real hardware that the author hasn't confirmed"
-CHANGES = "a maintainer asked for changes"
+CHANGES = review_checks.CHANGES
 SAID_OPEN = "my review of this commit raised a critical or a problem that no maintainer waived"
 VENDORED = "it adds vendored or minified code"
 BUMP_UNREAD = "the review can't be checked for this head yet"
@@ -108,6 +108,8 @@ def act(request, files, tokens):
         if outcome == "done" and judge_ok and not quiet and not refreshed:
             more["memory"] = propose(judge["answer"]["memory_candidates"], request, now()[:10], tokens)
         entry.update(outcome=outcome, time=now(), review={"full_head": head if complete else earlier, "mode": mode}, **more)
+        if complete and not quiet and not moved and not push and re.fullmatch("[0-9a-f]{64}", str(gathered.get("context"))):
+            entry["context"] = gathered["context"]
         earlier_open = SAID_OPEN in entry.get("blocked", [])
         if (os.environ.get("SERVER_REVIEW_CHECKS") == "live" and os.environ.get("GITHUB_RUN_ID")
                 and not quiet and not moved and outcome != "moved"
@@ -115,6 +117,7 @@ def act(request, files, tokens):
                 and review_checks.eligible(request, pull)):
             entry["check"] = {"run": os.environ["GITHUB_RUN_ID"], "last": request["last"], "earlier_open": earlier_open}
         save()
+        pr.wake_checks(request, state)
         if push:
             start_gate(triage, state)
         elif outcome != "done" and not refreshed:
@@ -167,6 +170,18 @@ def act(request, files, tokens):
     head = gathered.get("head") if rg.is_sha(gathered.get("head")) else request["head_sha"]
     moved = not pull["head"]["sha"] == request["head_sha"] == head
 
+    # A queued push may have been covered while it waited. Never replace the real judge or post from a skipped run.
+    if push and gathered.get("covered_by"):
+        covered = (not moved and gathered.get("discussion") == review_gather.discussion_digest(talk)
+                   and gathered["covered_by"] == review_gather.covered_by(log, talk, gathered.get("context"), pr.clock()))
+        outcome = "moved" if moved else "done" if covered or muted or pull["state"] != "open" else "incomplete"
+        entry = {"request_id": rid, "attempt": request["attempt"], "time": now(), "head_sha": head, "action": action,
+                 "outcome": outcome, "posted": [], "judge": "ok" if covered else "no-run", "covered_by": gathered["covered_by"]}
+        save()
+        pr.wake_checks(request, state)
+        start_gate(triage, state)
+        return outcome
+
     # 3. Every file checked again; a leg forced out only where gather says so, and the judge never
     raw = review_judge.with_handed_over({leg: files.get(f"{leg}.json") for leg in review_judge.LEGS}, gathered)
     legs = {leg: review_save.leg_result(leg, raw[leg]) for leg in review_judge.LEGS}
@@ -215,6 +230,8 @@ def act(request, files, tokens):
              "read_all": read_all(legs["claude"]), **({"schema": schema_of(gathered)} if "schema" in gathered else {}),
              **({"hardware": {"needed": answer["hardware"]["needed"], "ok": hardware}, "open_points": open_points_of(points, talk, team)} if answer else {}),
              **({"reused": reused} if reused else {}), **({"errors": errors} if errors else {})}
+    if answer and review_checks.eligible(request, pull) and any(item["status"] in ("not-met", "partly-met") for item in answer["spec"]):
+        entry["requirements_unmet"] = True
     save()
     if pull["state"] != "open":
         if not muted and not refreshed:

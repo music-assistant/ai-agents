@@ -15,7 +15,7 @@ FIRST_TIME_CONTRIBUTOR = ("FIRST_TIME_CONTRIBUTOR", "FIRST_TIMER")
 
 def current(log, head):
     """The latest entry of the responses log for the head whose judge was ok, whatever its action."""
-    return next((e for e in reversed(log) if e.get("head_sha") == head and e.get("judge") == "ok"), None)
+    return next((e for e in reversed(log) if e.get("head_sha") == head and e.get("judge") == "ok" and not e.get("covered_by")), None)
 
 
 def size_of(pull):

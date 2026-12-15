@@ -240,16 +240,37 @@ match the PR number and current commit or issue number to its saved record.
 
 ### Optional server review check
 
-`Bot-MArley / Review` reports review progress, not approval or CI. **Success**
-means no blocking review findings. **Neutral** means feedback, missing evidence
-or incomplete coverage; read the summary for the next step. A superseded
-review can be **cancelled**. Use the PR conversation for replies and rechecks.
+`Bot-MArley / Review` is advisory, not approval or CI. Open the check for
+the next steps and a link to the review or PR. GitHub can show **Neutral**
+for several reasons. The first applicable action below sets the check title;
+the summary lists **all** applicable actions, not just the first.
+
+| Check title | GitHub result | What to do |
+| --- | --- | --- |
+| Review in progress / Review retrying | In progress | Wait for the review or automatic retry. |
+| Changes required | Neutral | Address critical findings, unmet requirements or a maintainer's requested changes. |
+| Feedback to address | Neutral | Address problems in the review or feedback still open from an earlier review. |
+| Merge conflicts | Neutral | Resolve conflicts with the base branch. |
+| Hardware testing required | Neutral | Test on real hardware and confirm the result yourself in the PR description or a comment. |
+| Discussion unresolved | Neutral | Reply to open questions in the PR conversation. |
+| Maintainer review needed | Neutral | Ask a maintainer to check the changes the bot couldn't cover. |
+| Review incomplete | Neutral | The bot couldn't finish. Ask a maintainer to retry; this isn't a finding about your code. |
+| Review passed | Success | No blocking review findings. Approval and CI are separate. |
+| Review superseded | Cancelled | This review no longer applies. Check the PR for the latest review. |
 
 The [publisher](../.github/workflows/review-checks.yml) runs separately from
-Review, on start and completion and every 15 minutes for recovery. It reads
+Review. The poller or gate wakes it when dispatching a pilot review, and the
+posting job wakes it after saving the outcome. A 15-minute schedule catches
+missed updates. It reads
 the poller, gate and saved Act outcomes, not PR code or review artifacts.
 It records the current request, commit and check ID per PR in
 `review-checks.json` on `responses`. A publisher failure does not fail Review.
+
+If a server push waits behind a complete requested review of the same commit,
+it can skip the judge for up to an hour. The posted review must still be visible,
+all three reviewer results must be reusable, and the discussion, PR details,
+base and review material must still match. `review again` still forces a
+fresh review. The check itself never runs a model.
 
 To pilot it, use **Settings > Secrets and variables > Actions** in `pr-triage`:
 
