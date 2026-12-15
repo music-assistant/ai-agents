@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "847987c7c284ec9095e016d9467f95b801a772e8",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "A play request naming a live audio source returns through select_source before the new guard. select_source stops and powers off a static group, or ungroups the player, before the source is handled, so a light is still pulled out of its group, which the PR says it fixes. The path predates the PR and is uncommon in normal use, so it is not critical.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 929
+   },
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new refusal repeats the PLAYBACK_TARGET_TYPES check and PlayerCommandFailed from _prepare_transfer_target (line 3830) exactly. A shared helper is optional.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 933
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This refuses a play request on a player that can not play audio (a light, screen or controller) before its queue is loaded or it leaves its group, while media added on a grouped light still goes to the player it follows. The guard sits after the redirect to the playback owner, so grouped lights keep working, and the new tests cover lights on their own and in each kind of group. One gap remains.\n\n**Requested changes**\n\n1. [PROBLEM] A request that names a live audio source still reaches `select_source` before the new check (`music_assistant/controllers/player_queues/controller.py:929`). `select_source` stops and powers off a static group, or ungroups the player, before the source is handled, so a light can still be taken out of its group this way. Check the named player's type before forwarding live sources too.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 932,
+    "body": "[PROBLEM] A request that names a live audio source returns at line 929 through `select_source` before reaching this check. `select_source` stops and powers off a static group, or ungroups the player, first, so a light can still leave its group that way. Run this refusal for the named player before forwarding live sources too.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "light player grouped with a speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Sound fix with one gap: live audio source requests skip the new guard and can still take a light out of its group."
+ },
+ "request_id": "server-9022-issue-7748216752",
+ "seconds": 48.486714938000006,
+ "credits": 30.3036
+}
