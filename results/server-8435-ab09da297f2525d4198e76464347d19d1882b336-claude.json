@@ -1,0 +1,48 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ab09da297f2525d4198e76464347d19d1882b336",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 600,
+   "explanation": "`player.extra_data.pop(ATTR_MUTE_LOCK)` has no default, so it raises KeyError for any player without a mute lock when it becomes unavailable, which is almost every player. The error is raised in `signal_player_state_update` and passes up through `Player.update_state`, so the membership cleanup, the external power-off handling, the subscribers and the PLAYER_UPDATED event for that change are all skipped. The provider code that reported the disconnect fails too.",
+   "fix": "Use `player.extra_data.pop(ATTR_MUTE_LOCK, None)`, as the other call sites at lines 219 and 242 do. Add a test where an unlocked player becomes unavailable."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 599,
+   "explanation": "Raised before and still open. The lock is dropped only when `available` turns False. The membership cleanup (group_commands.py:266-270) also removes a player from its group when it is disabled or is `offline_by_power_control`, and such a player still reports as available. So a muted fake-mute speaker behind a smart plug keeps its lock and stays silent when it is grouped again.",
+   "fix": "Use the same `became_inactive` condition as the membership cleanup, and add a test for the power-control case."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/README.md",
+   "line": 515,
+   "explanation": "Raised before and still open. The list of reactions to a published state change doesn't mention the new mute-lock drop.",
+   "fix": "Add that a player that becomes unavailable loses its mute lock, and that a temporary ungroup keeps it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 591,
+   "explanation": "The team style asks for one-line private-method docstrings without parameter lists.",
+   "fix": "Shorten the docstring to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new hook runs for every player whose available, enabled, powered or reachable value changes, before the membership cleanup. Every other place that removes the lock passes a default to `pop`, so this new `pop` without a default is the only one that can raise. Its only caller is Player.update_state through signal_player_state_update.",
+   "file": "music_assistant/controllers/players/state_updates.py",
+   "line": 221
+  }
+ ],
+ "unread": [],
+ "summary": "Critical: the new `pop` has no default, so any player without a mute lock that becomes unavailable raises KeyError, and the rest of that state update is skipped. Two problems raised before are still open: the power-control and disabled cases aren't covered, and the README isn't updated.",
+ "request_id": "server-8435-push-ab09da297f25",
+ "seconds": 41.71711494600001,
+ "credits": 22.56676
+}
