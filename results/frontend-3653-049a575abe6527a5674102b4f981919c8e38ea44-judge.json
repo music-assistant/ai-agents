@@ -8,9 +8,9 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Word wrapping can in theory give a title of 45 characters or fewer three full-size rows at 960x540. That needs an unusual mix of long words, though. The players area below the title is `min-h-0 flex-1` and gives up its room first, and the compact three-row layout is only about 26px shorter. So any overflow would be rare and cosmetic, not a plausible problem in normal use.",
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Size is picked by character count only, but HintTextMask wraps whole words (gap-x-6). At 16:9 the tv cell is min(3.2vw,5.5vh) wide, so a \u226445-character title of long words (e.g. three 14-letter words, ~468px each in an 883px row at 960\u00d7540) wraps to three tv-size rows, taller than the three compact rows the PR sized for, and the hint status is clipped by the dashboard's overflow: hidden. The sizes scale with the viewport, so this happens on any 16:9 TV.",
     "file": "src/components/music-quiz/answer-types/hint-text/HintTextDashboardAnswer.vue",
     "line": 54
    }
@@ -22,9 +22,16 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @stvncode! During a Title Reveal round, the Music Quiz TV dashboard now shows the masked title, the hint progress and who has guessed while players answer. It also shows the \"Name that track\" prompt that Guess the Song already has. Long titles switch to a compact letter size, and the Guessed card is hidden when not even one row of players fits. The new dashboard adapter is optional and only hint_text registers one, so the other answer types render as before. The new `size` props default to the old classes, so the existing callers look the same.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
-  "inline": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @stvncode! On the Music Quiz TV dashboard, a Title Reveal round now shows the masked title, hint progress and who has guessed while players answer, with the \"Name that track\" prompt. The new dashboard adapter is optional and the new `size` props default to the old classes, so other answer types and existing callers are unchanged. One layout case still needs work.\n\n**Requested changes**\n\n1. [PROBLEM] The size of the masked title is chosen only by character count (`src/components/music-quiz/answer-types/hint-text/HintTextDashboardAnswer.vue:54`). The mask wraps only between words, so a title of 45 characters or fewer with long words can still need three full-size rows. For example, three 14-letter words are each about 468px wide in the 883px content area at 960\u00d7540. Because the cell sizes scale with the viewport, this affects any 16:9 TV, and it pushes the hint status below the clipped edge of the dashboard. Pick the compact size from the wrapped layout (for example, by estimating rows from word lengths, or by measuring the mask height), not from `mask.length` alone.",
+  "inline": [
+   {
+    "file": "src/components/music-quiz/answer-types/hint-text/HintTextDashboardAnswer.vue",
+    "line": 54,
+    "body": "[PROBLEM] `mask.length` doesn't tell you how many rows the mask wraps to, because it only breaks between words. A title of 45 characters or fewer with long words (for example, three 14-letter words) needs three `tv` rows on a 16:9 screen and pushes the hint status out of view. Choose `tv-compact` from the wrapped layout (estimated rows from word lengths, or a measured height) instead.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -39,9 +46,9 @@
     "draft": null
    }
   },
-  "summary": "The finding about the 45-character cutoff was downgraded to minor because the overflow is rare and cosmetic. No changes are requested."
+  "summary": "One problem: titles of 45 characters or fewer made of long words can wrap to three full-size rows and push the hint status off a 16:9 TV. There is no linked spec."
  },
- "request_id": "frontend-3653-push-049a575abe65",
- "seconds": 100.75695629,
- "credits": 35.9723
+ "request_id": "frontend-3653-refresh-049a575abe65-2612151529",
+ "seconds": 114.59276200200001,
+ "credits": 42.97794
 }
