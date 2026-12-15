@@ -1,0 +1,74 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "91a72a55d750c39cd45101558fe9e7a79e8d393c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new error has no translation_key. API errors are localized from the per-type default key (websocket_client.py says so), so clients get the generic 'The command to the player failed.' instead of the url and the reason, which is the whole point of the PR. Other errors in this controller use a translation_key with an entry in strings.json, and the project standard requires it for typed error messages.",
+    "file": "music_assistant/controllers/players/announcements.py",
+    "line": 1226
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "An empty chime followed by a working announcement still plays the announcement, which is reasonable behaviour. At most the README wording ('or the chime before it ... delivers nothing') is slightly too broad.",
+    "file": "music_assistant/controllers/streams/announcements.py",
+    "line": 185
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It's true: a chime that stalls past the 30s readiness timeout gets reported under the announcement url. But the default chime is served locally, so this only happens with a stalling custom chime, and it only affects the wording of the error.",
+    "file": "music_assistant/controllers/players/announcements.py",
+    "line": 1225
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt!\n\nWhen an announcement's audio can't be loaded, it is no longer sent to the speaker as an empty clip or as the chime alone. The command now fails with the source url and the reason, and the player is restored. The chime no longer counts as ready audio, and the native, default and group routes are covered by tests. The change is clean and well tested, but the new error doesn't reach API clients as intended yet.\n\n**Requested changes**\n\n1. [PROBLEM] The new `PlayerCommandFailed` in `_wait_for_announcement_audio` (`music_assistant/controllers/players/announcements.py:1226`) has no `translation_key`. API errors get their `details` from the type's default key, so clients see only \"The command to the player failed.\" and never the url or the 404. Give it a specific key with `translation_args` (url and reason) and add the entry to the controller's `strings.json`, like `tts_engine_unavailable`. This follows the project's standard of routing typed error messages through `strings.json`.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/players/announcements.py",
+    "line": 1226,
+    "body": "[PROBLEM] Without a `translation_key`, API clients get the generic \"The command to the player failed.\" instead of this message. Add a specific key with `translation_args` (url, reason) and a matching entry in `strings.json`, as `tts_engine_unavailable` does.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker that plays announcements",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A solid bug fix with one problem: the new error has no translation key, so API clients only see the generic failure text. Testing on a real device is still needed."
+ },
+ "request_id": "server-9031-issue-7753270424",
+ "seconds": 87.45695041299996,
+ "credits": 42.99326
+}
