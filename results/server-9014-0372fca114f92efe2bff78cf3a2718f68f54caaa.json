@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0372fca114f92efe2bff78cf3a2718f68f54caaa",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 520,
+   "explanation": "Matching section IDs alone does not mean a pending clip still matches the plan. Inserting a song immediately before a transition leaves its target unchanged but its stored prompt still names the old previous song; compare the planned prompt with the stored prompt and replace stale clips."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 828,
+   "explanation": "Pausing a clip clears its airing ID, so resuming the same playback overwrites its original aired timestamp. A long pause consequently resets the hourly guard instead of counting wall-clock time since the break started."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 504,
+   "explanation": "The 500-track planning cap does not bound the synchronous reconciliation loop, which still walks and copies the entire queue on every pass. Limit reconciliation to the relevant slice and avoid rebuilding the full list when no clips change."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 785,
+   "explanation": "Every pass rebuilds history from the entire played prefix, including expired events that `_passes_optional_guards` then scans for every candidate gap. Retain only events relevant to the hourly window and the latest song position per section, and avoid an unbounded synchronous history walk on the event loop."
+  }
+ ],
+ "request_id": "server-9014-issue-7728720630",
+ "seconds": 26.111470690000004,
+ "credits": 88.23784
+}
