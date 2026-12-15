@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6fbda38f16b6ac9d6616f088872a20e52a631fe7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 10,
+   "explanation": "The keys in en.json are in alphabetical order, but the new key `add_podcast_url` comes after `add_url_item`. That breaks the order and adds churn when the file is synced with Lokalise.",
+   "fix": "Move `add_podcast_url` above `add_queue`, after `add_playlist`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No shared code changes. The page only passes items to existing props: `ItemsListing.extraMenuItems` (already used by LibraryTracks, Radios and Playlists) and `LibraryEmptyState.actions`, which already defaults to an empty list.",
+   "file": "src/components/LibraryEmptyState.vue",
+   "line": 108
+  },
+  {
+   "fact": "The access check uses the same restrictions as the provider catalog, so the option appears exactly when the catalog would offer the Podcast RSS Feed provider to this user.",
+   "file": "src/composables/settings/catalog/useProviderCatalog.ts",
+   "line": 43
+  }
+ ],
+ "unread": [],
+ "summary": "A small, well-scoped change. It reuses the catalog's access check and the existing add-provider flow, and comes with focused tests. The only point is a minor one: the new translation key is out of alphabetical order.",
+ "request_id": "frontend-3652-push-6fbda38f16b6",
+ "seconds": 47.281340398,
+ "credits": 30.6345
+}
