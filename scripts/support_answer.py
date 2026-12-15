@@ -2,6 +2,7 @@
 but Python."""
 
 import json
+import re
 
 VERDICTS = ("NEEDS_REPORTER_INFO", "NOT_A_BUG", "FEATURE_REQUEST", "DUPLICATE", "COMMUNITY_PROVIDER", "ALREADY_FIXED", "FIXED_BY_OPEN_PR",
             "CONFIRMED_FROM_CODE", "LIKELY_CAUSE", "NEEDS_DECISION", "NEEDS_HARDWARE_TEST", "FTBC_CONFIRMED", "FTBC_STILL_BROKEN", "NOTHING_TO_SAY")
@@ -34,10 +35,11 @@ ERRORS = (
     f"the whole must have at most {MAX_ALL} characters",
 )
 CHECK_ERRORS = (
-    "it must be one object with the keys verdict, reason and text, and no others",
+    "it must have verdict, reason and text, plus evidence only for post",
     f"verdict must be one of {', '.join(CHECKS)}",
     f"reason must be a text of at most {MAX_REASON} characters that isn't empty",
     f"text must be null or a text of at most {MAX_TEXT} characters that isn't empty",
+    "post needs evidence: a list of objects with use (now or upgrade), tag and quote, or [] for no release claims",
 )
 
 
@@ -79,7 +81,10 @@ def answer_errors(answer, gathered):
 
 def check_errors(check):
     """What's wrong with the check's verdict, in CHECK_ERRORS' words; empty when it's right. Never raises."""
-    if not (isinstance(check, dict) and set(check) == {"verdict", "reason", "text"}):
+    if not isinstance(check, dict):
+        return [CHECK_ERRORS[0]]
+    post = check.get("verdict") == "post"
+    if set(check) != ({"verdict", "reason", "text", "evidence"} if post else {"verdict", "reason", "text"}):
         return [CHECK_ERRORS[0]]
     wrong = []
     if not (isinstance(check["verdict"], str) and check["verdict"] in CHECKS):
@@ -88,7 +93,32 @@ def check_errors(check):
         wrong.append(CHECK_ERRORS[2])
     if not (check["text"] is None or _is_text(check["text"], MAX_TEXT)):
         wrong.append(CHECK_ERRORS[3])
+    if post and not (isinstance(check["evidence"], list) and all(
+            isinstance(item, dict) and set(item) == {"use", "tag", "quote"} and item["use"] in ("now", "upgrade")
+            and _is_text(item["tag"], 64) and _is_text(item["quote"], MAX_REASON) for item in check["evidence"])):
+        wrong.append(CHECK_ERRORS[4])
     return wrong
+
+
+def version_verdict(check, reply, releases):
+    """Route a mismatched citation through the same single revision as any other factual correction."""
+    if check["verdict"] != "post" or not reply:
+        return check
+    sections = {}
+    for section in releases.split("\n## ")[1:]:
+        heading, _, body = section.partition("\n")
+        sections[heading.split()[0]] = (heading, body)
+    for item in check["evidence"]:
+        tag, quote = item["tag"], item["quote"]
+        heading, body = sections.get(tag, ("", ""))
+        if item["use"] == "upgrade":
+            matches = heading.endswith("[later]") and re.search(rf"(?<![\w.]){re.escape(tag)}(?!\w|\.\w)", reply)
+        else:
+            matches = heading.endswith("[installed]") or ("(stable," in heading and heading.endswith("[earlier]"))
+        if not matches or not any(line.startswith("> ") and quote in line[2:] for line in body.splitlines()):
+            return {"verdict": "revise", "reason": "The release evidence doesn't match the installed build or named upgrade. "
+                    "Remove the unsupported step or qualify it with a verified release.", "text": None}
+    return check
 
 
 def _is_text(value, most):

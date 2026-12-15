@@ -1039,6 +1039,7 @@ def support_box(tmp_path, monkeypatch):
     (tmp_path / "box/request.json").write_text(json.dumps({"issue": 42, "event": "new", "request_id": "support-42-new-0123456789ab", "comments": [],
                                                             "requested_by": None}))
     (tmp_path / "box/provider.md").write_text(PROVIDERS)
+    (tmp_path / "box/releases.md").write_text("Not available this run.\n")
     (tmp_path / "box/model.txt").write_text("claude-opus-5.5")
     (tmp_path / "box/check-model.txt").write_text("gpt-sol-6.1")
     monkeypatch.setattr(sandbox_run, "__file__", str(tmp_path / "opt/sandbox_run.py"))
@@ -1072,7 +1073,7 @@ def support_runs(support_box, monkeypatch):
 
 
 def test_support_posts_what_the_check_lets_through(support_runs, support_box):
-    code, result, calls = support_runs(SUPPORT_ANSWER, {"verdict": "post", "reason": "Fine.", "text": None})
+    code, result, calls = support_runs(SUPPORT_ANSWER, {"verdict": "post", "reason": "Fine.", "text": None, "evidence": []})
     assert code == 0 and result["status"] == "ok" and result["answer"] == SUPPORT_ANSWER
     assert result["check"] == {"verdict": "post", "reason": "Fine.", "status": "ok"} and result["credits"] == 4.0 and result["seconds"] >= 0
     assert set(result) == {"status", "answer", "first_reply", "check", "seconds", "credits"} and result["first_reply"] is None
@@ -1087,11 +1088,22 @@ def test_support_posts_what_the_check_lets_through(support_runs, support_box):
 
 
 def test_the_writers_answer_is_checked_against_the_providers_of_the_box(support_runs):
-    _, _, calls = support_runs(SUPPORT_ANSWER, {"verdict": "post", "reason": "r", "text": None})
+    post = {"verdict": "post", "reason": "r", "text": None, "evidence": []}
+    _, _, calls = support_runs(SUPPORT_ANSWER, post)
     writer, check = calls
     assert writer["check"](SUPPORT_ANSWER) == [] and writer["check"]({**SUPPORT_ANSWER, "providers": ["foo"]})
     assert writer["check"]({**SUPPORT_ANSWER, "verdict": "DUPLICATE", "duplicate_of": 42}) and not writer["check"]({**SUPPORT_ANSWER, "verdict": "DUPLICATE", "duplicate_of": 7})
-    assert check["check"]({"verdict": "post", "reason": "r", "text": None}) == [] and check["check"]({"verdict": "maybe", "reason": "r", "text": None})
+    assert check["check"](post) == [] and check["check"]({"verdict": "maybe", "reason": "r", "text": None})
+
+
+def test_mismatched_release_forces_revision_then_hold(support_runs, support_box):
+    (support_box / "box/releases.md").write_text("\n## 2.11.0 (stable, 2026-12-16) [later]\n\n> Add Sendspin over Chromecast\n")
+    answer = {**SUPPORT_ANSWER, "reply": "Enable Sendspin over Chromecast."}
+    post = {"verdict": "post", "reason": "OK", "text": None,
+            "evidence": [{"use": "now", "tag": "2.11.0", "quote": "Add Sendspin over Chromecast"}]}
+    _, result, calls = support_runs(answer, post, answer, post)
+    assert len(calls) == 4 and result["check"]["verdict"] == "hold"
+    assert "release evidence" in calls[2]["prompt"]
 
 
 def test_a_check_that_holds_holds_at_once(support_runs):
@@ -1102,7 +1114,7 @@ def test_a_check_that_holds_holds_at_once(support_runs):
 
 def test_a_revision_is_written_once_and_checked_again(support_runs, support_box):
     code, result, calls = support_runs(SUPPORT_ANSWER, {"verdict": "revise", "reason": "Say thanks.", "text": "Thanks! Could you ..."}, REVISED,
-                                       {"verdict": "post", "reason": "Fine now.", "text": None})
+                                       {"verdict": "post", "reason": "Fine now.", "text": None, "evidence": []})
     assert code == 0 and result["answer"] == REVISED and result["check"] == {"verdict": "post", "reason": "Fine now.", "status": "ok"} and result["credits"] == 8.0
     assert result["first_reply"] == SUPPORT_ANSWER["reply"]
     rewrite, recheck = calls[2:]
@@ -1158,7 +1170,7 @@ def test_a_writer_that_fails_has_no_answer_and_no_check(support_runs, status):
 
 
 def test_support_credits_that_arent_known_are_none(support_runs):
-    _, result, _ = support_runs(SUPPORT_ANSWER, {"status": "ok", "answer": {"verdict": "post", "reason": "r", "text": None}, "credits": None})
+    _, result, _ = support_runs(SUPPORT_ANSWER, {"status": "ok", "answer": {"verdict": "post", "reason": "r", "text": None, "evidence": []}, "credits": None})
     assert result["credits"] is None
 
 
@@ -1659,7 +1671,7 @@ def test_the_sandbox_gets_every_module_and_prompt_its_commands_read():
     assert imported == {"respond_answer", "review_answer", "summary_answer", "support_answer"}
     assert read == {"respond.md", "judge.md", "grok.md", "sage.md", "review.md", "summarise.md", "support.md", "support-check.md"}
     # The rest are the box's
-    assert named - read == {"memory-index.md", "provider.md"}
+    assert named - read == {"memory-index.md", "provider.md", "releases.md"}
     assert all(f'"$scripts/{name}.py"' in installed for name in imported)
     assert all(f'prompts/{name}"' in installed for name in read)
 

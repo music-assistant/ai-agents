@@ -100,9 +100,24 @@ def test_errors_are_fixed_words():
 # ---- the check ----
 
 def test_a_good_check_has_no_errors():
-    for verdict in ("post", "revise", "hold"):
+    assert not support_answer.check_errors({"verdict": "post", "reason": "No release claims.", "text": None, "evidence": []})
+    for verdict in ("revise", "hold"):
         assert support_answer.check_errors({"verdict": verdict, "reason": "It asks for the version, which facts.md has.", "text": None}) == []
     assert support_answer.check_errors({"verdict": "revise", "reason": "r", "text": "Thanks! Could you ..."}) == []
+
+
+@pytest.mark.parametrize("evidence", [None, {}, [None], [{"use": "now", "tag": "2.10.16", "quote": ""}]])
+def test_post_needs_well_formed_evidence(evidence):
+    assert support_answer.check_errors({"verdict": "post", "reason": "OK", "text": None, "evidence": evidence})
+
+
+@pytest.mark.parametrize("target", ["2.11.0rc10", "2.11.0rc1.dev123", "12.11.0rc1"])
+def test_an_upgrade_citation_must_match_the_whole_tag(target):
+    notes = "\n## 2.11.0rc1 (RC, 2026-12-01) [later]\n\n> Added a setting\n"
+    post = {"verdict": "post", "reason": "Checked.", "text": None,
+            "evidence": [{"use": "upgrade", "tag": "2.11.0rc1", "quote": "Added a setting"}]}
+    assert support_answer.version_verdict(post, f"Upgrade to {target}.", notes)["verdict"] == "revise"
+    assert support_answer.version_verdict(post, "Upgrade to 2.11.0rc1.", notes) == post
 
 
 @pytest.mark.parametrize("check", [

@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import poll_replies as pr  # noqa: E402
 import respond_gather  # noqa: E402
 import sandbox_check  # noqa: E402
+import support_answer  # noqa: E402
 import support_gather  # noqa: E402
 import support_status  # noqa: E402
 from fake_github import FakeGitHub, FakeWeb, comment, issue  # noqa: E402
@@ -413,16 +414,17 @@ def headings(text):
     return [line.split()[1] for line in text.splitlines() if line.startswith("## ")]
 
 
-def test_an_rc_reporter_gets_every_beta_and_rc_of_its_cycle_newest_first_and_no_nightly(fake):
+def test_an_rc_reporter_gets_the_installed_tag_then_the_rest_of_the_cycle_and_no_nightly(fake):
     text = notes_of(fake, "2.11.0rc1", *CYCLE)
-    assert headings(text) == ["2.11.0rc2", "2.11.0rc1", "2.11.0b1"]
-    assert "2.10.15" in text.split("\n## ")[0] and "dev2026" not in text
+    assert headings(text) == ["2.11.0rc1", "2.11.0rc2", "2.11.0b1"]
+    assert "2.11.0rc1" in text.split("\n## ")[0] and "dev2026" not in text
     assert "## 2.11.0rc1 (RC, 2026-12-01)" in text and "## 2.11.0b1 (beta, 2026-12-01)" in text
 
 
 def test_a_stable_reporter_gets_every_release_after_its_version(fake):
     text = notes_of(fake, "2.10.14", *CYCLE)
-    assert headings(text) == ["2.11.0rc2", "2.11.0rc1", "2.11.0b1", "2.10.15"] and "## 2.10.15 (stable, 2026-12-01)" in text
+    assert headings(text) == ["2.10.14", "2.11.0rc2", "2.11.0rc1", "2.11.0b1", "2.10.15", "2.10.0"]
+    assert "## 2.10.15 (stable, 2026-12-01) [later]" in text
 
 
 def test_a_reporter_of_an_unknown_version_gets_the_latest_stable_and_what_came_after_it(fake):
@@ -430,10 +432,46 @@ def test_a_reporter_of_an_unknown_version_gets_the_latest_stable_and_what_came_a
     assert headings(text) == ["2.11.0rc2", "2.11.0rc1", "2.11.0b1", "2.10.15"] and "isn't known" in text.split("\n## ")[0]
 
 
-def test_a_reporter_on_the_newest_release_is_told_nothing_is_newer(fake):
+def test_a_reporter_on_the_newest_release_gets_its_notes(fake):
     assert headings(notes_of(fake, "2.11.0rc2", release("2.11.0rc2"), release("2.10.15"))) == ["2.11.0rc2"]
     text = notes_of(fake, "2.11.0", release("2.11.0"), release("2.11.0rc2"))
-    assert headings(text) == [] and "(None: no release is newer.)" in text
+    assert headings(text) == ["2.11.0", "2.11.0rc2"] and "[later]" not in text
+
+
+@pytest.mark.parametrize("form, followup, attached, expected", [
+    ("2.10.16", "Would upgrading to 2.11.0rc2 help?", False, "2.10.16"),
+    ("2.11.0rc2", "I think the network is at fault.", False, "2.11.0rc2"),
+    ("unknown", "", False, "unknown"),
+    ("2.10.16", "", True, "unknown"),
+    ("2.10.16", "I upgraded to 2.11.0rc2. Still fails.", True, "2.11.0rc2"),
+])
+def test_installed_evidence_reaches_the_check(fake, form, followup, attached, expected):
+    feature = "Add Sendspin over Chromecast"
+    fake.elsewhere[RELEASES] = [release("2.11.0rc2", feature), release("2.10.16")]
+    fake.issues[NUMBER]["body"] = fake.issues[NUMBER]["body"].replace("2.9.5", form)
+    if attached:
+        said(fake, 104, DIAG_URL)
+        fake.web.pages[DIAG_URL] = (FIXTURES / "diagnostics.json").read_bytes()
+    said(fake, 105, "I upgraded to 2.11.0rc2", login="erin")
+    said(fake, 106, followup or "Still fails.")
+    gather(fake)
+    assert f"Installed server: {expected} (" in read(fake, "facts.md")
+    notes = read(fake, "releases.md")
+    citation = {"use": "now", "tag": "2.11.0rc2", "quote": feature}
+    check = {"verdict": "post", "reason": "Checked.", "text": None, "evidence": [citation]}
+    assert not support_answer.check_errors(check)
+    result = support_answer.version_verdict(check, "Try Sendspin over Chromecast.", notes)
+    assert result["verdict"] == ("post" if expected == "2.11.0rc2" else "revise")
+    citation["use"] = "upgrade"
+    result = support_answer.version_verdict(check, "Only after upgrading to 2.11.0rc2, try Sendspin over Chromecast.", notes)
+    assert result["verdict"] == ("post" if expected == "2.10.16" else "revise")
+
+
+def test_numeric_prerelease_order(fake):
+    text = notes_of(fake, "2.11.0rc2", *(release(v) for v in ("2.11.0b10", "2.11.0rc2", "2.11.0rc10", "2.11.0")))
+    assert "2.11.0rc10 (RC, 2026-12-01) [later]" in text
+    assert "2.11.0b10 (beta, 2026-12-01) [earlier]" in text
+    assert "2.11.0 (stable, 2026-12-01) [later]" in text
 
 
 def test_the_notes_are_quoted_without_dependency_bumps_thanks_or_the_release_heading(fake):
