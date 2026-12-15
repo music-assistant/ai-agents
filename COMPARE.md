@@ -1,4 +1,4 @@
-# Compare, 2026-12-15 01:24 UTC
+# Compare, 2026-12-15 02:27 UTC
 
 - PRs compared: 62
 - Carried over: 4
@@ -149,6 +149,7 @@
 
 ## Only here
 
+- desktop-app#287
 - frontend#3369
 - frontend#3616
 - frontend#3622
@@ -156,6 +157,7 @@
 - frontend#3638
 - frontend#3642
 - frontend#3643
+- frontend#3644
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -255,3 +257,4 @@
 - server#9005
 - server#9006
 - server#9007
+- server#9010
