@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "6f889cc21eb3dd26312016b2d60881a940cfb336",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 535,
+   "explanation": "Matching section IDs alone keeps a transition whose prompt still names the old preceding song when a track is inserted immediately before the clip. Compare the newly planned prompt with the stored prompt and replace clips whose track context changed."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 755,
+   "explanation": "The first uncommitted transition is reconsidered only if it has already aired. Jumping forward to the song immediately before a pending hourly news clip can therefore play it minutes after the previous bulletin, because the clip is excluded from reconciliation despite its expected start changing."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 524,
+   "explanation": "The 500-track planning limit does not bound the new synchronous reconciliation loop, which scans and copies the entire queue on every pass. Restrict reconciliation to the affected window and avoid rebuilding the full list when nothing changes, in line with the repository's event-loop requirements."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 883,
+   "explanation": "Pausing a clip clears its airing ID, so resuming the same playback records another airing and overwrites its original start time. Preserve the stamp across pause/resume so one bulletin cannot consume multiple entries of a section's hourly allowance."
+  }
+ ],
+ "request_id": "server-9014-issue-7730516962",
+ "seconds": 29.38876791300001,
+ "credits": 96.34856
+}
