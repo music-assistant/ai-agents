@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "aa4ddd1bb1c1c9bf6da1d6452114751c8b79bcd7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/music-quiz/MusicQuizTimerBar.vue",
+   "line": 21,
+   "explanation": "The PR adds a shared MUSIC_QUIZ_URGENT_FRACTION and uses it in MusicQuizCountdown and the dashboard clock. MusicQuizTimerBar still has its own 0.25 copy, so the urgent threshold is still defined in two places.",
+   "fix": "Import MUSIC_QUIZ_URGENT_FRACTION in MusicQuizTimerBar.vue as well."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/music-quiz/useMusicQuizDashboardStandings.ts",
+   "line": 73,
+   "explanation": "getRoundPoints repeats the late-joiner and phase checks that getMusicQuizRoundScore in helpers/music_quiz.ts already does. Its only added behavior is turning a missing answer into 0.",
+   "fix": "Return getMusicQuizRoundScore(...) ?? 0 after the late-joiner check, or add the 0 default to the helper itself."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/music-quiz/dashboard/MusicQuizDashboardFinale.vue",
+   "line": 87,
+   "explanation": "Podium step timers start in onMounted even under reduced motion, where revealedFromRank is already 1, so the timers do nothing. If the rows arrive after mount, the podium never steps in.",
+   "fix": "Skip the timers when prefersReducedMotion is set, or watch hasWinner instead of reading it only once at mount."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "MusicQuizGameAwards only moved its award map and value text into music_quiz_awards.ts, with the same icons, tones and keys, so its callers in MusicQuizSessionPanels and MusicQuizPresentStage see no change.",
+   "file": "src/components/music-quiz/music_quiz_awards.ts",
+   "line": 17
+  },
+  {
+   "fact": "MusicQuizQrCard now uses useMusicQuizJoinQr, which keeps the same watch, render and error handling, so MusicQuizPresentStage and MusicQuizDashboardView render the QR as before.",
+   "file": "src/composables/music-quiz/useMusicQuizJoinQr.ts",
+   "line": 15
+  },
+  {
+   "fact": "MusicQuizRoundFastest's spacing changed from rem to em. The only caller that sets a text size, MusicQuizPresentStage with text-lg, gets padding and icon about 12% larger; there is no layout break.",
+   "file": "src/components/music-quiz/MusicQuizPresentStage.vue",
+   "line": 26
+  },
+  {
+   "fact": "The new dashboard adapters are optional. Music Timeline (presentBody) and hint_text (no dashboard adapters) render nothing new, and usesRevealCountdown is still read by MusicQuizDashboardView.",
+   "file": "src/components/music-quiz/game_types.ts",
+   "line": 67
+  },
+  {
+   "fact": "Setup caps suggestion_count at 8, so the option grid needs at most 4 columns, which GRID_CLASSES covers.",
+   "file": "src/components/music-quiz/game-types/guess-the-song/GuessTheSongSetup.vue",
+   "line": 110
+  }
+ ],
+ "unread": [],
+ "summary": "I read the whole diff and found no blocking issues: the redesign is well split into components and covered by tests. There are three optional points: a duplicated urgent threshold, a helper that repeats an existing one, and podium timers that start even when reduced motion makes them pointless.",
+ "request_id": "frontend-3654-issue-7741069187",
+ "seconds": 154.58036857000002,
+ "credits": 106.16312
+}
