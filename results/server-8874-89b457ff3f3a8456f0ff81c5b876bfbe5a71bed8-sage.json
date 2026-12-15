@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "89b457ff3f3a8456f0ff81c5b876bfbe5a71bed8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/README.md",
+   "line": 20,
+   "explanation": "The new sentence says the artist-based search runs \"when an album or track search leaves room\", but `search_library_items` only runs it when the literal and fuzzy passes return no results at all (`if not results`). A reader would expect it to fill partly empty result pages too.",
+   "principle": "A change that makes a controller's README wrong or incomplete must update it to describe the code as it is now.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1057,
+   "explanation": "This branch only runs when `results` is empty, so `limit - len(results)` is just `limit`, the `result_by_id` merge has nothing to deduplicate, and the `[:limit]` slice does nothing because `_search_library_items_by_artists` already caps at `limit`. `return await self._search_related_items_by_artist_name(search_query, limit, provider_filter)` does the same.",
+   "principle": "Prefer the simplest solution that works and keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-8874-push-89b457ff3f3a",
+ "seconds": 68.52185250599999,
+ "credits": 69.3085
+}
