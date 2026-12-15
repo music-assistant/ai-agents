@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "67f02320c0a3191d5e297acd678731ed2c1417da",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 233,
+   "explanation": "The KDoc of `chapterPlayback` says it covers the open audiobook and follows the live position while the player plays 'that book', but it now also drives podcast episode chapter lists.",
+   "fix": "Say 'audiobook or podcast episode' in the KDoc."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Queue chapter rows now also appear for podcast episodes, via `chapterList()` in `buildDisplayRows`. The car-surface tap handler for a chapter row only seeks to `chapter.start`, so it works the same for an episode as for a book.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1343
+  },
+  {
+   "fact": "The in-app queue's chapter tap also seeks with `chapterSeekSeconds(chapter.start)` and doesn't call `play_media`, so the new podcast chapter rows need no `start_position` gate.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayersPager.kt",
+   "line": 828
+  },
+  {
+   "fact": "`ItemDetailsMainDataSource` gains `playMediaSupport`, plus `selectedPlayerFlow` and `observePosition`, which have default bodies. Its only implementers are `MainDataSource`, which already had `playMediaSupport` and now overrides it, and the test fake, which is updated.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 189
+  },
+  {
+   "fact": "`tabsFor` takes the new `startPositionSupported` parameter with a default of true, and its only caller passes the state's value, so tabs for other item types don't change.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 147
+  }
+ ],
+ "unread": [],
+ "summary": "The PR adds progress badges, chapter markers, a schema-gated chapters tab for podcast episodes and a Resume label, with good tests. The earlier schema-gate and locale-file requests are both resolved; only a stale KDoc remains.",
+ "request_id": "mobile-app-1572-push-67f02320c0a3",
+ "seconds": 139.544401042,
+ "credits": 91.06112
+}
