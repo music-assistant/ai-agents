@@ -1,0 +1,150 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "aa4ddd1bb1c1c9bf6da1d6452114751c8b79bcd7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The project standard requires Vitest tests for every new composable. This composable has no test file of its own. The view test only checks the answering caption and the next-round caption, so the final-round, elapsed-wait and urgent branches are never tested.",
+    "file": "src/composables/music-quiz/useMusicQuizDashboardClock.ts",
+    "line": 18
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "lateJoinLink depends only on isRoundPhase, so the 'Join anytime' QR also shows during the last round and its reveal. Late joiners only play from the next round (MusicQuizPlayerView.vue:368), so anyone who scans it then joins a game with no rounds left to play. Every game has a final round, so this happens in normal use.",
+    "file": "src/views/MusicQuizDashboardStageView.vue",
+    "line": 192
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The podium is rows.slice(0, 3), so a fourth player with a podium rank lands in 'Other players'. A four-way tie for first is rare, and the leaderboard still shows the shared rank. This is polish, not a bug.",
+    "file": "src/components/music-quiz/dashboard/MusicQuizDashboardFinale.vue",
+    "line": 74
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The math holds: at 844x390 the 0.8rem floor applies and the md breakpoint doesn't stack. But this TV/cast stage is rarely opened on a phone in landscape. Portrait phones stack and scroll as intended.",
+    "file": "src/views/MusicQuizDashboardStageView.vue",
+    "line": 257
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The clipping is deliberate and only happens with extreme question lengths. Players also see the full question on their own devices (TriviaPlayerRound uses TriviaQuestion), so nobody loses information needed to answer.",
+    "file": "src/components/music-quiz/game-types/trivia/TriviaDashboardRound.vue",
+    "line": 38
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "OPTION_LETTERS is now defined in three files: MultipleChoiceDashboardOption, MultipleChoiceGrid and MultipleChoicePlayerGrid.",
+    "file": "src/components/music-quiz/answer-types/multiple-choice/MultipleChoiceDashboardOption.vue",
+    "line": 64
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "countText is copied from MusicQuizSetupSummary.vue:142.",
+    "file": "src/components/music-quiz/dashboard/MusicQuizDashboardLobby.vue",
+    "line": 128
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "MusicQuizTimerBar still keeps its own URGENT_THRESHOLD = 0.25 next to the new shared constant.",
+    "file": "src/components/music-quiz/MusicQuizTimerBar.vue",
+    "line": 21
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "getMusicQuizRoundScore already does the phase check, so repeating it is redundant. The late-joiner check is still needed to tell undefined apart from 0.",
+    "file": "src/composables/music-quiz/useMusicQuizDashboardStandings.ts",
+    "line": 73
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The finale mounts only in the 'finished' phase, with rows taken from the same state, so the rows are there at mount. Under reduced motion the timers are harmless no-ops.",
+    "file": "src/components/music-quiz/dashboard/MusicQuizDashboardFinale.vue",
+    "line": 87
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @stvncode! This redesigns the Music Quiz TV/cast dashboard around a single stage scale. It adds a lobby with a big join QR, an answering view with a timer bar and an answered rail, a reveal with picks and round points, and a stepped podium finale. Games plug in through optional dashboard adapters. The structure is clean and well tested overall. Two things need attention before merge.\n\n**Requested changes**\n\n1. [PROBLEM] `useMusicQuizDashboardClock` is a new composable with no unit tests of its own (`src/composables/music-quiz/useMusicQuizDashboardClock.ts:18`). The view test only covers the answering and next-round captions. The final-round, elapsed-wait and urgent branches are untested. The [project standard](https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399) asks for Vitest tests covering edge cases.\n2. [PROBLEM] The \"Join anytime\" QR in the header stays visible during the final round and its reveal (`src/views/MusicQuizDashboardStageView.vue:192`). Late joiners only play from the next round, so in the last round the room is invited into a game it can no longer play. Hide it when the current round is the last one.",
+  "inline": [
+   {
+    "file": "src/composables/music-quiz/useMusicQuizDashboardClock.ts",
+    "line": 18,
+    "body": "[PROBLEM] This new composable has no tests of its own. Please add a Vitest file covering the answering clock (including urgent), the reveal countdown, the elapsed 'waiting' caption and the final-round wording, as the project standard asks for new composables.",
+    "suggestion": null
+   },
+   {
+    "file": "src/views/MusicQuizDashboardStageView.vue",
+    "line": 192,
+    "body": "[PROBLEM] The late-join QR also shows during the final round and its reveal. Late joiners only play from the next round, so here it invites people into a game with nothing left to play. Hide it on the last round, for example by returning `isFinalRound` from `useMusicQuizDashboardClock` and checking it here.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems to fix: the new dashboard clock composable has no tests, and the late-join QR still shows in the final round. Everything else is minor or rejected."
+ },
+ "request_id": "frontend-3654-issue-7741069187",
+ "seconds": 125.69530350299999,
+ "credits": 62.9931
+}
