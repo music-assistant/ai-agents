@@ -12,6 +12,7 @@ Environment:
   STATE_TOKEN         token with contents:write on this repo, for support.json and the entry
   GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
   SUPPORT_ISSUES      on: post; anything else: post nothing
+  SUPPORT_REPLAY      on: claim an eligible request and emit its fixed recipe after saving
   ALARM_WEBHOOK_URL   Discord webhook (optional)
 """
 import base64
@@ -33,7 +34,7 @@ from clean_text import Refused, clean  # noqa: E402
 from respond_act import load, now, number_of, short, write  # noqa: E402
 from respond_gather import again, api  # noqa: E402
 from sandbox_run import CHECK_FAILED, EXIT_REASONS  # noqa: E402
-from support_answer import STATES, answer_errors  # noqa: E402
+from support_answer import SLEEP_PLAN, STATES, answer_errors  # noqa: E402
 from support_gather import load_request  # noqa: E402
 
 REPO = support_router.REPO
@@ -64,12 +65,11 @@ def act(request, gathered, result, tokens):
              "posted": [], "labels": {"added": [], "removed": []}, "summary": "", "credits": number_of(result, "credits")}
 
     def save():
-        again(responses.save, api, triage, REPO, number, entry, state)  # it reads again before it saves, so may save twice
+        return again(responses.save, api, triage, REPO, number, entry, state)
 
     def end(outcome, **more):
         entry.update(outcome=outcome, time=now(), **more)
-        save()
-        return entry
+        return save()
 
     def labelled(changed):
         for key, names in changed.items():
@@ -171,6 +171,9 @@ def act(request, gathered, result, tokens):
         return end("held", draft=text, first_reply=first_reply(result.get("first_reply"), people),
                    check_reason=short(reason) if isinstance(reason, str) else "")
     labelled(set_labels(number, answer, gathered, bot))
+    if (os.environ.get("SUPPORT_REPLAY") == "on" and answer["verdict"] in ("CONFIRMED_FROM_CODE", "LIKELY_CAUSE")
+            and answer["confidence"] != "unsure" and not answer["team_took_over"] and answer["reproduce"] == SLEEP_PLAN):
+        return end("done", replay_run=os.environ["GITHUB_RUN_ID"])
     return end("done")
 
 
@@ -309,6 +312,10 @@ def main():
         entry = act({**request, "attempt": int(env["ATTEMPT"]), "last": env["LAST"] == "true"}, load(env["GATHERED"]), result,
                     {"bot": env["BOT_TOKEN"], "state": env["STATE_TOKEN"]})
         print(entry["outcome"])
+        if (entry["outcome"] == "done" and os.environ.get("SUPPORT_REPLAY") == "on"
+                and entry.get("replay_run") == env["GITHUB_RUN_ID"]):
+            with open(env["GITHUB_OUTPUT"], "a") as output:
+                print("recipe=prequeued-sleep", file=output)
     except Exception as err:
         # Its own words may hold what the model wrote
         print(f"act failed: {type(err).__name__} {getattr(err.__cause__, 'code', '')}".rstrip())

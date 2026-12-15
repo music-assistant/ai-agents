@@ -16,7 +16,7 @@ TRIES = 5
 
 
 def upsert(log, entry):
-    """The log with the entry added, or replacing the one with the same request_id (in its place, its posted links kept first).
+    """The log with the entry added, or replacing the one with the same request_id (keeping posted links and the first replay claim).
 
     Keeps the last 50 and under 80,000 characters, dropping the oldest; the entry itself always stays."""
     log = list(log)
@@ -27,6 +27,8 @@ def upsert(log, entry):
     else:
         posted = list(dict.fromkeys((log[at].get("posted") or []) + (entry.get("posted") or [])))
         entry = {**entry, "posted": posted} if posted else entry
+        if "replay_run" in log[at]:
+            entry = {**entry, "replay_run": log[at]["replay_run"]}
         log[at] = entry
     log = log[-KEEP:]
     while len(log) > 1 and len(json.dumps(log, indent=1)) > MAX_CHARS:
@@ -68,18 +70,19 @@ def read(api, triage_repo, repo, pr, token, folder="responses"):
 
 
 def save(api, triage_repo, repo, pr, entry, token, folder="responses"):
-    """Read the file, upsert the entry and PUT it; after a conflict (409, or 422 to a PUT without a sha) read again, five tries in all. Anything else raises."""
+    """Upsert and return the saved entry for this request ID. Retry a conflict up to five tries in all; anything else raises."""
     path = f"repos/{triage_repo}/contents/{folder}/{repo}-{pr}.json"
     for attempt in range(1, TRIES + 1):
         log, sha = _load(api, triage_repo, repo, pr, token, folder)
+        updated = upsert(log, entry)
         body = {"message": f"Record response {repo}#{pr}", "branch": BRANCH,
-                "content": base64.b64encode(json.dumps(upsert(log, entry), indent=1).encode()).decode()}
+                "content": base64.b64encode(json.dumps(updated, indent=1).encode()).decode()}
         if sha:
             body["sha"] = sha
         try:
             if api("PUT", path, token, body) is None:  # a 404: no such branch
                 raise RuntimeError(f"saving {folder}/{repo}-{pr}.json: GitHub answered 404")
-            return
+            return find(updated, entry.get("request_id"))
         except RuntimeError as err:
             code = getattr(err.__cause__, "code", None)
             # 409: the file changed under us. 422 without a sha: it was made after we read "not there".
