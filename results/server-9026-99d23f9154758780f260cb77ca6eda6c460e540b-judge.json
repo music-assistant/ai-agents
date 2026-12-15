@@ -1,0 +1,110 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "99d23f9154758780f260cb77ca6eda6c460e540b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_drop_left_members never checks whether the member is online. A leader's group_members is built from what the device reports, so a speaker that loses power drops out of it and is removed from the dynamic group for good. The form step deliberately keeps offline members until they are back.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 2270
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "None of the tests in test_member_left_by_itself.py is named in SCENARIOS.md, and test_scenarios_document.py fails for every scenario test that no entry names. The project standard says docs the change makes incomplete are updated in the same PR.",
+    "file": "tests/scenarios/test_member_left_by_itself.py",
+    "line": 138
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only a departure that lands while a group command holds the playback lock is missed, which is a short window. The fallback is the old behaviour (the member is taken back on the next play), not a new failure.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 2233
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Needs the user to stop the group or remove its leader within the 2 s debounce after a member left. That is real but narrow, and the outcome is the pre-PR behaviour.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 2257
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private test helpers such as _playing_group and _leave_at_the_device have multi-line docstrings with parameter lists, against the docstring style guideline.",
+    "file": "tests/scenarios/test_member_left_by_itself.py",
+    "line": 43
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "GROUP-73 still says a playing group keeps its leader when that leader refuses to take a member back. The rewritten test now covers a member the user adds.",
+    "file": "music_assistant/controllers/players/SCENARIOS.md",
+    "line": 1828
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This makes a dynamic sync group drop a member that left its leader outside Music Assistant, such as a Sonos soundbar switching to its TV input or a speaker taken out in the vendor's app. That stops the next play from pulling it back in. The approach is sound and well covered by scenario tests, and fixed groups keep their current behaviour. Two things need attention before this can go in.\n\n**Requested changes**\n\n1. [PROBLEM] A member that goes offline (power cut, reboot, Wi-Fi drop) also disappears from its leader's `group_members`. After the debounce, `_drop_left_members` removes it from the group for good (`music_assistant/providers/sync_group/player.py:2270`), while the form step deliberately keeps offline members until they are back. Skip members that are not online when dropping, and add a scenario for it.\n2. [PROBLEM] None of the new tests in `tests/scenarios/test_member_left_by_itself.py` is named in `music_assistant/controllers/players/SCENARIOS.md`, so `tests/controllers/players/test_scenarios_document.py` will fail. Add an entry for this behaviour. While there, update GROUP-73, which still describes a leader refusing to take a member back.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 2270,
+    "body": "[PROBLEM] A member that goes offline also drops out of its leader's `group_members`, so it gets removed from the group for good here and is missing from the next play. Skip members that are not online (`member is None or not _is_online(member)`), as the form step does, and add a scenario test for it.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/scenarios/test_member_left_by_itself.py",
+    "line": 138,
+    "body": "[PROBLEM] None of the tests in this file is named in `music_assistant/controllers/players/SCENARIOS.md`, which `test_scenarios_document.py` requires for every scenario test. Add an entry for this behaviour.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos soundbar grouped with other Sonos speakers",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: members that go offline are dropped from dynamic groups for good, and SCENARIOS.md doesn't list the new scenario tests. A test on real hardware is still needed."
+ },
+ "request_id": "server-9026-issue-7751636411",
+ "seconds": 175.65376895500003,
+ "credits": 85.6368
+}
