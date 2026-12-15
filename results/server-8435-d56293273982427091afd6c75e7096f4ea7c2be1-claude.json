@@ -4,45 +4,36 @@
  "head_sha": "d56293273982427091afd6c75e7096f4ea7c2be1",
  "findings": [
   {
-   "severity": "minor",
+   "severity": "problem",
    "file": "music_assistant/controllers/players/volume.py",
    "line": 599,
-   "explanation": "Only `available` going False drops the lock. Disabling a player, or switching it off at its power control, also removes it from its group (`group_commands.py` lines 357-363), but it keeps its lock. A fake-mute player that comes back and joins another group then still stays silent on volume changes. This may not settle by reading alone: it depends on how often those paths regroup a muted player.",
-   "fix": "Drop the lock on the same conditions as `became_inactive` in `_handle_membership_cleanup_on_state_change`, or leave a comment on why only unavailability counts."
+   "explanation": "The membership cleanup in group_commands.py:268-272 also detaches a player when it is disabled or when its power control cuts its power, and in both cases the player still reports as available. This helper only drops the lock when available turns False, so a muted fake-mute speaker behind a smart plug, or a disabled one, keeps its lock while the group is unmuted without it. It then stays silent when it is grouped again, which is the bug this PR fixes.",
+   "fix": "Use the same became-inactive condition as _handle_membership_cleanup_on_state_change: available or enabled turning False, or player.offline_by_power_control. Add a test for the power-control case."
   },
   {
    "severity": "minor",
    "file": "music_assistant/controllers/players/volume.py",
    "line": 591,
-   "explanation": "The docstring of this private method spans several lines and lists its parameters. The team's guidelines ask for one line on private methods.",
-   "fix": "Use a one-line docstring, such as \"Drop the mute lock of a player that became unavailable.\""
+   "explanation": "The docstring of this new private method has a parameter list. The team's review style asks for a one-line docstring on private methods.",
+   "fix": "Shorten it to a one-line docstring."
   }
  ],
  "earlier": [],
  "blast_radius": [
   {
-   "fact": "The mute lock only has an effect through `_has_active_mute_lock`, which also requires the player to be grouped. A player that becomes unavailable is already removed from its group in the same state update, so the lock had no effect while the player was gone. Removing it changes behavior only after the player joins a group again.",
+   "fact": "The new call only removes ATTR_MUTE_LOCK from extra_data. Only volume.py reads that key, at the mute command (line 232) and in _has_active_mute_lock (line 586). Both already treat a missing lock as no lock, so no other caller depends on it being kept.",
    "file": "music_assistant/controllers/players/volume.py",
    "line": 586
   },
   {
-   "fact": "Announcements depend on the lock surviving a temporary ungroup. That ungroup doesn't change `available`, so the new check doesn't touch the lock there.",
-   "file": "tests/controllers/players/test_player_controller_announcements.py",
-   "line": 2146
+   "fact": "The helper runs only inside the existing trigger on the available, enabled, powered and reachable fields, and it only does anything when available turns False. A temporary ungroup for an announcement does not change availability, so it keeps the lock.",
+   "file": "music_assistant/controllers/players/state_updates.py",
+   "line": 220
   }
  ],
- "unread": [
-  {
-   "file": "music_assistant/controllers/players/base.py",
-   "why": "Only the changed stub hunk was read. The change adds one type-checking stub declaration."
-  },
-  {
-   "file": "tests/controllers/players/test_player_controller_volume.py",
-   "why": "A large file. Only lines 1640-1840 were read: the new test and the mute-lock tests around it."
-  }
- ],
- "summary": "The fix is small and safe: the lock is dropped only when a player becomes unavailable, and nothing relied on it while the player was gone. Two minor points: a player that is disabled or switched off at its power control keeps its lock, and the new docstring breaks the guideline for private methods.",
- "request_id": "server-8435-issue-7423038502",
- "seconds": 60.90860904700001,
- "credits": 36.75064
+ "unread": [],
+ "summary": "The head commit has not changed since the last review. A player that loses its group because it was disabled or its power control cut its power still keeps its mute lock, so the earlier problem is still open. The maintainer still has to decide whether a short network drop should keep a user's mute.",
+ "request_id": "server-8435-issue-7739773854",
+ "seconds": 38.444531049999995,
+ "credits": 26.30236
 }
