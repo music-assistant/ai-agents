@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0372fca114f92efe2bff78cf3a2718f68f54caaa",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 787,
+   "explanation": "The only record of when a break aired is now the clip itself (`_dj_guard_seed` reads it from the queue items), so a queue clear or replace drops it. Playing a new album or playlist with Replace is a normal action, and the once-per-hour news can then air again within minutes of the last one. That is the double airing this PR sets out to fix, and the test `test_a_break_that_aired_holds_nothing_after_a_clear` was changed to expect it.",
+   "fix": "Keep the last aired time per section on `DJQueueState`, set when a clip gets its aired stamp. Seed the `max_per_60min` guard from it as well, so a replace keeps the hourly limit and only the song-count guard starts fresh."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 837,
+   "explanation": "Each time a clip starts playing, the aired stamp calls `signal_update(items_changed=True)`. That sends a full QUEUE_ITEMS_UPDATED to every client and starts another replan pass, only to persist one attribute.",
+   "fix": "If the controller allows it, mark the items cache dirty and schedule the save without signaling an items change."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every change is inside `music_assistant/providers/ai_radio` and its tests. The removed `decided_next_item_ids` and `history_events` have no callers left in `repo/`, and the test calls to `_plan_sections` never passed them.",
+   "file": "tests/providers/ai_radio/test_runtime.py",
+   "line": 545
+  }
+ ],
+ "unread": [],
+ "summary": "Planning breaks from the queue alone fixes the stale-position spacing. But a queue replace now drops the aired history, so an hourly section can air again right after a replace. One problem and one minor point.",
+ "request_id": "server-9014-issue-7728720630",
+ "seconds": 138.823098744,
+ "credits": 68.81644
+}
