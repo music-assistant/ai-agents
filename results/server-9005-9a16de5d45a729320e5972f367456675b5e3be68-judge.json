@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The format log only fires on a SinkProtocolInfo event. A renderer that rejects subscription (handled as OK in _device_connect) is polled and never logs its formats. Diagnostics still list them, so this is minor.",
+    "reason": "The formats are logged only from `_handle_event`. A renderer that rejects the subscription (handled at player.py:543-546) never logs them. The diagnostics still list the formats for every renderer, so this is only a small logging gap.",
     "file": "music_assistant/providers/dlna/player.py",
     "line": 593
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "pyproject.toml filters 'coroutine ... was never awaited' RuntimeWarnings, and the suite already mocks create_task with MagicMock the same way in other tests. Nothing fails.",
+    "reason": "The project's pytest config already ignores 'coroutine ... was never awaited' RuntimeWarnings (pyproject.toml:207-210). Mocking `create_task` with a plain MagicMock is also the pattern other tests in this file use (lines 910 and 953). Nothing goes wrong in practice.",
     "file": "pyproject.toml",
     "line": 209
    }
@@ -28,21 +28,25 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Test this change on a real DLNA speaker before merge.",
+    "point": "Test the change on a real DLNA speaker before merging.",
     "raised_by": [
      "issue-7731594038"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-7733156196"
+    ],
+    "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7733156196"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This adds a read-only `listed_formats` property to the DLNA player. It collects the HTTP formats a renderer reports in SinkProtocolInfo, leaving out video and image formats. These formats now appear in the DLNA debug log when the renderer reports them and in the DLNA diagnostics. New tests cover both. The change stays inside the DLNA provider and changes no existing behaviour.\n\nThis looks good, and a maintainer will take it from here. Because DLNA is a player provider, it still needs a quick check on a real DLNA speaker.",
+  "review": "Thanks @marcelveldt! This adds a read-only `listed_formats` property to the DLNA player. It lists the HTTP formats a renderer reports in SinkProtocolInfo, without video and image formats. The formats appear in the DLNA debug log when the renderer reports them, and in the DLNA diagnostics for every speaker. New tests cover both. The change stays inside the DLNA provider and leaves playback unchanged. It has also been run on real DLNA renderers.\n\nThis looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -58,9 +62,9 @@
     "draft": null
    }
   },
-  "summary": "A small, read-only diagnostics addition to the DLNA provider with no blocking issues. It still needs a check on a real DLNA speaker."
+  "summary": "This is a small, read-only diagnostics change to the DLNA provider and it has been tested on real hardware. Nothing needs to change; one minor logging gap was left out of the review."
  },
- "request_id": "server-9005-issue-7733067755",
- "seconds": 42.43357015400001,
- "credits": 24.76354
+ "request_id": "server-9005-issue-7733156196",
+ "seconds": 41.68190126899998,
+ "credits": 26.07812
 }
