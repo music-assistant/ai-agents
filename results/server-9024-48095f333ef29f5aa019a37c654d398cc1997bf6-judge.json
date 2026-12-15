@@ -7,34 +7,34 @@
    {
     "ids": [
      "A1",
-     "B3",
-     "C1"
+     "B1",
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The info log at line 4782 and the sort_method label at line 4828 still say 'alphabetical' although files now sort by natural name order; only log text.",
+    "reason": "The info log still says 'using alphabetical order' and sort_method is still labelled 'alphabetical', although files now sort by the numbers in their names. Only the log wording is wrong; the order itself is correct.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 4782
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "_process_item_async catches errors and keeps the item without marking the scan incomplete, so a transient error on one book during the one-time reorder leaves that book in the old order. The earlier one-time migrations (lines 937-942) work the same way, it needs an error during that single sync, and a forced re-read of all files still fixes it.",
+    "reason": "_process_item_async catches a per-file error and keeps the item through _keep_failed_item without setting scan_errors.incomplete. A book that fails only during the one-time reorder therefore keeps its old order. That needs a transient error during one specific sync, and the other one-time reparses at lines 934-942 behave the same way. It is a rare edge case, not a critical bug.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 943
+    "line": 2915
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The check only sorts the few file names of each audiobook folder twice, once, during the first sync after the update. That is negligible next to the folder scan and signature work already done in the same loop.",
+    "reason": "Only folders whose signature is unchanged sort their own file names, and only once. The same loop already builds the folder signature over the same files synchronously, so the extra cost is negligible and won't stall playback.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 1893
+    "line": 1890
    }
   ],
   "spec": [],
@@ -45,7 +45,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This makes Local files audiobooks that take their chapter order from file names sort the numbers numerically (Part 2 before Part 10), the same order as the browse view. The natural sort key is now a shared helper. A one-time sync reads again only the unchanged folders whose order changes. New tests cover untagged files, track numbers that restart per part, and the one-time reorder.\n\n**Requested changes**\n\nNone, this looks good. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When a Local files audiobook takes its chapter order from its file names, the numbers now sort numerically (Part 2 before Part 10). That is the same order the browse view uses. The natural sort key is now a shared helper. A one-time sync reads again only the unchanged folders whose order changes, so books already in the library get fixed. New tests cover untagged files, track numbers that restart for each part, and the one-time reorder.\n\n**Requested changes**\n\nNone, this looks good. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -61,9 +61,9 @@
     "draft": null
    }
   },
-  "summary": "A bug fix that orders Local files audiobook chapters by natural file name order, with a one-time reorder of the books already in the library. No blocking issues; only minor log wording and migration-retry points."
+  "summary": "A bug fix that orders audiobook chapters by the numbers in their file names and fixes existing books with a one-time reorder. Only minor log-wording issues remain, so no changes are requested."
  },
- "request_id": "server-9024-issue-7751640099",
- "seconds": 35.737041283999986,
- "credits": 24.86386
+ "request_id": "server-9024-refresh-48095f333ef2-2612152218",
+ "seconds": 29.820655435999996,
+ "credits": 22.84954
 }
