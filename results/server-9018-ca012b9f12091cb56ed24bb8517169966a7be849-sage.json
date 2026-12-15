@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ca012b9f12091cb56ed24bb8517169966a7be849",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 808,
+   "explanation": "`asyncio.gather(..., return_exceptions=True)` turns a failed standby (an OSError or a broken command pipe) into a plain 'not delivered' result. The warning at line 821 then says only that the speaker could not be parked, so the actual error is lost. The native park in `stream_session.standby` logs `err` in the same case.",
+   "principle": "Never silently swallow errors or anomalous data: let them propagate or log them, and don't collapse failures into a bool.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2632,
+   "explanation": "`_notify_bridges_explicit_stop(..., hold=True)` now sends a hold, not an explicit stop, so the name and docstring no longer match what the call does. A neutral name, or a separate `_notify_bridges_hold`, would say what it sends.",
+   "principle": "Give functions and methods names that say what they do, so a reader does not have to guess.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9018-issue-7750766505",
+ "seconds": 147.447524494,
+ "credits": 90.86428
+}
