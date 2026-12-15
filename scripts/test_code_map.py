@@ -348,6 +348,7 @@ def test_the_counts_go_into_the_given_record(tmp_path, monkeypatch, capsys, done
     monkeypatch.setattr(code_map.time, "monotonic", lambda: next(clock))
     assert code_map.main(["review", "graphify", str(tmp_path / "work"), str(record)]) == 0
     assert json.loads(record.read_text()) == {"mode": "full", "lines": 12, "code_map": recorded}
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["gathered.json"]  # replaced whole, nothing left beside it
     capsys.readouterr()
 
 

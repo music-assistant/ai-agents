@@ -382,7 +382,9 @@ def count(path, done, seconds):
         record = json.loads(Path(path).read_text(encoding="utf-8"))
         if isinstance(record, dict):
             record["code_map"] = ({"symbols": done[0], "bytes": done[1]} if isinstance(done, tuple) else {"none": done}) | {"seconds": round(seconds)}
-            Path(path).write_text(json.dumps(record), encoding="utf-8")
+            # Whole or not at all: the step's timeout may kill it, and the review reads this file later
+            Path(f"{path}.new").write_text(json.dumps(record), encoding="utf-8")
+            os.replace(f"{path}.new", path)
 
 
 def main(args):
