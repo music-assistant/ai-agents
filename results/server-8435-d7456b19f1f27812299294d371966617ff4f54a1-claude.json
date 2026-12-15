@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d7456b19f1f27812299294d371966617ff4f54a1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 599,
+   "explanation": "The lock is dropped only when `available` turns False. The membership cleanup in `group_commands.py:266-270` also detaches a player that is `offline_by_power_control`, and that player still reports as available. A muted fake-mute speaker behind a smart plug therefore keeps its lock after its group is unmuted without it, and it stays silent when it is grouped again.",
+   "fix": "Use the same `became_inactive` condition as `_handle_membership_cleanup_on_state_change`, or share it, and add a test for the power-control case."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/README.md",
+   "line": 518,
+   "explanation": "The list of reactions to a published state change doesn't mention the new mute-lock drop, so the controller README is incomplete.",
+   "fix": "Add a line saying that a player that becomes unavailable loses its mute lock, and that a temporary ungroup for an announcement keeps it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new call in `signal_player_state_update` only removes `ATTR_MUTE_LOCK` from `extra_data`, with a default, when `available` turns False. A player without a lock is unaffected, and the rest of the state update still runs.",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 600
+  },
+  {
+   "fact": "Announcements unmute through `_handle_cmd_volume_mute` and never depend on availability changes, so the lock still survives a temporary ungroup.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1207
+  }
+ ],
+ "unread": [],
+ "summary": "The KeyError from the last review is fixed: the helper now pops with a default. The lock is still not dropped for a player cut off by its power control, and the controller README doesn't mention the new reaction yet.",
+ "request_id": "server-8435-issue-7743451584",
+ "seconds": 38.504082395,
+ "credits": 26.12864
+}
