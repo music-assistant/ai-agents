@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e464f643a4934609ffb3df824a7039216d520423",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2270,
+   "explanation": "`_drop_left_members` permanently removes every noted member the leader no longer holds and never checks whether that member is still available. If a speaker drops off the network or is unplugged, its leader stops listing it, and after the 2-second debounce the dynamic group loses it for good instead of taking it back when it returns. Skip members where `_is_online(member)` is false, as the form path at line 1121 already does.",
+   "principle": "Prior project decision: a sync group leaves an offline member alone and only drops an available member that its leader excludes. The form path in this file follows the same rule (an offline member \"stays in the group until it is back\").",
+   "citation_url": "https://github.com/music-assistant/server/pull/6473#discussion_r4113297046"
+  }
+ ],
+ "request_id": "server-9026-issue-7751636411",
+ "seconds": 249.28866465900006,
+ "credits": 129.79852
+}
