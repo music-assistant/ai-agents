@@ -1,9 +1,9 @@
-# Compare, 2026-12-15 09:23 UTC
+# Compare, 2026-12-15 10:21 UTC
 
-- PRs compared: 60
+- PRs compared: 59
 - Carried over: 4
-- Verdicts agreeing: 36, differing: 20
-- Statuses agreeing: 31, differing: 25
+- Verdicts agreeing: 35, differing: 20
+- Statuses agreeing: 30, differing: 25
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -40,7 +40,6 @@
 | frontend#3620 | verdict | ready to merge | almost ready |
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | 2026-12-14T16:21:50Z |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
-| frontend#3640 | badges | approved before latest changes, reviewed on Actions | - |
 | frontend#3644 | status | needs maintainer attention | waiting for author |
 | frontend#3644 | attention_since | 2026-12-15T02:48:45Z | - |
 | frontend#3644 | badges | fix in Lokalise | - |
@@ -114,9 +113,8 @@
 | server#8786 | badges | board question, open maintainer point | - |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | - |
-| server#8874 | verdict | almost ready | - |
-| server#8874 | reviewed_head_sha | 9db10201f07ed58b829e878473d01601c746bf14 | - |
-| server#8874 | badges | - | not reviewed on this head |
+| server#8874 | verdict | almost ready | ready to merge |
+| server#8874 | badges | maintainer decision needed, open maintainer point | - |
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
 | server#8908 | status | needs maintainer attention | waiting for author |
@@ -148,7 +146,7 @@
 
 ## Only in the routine
 
-- frontend#3646
+- models#518
 
 ## Only here
 
@@ -157,19 +155,20 @@
 - frontend#3622
 - frontend#3628
 - frontend#3638
+- frontend#3640
 - frontend#3642
 - frontend#3643
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1538
+- mobile-app#1572
 - models#497
 - models#498
 - models#499
 - models#500
 - models#513
 - models#517
-- models#518
 - server#8061
 - server#8120
 - server#8261
