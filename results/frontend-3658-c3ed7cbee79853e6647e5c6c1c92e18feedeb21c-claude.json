@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c3ed7cbee79853e6647e5c6c1c92e18feedeb21c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/App.vue",
+   "line": 699,
+   "explanation": "The handler ignores the event's object_id, which is the user id. If the server also sends user_updated to admins about other users, every open admin tab sends an extra auth/me request for each change to anyone in the household, then throws the result away.",
+   "fix": "Only refresh when evt.object_id matches store.currentUser?.user_id."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The refresh logic moved from App.vue to refreshCurrentUser unchanged, still inside runAfterPreferenceWrites with the same account checks. The one addition is that an equal copy is not stored again. That copy already matches the server, so the provider-filter prune that runs afterwards still works from the server's state.",
+   "file": "src/composables/userPreferences.ts",
+   "line": 77
+  },
+  {
+   "fact": "runAfterPreferenceWrites is still exported and unchanged. Its other caller, EditProfileDialog, uses it as before.",
+   "file": "src/components/profile/EditProfileDialog.vue",
+   "line": 128
+  }
+ ],
+ "unread": [],
+ "summary": "The refresh is now shared in one helper, still waits for saves already in flight, and is also triggered by the new user_updated event. The only point is a minor one: the handler does not check which user the event is about.",
+ "request_id": "frontend-3658-push-c3ed7cbee798",
+ "seconds": 74.372393442,
+ "credits": 39.25682
+}
