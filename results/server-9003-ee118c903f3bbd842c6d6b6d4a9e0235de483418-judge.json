@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "No realistic failure shown. `_programme_id` is typed `ScheduleItem | RadioShow`, and the pre-commit mypy hook would flag `item.service_id` if either library type lacked it. The PR also bumps auntie-sounds to 3.4.0 to add this field. That the attribute is missing is only a guess.",
+    "reason": "The function is typed `ScheduleItem | RadioShow`, and mypy runs in pre-commit (which the author says passes). It would flag `item.service_id` if either type lacked it, so auntie-sounds 3.4.0, a library the author maintains, provides it on both. Nothing shows a plausible failure in normal use.",
     "file": "music_assistant/providers/bbc_sounds/adaptor.py",
     "line": 560
    }
@@ -18,12 +18,14 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Add a regression test where service_id and network.id differ, asserting LiveProgrammeId.station_id is the service ID.",
+    "point": "Add a regression test where service_id and network.id differ, asserting the LiveProgrammeId uses the service ID.",
     "raised_by": [
      "pullreview-6339499495",
      "review-4920150286"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6339702246"
+    ],
     "status": "addressed"
    }
   ],
@@ -33,7 +35,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @kieranhogg! This fixes live rewind for stations whose service ID differs from their network ID (Radio 4, BBC Scotland, BBC Wales). The programme ID now uses `service_id` and falls back to `network.id`, and auntie-sounds goes up to 3.4.0. The regression test asked for earlier is now in place (`tests/providers/bbc_sounds/test_provider.py:467`). It sets a different `network.id` and checks that the service ID is used.\n\nThis looks good. A maintainer will take it from here.",
+  "review": "Thanks @kieranhogg! This fixes live rewind for stations whose service ID differs from their network ID (Radio 4, BBC Scotland, BBC Wales). The programme ID now prefers `service_id` and falls back to `network.id`, and auntie-sounds goes up to 3.4.0. A regression test covers the case where the two IDs differ. The change is small and focused.\n\nThis looks good. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -49,9 +51,9 @@
     "draft": null
    }
   },
-  "summary": "A small, correct BBC Sounds bug fix. The earlier request for a test has been met, and nothing else is open."
+  "summary": "A small bug fix for BBC Sounds live rewind, with a regression test. No open problems remain."
  },
- "request_id": "server-9003-push-ee118c903f3b",
- "seconds": 48.417819277999996,
- "credits": 35.66742
+ "request_id": "server-9003-refresh-ee118c903f3b-2612150807",
+ "seconds": 35.966398991000005,
+ "credits": 21.83334
 }
