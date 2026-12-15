@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "89a475419b897d61787113f58816fc260427b749",
+ "answer": {
+  "decisions": [],
+  "spec": [
+   {
+    "requirement": "Music Assistant follow-up: send the system token in the mcp discovery",
+    "status": "met",
+    "evidence": "music_assistant/controllers/discovery/controller.py:718"
+   },
+   {
+    "requirement": "Music Assistant follow-up: remove the secret path and the tokenless host check",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/__init__.py (only MCP_PATH registered); music_assistant/providers/mcp_server/auth.py authenticate_request; tests/providers/mcp_server/test_mcp_server.py test_internal_site_requires_token"
+   },
+   {
+    "requirement": "Discovery token is sent as bearer and refreshed on re-announce (Music Assistant side)",
+    "status": "met",
+    "evidence": "music_assistant/controllers/discovery/controller.py:708-718; test_discovery_announced_and_withdrawn"
+   },
+   {
+    "requirement": "Home Assistant user in _meta (io.home-assistant/user_id) is used for tool calls, falling back to the service account",
+    "status": "met",
+    "evidence": "tests/providers/mcp_server/test_mcp_server.py test_meta_impersonates_linked_home_assistant_user"
+   },
+   {
+    "requirement": "Home Assistant core config_flow.py reads and stores the optional token",
+    "status": "not-applicable",
+    "evidence": "Home Assistant core work, done in home-assistant/core#190779"
+   },
+   {
+    "requirement": "Home Assistant core coordinator.py sends the token as bearer and passes the user id in meta",
+    "status": "not-applicable",
+    "evidence": "Home Assistant core work, done in home-assistant/core#190779"
+   },
+   {
+    "requirement": "Agree the discovery field and _meta key with the Home Assistant team",
+    "status": "not-applicable",
+    "evidence": "Done outside this repository (home-assistant/core#190779)"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This finishes moving the MCP server link with Home Assistant over to the token that Home Assistant 2026.12 and newer send. The discovery now offers the plain `/mcp` endpoint. The secret URL, the tokenless host check and the OAuth probe routes are gone. Every request now needs a token or an Ingress session and has to pass the Origin check. The tests are updated to match.\n\nThis completes the Music Assistant follow-up of backlog#382, and nothing in the code still uses the removed helpers or setting.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "Completes the Music Assistant follow-up of backlog#382: the discovery sends the system token, and the secret path and tokenless host check are removed.",
+    "draft": null
+   }
+  },
+  "summary": "There are no issues. The PR completes the Music Assistant part of backlog#382 and the spec is met."
+ },
+ "request_id": "server-7486-push-89a475419b89",
+ "seconds": 34.11930702400002,
+ "credits": 31.22354
+}
