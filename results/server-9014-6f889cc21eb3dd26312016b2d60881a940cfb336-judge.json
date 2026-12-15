@@ -1,0 +1,101 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6f889cc21eb3dd26312016b2d60881a940cfb336",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only happens when a track lands between a song and the transition clip that follows it; the repair still sees the right successor. The old decided-gaps code kept such clips the same way, so this is not a regression, and the effect is a spoken link naming a different previous song.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 535
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The slot right after the guard is left alone on purpose, because the player may be handed it at any moment and removing it would shift the indexes the queue load walks. A replayed clip is already handled by _dj_replay_next. The old code had the same limit.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 525
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The extra work is linear in-memory list scans with no per-item I/O. The PR measures 7.3 ms per pass at 10000 tracks, which is far from a realistic event-loop problem.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 524
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Re-stamping on resume is intended: the comment says a resume airs anew. A pause in the middle of a short clip is rare, and for the once-per-hour case an extra stamp only moves the window later.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 884
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "ATTR_SECTION_IDS is new in this PR and _section_to_clip_item only writes it with json_dumps, so the comma-separated and plain-ID fallback handles data no released version wrote.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 784
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep each section's aired times on DJQueueState so the hourly guard holds across a queue clear or Replace.",
+    "raised_by": [
+     "pullreview-6347478935",
+     "review-4926622769"
+    ],
+    "settled_by": [
+     "review-4926835052",
+     "issue-7729795409"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MarvinSchenkel! This makes the queue the only record of where AI DJ breaks are. Each clip carries its section IDs and the time it aired. Every pass plans the upcoming gaps again from the queue as it stands and brings the pending clips in line. The hourly guard counts wall-clock minutes, and each section's aired times are kept on the DJ state so the limit holds across a clear or Replace. Planning looks at most 500 tracks ahead. This removes the stale-position bookkeeping that let the hourly news air several times, and the earlier request about the hourly guard across a queue replace is fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A sound fix for AI DJ breaks airing too often. Nothing needs changing before merge; the only points left are minor, and the earlier hourly-guard request is fixed."
+ },
+ "request_id": "server-9014-issue-7730516962",
+ "seconds": 125.26293582100004,
+ "credits": 54.45246
+}
