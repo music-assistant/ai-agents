@@ -1,9 +1,9 @@
-# Compare, 2026-12-15 15:21 UTC
+# Compare, 2026-12-15 16:24 UTC
 
-- PRs compared: 59
+- PRs compared: 58
 - Carried over: 4
-- Verdicts agreeing: 33, differing: 22
-- Statuses agreeing: 30, differing: 25
+- Verdicts agreeing: 33, differing: 21
+- Statuses agreeing: 30, differing: 24
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -114,8 +114,7 @@
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | - |
 | server#8874 | verdict | almost ready | ready to merge |
-| server#8874 | reviewed_head_sha | 87c394aaca55af7818ec4c3a7466af3e9a3ce6b3 | 89b457ff3f3a8456f0ff81c5b876bfbe5a71bed8 |
-| server#8874 | badges | maintainer decision needed, open maintainer point | - |
+| server#8874 | badges | maintainer decision needed | - |
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
 | server#8908 | status | needs maintainer attention | waiting for author |
@@ -132,11 +131,6 @@
 | server#8925 | badges | first-time contributor, needs maintainer approval, reviewed on Actions | - |
 | server#8926 | badges | first-time contributor | - |
 | server#8991 | badges | reviewed on Actions | - |
-| server#9009 | verdict | almost ready | ready to merge |
-| server#9009 | status | waiting for author | needs maintainer attention |
-| server#9009 | reviewed_head_sha | 8fb5a07cb716719fd6b178e3ff232f2b7f3ee4ce | 3db5ccf9464bd3d89cb10b7e3a44f225f01a9d7c |
-| server#9009 | attention_since | - | 2026-12-15T14:56:25Z |
-| server#9009 | badges | - | maintainer approved |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -152,7 +146,6 @@
 
 ## Only in the routine
 
-- server#9015
 
 ## Only here
 
@@ -165,8 +158,7 @@
 - frontend#3642
 - frontend#3643
 - frontend#3650
-- frontend#3652
-- frontend#3653
+- frontend#3654
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -203,7 +195,6 @@
 - server#8435
 - server#8705
 - server#8753
-- server#8766
 - server#8777
 - server#8779
 - server#8781
@@ -263,3 +254,4 @@
 - server#9006
 - server#9007
 - server#9014
+- server#9018
