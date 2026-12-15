@@ -1,0 +1,31 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a77e76ce213b28af497f42f1bfe72cdca7be71ee",
+ "findings": [],
+ "earlier": [
+  {
+   "point": "The test builds the user by hand and casts it with `as unknown as User` instead of using the typed `user()` factory from tests/fixtures/user.ts.",
+   "status": "fixed",
+   "file": "tests/components/statistics/StatisticsTopItemsTable.test.ts",
+   "line": 23
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside StatisticsTopItemsTable.vue. Its only caller, StatisticsView.vue, passes the same props as before, and the restored tab feeds the existing `mediaType: activeTab` ref.",
+   "file": "src/views/StatisticsView.vue",
+   "line": 109
+  },
+  {
+   "fact": "Restoring and saving the tab follows the existing StatisticsTeaserRow pattern: read once from store.currentUser.preferences, then a watch that calls setUserPreference. That call is queued and rolls back if the save fails.",
+   "file": "src/components/statistics/StatisticsTeaserRow.vue",
+   "line": 95
+  }
+ ],
+ "unread": [],
+ "summary": "The chosen tab is saved and restored the same way as the existing statistics period preference, and an invalid saved value falls back to Tracks. The earlier test-fixture point is fixed, and there are no new findings.",
+ "request_id": "frontend-3659-push-a77e76ce213b",
+ "seconds": 35.08315837400001,
+ "credits": 21.69556
+}
