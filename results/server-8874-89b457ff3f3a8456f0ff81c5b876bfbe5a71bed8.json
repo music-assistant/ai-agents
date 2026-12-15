@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "89b457ff3f3a8456f0ff81c5b876bfbe5a71bed8",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 988,
+   "explanation": "The album and track `library_items()` methods append artist matches to title matches without enforcing a combined limit. Returning `exact_items` unchanged can therefore exceed the requested per-type limit, including for filesystem searches that previously queried the database directly; truncate the result to `limit`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1057,
+   "explanation": "The README says artist expansion fills remaining slots, but this condition skips it whenever even one unrelated title matches. Either implement the documented behavior with deduplication or update the README to describe the empty-result-only fallback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5080,
+   "explanation": "Compound searches unconditionally expand numeric title variants and enable number normalization at line 5104, including for tracks and when literal title matches already exist. Apply the same album-only, no-literal-results condition used by the ordinary search path and cover compound track searches in the tests."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 314,
+   "explanation": "Adding consecutive number words together conflates distinct spoken names: for example, `one two three` becomes `6` rather than `123`, and `one and one` becomes `2`. Preserve ambiguous sequences or generate separate digit-sequence variants instead of treating every adjacent number as an additive cardinal."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3247,
+   "explanation": "Filtering `artist_ids` out of the localized fallback is unrelated to fuzzy matching, and no current caller supplies that keyword. Remove this special case to preserve the helper's documented forwarding behavior."
+  }
+ ],
+ "request_id": "server-8874-push-89b457ff3f3a",
+ "seconds": 38.82777550399999,
+ "credits": 42.91912
+}
