@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "87c394aaca55af7818ec4c3a7466af3e9a3ce6b3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3239,
+   "explanation": "Dropping `artist_ids` from the localized fallback kwargs has nothing to do with this PR, and no caller passes `artist_ids`. Only the genre and playlist `library_items` reach this fallback, so the line is dead churn.",
+   "fix": "Revert this line, or move it to its own PR if a caller needs it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/README.md",
+   "line": 20,
+   "explanation": "The README says album and track searches resolve matching library artists. Since the extra artist pass was removed, that happens only for \"artist - title\" queries, so the section now overstates what a plain title search does.",
+   "fix": "Say that artists are resolved only for spaced-dash queries."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Library `search()` now goes through `search_library_items`. It still returns the literal `library_items` results first and only appends fuzzy matches, so `search_library` and its callers get the old exact matches in front.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 980
+  },
+  {
+   "fact": "`get_track_by_name` searches the library with \"artist - title\" and checks every returned track with `compare_strings`, so the extra fuzzy title matches from the artist-scoped path can't be returned as a wrong track.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2427
+  },
+  {
+   "fact": "The local file provider's search now adds the user's provider check and `in_library_only`. Global search only calls providers the user can see, and the provider writes its mappings with `in_library=True`, so nothing it found before is filtered out.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 830
+  },
+  {
+   "fact": "The rewritten \"artist - title\" branches in albums and tracks `library_items` build the same title and artist clauses as before. Only the call order changed.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 312
+  },
+  {
+   "fact": "The `artist_ids` filter added to `_localized_search_fallback` removes nothing in use: neither caller, base `library_items` nor `genres.library_items`, passes `artist_ids`.",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 388
+  }
+ ],
+ "unread": [],
+ "summary": "The fuzzy and number-word library search looks sound. Earlier points are fixed, and there are no schema changes or caller regressions. Two minor points remain: an unrelated `artist_ids` filter and a README sentence that overstates artist resolution. Whether album and track searches should also resolve artists by fuzzy name is still for the maintainers to decide.",
+ "request_id": "server-8874-push-87c394aaca55",
+ "seconds": 959.6717419910001,
+ "credits": 321.93028
+}
