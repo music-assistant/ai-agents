@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "48095f333ef29f5aa019a37c654d398cc1997bf6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4781,
+   "explanation": "The info log still says the files are in \"alphabetical order\", but they are now sorted with their numbers in numeric order. Users reading the log could be misled.",
+   "fix": "Reword the message to \"using file name order\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Moving nat_key out of sorted_scandir into natural_sort_key keeps the same logic, so sorted_scandir sorts exactly as before. All other changed code is inside the filesystem_local provider.",
+   "file": "music_assistant/providers/filesystem_local/helpers.py",
+   "line": 711
+  },
+  {
+   "fact": "A rescan can now pick a different first file to hold the book (Book 2 instead of Book 10). The old holder then raises IsChapterFile and is left out of the scan result, so the stale book is removed.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2894
+  }
+ ],
+ "unread": [],
+ "summary": "This is a small change inside the filesystem_local provider, and the one-time reread uses the same old sort key that earlier versions used. Only a minor stale log message remains.",
+ "request_id": "server-9024-issue-7751467580",
+ "seconds": 40.44235407300002,
+ "credits": 20.90318
+}
