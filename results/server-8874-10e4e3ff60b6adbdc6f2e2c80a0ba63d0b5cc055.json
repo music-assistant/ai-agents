@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "10e4e3ff60b6adbdc6f2e2c80a0ba63d0b5cc055",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 987,
+   "explanation": "TracksController.library_items can append up to another `limit` artist matches after fetching title matches. Returning `exact_items` unsliced lets filesystem searches exceed their per-type limit, unlike the previous direct database query."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 962,
+   "explanation": "Applying the result limit before matching titles can exclude the correct artist from a compound search. For example, with limit 1, an alphabetically earlier artist containing the requested name can supply a fuzzy title match and prevent the existing literal artist/title query from ever returning the correct track; run the literal compound search first."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5083,
+   "explanation": "Compound searches unconditionally expand number variants and enable number normalization for both tracks and albums, even when literal matches exist. Apply the same album-only, no-literal-results condition used for ordinary title searches, and cover both cases in tests."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3250,
+   "explanation": "Removing `artist_ids` from localized fallback arguments is unrelated to fuzzy matching, and none of the existing fallback callers supplies this argument. Keep forwarding the original arguments unchanged rather than introducing an unexplained exception."
+  }
+ ],
+ "request_id": "server-8874-push-10e4e3ff60b6",
+ "seconds": 35.885229034999995,
+ "credits": 198.22048
+}
