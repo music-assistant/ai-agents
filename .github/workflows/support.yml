@@ -51,7 +51,7 @@ jobs:
   answer:
     name: Answer
     runs-on: ubuntu-latest
-    timeout-minutes: 87
+    timeout-minutes: 92
     permissions:
       contents: read
     env:
@@ -145,6 +145,25 @@ jobs:
           WRITER_MODEL: ${{ vars.WRITER_MODEL }}
           SUPPORT_CHECK_MODEL: ${{ vars.SUPPORT_CHECK_MODEL }}
         run: '"$RUNNER_TEMP/support-venv/bin/python" -I scripts/support_gather.py'
+
+      # Off unless CODE_MAP is on. graphify, from wheels of exactly the hashed set in a venv of its own, parses a copy of the code
+      # outside the box, with no token; only code-map.md goes into it, before the search for token-shaped files. However these
+      # two steps end, the writer reads what it reads without it.
+      - name: Install graphify
+        id: graphify
+        if: vars.CODE_MAP == 'on' && steps.gather.outputs.write == 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          python3 -m venv "$RUNNER_TEMP/code-map-venv"
+          "$RUNNER_TEMP/code-map-venv/bin/python" -m pip install --quiet --require-hashes --only-binary :all: --no-deps -r scripts/code-map-requirements.txt
+
+      - name: Map the code
+        id: code-map
+        if: steps.graphify.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python3 -I scripts/code_map.py support "$RUNNER_TEMP/code-map-venv/bin/graphify" "$RUNNER_TEMP/code-map"
 
       - name: Remove token-shaped files
         id: remove
@@ -246,7 +265,8 @@ jobs:
           OUTCOMES: >-
             check=${{ steps.check.outcome }} checkout=${{ steps.checkout.outcome }} sandbox=${{ steps.sandbox.outcome }}
             support=${{ steps.support.outcome }} requests=${{ steps.requests.outcome }}
-            folders=${{ steps.folders.outcome }} gather=${{ steps.gather.outcome }} remove=${{ steps.remove.outcome }}
+            folders=${{ steps.folders.outcome }} gather=${{ steps.gather.outcome }} graphify=${{ steps.graphify.outcome }}
+            code-map=${{ steps.code-map.outcome }} remove=${{ steps.remove.outcome }}
             write=${{ steps.write.outcome }} after=${{ steps.after.outcome }} wipe=${{ steps.wipe.outcome }}
             deep=${{ steps.deep.outcome }} search=${{ steps.search.outcome }} copy=${{ steps.copy.outcome }}
             answer=${{ steps.answer.outcome }} upload=${{ steps.upload.outcome }}
@@ -286,7 +306,9 @@ jobs:
       - name: Remove what the sandbox wrote
         if: always()
         timeout-minutes: 2
-        run: sudo rm -rf "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$GATHERED" "$BOT_ANSWER" /tmp/gh-aw "$RUNNER_TEMP/copilot.tgz" "$RUNNER_TEMP/support-venv"
+        run: |
+          sudo rm -rf "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$GATHERED" "$BOT_ANSWER" /tmp/gh-aw "$RUNNER_TEMP/copilot.tgz" "$RUNNER_TEMP/support-venv" \
+            "$RUNNER_TEMP/code-map-venv" "$RUNNER_TEMP/code-map"
 
   # Looks at the actor, the ref and the run's attempt itself, so that a refused run posts nothing although answer's end doesn't matter here
   act:

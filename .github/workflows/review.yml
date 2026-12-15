@@ -189,6 +189,25 @@ jobs:
             echo "leg_credits=$LEG_CREDITS"
           } >> "$GITHUB_OUTPUT"
 
+      # Off unless CODE_MAP is on. graphify, from wheels of exactly the hashed set in a venv of its own, parses a copy of the code
+      # outside the box, with no token; only code-map.md goes into it, before the search for token-shaped files. However these
+      # two steps end, the legs read what they read without it.
+      - name: Install graphify
+        id: graphify
+        if: vars.CODE_MAP == 'on'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          python3 -m venv "$RUNNER_TEMP/code-map-venv"
+          "$RUNNER_TEMP/code-map-venv/bin/python" -m pip install --quiet --require-hashes --only-binary :all: --no-deps -r scripts/code-map-requirements.txt
+
+      - name: Map the code
+        id: code-map
+        if: steps.graphify.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python3 -I scripts/code_map.py review "$RUNNER_TEMP/code-map-venv/bin/graphify" "$RUNNER_TEMP/code-map"
+
       - name: Remove token-shaped files
         id: remove
         timeout-minutes: 1
@@ -328,7 +347,7 @@ jobs:
           OUTCOMES: >-
             check=${{ steps.check.outcome }} checkout=${{ steps.checkout.outcome }} sandbox=${{ steps.sandbox.outcome }}
             folders=${{ steps.folders.outcome }} gather=${{ steps.gather.outcome }} limits=${{ steps.limits.outcome }}
-            remove=${{ steps.remove.outcome }} legs=${{ steps.legs.outcome }} after-legs=${{ steps.after-legs.outcome }}
+            graphify=${{ steps.graphify.outcome }} code-map=${{ steps.code-map.outcome }} remove=${{ steps.remove.outcome }} legs=${{ steps.legs.outcome }} after-legs=${{ steps.after-legs.outcome }}
             judge-input=${{ steps.judge-input.outcome }} judge=${{ steps.judge.outcome }} after-judge=${{ steps.after-judge.outcome }}
             wipe=${{ steps.wipe.outcome }} deep=${{ steps.deep.outcome }} search=${{ steps.search.outcome }} copy=${{ steps.copy.outcome }}
             answer=${{ steps.answer.outcome }} upload=${{ steps.upload.outcome }}
@@ -374,7 +393,9 @@ jobs:
       - name: Remove what the sandbox wrote
         if: always()
         timeout-minutes: 2
-        run: sudo rm -rf "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$GATHERED" "$LETTERS" "$BOT_ANSWER" /tmp/gh-aw "$RUNNER_TEMP/copilot.tgz"
+        run: |
+          sudo rm -rf "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$GATHERED" "$LETTERS" "$BOT_ANSWER" /tmp/gh-aw \
+            "$RUNNER_TEMP/copilot.tgz" "$RUNNER_TEMP/code-map-venv" "$RUNNER_TEMP/code-map"
 
   # Looks at the actor, the ref, the run's attempt and the shadow itself, so that a refused run saves nothing although
   # review's end doesn't matter here. Without the artifact every leg and the judge are saved as no-run.

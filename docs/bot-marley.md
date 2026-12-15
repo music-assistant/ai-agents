@@ -143,6 +143,35 @@ sequenceDiagram
   [Publication](../.github/workflows/publish-memory.yml) checks and publishes
   the shared material to Pages for future reviews. A suggestion is not a rule.
 
+### Optional code map
+
+`CODE_MAP` is off unless set to `on`. Then [Review](../.github/workflows/review.yml),
+[Respond](../.github/workflows/respond.yml) and [Support](../.github/workflows/support.yml)
+give their models `code-map.md`: for a PR, where each function or class the diff
+changes is defined, its call sites and the tests that call it, and the lines that
+still name a definition the diff removes; for a support issue, the same for each
+`music_assistant/` function in `log.md`'s tracebacks, on server `dev`. The prompts
+say to read it before grepping `repo/` for callers, and to grep for what it misses:
+it comes from a static parse, so calls through `getattr`, strings, decorators or
+registries are not in it.
+
+[The map](../scripts/code_map.py) comes from [graphify](https://pypi.org/project/graphifyy/)'s
+AST pass (`graphify update --no-cluster`), which calls no model. It runs in steps
+of their own after gathering, with no token or secret in their environment.
+graphify is installed from wheels pinned by hash in
+[`code-map-requirements.txt`](../scripts/code-map-requirements.txt) into a venv
+of its own. It parses a copy of `repo/` under `$RUNNER_TEMP`, and only the
+finished file enters the box, before the search for token-shaped files. The map
+is capped at 40 symbols, 30 call sites a list and 40 KB, with a cut note, and a
+line shaped like a token is not quoted. The step prints counts only. Either step
+may fail or run out of time (2 and 3 minutes) without changing the run: the
+models then read the box as before.
+
+To judge whether it helps, compare per-leg credits and seconds on `gpt-results`
+after a week with it on. The last 200 server results before it, as of
+2026-12-15, averaged about 51 credits and 98 seconds for the `claude` leg and
+62 credits and 115 seconds for `sage`.
+
 ## Support issues
 
 ```mermaid

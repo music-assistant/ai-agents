@@ -19,6 +19,7 @@ import poll_replies as pr  # noqa: E402
 import review_gather  # noqa: E402
 import review_judge  # noqa: E402
 import sandbox_run  # noqa: E402
+from test_code_map import code_map_steps  # noqa: E402
 from test_respond_workflow import CHANNELS, CLOSED, Loader, bash, evaluate, strings, value_of  # noqa: E402
 
 linux = pytest.mark.skipif(sys.platform != "linux", reason="runs a step as bash")
@@ -225,7 +226,7 @@ def test_the_jobs_have_nothing_unknown():
 
 ORDER = {
     "review": [("check", None), ("checkout", CHECKOUT), ("sandbox", "./.github/actions/sandbox"), ("folders", None), ("gather", None), ("limits", None),
-               ("remove", None), ("legs", None), ("after-legs", None), ("judge-input", None), ("judge", None), ("after-judge", None), ("wipe", None),
+               ("graphify", None), ("code-map", None), ("remove", None), ("legs", None), ("after-legs", None), ("judge-input", None), ("judge", None), ("after-judge", None), ("wipe", None),
                ("deep", None), ("search", None), ("copy", None), ("answer", None), ("upload", UPLOAD), ("Say what happened", None),
                ("Remove what the sandbox wrote", None)],
     "save": [("download", DOWNLOAD), ("Check out the scripts", CHECKOUT), ("Save the shadow review", None)],
@@ -298,7 +299,7 @@ def test_the_legs_seconds_are_the_minutes_the_limits_step_checks():
 
 def test_only_the_token_steps_and_the_download_may_fail():
     assert {key(s): s["continue-on-error"] for job in ORDER for s in steps(job) if "continue-on-error" in s} == {
-        "legs": True, "judge": True, "download": "${{ needs.review.result != 'success' }}"}
+        "graphify": True, "code-map": True, "legs": True, "judge": True, "download": "${{ needs.review.result != 'success' }}"}
     assert step("act", "download")["continue-on-error"] == step("save", "download")["continue-on-error"]
 
 
@@ -551,8 +552,9 @@ def test_the_save_job():
 def test_only_this_is_removed_at_the_end():
     s = steps("review")[-1]
     assert s["if"] == "always()" and "env" not in s
-    assert s["run"].strip() == ('sudo rm -rf "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$GATHERED" "$LETTERS" '
-                                '"$BOT_ANSWER" /tmp/gh-aw "$RUNNER_TEMP/copilot.tgz"')
+    assert s["run"].replace("\\\n", " ").split() == ['sudo', 'rm', '-rf', '"$BOT_BOX"', '"$BOT_HOME"', '"$BOT_OUT"', '"$BOT_LOGS"', '"$BOT_JUDGE_HOME"',
+                                                     '"$BOT_JUDGE_OUT"', '"$GATHERED"', '"$LETTERS"', '"$BOT_ANSWER"', '/tmp/gh-aw', '"$RUNNER_TEMP/copilot.tgz"',
+                                                     '"$RUNNER_TEMP/code-map-venv"', '"$RUNNER_TEMP/code-map"']
 
 
 def test_the_summary_can_only_read_its_files_and_print():
@@ -569,9 +571,9 @@ def test_the_summary_can_only_read_its_files_and_print():
 
 # ---- the conditions ----
 
-def play(job, broken=(), cancelled=None, judge="true", result="success", legs="3"):
+def play(job, broken=(), cancelled=None, judge="true", result="success", legs="3", code_map="on"):
     """Run a job's conditions: which step ended how, and whether the job is green. A step that's cancelled cancels the job."""
-    values, ended, ok, stopped = {"needs.review.result": result, "steps.gather.outputs.legs": legs}, {}, True, False
+    values, ended, ok, stopped = {"needs.review.result": result, "steps.gather.outputs.legs": legs, "vars.CODE_MAP": code_map}, {}, True, False
     for s in steps(job):
         name = key(s)
         if not evaluate(s.get("if", ""), values, ok, stopped):
@@ -591,7 +593,8 @@ def play(job, broken=(), cancelled=None, judge="true", result="success", legs="3
 
 
 NAMES = [name for name, _ in ORDER["review"]]
-BEFORE = NAMES[:NAMES.index("legs")]
+MAP = ["graphify", "code-map"]
+BEFORE = [name for name in NAMES[:NAMES.index("legs")] if name not in MAP]
 CLEAN = ["after-legs", "after-judge", "wipe", "deep", "search"]
 HANDED = ["copy", "answer", "upload"]
 
@@ -630,6 +633,25 @@ def test_a_step_before_the_token_that_fails_keeps_it_away(name, how):
     ended, green = play("review", **{how: name if how == "cancelled" else [name]})
     assert not green and not ran(ended, "legs") and not ran(ended, "judge") and not any(ran(ended, n) for n in HANDED)
     assert all(ran(ended, n) == (NAMES.index(name) > NAMES.index("sandbox")) for n in CLEAN)
+
+
+def test_the_code_map_is_made_after_gather_without_a_token_before_the_search():
+    assert [step("review", name) for name in MAP] == code_map_steps("review")
+    names = [key(s) for s in steps("review")]
+    assert names.index("gather") < names.index("graphify") < names.index("code-map") < names.index("remove") < names.index("legs")
+
+
+@pytest.mark.parametrize("code_map", ["", "off", "yes", "true"])
+def test_without_code_map_on_there_is_no_map_and_nothing_else_changes(code_map):
+    ended, green = play("review", code_map=code_map)
+    assert green and [n for n, outcome in ended.items() if outcome != "success"] == MAP and set(map(ended.get, MAP)) == {"skipped"}
+
+
+@pytest.mark.parametrize("how", [["graphify"], ["code-map"], ["graphify", "code-map"]], ids="-".join)
+def test_a_map_that_fails_changes_nothing_else(how):
+    ended, green = play("review", broken=how)
+    assert green and {n: o for n, o in ended.items() if n not in MAP} == {n: o for n, o in play("review")[0].items() if n not in MAP}
+    assert ended["code-map"] == ("skipped" if how[0] == "graphify" else "failure")
 
 
 @pytest.mark.parametrize("name", ["legs", "judge"])
@@ -759,7 +781,7 @@ RUNS = [(job, s["name"]) for job in ORDER for s in steps(job) if "run" in s] if 
 
 
 def test_there_are_scripts():
-    assert len(RUNS) == 19
+    assert len(RUNS) == 21
 
 
 @linux

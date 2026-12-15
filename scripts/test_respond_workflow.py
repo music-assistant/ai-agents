@@ -18,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import poll_replies as pr  # noqa: E402
 import respond_act  # noqa: E402
+from test_code_map import code_map_steps  # noqa: E402
 
 linux = pytest.mark.skipif(sys.platform != "linux", reason="runs a step as bash")
 WORKFLOWS = HERE.parent / ".github/workflows"
@@ -181,14 +182,14 @@ def test_the_jobs_have_nothing_unknown():
     assert set(write) == {"name", "runs-on", "timeout-minutes", "permissions", "env", "steps"}
     assert set(act) == {"name", "needs", "if", "runs-on", "timeout-minutes", "permissions", "concurrency", "steps"}
     assert write["runs-on"] == act["runs-on"] == "ubuntu-latest"
-    assert (write["timeout-minutes"], act["timeout-minutes"], act["needs"]) == (50, 5, "write")
+    assert (write["timeout-minutes"], act["timeout-minutes"], act["needs"]) == (55, 5, "write")
     # Each of its own, beside the others
     assert write["env"] == {**DIRS, "GATHERED": "/home/runner/bot-gathered.json", "BOT_ANSWER": "/home/runner/bot-answer"}
 
 
 ORDER = {
     "write": [("check", None), ("checkout", CHECKOUT), ("sandbox", "./.github/actions/sandbox"), ("folders", None), ("gather", None),
-              ("remove", None), ("write", None), ("after", None), ("wipe", None), ("deep", None), ("search", None), ("copy", None),
+              ("graphify", None), ("code-map", None), ("remove", None), ("write", None), ("after", None), ("wipe", None), ("deep", None), ("search", None), ("copy", None),
               ("answer", None), ("upload", UPLOAD), ("Say what happened", None), ("Remove what the sandbox wrote", None)],
     "act": [("download", DOWNLOAD), ("Check out the scripts", CHECKOUT), ("Post and save", None)],
 }
@@ -226,7 +227,7 @@ def test_the_jobs_limit_cuts_no_step_off(job):
 
 def test_only_the_token_step_and_the_download_may_fail():
     assert {key(s): s["continue-on-error"] for job in ORDER for s in steps(job) if "continue-on-error" in s} == {
-        "write": True, "download": "${{ needs.write.result != 'success' }}"}
+        "graphify": True, "code-map": True, "write": True, "download": "${{ needs.write.result != 'success' }}"}
 
 
 # ---- secrets, tokens, inputs ----
@@ -402,7 +403,8 @@ def test_the_act_job():
 def test_only_this_is_removed_at_the_end():
     s = steps("write")[-1]
     assert s["if"] == "always()" and "env" not in s
-    assert s["run"].strip() == 'sudo rm -rf "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$GATHERED" "$BOT_ANSWER" /tmp/gh-aw "$RUNNER_TEMP/copilot.tgz"'
+    assert s["run"].replace("\\\n", " ").split() == ['sudo', 'rm', '-rf', '"$BOT_BOX"', '"$BOT_HOME"', '"$BOT_OUT"', '"$BOT_LOGS"', '"$GATHERED"', '"$BOT_ANSWER"',
+                                                     '/tmp/gh-aw', '"$RUNNER_TEMP/copilot.tgz"', '"$RUNNER_TEMP/code-map-venv"', '"$RUNNER_TEMP/code-map"']
 
 
 # ---- the conditions ----
@@ -522,9 +524,9 @@ def test_the_evaluator_refuses_what_it_doesnt_know(text):
         evaluate(text, {}, True, False)
 
 
-def play(job, broken=(), write="true", cancelled=None, result="success"):
+def play(job, broken=(), write="true", cancelled=None, result="success", code_map="on"):
     """Run a job's conditions: which step ended how, and whether the job is green. A step that's cancelled cancels the job."""
-    values, ended, ok, stopped = {"needs.write.result": result}, {}, True, False
+    values, ended, ok, stopped = {"needs.write.result": result, "vars.CODE_MAP": code_map}, {}, True, False
     for s in steps(job):
         name = key(s)
         if not evaluate(s.get("if", ""), values, ok, stopped):
@@ -544,7 +546,8 @@ def play(job, broken=(), write="true", cancelled=None, result="success"):
 
 
 NAMES = [name for name, _ in ORDER["write"]]
-BEFORE = NAMES[:NAMES.index("write")]
+MAP = ["graphify", "code-map"]
+BEFORE = [name for name in NAMES[:NAMES.index("write")] if name not in MAP]
 CLEAN = ["after", "wipe", "deep", "search"]
 
 
@@ -559,7 +562,26 @@ def test_nothing_fails():
 
 def test_nothing_left_to_write():
     ended, green = play("write", write="false")
-    assert green and {name for name, outcome in ended.items() if outcome == "skipped"} == {"remove", "write"}
+    assert green and {name for name, outcome in ended.items() if outcome == "skipped"} == {"graphify", "code-map", "remove", "write"}
+
+
+def test_the_code_map_is_made_after_gather_without_a_token_before_the_search():
+    assert [step("write", name) for name in ("Install graphify", "Map the code")] == code_map_steps(
+        "review", "vars.CODE_MAP == 'on' && steps.gather.outputs.write == 'true'")
+    names = [key(s) for s in steps("write")]
+    assert names.index("gather") < names.index("graphify") < names.index("code-map") < names.index("remove") < names.index("write")
+
+
+@pytest.mark.parametrize("code_map", ["", "off", "yes", "true"])
+def test_without_code_map_on_there_is_no_map_and_nothing_else_changes(code_map):
+    ended, green = play("write", code_map=code_map)
+    assert green and [n for n, outcome in ended.items() if outcome != "success"] == MAP and set(map(ended.get, MAP)) == {"skipped"}
+
+
+@pytest.mark.parametrize("how", [["graphify"], ["code-map"], ["graphify", "code-map"]], ids="-".join)
+def test_a_map_that_fails_changes_nothing_else(how):
+    ended, green = play("write", broken=how)
+    assert green and {n: o for n, o in ended.items() if n not in MAP} == {n: o for n, o in play("write")[0].items() if n not in MAP}
 
 
 @pytest.mark.parametrize("how", ["broken", "cancelled"])
@@ -683,7 +705,7 @@ RUNS = [(job, s["name"]) for job in ORDER for s in steps(job) if "run" in s] if 
 
 
 def test_there_are_scripts():
-    assert len(RUNS) == 14
+    assert len(RUNS) == 16
 
 
 def bash(text, tmp_path, **env):

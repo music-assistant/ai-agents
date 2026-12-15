@@ -15,6 +15,7 @@ sys.path.insert(0, str(HERE))
 import poll_replies as pr  # noqa: E402
 import support_router  # noqa: E402
 import test_respond_workflow as respond  # noqa: E402
+from test_code_map import code_map_steps  # noqa: E402
 
 linux = respond.linux
 CHECKOUT, UPLOAD, DOWNLOAD = respond.CHECKOUT, respond.UPLOAD, respond.DOWNLOAD
@@ -126,7 +127,7 @@ def test_the_jobs_have_nothing_unknown():
 
 ORDER = {
     "answer": [("check", None), ("checkout", CHECKOUT), ("sandbox", "./.github/actions/sandbox"), ("support", CHECKOUT), ("requests", None),
-               ("folders", None), ("gather", None), ("remove", None), ("write", None), ("after", None), ("wipe", None), ("deep", None),
+               ("folders", None), ("gather", None), ("graphify", None), ("code-map", None), ("remove", None), ("write", None), ("after", None), ("wipe", None), ("deep", None),
                ("search", None), ("copy", None), ("answer", None), ("upload", UPLOAD), ("Say what happened", None), ("Remove what the sandbox wrote", None)],
     "act": [("download", DOWNLOAD), ("Check out the scripts", CHECKOUT), ("post", None)],
     "replay": [("Check out replay scripts", CHECKOUT), ("Build the test runtime without server or issue data", None),
@@ -153,12 +154,12 @@ def test_every_step_has_a_limit_and_the_jobs_cuts_none_off(job):
     # The token step runs four models at most: 38 minutes of agent and two of sandbox
     assert all(type(s["timeout-minutes"]) is int and 0 < s["timeout-minutes"] <= (40 if key(s) == "write" else 12) for s in steps(job))
     assert sum(s["timeout-minutes"] for s in steps(job)) <= flow()["jobs"][job]["timeout-minutes"]
-    assert flow()["jobs"]["answer"]["timeout-minutes"] == 87
+    assert flow()["jobs"]["answer"]["timeout-minutes"] == 92
 
 
 def test_only_the_token_step_and_the_download_may_fail():
     assert {key(s): s["continue-on-error"] for job in ORDER for s in steps(job) if "continue-on-error" in s} == {
-        "write": True, "download": "${{ needs.answer.result != 'success' }}"}
+        "graphify": True, "code-map": True, "write": True, "download": "${{ needs.answer.result != 'success' }}"}
 
 
 # ---- tokens ----
@@ -248,13 +249,14 @@ def test_every_search_and_wipe_step_of_respond_is_here_in_the_same_order():
             mine = {**mine, "with": s["with"]}
         if key(s) == "Say what happened":
             def pairs(text):
-                return re.findall(r"(\w+)=\$\{\{ steps\.(\w+)\.outcome \}\}", text)
+                return re.findall(r"([\w-]+)=\$\{\{ steps\.([\w-]+)\.outcome \}\}", text)
             assert pairs(mine["env"]["OUTCOMES"]) == [*pairs(s["env"]["OUTCOMES"])[:3], ("support", "support"), ("requests", "requests"),
                                                       *pairs(s["env"]["OUTCOMES"])[3:]]
-            assert len(pairs(s["env"]["OUTCOMES"])) == len(s["env"]["OUTCOMES"].split()) // 3 == 14
+            assert len(pairs(s["env"]["OUTCOMES"])) == len(s["env"]["OUTCOMES"].split()) // 3 == 16
             mine = {**mine, "env": {**mine["env"], "OUTCOMES": s["env"]["OUTCOMES"]}}
         if key(s) == "Remove what the sandbox wrote":
-            assert mine["run"] == s["run"] + ' "$RUNNER_TEMP/support-venv"'
+            theirs_words, at = s["run"].replace("\\\n", " ").split(), s["run"].split().index('"$RUNNER_TEMP/copilot.tgz"') + 1
+            assert mine["run"].replace("\\\n", " ").split() == [*theirs_words[:at], '"$RUNNER_TEMP/support-venv"', *theirs_words[at:]]
             mine = {**mine, "run": s["run"]}
         assert mine == s, key(s)
     # The first three as well, and the checkout of this repo
@@ -449,16 +451,24 @@ def test_nothing_is_installed_as_root_or_into_the_systems_python():
     assert step("answer", "Install requests")["run"] == REQUESTS_RUN
     for path, text in runs():
         assert not re.search(r"break-system-packages|sudo[^\n]*pip|pip[^\n]*--user", text), path
-    assert [path for path, text in runs() if re.search(r"\bpip\b", text)] == [("jobs", "answer", "steps", "Install requests", "run")]
+    assert [path[-2] for path, text in runs() if re.search(r"\bpip\b", text)] == ["Install requests", "Install graphify"]
 
 
 def test_only_gather_runs_the_venvs_python_and_the_end_removes_it():
     assert {path[-2] for path, text in runs() if "support-venv" in text} == {"Install requests", "Gather what the writer reads", "Remove what the sandbox wrote"}
-    assert step("answer", "Remove what the sandbox wrote")["run"].rstrip("\n").endswith(' "$RUNNER_TEMP/support-venv"')
-    # Every other Python is the system's
+    assert ' "$RUNNER_TEMP/support-venv" ' in step("answer", "Remove what the sandbox wrote")["run"]
+    # Every other Python is the system's, but for graphify's own venv
     for path, text in runs():
-        if path[-2] not in ("Install requests", "Gather what the writer reads"):
-            assert not re.search(r"bin/python|venv", text.replace(' "$RUNNER_TEMP/support-venv"', "")), path
+        if path[-2] not in ("Install requests", "Gather what the writer reads", "Install graphify"):
+            assert not re.search(r"bin/python|venv", text.replace(' "$RUNNER_TEMP/support-venv"', "").replace("$RUNNER_TEMP/code-map-venv", "")), path
+
+
+def test_the_code_map_is_made_from_the_tracebacks_after_gather_without_a_token():
+    assert [step("answer", name) for name in ("Install graphify", "Map the code")] == code_map_steps(
+        "support", "vars.CODE_MAP == 'on' && steps.gather.outputs.write == 'true'")
+    # respond's, but for the mode
+    assert [{**respond.step("write", name), "run": respond.step("write", name)["run"].replace(" review ", " support ")}
+            for name in ("Install graphify", "Map the code")] == code_map_steps("support", "vars.CODE_MAP == 'on' && steps.gather.outputs.write == 'true'")
 
 
 def requirements():
