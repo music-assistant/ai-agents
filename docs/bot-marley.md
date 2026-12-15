@@ -190,6 +190,39 @@ The [daily sweep](../scripts/support_sweep.py) targets `waiting-for-user`, not
 muted issues or cases waiting on maintainers or the bot. See [SUPPORT.md](../SUPPORT.md)
 for handoffs, including hardware cases.
 
+### Optional offline regression
+
+`SUPPORT_REPLAY` is off unless set to `on` alongside `SUPPORT_ISSUES=on`.
+After a successful independent check and Act, only the exact prequeued
+end-of-item [plan](../scripts/support_answer.py) with a likely or certain
+code diagnosis can select a recipe. No issue text, commands, paths or
+answer artifact go to the new job. `replay_run` in the response log claims
+one run per retained request ID, including across router attempts. No retry.
+
+Open **Support → Offline regression** and download `support-replay-<run id>`
+within seven days. `result.json` identifies the issue, run, server `dev`
+commit, test hash and outcomes. `skipped` means the baseline passed; `failed`
+means no usable result for that stage (check the job for setup failures).
+Only `missing-stop` authorizes a candidate. `reproduced` means the symptom
+was observed without a passing candidate; `candidate-passed` requires the
+unchanged test plus the existing pause, cancellation and position tests.
+Review `test_prequeued_sleep.py` and `candidate.diff` against that SHA.
+This tests scheduling with a simulated clock, not audible playback or
+the reporter's installed version. Nothing pushes, merges, closes or replies.
+
+The job builds a Python image before checking out server. Each pytest pass
+gets a fresh non-root, networkless Docker container with read-only inputs,
+bounded memory, CPU, processes and time, no credentials and no host fallback.
+For an offline demonstration, prepare a clean `music-assistant/server`
+checkout at `fe3dab3abf2da09c43159f35c101ddeadc156868` (before
+music-assistant/server#8989) and build the runtime while connected. From
+this repository, in Bash:
+
+```bash
+docker build -t support-replay - < scripts/support-replay.Dockerfile
+REPLAY_SERVER=/path/to/server python -m pytest -q scripts/test_support_replay.py
+```
+
 ## Where to look when nothing happens
 
 Relay events accelerate discovery; scheduled scans are a fallback, not a

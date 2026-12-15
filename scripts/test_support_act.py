@@ -594,3 +594,36 @@ def test_main_checks_the_inputs_against_the_request(fake, monkeypatch, tmp_path)
     assert support_act.main() == 1 and fake.posted == []
     monkeypatch.setenv("ISSUE", "7")
     assert support_act.main() == 0 and len(replies(fake)) == 1 and entry(fake)["outcome"] == "done"
+
+
+def test_only_the_first_checked_answer_hands_over_a_recipe(fake, monkeypatch, tmp_path):
+    request = {k: v for k, v in asked().items() if k not in ("attempt", "last")}
+    (tmp_path / "gathered").write_text(json.dumps(gathered()))
+    answer = says(verdict="LIKELY_CAUSE", reproduce=support_act.SLEEP_PLAN)
+    (tmp_path / "result").write_text(json.dumps(ok(answer)))
+    output = tmp_path / "output"
+    for name, value in {"REQUEST": base64.b64encode(json.dumps(request).encode()).decode(), "ISSUE": "7", "REQUEST_ID": RID,
+                        "ATTEMPT": "1", "LAST": "false", "GATHERED": str(tmp_path / "gathered"), "RESULT": str(tmp_path / "result"),
+                        "BOT_TOKEN": "bot", "STATE_TOKEN": "state", "GITHUB_OUTPUT": str(output), "GITHUB_RUN_ID": "11"}.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.delenv("SUPPORT_REPLAY", raising=False)
+    assert support_act.main() == 0 and not output.exists() and "replay_run" not in entry(fake)
+    monkeypatch.setenv("SUPPORT_REPLAY", "on")
+    for run in ("12", "13"):
+        monkeypatch.setenv("GITHUB_RUN_ID", run)
+        assert support_act.main() == 0
+    assert output.read_text() == "recipe=prequeued-sleep\n"
+    assert entry(fake)["replay_run"] == "12" and len(replies(fake)) == 1
+    assert support_act.SLEEP_PLAN["steps"] not in json.dumps(entry(fake))
+
+
+@pytest.mark.parametrize("change,check", [
+    ({}, "hold"), ({"verdict": "NEEDS_HARDWARE_TEST"}, "post"), ({"confidence": "unsure"}, "post"),
+    ({"reproduce": {**support_act.SLEEP_PLAN, "steps": "run a reporter command"}}, "post"),
+    ({"reproduce": {**support_act.SLEEP_PLAN, "paths": ["../other"]}}, "post"),
+])
+def test_unsupported_answers_do_not_claim_a_run(fake, monkeypatch, change, check):
+    monkeypatch.setenv("SUPPORT_REPLAY", "on")
+    monkeypatch.setenv("GITHUB_RUN_ID", "12")
+    act(fake, ok(says(verdict="CONFIRMED_FROM_CODE", reproduce=support_act.SLEEP_PLAN) | change, check))
+    assert "replay_run" not in entry(fake)

@@ -81,7 +81,7 @@ def runs(document=None):
 def test_the_top_of_the_document():
     assert set(flow()) == {"name", "run-name", True, "permissions", "concurrency", "defaults", "jobs"}
     assert flow()["defaults"] == {"run": {"shell": "bash"}}
-    assert set(flow()["jobs"]) == {"answer", "act"}
+    assert set(flow()["jobs"]) == {"answer", "act", "replay"}
     assert flow()["concurrency"] == {"group": "support-${{ inputs.issue }}", "cancel-in-progress": False, "queue": "max"}
     assert flow()["jobs"]["act"]["concurrency"] == {"group": "support-act-${{ inputs.issue }}", "cancel-in-progress": False, "queue": "max"}
 
@@ -119,7 +119,7 @@ def test_only_dispatches_start_it_with_the_inputs_the_router_sends(monkeypatch):
 def test_the_jobs_have_nothing_unknown():
     answer, act = flow()["jobs"]["answer"], flow()["jobs"]["act"]
     assert set(answer) == {"name", "runs-on", "timeout-minutes", "permissions", "env", "steps"}
-    assert set(act) == {"name", "needs", "if", "runs-on", "timeout-minutes", "permissions", "concurrency", "steps"}
+    assert set(act) == {"name", "needs", "if", "runs-on", "timeout-minutes", "permissions", "concurrency", "steps", "outputs"}
     assert answer["runs-on"] == act["runs-on"] == "ubuntu-latest" and act["needs"] == "answer"
     assert answer["env"] == parsed("respond.yml")["jobs"]["write"]["env"]
 
@@ -128,7 +128,9 @@ ORDER = {
     "answer": [("check", None), ("checkout", CHECKOUT), ("sandbox", "./.github/actions/sandbox"), ("support", CHECKOUT), ("requests", None),
                ("folders", None), ("gather", None), ("remove", None), ("write", None), ("after", None), ("wipe", None), ("deep", None),
                ("search", None), ("copy", None), ("answer", None), ("upload", UPLOAD), ("Say what happened", None), ("Remove what the sandbox wrote", None)],
-    "act": [("download", DOWNLOAD), ("Check out the scripts", CHECKOUT), ("Post and save", None)],
+    "act": [("download", DOWNLOAD), ("Check out the scripts", CHECKOUT), ("post", None)],
+    "replay": [("Check out replay scripts", CHECKOUT), ("Build the test runtime without server or issue data", None),
+               ("Check out server", CHECKOUT), ("Replay the timer", None), ("Save evidence", UPLOAD)],
 }
 
 
@@ -193,9 +195,10 @@ def test_every_steps_env_is_the_one_listed():
         "copy": {"WRITE": "${{ steps.gather.outputs.write }}"},
         "Say what happened": {"OUTCOMES": outcomes, "STARTED": "${{ steps.check.outputs.at }}", "FOLDERS": "${{ steps.folders.outputs.at }}",
                               "REMOVED": "${{ steps.remove.outputs.at }}", "SEARCHED": "${{ steps.after.outputs.at }}"},
-        "Post and save": {**GIVEN, "GATHERED": there % "gathered.json", "RESULT": there % "result.json", "BOT_TOKEN": "${{ secrets.BOT_GITHUB_TOKEN }}",
-                          "STATE_TOKEN": "${{ github.token }}", "ALARM_WEBHOOK_URL": "${{ secrets.ALARM_WEBHOOK_URL }}",
-                          "SUPPORT_ISSUES": "${{ vars.SUPPORT_ISSUES }}"},
+        "post": {**GIVEN, "GATHERED": there % "gathered.json", "RESULT": there % "result.json", "BOT_TOKEN": "${{ secrets.BOT_GITHUB_TOKEN }}",
+                 "STATE_TOKEN": "${{ github.token }}", "ALARM_WEBHOOK_URL": "${{ secrets.ALARM_WEBHOOK_URL }}",
+                 "SUPPORT_ISSUES": "${{ vars.SUPPORT_ISSUES }}", "SUPPORT_REPLAY": "${{ vars.SUPPORT_REPLAY }}"},
+        "Replay the timer": {"ISSUE": GIVEN["ISSUE"]},
     }
     assert {key(s): s.get("env", {}) for job in ORDER for s in steps(job)} == {name: envs.get(name, {}) for job in ORDER for name, _ in ORDER[job]}
     # The name's own place is its mapping's
@@ -274,11 +277,12 @@ def test_no_issue_text_or_model_output_reaches_a_run_step_through_expressions():
     names = {("run-name", "request_id"), ("run-name", "attempt"), ("concurrency/group", "issue"), ("act/concurrency/group", "issue"),
              ("answer/Hand over the answer/with/name", "request_id"), ("answer/Hand over the answer/with/name", "attempt"),
              ("act/Get what was written/with/name", "request_id"), ("act/Get what was written/with/name", "attempt")}
-    assert found == env | names | {("answer/Gather what the writer reads/env/REQUEST", "request")}
+    assert found == env | names | {("answer/Gather what the writer reads/env/REQUEST", "request"), ("replay/Replay the timer/env/ISSUE", "issue")}
     assert not places(r"github\s*\.\s*event")
     # Of the steps' outputs only gather's word, the times, the image's tag and the outcomes are read
     outputs = {m for _, text in respond.strings(flow()) for m in re.findall(r"steps\.([\w-]+)\.outputs\.([\w-]+)", text)}
-    assert outputs == {("gather", "write"), ("check", "at"), ("folders", "at"), ("remove", "at"), ("after", "at"), ("sandbox", "image-tag")}
+    assert outputs == {("gather", "write"), ("check", "at"), ("folders", "at"), ("remove", "at"), ("after", "at"), ("sandbox", "image-tag"),
+                       ("post", "recipe")}
 
 
 def test_the_scripts_run_by_the_jobs():
@@ -295,11 +299,25 @@ def test_the_artifact():
 
 def test_the_act_job_is_responds_but_for_its_group_permissions_and_script():
     theirs, ours = parsed("respond.yml")["jobs"]["act"], flow()["jobs"]["act"]
-    assert {k: v for k, v in ours.items() if k not in ("needs", "permissions", "concurrency", "steps")} == {
+    assert {k: v for k, v in ours.items() if k not in ("needs", "permissions", "concurrency", "steps", "outputs")} == {
         k: v for k, v in theirs.items() if k not in ("needs", "permissions", "concurrency", "steps")}
     download, checkout, _ = steps("act")
     assert {**download, "with": {}, "continue-on-error": ""} == {**theirs["steps"][0], "with": {}, "continue-on-error": ""}
     assert checkout == theirs["steps"][1]
+
+
+def test_replay_receives_only_the_recipe_after_act_on_a_fresh_read_only_runner():
+    job = flow()["jobs"]["replay"]
+    assert flow()["jobs"]["act"]["outputs"] == {"recipe": "${{ steps.post.outputs.recipe }}"}
+    assert job["needs"] == "act" and job["runs-on"] == "ubuntu-latest" and job["permissions"] == {"contents": "read"}
+    assert " ".join(job["if"].split()) == ("vars.SUPPORT_REPLAY == 'on' && needs.act.outputs.recipe == 'prequeued-sleep' "
+                                         "&& github.ref == 'refs/heads/main' && github.run_attempt == 1")
+    scripts, build, server, run, upload = job["steps"]
+    assert scripts["with"]["persist-credentials"] is False
+    assert build["run"] == "docker build -t support-replay - < scripts/support-replay.Dockerfile"
+    assert server["with"] == {"repository": "music-assistant/server", "ref": "dev", "path": "server", "persist-credentials": False}
+    assert run["run"] == "python3 -I scripts/support_replay.py"
+    assert upload["if"] == "always()" and upload["with"]["path"] == "evidence" and upload["with"]["retention-days"] == 7
 
 
 # ---- the checks of the actor, the ref and the run ----

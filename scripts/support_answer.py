@@ -10,6 +10,8 @@ CONFIDENCES = ("certain", "likely", "unsure")
 STATES = ("needs-attention", "waiting-for-user")
 WAITING = ("reporter", "team", "marley", "release")
 CHECKS = ("post", "revise", "hold")
+SLEEP_PLAN = {"steps": "Arm end-of-item sleep with the next item prequeued",
+              "evidence": "The next item starts before the stop", "paths": ["music_assistant/controllers/player_queues/sleep_timer.py"]}
 MAX_TEXT = 4000
 MAX_LINE = 300
 MAX_CAUSE = 1000

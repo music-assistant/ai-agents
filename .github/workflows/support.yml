@@ -3,7 +3,7 @@
 # came out, posts it as Bot-MArley, sets the labels and the status, and saves the entry, and runs no model. It runs whatever
 # became of `answer`, and counts a missing answer as a failed run, not as the writer's. No text of people and none of the model
 # gets into a log, a name or a shell. The request, which is numbers, logins, comment IDs and fixed words, does get into the
-# log, as an input. A run is never run again: the router starts another attempt. Both jobs are respond.yml's, step for step.
+# log, as an input. A run is never run again: the router starts another attempt. Only a fixed recipe name can reach replay.
 
 name: Support
 run-name: Support ${{ inputs.request_id }} attempt ${{ inputs.attempt }}
@@ -290,6 +290,8 @@ jobs:
   act:
     name: Act
     needs: answer
+    outputs:
+      recipe: ${{ steps.post.outputs.recipe }}
     if: >-
       ${{ always() && github.ref == 'refs/heads/main'
       && contains(fromJSON('["github-actions[bot]", "Bot-MArley"]'), github.actor)
@@ -327,6 +329,7 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Post and save
+        id: post
         timeout-minutes: 3
         env:
           ISSUE: ${{ inputs.issue }}
@@ -340,4 +343,52 @@ jobs:
           STATE_TOKEN: ${{ github.token }}
           ALARM_WEBHOOK_URL: ${{ secrets.ALARM_WEBHOOK_URL }}
           SUPPORT_ISSUES: ${{ vars.SUPPORT_ISSUES }}
+          SUPPORT_REPLAY: ${{ vars.SUPPORT_REPLAY }}
         run: python3 -I scripts/support_act.py
+
+  replay:
+    name: Offline regression
+    needs: act
+    if: >-
+      vars.SUPPORT_REPLAY == 'on' && needs.act.outputs.recipe == 'prequeued-sleep'
+      && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out replay scripts
+        timeout-minutes: 1
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+
+      - name: Build the test runtime without server or issue data
+        timeout-minutes: 5
+        run: docker build -t support-replay - < scripts/support-replay.Dockerfile
+
+      - name: Check out server
+        timeout-minutes: 2
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: music-assistant/server
+          ref: dev
+          path: server
+          persist-credentials: false
+
+      - name: Replay the timer
+        timeout-minutes: 5
+        env:
+          ISSUE: ${{ inputs.issue }}
+        run: python3 -I scripts/support_replay.py
+
+      - name: Save evidence
+        if: always()
+        timeout-minutes: 1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: support-replay-${{ github.run_id }}
+          path: evidence
+          retention-days: 7
+          if-no-files-found: error

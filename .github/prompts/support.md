@@ -48,7 +48,7 @@ Roles are `maintainer` (anyone in the Maintainers list), `reporter` (who opened 
 - A duplicate is an earlier issue in `related.md` with the same cause, not only the same symptom; not a discussion. Name it by its number and link. It's labelled, not closed: the reporter can say theirs is different.
 - When only the reporter's device can show what's wrong, or whether a fix works, ask for the exact steps on that device. Reading code doesn't replace a test on the device.
 - `ping_codeowners`: true when a codeowner in `provider.md` should look at a bug in their provider; then mention them by handle in the reply.
-- `reproduce`: for a bug worth reproducing later, the reporter's steps, the evidence a test could be built from, and the paths you suspect; else null. Nothing runs it now: never mention it in the reply.
+- `reproduce`: for a bug worth reproducing later, the reporter's steps, the evidence a test could be built from, and the paths you suspect; else null. Never mention it in the reply. For the offline queue case only, if the code and report show that the player already holds the next item and the end-of-item timer lets it start, use exactly `{"steps":"Arm end-of-item sleep with the next item prequeued","evidence":"The next item starts before the stop","paths":["music_assistant/controllers/player_queues/sleep_timer.py"]}`. Do not use this for a hardware diagnosis.
 
 ## A maintainer in the thread
 
