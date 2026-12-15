@@ -6,31 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "toggleFavorite builds the new list from favoritesPref when the user clicks. The queued write only applies its change when its turn comes. If the user stars a third preset while the first save is still in flight, the second queued list is built from stale preferences and overwrites the earlier pick, so a favorite is lost. This needs a slow round trip and quick clicks, so it is a real problem but not critical.",
-    "file": "src/views/settings/VisualizerConfig.vue",
-    "line": 439
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The touch sheet is modal, and the fixed-preset picker sits outside it, so the preview and 'Use previewed' are never on screen at the same time. 'Use previewed' still points at the last preset the user clicked. The only effect is that the preview reseeds when the sheet is reopened, which is cosmetic.",
-    "file": "src/components/PresetCurator.vue",
-    "line": 111
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Stored favorites missing from the library can't be unstarred anymore, but availableFavorites filters them out everywhere they are used, so they do no harm.",
+    "reason": "toggleFavorite computes the new list from favoritesPref.value when it is clicked, but setUserPreference only merges it in when its turn in the write queue comes (userPreferences.ts:89-125). If a star is clicked while an earlier preference write is still waiting, it uses a stale list and overwrites a star added just before it. This is real, but it only happens when several stars are clicked within one round trip, so it is a problem rather than a critical. Fix: do the toggle inside updateUserPreferences against `current`, the way setItemsListingPreferences does.",
     "file": "src/views/settings/VisualizerConfig.vue",
     "line": 436
    },
@@ -40,17 +20,37 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The width and wrapping change is on the same dropdown that gets the new long 'Use previewed' entry. It belongs to this feature.",
+    "reason": "The fixed-preset entry names the preset explicitly ('Use previewed: <name>'). The sheet is closed when the dropdown is used, so no other preview is visible, and choosing the entry sets exactly the named preset. Nothing misleading happens in normal use.",
+    "file": "src/components/PresetCurator.vue",
+    "line": 103
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The Favorites card with its remove buttons is gone, and the curator only lists names from presetNames, so a stored favorite that is no longer in the library can't be removed. Every reader filters it out through availableFavorites, so the only effect is a leftover entry.",
+    "file": "src/helpers/visualizer/presetLibrary.ts",
+    "line": 79
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The width and wrapping change is part of this feature: it keeps the new long 'Use previewed' entry and long preset names inside the trigger width. It isn't an unrelated change.",
     "file": "src/views/settings/VisualizerConfig.vue",
     "line": 230
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The six-line header explains decisions that aren't obvious from the code, such as using one engine to avoid WebGL context eviction. That is the kind of comment the standard asks for.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The header comment explains internals, such as WebGL context eviction and the synthetic palette, and inline comments repeat some of it. This is a style point.",
     "file": "src/components/PresetPreviewCanvas.vue",
     "line": 1
    },
@@ -60,7 +60,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The view is about 440 lines, a little past the 300 to 400 line guideline in the repository standards.",
+    "reason": "The view is about 440 lines, above the 300\u2013400 line guidance in the repo standards. Most of it is template markup, and pulling the Presets card into its own component is optional.",
     "file": "src/views/settings/VisualizerConfig.vue",
     "line": null
    }
@@ -68,23 +68,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Is the PR ready for review?",
-    "raised_by": [
-     "issue-6085956094"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Code review is deferred to @stvncode's judgement.",
-    "raised_by": [
-     "issue-7190226499"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Pause the preview's render loop while the canvas is scrolled out of view.",
+    "point": "Pause the preview's render loop when the canvas is scrolled out of view.",
     "raised_by": [
      "pullreview-5922972718",
      "review-4588018729"
@@ -96,7 +80,7 @@
     "status": "addressed"
    },
    {
-    "point": "Fix the VisualizerConfig test that fails after merging main (the presetLibrary mock lacks sortFavoritesFirst).",
+    "point": "Fix tests/views/VisualizerConfig.test.ts, which fails after merging main because its presetLibrary mock has no sortFavoritesFirst.",
     "raised_by": [
      "pullreview-5966515244"
     ],
@@ -112,13 +96,13 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @jozefKruszynski! This adds a MilkDrop favorites curator to the visualizer settings. It has a live preview driven by a synthetic beat and recoloured through the user's palette, next to a searchable preset list sorted with favorites first. The curator is built into the page on desktop and opens in a bottom sheet on touch devices. The fixed-preset picker also gets a \"Use previewed\" entry. It's well put together and the preview's lifecycle is handled carefully. One thing needs fixing before merge.\n\n**Requested changes**\n\n1. [PROBLEM] Starring several presets quickly can lose a favorite (`src/views/settings/VisualizerConfig.vue:436-441`). `toggleFavorite` builds the new list from `favoritesPref` at click time, but the preference queue only applies a write when its turn comes. If you star a third preset while the first save is still in flight, the second queued list is built from stale preferences, and the third write then overwrites the second pick. Please do the toggle inside `updateUserPreferences`, using the preferences as they are when the write runs.",
+  "verdict": "almost-ready",
+  "review": "Thanks @jozefKruszynski! This adds a MilkDrop preset curator to the visualizer settings. It has a live preview driven by a synthetic beat and recoloured through the user's palette settings, next to a searchable, favorites-first preset list. On desktop it sits in the Presets card, and on touch devices it opens in a bottom sheet. The fixed-preset picker also gets a \"Use previewed\" entry. The preview's lifecycle is handled carefully and the tests are good. One small thing is left.\n\n**Requested changes**\n\n1. [PROBLEM] `toggleFavorite` (`src/views/settings/VisualizerConfig.vue:436`) builds the new favorites list from `favoritesPref.value` when the star is clicked. The write then waits in the preference queue and is merged over whatever the preferences are when its turn comes. If someone stars presets quickly while an earlier write is still queued, a later click can use a stale list and drop a star added just before it. Doing the toggle inside `updateUserPreferences` against `current` fixes this, the same way `setItemsListingPreferences` already does.",
   "inline": [
    {
     "file": "src/views/settings/VisualizerConfig.vue",
-    "line": 439,
-    "body": "[PROBLEM] This list is built from `favoritesPref` at click time, but the write is queued. Starring a third preset while an earlier save is in flight builds on stale preferences and drops the previous pick. Toggling inside the queued change fixes it:\n\n```ts\nconst toggleFavorite = (name: string) => {\n  void updateUserPreferences((current) => ({\n    ...current,\n    visualizer_favorites: toggleFavoriteName(\n      (current.visualizer_favorites as string[] | undefined) ?? [],\n      name,\n    ),\n  }));\n};\n```",
+    "line": 436,
+    "body": "[PROBLEM] The list is computed from `favoritesPref.value` before the write takes its turn in the preference queue. When several stars are clicked while a write is still queued, a later one can overwrite an earlier one. Could you do the toggle against the preferences as they are when the write runs? For example:\n\n```ts\nconst toggleFavorite = (name: string) => {\n  void updateUserPreferences((current) => ({\n    ...current,\n    visualizer_favorites: toggleFavoriteName(\n      (current.visualizer_favorites as string[] | undefined) ?? [],\n      name,\n    ),\n  }));\n};\n```\n\n`updateUserPreferences` is exported from `@/composables/userPreferences`, next to `useUserPreferences`.",
     "suggestion": null
    }
   ],
@@ -136,9 +120,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: quick starring can lose a favorite because the toggle is computed before its queued write runs. Everything else is minor or rejected, and there is no spec."
+  "summary": "Adds a MilkDrop favorites curator with a live preview to the visualizer settings. One problem is left: a race in toggleFavorite can drop stars clicked in quick succession."
  },
- "request_id": "frontend-2615-push-00f64936acb9",
- "seconds": 84.013066761,
- "credits": 40.98874
+ "request_id": "frontend-2615-refresh-00f64936acb9-2612151647",
+ "seconds": 104.034250023,
+ "credits": 52.81374
 }
