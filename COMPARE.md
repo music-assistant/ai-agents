@@ -1,4 +1,4 @@
-# Compare, 2026-12-15 13:22 UTC
+# Compare, 2026-12-15 14:23 UTC
 
 - PRs compared: 60
 - Carried over: 4
@@ -131,7 +131,7 @@
 | server#8925 | badges | first-time contributor, needs maintainer approval, reviewed on Actions | - |
 | server#8926 | badges | first-time contributor | - |
 | server#8991 | badges | reviewed on Actions | - |
-| server#9015 | badges | S, description checklist not ticked (pr-checks bot), reviewed on Actions | - |
+| server#9015 | badges | S, description checklist not ticked (pr-checks bot), reply on Lokalise thread by remon1496 (not a maintainer), reviewed on Actions | - |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -255,3 +255,4 @@
 - server#9006
 - server#9007
 - server#9014
+- server#9016
