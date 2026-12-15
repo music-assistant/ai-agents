@@ -1,9 +1,9 @@
-# Compare, 2026-12-15 05:23 UTC
+# Compare, 2026-12-15 06:32 UTC
 
 - PRs compared: 64
 - Carried over: 4
-- Verdicts agreeing: 40, differing: 20
-- Statuses agreeing: 35, differing: 25
+- Verdicts agreeing: 39, differing: 21
+- Statuses agreeing: 34, differing: 26
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -11,6 +11,10 @@
 | aioslimproto#644 | status | needs maintainer attention | waiting for author |
 | aioslimproto#644 | attention_since | 2026-12-14T10:29:09Z | - |
 | aioslimproto#644 | badges | M, needs maintainer approval: first-time contributor, reviewed on Actions | - |
+| aiosonos#215 | verdict | ready to merge | - |
+| aiosonos#215 | status | needs maintainer attention | - |
+| aiosonos#215 | reviewed_head_sha | 6e894eb4f88b0758adb155341d9937dbd7e8cc7b | - |
+| aiosonos#215 | attention_since | 2026-12-14T20:20:50Z | - |
 | aiosonos#215 | badges | approved by Bot-MArley, maintainer merges, reviewed on Actions | - |
 | frontend#2615 | verdict | ready to merge | not ready yet |
 | frontend#2615 | status | needs maintainer attention | waiting for author |
@@ -261,3 +265,4 @@
 - server#9005
 - server#9006
 - server#9007
+- server#9012
