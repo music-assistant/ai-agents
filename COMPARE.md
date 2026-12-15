@@ -1,9 +1,9 @@
-# Compare, 2026-12-15 02:27 UTC
+# Compare, 2026-12-15 03:25 UTC
 
-- PRs compared: 62
+- PRs compared: 64
 - Carried over: 4
-- Verdicts agreeing: 38, differing: 20
-- Statuses agreeing: 34, differing: 24
+- Verdicts agreeing: 40, differing: 20
+- Statuses agreeing: 35, differing: 25
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -12,6 +12,7 @@
 | aioslimproto#644 | attention_since | 2026-12-14T10:29:09Z | - |
 | aioslimproto#644 | badges | M, needs maintainer approval: first-time contributor, reviewed on Actions | - |
 | aiosonos#215 | badges | approved by Bot-MArley, maintainer merges, reviewed on Actions | - |
+| desktop-app#287 | badges | maintainer merges | - |
 | frontend#2615 | verdict | ready to merge | not ready yet |
 | frontend#2615 | status | needs maintainer attention | waiting for author |
 | frontend#2615 | attention_since | 2026-11-19T05:19:47Z | - |
@@ -42,6 +43,9 @@
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | 2026-12-14T16:21:50Z |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
 | frontend#3640 | badges | approved before latest changes, reviewed on Actions | - |
+| frontend#3644 | status | needs maintainer attention | waiting for author |
+| frontend#3644 | attention_since | 2026-12-15T02:48:45Z | - |
+| frontend#3644 | badges | fix in Lokalise | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | 2026-12-14T21:30:01Z |
 | mobile-app#1565 | badges | CI compile failing, iOS test pending, reviewed on Actions | - |
@@ -149,7 +153,6 @@
 
 ## Only here
 
-- desktop-app#287
 - frontend#3369
 - frontend#3616
 - frontend#3622
@@ -157,7 +160,6 @@
 - frontend#3638
 - frontend#3642
 - frontend#3643
-- frontend#3644
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -257,4 +259,4 @@
 - server#9005
 - server#9006
 - server#9007
-- server#9010
+- server#9011
