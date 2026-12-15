@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This is real but unlikely. `groupPlayer` comes from `players.byId`, and `players` now includes unreachable players, so the group settings stay open if that player goes offline while they are shown. Before, they closed and the list came back. This only happens if the player drops off at that exact moment, and the server drops any command sent to it, so nothing breaks. An easy hardening is `players.byId(it)?.takeIf { p -> p.player.isSelectable }`.",
+    "reason": "True that `players.byId` now finds an unavailable player, so group settings that are already open stay open if it goes offline. But this only happens if the player drops while the group view is open. The Group button is hidden for such rows (SelectPlayerSheet.kt:480), and the server drops those commands, so nothing breaks in normal use.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/SelectPlayerSheet.kt",
     "line": 149
    }
@@ -18,15 +18,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Hide the group button on unreachable rows, because the server drops their set_members and volume commands.",
-    "raised_by": [
-     "issue-7716738487"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Add an assertion to the unavailable-player test that the group button is not shown.",
+    "point": "Hide the group button for an unreachable player row too, and assert it in the unavailable-player test.",
     "raised_by": [
      "issue-7716738487"
     ],
@@ -40,7 +32,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This review covers the changes since the last one. The Players list shows unreachable players again, dimmed and marked \"Unavailable\", and \"Hide unavailable\" works again. The pager stays the same. Since the last review, unreachable rows also hide the group button (`SelectPlayerSheet.kt:480`), and the test now checks that only the selected row has one. That covers the open point from the last review. @formatBCE should confirm it, because they raised it.\n\n**Requested changes**\n\nNothing new. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This brings unreachable players back into the Players list, dimmed and marked \"Unavailable\", so the \"Hide unavailable\" option works again. The pager is unchanged: `pageable` is now the selectable part of the new `listable`, and the result is the same as before. Unreachable rows show no play/pause or group button, and the new tests cover the list, the toggle and the hidden buttons.\n\n**Requested changes**\n\nNothing new. The latest commit fixes formatBCE's point about the group button on unreachable rows, but formatBCE still needs to confirm it. After that, it looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -56,9 +48,9 @@
     "draft": null
    }
   },
-  "summary": "The bug fix brings unreachable players back into the Players list. The group-button point is now fixed in the code and waits for the maintainer who raised it to confirm. There are no new requested changes."
+  "summary": "Bug fix that restores unavailable players in the Players list. Nothing new to request; one maintainer point is fixed in code and waits for that maintainer to confirm."
  },
- "request_id": "mobile-app-1566-push-1a593e4c20a4",
- "seconds": 30.72919024699999,
- "credits": 23.29298
+ "request_id": "mobile-app-1566-refresh-1a593e4c20a4-2612152011",
+ "seconds": 49.26035414500001,
+ "credits": 30.5061
 }
