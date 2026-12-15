@@ -8,9 +8,9 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "True that a per-file processing error does not mark the scan incomplete, so the migration flag is set anyway. The two earlier one-time migrations use the same pattern, the damage is limited to chapter order of that one book, and users can force all files to be read again.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Needs a one-off error on one book during the single migration sync. That is a rare edge case and follows the same pattern as the existing one-time reparses (multi-book, chapter folders). The error is logged and reported, and the user can still trigger a reread of all files.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 943
    },
@@ -18,9 +18,9 @@
     "ids": [
      "A2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The extra sort only runs during the one-time migration sync and only on the file names of each folder, cheap next to the folder-signature work already done synchronously in the same loop; no plausible noticeable stall.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Sorting the file names of each folder is cheap next to the per-folder signature work this loop already does. It only runs on the one migration sync, so it can't realistically stall playback.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 1893
    },
@@ -32,7 +32,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The untagged-file log still says 'using alphabetical order' and sort_method is labelled 'alphabetical', while the files now sort naturally by the numbers in their names.",
+    "reason": "The info log still says 'using alphabetical order' and the sort_method label is still 'alphabetical', but the files now sort by the numbers in their names. Only log wording is affected.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 4782
    }
@@ -45,7 +45,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This makes Local files audiobooks that take their chapter order from file names sort the numbers numerically (Part 2 before Part 10), matching the browse view. It moves the natural sort key into a shared helper and adds a one-time sync that reads again only the unchanged folders whose order changes. The migration follows the same pattern as the earlier one-time reparses, and the new tests cover untagged files, restarting track numbers and the one-time reorder.\n\n**Requested changes**\n\nNone, this looks good. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When a Local files audiobook takes its chapter order from the file names, the numbers in those names now sort numerically (Part 2 before Part 10), the same as the browse view. The natural sort key moves into a shared helper. A one-time sync reads again only the unchanged folders whose order changes, following the same pattern as the earlier one-time reparses. Tests cover untagged files, track numbers that restart and the one-time reorder.\n\n**Requested changes**\n\nNone, this looks good. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -61,9 +61,9 @@
     "draft": null
    }
   },
-  "summary": "A focused bugfix with tests for natural chapter ordering and a one-time reorder of books already in the library. Only minor points remain, so no changes are requested."
+  "summary": "Fixes the chapter order of Local files audiobooks that are ordered by file name, with a one-time reorder of existing books. Only one minor point on log wording; nothing blocks it."
  },
- "request_id": "server-9024-issue-7751467580",
- "seconds": 40.99900150000002,
- "credits": 26.8405
+ "request_id": "server-9024-push-48095f333ef2",
+ "seconds": 36.66895413399999,
+ "credits": 24.9658
 }
