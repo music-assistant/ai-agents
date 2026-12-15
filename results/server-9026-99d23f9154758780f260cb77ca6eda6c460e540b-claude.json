@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "99d23f9154758780f260cb77ca6eda6c460e540b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2270,
+   "explanation": "A member that goes offline (power cut, reboot, Wi-Fi drop) also disappears from its leader's group_members. After the 2 s debounce, _drop_left_members removes it from the dynamic group for good, so it is missing from the next playback. The form step at line 1114 keeps offline members on purpose until they are back.",
+   "fix": "Skip a member that is not online (`member is None or not _is_online(member)`) when dropping, and add a scenario test for a member that goes offline."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new drop logic only runs for dynamic groups with a live sync leader and returns early otherwise. Static groups and other providers keep their old behaviour, and the only shared-code changes are a new read-only lock query and a docstring.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2230
+  },
+  {
+   "fact": "Announcements to a group member run under get_group_and_player_lock, so the group's lock is held during take_out_for_announcement. is_player_locked then skips that member's temporary removal, and the member is not dropped.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 209
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a dynamic group now permanently drops a member that only went offline, because a reboot or network drop looks the same as leaving the group on purpose. No schema-number changes are needed.",
+ "request_id": "server-9026-issue-7751636411",
+ "seconds": 123.72545924900001,
+ "credits": 65.45334
+}
