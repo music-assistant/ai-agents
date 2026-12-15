@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6f889cc21eb3dd26312016b2d60881a940cfb336",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 784,
+   "explanation": "`ATTR_SECTION_IDS` is new in this PR, and `_section_to_clip_item` only ever writes it as a JSON array. No released version wrote the comma-separated or plain format, so the fallback and its comment about 'earlier' values handle data that doesn't exist.",
+   "fix": "Parse the JSON array only, and treat anything else as no sections. A clip without sections is already replaced on the next pass."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every change is inside `music_assistant/providers/ai_radio/` and its tests. The removed `decided_next_item_ids` parameter of `_plan_sections` has one production caller, which no longer passes it, and the test callers in `test_runtime.py` never passed it.",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 497
+  },
+  {
+   "fact": "Nothing in `repo/` still reads the removed `PlannedSection.history_events`, `DJQueueState.decided_gap_ids` or `DJQueueState.songs_before_window`.",
+   "file": "music_assistant/providers/ai_radio/models.py",
+   "line": 74
+  },
+  {
+   "fact": "No `*SCHEMA_VERSION` constant changes, and the PR adds no API command and no database migration. The new clip data lives in the queue items' `extra_attributes` and the DJ JSON file.",
+   "file": "music_assistant/providers/ai_radio/constants.py",
+   "line": 163
+  }
+ ],
+ "unread": [],
+ "summary": "Each planning pass now rebuilds the upcoming breaks from the queue as it stands, and the hourly limit keeps holding after the queue is cleared or replaced. That was the earlier review's point, fixed in 5e249d182b. Only one optional cleanup is left: the section-ID parser has a fallback for a format no release ever wrote.",
+ "request_id": "server-9014-issue-7730516962",
+ "seconds": 459.65537408800003,
+ "credits": 194.63864
+}
