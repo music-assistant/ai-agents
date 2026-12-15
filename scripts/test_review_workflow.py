@@ -636,7 +636,7 @@ def test_a_step_before_the_token_that_fails_keeps_it_away(name, how):
 
 
 def test_the_code_map_is_made_after_gather_without_a_token_before_the_search():
-    assert [step("review", name) for name in MAP] == code_map_steps("review")
+    assert [step("review", name) for name in MAP] == code_map_steps("review", counts=' "$GATHERED"')
     names = [key(s) for s in steps("review")]
     assert names.index("gather") < names.index("graphify") < names.index("code-map") < names.index("remove") < names.index("legs")
 

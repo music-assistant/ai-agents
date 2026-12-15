@@ -76,6 +76,16 @@ def test_an_ok_grok_result_is_saved_with_its_findings():
     assert saved == {"status": "ok", "model": "grok-4.7", "head_sha": H, "findings": [F], "request_id": RID, "seconds": 3, "credits": 2.0}
 
 
+def test_the_tool_calls_and_what_gather_and_the_map_recorded_are_kept():
+    tools = {"view": 9, "grep": 4, "glob": 1, "other": 0}
+    gathered = {"mode": "full", "lines": 120, "code_map": {"symbols": 3, "bytes": 900, "seconds": 41}, "head": H}
+    saved = to_saved("sage", {"status": "ok", "seconds": 3, "credits": 2.0, "answer": [F], "tools": tools}, H, "m", RID, gathered)
+    assert (saved["tools"], saved["mode"], saved["lines"], saved["code_map"]) == (tools, "full", 120, {"symbols": 3, "bytes": 900, "seconds": 41})
+    assert "head" not in saved
+    unmapped = to_saved("judge", {"status": "timeout", "seconds": 300}, H, "m", RID, {"mode": "incremental", "lines": 8})
+    assert (unmapped["mode"], unmapped["lines"], unmapped["code_map"]) == ("incremental", 8, None) and "tools" not in unmapped
+
+
 def test_claude_keeps_its_whole_answer_and_the_judge_its_answer():
     saved = to_saved("claude", {"status": "ok", "seconds": 5, "credits": 9, "answer": CLAUDE}, H, "opus", RID)
     assert saved["status"] == "ok" and saved["summary"] == "One problem." and saved["findings"] == CLAUDE["findings"]

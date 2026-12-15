@@ -32,7 +32,7 @@ from review_answer import judge_errors, without_bad_triage  # noqa: E402
 
 REASON = re.compile(r"[a-z]{1,20}(-[a-z]{1,20}){0,2}")
 from review_gather import ACTIONS  # noqa: E402
-from sandbox_run import roles_of  # noqa: E402
+from sandbox_run import TOOLS, roles_of  # noqa: E402
 
 BRANCH = "gpt-results"
 TRIES = 5
@@ -109,9 +109,12 @@ def judge_wrong(answer, handed, gathered, raw_legs, letters):
 
 
 def kept(raw, status):
-    """What of a result is kept: its status, its numbers, its answer only when ok, of a crash only its error's name, and of an exit
-    only the sandbox's word for why."""
+    """What of a result is kept: its status, its numbers, its tool calls, its answer only when ok, of a crash only its error's name,
+    and of an exit only the sandbox's word for why."""
     result = {"status": status, "seconds": number(raw.get("seconds")), "credits": number(raw.get("credits"))}
+    tools = raw.get("tools")
+    if isinstance(tools, dict) and set(tools) == set(TOOLS) and all(type(calls) is int and number(calls) is not None for calls in tools.values()):
+        result["tools"] = tools
     if status == "ok":
         result["answer"] = raw["answer"]
     if status == "crash":

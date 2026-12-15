@@ -26,8 +26,9 @@ def result_path(repo, pr, head, part):
     return f"results/{repo}-{pr}-{head}{LEGS_SUFFIX[part]}.json"
 
 
-def to_saved(part, result, head, model, request_id):
-    """A review job's result for a part as its file: a part that isn't ok is "failed" with the job's status as its error."""
+def to_saved(part, result, head, model, request_id, gathered=None):
+    """A review job's result for a part as its file: a part that isn't ok is "failed" with the job's status as its error. With
+    gathered, it also keeps the review's mode, the lines it read and what code_map.py recorded, to compare runs by."""
     ok = result.get("status") == "ok"
     answer = result.get("answer") if ok else None
     saved = {"status": "ok" if ok else "failed", "model": model, "head_sha": head}
@@ -40,6 +41,10 @@ def to_saved(part, result, head, model, request_id):
     else:
         saved["findings"] = answer if ok else []
     saved.update(request_id=request_id, seconds=result.get("seconds"), credits=result.get("credits"))
+    if "tools" in result:
+        saved["tools"] = result["tools"]
+    if gathered is not None:
+        saved.update(mode=gathered.get("mode"), lines=gathered.get("lines"), code_map=gathered.get("code_map"))
     return saved
 
 

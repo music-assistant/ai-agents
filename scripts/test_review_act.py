@@ -470,6 +470,7 @@ def test_the_results_are_saved_with_their_models_and_the_request(gh):
     assert saved[f"results/server-1-{H}.json"]["model"] == "grok-x" and saved[f"results/server-1-{H}-sage.json"]["model"] == "sage-x"
     assert saved[f"results/server-1-{H}-claude.json"]["model"] == "opus-x" and saved[f"results/server-1-{H}-judge.json"]["model"] == "opus-w"
     assert {value["request_id"] for value in saved.values() if "model" in value} == {RID}
+    assert {(value["mode"], value["lines"], value["code_map"]) for value in saved.values() if "model" in value} == {("full", 12, None)}
 
 
 def test_a_reused_or_forced_out_leg_isnt_saved_again(gh):

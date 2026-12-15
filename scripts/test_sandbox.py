@@ -620,10 +620,28 @@ def test_what_the_cli_left_running_is_ended(fake_cli):
 def test_a_result_is_kept_whole(fake_cli):
     fake_cli.answers = [{"text": '{"answers": []}', "nano": 12500000000}]
     result = fake_cli.run(no_shape)
-    assert set(result) == {"status", "answer", "seconds", "credits"}
+    assert set(result) == {"status", "answer", "seconds", "credits", "tools"}
     assert json.loads((fake_cli.out / "result.json").read_text()) == result
-    assert result["credits"] == 12.5 and result["seconds"] > 0
+    assert result["credits"] == 12.5 and result["seconds"] > 0 and result["tools"] == {"view": 0, "grep": 0, "glob": 0, "other": 0}
     assert sorted(path.name for path in fake_cli.out.iterdir()) == ["result.json", "run1"]
+
+
+def call(tool, number):
+    return {"type": "tool.execution_start", "data": {"toolCallId": f"c{number}", "toolName": tool}}
+
+
+@linux
+def test_the_tool_calls_of_both_runs_are_counted_each_once(fake_cli):
+    first = [call("grep", 1), call("grep", 1), call("view", 2), call("task", 3), {"type": "tool.execution_complete", "data": {"toolCallId": "c1"}}]
+    fake_cli.answers = [{"text": "no json", "events": first}, {"text": '{"answers": []}', "events": [call("grep", 4), call("glob", 5)]}]
+    assert fake_cli.run(no_shape)["tools"] == {"view": 1, "grep": 2, "glob": 1, "other": 1}
+
+
+def test_a_call_in_the_output_and_in_the_session_log_counts_once(tmp_path):
+    (tmp_path / "stdout.jsonl").write_text("\n".join(json.dumps(e) for e in [call("view", 1), call("grep", 2)]) + "\nnot json\n")
+    (tmp_path / "events-x.jsonl").write_text(json.dumps(call("grep", 2)) + "\n" + json.dumps(call("glob", 3)) + "\n")
+    assert sandbox_run.tools_of(tmp_path) == {"view": 1, "grep": 1, "glob": 1, "other": 0}
+    assert sandbox_run.tools_of(tmp_path / "none") == {"view": 0, "grep": 0, "glob": 0, "other": 0}
 
 
 @linux

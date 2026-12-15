@@ -334,6 +334,32 @@ def test_main_prints_fixed_words_only(review_box, tmp_path, monkeypatch, capsys)
     (review_box / "log.md").write_text('File "/x/music_assistant/a.py", line 1, in f\n')
     assert code_map.main(["support", "graphify", str(work)]) == 0 and capsys.readouterr() == ("code map: none (broken)\n", "")
     assert code_map.main(["map"]) == 2
+    assert code_map.main(["review", "graphify", str(work), "counts", "more"]) == 2
+
+
+@pytest.mark.parametrize("done, recorded", [((3, 900), {"symbols": 3, "bytes": 900, "seconds": 41}), ("graphify-failed", {"none": "graphify-failed", "seconds": 41})],
+                         ids=["map", "none"])
+def test_the_counts_go_into_the_given_record(tmp_path, monkeypatch, capsys, done, recorded):
+    record = tmp_path / "gathered.json"
+    record.write_text(json.dumps({"mode": "full", "lines": 12}))
+    monkeypatch.setenv("BOT_BOX", str(tmp_path / "box"))
+    monkeypatch.setattr(code_map, "build", lambda *args: done)
+    clock = iter([100.0, 141.2])
+    monkeypatch.setattr(code_map.time, "monotonic", lambda: next(clock))
+    assert code_map.main(["review", "graphify", str(tmp_path / "work"), str(record)]) == 0
+    assert json.loads(record.read_text()) == {"mode": "full", "lines": 12, "code_map": recorded}
+    capsys.readouterr()
+
+
+@pytest.mark.parametrize("text", [None, "not json", "[1]"], ids=["missing", "not-json", "not-object"])
+def test_a_record_that_isnt_an_object_is_left_alone(tmp_path, monkeypatch, capsys, text):
+    record = tmp_path / "gathered.json"
+    if text is not None:
+        record.write_text(text)
+    monkeypatch.setenv("BOT_BOX", str(tmp_path / "box"))
+    assert code_map.main(["review", "graphify", str(tmp_path / "work"), str(record)]) == 0
+    assert capsys.readouterr().out == "code map: none (no-input)\n"
+    assert (record.read_text() if record.exists() else None) == text
 
 
 def test_the_copy_leaves_a_graph_the_pr_brought_behind(review_box, tmp_path, monkeypatch):
@@ -402,11 +428,11 @@ INSTALL = """python3 -m venv "$RUNNER_TEMP/code-map-venv"
 """
 
 
-def code_map_steps(mode, condition="vars.CODE_MAP == 'on'"):
+def code_map_steps(mode, condition="vars.CODE_MAP == 'on'", counts=""):
     """The two steps of a workflow with a box, as its tests expect them: no env, so no token, and neither can fail the job."""
     return [{"name": "Install graphify", "id": "graphify", "if": condition, "continue-on-error": True, "timeout-minutes": 2, "run": INSTALL},
             {"name": "Map the code", "id": "code-map", "if": "steps.graphify.outcome == 'success'", "continue-on-error": True, "timeout-minutes": 3,
-             "run": f'python3 -I scripts/code_map.py {mode} "$RUNNER_TEMP/code-map-venv/bin/graphify" "$RUNNER_TEMP/code-map"'}]
+             "run": f'python3 -I scripts/code_map.py {mode} "$RUNNER_TEMP/code-map-venv/bin/graphify" "$RUNNER_TEMP/code-map"{counts}'}]
 
 
 def test_graphify_ends_well_inside_its_step():

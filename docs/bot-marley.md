@@ -167,8 +167,11 @@ line shaped like a token is not quoted. The step prints counts only. Either step
 may fail or run out of time (2 and 3 minutes) without changing the run: the
 models then read the box as before.
 
-To judge whether it helps, compare per-leg credits and seconds on `gpt-results`
-after a week with it on. The last 200 server results before it, as of
+Each leg's and the judge's file on `gpt-results` records its `view`, `grep` and
+`glob` calls (`tools`), the review's `mode` and `lines`, and the map's symbols,
+bytes and seconds or why there is none (`code_map`, null when it didn't run).
+To judge whether it helps, compare per-leg credits, seconds and calls on
+`gpt-results` by size after a week with it on. The last 200 server results before it, as of
 2026-12-15, averaged about 51 credits and 98 seconds for the `claude` leg and
 62 credits and 115 seconds for `sage`.
 

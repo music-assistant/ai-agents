@@ -117,6 +117,16 @@ def test_a_crash_keeps_only_an_errors_name(error, kept):
     assert saved(files)["legs"]["grok"] == {"status": "crash", "seconds": None, "credits": None, "error": kept}
 
 
+@pytest.mark.parametrize("tools, kept", [({"view": 2, "grep": 1, "glob": 0, "other": 0}, True), ({"view": 2, "grep": 1}, False),
+                                         ({"view": 2, "grep": 1, "glob": 0, "other": 0, "x": 1}, False), ({"view": -1, "grep": 1, "glob": 0, "other": 0}, False),
+                                         ({"view": 1.5, "grep": 1, "glob": 0, "other": 0}, False), ({"view": True, "grep": 1, "glob": 0, "other": 0}, False),
+                                         (["view"], False), (None, False)], ids=range(8))
+def test_a_legs_tool_calls_are_kept_only_as_counts(tools, kept):
+    files = artifact(results={**RESULTS, "grok": {**RESULTS["grok"], "tools": tools}})
+    found = saved(files)["legs"]["grok"]
+    assert found.get("tools") == (tools if kept else None) and ("tools" in found) == kept
+
+
 @pytest.mark.parametrize("seconds", [-1, float("nan"), float("inf"), 1e6, True, "5", None])
 def test_only_numbers_that_can_be_are_kept(seconds):
     files = artifact(results={**RESULTS, "grok": {**RESULTS["grok"], "seconds": seconds, "credits": seconds}})

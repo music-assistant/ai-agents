@@ -200,7 +200,7 @@ def act(request, files, tokens):
             path = review_results.result_path(repo, number, head, part)
             if refreshed and part == "judge" and not judge_ok and (review_results.read(triage, path, state) or {}).get("status") == "ok":
                 continue  # a refresh whose judge failed leaves the head's saved ok judge result as it is
-            saved = review_results.to_saved(part, result, head, os.environ.get(MODELS[part], ""), rid)
+            saved = review_results.to_saved(part, result, head, os.environ.get(MODELS[part], ""), rid, gathered)
             review_results.save(triage, path, saved, state)
 
     # 5. What the judge's answer comes to, by the rules, in the entry

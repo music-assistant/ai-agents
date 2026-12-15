@@ -38,6 +38,7 @@ COMMON = [
 # There is no rule kind for sub-agents: "task" would be read as the name of an MCP server. Only --available-tools holds them.
 DENY = "--deny-tool=shell,write,url,memory,spike"
 READ_ONLY = "--available-tools=view,grep,glob"
+TOOLS = ("view", "grep", "glob", "other")  # the tools whose calls a run counts; "other" for any else
 LIMITS = ["--no-custom-instructions", READ_ONLY, DENY]
 AGAIN = "\n\nAn earlier answer to this couldn't be used: {errors}. Keep to what is asked for above.\n"
 SECONDS = 480  # for both runs
@@ -220,14 +221,16 @@ def run(prompt, box, out, model, seconds, check, parse=None, name="run", effort=
     check gets the object and returns a list of errors in fixed words, which go into the second prompt. seconds covers both
     runs. parse finds the answer in the model's text (array_of for a list); name names the runs' folders, so that several
     runs in one process don't meet. Returns, and writes to out/result.json: status (ok, timeout, exit, no-json or
-    bad-shape), answer (only when ok), seconds, and credits (None when a run didn't say).
+    bad-shape), answer (only when ok), seconds, credits (None when a run didn't say) and tools, the calls of each of TOOLS.
     """
     parse = parse or object_of
-    began, asked, credits, answer = time.monotonic(), prompt, [], None
+    began, asked, credits, answer, tools = time.monotonic(), prompt, [], None, dict.fromkeys(TOOLS, 0)
     wires = wire_apis((os.environ.get("COPILOT_API_URL") or os.environ["COPILOT_PROVIDER_BASE_URL"]).rstrip("/"))
     for turn in (f"{name}1", f"{name}2"):
         code, text, used = run_cli(asked, box, out / turn, HOMES / f"bot-{turn}", model, wires, began + seconds - time.monotonic(), effort)
         credits.append(used)
+        for tool, calls in tools_of(out / turn).items():
+            tools[tool] += calls
         if code != 0:
             status, reason = ("timeout", None) if code is None else ("exit", exit_reason(out / turn))
             break
@@ -239,7 +242,7 @@ def run(prompt, box, out, model, seconds, check, parse=None, name="run", effort=
             break
         asked = prompt + AGAIN.format(errors="; ".join(errors))
     result = {"status": status, "answer": answer if status == "ok" else None, "seconds": time.monotonic() - began,
-              "credits": None if None in credits else sum(credits), **({"reason": reason} if status == "exit" else {})}
+              "credits": None if None in credits else sum(credits), "tools": tools, **({"reason": reason} if status == "exit" else {})}
     save(out / "result.json", result)
     return result
 
@@ -310,6 +313,16 @@ def answer_of(folder):
             if event and event.get("type") == "assistant.message" and isinstance(event.get("data"), dict):
                 messages.append(str(event["data"].get("content", "")))
     return "\n".join(dict.fromkeys(messages))
+
+
+def tools_of(folder):
+    """How many calls of each of TOOLS the CLI made, from its JSON output and its own session log, each call once."""
+    calls = {}
+    for path in [folder / "stdout.jsonl", *sorted(folder.glob("events-*.jsonl"))]:
+        for event in map(json_of, (read(path) or "").split("\n")):
+            if event and event.get("type") == "tool.execution_start" and isinstance(event.get("data"), dict):
+                calls[str(event["data"].get("toolCallId"))] = event["data"].get("toolName")
+    return {tool: sum(name == tool if tool != "other" else name not in TOOLS for name in calls.values()) for tool in TOOLS}
 
 
 def object_of(text):

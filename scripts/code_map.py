@@ -3,11 +3,12 @@
 models don't each grep repo/ for it. Built by graphify's static parse of a copy of repo/ outside the box (its AST pass, which
 calls no model), and read from graphify's graph.json in one go. Prints fixed words and numbers only, never anything of the code.
 
-Usage: code_map.py review <graphify> <work>    the symbols box/pr.diff changes or removes
-       code_map.py support <graphify> <work>   the functions of box/log.md's tracebacks that are in music_assistant/
+Usage: code_map.py review <graphify> <work> [<counts>]    the symbols box/pr.diff changes or removes
+       code_map.py support <graphify> <work> [<counts>]   the functions of box/log.md's tracebacks that are in music_assistant/
 
 <graphify> is graphify's program, from its own venv; <work> a folder outside the box for the copy and the graph. BOT_BOX names the
-box. When there is nothing to map or anything fails, there is no code-map.md, and the exit code is still 0.
+box. When there is nothing to map or anything fails, there is no code-map.md, and the exit code is still 0. <counts>, a JSON
+object's file outside the box, gets the same numbers or word under "code_map", with the seconds the map took.
 """
 
 import ast
@@ -19,6 +20,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
 from pathlib import Path, PurePosixPath
 
 # With -I a script doesn't find the modules beside it
@@ -374,16 +376,28 @@ def build(mode, box, work, graphify):
     return count, len(data)
 
 
+def count(path, done, seconds):
+    """Add the map's numbers, or why there is none, to the JSON object in path, if there is one."""
+    with contextlib.suppress(OSError, ValueError):
+        record = json.loads(Path(path).read_text(encoding="utf-8"))
+        if isinstance(record, dict):
+            record["code_map"] = ({"symbols": done[0], "bytes": done[1]} if isinstance(done, tuple) else {"none": done}) | {"seconds": round(seconds)}
+            Path(path).write_text(json.dumps(record), encoding="utf-8")
+
+
 def main(args):
-    if len(args) != 3 or args[0] not in ("review", "support"):
-        print("usage: code_map.py review|support <graphify> <work>", file=sys.stderr)
+    if len(args) not in (3, 4) or args[0] not in ("review", "support"):
+        print("usage: code_map.py review|support <graphify> <work> [<counts>]", file=sys.stderr)
         return 2
+    began = time.monotonic()
     try:
         done = build(args[0], os.environ["BOT_BOX"], args[2], args[1])
     except Exception:
         # A traceback would show names of files
         done = "broken"
     print(f"code map: {done[0]} symbols, {done[1]} bytes" if isinstance(done, tuple) else f"code map: none ({done})")
+    if len(args) == 4:
+        count(args[3], done, time.monotonic() - began)
     return 0
 
 
