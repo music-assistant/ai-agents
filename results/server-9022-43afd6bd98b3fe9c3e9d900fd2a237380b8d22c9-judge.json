@@ -6,33 +6,33 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The new helper does repeat the type check and error in _prepare_transfer_target. But the two paths treat a missing player differently: transfer raises PlayerUnavailableError, while play_media lets it through. The overlap is a few lines in one class, so sharing them is a nice-to-have, not a defect.",
+    "reason": "The type check and the PlayerCommandFailed raise really are repeated in _prepare_transfer_target. But the two are in the same file and share the same constant and translation key, and the transfer path handles a missing player on its own. Making it reuse the helper is a nice-to-have tidy-up, not a defect.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 3842
    },
    {
     "ids": [
-     "B2",
-     "C2"
+     "A2",
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of the private helper runs over several lines and has :param:/:raises: lists. The guidelines say that is minor style.",
+    "reason": "The docstring of the private _check_plays_audio has a summary plus :param:/:raises: lines. The team's guidelines want one line for a private method's docstring. This is only a style point.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 2577
    },
    {
     "ids": [
-     "C3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_streaming_resolver tests never reach play_media, so setting the mock's type there is unnecessary but harmless.",
+    "reason": "The _streaming_resolver tests only call MediaResolver.get_playlist_tracks, which never reaches play_media or _check_plays_audio. So setting the mock player's type there isn't needed, though it does no harm.",
     "file": "tests/controllers/player_queues/test_player_queues_sort.py",
     "line": 337
    }
@@ -40,7 +40,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A live audio source request reaches select_source before the new check, so a light could still leave its group.",
+    "point": "A request that names a live audio source reached select_source before the new check, so a light could still be taken out of its group that way.",
     "raised_by": [
      "pullreview-6359310985",
      "review-4936067845"
@@ -49,24 +49,23 @@
      "issue-7748581585",
      "review-4936181550",
      "issue-7748662336",
-     "pullreview-6359521114",
      "review-4936248469"
     ],
     "status": "addressed"
    }
   ],
   "hardware": {
-   "needed": true,
+   "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR refuses play requests on players that can't play audio (lights, screens, controllers) up front, with a clear translated message. The check runs after the redirect to the playback owner, so media added on a grouped light still goes to the player it follows. Live audio sources are refused before `select_source` runs, so a light can't leave its group that way either. Tests cover a light on its own, a light in each kind of group, and the live-source path.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This refuses a play request on a player that can't play audio (a light, screen or controller) right away, with a clear, translated message. The check now runs before a live source is selected (`music_assistant/controllers/player_queues/controller.py:931`). It also runs after the redirect to the playback owner (`controller.py:937`), so media added on a grouped light still goes to the player it follows, and the light stays in its group. The new tests cover a light on its own, a light in each kind of group, and the live-source path.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker group with a light as a member",
+   "device": "",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -77,9 +76,9 @@
     "draft": null
    }
   },
-  "summary": "The fix is sound and the earlier live-source gap is closed. Only minor style and duplication points remain, so no changes are requested."
+  "summary": "A bugfix that refuses play requests on lights, screens and controllers up front. The live-source gap raised earlier is fixed, and only minor style points remain."
  },
- "request_id": "server-9022-push-43afd6bd98b3",
- "seconds": 26.604657468,
- "credits": 27.62226
+ "request_id": "server-9022-issue-7749020968",
+ "seconds": 60.90577928500001,
+ "credits": 38.46274
 }
