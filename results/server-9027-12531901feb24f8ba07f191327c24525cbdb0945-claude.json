@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "12531901feb24f8ba07f191327c24525cbdb0945",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`FFMpeg` gets the new `buffer_stdin` option with a default of True, the same as `AsyncProcess`. So every other `FFMpeg` caller still has a stdin write buffer. Only the AirPlay session passes False.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 130
+  },
+  {
+   "fact": "`AsyncProcess.start` already sets the write buffer limit to `high=0` on stdin right after the process spawns when `buffer_stdin` is False. That is the same thing the AirPlay session used to do after `ffmpeg.start()`, so behaviour is unchanged. `FFMpeg.start` calls `super().start()` first, so the limit is in place before any write.",
+   "file": "music_assistant/helpers/process.py",
+   "line": 262
+  },
+  {
+   "fact": "`_drain_stdin_locked` puts back the limits the process was set up with rather than asyncio's defaults, so the zero high-water mark survives a drain, as it did before.",
+   "file": "music_assistant/helpers/process.py",
+   "line": 748
+  }
+ ],
+ "unread": [],
+ "summary": "A clean refactor: `FFMpeg` passes `buffer_stdin` on to `AsyncProcess`, and the AirPlay session uses it instead of changing its stdin transport itself. Behaviour is unchanged and the edited test still checks the intended effect, so there are no findings.",
+ "request_id": "server-9027-issue-7751700876",
+ "seconds": 29.013540586999994,
+ "credits": 18.2388
+}
