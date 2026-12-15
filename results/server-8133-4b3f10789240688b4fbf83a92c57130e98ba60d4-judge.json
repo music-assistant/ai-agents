@@ -12,48 +12,48 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "With a track-year range set, _get_library_tracks reads fully hydrated random pages and filters them in Python until it has `limit` matches. In a library where few tracks have a release_date, which is common for streaming sources, every evaluation, preview and count reads the whole library. The tracks controller already filters on metadata in SQL (explicit via json_extract), so a release_date condition there would let LIMIT apply to matching rows only.",
+    "reason": "With a track-year rule, `_get_library_tracks` loads fully hydrated library pages with `summary=False` and filters them in Python. The SQL filters (`_library_filter_parts`) only cover `explicit`. Most sources outside `filesystem_local` don't set a track `release_date`, so in normal use the loop reads the whole library on every evaluation, preview and refresh before it can return a short or empty list.",
     "file": "music_assistant/providers/smart_playlist/__init__.py",
     "line": 1408
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Not redundant: filtering folder tracks before the genre batching stops the matching quota (limit*5) from filling up with out-of-range tracks that the later filter would then drop.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`_evaluate_rules` already applies `_filter_by_track_year` to every result, so the extra filter on folder tracks in `_evaluate_and` does the same work twice.",
     "file": "music_assistant/providers/smart_playlist/__init__.py",
     "line": 1240
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The inclusion filter now sits under the comment 'Apply exclusions regardless of source mode'.",
+    "reason": "The track-year inclusion filter now sits under the comment \"Apply exclusions regardless of source mode\", which no longer describes it.",
     "file": "music_assistant/providers/smart_playlist/__init__.py",
-    "line": 873
+    "line": 844
    },
    {
     "ids": [
-     "B4"
+     "A4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The existing year check was rewritten as a loop and its error message no longer includes the values. A separate `if` would have been enough.",
+    "reason": "The existing year check was rewritten into a loop, and its error message lost the offending values. The new rule didn't need this refactor.",
     "file": "music_assistant/providers/smart_playlist/helpers.py",
-    "line": 379
+    "line": 384
    },
    {
     "ids": [
-     "A2",
-     "B5"
+     "A5",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "An open range renders as '1950-' or '-1959', unlike _format_year_range's 'from'/'to' wording. The parts.extend rewrite is also unneeded churn.",
+    "reason": "An open-ended range shows as \"1950-\" or \"-1959\", while `_format_year_range` next to it says \"from\"/\"to\". The `parts.extend` rewrite is also unneeded churn.",
     "file": "music_assistant/providers/smart_playlist/helpers.py",
     "line": 354
    }
@@ -61,7 +61,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Track release_date is set almost only by local files, so for streaming libraries the rule leaves an empty playlist. Fall back to the album year or make the limitation clear to users.",
+    "point": "Only `filesystem_local` sets a track's own release date, so for streaming libraries the rule removes every track. Fall back to the album year, or make the limitation very clear to users.",
     "raised_by": [
      "pullreview-6053114212",
      "review-4691409856"
@@ -70,7 +70,7 @@
     "status": "open"
    },
    {
-    "point": "Should this feature be added at all, given how few providers fill in a track release date?",
+    "point": "Should this feature be added at all, given that few providers fill in this property and the rule will often filter to 0 tracks?",
     "raised_by": [
      "issue-7478277053"
     ],
@@ -78,7 +78,7 @@
     "status": "open"
    },
    {
-    "point": "Hold this PR while the team looks into getting original release dates from MusicBrainz, together with discussion #7114.",
+    "point": "Hold this PR while the team looks into filling original release dates from MusicBrainz (and the related request for an original album year).",
     "raised_by": [
      "issue-7505064738"
     ],
@@ -92,12 +92,12 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @dmoo500! This PR adds a track release year rule (`track_year_from` / `track_year_to`) to smart playlists. The rule filters on each track's own `release_date` and pages through the library until it has enough matches. Rule storage, validation and tests look fine. The maintainers have asked to hold this PR while they look into getting original release dates from MusicBrainz. Apart from that, one change is needed in how the library is queried.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/providers/smart_playlist/__init__.py:1408`: when a track-year range is set, `_get_library_tracks` loads fully hydrated random pages and filters them in Python until it has `limit` matches. If few tracks have a release date, which is common, every refresh, preview and count reads the whole library. Please filter on `release_date` in the tracks library query, the same way `explicit` is filtered with `json_extract` in `_library_filter_parts`, so the database returns only matching rows and `LIMIT` applies to them.",
+  "review": "Thanks @dmoo500! This adds a track release year rule to smart playlists (`track_year_from` / `track_year_to`). It filters on each track's own `release_date`, has round-trip and validation support, and comes with tests. The maintainers have asked to hold this while they look at getting original release dates from MusicBrainz, so they still need to decide whether the feature goes ahead. The earlier point about streaming sources lacking a track release date is still open with them. Separately, there is one problem in the code.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/providers/smart_playlist/__init__.py:1408`: with a track-year rule set, `_get_library_tracks` pages through the library with `summary=False` and filters in Python until it has `limit` matches. Most sources don't set a track release date, so few or no tracks match, and every evaluation, preview and refresh reads and fully loads the whole library. Please filter on `release_date` in the library query, the way `explicit` is filtered in `_library_filter_parts` (`controllers/music/media/tracks.py:2216`). Then the database returns only matching rows and `LIMIT` applies to matches.",
   "inline": [
    {
     "file": "music_assistant/providers/smart_playlist/__init__.py",
     "line": 1408,
-    "body": "[PROBLEM] When few tracks have a `release_date`, this loop reads the whole library as full `Track` objects on every evaluation, preview and count. Please filter on `release_date` in SQL in the tracks library query, the same way `explicit` is filtered in `_library_filter_parts`, so `LIMIT` applies to matching rows only.",
+    "body": "[PROBLEM] When few tracks have a `release_date` (common for streaming sources), this loop reads and fully loads the whole library on every evaluation, preview and refresh. Please filter on `json_extract(tracks.metadata, '$.release_date')` in the library query, like `explicit` in `_library_filter_parts`, so `LIMIT` applies to matching rows.",
     "suggestion": null
    }
   ],
@@ -115,9 +115,9 @@
     "draft": null
    }
   },
-  "summary": "One confirmed problem: the track-year rule can read the whole library on every evaluation, when it should filter in SQL. A maintainer has also asked to hold the PR, and their open question about whether to add the feature is still unresolved."
+  "summary": "One confirmed problem: the year filter can scan the whole library on every evaluation. Maintainers asked to hold the PR and question whether the feature fits, given how few sources set a track release date."
  },
- "request_id": "server-8133-push-4b3f10789240",
- "seconds": 87.656608361,
- "credits": 43.06506
+ "request_id": "server-8133-refresh-4b3f10789240-2612151647",
+ "seconds": 81.355549255,
+ "credits": 47.26146
 }
