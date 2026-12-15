@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "87c394aaca55af7818ec4c3a7466af3e9a3ce6b3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 961,
+   "explanation": "Limiting artist resolution to the requested result count before matching titles can lose exact compound matches. For example, with limit=1, a partial artist match can supply a fuzzy title result and prevent the literal fallback from finding the requested artist's exact track; run the existing combined literal query first."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5072,
+   "explanation": "Compound searches unconditionally expand number variants for tracks and for albums that already have literal matches, contradicting the artist/album-only, literal-miss restriction. Apply the same normalization condition as the standalone search to both candidate generation and scoring."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3239,
+   "explanation": "The localized fallback now silently discards `artist_ids`, although no caller supplies that argument and none of the changed search paths introduces it. Remove this unrelated filtering so localized retries preserve their original constraints."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 193,
+   "explanation": "The candidate limit bounds returned rows but not the work SQLite performs: every row matching any trigram must have the full overlap expression evaluated before ranking. Common trigrams in a large track library can therefore cause expensive scans for every search with unfilled slots; bound the candidate work before computing detailed overlap scores."
+  }
+ ],
+ "request_id": "server-8874-push-87c394aaca55",
+ "seconds": 27.012337321000018,
+ "credits": 32.83928
+}
