@@ -6,32 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "When the live position falls before the first chapter or in a gap, resolveCurrentChapter returns null and the stored resume markers show instead. This only happens briefly during intros or gaps, it is display only, and the stored progress updates as playback continues.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/ChapterProgress.kt",
-    "line": 98
-   },
-   {
-    "ids": [
-     "A1",
-     "C3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The KDoc of chapterPlayback and of buildDisplayRows still says audiobook only, but both now cover podcast episodes too. This is documentation only.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
-    "line": 233
-   },
-   {
-    "ids": [
      "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "chapterList() only calls navigationChapters(), so it is a second name for the same lookup.",
+    "reason": "`chapterList()` is a one-line alias of `navigationChapters()`. A maintainer already asked to drop it.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/ChapterProgress.kt",
     "line": 86
    },
@@ -41,9 +20,20 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The interface gives selectedPlayerFlow and observePosition stand-in defaults. The only production implementer, MainDataSource, overrides both (lines 482 and 487), so the risk is only for future implementers.",
+    "reason": "`selectedPlayerFlow` and `observePosition` default to `flowOf(selectedPlayer)` and `flowOf(0.0)`, so a new implementer that forgets them silently gets a frozen player and position. A maintainer already asked to make them abstract.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/ItemDetailsMainDataSource.kt",
     "line": 20
+   },
+   {
+    "ids": [
+     "A1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The KDoc of `chapterPlayback` and the doc of `buildDisplayRows` still describe audiobooks only, though both now handle podcast episodes too.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+    "line": 233
    },
    {
     "ids": [
@@ -51,25 +41,108 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The duplicate-position test builds keys from indices itself and never goes through the grid. The second test does pin chapterGridKey to the index, which ItemDetailsScreen uses at line 1398.",
+    "reason": "The duplicate-position test builds keys from indices itself and never runs the grid, so it would not catch a revert to `chapter.position`. This code comes from the commit the maintainer says duplicates #1568 on main.",
     "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/item/ChapterGridKeyTest.kt",
     "line": 13
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`resolveCurrentChapter` returns null only before a first chapter that starts after 0 or in a gap left by an explicit chapter `end`. That chapter data is unusual, and the fallback only shows the stored resume chapter's markers for a moment, so the effect is cosmetic.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/ChapterProgress.kt",
+    "line": 97
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Gate `start_position` for podcast chapter taps on the server schema in `PlayMediaSupport`.",
+    "raised_by": [
+     "pullreview-6348641678",
+     "review-4927490714"
+    ],
+    "settled_by": [
+     "review-4928062676"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Revert the hand-added `values-*` locale strings and keep only the English keys.",
+    "raised_by": [
+     "pullreview-6349684230",
+     "review-4928358236"
+    ],
+    "settled_by": [
+     "review-4928647371"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Rebase onto main; commit 97a05b75 duplicates #1568, which is already merged.",
+    "raised_by": [
+     "pullreview-6356222840"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Make `selectedPlayerFlow` and `observePosition` abstract in `ItemDetailsMainDataSource` and implement them in the test fake.",
+    "raised_by": [
+     "pullreview-6356222840"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Use one source for the `start_position` gate (state field or `playMediaSupport`); if the state field stays, default it to false so it doesn't fail open.",
+    "raised_by": [
+     "pullreview-6356222840"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Drop the `chapterList()` alias and call `navigationChapters()`.",
+    "raised_by": [
+     "pullreview-6356222840"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Nit: rename `ItemDetailsTab.AUDIOBOOK_CHAPTERS` (e.g. to `CHAPTERS`) since it now also serves podcast episodes.",
+    "raised_by": [
+     "pullreview-6356222840"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Nit: `isCurrentQueueItem` matches on provider + itemId, so live chapter tracking can miss when the page shows the provider copy and the queue holds the library item.",
+    "raised_by": [
+     "pullreview-6356222840"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
-   "needed": false,
-   "evidence": []
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @MF1DD! This shows playback progress for audiobooks and podcasts. Audiobook collections get played and in-progress badges, and chapter lists mark the playing, resume and played chapters. Podcast episodes get a chapters tab, gated on server support for `start_position`, and the play button reads Resume for items in progress. Both earlier requested changes are fixed: the `start_position` schema gate is in place, and only the English strings file changes now. The tests cover the new behaviour well.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "verdict": "not-ready-yet",
+  "review": "Thanks @MF1DD! This shows playback progress for audiobooks and podcasts. Audiobook collections get played and in-progress badges, and chapter lists mark the playing, resume and played chapters live. Podcast episodes get a chapters tab, gated on `start_position` support, and the play button reads Resume for items in progress. The tests cover it well.\n\n**Requested changes**\n\nNothing beyond the points in the latest maintainer review: the rebase onto `main`, abstract members in `ItemDetailsMainDataSource`, one source for the `start_position` gate, and dropping `chapterList()`. Once those are done, a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "",
+   "device": "Android or iOS phone",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -80,9 +153,9 @@
     "draft": null
    }
   },
-  "summary": "The earlier requested changes are fixed and only minor points remain. The PR adds progress and resume state for audiobooks and podcasts and is almost ready."
+  "summary": "The feature is solid and well tested, and no new blocking issues were found. The maintainer's four requested changes (rebase, abstract interface members, one source for the gate, drop the alias) are still open."
  },
- "request_id": "mobile-app-1572-push-67f02320c0a3",
- "seconds": 64.65965783600001,
- "credits": 35.28382
+ "request_id": "mobile-app-1572-refresh-67f02320c0a3-2612151711",
+ "seconds": 65.39172034700002,
+ "credits": 40.92782
 }
