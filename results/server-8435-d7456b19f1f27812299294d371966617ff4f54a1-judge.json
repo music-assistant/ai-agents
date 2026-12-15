@@ -1,0 +1,114 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d7456b19f1f27812299294d371966617ff4f54a1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Raised in an earlier review and still open on unchanged logic. The membership cleanup also detaches a player that becomes disabled or is offline because of its power control (group_commands.py:266-270). The new helper only clears the lock when `available` turns False, so in those cases the lock still survives.",
+    "file": "music_assistant/controllers/players/volume.py",
+    "line": 599
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Raised in an earlier review and still open. The README's list of reactions to a state change (item 2) still doesn't mention the mute-lock drop, and no README in the folder mentions the mute lock. The repo standards require the README to be updated in the same PR.",
+    "file": "music_assistant/controllers/players/README.md",
+    "line": 515
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The team guidelines flag private-method docstrings that run past one line or list parameters, and this helper's docstring does both.",
+    "file": "music_assistant/controllers/players/volume.py",
+    "line": 591
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Should a short network drop clear the lock, so a fake-mute speaker the user muted plays again after it is regrouped?",
+    "raised_by": [
+     "issue-7350235493"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "`pop(ATTR_MUTE_LOCK)` without a default raises KeyError for players that have no lock.",
+    "raised_by": [
+     "pullreview-6355337684",
+     "review-4932780620"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The lock is only dropped when the player becomes unavailable, not when it is disabled or offline because of its power control.",
+    "raised_by": [
+     "pullreview-6197131684",
+     "pullreview-6354186906"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The controller README doesn't document the mute-lock drop.",
+    "raised_by": [
+     "pullreview-6354186906",
+     "review-4931849238"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Test this on a real speaker without native mute in a sync group.",
+    "raised_by": [
+     "issue-7741900236"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @chrisuthe! This PR makes the player controller drop a player's mute lock when the player becomes unavailable. That way a fake-mute speaker that drops out of a muted group isn't held silent in the next group it joins. The `KeyError` from the last review is fixed: the helper now passes a default to `pop`. Two points from earlier reviews are still open, and your question on whether a short network drop should keep the user's mute is still yours to decide.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/controllers/players/volume.py:599`: the lock is only dropped when `available` turns False. The membership cleanup in `group_commands.py:266-270` also detaches a player that becomes disabled or is `offline_by_power_control`, and such a player is still published as available. A muted fake-mute speaker behind a smart plug keeps its lock and stays silent when it is grouped again. Use the same `became_inactive` condition, and add a test for the power-control case.\n2. [PROBLEM] `music_assistant/controllers/players/README.md:515`: the list of reactions to a published state change doesn't mention the new mute-lock drop. Add a line saying that a player that drops out of its group loses its mute lock, while a temporary ungroup for an announcement keeps it.\n\nThis changes mute behaviour for fake-mute players in groups, so please test it on a real device before merging.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker without native mute in a sync group",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The KeyError is fixed. The lock still isn't dropped when a player is disabled or powered off at its power control, and the README isn't updated yet."
+ },
+ "request_id": "server-8435-issue-7743451584",
+ "seconds": 37.55842390699999,
+ "credits": 27.12634
+}
