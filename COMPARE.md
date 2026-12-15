@@ -1,9 +1,9 @@
-# Compare, 2026-12-15 07:24 UTC
+# Compare, 2026-12-15 08:26 UTC
 
-- PRs compared: 64
+- PRs compared: 62
 - Carried over: 4
-- Verdicts agreeing: 40, differing: 20
-- Statuses agreeing: 35, differing: 25
+- Verdicts agreeing: 38, differing: 20
+- Statuses agreeing: 32, differing: 26
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -114,7 +114,11 @@
 | server#8786 | badges | board question, open maintainer point | - |
 | server#8863 | verdict | almost ready | ready to merge |
 | server#8863 | badges | maintainer approves | - |
-| server#8874 | verdict | almost ready | not ready yet |
+| server#8874 | verdict | almost ready | - |
+| server#8874 | status | waiting for author | needs maintainer attention |
+| server#8874 | reviewed_head_sha | 9db10201f07ed58b829e878473d01601c746bf14 | - |
+| server#8874 | attention_since | - | 2026-12-15T08:16:19Z |
+| server#8874 | badges | - | not reviewed on this head |
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
 | server#8908 | status | needs maintainer attention | waiting for author |
@@ -131,10 +135,9 @@
 | server#8925 | badges | first-time contributor, needs maintainer approval, reviewed on Actions | - |
 | server#8926 | badges | first-time contributor | - |
 | server#8991 | badges | reviewed on Actions | - |
-| server#9001 | badges | github-actions approved, maintainer merges, reviewed on Actions | - |
-| server#9003 | badges | maintainer approves | - |
+| server#9003 | badges | maintainer approves | maintainer approved |
 | server#9011 | size | L | XL |
-| server#9011 | badges | maintainer merges | - |
+| server#9011 | badges | maintainer merges | maintainer approved |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -150,6 +153,8 @@
 
 ## Only in the routine
 
+- server#9001
+- server#9012
 
 ## Only here
 
@@ -160,7 +165,7 @@
 - frontend#3638
 - frontend#3642
 - frontend#3643
-- frontend#3645
+- frontend#3646
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -260,3 +265,4 @@
 - server#9005
 - server#9006
 - server#9007
+- server#9013
