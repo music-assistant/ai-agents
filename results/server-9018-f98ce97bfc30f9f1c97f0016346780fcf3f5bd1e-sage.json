@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f98ce97bfc30f9f1c97f0016346780fcf3f5bd1e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 808,
+   "explanation": "`asyncio.gather(..., return_exceptions=True)` turns a failed standby (for example an OSError from the command pipe) into a plain 'not delivered' result. The warning at line 820 never logs the exception. The native `stream_session.standby` does log the error, so this path should log it too before falling back to a stop.",
+   "principle": "MUST never silently swallow errors or anomalous data; don't collapse failures into a bool, None or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2632,
+   "explanation": "With `hold=True`, `_notify_bridges_explicit_stop` now sends a hold rather than an explicit stop, so its name no longer matches what it does. A neutral name such as `_notify_bridges_playback_ended` would fit both cases.",
+   "principle": "Give functions, methods, variables and classes names that say what they do or hold, so a reader does not have to guess.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 798,
+   "explanation": "The new private `_park` docstring uses a multi-line form with a `:param:` list. Private-method docstrings should be one line.",
+   "principle": "MUST write caller-facing docstrings; private-method docstrings longer than one line or with parameter lists are flagged.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-9018-issue-7746626559",
+ "seconds": 151.721942587,
+ "credits": 90.0766
+}
