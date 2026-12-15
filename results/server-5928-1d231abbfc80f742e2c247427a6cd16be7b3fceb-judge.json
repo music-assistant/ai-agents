@@ -10,9 +10,9 @@
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Real but narrow race. With force_launch, the old cast's listener is still valid during the launch, because _drop_active_cast only runs after send_show_dashboard. Its status update can then run end_session, and _forget_session drops the new key and owner. show_dashboard stores the session but never restores them. The display still works and falls back to default preferences, and nothing leaks, so this is not critical.",
+    "reason": "Real race added by this PR. The old Chromecast listener stays valid until `_drop_active_cast` runs after `send_show_dashboard` returns. A force-launch can push a status with a new session id while `on_show` is awaited, which calls `end_session` and then `_forget_session`. That removes the new key and owner that were just minted. `show_dashboard` then stores the session at line 236 without them, so that display gets InsufficientPermissions until the next show. Before this PR, `end_session` only removed the session, so this was harmless. The impact is lost visualizer preferences, not a data leak, so it counts as a problem rather than critical.",
     "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 236
+    "line": 218
    },
    {
     "ids": [
@@ -20,9 +20,9 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Preferences are keyed by the session owner from get_current_user(), so a show triggered through Home Assistant only gets the plugin default. MarvinSchenkel already raised this as an open design question, and the author is waiting for a decision.",
+    "reason": "Preferences are keyed by the session owner (line 210). A cast started from Home Assistant has no casting user who can set them. A maintainer has already raised this, and it is still open.",
     "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 212
+    "line": 210
    },
    {
     "ids": [
@@ -31,7 +31,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring explains internals (viewer user, scope choice) rather than what a caller needs to know.",
+    "reason": "The docstring explains the scope choice and the viewer-user internals, not what a caller needs.",
     "file": "music_assistant/controllers/dashboard/controller.py",
     "line": 270
    },
@@ -41,7 +41,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The save-and-restore bookkeeping of key, owner and session is intricate but correct and covered by tests. This is a maintainability suggestion.",
+    "reason": "The save-and-restore of previous key, owner and session in try/finally works, but it is complex. This is a maintainability point only.",
     "file": "music_assistant/controllers/dashboard/controller.py",
     "line": 204
    },
@@ -51,7 +51,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "notify_user_preferences_changed reuses DASHBOARD_SESSIONS_UPDATED even though no session changed. It is only sent when an active session owner's visualizer preferences change, so the extra events are rare and harmless.",
+    "reason": "`notify_user_preferences_changed` reuses the sessions-updated signal even though no session changed. It works and is limited to owners of active sessions.",
     "file": "music_assistant/controllers/dashboard/controller.py",
     "line": 388
    }
@@ -59,7 +59,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Should unload() also clear _last_report?",
+    "point": "Should `_last_report` be cleared in unload()?",
     "raised_by": [
      "review-3921625958"
     ],
@@ -67,22 +67,12 @@
     "status": "open"
    },
    {
-    "point": "Per-user visualizer preferences don't work for casts started from Home Assistant automations or actions. Consider per-dashboard-device settings instead, and get marcelveldt's view.",
+    "point": "Per-user visualizer preferences break for casts started from Home Assistant; consider making them configurable per dashboard device, and get marcelveldt's input.",
     "raised_by": [
      "issue-7190926713"
     ],
     "settled_by": [],
     "status": "open"
-   },
-   {
-    "point": "Accepted risk: unauthenticated viewer telemetry reports are log-only, so no per-session credential is required for them.",
-    "raised_by": [
-     "review-3907929551"
-    ],
-    "settled_by": [
-     "review-3907929551"
-    ],
-    "status": "waived"
    }
   ],
   "hardware": {
@@ -91,12 +81,12 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @jozefKruszynski! This lets cast dashboards (Chromecast, Apple TV, Fully Kiosk) show the MilkDrop visualizer with the casting user's visualizer preferences. Only a display that presents the per-show `viewer_key` from its launch url gets them. The key handling is solid, and the tests cover failed launches and hides during a launch. Two things still stand in the way: one race in the re-launch path, and the open per-user versus per-device question from @MarvinSchenkel, which needs a decision before this can go in.\n\n**Requested changes**\n\n1. [PROBLEM] `show_dashboard` can lose the new viewer key and owner during a Chromecast re-launch (`music_assistant/controllers/dashboard/controller.py:236`). With `force_launch`, the previous cast's listener stays valid until `_on_show` finishes. Its status update can call `end_session`, which drops the key and owner just minted for the new url. The session is still stored, so the display shows the visualizer, but its preference requests are refused until the next show. Invalidate the old listener before launching in `providers/chromecast/dashboard.py`, or restore the new key and owner when a mid-launch `end_session` cleared them.",
+  "review": "Thanks @jozefKruszynski! This lets cast dashboards (Chromecast, Apple TV, Fully Kiosk) show the MilkDrop visualizer with the casting user's visualizer preferences. Only a display that presents the per-show secret `viewer_key` from its launch url gets them. The key handling is solid overall. One race in the Chromecast relaunch path still needs fixing, and the per-user versus per-device question Marvin raised is still open.\n\n**Requested changes**\n\n1. [PROBLEM] `show_dashboard` mints the new viewer key and binds the owner before awaiting `on_show` (`music_assistant/controllers/dashboard/controller.py:204-218`). The Chromecast listener for the previous cast stays valid until `_on_show` finishes. During a force-launch it can see the new session id and call `end_session`, which removes the new key and owner through `_forget_session`. Line 236 then stores the session without them, so that display stays unauthorized for preferences until it is shown again. Keep the pending launch's key and owner from being cleared by the old session ending. For example, invalidate the previous listener before launching, or restore the minted key and owner when `end_session` ran during a successful show.",
   "inline": [
    {
     "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 236,
-    "body": "[PROBLEM] During a Chromecast re-launch with `force_launch`, the previous cast's listener is still active while `on_show` awaits. A status update can trigger `end_session`, and `_forget_session` then drops the key and owner just minted for the new launch url. The session is stored here anyway, so the new display's `viewer_preferences` calls are refused until the next show. Drop the old active cast before launching in the Chromecast provider, or keep the new key and owner from being cleared by a mid-launch `end_session`.",
+    "line": 218,
+    "body": "[PROBLEM] While this is awaited, the previous Chromecast cast's listener is still valid. A force-launch status with a new session id makes it call `end_session` \u2192 `_forget_session`, which removes the key minted for this launch and the owner bound at line 210. Line 236 then stores the session without either, so the display can't read preferences until it is shown again. Keep the pending key and owner from being cleared by the old session ending.",
     "suggestion": null
    }
   ],
@@ -114,9 +104,9 @@
     "draft": null
    }
   },
-  "summary": "The key handling is solid, but a re-launch race can drop the new viewer key, and the maintainers still need to settle per-user versus per-device preferences."
+  "summary": "Cast dashboards get the MilkDrop visualizer with key-gated caster preferences. A relaunch race can remove the new viewer key, and a maintainer's per-user versus per-device question is still open."
  },
- "request_id": "server-5928-push-1d231abbfc80",
- "seconds": 152.969476121,
- "credits": 69.95074
+ "request_id": "server-5928-refresh-1d231abbfc80-2612151647",
+ "seconds": 142.348568401,
+ "credits": 61.59976
 }
