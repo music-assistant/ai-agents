@@ -7,60 +7,60 @@
    {
     "ids": [
      "A1",
-     "B1"
+     "C1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The monochrome path starts with a full 96x96 square subpath and uses evenodd, so it draws a white tile with the letters cut out. This goes against the maintainer's guidance on this PR that monochrome icons should be white glyphs on a transparent background, the same issue that was fixed for other providers earlier.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A maintainer waived this on the PR: the white tile is part of the official musicMe logo and stays, as with Sonos.",
     "file": "music_assistant/providers/musicme/icon_monochrome.svg",
     "line": 2
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already decided on an earlier head: a maintainer ruled that the lighter AirPlay blue is enough, that Sonos and Chromecast already read fine on dark, and that \"resolves\" stays (issue-7614521941).",
+    "reason": "Already decided on an earlier head: a maintainer ruled that the lighter AirPlay blue (#0a84ff) is enough and that Sonos and Chromecast already read fine on dark, so 'resolves #158' stays.",
     "file": "music_assistant/providers/airplay/icon.svg",
     "line": 40
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The viewBox is 0 0 246 246, but the SOUNDS wordmark paths sit at about x=320 to x=1024. They are never shown and only add bytes.",
+    "reason": "The viewBox is 0 0 246 246, so the SOUNDS wordmark paths (x of about 400 to 1024) are never drawn. They only add size.",
     "file": "music_assistant/providers/bbc_sounds/icon_monochrome.svg",
     "line": 1
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Several identical solid-white copies of the same cloud paths remain from the gradient layers. They render the same as one copy and only add size.",
+    "reason": "The file repeats the same white cloud paths five times and three times. This is only redundant size, with no visible effect.",
     "file": "music_assistant/providers/filesystem_onedrive/icon_monochrome.svg",
     "line": 1
    }
   ],
   "spec": [
    {
-    "requirement": "Add an icon_dark.svg for player providers whose default logo doesn't read on dark (at least airplay, sonos, chromecast).",
+    "requirement": "Add an icon_dark.svg for the player providers whose default logo does not read on a dark background (at least airplay, sonos, chromecast).",
     "status": "met",
-    "evidence": "music_assistant/providers/airplay/icon.svg:40 (lightened to #0a84ff); a maintainer decided Sonos and Chromecast already read fine on dark (issue-7614521941)"
+    "evidence": "music_assistant/providers/airplay/icon.svg:40 lightens AirPlay to #0a84ff. A maintainer decided Sonos and Chromecast already read on dark (issue-7614521941)."
    },
    {
-    "requirement": "Or have the frontend fall back on the monochrome variant for badges on dark surfaces.",
+    "requirement": "Or: have the frontend fall back on the monochrome variant for badges on dark surfaces when no dark variant exists.",
     "status": "not-applicable",
-    "evidence": "Alternative to the first item; the author plans a separate frontend PR (issue-5834289631)."
+    "evidence": "This is an alternative to the first item and is left to a separate frontend PR (issue-5834289631)."
    }
   ],
   "human_points": [
    {
-    "point": "Rework of several icons on dark and light backgrounds and in the audio pipeline (monochrome icons white on transparent, cropping, removing squares).",
+    "point": "Fix the icons flagged for dark and light backgrounds and the audio pipeline (bandcamp, gpodder, ibroadcast, mammamiradio, somafm and others); monochrome icons should be white on transparent.",
     "raised_by": [
      "issue-5862966021"
     ],
@@ -72,7 +72,7 @@
     "status": "addressed"
    },
    {
-    "point": "Drop the DEVELOPMENT.md change because that file is now only a list of links.",
+    "point": "Drop the DEVELOPMENT.md change, since that guide moved to the contributors site.",
     "raised_by": [
      "issue-7358105894"
     ],
@@ -80,7 +80,7 @@
     "status": "open"
    },
    {
-    "point": "Backlog #158 is only partly covered: no icon_dark.svg for AirPlay, Sonos or Chromecast.",
+    "point": "Backlog #158 is only partly covered: no icon_dark.svg for airplay, sonos or chromecast.",
     "raised_by": [
      "pullreview-6295305901"
     ],
@@ -90,7 +90,7 @@
     "status": "waived"
    },
    {
-    "point": "Several new monochrome icons draw an opaque tile or grey/black parts instead of white on transparent.",
+    "point": "New monochrome icons have opaque tiles, black parts or grey gradients instead of white on transparent.",
     "raised_by": [
      "pullreview-6296316240"
     ],
@@ -100,12 +100,22 @@
     "status": "addressed"
    },
    {
-    "point": "The demo icon_dark.svg templates put the glyph on an opaque white tile.",
+    "point": "The demo icon_dark.svg puts the glyph on an opaque white tile.",
     "raised_by": [
      "review-4886650411"
     ],
     "settled_by": [
      "review-4886694190"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "The musicme monochrome icon draws a white tile with the letters cut out.",
+    "raised_by": [
+     "review-4931991396"
+    ],
+    "settled_by": [
+     "review-4933912985"
     ],
     "status": "waived"
    }
@@ -116,15 +126,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @mnestrud! This PR audits the provider icons. It adds missing dark and monochrome variants, replaces dated or raster logos with vector ones, lightens the AirPlay mark and updates the demo provider docstrings. OzGav has settled backlog #158 and is finishing the remaining icon tweaks. One small icon still needs a fix.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/providers/musicme/icon_monochrome.svg:2` draws a full white 96x96 square and cuts the letters out of it with evenodd. In the audio pipeline that shows up as a white tile, not a white glyph on a transparent background. Dropping the `M0 0h96v96H0z` subpath fixes it.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/musicme/icon_monochrome.svg",
-    "line": 2,
-    "body": "[PROBLEM] The leading `M0 0h96v96H0z` subpath with evenodd draws a solid white tile with the letters cut out. Monochrome icons should be white glyphs on a transparent background. Dropping the square keeps the letters, and their counters, in white.",
-    "suggestion": "  <path fill=\"#fff\" fill-rule=\"evenodd\" d=\"M8 70V26h11l11.5 34L42 26h11v44h-7V37L34 70h-7L15 37v33zM89 56H66c.5 6 3.6 9 8.6 9 3.6 0 6-1.6 7.4-5h6.5c-1.8 7-7.1 10.5-14.2 10.5C65 70.5 59 64 59 54s6.3-16.7 15.2-16.7C84 37.3 90 45 89 56ZM66 51h16c-.5-5-3.5-8-8-8s-7.4 3-8 8Z\"/>"
-   }
-  ],
+  "review": "Thanks @mnestrud! This PR audits the provider icons. It adds missing dark and monochrome variants, replaces dated or raster logos with vector ones, lightens the AirPlay mark and updates the demo provider docstrings. OzGav has settled backlog #158 and finished the remaining icon tweaks, and the musicMe tile stays as part of its branding.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -135,13 +138,13 @@
    "board": {
     "fit": "no",
     "items": [],
-    "covers": "Covers backlog #158: AirPlay lightened; a maintainer ruled Sonos and Chromecast already read fine on dark.",
+    "covers": "Covers backlog #158: AirPlay is lightened so it reads on dark; a maintainer decided Sonos and Chromecast already do.",
     "draft": null
    }
   },
-  "summary": "An icon audit that is nearly done. One problem remains: the MusicMe monochrome icon draws a white tile instead of a white glyph on a transparent background. The #158 scope point was settled by a maintainer."
+  "summary": "The PR only changes icon assets and docstrings. The earlier points are fixed or waived by maintainers, and only minor size clean-ups remain."
  },
- "request_id": "server-6434-push-524ca724c15e",
- "seconds": 74.89985115299999,
- "credits": 44.87908
+ "request_id": "server-6434-refresh-524ca724c15e-2612151742",
+ "seconds": 57.59813537100001,
+ "credits": 37.5423
 }
