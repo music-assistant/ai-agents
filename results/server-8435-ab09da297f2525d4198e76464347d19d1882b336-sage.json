@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ab09da297f2525d4198e76464347d19d1882b336",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 600,
+   "explanation": "`player.extra_data.pop(ATTR_MUTE_LOCK)` has no default, so it raises `KeyError` for any player without a mute lock that becomes unavailable. Most players have no lock, and the error is raised inside `signal_player_state_update`, so membership cleanup, the external power-off check, subscriber dispatch and `PLAYER_UPDATED` are all skipped. Use `pop(ATTR_MUTE_LOCK, None)`, as the other lock removals in this file do.",
+   "principle": "Bugs and broken functionality are critical and must be fixed before merge.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/players/test_player_controller_volume.py",
+   "line": 1801,
+   "explanation": "The new test only covers a player that holds a mute lock when it drops off. No test covers the common case of a player without a lock becoming unavailable, which is the case that currently crashes the state update.",
+   "principle": "Missing tests are a problem; tests should cover the edge cases of the behaviour a change introduces.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-8435-push-ab09da297f25",
+ "seconds": 43.703357614,
+ "credits": 38.1325
+}
