@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7c688aad096e7d58ad3068b8842c20233c7e7574",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 515,
+   "explanation": "Matching only section IDs preserves a stale transition when a track is inserted immediately before an existing clip or its following track changes. The stored prompt already contains the previous and upcoming song names, so the DJ can announce the wrong songs; compare the newly planned prompt before reusing the clip."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 504,
+   "explanation": "The 500-track limit bounds section planning but not reconciliation: every pass still walks the entire queue synchronously, and each missing clip triggers another linear target search. Restrict reconciliation to the planning window and avoid rescanning the played prefix for each insertion to keep long queues from blocking the event loop."
+  }
+ ],
+ "request_id": "server-9014-issue-7728720630",
+ "seconds": 24.011425038,
+ "credits": 83.83064
+}
