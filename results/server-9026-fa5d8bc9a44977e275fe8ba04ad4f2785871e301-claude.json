@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fa5d8bc9a44977e275fe8ba04ad4f2785871e301",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2273,
+   "explanation": "The online check only protects a member whose provider reports it unavailable within the 2-second debounce (REFORM_DEBOUNCE_SECONDS). If a Sonos speaker loses power and its coordinator drops it before Music Assistant's own connection to that speaker times out, the group still drops it for good. Reading the code doesn't settle how often that happens.",
+   "fix": "Check the member again a little later before dropping it, or wait longer for members whose connection may still be live."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only change to shared code is the new read-only `is_player_locked` helper; the edit in player_protocol.py only touches a docstring. Nothing existing is removed or changed, and the new drop logic runs only in the sync_group provider for dynamic groups.",
+   "file": "music_assistant/controllers/players/locks.py",
+   "line": 114
+  },
+  {
+   "fact": "An announcement takes a member off the leader inside get_group_and_player_lock, which holds the group's lock for the whole announcement. So the leader's report that the member is gone is ignored, and the member is not dropped.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 209
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier point about offline members is fixed: _drop_left_members now skips members that are offline, and a scenario test covers it. One optional point remains, about a powered-off speaker that is still reported online when the 2-second debounce ends.",
+ "request_id": "server-9026-issue-7752567184",
+ "seconds": 119.264038134,
+ "credits": 57.1943
+}
