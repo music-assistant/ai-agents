@@ -4,16 +4,16 @@ status. Runs in support.yml's publish job, after replay. No model runs here, and
 evidence is read as data and must match, byte for byte, the test and change this repo's recipe makes of the server source GitHub
 serves at the commit replay tested, which must still be dev's head.
 
-The branch is marley/support-{issue} on Bot-MArley's fork, and holds one commit on that head with the recipe's two files. A branch
-that holds anything else is never written, a PR ever opened from it is never opened again, and a server PR by someone else that
-names the issue is followed instead. Anything missing, stale, altered or not allowed publishes nothing, is saved in the entry and
+The branch is marley/support-{issue} on server, and holds one commit on that head with the recipe's two files. A branch that holds
+anything else is never written, a PR ever opened from it is never opened again, and a server PR by someone else that names the
+issue is followed instead. Anything missing, stale, altered or not allowed publishes nothing, is saved in the entry and
 told to Discord. Nothing merges, closes or marks the PR ready.
 
 Environment:
   ISSUE, REQUEST_ID   the dispatch's inputs
   EVIDENCE            the folder replay's artifact was downloaded to
   GITHUB_RUN_ID       this run, which act's entry must have claimed for replay
-  BOT_TOKEN           Bot-MArley's token: writes its fork's branch, opens the draft, edits the status and labels
+  BOT_TOKEN           Bot-MArley's token: writes the branch on server, opens the draft, edits the status and labels
   STATE_TOKEN         reads support.json and the entry, and saves what was published in it
   GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
   SUPPORT_ISSUES, SUPPORT_REPLAY, SUPPORT_PUBLISH   all on, or nothing happens
@@ -40,7 +40,7 @@ import support_status  # noqa: E402
 from respond_act import now  # noqa: E402
 from respond_gather import again, api  # noqa: E402
 
-SERVER, FORK, BASE = fixes.SERVER, "Bot-MArley/server", "dev"
+SERVER, BASE = fixes.SERVER, "dev"
 TEST_PATH = "tests/controllers/player_queues/test_prequeued_sleep.py"
 EVIDENCE = {"result.json", replay.TEST, "candidate.diff"}
 MAX_EVIDENCE = 256_000  # bytes in one file of it
@@ -108,7 +108,7 @@ def publish(issue, rid, run, folder, tokens):
 
 def published(issue, rid, run, folder, tokens, triage):
     """The fix to follow: Bot-MArley's draft, made now or before, or someone else's PR. Raises Unsafe before writing anything when
-    the issue, the evidence, the fork or the branch doesn't allow it."""
+    the issue, the evidence, the bot's permission or the branch doesn't allow it."""
     bot = tokens["bot"]
     found = api("GET", f"repos/{pr.ORG}/{act.REPO}/issues/{issue}", bot)
     if not found or found.get("state") != "open":
@@ -133,17 +133,15 @@ def published(issue, rid, run, folder, tokens, triage):
               if not (item["pull_request"].get("merged_at") and merged_into(item["number"], revision, bot))]
     if others:
         return fixes.found(others[0])
-    repo = api("GET", f"repos/{FORK}", bot)
-    if not (repo and repo.get("fork") is True and (repo.get("parent") or {}).get("full_name") == SERVER
-            and (repo.get("permissions") or {}).get("push") is True):
+    if ((api("GET", f"repos/{SERVER}", bot) or {}).get("permissions") or {}).get("push") is not True:
         raise Unsafe("permission")
     branch = f"marley/support-{issue}"
-    listed = f"repos/{SERVER}/pulls?head={quote(f'Bot-MArley:{branch}', safe='')}&state=all"
+    listed = f"repos/{SERVER}/pulls?head={quote(f'{pr.ORG}:{branch}', safe='')}&state=all"
     if ours := api("GET", listed, bot):
         return ours_at(ours[0])  # also a closed one, which is never opened again
     commit_on(issue, branch, revision, changed, bot)
     pull = act.made(lambda: pr.api("POST", f"repos/{SERVER}/pulls", bot, {
-        "title": TITLE, "head": f"Bot-MArley:{branch}", "base": BASE, "body": description(issue, run, revision, triage),
+        "title": TITLE, "head": branch, "base": BASE, "body": description(issue, run, revision, triage),
         "draft": True, "maintainer_can_modify": True}), lambda: (api("GET", listed, bot) or [None])[0])
     if not pull:
         raise RuntimeError("the PR can't be found")
@@ -175,39 +173,49 @@ def checked(folder, issue, rid, run, revision, source):
 
 
 def commit_on(issue, branch, revision, changed, token):
-    """Make the branch one commit on revision with the change and the test, or find it made. Called only while no PR was ever opened
-    from the branch, so nobody else could push to it: an earlier attempt's commit on an older dev is moved on. Raises Unsafe when the
-    branch holds anything else."""
-    base = api("GET", f"repos/{SERVER}/git/commits/{revision}", token)
-    if not base:
+    """Make the branch one commit on revision with the change and the test, or find it made. An earlier attempt's commit on an older
+    dev, exactly what the recipe makes on its parent, is moved on. Raises Unsafe when the branch holds anything else: a maintainer
+    may push to it."""
+    tree = recipe_tree(revision, token, changed)
+    if tree is None:
         raise Unsafe("server")
-    # Trees are named by what they hold, so making one again finds the same
-    tree = again(pr.api, "POST", f"repos/{FORK}/git/trees", token, {"base_tree": base["tree"]["sha"], "tree": [
-        {"path": replay.SOURCE, "mode": "100644", "type": "blob", "content": changed},
-        {"path": TEST_PATH, "mode": "100644", "type": "blob", "content": replay.REGRESSION}]})["sha"]
-    message = f"{TITLE}\n\nRelated to music-assistant/support#{issue}."
-    ref = api("GET", f"repos/{FORK}/git/ref/heads/{branch}", token)
+    ref = api("GET", f"repos/{SERVER}/git/ref/heads/{branch}", token)
     head, force = ((ref or {}).get("object") or {}).get("sha"), False
     if head and head != revision:
-        commit = api("GET", f"repos/{FORK}/git/commits/{head}", token) or {}
-        parents = [p["sha"] for p in commit.get("parents") or []]
-        if (commit.get("tree") or {}).get("sha") == tree and parents == [revision]:
+        commit = api("GET", f"repos/{SERVER}/git/commits/{head}", token) or {}
+        parents, made_tree = [p["sha"] for p in commit.get("parents") or []], (commit.get("tree") or {}).get("sha")
+        if made_tree == tree and parents == [revision]:
             return  # made by an earlier attempt
-        # An earlier attempt's commit on an older dev, or a branch left at a commit of dev's; anything else is never overwritten
-        force = commit.get("message") == message and len(parents) == 1 and on_dev(parents[0], revision, token)
+        # A branch left at a commit of dev's, or the recipe's own commit on an older dev; anything else is never overwritten
+        force = len(parents) == 1 and on_dev(parents[0], revision, token) and made_tree == recipe_tree(parents[0], token)
         if not (force or on_dev(head, revision, token)):
             raise Unsafe("branch")
     elif not head:
-        pr.api("POST", f"repos/{FORK}/git/refs", token, {"ref": f"refs/heads/{branch}", "sha": revision})
-    made = pr.api("POST", f"repos/{FORK}/git/commits", token, {"message": message, "tree": tree, "parents": [revision]})
+        pr.api("POST", f"repos/{SERVER}/git/refs", token, {"ref": f"refs/heads/{branch}", "sha": revision})
+    made = pr.api("POST", f"repos/{SERVER}/git/commits", token, {
+        "message": f"{TITLE}\n\nRelated to music-assistant/support#{issue}.", "tree": tree, "parents": [revision]})
     try:
-        moved = pr.api("PATCH", f"repos/{FORK}/git/refs/heads/{branch}", token, {"sha": made["sha"], "force": force})
+        moved = pr.api("PATCH", f"repos/{SERVER}/git/refs/heads/{branch}", token, {"sha": made["sha"], "force": force})
     except RuntimeError as err:
         if getattr(err.__cause__, "code", None) != 422:
             raise
         moved = None  # not a fast forward: someone moved the branch since it was read
     if moved is None:
         raise Unsafe("branch")
+
+
+def recipe_tree(parent, token, changed=None):
+    """The tree of the recipe's commit on parent: its change and the test on parent's files; None when the recipe can't change
+    parent's source. Trees are named by what they hold, so making one again finds the same."""
+    base = api("GET", f"repos/{SERVER}/git/commits/{parent}", token)
+    if changed is None:
+        source = api("GET", f"repos/{SERVER}/contents/{replay.SOURCE}?ref={parent}", token, accept="application/vnd.github.raw", raw=True)
+        changed = replay.candidate(source) if isinstance(source, str) else None
+    if not base or changed is None:
+        return None
+    return again(pr.api, "POST", f"repos/{SERVER}/git/trees", token, {"base_tree": base["tree"]["sha"], "tree": [
+        {"path": replay.SOURCE, "mode": "100644", "type": "blob", "content": changed},
+        {"path": TEST_PATH, "mode": "100644", "type": "blob", "content": replay.REGRESSION}]})["sha"]
 
 
 def merged_into(number, revision, token):

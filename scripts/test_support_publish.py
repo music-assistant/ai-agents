@@ -1,4 +1,4 @@
-"""Tests of support_publish on the fake GitHub, with server and Bot-MArley's fork faked too. Run:
+"""Tests of support_publish on the fake GitHub, with server faked too. Run:
 python -m pytest scripts/test_support_publish.py"""
 
 import hashlib
@@ -30,7 +30,7 @@ CLOSING = re.compile(r"(?i)\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\b:?\s+(https:
 
 @pytest.fixture
 def world(fake, monkeypatch, tmp_path):
-    """fake's support#7, whose entry claimed run 12 for replay and whose status waits on dave; server's dev, the fork, and the
+    """fake's support#7, whose entry claimed run 12 for replay and whose status waits on dave; server's dev, and the
     evidence a passing candidate leaves."""
     for name in ("SUPPORT_REPLAY", "SUPPORT_PUBLISH"):
         monkeypatch.setenv(name, "on")
@@ -80,7 +80,7 @@ def test_a_passing_candidate_becomes_one_draft_with_the_tested_files_linked_both
     assert run(world) == 0
     server = world.server
     [pull] = server.pulls.values()
-    assert pull["draft"] is True and pull["head"]["label"] == f"Bot-MArley:{BRANCH}" and pull["title"] == publish.TITLE
+    assert pull["draft"] is True and pull["head"]["label"] == f"music-assistant:{BRANCH}" and pull["title"] == publish.TITLE
     # One commit on dev's head, holding exactly what was tested
     head = server.refs[BRANCH]
     assert server.commits[head]["parents"] == [server.head]
@@ -255,17 +255,14 @@ def test_a_server_source_the_recipe_cant_change_publishes_nothing(world):
     bad(world, "server")
 
 
-@pytest.mark.parametrize("fork", [None, {"fork": False, "parent": {"full_name": "music-assistant/server"}, "permissions": {"push": True}},
-                                  {"fork": True, "parent": {"full_name": "someone/server"}, "permissions": {"push": True}},
-                                  {"fork": True, "parent": {"full_name": "music-assistant/server"}, "permissions": {"push": False}},
-                                  {"fork": True, "parent": {"full_name": "music-assistant/server"}}])
-def test_without_a_fork_bot_marley_can_push_to_nothing_is_published(world, fork):
-    world.server.fork = fork
+@pytest.mark.parametrize("repo", [None, {"permissions": {"push": False}}, {"permissions": {"pull": True}}, {}])
+def test_unless_bot_marley_can_push_to_server_nothing_is_published(world, repo):
+    world.server.repo = repo
     bad(world, "permission")
 
 
 def test_github_refusing_the_bots_writes_fails_without_a_pr_or_a_status(world):
-    world.server.refused = {"POST repos/Bot-MArley/server/git/refs": 403}
+    world.server.refused = {"POST repos/music-assistant/server/git/refs": 403}
     assert run(world) == 1 and world.server.pulls == {} and tracked(world) is None
     assert any("(failed: RuntimeError 403)" in line for line in world.discord)
 
@@ -332,15 +329,15 @@ def test_a_branch_someone_moves_while_it_is_written_is_refused_not_overwritten(w
     def moved():
         server.refs[BRANCH] = server.commit("c" * 40, [])
 
-    real = server.on_fork
+    real = server.on_git
 
-    def on_fork(method, rest, body):
+    def on_git(method, rest, body):
         result = real(method, rest, body)
-        if rest == "/git/commits":
+        if rest == "git/commits":
             moved()
         return result
 
-    server.on_fork = on_fork
+    server.on_git = on_git
     assert run(world) == 1 and server.pulls == {} and entry(world)["publish"]["reason"] == "branch"
 
 
@@ -351,3 +348,16 @@ def test_a_merged_pr_dev_already_had_when_the_bug_reproduced_doesnt_stop_the_dra
     server.pulls[79] = {"number": 79, "merged_at": "2026-12-01T10:00:00Z", "merge_commit_sha": old, "head": {"label": "alice:logging"}}
     server.search = [found(79, "alice", "Related to music-assistant/support#7", "closed", "2026-12-01T10:00:00Z")]
     assert run(world) == 0 and tracked(world)["ours"] is True and len(server.pulls) == 2
+
+
+def test_a_maintainers_commit_on_an_older_dev_is_never_moved_even_with_the_bots_message(world):
+    server = world.server
+    old = server.head
+    server.head = server.commit("b" * 40, [old])
+    server.files[(server.head, replay.SOURCE)] = SOURCE
+    for path in world.evidence.iterdir():
+        path.unlink()
+    evidence(world)
+    theirs = server.commit("e" * 40, [old], f"{publish.TITLE}\n\nRelated to music-assistant/support#7.")
+    server.refs[BRANCH] = theirs
+    assert run(world) == 1 and server.refs[BRANCH] == theirs and entry(world)["publish"]["reason"] == "branch"

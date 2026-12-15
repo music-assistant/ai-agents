@@ -473,19 +473,18 @@ class FakeGitHub:
 
 
 class FakeServer:
-    """music-assistant/server and Bot-MArley's fork of it, as support_publish and support_fix reach them: dev's head, its files and
-    commits, trees, the fork's branches, PRs, releases and search. Commits are shared, as in a fork network. install() puts it in front
-    of another fake's api; every write is kept in writes as "METHOD path"."""
+    """music-assistant/server as support_publish and support_fix reach it: dev's head, its files and commits, trees, branches, PRs,
+    releases and search. install() puts it in front of another fake's api; every write is kept in writes as "METHOD path"."""
 
-    SERVER, FORK = f"repos/{pr.ORG}/server/", "repos/Bot-MArley/server"
+    SERVER = f"repos/{pr.ORG}/server/"
 
     def __init__(self, source, path):
         self.head = "1" * 40
         self.commits = {self.head: {"tree": "a" * 40, "parents": []}}
         self.files = {(self.head, path): source}
         self.trees = {}  # sha: the base tree and the files put on it
-        self.fork = {"fork": True, "parent": {"full_name": f"{pr.ORG}/server"}, "permissions": {"push": True}}
-        self.refs = {}  # the fork's branches: their head
+        self.repo = {"full_name": f"{pr.ORG}/server", "permissions": {"push": True}}
+        self.refs = {}  # branches besides dev: their head
         self.pulls = {}  # number: the PR
         self.search = []  # what a search of issues and PRs finds, as items
         self.releases = []  # newest first, as GitHub lists them
@@ -498,7 +497,7 @@ class FakeServer:
     def install(self, monkeypatch, behind):
         def api(method, path, token, body=None, **more):
             route = re.sub(r"^https://api.github.com/", "", path)
-            if not route.startswith((self.SERVER, self.FORK, "search/")):
+            if not (route.startswith((self.SERVER, "search/")) or route == self.SERVER.rstrip("/")):
                 return behind(method, path, token, body, **more)
             said = f"{method} {route}"
             for prefix, code in self.refused.items():
@@ -533,9 +532,11 @@ class FakeServer:
         route, _, query = route.partition("?")
         if route.startswith("search/"):
             return {"items": self.search}
-        if route.startswith(self.FORK):
-            return self.on_fork(method, route[len(self.FORK):], body)
+        if route == self.SERVER.rstrip("/"):
+            return self.repo
         rest = route[len(self.SERVER):]
+        if rest.startswith("git/") and not (method == "GET" and rest.startswith("git/commits/")):
+            return self.on_git(method, rest, body)
         if rest == "branches/dev":
             return {"commit": {"sha": self.head}}
         if match := re.fullmatch(r"contents/(.+)", rest):
@@ -553,45 +554,41 @@ class FakeServer:
             head = unquote(re.search(r"head=([^&]+)", query)[1])
             return [p for p in self.pulls.values() if p["head"]["label"] == head]
         if rest == "pulls":
-            owner, branch = body["head"].split(":")
-            assert owner == "Bot-MArley" and branch in self.refs and body["base"] == "dev" and body["draft"] is True
+            branch = body["head"]
+            assert ":" not in branch and branch in self.refs and body["base"] == "dev" and body["draft"] is True
             number = 9000 + len(self.pulls)
             self.pulls[number] = {"number": number, "state": "open", "draft": True, "merged_at": None, "merge_commit_sha": None,
                                   "created_at": "2026-12-14T00:00:00Z",
-                                  "title": body["title"], "body": body["body"], "head": {"label": body["head"], "sha": self.refs[branch]}}
+                                  "title": body["title"], "body": body["body"], "head": {"label": f"{pr.ORG}:{branch}", "sha": self.refs[branch]}}
             return self.pulls[number]
         if match := re.fullmatch(r"pulls/(\d+)", rest):
             return self.pulls.get(int(match[1]))
         raise AssertionError(f"not faked: {method} {route}")
 
-    def on_fork(self, method, rest, body):
-        if rest == "":
-            return self.fork
-        if rest == "/git/trees":
+    def on_git(self, method, rest, body):
+        if rest == "git/trees":
             files = {item["path"]: item["content"] for item in body["tree"]}
             sha = hashlib.sha1(json.dumps([body["base_tree"], files], sort_keys=True).encode()).hexdigest()
             self.trees[sha] = {"base": body["base_tree"], "files": files}
             return {"sha": sha}
-        if match := re.fullmatch(r"/git/ref/heads/(.+)", rest):
+        if match := re.fullmatch(r"git/ref/heads/(.+)", rest):
             return {"object": {"sha": self.refs[match[1]]}} if match[1] in self.refs else None
-        if rest == "/git/refs":
+        if rest == "git/refs":
             branch = body["ref"].removeprefix("refs/heads/")
             if branch in self.refs or body["sha"] not in self.commits:
                 raise RuntimeError("422") from urllib.error.HTTPError(rest, 422, "Unprocessable", {}, None)
             self.refs[branch] = body["sha"]
             return {"ref": body["ref"]}
-        if rest == "/git/commits":
+        if rest == "git/commits":
             return {"sha": self.commit(body["tree"], body["parents"], body["message"])}
-        if match := re.fullmatch(r"/git/commits/(\w+)", rest):
-            return self.shown(match[1])
-        if match := re.fullmatch(r"/git/refs/heads/(.+)", rest):
+        if match := re.fullmatch(r"git/refs/heads/(.+)", rest):
             if match[1] not in self.refs:
                 return None
             if not (body.get("force") or self.descends(body["sha"], self.refs[match[1]])):
                 raise RuntimeError("422 not a fast forward") from urllib.error.HTTPError(rest, 422, "Unprocessable", {}, None)
             self.refs[match[1]] = body["sha"]
             return {"object": {"sha": body["sha"]}}
-        raise AssertionError(f"not faked on the fork: {method} {rest}")
+        raise AssertionError(f"not faked: {method} git {rest}")
 
     def shown(self, sha):
         found = self.commits.get(sha)

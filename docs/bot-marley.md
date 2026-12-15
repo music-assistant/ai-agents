@@ -237,11 +237,13 @@ nothing; the entry records `publish.state: refused` with one word, and Discord
 is told. A `stale` refusal (dev moved during the replay) is not retried: the
 next eligible writer answer on the issue replays again.
 
-The branch is `marley/support-{issue}` on the `Bot-MArley/server` fork: one
-commit on `dev`'s head with `sleep_timer.py` and
-`tests/controllers/player_queues/test_prequeued_sleep.py`. The job never
-writes over a branch holding anything else, and never reopens a PR from it.
-Before any PR exists, its own earlier commit is moved onto a newer `dev`.
+The branch is `marley/support-{issue}` on server itself: one commit on
+`dev`'s head with `sleep_timer.py` and
+`tests/controllers/player_queues/test_prequeued_sleep.py`. Maintainers can
+push to it to take the draft over. The job never writes over a branch holding
+anything else, and never reopens a PR from it. Before any PR exists, a commit
+whose tree is exactly the recipe's on its own parent is moved onto a newer
+`dev`; anything else on the branch is left as it is.
 If a maintainer's open server PR names the issue in its body, or a merged
 one that `dev` didn't have yet when the bug reproduced, the status follows
 that PR instead; a stranger's open PR doesn't count. The body uses server's PR template, ticks only
@@ -262,19 +264,17 @@ moves the status's **Fix** line on:
 Muted, `triage/hold`, `triage/skip` and taken-over issues are left alone.
 An issue that follows a fix claims no further replay.
 
-**Before switching it on.** Server's [AI policy](https://github.com/music-assistant/.github/blob/main/AI_POLICY.md)
-does not accept contributions from autonomous agents, so maintainers must
-agree that these drafts are theirs to review and take over. Then:
+**Before switching it on.** Server's AI policy is for external
+contributors; Bot-MArley is the maintainers' own bot. Then:
 
-1. Fork `music-assistant/server` as Bot-MArley, keeping the name `server`.
-2. Make sure `BOT_GITHUB_TOKEN` can push to that fork and open PRs on
-   server: a classic token with `public_repo`, or a fine-grained one with
-   contents write on the fork and pull requests write on server. The job
-   checks that the fork's parent is `music-assistant/server` and that the
-   account has `push`, and publishes nothing otherwise. That check can't see
-   a token's scopes: a 403 on the PR fails the job and leaves the branch,
-   which the next attempt reuses.
-3. Set `SUPPORT_PUBLISH=on`. The workflows' own tokens need nothing new.
+1. Make sure `BOT_GITHUB_TOKEN` can push branches to server and open PRs
+   there: a classic token with `public_repo`, or a fine-grained one with
+   contents write and pull requests write on server. If a ruleset on server
+   limits who may create branches, let Bot-MArley create `marley/support-*`.
+   The job checks that the account has `push` on server and publishes nothing
+   otherwise. That check can't see a token's scopes: a 403 fails the job and
+   leaves any branch it made, which the next attempt reuses.
+2. Set `SUPPORT_PUBLISH=on`. The workflows' own tokens need nothing new.
 
 **Inspect** with `publish` in `responses/support-{n}.json` (`published`,
 `existing` or `refused`, and the PR or the reason), the **Publish the fix**
@@ -284,7 +284,7 @@ job of the run named there, and the status's hidden `fix_pr`.
 and no more follow passes, so statuses stay as they are. Issues already asked
 to test keep `waiting-for-user` and `Fix to be Confirmed`, which support's
 sweep skips: remove that label to put them back on its schedule. Close any
-unwanted drafts and delete their `marley/support-*` branches on the fork by hand.
+unwanted drafts and delete their `marley/support-*` branches on server by hand.
 
 ## Where to look when nothing happens
 
