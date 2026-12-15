@@ -115,8 +115,10 @@ def gather(request, box, token, models_token):
     put(box, "thread.md", thread_text([f"## comment-{c['id']} by {rg.login_of(c.get('user'))} ({role(c.get('user'), reporter, team)})\n"
                                        f"{rg.quoted(c.get('body'))}\n" for c in comments]))
     said = [c.get("body") or "" for c in comments if rg.login_of(c.get("user")) == reporter]
-    diag, log = attachment(ma, said[::-1] + [body])
-    put(box, "facts.md", ma.logscan.redact(facts(ma, gh, body, kind, diag, [body] + said)))
+    texts = [body] + said
+    diag, log, attached = attachment(ma, texts)
+    version, source = installed_server(ma, body, said, diag, attached)
+    put(box, "facts.md", ma.logscan.redact(facts(ma, gh, body, kind, diag, texts, version, source)))
     put(box, "log.md", log_excerpts(ma, diag, log))
     detected = sorted(ma.providers.detect_reported_provider_labels(title, body), key=str.lower)[:ma.config.MAX_REPORTED_PROVIDERS]
     community = [p for label in detected if (p := ma.providers.community_provider(label))]
@@ -131,7 +133,6 @@ def gather(request, box, token, models_token):
         vector = None  # ranked on words, as without the models token
     put(box, "docs.md", optional(lambda: docs_text(ma, gh, title, body, vector)))
     put(box, "related.md", optional(lambda: related_text(ma, gh, title, body, number, vector, set(builtin))))
-    version = (diag.system.version if diag else None) or ma.template.extract_version(body)
     try:
         releases = server_releases(ma, token)
     except Exception:
@@ -258,35 +259,64 @@ def thread_text(blocks):
 # --- the attachment -------------------------------------------------------------------------------
 
 def attachment(ma, texts):
-    """(diagnostics, log text) of the first text, of these, with a diagnostics report or a log attached; either may be None, and
-    the log is redacted. A diagnostics report that can't be read is (False, None)."""
-    for text in texts:
+    """Diagnostics, redacted log and index of the newest reporter attachment."""
+    for index in reversed(range(len(texts))):
+        text = texts[index]
         if url := ma.attachments.find_diagnostics_url(text):
             raw = ma.attachments.download_capped(url)
-            return (raw is not None and ma.diagnostics.try_parse(raw)) or False, None
+            return (raw is not None and ma.diagnostics.try_parse(raw)) or False, None, index
         if ma.config.SCAN_LOGS and (urls := ma.attachments.find_log_urls(text)):
             raw = ma.attachments.download_log_windowed(urls[0])
-            return (ma.logscan.scan_log(raw), ma.logscan.redact(raw)) if raw else (False, None)
-    return None, None
+            return (ma.logscan.scan_log(raw), ma.logscan.redact(raw), index) if raw else (False, None, index)
+    return None, None, -1
 
 
-def facts(ma, gh, body, kind, diag, texts):
+CURRENT_SERVER = re.compile(
+    r"^(?:(?:I(?:'ve| have)? )?(?:upgraded|updated|switched) (?:the server |MA )?to|"
+    r"I(?:'m| am) (?:now )?(?:on|running)|now (?:on|running)) "
+    r"(?:(?:Music Assistant|MA)(?: server)? |server )?(?:version )?(v?\d[\w.]{0,40}\d)(?=$|[.!,](?:\s|$)| and )", re.I)
+
+
+def installed_server(ma, body, said, diag, attached):
+    """Resolve a server build without treating other people's versions or proposed upgrades as installed."""
+    parse = ma.versioncheck.parse_version
+    form = ma.template.extract_version(body)
+    current, source = (form, "form") if parse(form) else (None, "unknown")
+    for index, text in reversed(list(enumerate(said, 1))):
+        updates = [m[1] for line in text.splitlines() if (m := CURRENT_SERVER.match(line.strip()))]
+        if not updates:
+            continue
+        if len(set(updates)) != 1 or not parse(updates[0]):
+            return None, "unclear reporter update"
+        current, source = updates[0], "reporter follow-up"
+        if index > attached:
+            return current, source + " (any attachment predates this update)"
+        break
+    observed = diag.system.version if diag else None
+    if parse(observed):
+        if current and parse(current) != parse(observed):
+            return None, f"conflict: {source} {current} vs attachment {observed}"
+        return observed, "attachment"
+    return current, source
+
+
+def facts(ma, gh, body, kind, diag, texts, version, source):
     """facts.md: what the form and the attachment say, and what ma_triage's checks make of them."""
     reported, install = ma.template.extract_version(body), ma.template.extract_install_method(body)
-    version = (diag.system.version if diag else None) or reported
     verdict = ma.versioncheck.evaluate(version, gh)
     found = [f for f in [ma.analyze.install_method_finding(install)] if f]
     if diag:
         found += ma.analyze.analyze(diag, gh)[0]
-    if reported and not (diag and diag.system.version):
-        found += ma.analyze.version_findings(reported, gh)[0]
-    source = ("a log file" if diag.from_log else "a diagnostics report") if diag else "one that couldn't be read" if diag is False else "none"
+    if version and not (diag and diag.system.version == version):
+        found += ma.analyze.version_findings(version, gh)[0]
+    kind_of_file = ("a log file" if diag.from_log else "a diagnostics report") if diag else "one that couldn't be read" if diag is False else "none"
     lines = [
         f"- Form: {kind}", f"- Missing sections: {', '.join(ma.template.missing_sections(body, kind)) or 'none'}",
         f"- Screenshot or recording attached: {yes(any(ma.attachments.has_media_attachment(t) for t in texts))}",
         f"- Form replaced by the reporter's own text: {yes(ma.template.form_replaced(body, kind))}",
         f"- Reported version: {rg.line_of(reported or 'not given')}", f"- Install method: {rg.line_of(install or 'not given')}",
-        f"- Attachment: {source}",
+        f"- Attachment: {kind_of_file}",
+        f"- Installed server: {rg.line_of(version or 'unknown')} ({rg.line_of(source)}). Attachment findings describe that snapshot only.",
         f"- Version: {rg.line_of(version or 'unknown')}; latest stable {verdict.latest_stable or 'unknown'}; outdated: {yes(verdict.outdated)};"
         f" pre-release: {yes(verdict.prerelease)}",
         f"- Safe mode: {'unknown' if not diag or diag.system.safe_mode is None else yes(diag.system.safe_mode)}"]
@@ -415,8 +445,7 @@ def server_text(ma, number, version, builtin, releases, token):
 
 
 def releases_text(ma, version, releases):
-    """releases.md: the notes of every stable, beta and RC after the last stable the reporter ran, newest first and whole, without
-    their dependency bumps, up to MAX_RELEASES bytes. For a reporter of an unknown version, the latest stable's and those after it."""
+    """Keep the installed notes first, then newer releases and the history of this release line."""
     if releases is None:
         raise RuntimeError("the server's releases couldn't be read")
     reported = ma.versioncheck.parse_version(version)
@@ -426,20 +455,20 @@ def releases_text(ma, version, releases):
         kept = [(v, r) for v, r in releases if floor is None or not v < floor]
         intro = "The reporter's version isn't known: the latest stable and every beta and RC after it."
     else:
-        after = reported if not reported.is_prerelease else next((v for v, _ in stables if v < reported), None)
-        kept = [(v, r) for v, r in releases if after is None or after < v]
-        base = next((tag for v, tag in stables if v == after), None)
-        intro = (f"Every stable, beta and RC after {version}, the reporter's version." if after is reported else
-                 f"Every stable, beta and RC after {base}, the last stable before the reporter's {version}." if base else
-                 f"Every stable, beta and RC read: none of them is a stable older than the reporter's {version}.")
-    text = f"# Release notes of music-assistant/server\n\n{intro} Newest first; nightly builds and dependency bumps are left out.\n"
+        exact = [(v, r) for v, r in releases if v == reported]
+        kept = exact + [(v, r) for v, r in releases if reported < v or
+                        (v < reported and (v.major, v.minor) == (reported.major, reported.minor))]
+        intro = f"Installed server: {version}. " + ("Exact tag first." if exact else "No exact tag found.")
+    text = f"# Release notes of music-assistant/server\n\n{intro} Limited history; nightly builds and dependency bumps are left out.\n"
     for v, r in kept:
-        part = (f"\n## {r['tag_name']} ({CHANNELS.get(v.pre_kind, v.pre_kind)}, {str(r.get('published_at') or '')[:10]})\n\n"
+        relation = "unknown" if not reported or reported.dev is not None else (
+            "installed" if v == reported else "later" if reported < v else "earlier")
+        part = (f"\n## {r['tag_name']} ({CHANNELS.get(v.pre_kind, v.pre_kind)}, {str(r.get('published_at') or '')[:10]}) [{relation}]\n\n"
                 f"{rg.quoted(notes(r.get('body')))}\n")
         if len((text + part + RELEASES_CUT).encode()) > MAX_RELEASES:
             return text + RELEASES_CUT
         text += part
-    return text if kept else text + "\n(None: no release is newer.)\n"
+    return text if kept else text + "\n(No matching releases found.)\n"
 
 
 def notes(body):

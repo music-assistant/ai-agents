@@ -93,11 +93,12 @@ def support():
     when a revision replaced it, else None), check (post or hold, why, and the status of the check's own run; None when there's no
     answer), seconds and credits. Anything but post after the second check is hold; that check reads what the first asked for in the
     box's first-check.json."""
-    from support_answer import answer_errors, check_errors
+    from support_answer import answer_errors, check_errors, version_verdict
     box, out, here = Path.cwd(), Path(os.environ["BOT_OUT"]), Path(__file__).resolve().parent
     prompt, asked = ((here / name).read_text(encoding="utf-8") for name in ("support.md", "support-check.md"))
     request = json.loads((box / "request.json").read_text(encoding="utf-8"))
     gathered = {"issue": request["issue"], "provider_labels": provider_labels_of((box / "provider.md").read_text(encoding="utf-8"))}
+    releases = (box / "releases.md").read_text(encoding="utf-8")
     writer, checker = ((box / name).read_text(encoding="utf-8") for name in ("model.txt", "check-model.txt"))
     began, runs = time.monotonic(), []
 
@@ -116,6 +117,7 @@ def support():
             save(box / "draft.json", answer)
             checked = step(turn, asked, checker, CHECK_SECONDS, check_errors)
             verdict = checked["answer"] if checked["status"] == "ok" else {"verdict": "hold", "reason": CHECK_FAILED}
+            verdict = version_verdict(verdict, answer["reply"], releases)
             if verdict["verdict"] != "revise" or turn == "recheck":
                 break
             said = json.dumps({"reason": verdict["reason"], "text": verdict["text"]}, ensure_ascii=False)

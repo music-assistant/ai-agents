@@ -166,6 +166,22 @@ The [router](../scripts/support_router.py) uses `SUPPORT_SINCE` for unsolicited
 first answers; older issues can still receive follow-up. `triage/hold` and
 `triage/skip` suppress routing. Translation requests skip the answer writer.
 
+The writer and checker share a server version estimate from the form, the
+latest reporter attachment and explicit upgrade comments. Free text can be
+ambiguous. Server notes cover at most three pages of releases and 200 KB;
+they omit nightlies and dependency bumps. Missing notes don't rule out a
+feature, and server tags don't identify independent frontend or provider
+builds. The sandbox checks cited excerpts and release order on both passes.
+The checker still judges whether each claim was covered and what the excerpt
+means; current source alone doesn't establish installed behavior.
+
+To assess corrections, compare equal follow-up windows before and after the
+change. Count distinct reports with a posted answer, then the subset where
+a maintainer or reporter corrected version-specific advice about the build
+in use at answer time. Divide the latter by the former, counting each report
+once. Exclude holds, silent runs and later upgrades that changed the facts.
+Review ambiguous cases separately; record counts and issue links, not logs.
+
 [Gathering](../scripts/support_gather.py) uses a pinned version of `support`'s
 `ma_triage` package, documentation, similar reports, server `dev` and frontend
 `main`. Attachments are not executed. The [posting job](../scripts/support_act.py)
