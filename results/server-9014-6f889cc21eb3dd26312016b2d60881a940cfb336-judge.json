@@ -7,51 +7,51 @@
    {
     "ids": [
      "A1",
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "ATTR_SECTION_IDS is added in this PR and _section_to_clip_item only writes it as json_dumps of a list, so the comma-separated and plain-ID fallback handles a format no release ever stored. Clips without sections are already replaced on the next pass.",
+    "reason": "ATTR_SECTION_IDS is added by this PR and _section_to_clip_item only writes a JSON array, so the comma-separated and plain-ID fallback handles a format no release wrote. Optional cleanup.",
     "file": "music_assistant/providers/ai_radio/queue_dj.py",
     "line": 783
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Not new in this PR: the base code's _repair_dj_clips also only checked the successor, and the old decided-gap clips were kept the same way. The only effect is a transition that names an outdated previous song, not a broken guard.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "_repair_dj_clips checks only the clip's successor, both on dev and here; the PR does not change that. A clip whose preceding song changed is behaviour from before this PR, not a regression, and doesn't break playback.",
     "file": "music_assistant/providers/ai_radio/queue_dj.py",
-    "line": 746
+    "line": 723
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The slot right after the guard is left alone on purpose because the player may be handed it at any moment. Only a user's manual jump to the exact song before a pending clip triggers this, and the base code behaved the same way.",
+    "reason": "Only happens when a user jumps forward to exactly the song before a pending news clip. The slot right after the guard is left alone on purpose because the player may take it at any moment, and the old code had the same margin.",
     "file": "music_assistant/providers/ai_radio/queue_dj.py",
     "line": 528
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The reconcile loop is a cheap attribute check over items _dj_queue_items already loaded, and it only writes when something changed (`if injected or removed`). The PR measured 7.3 ms at 10000 tracks.",
+    "reason": "The scan is one linear, await-free pass over the queue. The PR measured 6.3 ms at 2000 tracks and 7.3 ms at 10000, so the event loop isn't blocked in a meaningful way.",
     "file": "music_assistant/providers/ai_radio/queue_dj.py",
-    "line": 564
+    "line": 523
    },
    {
     "ids": [
-     "B4"
+     "C4"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Treating a resume as a new airing is intended, per the comment in _stamp_airing_dj_clip. Pausing during a short clip is rare. The worst case pushes the next hourly break back by the pause length, or uses one extra allowance on sections allowed more than once an hour.",
+    "reason": "The code comment says a resume deliberately counts as a new airing. Re-stamping only makes the guard stricter, so breaks air less often, never more. It only matters for sections allowing more than one airing per hour.",
     "file": "music_assistant/providers/ai_radio/queue_dj.py",
     "line": 883
    }
@@ -59,13 +59,14 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Keep each section's aired times across a queue clear or Replace so the hourly guard still holds.",
+    "point": "Keep the hourly guard across a queue clear or Replace by storing each section's aired times on DJQueueState.",
     "raised_by": [
      "pullreview-6347478935",
      "review-4926622769"
     ],
     "settled_by": [
-     "review-4926835052"
+     "review-4926835052",
+     "issue-7729795409"
     ],
     "status": "addressed"
    }
@@ -76,7 +77,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This PR makes the queue the only record of AI DJ breaks. Each clip carries its section IDs and the time it aired. Every pass plans the upcoming gaps again from the queue as it stands and brings the pending clips in line. The hourly guard counts wall-clock minutes, and the aired times kept on the DJ state hold it across a clear or Replace. This removes the stale-position records that let hourly breaks air several times, and the result is simpler than the old bookkeeping.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! This makes the queue the only record of where AI DJ breaks are. Each clip carries its section IDs and the time it aired, and every pass plans the upcoming gaps again from the queue as it stands. The hourly guard counts wall-clock minutes from aired times kept on the DJ state, so it holds across a clear or Replace. Planning looks at most 500 tracks ahead. This removes the stale-position bookkeeping that let the hourly news air several times. The earlier request about the hourly guard across a queue replace is fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -92,9 +93,9 @@
     "draft": null
    }
   },
-  "summary": "A solid fix for AI DJ breaks airing too often. Only minor points remain, and the earlier request about the hourly guard across a Replace is fixed."
+  "summary": "Bug fix for AI DJ breaks airing too often. No problems were confirmed, and the earlier request is fixed."
  },
- "request_id": "server-9014-push-6f889cc21eb3",
- "seconds": 71.844328251,
- "credits": 41.50742
+ "request_id": "server-9014-issue-7731083488",
+ "seconds": 77.145063279,
+ "credits": 43.009
 }
