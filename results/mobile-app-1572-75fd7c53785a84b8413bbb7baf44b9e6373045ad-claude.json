@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "75fd7c53785a84b8413bbb7baf44b9e6373045ad",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 871,
+   "explanation": "Tapping a podcast chapter now relies on the new optional `start_position` argument of `play_media`. The app checks each optional `play_media` flag against the server schema in `PlayMediaSupport`, but this one has no check, and nothing in the repo shows which server version supports it. A server that doesn't know the argument ignores it, so the tap restarts or resumes the episode instead of jumping to the chapter.",
+   "fix": "Add a `startPosition` entry with its first schema version to `PlayMediaSupport`. Show podcast chapter taps only when the server supports it, or fall back to a seek once playback starts. Add the flag to the play_media notes in `.claude/architecture.md`."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 236,
+   "explanation": "`selectedPlayerFlow` emits on every players update, including changes to other players. Each emission makes `flatMapLatest` cancel and resubscribe the position flow, even when the current item and position key are unchanged.",
+   "fix": "Map the player to (isCurrentQueueItem, positionKey) and apply `distinctUntilChanged` before `flatMapLatest`."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/carplay.md",
+   "line": 57,
+   "explanation": "`buildDisplayRows` now adds chapter rows for podcast episodes too, so CarPlay and Android Auto show them. The doc still says only the chapters of a current audiobook appear.",
+   "fix": "Change it to say the chapters of a current audiobook or podcast episode."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every queue chapter tap seeks with `chapter.start` and doesn't depend on the item type. So the queue and car surfaces now listing podcast episode chapters (via `chapterList`) seek correctly.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1344
+  },
+  {
+   "fact": "The `ItemDetailsMainDataSource` interface gives defaults for the new members. `MainDataSource` overrides them, so the test fakes still compile.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/ItemDetailsMainDataSource.kt",
+   "line": 18
+  },
+  {
+   "fact": "`inProgress` is the last parameter of `ProgressBadge` and defaults to null. Existing callers keep their old behavior.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/MediaItems.kt",
+   "line": 558
+  }
+ ],
+ "unread": [],
+ "summary": "The progress and resume UI looks sound and is well tested. Tapping a podcast chapter sends `start_position` without checking the server schema, unlike the other optional `play_media` flags. There are two minor points: the position flow resubscribes on every players update, and the CarPlay doc still says only audiobook chapters show.",
+ "request_id": "mobile-app-1572-push-75fd7c53785a",
+ "seconds": 145.694484196,
+ "credits": 92.77514
+}
