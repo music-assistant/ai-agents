@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "48095f333ef29f5aa019a37c654d398cc1997bf6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 943,
+   "explanation": "A transient tag-read or database error during the reorder is caught by `_process_item_async` without marking `scan_errors.incomplete`. The migration is then marked complete while the affected book retains its unchanged folder signature and incorrect chapter order, so subsequent syncs never retry it."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1893,
+   "explanation": "The migration performs two sorts, including regex splitting and integer conversion for every filename, across the entire unchanged audiobook library synchronously on the event loop. Move the classification work to `asyncio.to_thread` so large libraries cannot stall playback during the upgrade sync."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4735,
+   "explanation": "The untagged fallback still logs that it uses alphabetical order, and the repeated-track fallback reports track order. Update both diagnostics to identify natural filename ordering so logs accurately explain playback order."
+  }
+ ],
+ "request_id": "server-9024-issue-7751467580",
+ "seconds": 24.021656036999985,
+ "credits": 90.58996
+}
