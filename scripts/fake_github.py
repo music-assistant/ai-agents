@@ -1,10 +1,12 @@
 """A fake GitHub for testing poll_replies.main() end to end, with no network."""
 import base64
 import copy
+import hashlib
 import json
 import re
 import urllib.error
 from datetime import timedelta
+from urllib.parse import unquote
 
 import poll_replies as pr
 
@@ -468,3 +470,128 @@ class FakeGitHub:
             self.posted.append((f"repos/{pr.ORG}/{repo}/{rest}", body))
             return {"id": item["id"], "html_url": item["html_url"]}
         return {}
+
+
+class FakeServer:
+    """music-assistant/server and Bot-MArley's fork of it, as support_publish and support_fix reach them: dev's head, its files and
+    commits, trees, the fork's branches, PRs, releases and search. Commits are shared, as in a fork network. install() puts it in front
+    of another fake's api; every write is kept in writes as "METHOD path"."""
+
+    SERVER, FORK = f"repos/{pr.ORG}/server/", "repos/Bot-MArley/server"
+
+    def __init__(self, source, path):
+        self.head = "1" * 40
+        self.commits = {self.head: {"tree": "a" * 40, "parents": []}}
+        self.files = {(self.head, path): source}
+        self.trees = {}  # sha: the base tree and the files put on it
+        self.fork = {"fork": True, "parent": {"full_name": f"{pr.ORG}/server"}, "permissions": {"push": True}}
+        self.refs = {}  # the fork's branches: their head
+        self.pulls = {}  # number: the PR
+        self.search = []  # what a search of issues and PRs finds, as items
+        self.releases = []  # newest first, as GitHub lists them
+        self.tags = {}  # a release's tag: its commit
+        self.refused = {}  # "METHOD path" prefix: the code GitHub answers with
+        self.lost = set()  # "METHOD path" prefixes whose write lands, then raises like a timeout
+        self.writes = []
+        self._made = 0
+
+    def install(self, monkeypatch, behind):
+        def api(method, path, token, body=None, **more):
+            route = re.sub(r"^https://api.github.com/", "", path)
+            if not route.startswith((self.SERVER, self.FORK, "search/")):
+                return behind(method, path, token, body, **more)
+            said = f"{method} {route}"
+            for prefix, code in self.refused.items():
+                if said.startswith(prefix):
+                    raise RuntimeError(f"{said}: {code}") from urllib.error.HTTPError(route, code, "refused", {}, None)
+            if method != "GET":
+                self.writes.append(said)
+            result = self.answer(method, route, body or {})
+            if any(said.startswith(prefix) for prefix in self.lost):
+                self.lost = {p for p in self.lost if not said.startswith(p)}
+                raise RuntimeError(f"{said}: timed out after it landed")
+            return copy.deepcopy(result)
+
+        monkeypatch.setattr(pr, "api", api)
+
+    def commit(self, tree, parents):
+        self._made += 1
+        sha = f"{self._made:040x}"
+        self.commits[sha] = {"tree": tree, "parents": list(parents)}
+        return sha
+
+    def descends(self, sha, ancestor):
+        seen = [sha]
+        while seen:
+            now = seen.pop()
+            if now == ancestor:
+                return True
+            seen += (self.commits.get(now) or {}).get("parents", [])
+        return False
+
+    def answer(self, method, route, body):
+        route, _, query = route.partition("?")
+        if route.startswith("search/"):
+            return {"items": self.search}
+        if route.startswith(self.FORK):
+            return self.on_fork(method, route[len(self.FORK):], body)
+        rest = route[len(self.SERVER):]
+        if rest == "branches/dev":
+            return {"commit": {"sha": self.head}}
+        if match := re.fullmatch(r"contents/(.+)", rest):
+            return self.files.get((query.removeprefix("ref="), match[1]))
+        if match := re.fullmatch(r"git/commits/(\w+)", rest):
+            return self.shown(match[1])
+        if match := re.fullmatch(r"compare/(\w+)\.\.\.([\w.]+)", rest):
+            base, head = match[1], self.tags.get(match[2], match[2])
+            if base not in self.commits or head not in self.commits:
+                return None
+            return {"status": "identical" if base == head else "ahead" if self.descends(head, base) else "diverged"}
+        if rest == "releases":
+            return self.releases
+        if rest == "pulls" and method == "GET":
+            head = unquote(re.search(r"head=([^&]+)", query)[1])
+            return [p for p in self.pulls.values() if p["head"]["label"] == head]
+        if rest == "pulls":
+            owner, branch = body["head"].split(":")
+            assert owner == "Bot-MArley" and branch in self.refs and body["base"] == "dev" and body["draft"] is True
+            number = 9000 + len(self.pulls)
+            self.pulls[number] = {"number": number, "state": "open", "draft": True, "merged_at": None, "merge_commit_sha": None,
+                                  "title": body["title"], "body": body["body"], "head": {"label": body["head"], "sha": self.refs[branch]}}
+            return self.pulls[number]
+        if match := re.fullmatch(r"pulls/(\d+)", rest):
+            return self.pulls.get(int(match[1]))
+        raise AssertionError(f"not faked: {method} {route}")
+
+    def on_fork(self, method, rest, body):
+        if rest == "":
+            return self.fork
+        if rest == "/git/trees":
+            files = {item["path"]: item["content"] for item in body["tree"]}
+            sha = hashlib.sha1(json.dumps([body["base_tree"], files], sort_keys=True).encode()).hexdigest()
+            self.trees[sha] = {"base": body["base_tree"], "files": files}
+            return {"sha": sha}
+        if match := re.fullmatch(r"/git/ref/heads/(.+)", rest):
+            return {"object": {"sha": self.refs[match[1]]}} if match[1] in self.refs else None
+        if rest == "/git/refs":
+            branch = body["ref"].removeprefix("refs/heads/")
+            if branch in self.refs or body["sha"] not in self.commits:
+                raise RuntimeError("422") from urllib.error.HTTPError(rest, 422, "Unprocessable", {}, None)
+            self.refs[branch] = body["sha"]
+            return {"ref": body["ref"]}
+        if rest == "/git/commits":
+            return {"sha": self.commit(body["tree"], body["parents"])}
+        if match := re.fullmatch(r"/git/commits/(\w+)", rest):
+            return self.shown(match[1])
+        if match := re.fullmatch(r"/git/refs/heads/(.+)", rest):
+            if match[1] not in self.refs:
+                return None
+            if not (body.get("force") or self.descends(body["sha"], self.refs[match[1]])):
+                raise RuntimeError("422 not a fast forward") from urllib.error.HTTPError(rest, 422, "Unprocessable", {}, None)
+            self.refs[match[1]] = body["sha"]
+            return {"object": {"sha": body["sha"]}}
+        raise AssertionError(f"not faked on the fork: {method} {rest}")
+
+    def shown(self, sha):
+        found = self.commits.get(sha)
+        return found and {"sha": sha, "tree": {"sha": found["tree"]}, "parents": [{"sha": p} for p in found["parents"]]}

@@ -65,6 +65,17 @@ def test_each_issue_goes_to_its_section():
     assert f"- {row(11)} · failed · 3 days · The writer gave no usable answer." in section(text, "Needs a maintainer")
 
 
+def test_a_fix_in_review_needs_a_maintainer_and_a_build_to_test_waits_on_its_reporter():
+    fix = {"number": 9000, "ours": True, "stage": "review", "build": None, "superseded": None}
+    issues = [issue(21, waiting_on="team") | {"fix": fix},
+              issue(22, waiting_on="reporter") | {"fix": fix | {"stage": "testing", "build": "2.11.0rc11"}}]
+    text = support_dashboard.build([entry(21, verdict="LIKELY_CAUSE"), entry(22, verdict="LIKELY_CAUSE")], issues, now=NOW)
+    pull = "[music-assistant/server#9000](https://github.com/music-assistant/server/pull/9000)"
+    assert f"- {row(21)} · LIKELY_CAUSE · 3 days · Asked for the log. · fix {pull}, in review" in section(text, "Needs a maintainer")
+    assert f"- {row(22)} · LIKELY_CAUSE · 3 days · Asked for the log. · fix {pull}, in 2.11.0rc11, to be confirmed" in section(
+        text, "Waiting on reporters")
+
+
 def test_an_empty_section_says_so():
     text = support_dashboard.build([], [], now=NOW)
     assert section(text, "Hardware hand-offs").strip() == "_None._"
@@ -184,7 +195,8 @@ def test_main_writes_support_md_on_main_from_the_open_issues_with_entries(env, m
     assert re.findall(r"\[support#(\d+) ", section(text, "Needs a maintainer")) == ["12"]
     assert "support#14" not in text and "support#15" not in text and "support#40" not in text
     assert text == support_dashboard.build([entry(12, verdict="LIKELY_CAUSE"), entry(13)],
-                                           [{**github_issue(12), "waiting_on": "team"}, {**github_issue(13), "waiting_on": None}], now=NOW)
+                                           [{**github_issue(12), "waiting_on": "team", "fix": None},
+                                            {**github_issue(13), "waiting_on": None, "fix": None}], now=NOW)
 
 
 def test_main_writes_nothing_when_support_md_is_unchanged(env, monkeypatch):

@@ -1,8 +1,9 @@
 # Bot-MArley's daily pass over support's issues that wait on their reporter, and the support dashboard.
 # `sweep`, once a day: support's own reminders and auto-closes (ma_triage's sweep, from support's scripts at the commit the
 # maintainers pinned), posted as Bot-MArley by scripts/support_sweep.py. `dashboard`, every hour: SUPPORT.md on main, from the
-# support entries and the status comments, by scripts/support_dashboard.py. Neither runs a model. On a dispatch both run.
-# Both are off unless the SUPPORT_ISSUES variable is `on`.
+# support entries and the status comments, by scripts/support_dashboard.py. `fixes`, every hour: the server PRs that statuses
+# link to, by scripts/support_fix.py, and only while SUPPORT_PUBLISH is `on` too. None runs a model. On a dispatch all run.
+# All are off unless the SUPPORT_ISSUES variable is `on`.
 
 name: Support daily
 
@@ -102,3 +103,35 @@ jobs:
           STATE_TOKEN: ${{ github.token }}
           SUPPORT_ISSUES: ${{ vars.SUPPORT_ISSUES }}
         run: python3 -I scripts/support_dashboard.py
+
+  fixes:
+    name: Follow fixes
+    if: >-
+      vars.SUPPORT_ISSUES == 'on' && vars.SUPPORT_PUBLISH == 'on'
+      && (github.event_name == 'workflow_dispatch' || github.event.schedule == '15 * * * *')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # support.json and the entries only: Bot-MArley's token reads server, posts the test request and edits the status
+    permissions:
+      contents: read
+    concurrency:
+      group: support-fixes
+      cancel-in-progress: false
+    steps:
+      - name: Check out the scripts
+        timeout-minutes: 1
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/
+          sparse-checkout-cone-mode: false
+
+      - name: Follow fixes
+        timeout-minutes: 8
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+          STATE_TOKEN: ${{ github.token }}
+          SUPPORT_ISSUES: ${{ vars.SUPPORT_ISSUES }}
+          SUPPORT_PUBLISH: ${{ vars.SUPPORT_PUBLISH }}
+        run: python3 -I scripts/support_fix.py

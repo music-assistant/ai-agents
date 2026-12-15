@@ -384,7 +384,7 @@ def test_the_status_state_is_as_the_brief_says(fake):
     act(fake)
     state = support_status.parse(statuses(fake)[0]["body"])
     assert state == {"v": 1, "verdict": "NEEDS_REPORTER_INFO", "confidence": "likely", "waiting_on": "reporter", "asks": 1, "last_comment": 501,
-                     "fix_pr": None, "repro": None, "body": "b0dy5ha", "updated": fake.now.strftime("%Y-%m-%dT%H:%M:%SZ")}
+                     "fix_pr": None, "repro": None, "body": "b0dy5ha", "updated": fake.now.strftime("%Y-%m-%dT%H:%M:%SZ"), "took_over": False}
 
 
 # --- the writer that failed, and what act refuses ------------------------------------------------

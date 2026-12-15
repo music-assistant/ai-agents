@@ -3,6 +3,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import poll_replies  # noqa: E402
 import support_status  # noqa: E402
@@ -77,3 +79,29 @@ def test_a_status_alone_is_made_again_also_an_old_one_with_its_marker_last():
     old = f"{poll_replies.WRITER_NOTE}\n\n**Status:** Before.\n\n**Waiting on:** you\n\n{support_status.MARKER}{{\"v\":1}} -->"
     assert support_status.replaced(old, status) == support_status.render(STATE, VISIBLE)
     assert support_status.replaced(support_status.render(STATE, VISIBLE | {"summary": "Before."}), status) == support_status.render(STATE, VISIBLE)
+
+
+FIX = {"number": 9000, "ours": True, "stage": "review", "build": None, "superseded": None}
+
+
+def test_a_fix_is_shown_as_a_link_to_its_server_pr_and_survives_the_round_trip():
+    body = support_status.render(STATE | {"fix_pr": FIX}, VISIBLE)
+    assert body.endswith("**Fix:** [music-assistant/server#9000](https://github.com/music-assistant/server/pull/9000), in review")
+    assert support_status.fix_of(support_status.parse(body)) == FIX
+    tested = {**FIX, "stage": "testing", "build": "2.11.0rc11", "superseded": 41}
+    assert support_status.render(STATE | {"fix_pr": tested}, VISIBLE).endswith(
+        "in 2.11.0rc11, to be confirmed, in place of music-assistant/server#41")
+
+
+@pytest.mark.parametrize("fix", [None, [], FIX | {"number": True}, FIX | {"number": "9000"}, FIX | {"number": 0}, FIX | {"stage": "done"},
+                                 FIX | {"ours": 1}, FIX | {"build": "2.11.0rc11"}, FIX | {"stage": "testing"},
+                                 FIX | {"stage": "testing", "build": "2.11; rm"}, FIX | {"superseded": "41"}, {**FIX, "extra": 1}])
+def test_a_fix_that_isnt_exactly_one_is_none_and_not_shown(fix):
+    assert support_status.fix_of({"fix_pr": fix}) is None
+    assert "**Fix:**" not in support_status.render(STATE | {"fix_pr": fix}, VISIBLE)
+
+
+def test_only_a_build_to_test_waits_on_the_reporter():
+    assert not support_status.waits_on_team(None)
+    assert [stage for stage in support_status.STAGES if support_status.waits_on_team(FIX | {"stage": stage})] == [
+        "review", "merged", "confirmed", "still-broken", "closed"]

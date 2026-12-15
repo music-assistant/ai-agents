@@ -208,7 +208,8 @@ was observed without a passing candidate; `candidate-passed` requires the
 unchanged test plus the existing pause, cancellation and position tests.
 Review `test_prequeued_sleep.py` and `candidate.diff` against that SHA.
 This tests scheduling with a simulated clock, not audible playback or
-the reporter's installed version. Nothing pushes, merges, closes or replies.
+the reporter's installed version. Unless `SUPPORT_PUBLISH` is on, nothing
+pushes, merges, closes or replies.
 
 The job builds a Python image before checking out server. Each pytest pass
 gets a fresh non-root, networkless Docker container with read-only inputs,
@@ -222,6 +223,60 @@ this repository, in Bash:
 docker build -t support-replay - < scripts/support-replay.Dockerfile
 REPLAY_SERVER=/path/to/server python -m pytest -q scripts/test_support_replay.py
 ```
+
+### Optional draft fixes
+
+`SUPPORT_PUBLISH` is off unless set to `on` alongside `SUPPORT_ISSUES` and
+`SUPPORT_REPLAY`. Then a `candidate-passed` replay can become one draft PR
+by Bot-MArley against server `dev`. The [publish job](../scripts/support_publish.py)
+runs nothing it downloads. It rebuilds the test and change from this repository's
+recipe and server's source at `dev`'s head, and requires the evidence to match
+byte for byte, for the same issue, request, run and commit. Act's entry must
+have claimed that run. Anything stale, altered, missing or ambiguous publishes
+nothing; the entry records `publish.state: refused` with one word, and Discord
+is told.
+
+The branch is `marley/support-{issue}` on the `Bot-MArley/server` fork: one
+commit on `dev`'s head with `sleep_timer.py` and
+`tests/controllers/player_queues/test_prequeued_sleep.py`. The job never
+writes over a branch holding anything else, and never reopens a PR from it.
+If an open or merged server PR by someone else names the issue, the status
+follows that PR instead. The body uses server's PR template, ticks only
+**Bugfix**, links the run and commit, and uses `related issue`, not a closing
+keyword. Nothing merges, closes or marks it ready.
+
+[Follow fixes](../scripts/support_fix.py) runs hourly in Support daily and
+moves the status's **Fix** line on:
+
+| Stage | Waiting on | What happens |
+| --- | --- | --- |
+| in review | a maintainer | Nothing, also after another answer |
+| merged, not in a release yet | a maintainer | Nothing |
+| in a release, to be confirmed | the reporter | One test request names the first published release with the merge commit (nightly and beta too) and gives the steps; adds `Fix to be Confirmed`, which support's sweep never reminds or closes |
+| confirmed working / still broken | a maintainer | The writer's `FTBC_CONFIRMED` or `FTBC_STILL_BROKEN` on the reporter's reply |
+| closed without merging | a maintainer | Followed by a merged PR naming the issue, shown as replacing it |
+
+Muted, `triage/hold`, `triage/skip` and taken-over issues are left alone.
+An issue that follows a fix claims no further replay.
+
+**Before switching it on.** Server's [AI policy](https://github.com/music-assistant/.github/blob/main/AI_POLICY.md)
+does not accept contributions from autonomous agents, so maintainers must
+agree that these drafts are theirs to review and take over. Then:
+
+1. Fork `music-assistant/server` as Bot-MArley, keeping the name `server`.
+2. Make sure `BOT_GITHUB_TOKEN` can push to that fork and open PRs on
+   server. The job checks that the fork's parent is `music-assistant/server`
+   and that it has `push`, and publishes nothing otherwise.
+3. Set `SUPPORT_PUBLISH=on`. The workflows' own tokens need nothing new.
+
+**Inspect** with `publish` in `responses/support-{n}.json` (`published`,
+`existing` or `refused`, and the PR or the reason), the **Publish the fix**
+job of the run named there, and the status's hidden `fix_pr`.
+
+**Roll back** by setting `SUPPORT_PUBLISH` to anything but `on`: no new drafts,
+and no more follow passes, so statuses stay as they are and the issues keep
+waiting on a maintainer. Close any unwanted drafts and delete their
+`marley/support-*` branches on the fork by hand.
 
 ## Where to look when nothing happens
 
@@ -237,6 +292,7 @@ match the PR number and current commit or issue number to its saved record.
 | Board, hardware, bump or merge action pending | [Dashboard](../.github/workflows/dashboard.yml): hourly at :15 | `dashboard-shadow`: `actions.json`, `cache.json`, `summaries.json` and built dashboard. Compare dispatch with the downstream workflow outcome. |
 | Support reply missing | [Support router](../.github/workflows/support-router.yml): `support-wake` or every five minutes; [Support](../.github/workflows/support.yml) | `support-state`: `support.json`; `responses`: `responses/support-{n}.json` |
 | Support status stale | [Support daily](../.github/workflows/support-daily.yml): dashboard hourly at :15, sweep daily at 07:00 | Issue status comment, labels and `SUPPORT.md` on `main` |
+| Support fix PR missing or not followed | [Support](../.github/workflows/support.yml) **Publish the fix**; [Support daily](../.github/workflows/support-daily.yml) **Follow fixes** hourly at :15 | `responses`: `publish` in `responses/support-{n}.json`; the status's `fix_pr` |
 
 ### Optional server review check
 
