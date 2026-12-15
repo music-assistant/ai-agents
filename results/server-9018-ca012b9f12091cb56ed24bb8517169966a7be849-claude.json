@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ca012b9f12091cb56ed24bb8517169966a7be849",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`buffer_stdin` defaults to True, and only the cliairplay process in the AirPlay stream passes False. Every other `AsyncProcess` caller (ffmpeg, spotify, snapcast, the PTP daemon and others) keeps its 64 KiB stdin write buffer as before.",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 422
+  },
+  {
+   "fact": "`SendspinPlayer.stop()` still runs the same teardown, now in `_stop_playback(hold=False)`, and still notifies `notify_explicit_stop`. `hold()` used to fall back to `stop()` through the base class. It now differs only in notifying `notify_hold`, which falls back to the explicit stop for bridges without an `on_hold` callback, such as the Squeezelite bridge.",
+   "file": "music_assistant/providers/sendspin/bridge_role.py",
+   "line": 345
+  },
+  {
+   "fact": "Only the controller's fake pause calls `hold()` on an output protocol. The sync group's `hold()` hands it to its session protocol. Both expect the player to be silenced while the stream stays resumable, which is what the new Sendspin `hold()` does.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 1137
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. Pausing now parks the AirPlay speakers on their open connection, and anything that can't be parked falls back to a stop. Both earlier races (a pending start, and a REPLACE take-back) are handled and tested, and the maintainer has tested this commit on real hardware.",
+ "request_id": "server-9018-issue-7750766505",
+ "seconds": 85.16031070999999,
+ "credits": 65.84518
+}
