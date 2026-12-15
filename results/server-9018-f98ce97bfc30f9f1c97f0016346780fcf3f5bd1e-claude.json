@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f98ce97bfc30f9f1c97f0016346780fcf3f5bd1e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "AsyncProcess keeps buffer_stdin=True by default, so every existing caller keeps its write buffer; only the cliairplay process opts out.",
+   "file": "music_assistant/helpers/process.py",
+   "line": 162
+  },
+  {
+   "fact": "AirPlayStream.write_audio, the only AsyncProcess.write user on cliairplay stdin, is called only by the Sendspin bridge writer; the native session feeds stdin via ffmpeg on the raw fd, so the zero high-water mark doesn't slow native playback.",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 2422
+  },
+  {
+   "fact": "SendspinPlayer.hold() replaces the default PlayerProtocol.hold() that called stop(); the only subclass, SendspinMultiChannelPlayer, overrides neither stop nor hold, so the fake-pause path reaches the same stop logic through _stop_playback.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 1137
+  },
+  {
+   "fact": "BridgePlayerRole.notify_hold falls back to notify_explicit_stop when no on_hold callback is set, so the Squeezelite bridge, which doesn't register one, is stopped on pause as before.",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 654
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: pausing a Sendspin group now parks its AirPlay speakers with a standby and falls back to a stop when parking fails. The earlier START-after-standby race is handled, and the shared process.py change keeps its old default.",
+ "request_id": "server-9018-issue-7746626559",
+ "seconds": 248.204786579,
+ "credits": 119.34046
+}
