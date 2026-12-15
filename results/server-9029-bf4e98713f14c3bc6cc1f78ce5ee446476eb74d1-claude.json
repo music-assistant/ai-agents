@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bf4e98713f14c3bc6cc1f78ce5ee446476eb74d1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3904,
+   "explanation": "Take disc files with no track tags whose album tags differ per disc (\"Book (Disc 1)\", \"Book (Disc 2)\"). Every file after the first in path order now raises IsChapterFile, so the CD2 books are removed. The CD1 book then filters its chapters by album at line 4744 and drops the CD2 files, so that audio disappears from the library. Before this change, each disc was still a book of its own.",
+   "fix": "In the untagged case, only treat a file as a chapter of the first file when their album tags match, or skip the album filter for files in disc folders."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4742,
+   "explanation": "Each disc's track-1 file (e.g. CD2/01) is not a later chapter, so it reaches _get_chapters_for_audiobook. That function parses the tags of every file in the whole book before it raises IsChapterFile. A book with N disc folders therefore parses the whole book N times on the first sync, the migration and forced reparses, which is slow on network shares.",
+   "fix": "Raise IsChapterFile early for a file whose disc tag is above 1, or for a file outside the first disc folder by path order, before collecting all chapters."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All changes are inside the filesystem_local provider. get_audiobook_folder and _list_audiobook_files are only used there, and outside disc folders get_audiobook_folder returns the folder unchanged. Behaviour of non-disc layouts stays as before.",
+   "file": "music_assistant/providers/filesystem_local/helpers.py",
+   "line": 323
+  }
+ ],
+ "unread": [],
+ "summary": "The disc-folder merge, change detection and migration look right and are well tested. Two minor points: chapters can be lost when untagged disc files carry per-disc album tags, and every disc's track-1 file parses the whole book's tags.",
+ "request_id": "server-9029-issue-7752462498",
+ "seconds": 126.21922533800003,
+ "credits": 47.28504
+}
