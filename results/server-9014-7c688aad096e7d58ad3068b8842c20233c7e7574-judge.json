@@ -1,0 +1,91 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7c688aad096e7d58ad3068b8842c20233c7e7574",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A kept clip is still checked only against the track after it, so a track inserted just before the clip can leave its <prev_songinfo> out of date. The old decided-gap code had the same gap, so this PR didn't introduce it. Comparing whole prompts isn't a safe fix either: static runtime tokens are also baked into the prompt and can change between passes, so clips would be swapped out for no reason.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 515
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Each pass already reads the whole queue once through _dj_queue_items. Reconciliation is one more linear walk, and the target search only runs for the few clips that are missing. The author measured 7.3 ms for a 10000-track queue, so this doesn't block the event loop in a way that matters.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 504
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_dj_guard_seed only sees aired times stamped on items that are still in the queue, and DJQueueState no longer keeps any. After a clear or replace, such as starting a new album, the once-per-hour guard starts from zero, so the hourly news can air again minutes later. The test that covered this case was rewritten to expect the opposite.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 773
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The only production caller throws away the returned history as _history.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 477
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MarvinSchenkel! This makes the queue the only record of DJ breaks. Each clip carries its sections and the time it aired, and every pass plans the upcoming gaps again from the queue as it stands, then adds or removes pending clips to match. The guards now count wall-clock minutes and songs in the current order, and a pass plans at most 500 tracks ahead. This is much simpler and fixes the stale-position drift. One point is left.\n\n**Requested changes**\n\n1. [PROBLEM] A queue clear or replace forgets every break that already aired (`music_assistant/providers/ai_radio/queue_dj.py:773`, `_dj_guard_seed`). Starting a new album or playlist is a common action, and after it the hourly news can air again within minutes, which is the symptom this PR fixes. The test `test_a_break_that_aired_holds_nothing_after_a_clear` (`tests/providers/ai_radio/test_queue_dj.py:1484`) was rewritten to expect this, so it now hides the regression. You could keep the aired times from the last 60 minutes per section on `DJQueueState`, add them to the seed for the per-60-minutes guard, and restore the original test.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 773,
+    "body": "[PROBLEM] This seed only sees aired times on items that are still in the queue. After a clear or replace, such as playing a new album, the per-60-minutes guard starts from zero and the hourly news can air again minutes later. You could keep the aired times from the last 60 minutes per section on `DJQueueState` and merge them in here.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/providers/ai_radio/test_queue_dj.py",
+    "line": 1517,
+    "body": "[PROBLEM] This test used to check that a break that already aired still holds the DJ back after a clear and refill. It now expects the opposite, which hides the regression. Please restore the original check once the aired times outlive a clear.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: aired breaks are forgotten after a queue clear or replace, which brings back the too-frequent hourly breaks, and the edited test hides it. Everything else holds up."
+ },
+ "request_id": "server-9014-issue-7728720630",
+ "seconds": 132.946085923,
+ "credits": 58.71056
+}
