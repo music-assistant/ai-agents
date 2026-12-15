@@ -138,6 +138,7 @@ def test_a_closed_pr_from_the_branch_is_never_opened_again(world):
     statuses(world)[0]["body"] = support_status.render(STATE, VISIBLE)
     writes = len(world.server.writes)
     assert run(world) == 0 and len(world.server.pulls) == 1 and world.server.writes[writes:] == []
+    assert tracked(world)["stage"] == "closed" and "**Waiting on:** a maintainer" in statuses(world)[0]["body"]
 
 
 def test_a_lost_answer_to_the_pr_is_found_not_opened_twice(world):
@@ -177,16 +178,25 @@ def test_a_branch_with_anything_else_on_it_is_never_overwritten(world, theirs):
     assert tracked(world) is None and "Bot-MArley didn't publish a fix (branch) for support#7 (support-7-reply-501)" in world.discord
 
 
-def test_someone_elses_pr_that_names_the_issue_is_followed_instead(world):
-    world.server.search = [
-        {"number": 55, "state": "closed", "user": {"id": 5}, "body": "Fixes music-assistant/support#7", "pull_request": {"merged_at": None}},
-        {"number": 66, "state": "open", "user": {"id": 6}, "body": "See music-assistant/support#70", "pull_request": {"merged_at": None}},
-        {"number": 77, "state": "open", "user": {"id": 7}, "body": "For https://github.com/music-assistant/support/issues/7.",
-         "pull_request": {"merged_at": None}}]
+def found(number, login, body, state="open", merged_at=None):
+    return {"number": number, "state": state, "user": {"login": login, "id": number}, "body": body, "pull_request": {"merged_at": merged_at}}
+
+
+@pytest.mark.parametrize("item, stage", [
+    (found(77, "Alice", "For https://github.com/music-assistant/support/issues/7."), "review"),
+    (found(78, "mallory", "Closes music-assistant/support#7", "closed", "2026-12-15T10:00:00Z"), "merged")])
+def test_a_maintainers_open_pr_or_a_merged_pr_that_names_the_issue_is_followed_instead(world, item, stage):
+    world.server.search = [found(55, "alice", "Fixes music-assistant/support#7", "closed"),
+                           found(66, "alice", "See music-assistant/support#70"), item]
     assert run(world) == 0
     assert world.server.pulls == {} and world.server.refs == {} and server_writes(world) == []
-    assert tracked(world) == {"number": 77, "ours": False, "stage": "review", "build": None, "superseded": None}
-    assert entry(world)["publish"]["state"] == "existing" and entry(world)["publish"]["pr"] == 77
+    assert tracked(world) == {"number": item["number"], "ours": False, "stage": stage, "build": None, "superseded": None}
+    assert entry(world)["publish"]["state"] == "existing" and entry(world)["publish"]["pr"] == item["number"]
+
+
+def test_a_strangers_open_pr_that_names_the_issue_doesnt_stop_the_draft(world):
+    world.server.search = [found(77, "mallory", "Fixes https://github.com/music-assistant/support/issues/7")]
+    assert run(world) == 0 and len(world.server.pulls) == 1 and tracked(world)["ours"] is True
 
 
 # --- what publishes nothing -----------------------------------------------------------------------
@@ -296,3 +306,36 @@ def test_a_lost_status_edit_leaves_the_published_fix_in_the_entry_for_the_follow
     monkeypatch.setattr(support_act, "write_status", lost)
     assert run(world) == 1 and len(world.server.pulls) == 1
     assert entry(world)["publish"]["state"] == "published" and tracked(world) is None
+
+
+def test_an_attempt_stopped_after_its_commit_is_finished_on_a_dev_that_moved_on(world):
+    server = world.server
+    server.refused = {f"POST repos/{pr.ORG}/server/pulls": 502}
+    assert run(world) == 1 and server.pulls == {}
+    stranded = server.refs[BRANCH]
+    server.refused = {}
+    server.head = server.commit("b" * 40, [server.head])
+    server.files[(server.head, replay.SOURCE)] = SOURCE
+    for path in world.evidence.iterdir():
+        path.unlink()
+    evidence(world)
+    assert run(world) == 0 and len(server.pulls) == 1
+    assert server.refs[BRANCH] != stranded and server.commits[server.refs[BRANCH]]["parents"] == [server.head]
+
+
+def test_a_branch_someone_moves_while_it_is_written_is_refused_not_overwritten(world):
+    server = world.server
+
+    def moved():
+        server.refs[BRANCH] = server.commit("c" * 40, [])
+
+    real = server.on_fork
+
+    def on_fork(method, rest, body):
+        result = real(method, rest, body)
+        if rest == "/git/commits":
+            moved()
+        return result
+
+    server.on_fork = on_fork
+    assert run(world) == 1 and server.pulls == {} and entry(world)["publish"]["reason"] == "branch"

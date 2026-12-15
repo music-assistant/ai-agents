@@ -191,6 +191,7 @@ def test_the_reporters_word_on_the_build_ends_the_test_and_hands_back_to_a_maint
     reply(follow, verdict)
     assert tracked(follow)["stage"] == stage and words in shown(follow) and "**Waiting on:** a maintainer" in shown(follow)
     assert follow.issues[NUMBER]["state"] == "open" and "needs-attention" in labels(follow)
+    assert "Fix to be Confirmed" not in labels(follow) and "waiting-for-user" not in labels(follow)
     # The follow asks nothing again once they answered
     merge(follow)
     assert follows(follow) == 0 and requests_to_test(follow) == [] and tracked(follow)["stage"] == stage
@@ -217,3 +218,21 @@ def test_an_issue_that_follows_a_fix_claims_no_second_replay(follow, monkeypatch
     monkeypatch.setenv("GITHUB_RUN_ID", "99")
     act(follow, ok(says(verdict="LIKELY_CAUSE", reproduce=support_act.SLEEP_PLAN)), request=asked(request_id="support-7-reply-804"))
     assert "replay_run" not in entry(follow, "support-7-reply-804")
+
+
+def test_a_maintainers_merged_fix_supersedes_the_draft_while_it_is_still_open(follow):
+    server = follow.server
+    other = {"number": 4242, "state": "closed", "merged_at": None, "merge_commit_sha": None, "head": {"label": "alice:fix"}}
+    server.pulls[4242] = other
+    merge(follow, other)
+    server.search = [{"number": 4242, "state": "closed", "user": {"login": "alice", "id": 5}, "body": "Closes music-assistant/support#7",
+                      "pull_request": {"merged_at": MERGED}}]
+    assert follows(follow) == 0 and follow.pull["state"] == "open"
+    assert tracked(follow)["number"] == 4242 and tracked(follow)["superseded"] == follow.pull["number"]
+
+
+def test_a_strangers_open_pr_supersedes_nothing(follow):
+    follow.pull["state"] = "closed"
+    follow.server.search = [{"number": 4243, "state": "open", "user": {"login": "mallory", "id": 6},
+                             "body": "Closes music-assistant/support#7", "pull_request": {"merged_at": None}}]
+    assert follows(follow) == 0 and tracked(follow)["number"] == follow.pull["number"] and tracked(follow)["stage"] == "closed"

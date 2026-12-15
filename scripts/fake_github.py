@@ -514,10 +514,10 @@ class FakeServer:
 
         monkeypatch.setattr(pr, "api", api)
 
-    def commit(self, tree, parents):
+    def commit(self, tree, parents, message=""):
         self._made += 1
         sha = f"{self._made:040x}"
-        self.commits[sha] = {"tree": tree, "parents": list(parents)}
+        self.commits[sha] = {"tree": tree, "parents": list(parents), "message": message}
         return sha
 
     def descends(self, sha, ancestor):
@@ -580,7 +580,7 @@ class FakeServer:
             self.refs[branch] = body["sha"]
             return {"ref": body["ref"]}
         if rest == "/git/commits":
-            return {"sha": self.commit(body["tree"], body["parents"])}
+            return {"sha": self.commit(body["tree"], body["parents"], body["message"])}
         if match := re.fullmatch(r"/git/commits/(\w+)", rest):
             return self.shown(match[1])
         if match := re.fullmatch(r"/git/refs/heads/(.+)", rest):
@@ -594,4 +594,5 @@ class FakeServer:
 
     def shown(self, sha):
         found = self.commits.get(sha)
-        return found and {"sha": sha, "tree": {"sha": found["tree"]}, "parents": [{"sha": p} for p in found["parents"]]}
+        return found and {"sha": sha, "tree": {"sha": found["tree"]}, "parents": [{"sha": p} for p in found["parents"]],
+                          "message": found.get("message", "")}

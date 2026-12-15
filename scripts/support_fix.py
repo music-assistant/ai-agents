@@ -32,7 +32,6 @@ from respond_gather import api  # noqa: E402
 
 SERVER = f"{pr.ORG}/server"
 REPO = support_router.REPO
-FTBC = "Fix to be Confirmed"
 SUMMARIES = {"review": "A possible fix is in review.", "merged": "The fix is merged, but not in a release yet.",
              "testing": "The fix is in a release. Waiting for the reporter to test it.",
              "closed": "The proposed fix was closed without merging. A maintainer will look at this."}
@@ -100,6 +99,7 @@ def advance(fix, number, token):
     """The fix as its PR stands now. A release to test, or the reporter's word on it, isn't undone here."""
     if fix["stage"] in ("testing", "confirmed", "still-broken"):
         return fix
+    still_open = False
     if fix["stage"] != "closed":
         pull = api("GET", f"repos/{SERVER}/pulls/{fix['number']}", token)
         if pull is None:
@@ -107,23 +107,30 @@ def advance(fix, number, token):
         if pull.get("merged_at"):
             build = build_of(pull["merge_commit_sha"], pull["merged_at"], token)
             return {**fix, "stage": "testing" if build else "merged", "build": build}
-        if pull["state"] == "open":
-            return {**fix, "stage": "review"}
-    other = others(number, token, merged=True, besides=fix["number"])
-    if other:
-        return advance({"number": other[0], "ours": False, "stage": "review", "build": None, "superseded": fix["number"]}, number, token)
-    return {**fix, "stage": "closed"}
+        still_open = pull["state"] == "open"
+    # A merged PR that names the issue replaces one that is still open or was closed
+    if other := others(number, token, besides=fix["number"]):
+        return advance(found(other[0], fix["number"]), number, token)
+    return {**fix, "stage": "review" if still_open else "closed"}
 
 
-def others(number, token, merged=False, besides=None):
-    """The server PRs, open or merged, that name support issue `number` in their body and that Bot-MArley didn't open; only merged
-    ones with merged. Search finds candidates; a PR counts only when its body has the exact link or reference."""
+def others(number, token, team=(), besides=None):
+    """The server PRs by someone other than Bot-MArley that name support issue `number` in their body, merged first: the merged ones,
+    and the open ones of the maintainers in team. Search finds candidates; a PR counts only when its body has the exact link or
+    reference, so a stranger's PR is never followed before a maintainer merged it."""
     named = re.compile(rf"music-assistant/support(?:/issues/|#){number}(?![0-9])")
     query = f'repo:{SERVER} is:pr "music-assistant/support/issues/{number}" OR "music-assistant/support#{number}"'
     found = api("GET", f"search/issues?q={quote(query, safe='')}", token) or {}
-    return sorted(item["number"] for item in found.get("items") or []
-                  if item["number"] != besides and (item.get("user") or {}).get("id") != pr.BOT_ID and named.search(item.get("body") or "")
-                  and ((item.get("pull_request") or {}).get("merged_at") or not merged and item.get("state") == "open"))
+    items = [item for item in found.get("items") or [] if item["number"] != besides and (item.get("user") or {}).get("id") != pr.BOT_ID
+             and named.search(item.get("body") or "") and ((item.get("pull_request") or {}).get("merged_at") or item.get("state") == "open"
+             and ((item.get("user") or {}).get("login") or "").lower() in team)]
+    return sorted(items, key=lambda item: (not (item.get("pull_request") or {}).get("merged_at"), item["number"]))
+
+
+def found(item, superseded=None):
+    """The fix to follow for a server PR from a search, as advance moves it on from there."""
+    merged = bool((item.get("pull_request") or {}).get("merged_at"))
+    return {"number": item["number"], "ours": False, "stage": "merged" if merged else "review", "build": None, "superseded": superseded}
 
 
 def build_of(merge_sha, merged_at, token):
@@ -161,7 +168,7 @@ def save_status(number, fix, token, old, found):
     if waiting == "team":
         act.relabel(number, [act.NEEDS_TEAM], [act.WAITING_USER], token)
     else:
-        act.relabel(number, [FTBC, act.WAITING_USER], [act.NEEDS_TEAM], token)
+        act.relabel(number, [support_status.TESTING, act.WAITING_USER], [act.NEEDS_TEAM], token)
 
 
 if __name__ == "__main__":

@@ -132,9 +132,9 @@ def act(request, gathered, result, tokens):
         found = support_status.find(comments)
         old = support_status.parse(found["body"]) if found else {}
         fix = support_status.fix_of(old)
+        tested = not held and fix and fix["stage"] == "testing" and answer["verdict"] in support_status.TESTED
         if not held:
-            fix = {**fix, "stage": support_status.TESTED[answer["verdict"]]} if (
-                fix and fix["stage"] == "testing" and answer["verdict"] in support_status.TESTED) else fix
+            fix = {**fix, "stage": support_status.TESTED[answer["verdict"]]} if tested else fix
             if support_status.waits_on_team(fix):
                 # Until a release has the fix the reporter has nothing to test
                 answer = {**answer, "state": NEEDS_TEAM, "status": {**answer["status"], "waiting_on": "team"}}
@@ -179,6 +179,8 @@ def act(request, gathered, result, tokens):
         return end("held", draft=text, first_reply=first_reply(result.get("first_reply"), people),
                    check_reason=short(reason) if isinstance(reason, str) else "")
     labelled(set_labels(number, answer, gathered, bot))
+    if tested:  # the reporter has said how the build went
+        labelled(relabel(number, [], [support_status.TESTING], bot))
     # An issue that already follows a fix replays nothing: the PR it follows is the one fix per issue
     if (os.environ.get("SUPPORT_REPLAY") == "on" and answer["verdict"] in ("CONFIRMED_FROM_CODE", "LIKELY_CAUSE") and fix is None
             and answer["confidence"] != "unsure" and not answer["team_took_over"] and answer["reproduce"] == SLEEP_PLAN):

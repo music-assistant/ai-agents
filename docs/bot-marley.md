@@ -234,14 +234,16 @@ recipe and server's source at `dev`'s head, and requires the evidence to match
 byte for byte, for the same issue, request, run and commit. Act's entry must
 have claimed that run. Anything stale, altered, missing or ambiguous publishes
 nothing; the entry records `publish.state: refused` with one word, and Discord
-is told.
+is told. A `stale` refusal (dev moved during the replay) is not retried: the
+next eligible writer answer on the issue replays again.
 
 The branch is `marley/support-{issue}` on the `Bot-MArley/server` fork: one
 commit on `dev`'s head with `sleep_timer.py` and
 `tests/controllers/player_queues/test_prequeued_sleep.py`. The job never
 writes over a branch holding anything else, and never reopens a PR from it.
-If an open or merged server PR by someone else names the issue, the status
-follows that PR instead. The body uses server's PR template, ticks only
+Before any PR exists, its own earlier commit is moved onto a newer `dev`.
+If a merged server PR, or a maintainer's open one, names the issue in its
+body, the status follows that PR instead; a stranger's open PR doesn't count. The body uses server's PR template, ticks only
 **Bugfix**, links the run and commit, and uses `related issue`, not a closing
 keyword. Nothing merges, closes or marks it ready.
 
@@ -253,8 +255,8 @@ moves the status's **Fix** line on:
 | in review | a maintainer | Nothing, also after another answer |
 | merged, not in a release yet | a maintainer | Nothing |
 | in a release, to be confirmed | the reporter | One test request names the first published release with the merge commit (nightly and beta too) and gives the steps; adds `Fix to be Confirmed`, which support's sweep never reminds or closes |
-| confirmed working / still broken | a maintainer | The writer's `FTBC_CONFIRMED` or `FTBC_STILL_BROKEN` on the reporter's reply |
-| closed without merging | a maintainer | Followed by a merged PR naming the issue, shown as replacing it |
+| confirmed working / still broken | a maintainer | The writer's `FTBC_CONFIRMED` or `FTBC_STILL_BROKEN` on the reporter's reply removes `Fix to be Confirmed` |
+| closed without merging | a maintainer | Nothing until a merged PR names the issue; that one is followed, shown as replacing it (also while the draft is still open) |
 
 Muted, `triage/hold`, `triage/skip` and taken-over issues are left alone.
 An issue that follows a fix claims no further replay.
@@ -265,8 +267,12 @@ agree that these drafts are theirs to review and take over. Then:
 
 1. Fork `music-assistant/server` as Bot-MArley, keeping the name `server`.
 2. Make sure `BOT_GITHUB_TOKEN` can push to that fork and open PRs on
-   server. The job checks that the fork's parent is `music-assistant/server`
-   and that it has `push`, and publishes nothing otherwise.
+   server: a classic token with `public_repo`, or a fine-grained one with
+   contents write on the fork and pull requests write on server. The job
+   checks that the fork's parent is `music-assistant/server` and that the
+   account has `push`, and publishes nothing otherwise. That check can't see
+   a token's scopes: a 403 on the PR fails the job and leaves the branch,
+   which the next attempt reuses.
 3. Set `SUPPORT_PUBLISH=on`. The workflows' own tokens need nothing new.
 
 **Inspect** with `publish` in `responses/support-{n}.json` (`published`,
@@ -274,9 +280,10 @@ agree that these drafts are theirs to review and take over. Then:
 job of the run named there, and the status's hidden `fix_pr`.
 
 **Roll back** by setting `SUPPORT_PUBLISH` to anything but `on`: no new drafts,
-and no more follow passes, so statuses stay as they are and the issues keep
-waiting on a maintainer. Close any unwanted drafts and delete their
-`marley/support-*` branches on the fork by hand.
+and no more follow passes, so statuses stay as they are. Issues already asked
+to test keep `waiting-for-user` and `Fix to be Confirmed`, which support's
+sweep skips: remove that label to put them back on its schedule. Close any
+unwanted drafts and delete their `marley/support-*` branches on the fork by hand.
 
 ## Where to look when nothing happens
 

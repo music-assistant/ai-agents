@@ -128,8 +128,8 @@ def published(issue, rid, run, folder, tokens, triage):
     if not SHA.fullmatch(revision) or not isinstance(source, str):
         raise Unsafe("server")
     changed = checked(folder, issue, rid, run, revision, source)
-    if others := fixes.others(issue, bot):
-        return new_fix(others[0], ours=False)
+    if others := fixes.others(issue, bot, team=pr.team_list(triage, tokens["state"])):
+        return fixes.found(others[0])
     repo = api("GET", f"repos/{FORK}", bot)
     if not (repo and repo.get("fork") is True and (repo.get("parent") or {}).get("full_name") == SERVER
             and (repo.get("permissions") or {}).get("push") is True):
@@ -137,14 +137,14 @@ def published(issue, rid, run, folder, tokens, triage):
     branch = f"marley/support-{issue}"
     listed = f"repos/{SERVER}/pulls?head={quote(f'Bot-MArley:{branch}', safe='')}&state=all"
     if ours := api("GET", listed, bot):
-        return new_fix(ours[0]["number"], ours=True)  # also a closed one: the follow says so, and it's never opened again
-    commit_on(branch, revision, changed, bot)
+        return ours_at(ours[0])  # also a closed one, which is never opened again
+    commit_on(issue, branch, revision, changed, bot)
     pull = act.made(lambda: pr.api("POST", f"repos/{SERVER}/pulls", bot, {
         "title": TITLE, "head": f"Bot-MArley:{branch}", "base": BASE, "body": description(issue, run, revision, triage),
         "draft": True, "maintainer_can_modify": True}), lambda: (api("GET", listed, bot) or [None])[0])
     if not pull:
         raise RuntimeError("the PR can't be found")
-    return new_fix(pull["number"], ours=True)
+    return ours_at(pull)
 
 
 def checked(folder, issue, rid, run, revision, source):
@@ -171,9 +171,10 @@ def checked(folder, issue, rid, run, revision, source):
     return changed
 
 
-def commit_on(branch, revision, changed, token):
-    """Make the branch one commit on revision with the change and the test, or find it made. Raises Unsafe when the branch holds
-    anything else: someone's work, or a commit not on dev."""
+def commit_on(issue, branch, revision, changed, token):
+    """Make the branch one commit on revision with the change and the test, or find it made. Called only while no PR was ever opened
+    from the branch, so nobody else could push to it: an earlier attempt's commit on an older dev is moved on. Raises Unsafe when the
+    branch holds anything else."""
     base = api("GET", f"repos/{SERVER}/git/commits/{revision}", token)
     if not base:
         raise Unsafe("server")
@@ -181,26 +182,40 @@ def commit_on(branch, revision, changed, token):
     tree = again(pr.api, "POST", f"repos/{FORK}/git/trees", token, {"base_tree": base["tree"]["sha"], "tree": [
         {"path": replay.SOURCE, "mode": "100644", "type": "blob", "content": changed},
         {"path": TEST_PATH, "mode": "100644", "type": "blob", "content": replay.REGRESSION}]})["sha"]
+    message = f"{TITLE}\n\nRelated to music-assistant/support#{issue}."
     ref = api("GET", f"repos/{FORK}/git/ref/heads/{branch}", token)
-    head = ((ref or {}).get("object") or {}).get("sha")
+    head, force = ((ref or {}).get("object") or {}).get("sha"), False
     if head and head != revision:
         commit = api("GET", f"repos/{FORK}/git/commits/{head}", token) or {}
-        if (commit.get("tree") or {}).get("sha") == tree and [p["sha"] for p in commit.get("parents") or []] == [revision]:
+        parents = [p["sha"] for p in commit.get("parents") or []]
+        if (commit.get("tree") or {}).get("sha") == tree and parents == [revision]:
             return  # made by an earlier attempt
-        compared = api("GET", f"repos/{SERVER}/compare/{head}...{revision}", token) or {}
-        if compared.get("status") not in ("ahead", "identical"):
-            raise Unsafe("branch")  # never overwritten; a commit of dev's is only an attempt that stopped before its commit
+        # An earlier attempt's commit on an older dev, or a branch left at a commit of dev's; anything else is never overwritten
+        force = commit.get("message") == message and len(parents) == 1 and on_dev(parents[0], revision, token)
+        if not (force or on_dev(head, revision, token)):
+            raise Unsafe("branch")
     elif not head:
         pr.api("POST", f"repos/{FORK}/git/refs", token, {"ref": f"refs/heads/{branch}", "sha": revision})
-    made = pr.api("POST", f"repos/{FORK}/git/commits", token, {
-        "message": f"{TITLE}\n\nRelated to music-assistant/support#{branch.rsplit('-', 1)[1]}.", "tree": tree, "parents": [revision]})
-    # Only forward from dev's commits: a branch someone moved since is refused, not overwritten
-    if pr.api("PATCH", f"repos/{FORK}/git/refs/heads/{branch}", token, {"sha": made["sha"], "force": False}) is None:
+    made = pr.api("POST", f"repos/{FORK}/git/commits", token, {"message": message, "tree": tree, "parents": [revision]})
+    try:
+        moved = pr.api("PATCH", f"repos/{FORK}/git/refs/heads/{branch}", token, {"sha": made["sha"], "force": force})
+    except RuntimeError as err:
+        if getattr(err.__cause__, "code", None) != 422:
+            raise
+        moved = None  # not a fast forward: someone moved the branch since it was read
+    if moved is None:
         raise Unsafe("branch")
 
 
-def new_fix(number, ours):
-    return {"number": number, "ours": ours, "stage": "review", "build": None, "superseded": None}
+def on_dev(sha, revision, token):
+    """Whether a commit is revision or one of its ancestors on server."""
+    return (api("GET", f"repos/{SERVER}/compare/{sha}...{revision}", token) or {}).get("status") in ("ahead", "identical")
+
+
+def ours_at(pull):
+    """The fix to follow for Bot-MArley's PR, at the stage it is in; the follow finds the build of a merged one."""
+    stage = "merged" if pull.get("merged_at") else "review" if pull.get("state") == "open" else "closed"
+    return {"number": pull["number"], "ours": True, "stage": stage, "build": None, "superseded": None}
 
 
 def description(issue, run, revision, triage):

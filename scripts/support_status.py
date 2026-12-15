@@ -16,6 +16,7 @@ BUILD = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:\.dev[0-9]+|b[0-9]+|rc[0-9]+)?")  
 # A fix's stages: open for review, merged but in no release, in a release the reporter was asked to test, what they said, or closed
 STAGES = ("review", "merged", "testing", "confirmed", "still-broken", "closed")
 TESTED = {"FTBC_CONFIRMED": "confirmed", "FTBC_STILL_BROKEN": "still-broken"}  # the writer's verdict on the reporter's test
+TESTING = "Fix to be Confirmed"  # support's label while the reporter tests a build, which its sweep never reminds or closes
 
 
 def section(state, visible):
