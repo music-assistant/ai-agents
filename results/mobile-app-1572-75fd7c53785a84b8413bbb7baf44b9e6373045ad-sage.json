@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "75fd7c53785a84b8413bbb7baf44b9e6373045ad",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 871,
+   "explanation": "Tapping a podcast-episode chapter always sends the new `start_position` argument to `play_media`, with no schema check. A server older than the one that added `start_position` ignores unknown arguments, so on that server the tap plays the episode from its resume point or start instead of the chapter. The app already avoids this for optional `play_media` flags by checking them through `PlayMediaSupport` (see `START_FROM_BEGINNING_MIN_SCHEMA`); this tap needs the same check, or a seek fallback.",
+   "principle": "Clients that don't ship with the server (including the companion apps) check the server's `schema_version` before using a newer API parameter.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsScreen.kt",
+   "line": 1398,
+   "explanation": "Keying chapter grid items by list index instead of `chapter.position` fixes a separate crash from duplicate keys, and it brings its own `ChapterGridKeyTest`. That fix has nothing to do with showing playback progress and belongs in its own PR.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated fixes into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/ItemDetailsMainDataSource.kt",
+   "line": 21,
+   "explanation": "The interface's default `observePosition` returns `flowOf(0.0)`, and the default `selectedPlayerFlow` is a one-time snapshot. Any implementation that doesn't override them gets a fixed position of 0 or a player that never updates, with no warning. These defaults seem to exist only so the test fake keeps compiling, so the members should be abstract.",
+   "principle": "Never silently swallow anomalous data by falling back to a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
+   "line": 1124,
+   "explanation": "This adds a new optional `play_media` argument, `start_position`, and starts reading the collection fields `metadata.fully_played` and `metadata.in_progress`. The play-mode section of `.claude/architecture.md`, which lists the `play_media` flags and their schema checks, is not updated.",
+   "principle": "Update `.claude/architecture.md` when changing patterns.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/main/.claude/guidelines.md"
+  }
+ ],
+ "request_id": "mobile-app-1572-push-75fd7c53785a",
+ "seconds": 196.526198217,
+ "credits": 120.9972
+}
