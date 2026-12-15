@@ -99,19 +99,18 @@ def advance(fix, number, token):
     """The fix as its PR stands now. A release to test, or the reporter's word on it, isn't undone here."""
     if fix["stage"] in ("testing", "confirmed", "still-broken"):
         return fix
-    still_open = False
-    if fix["stage"] != "closed":
-        pull = api("GET", f"repos/{SERVER}/pulls/{fix['number']}", token)
-        if pull is None:
-            raise RuntimeError("the fix's PR can't be found")
-        if pull.get("merged_at"):
-            build = build_of(pull["merge_commit_sha"], pull["merged_at"], token)
-            return {**fix, "stage": "testing" if build else "merged", "build": build}
-        still_open = pull["state"] == "open"
-    # A merged PR that names the issue replaces one that is still open or was closed
-    if other := others(number, token, besides=fix["number"]):
+    pull = api("GET", f"repos/{SERVER}/pulls/{fix['number']}", token)
+    if pull is None:
+        raise RuntimeError("the fix's PR can't be found")
+    if pull.get("merged_at"):
+        build = build_of(pull["merge_commit_sha"], pull["merged_at"], token)
+        return {**fix, "stage": "testing" if build else "merged", "build": build}
+    # A PR that merged after this one was opened, and names the issue, replaces it: one merged before only mentioned it
+    opened = pr.parse_time(pull["created_at"])
+    if other := [item for item in others(number, token, besides=fix["number"])
+                 if pr.parse_time(item["pull_request"]["merged_at"]) > opened]:
         return advance(found(other[0], fix["number"]), number, token)
-    return {**fix, "stage": "review" if still_open else "closed"}
+    return {**fix, "stage": "review" if pull["state"] == "open" else "closed"}
 
 
 def others(number, token, team=(), besides=None):

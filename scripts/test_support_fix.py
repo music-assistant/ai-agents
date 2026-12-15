@@ -236,3 +236,11 @@ def test_a_strangers_open_pr_supersedes_nothing(follow):
     follow.server.search = [{"number": 4243, "state": "open", "user": {"login": "mallory", "id": 6},
                              "body": "Closes music-assistant/support#7", "pull_request": {"merged_at": None}}]
     assert follows(follow) == 0 and tracked(follow)["number"] == follow.pull["number"] and tracked(follow)["stage"] == "closed"
+
+
+def test_a_pr_merged_before_the_draft_was_opened_only_mentioned_the_issue(follow):
+    follow.server.search = [{"number": 4244, "state": "closed", "user": {"login": "alice", "id": 5},
+                             "body": "Related to music-assistant/support#7", "pull_request": {"merged_at": "2026-12-01T10:00:00Z"}}]
+    assert follows(follow) == 0 and tracked(follow)["number"] == follow.pull["number"] and tracked(follow)["stage"] == "review"
+    follow.pull["state"] = "closed"
+    assert follows(follow) == 0 and tracked(follow)["number"] == follow.pull["number"] and tracked(follow)["stage"] == "closed"

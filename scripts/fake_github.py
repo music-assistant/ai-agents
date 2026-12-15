@@ -557,6 +557,7 @@ class FakeServer:
             assert owner == "Bot-MArley" and branch in self.refs and body["base"] == "dev" and body["draft"] is True
             number = 9000 + len(self.pulls)
             self.pulls[number] = {"number": number, "state": "open", "draft": True, "merged_at": None, "merge_commit_sha": None,
+                                  "created_at": "2026-12-14T00:00:00Z",
                                   "title": body["title"], "body": body["body"], "head": {"label": body["head"], "sha": self.refs[branch]}}
             return self.pulls[number]
         if match := re.fullmatch(r"pulls/(\d+)", rest):

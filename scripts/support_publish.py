@@ -128,7 +128,10 @@ def published(issue, rid, run, folder, tokens, triage):
     if not SHA.fullmatch(revision) or not isinstance(source, str):
         raise Unsafe("server")
     changed = checked(folder, issue, rid, run, revision, source)
-    if others := fixes.others(issue, bot, team=pr.team_list(triage, tokens["state"])):
+    # A merged PR that dev already had when the replay still showed the bug only mentioned the issue
+    others = [item for item in fixes.others(issue, bot, team=pr.team_list(triage, tokens["state"]))
+              if not (item["pull_request"].get("merged_at") and merged_into(item["number"], revision, bot))]
+    if others:
         return fixes.found(others[0])
     repo = api("GET", f"repos/{FORK}", bot)
     if not (repo and repo.get("fork") is True and (repo.get("parent") or {}).get("full_name") == SERVER
@@ -205,6 +208,12 @@ def commit_on(issue, branch, revision, changed, token):
         moved = None  # not a fast forward: someone moved the branch since it was read
     if moved is None:
         raise Unsafe("branch")
+
+
+def merged_into(number, revision, token):
+    """Whether a merged server PR's merge commit is revision or one of its ancestors."""
+    pull = api("GET", f"repos/{SERVER}/pulls/{number}", token) or {}
+    return bool(SHA.fullmatch(pull.get("merge_commit_sha") or "")) and on_dev(pull["merge_commit_sha"], revision, token)
 
 
 def on_dev(sha, revision, token):

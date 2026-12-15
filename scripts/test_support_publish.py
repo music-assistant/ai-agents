@@ -188,8 +188,11 @@ def found(number, login, body, state="open", merged_at=None):
 def test_a_maintainers_open_pr_or_a_merged_pr_that_names_the_issue_is_followed_instead(world, item, stage):
     world.server.search = [found(55, "alice", "Fixes music-assistant/support#7", "closed"),
                            found(66, "alice", "See music-assistant/support#70"), item]
+    # Merged on a branch dev doesn't have yet, as a fix merged after the replay's commit would be
+    world.server.pulls[78] = {"number": 78, "merged_at": "2026-12-15T10:00:00Z", "merge_commit_sha": world.server.commit("f" * 40, []),
+                              "head": {"label": "mallory:fix"}}
     assert run(world) == 0
-    assert world.server.pulls == {} and world.server.refs == {} and server_writes(world) == []
+    assert set(world.server.pulls) == {78} and world.server.refs == {} and server_writes(world) == []
     assert tracked(world) == {"number": item["number"], "ours": False, "stage": stage, "build": None, "superseded": None}
     assert entry(world)["publish"]["state"] == "existing" and entry(world)["publish"]["pr"] == item["number"]
 
@@ -339,3 +342,12 @@ def test_a_branch_someone_moves_while_it_is_written_is_refused_not_overwritten(w
 
     server.on_fork = on_fork
     assert run(world) == 1 and server.pulls == {} and entry(world)["publish"]["reason"] == "branch"
+
+
+def test_a_merged_pr_dev_already_had_when_the_bug_reproduced_doesnt_stop_the_draft(world):
+    server = world.server
+    old = server.commit("f" * 40, [])
+    server.commits[server.head]["parents"] = [old]
+    server.pulls[79] = {"number": 79, "merged_at": "2026-12-01T10:00:00Z", "merge_commit_sha": old, "head": {"label": "alice:logging"}}
+    server.search = [found(79, "alice", "Related to music-assistant/support#7", "closed", "2026-12-01T10:00:00Z")]
+    assert run(world) == 0 and tracked(world)["ours"] is True and len(server.pulls) == 2

@@ -242,8 +242,9 @@ commit on `dev`'s head with `sleep_timer.py` and
 `tests/controllers/player_queues/test_prequeued_sleep.py`. The job never
 writes over a branch holding anything else, and never reopens a PR from it.
 Before any PR exists, its own earlier commit is moved onto a newer `dev`.
-If a merged server PR, or a maintainer's open one, names the issue in its
-body, the status follows that PR instead; a stranger's open PR doesn't count. The body uses server's PR template, ticks only
+If a maintainer's open server PR names the issue in its body, or a merged
+one that `dev` didn't have yet when the bug reproduced, the status follows
+that PR instead; a stranger's open PR doesn't count. The body uses server's PR template, ticks only
 **Bugfix**, links the run and commit, and uses `related issue`, not a closing
 keyword. Nothing merges, closes or marks it ready.
 
@@ -256,7 +257,7 @@ moves the status's **Fix** line on:
 | merged, not in a release yet | a maintainer | Nothing |
 | in a release, to be confirmed | the reporter | One test request names the first published release with the merge commit (nightly and beta too) and gives the steps; adds `Fix to be Confirmed`, which support's sweep never reminds or closes |
 | confirmed working / still broken | a maintainer | The writer's `FTBC_CONFIRMED` or `FTBC_STILL_BROKEN` on the reporter's reply removes `Fix to be Confirmed` |
-| closed without merging | a maintainer | Nothing until a merged PR names the issue; that one is followed, shown as replacing it (also while the draft is still open) |
+| closed without merging | a maintainer | Nothing until a PR merged after the draft was opened names the issue; that one is followed, shown as replacing it (also while the draft is still open) |
 
 Muted, `triage/hold`, `triage/skip` and taken-over issues are left alone.
 An issue that follows a fix claims no further replay.
