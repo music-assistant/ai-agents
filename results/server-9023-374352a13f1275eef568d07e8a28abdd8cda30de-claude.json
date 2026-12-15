@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "374352a13f1275eef568d07e8a28abdd8cda30de",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "SESSION_ONLY_DEFAULTS is only read by the one-time split migration, and only for a record without stored protocol defaults. Records migrated earlier keep their value until the player connects again.",
+   "file": "music_assistant/controllers/config/player_split.py",
+   "line": 335
+  },
+  {
+   "fact": "When a player with a stored config connects, its stored protocol defaults are rewritten from the live protocol. An earlier stored hidden_by_default=True for a visualizer or light becomes False, and a value the user set for hide_in_ui is left alone.",
+   "file": "music_assistant/models/player.py",
+   "line": 1064
+  },
+  {
+   "fact": "The other code that uses hide_in_ui to pick players, the music quiz venue targets, also filters on PLAYBACK_TARGET_TYPES. Lights and screens that are now shown are still never offered there for playback.",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 2118
+  },
+  {
+   "fact": "Player.type comes from reported_type, which maps STEREO_PAIR to MULTI_CHANNEL and PROTOCOL to PLAYER. The new PLAYBACK_TARGET_TYPES filter in the MCP tools therefore keeps every player that can play audio. No provider sets UNKNOWN as its type.",
+   "file": "music_assistant/models/player.py",
+   "line": 673
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. Lights, screens and controllers are now shown by default and audio inputs stay hidden. The MCP tools list and play only on players that can play audio, but still accept lights and screens as group members. Tests cover the new behavior and no schema bump is needed.",
+ "request_id": "server-9023-issue-7748217316",
+ "seconds": 80.649385642,
+ "credits": 50.65918
+}
