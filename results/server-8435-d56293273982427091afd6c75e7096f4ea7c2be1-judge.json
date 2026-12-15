@@ -7,23 +7,23 @@
    {
     "ids": [
      "A1",
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The membership cleanup detaches a player when it becomes unavailable, becomes disabled or is offline_by_power_control (still published as available). The new helper drops the lock only when available turns False, so a disabled or smart-plugged fake-mute player keeps its lock. This was already raised on this commit and is still open.",
+    "reason": "Membership cleanup detaches a player on available or enabled turning False or offline_by_power_control, but the new helper only drops the lock on available turning False. Already raised on this head and still unchanged.",
     "file": "music_assistant/controllers/players/volume.py",
     "line": 599
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The controller README has no mention of the mute lock, so the new reaction to a state change isn't documented. This was already raised on this commit and is still open.",
-    "file": "music_assistant/controllers/players/state_updates.py",
-    "line": 221
+    "reason": "The README's list of reactions to a published state change (step 2) doesn't mention the mute-lock drop. Already raised on this head and still unchanged.",
+    "file": "music_assistant/controllers/players/README.md",
+    "line": 515
    },
    {
     "ids": [
@@ -33,7 +33,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with a :param: list. The team's style asks for one line on private methods.",
+    "reason": "The private helper has a multi-line docstring with a :param: list, against the team's docstring style.",
     "file": "music_assistant/controllers/players/volume.py",
     "line": 591
    }
@@ -41,9 +41,27 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Will clearing the lock unmute a speaker that someone muted, after it drops off the network for a moment? We may not want this.",
+    "point": "Should a speaker that the user muted keep its mute after a short network drop, instead of having its lock cleared?",
     "raised_by": [
      "issue-7350235493"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Drop the lock under the same became_inactive condition as the membership cleanup (disabled or offline_by_power_control too), and add a test for the power-control case.",
+    "raised_by": [
+     "pullreview-6197131684",
+     "pullreview-6354186906"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Document the mute-lock drop in the controller README's list of state-update reactions.",
+    "raised_by": [
+     "pullreview-6354186906",
+     "review-4931849238"
     ],
     "settled_by": [],
     "status": "open"
@@ -55,12 +73,12 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @chrisuthe! This PR makes the player controller drop a player's mute lock when the player becomes unavailable. Without that, a fake-mute player that leaves a muted group can stay silent in the next group it joins. A temporary ungroup, such as for an announcement, keeps the lock. The change is small and has a focused test, but the fix covers only one of the ways a player loses its group. Nothing changed since the last review, so both requested changes below are still open. Your own earlier question is also still open: should a player keep a user's mute through a short network drop?\n\n**Requested changes**\n\n1. [PROBLEM] Still open from the earlier review: `music_assistant/controllers/players/volume.py:599` drops the lock only when `available` turns False. The membership cleanup in `group_commands.py:266-270` also detaches a player that becomes disabled or is `offline_by_power_control`, and that player is still published as available. A muted fake-mute speaker behind a smart plug keeps its lock and stays silent when it is grouped again. Please use the same `became_inactive` condition and add a test for the power-control case.\n2. [PROBLEM] Still open from the earlier review: the list of reactions to a published state change in `music_assistant/controllers/players/README.md` (around line 515) doesn't mention the new mute-lock drop. Please add a line saying that a player that becomes unavailable loses its mute lock and that a temporary ungroup keeps it.\n\nThis changes mute behaviour for every fake-mute player, so please test it on a real device before merging.",
+  "review": "Thanks @chrisuthe! This PR makes the player controller drop a player's mute lock when the player becomes unavailable, so a fake-mute player that drops out of a muted group isn't held silent in its next group. A temporary ungroup keeps the lock. The change is small and has a focused test, but the head commit hasn't changed since the last review, so the earlier requested changes are still open. Your question about whether a short network drop should keep a user's mute is also still open.\n\n**Requested changes**\n\n1. [PROBLEM] Still open from the earlier review: `music_assistant/controllers/players/volume.py:599` drops the lock only when `available` turns False. The membership cleanup in `group_commands.py:266-270` also detaches a player that is disabled or `offline_by_power_control`, so the bug can still happen in those cases. Use the same `became_inactive` condition and add a test for the power-control case.\n2. [PROBLEM] Still open from the earlier review: the list of state-update reactions in `music_assistant/controllers/players/README.md` (around line 515) doesn't mention the mute-lock drop, or that a temporary ungroup keeps the lock.\n\nThis changes mute behaviour for every fake-mute player, so please test it on a real device before merging.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker that uses fake mute (no native mute)",
+   "device": "speaker that uses volume-based (fake) mute",
    "bugfix": true,
    "breaking": false,
    "held": true,
@@ -71,9 +89,9 @@
     "draft": null
    }
   },
-  "summary": "Two problems from the earlier review are still open: the lock isn't dropped for players that are disabled or switched off at their power control, and the README isn't updated. The maintainer's question about short network drops also has no answer yet."
+  "summary": "Two problems from earlier reviews of this head are still open: the lock isn't dropped for disabled or power-control-off players, and the README isn't updated. A maintainer's question is also still open."
  },
- "request_id": "server-8435-push-d56293273982",
- "seconds": 32.924882519999926,
- "credits": 22.1112
+ "request_id": "server-8435-refresh-d56293273982-2612151525",
+ "seconds": 36.333497521,
+ "credits": 22.77298
 }
