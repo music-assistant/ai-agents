@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The membership-loss event is only discarded if the speaker leaves during the brief window a command holds the group's playback lock. That is a narrow race, and before this PR such a speaker was always taken back anyway, so it is not a regression.",
+    "reason": "Commands that hold the group lock are short, so a leave landing inside one is a narrow race. The only effect is the old behaviour, where the speaker is taken back on the next play. The maintainer's hardware test and lab run show the normal path works.",
     "file": "music_assistant/providers/sync_group/player.py",
     "line": 2233
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Restoring the configured preset members on power-on is intended: power() says unjoins stick only until the next power cycle. A member dropped here behaves like one taken out in Music Assistant, as the README describes.",
+    "reason": "Bringing the preset back on power-on is existing, documented behaviour: unjoins during a powered session last until the next power cycle. It only applies with opt-in Fake power control and treats a native leave the same as a user unjoin.",
     "file": "music_assistant/providers/sync_group/player.py",
     "line": 453
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper _playing_group has a multi-line docstring with a parameter list. The review guidelines flag that as minor.",
+    "reason": "The private test helper's docstring is multiline with :param:/:return: lists, which the guidelines flag as minor.",
     "file": "tests/scenarios/test_member_left_by_itself.py",
     "line": 43
    },
@@ -40,9 +40,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The added sentence describes sync-group internals rather than what an implementer needs. _drop_left_members drops any member the leader let go of, regardless of left_group_by_itself.",
-    "file": "music_assistant/models/player_protocol.py",
-    "line": 1701
+    "reason": "The offline check now guards the case raised earlier. Whether a provider reports a member offline within the debounce depends on the provider and is speculative.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 2270
    },
    {
     "ids": [
@@ -50,15 +50,15 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new online check covers the common offline case. The remaining race, where the coordinator drops a speaker before its own connection times out within the 2-second debounce, is possible but uncommon.",
-    "file": "music_assistant/providers/sync_group/player.py",
-    "line": 2272
+    "reason": "_drop_left_members never reads left_group_by_itself, so the added docstring sentence describes sync_group internals, not the property's contract.",
+    "file": "music_assistant/models/player_protocol.py",
+    "line": 1701
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Skip members that are offline in _drop_left_members, so a speaker that loses power is not dropped from the dynamic group for good.",
+    "point": "Skip members that are offline in _drop_left_members, so a speaker that drops off the network is not removed from the dynamic group for good.",
     "raised_by": [
      "pullreview-6361482956",
      "review-4937911286"
@@ -69,16 +69,19 @@
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7753472490",
+    "issue-7753695107"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR makes a dynamic sync group drop a member that its leader let go of outside Music Assistant, such as a soundbar switching to its TV input or a speaker removed in the vendor's app. It leaves out the group's own regroupings and members that rejoin by themselves. The earlier point about offline members is now fixed: `_drop_left_members` skips members that are offline. The scenario tests cover the main cases well.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.\n\nThis changes a player provider, so it still needs a test on real hardware. For example, switch a Sonos soundbar in a dynamic group to its TV input, then play the group again.",
+  "review": "Thanks @marcelveldt! This PR makes a dynamic sync group drop a member that its leader let go of outside Music Assistant, such as a soundbar switching to its TV input or a speaker removed in the vendor's app. It leaves out the group's own regroupings, members that rejoin by themselves and members that went offline. Groups with fixed members keep their current behaviour. The offline-member point from the earlier review is fixed, the scenario tests cover the main cases, and your real-hardware and lab runs on this commit confirm it on Sonos.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sonos soundbar",
+   "device": "Sonos speaker",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -89,9 +92,9 @@
     "draft": null
    }
   },
-  "summary": "The earlier offline-member point is fixed and no confirmed problems remain, only minor points. A test on real hardware is still needed."
+  "summary": "No blocking issues: the earlier offline-member point is fixed, the remaining findings are minor or rejected, and the maintainer confirmed real-hardware and lab tests."
  },
- "request_id": "server-9026-issue-7752567184",
- "seconds": 91.86897512400003,
- "credits": 47.87332
+ "request_id": "server-9026-issue-7753696104",
+ "seconds": 97.19295791500001,
+ "credits": 43.96894
 }
