@@ -1,0 +1,108 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f98ce97bfc30f9f1c97f0016346780fcf3f5bd1e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "This is a real gap. `park()` keeps the stream and the start task, so a take-back that was in flight when the pause came still passes the check at line 2450. If the binary refuses or doesn't answer it within the 2 s answer timeout, `restart_mid_stream()` runs on the parked transport. There is no unplayed audio left (it was cleared at stream end), so the new writer waits for readiness. After 30 s it calls `_on_transport_failed`, and the bridge leaves the session during a normal-length pause. This needs both a pause within about 2 s of a replace and a failed REPLACE, so it is narrow and not a critical.",
+    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+    "line": 2450
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The test only checks that `buffer_stdin=False` sets the high-water mark to 0. That `drain()` then waits for the pipe is asyncio behaviour. The quiesce path that depends on it has its own tests in the same file.",
+    "file": "tests/helpers/test_process.py",
+    "line": 241
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`gather(..., return_exceptions=True)` turns an exception into 'not delivered', and the warning at line 820 doesn't log the exception. The fallback to a stop still happens, so the only cost is a log line that would help diagnosis.",
+    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+    "line": 808
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "With `hold=True`, `_notify_bridges_explicit_stop` sends `notify_hold()`, so the name and its docstring no longer match. The log message at the end also still says 'explicit stop'.",
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 2632
+   },
+   {
+    "ids": [
+     "A3",
+     "B3",
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods `_on_bridge_hold`, `_park` and `_stop_playback` have multi-line docstrings, and `_park` and `_stop_playback` include `:param:` lists. The team's guidelines flag this as minor.",
+    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+    "line": 798
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A warm start that is still running when the speaker is parked can send START after the STANDBY. Invalidate it before parking and add a test.",
+    "raised_by": [
+     "pullreview-6354921758",
+     "review-4932437085"
+    ],
+    "settled_by": [
+     "issue-7741281625"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! When a Sendspin group with AirPlay speakers is paused, the speakers are now parked with a standby on their open connection instead of being torn down. A resume then goes through the warm flush-refill path, as a seek does. Speakers that can't be parked are stopped as before, and the pause timeout still releases them. The earlier race with a warm start that was still running is fixed and covered by a test. One smaller race remains.\n\n**Requested changes**\n\n1. [PROBLEM] Parking doesn't invalidate a REPLACE take-back that is still in flight (`music_assistant/providers/airplay/sendspin_bridge.py:2450`, parked at line 1733). `park()` leaves the stream and the start task in place, so if the user pauses right after a replace and the binary refuses or doesn't answer it, `_take_back_written_audio` still calls `restart_mid_stream()` on the parked speaker. No audio follows, so after 30 s the new writer's readiness wait gives up and calls `_on_transport_failed`, which takes the speaker out of the session during the pause. Return early there while the bridge is parked, or invalidate the outstanding take-back in `park()`.\n\nThis changes a player provider, so it also needs a test on a real AirPlay speaker before merge.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+    "line": 1733,
+    "body": "[PROBLEM] This parks the transport but leaves a REPLACE take-back in flight valid, because the stream and start task are unchanged. If that take-back fails after the pause, `_take_back_written_audio` (line 2450) calls `restart_mid_stream()` on the parked speaker. Its writer then times out after 30 s and takes the speaker out of the session. Have the take-back return while the bridge is parked, or invalidate it here.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The earlier start-task race is fixed. One problem remains: a failed REPLACE take-back can restart a parked AirPlay speaker, which can drop it from the session. A test on a real AirPlay speaker is still needed."
+ },
+ "request_id": "server-9018-issue-7746626559",
+ "seconds": 173.122050972,
+ "credits": 74.90918
+}
