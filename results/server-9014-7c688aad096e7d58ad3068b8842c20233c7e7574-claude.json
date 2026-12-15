@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7c688aad096e7d58ad3068b8842c20233c7e7574",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 778,
+   "explanation": "Air times now live only on queue items, so a queue clear or replace drops every aired break from the guard, and the test that kept an aired break's distance across a clear was flipped to expect the opposite. Replacing the queue (starting a new album or playlist) is common, so a once-per-hour news section can air again minutes after the last one, which is the symptom this PR fixes.",
+   "fix": "Keep the aired times from the last 60 minutes per section on DJQueueState and add them to the seed in _dj_guard_seed for the max_per_60min guard."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every change is inside music_assistant/providers/ai_radio and its tests. The removed decided_next_item_ids parameter of _plan_sections has one caller, which was updated, and no other code uses the removed DJQueueState fields or helpers.",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 477
+  }
+ ],
+ "unread": [],
+ "summary": "The new replanning is consistent and well tested, and no schema bump is needed. One minor point: clearing or replacing the queue now resets the hourly limit, so a once-per-hour section can air again soon after the last one.",
+ "request_id": "server-9014-issue-7728720630",
+ "seconds": 222.62311609099999,
+ "credits": 92.05216
+}
