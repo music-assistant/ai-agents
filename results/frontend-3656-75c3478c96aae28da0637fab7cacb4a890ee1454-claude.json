@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "75c3478c96aae28da0637fab7cacb4a890ee1454",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/ui/button/index.ts",
+   "line": 28,
+   "explanation": "Tailwind v4 emits `data-*` variants after `focus-visible`, and both selectors have the same specificity. So `data-slot:border-current/25` now beats the base `focus-visible:border-ring`, and a keyboard-focused ghost-outline button keeps its faint 25% border instead of switching to the ring colour. The 3px focus ring still shows.",
+   "fix": "Add `data-slot:focus-visible:border-ring` to the variant if the focus border colour should stay."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only two places use the `ghost-outline` variant: PartyQR's share actions and the Music Quiz present-mode exit button. The PR's screenshots cover both, and neither sets its own border colour that it relied on.",
+   "file": "src/components/music-quiz/MusicQuizPresentStage.vue",
+   "line": 16
+  },
+  {
+   "fact": "Button renders `data-slot=\"button\"`, so the `data-slot:` variant always matches.",
+   "file": "src/components/ui/button/Button.vue",
+   "line": 34
+  }
+ ],
+ "unread": [],
+ "summary": "A small, correct fix for the outline colour that follows the existing `warning` pattern. One minor point: on keyboard focus, the stronger border selector now overrides the `focus-visible` border colour.",
+ "request_id": "frontend-3656-issue-7743563734",
+ "seconds": 39.404207670000005,
+ "credits": 19.6182
+}
