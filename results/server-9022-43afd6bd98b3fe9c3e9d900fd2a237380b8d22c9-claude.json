@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "43afd6bd98b3fe9c3e9d900fd2a237380b8d22c9",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new check refuses only player types outside PLAYBACK_TARGET_TYPES (PLAYER, MULTI_CHANNEL, GROUP). Players reporting PROTOCOL are already treated as PLAYER and STEREO_PAIR as MULTI_CHANNEL, so no player that plays audio is refused.",
+   "file": "music_assistant/models/player.py",
+   "line": 673
+  },
+  {
+   "fact": "Every provider and controller that calls play_media, such as the legacy select_source, AirPlay receiver and Spotify Connect, goes through the same entry. Refusing a light there only moves forward a failure those calls would already hit later, as transfer_queue does with the same error and translation key.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3842
+  },
+  {
+   "fact": "The check runs after _get_play_media_target redirects a grouped player to the owner's queue, so media added on a grouped light still goes to the player it follows.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 934
+  },
+  {
+   "fact": "A missing player passes the check, so a play request with an unknown player id fails the same way it did before.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2584
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. Lights, screens and controllers are refused before their queue loads or they leave their group. The live-source path, raised in the last review, is now checked before select_source, and tests cover it.",
+ "request_id": "server-9022-issue-7748582200",
+ "seconds": 52.778683702999984,
+ "credits": 36.25352
+}
