@@ -1,9 +1,9 @@
-# Compare, 2026-12-15 10:21 UTC
+# Compare, 2026-12-15 11:21 UTC
 
-- PRs compared: 59
+- PRs compared: 60
 - Carried over: 4
-- Verdicts agreeing: 35, differing: 20
-- Statuses agreeing: 30, differing: 25
+- Verdicts agreeing: 36, differing: 20
+- Statuses agreeing: 32, differing: 24
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -40,9 +40,6 @@
 | frontend#3620 | verdict | ready to merge | almost ready |
 | frontend#3620 | attention_since | 2026-12-12T22:19:41Z | 2026-12-14T16:21:50Z |
 | frontend#3620 | badges | behind main, reviewed on Actions | open maintainer point |
-| frontend#3644 | status | needs maintainer attention | waiting for author |
-| frontend#3644 | attention_since | 2026-12-15T02:48:45Z | - |
-| frontend#3644 | badges | fix in Lokalise | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | 2026-12-14T21:30:01Z |
 | mobile-app#1565 | badges | CI compile failing, iOS test pending, reviewed on Actions | - |
@@ -117,6 +114,7 @@
 | server#8874 | badges | maintainer decision needed, open maintainer point | - |
 | server#8896 | status | needs maintainer attention | waiting for author |
 | server#8896 | attention_since | 2026-12-11T13:51:03Z | - |
+| server#8904 | badges | approved on request, maintainer merges | approve requested |
 | server#8908 | status | needs maintainer attention | waiting for author |
 | server#8908 | attention_since | 2026-12-11T16:04:23Z | - |
 | server#8908 | badges | hardware: no-position case untested | - |
@@ -131,6 +129,8 @@
 | server#8925 | badges | first-time contributor, needs maintainer approval, reviewed on Actions | - |
 | server#8926 | badges | first-time contributor | - |
 | server#8991 | badges | reviewed on Actions | - |
+| server#9005 | size | S | M |
+| server#9005 | badges | - | approve requested |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -146,7 +146,6 @@
 
 ## Only in the routine
 
-- models#518
 
 ## Only here
 
@@ -195,7 +194,6 @@
 - server#8435
 - server#8705
 - server#8753
-- server#8763
 - server#8766
 - server#8771
 - server#8777
@@ -225,7 +223,6 @@
 - server#8901
 - server#8902
 - server#8903
-- server#8904
 - server#8905
 - server#8906
 - server#8910
@@ -255,7 +252,6 @@
 - server#8983
 - server#8984
 - server#8986
-- server#9005
 - server#9006
 - server#9007
 - server#9014
