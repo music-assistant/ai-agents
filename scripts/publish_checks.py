@@ -16,9 +16,9 @@ import review_checks as checks  # noqa: E402
 TRIAGE = "music-assistant/pr-triage"
 SERVER = "repos/music-assistant/server"
 LEDGER = "review-checks.json"
-START = ("In progress", "Reviewing this commit.")
-CANCEL = ("Cancelled", "This review is no longer current.")
-LOST = ("Neutral", "Review incomplete. Ask a maintainer to retry.")
+START = ("In progress", "Review in progress", "Bot-MArley is reviewing this commit. No action needed.")
+CANCEL = checks.SUPERSEDED
+LOST = checks.INCOMPLETE
 
 
 def latest(number, head, requests, entries, runs, now, current):
@@ -67,12 +67,13 @@ def desired(current, requests, entry, now):
 
 def publish(number, current, result, entry, token):
     """Recover a create whose response or ledger write was lost using the App's stable external ID."""
-    status, message = result
+    status, title, message = result
     url = f"https://github.com/music-assistant/server/pull/{number}"
     link = checks.review_url(number, entry) if entry and entry.get("head_sha") == current["head"] else None
     external = f"marley:{current['rid']}:{current['head']}"
     body = {"name": checks.NAME, "external_id": external, "details_url": link or url,
-            "output": {"title": status, "summary": message}, "status": "in_progress"}
+            "output": {"title": title, "summary": message + (f"\n\n[View review]({link})" if link else f"\n\n[View PR]({url})")},
+            "status": "in_progress"}
     if status != "In progress":
         body.update(status="completed", conclusion=status.lower())
     if not current.get("id"):
@@ -107,7 +108,7 @@ def reconcile(number, current, candidate, requests, entries, now, token, save):
         return
     entry = responses.find(entries, current["rid"])
     target = desired(current, requests, entry, now)
-    if target[1] != current.get("message"):
+    if target[2] != current.get("message"):
         publish(number, current, target, entry, token)
         save(current)
 

@@ -209,7 +209,7 @@ def preview(monkeypatch, tmp_path):
 def test_preview_uses_the_actual_review_link_but_not_model_text(gh, preview):
     assert act(gh, push_files(), pushed()) == "done"
     text = preview.read_text(encoding="utf-8")
-    assert "**Success**" in text and H[:12] in text and bot_reviews(gh)[0]["html_url"] in text
+    assert "**Review passed** (Success)" in text and H[:12] in text and bot_reviews(gh)[0]["html_url"] in text
     assert JUDGE_REVIEW not in text and "A nit." not in text
     assert len(gh.posted) == 1 and not any("check-runs" in call for call in gh.calls)
 
@@ -225,11 +225,10 @@ def test_preview_distinguishes_feedback_from_incomplete_and_stale_reviews(gh, pr
         files = artifact(judge=False)
     act(gh, files, asked(last=case == "last"))
     text = preview.read_text(encoding="utf-8")
-    expected = {"problem": "outstanding feedback", "hardware": "real hardware", "moved": "**Cancelled**",
-                "retry": "**In progress**", "last": "Review incomplete"}
-    assert expected[case] in text and "**Success**" not in text
-    if case in ("problem", "hardware", "last"):
-        assert "**Neutral**" in text
+    expected = {"problem": "**Feedback to address** (Neutral)", "hardware": "**Hardware testing required** (Neutral)",
+                "moved": "**Review superseded** (Cancelled)", "retry": "**Review retrying** (In progress)",
+                "last": "**Review incomplete** (Neutral)"}
+    assert expected[case] in text and "Review passed" not in text
 
 
 @pytest.mark.parametrize("case", ["off", "live", "branch", "draft", "refresh"])

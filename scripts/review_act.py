@@ -72,11 +72,11 @@ BASE_ADDS = "This adds to my earlier review of this PR, now that the base branch
 MORE = "{count} more weren't listed here for length."
 ON_REQUEST = "Approved at @{login}'s request."
 NOT_READY = "the review doesn't find it ready to merge"
-NOT_MERGED = "it doesn't merge cleanly onto the base branch yet"
+NOT_MERGED = review_checks.NOT_MERGED
 NOT_CHECKED = "GitHub hasn't finished checking its merge onto the base branch"
 OPEN_POINT = "a point in the conversation is still open"
 NO_HARDWARE = "it needs a test on real hardware that the author hasn't confirmed"
-CHANGES = "a maintainer asked for changes"
+CHANGES = review_checks.CHANGES
 SAID_OPEN = "my review of this commit raised a critical or a problem that no maintainer waived"
 VENDORED = "it adds vendored or minified code"
 BUMP_UNREAD = "the review can't be checked for this head yet"
@@ -230,6 +230,8 @@ def act(request, files, tokens):
              "read_all": read_all(legs["claude"]), **({"schema": schema_of(gathered)} if "schema" in gathered else {}),
              **({"hardware": {"needed": answer["hardware"]["needed"], "ok": hardware}, "open_points": open_points_of(points, talk, team)} if answer else {}),
              **({"reused": reused} if reused else {}), **({"errors": errors} if errors else {})}
+    if answer and review_checks.eligible(request, pull) and any(item["status"] in ("not-met", "partly-met") for item in answer["spec"]):
+        entry["requirements_unmet"] = True
     save()
     if pull["state"] != "open":
         if not muted and not refreshed:

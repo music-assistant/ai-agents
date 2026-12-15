@@ -73,8 +73,10 @@ def test_repeated_events_and_retry_update_one_check(server):
     assert pub.main() == pub.main() == 0
     assert len(server.writes) == 1
     assert server.checks[1]["head_sha"] == HEAD and server.checks[1]["status"] == "in_progress"
+    assert server.checks[1]["output"]["title"] == "Review in progress"
     server.entries = [answer(outcome="incomplete")]
     assert pub.main() == 0 and server.checks[1]["status"] == "in_progress"
+    assert server.checks[1]["output"]["title"] == "Review retrying"
     server.runs.append(run(12, attempt=2))
     server.requests[RID]["attempt"] = 2
     assert pub.main() == 0
@@ -83,6 +85,36 @@ def test_repeated_events_and_retry_update_one_check(server):
     assert pub.main() == pub.main() == 0
     assert [method for method, _, _ in server.writes] == ["POST", "PATCH", "PATCH", "PATCH"]
     assert server.checks[1]["conclusion"] == "success" and server.checks[1]["details_url"] == URL
+    assert server.checks[1]["output"]["title"] == "Review passed"
+
+
+def test_feedback_takes_priority_without_hiding_testing_or_discussion(server):
+    server.entries = [answer(verdict="not-ready-yet", still_open=["[problem] untrusted finding"],
+                             check={"run": "11", "last": False, "earlier_open": True},
+                             open_points=[{"point": "untrusted question"}], hardware={"ok": False})]
+    assert pub.main() == 0
+    check = server.checks[1]
+    assert check["conclusion"] == "neutral" and check["output"]["title"] == "Feedback to address"
+    summary = check["output"]["summary"]
+    assert all(text in summary for text in ("problems flagged", "real hardware", "open questions", URL))
+    assert "untrusted" not in summary and summary.count("- ") == 3
+
+
+@pytest.mark.parametrize("fields,title", [
+    ({"still_open": ["[critical] a.py:1", "[problem] b.py:2"]}, "Changes required"),
+    ({"blocked": [pub.checks.CHANGES]}, "Changes required"),
+    ({"requirements_unmet": True, "hardware": {"ok": False}}, "Changes required"),
+    ({"blocked": [pub.checks.NOT_MERGED]}, "Merge conflicts"),
+    ({"open_points": [{"point": "question"}]}, "Discussion unresolved"),
+    ({"read_all": False}, "Maintainer review needed"),
+    ({"legs": {"grok": "crash", "claude": "ok", "sage": "ok"}}, "Maintainer review needed"),
+    ({"check": {"run": "11", "last": False, "earlier_open": True}}, "Feedback to address"),
+])
+def test_actionable_neutral_titles(server, fields, title):
+    server.entries = [answer(verdict="almost-ready", **fields)]
+    assert pub.main() == 0
+    check = server.checks[1]
+    assert check["conclusion"] == "neutral" and check["output"]["title"] == title
 
 
 def test_fast_completion_without_start_and_without_arbitrary_markdown(server):
@@ -101,6 +133,7 @@ def test_lost_create_recovered_and_abandoned_request_closed(server):
     server.requests.clear()
     assert pub.main() == 0
     assert list(server.checks) == [1] and server.checks[1]["conclusion"] == "neutral"
+    assert "Bot-MArley couldn't complete" in server.checks[1]["output"]["summary"]
 
 
 @pytest.mark.parametrize("why", ["moved", "closed", "draft", "base", "muted", "drain"])
