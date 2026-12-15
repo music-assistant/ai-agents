@@ -10,50 +10,55 @@
      "B1",
      "C1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The listener subscribes with the default object_id \"*\" (api/index.ts:518, matched at 4068), and the callback never compares evt.object_id with the signed-in user. Any user_updated the server sends, for example an admin editing another account or another user saving preferences, sets off an auth/me fetch in every open tab, and that fetch holds up the tab's own preference writes. Guest and dashboard viewer sessions are not skipped either, unlike in the PROVIDERS_UPDATED handler right above it.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is the point already raised on this head. The maintainer answered that the server sends user_updated only to the connections of the user it is about, so an object_id check could never fail. He also said guest and dashboard viewer accounts should get the fresh copy, because the PROVIDERS_UPDATED guard only exists for the prune.",
     "file": "src/App.vue",
     "line": 699
    },
    {
     "ids": [
-     "A2"
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "App.vue is the root component and only unmounts when the app tears down, so duplicate handlers don't happen in normal use. The CORE_STATE_UPDATED and PROVIDERS_UPDATED subscriptions next to it also drop their handles. It's a small gap against the listener-cleanup standard, nothing more.",
+    "file": "src/App.vue",
+    "line": 699
+   },
+   {
+    "ids": [
+     "B3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "App.vue is the root component and does not remount in normal use. The existing PROVIDERS_UPDATED subscription (line 682) and the one at line 509 also drop their unsubscribe handle, so this is the established pattern and has no realistic failure.",
-    "file": "src/App.vue",
-    "line": 699
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment block in refreshCurrentUser is longer than it needs to be and partly repeats the docstring.",
+    "reason": "The comment moved unchanged from App.vue into the new helper. It explains why the user ID is captured before queueing, which isn't obvious.",
     "file": "src/composables/userPreferences.ts",
     "line": 71
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Only refresh on USER_UPDATED when evt.object_id matches the signed-in user, and skip guest and dashboard viewer sessions.",
+    "raised_by": [
+     "pullreview-6361754911",
+     "review-4938142830"
+    ],
+    "settled_by": [
+     "review-4938148831"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR stops a tab that is out of date from writing old settings back. Each open tab now reloads the signed-in user when the server sends the new `user_updated` event. The reload logic moves into a shared `refreshCurrentUser` helper, which keeps its place in the preference-write queue and its account checks, and skips storing a copy that hasn't changed. The refactor looks clean and the new helper is well tested. One thing should be tightened before merge.\n\n**Requested changes**\n\n1. [PROBLEM] The `USER_UPDATED` listener in `src/App.vue:699` never checks `evt.object_id`. If the server sends the event to other connections too, for example when an admin edits another account or another user saves a preference, every open tab calls `auth/me` and holds up its own preference writes while it waits. Only refresh when `evt.object_id` matches `store.currentUser?.user_id`, and skip guest and dashboard viewer sessions the way the `PROVIDERS_UPDATED` handler above it does.",
-  "inline": [
-   {
-    "file": "src/App.vue",
-    "line": 699,
-    "body": "[PROBLEM] This runs for every `user_updated` event, whichever user it is about, because `object_id` is the user id and the callback never checks it. Only call `refreshCurrentUser()` when `evt.object_id === store.currentUser?.user_id`. Also skip guest and dashboard viewer sessions, as the `PROVIDERS_UPDATED` handler above does.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! This PR stops an out-of-date tab from writing old settings back. Each open tab now reloads the signed-in user when the server sends the new `user_updated` event. The reload logic moves into a shared `refreshCurrentUser` helper, which keeps its place in the preference-write queue and its account checks, and skips storing a copy that hasn't changed. The tests cover the ordering and the account-switch cases well.\n\nThe earlier point about filtering on `object_id` is settled by your explanation of how the server sends the event. This looks good, and a maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -68,9 +73,9 @@
     "draft": null
    }
   },
-  "summary": "A cross-tab settings bugfix with a clean refactor. One problem remains: the new user_updated listener does not filter on the user id."
+  "summary": "A clean bug fix that keeps settings in sync across tabs. The earlier object_id point was waived by the maintainer, and only one minor listener-cleanup note remains."
  },
- "request_id": "frontend-3658-push-c3ed7cbee798",
- "seconds": 60.74855113300001,
- "credits": 32.23684
+ "request_id": "frontend-3658-issue-7752531274",
+ "seconds": 41.19326873100002,
+ "credits": 26.51888
 }
