@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "bf4e98713f14c3bc6cc1f78ce5ee446476eb74d1",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4742,
+   "explanation": "The album-tag filter still excludes titled chapters tagged with disc-specific album names such as `Book (CD 1)` and `Book (CD 2)`. These common CD rips remain separate books, or lose later discs entirely when there are no track tags, despite the recognized disc folders."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4760,
+   "explanation": "When track numbers restart on each disc without disc tags, the fallback ignores the track tags entirely. Files named after chapter titles consequently play alphabetically within each disc rather than in track order; use the disc folder number as the missing disc number before sorting by track."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3917,
+   "explanation": "The preceding title fallback still wins for files with a title but no album or detectable track number. A multi-disc book beginning with `CD1/Introduction.mp3` tagged `Introduction` will be named after that chapter instead of the book folder."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3905,
+   "explanation": "Every untagged chapter now lists and sorts every disc folder just to determine whether it is the first file. Reuse the grouped files already collected during sync, or cache the listing per book for that sync, to avoid repeated full-book scans on local and network storage."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1859,
+   "explanation": "The new folder normalization and relative-path processing run synchronously across the entire audiobook library on the event loop. Offload the classification to a worker thread or make it yield cooperatively, as required by the repository's event-loop standards."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/README.md",
+   "line": null,
+   "explanation": "The provider README does not document the new audiobook grouping, ordering, or change-detection rules. Add a section explaining which disc folders are combined and which remain independent books."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4848,
+   "explanation": "The new private method's multiline docstring repeats its purpose. Condense it to one line describing the ordered audio files returned from the book and its disc folders."
+  }
+ ],
+ "request_id": "server-9029-issue-7752462498",
+ "seconds": 30.380329964000026,
+ "credits": 99.44952
+}
