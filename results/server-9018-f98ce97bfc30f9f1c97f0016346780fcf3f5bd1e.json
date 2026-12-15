@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f98ce97bfc30f9f1c97f0016346780fcf3f5bd1e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 1735,
+   "explanation": "Parking leaves `_airplay_stream_start_task` unchanged, so an outstanding REPLACE that fails after the pause still passes `_take_back_written_audio`'s ownership check and calls `restart_mid_stream()`. That starts a writer with no incoming audio, whose 30-second readiness timeout can remove the paused speaker from its Sendspin group; invalidate the outstanding replacement when parking."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/helpers/test_process.py",
+   "line": 250,
+   "explanation": "The new test checks the transport's high-water mark but never writes audio, so it would still pass if `AsyncProcess.write()` stopped awaiting `drain()`. Exercise a backpressured pipe and verify that an unbuffered write stays pending until its buffered bytes reach the pipe."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 758,
+   "explanation": "The new private `_on_bridge_hold` and `_park` methods have multiline docstrings, including a parameter list on `_park`. Keep private-method docstrings to one line and leave implementation details beside the relevant code."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2571,
+   "explanation": "The new private `_stop_playback` method has a multiline docstring with a parameter list; a single sentence describing the stop-versus-hold behavior is sufficient."
+  }
+ ],
+ "request_id": "server-9018-issue-7746626559",
+ "seconds": 35.568197827000006,
+ "credits": 281.3878
+}
