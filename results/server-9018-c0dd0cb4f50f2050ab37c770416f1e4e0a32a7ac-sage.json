@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c0dd0cb4f50f2050ab37c770416f1e4e0a32a7ac",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 801,
+   "explanation": "`asyncio.gather(..., return_exceptions=True)` treats any exception from `send_cli_command` the same as an undelivered standby and never logs the error. The warning leaves out the cause, and a silent set device that fails is released without any log. The native `standby()` path logs the error for each player.",
+   "principle": "Never silently swallow errors or collapse failures into a bool; catch specific, expected exceptions.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2632,
+   "explanation": "`_notify_bridges_explicit_stop` now also sends a hold when `hold=True`, but its name and docstring summary still say it only notifies an explicit stop. That misleads callers such as `_stop_playback`.",
+   "principle": "Give functions names that say what they do, so a reader does not have to guess.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 790,
+   "explanation": "The new private methods `_park` and `_stop_playback` (player.py:2570) have multi-line docstrings with `:param:` lists. `_on_bridge_hold` (line 757) uses its docstring to explain internals.",
+   "principle": "Docstrings are for callers, not internals; private-method docstrings stay to one line without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-9018-issue-7740817417",
+ "seconds": 147.922376853,
+ "credits": 80.5551
+}
