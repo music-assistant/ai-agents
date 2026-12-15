@@ -1,4 +1,4 @@
-# Compare, 2026-12-15 04:23 UTC
+# Compare, 2026-12-15 05:23 UTC
 
 - PRs compared: 64
 - Carried over: 4
@@ -12,7 +12,6 @@
 | aioslimproto#644 | attention_since | 2026-12-14T10:29:09Z | - |
 | aioslimproto#644 | badges | M, needs maintainer approval: first-time contributor, reviewed on Actions | - |
 | aiosonos#215 | badges | approved by Bot-MArley, maintainer merges, reviewed on Actions | - |
-| desktop-app#287 | badges | maintainer merges | - |
 | frontend#2615 | verdict | ready to merge | not ready yet |
 | frontend#2615 | status | needs maintainer attention | waiting for author |
 | frontend#2615 | attention_since | 2026-11-19T05:19:47Z | - |
@@ -135,6 +134,8 @@
 | server#8991 | badges | reviewed on Actions | - |
 | server#9001 | badges | github-actions approved, maintainer merges, reviewed on Actions | - |
 | server#9003 | badges | maintainer approves | - |
+| server#9011 | size | L | XL |
+| server#9011 | badges | maintainer merges | - |
 | support#6764 | verdict | ready to merge | almost ready |
 | support#6764 | status | needs maintainer attention | waiting for author |
 | support#6764 | attention_since | 2026-10-16T12:32:34Z | - |
@@ -150,6 +151,7 @@
 
 ## Only in the routine
 
+- desktop-app#287
 
 ## Only here
 
@@ -259,4 +261,3 @@
 - server#9005
 - server#9006
 - server#9007
-- server#9011
