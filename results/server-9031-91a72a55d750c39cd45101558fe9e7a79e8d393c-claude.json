@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "91a72a55d750c39cd45101558fe9e7a79e8d393c",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the three wait_ready() calls in the player controller rely on its result, and all of them now go through _wait_for_announcement_audio. Providers such as AirPlay and Sendspin only call wait_finished(), which is unchanged, so the chime no longer counting as audio does not affect them.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1221
+  },
+  {
+   "fact": "The new PlayerCommandFailed is raised inside the try of _run_announcement, so _end_announcement still unregisters the render. In the default path it is raised inside the try of _play_announcement, so the player is still restored.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 464
+  },
+  {
+   "fact": "In a group announcement, the group waits for the audio before it hands the clip to its members. The members share that render, so a member's own wait cannot newly fail inside the TaskManager fan-out.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 348
+  },
+  {
+   "fact": "Dropping the url parameter of _resolve_ready_announce_player is safe: its only caller was updated, and the tests replace the method with an AsyncMock.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 377
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Announcements with no audio now fail with the source url and its error, and cleanup and restore still run on every route. Callers outside the player controller don't depend on the changed wait_ready() result, the README is updated, and no schema bump is needed.",
+ "request_id": "server-9031-issue-7753270424",
+ "seconds": 74.95872566100002,
+ "credits": 41.66044
+}
