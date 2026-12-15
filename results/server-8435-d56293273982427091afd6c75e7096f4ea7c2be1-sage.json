@@ -7,20 +7,20 @@
    "severity": "problem",
    "file": "music_assistant/controllers/players/volume.py",
    "line": 599,
-   "explanation": "The lock is dropped only when `available` turns False. The membership cleanup also detaches a player that goes offline at a power control that cuts its power (`offline_by_power_control`), and that player is still reported as available. So a muted, plug-controlled speaker whose group is unmuted while its plug is off keeps the lock and stays silent when it is grouped again: the same bug this PR fixes.",
-   "principle": "Fix a problem at its root cause and owning location. Clear the lock wherever the controller detaches a lost player from its group (the conditions `_handle_membership_cleanup_on_state_change` already uses), not on one of those triggers only.",
+   "explanation": "The membership cleanup that this call sits next to removes a player from its group in three cases: it became unavailable, it became disabled, or it is `offline_by_power_control`, which is still reported as available. The lock is dropped only in the first case. A muted player that is disabled, or switched off at its power control, also loses its group without getting the unmute, so it comes back held silent in its next group, which is the bug this PR fixes.",
+   "principle": "Fix a problem at its root cause: drop the lock under the same condition that removes the player from its group (`became_inactive` in `_handle_membership_cleanup_on_state_change`), not for one case of it.",
    "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
   },
   {
    "severity": "minor",
    "file": "music_assistant/controllers/players/volume.py",
    "line": 591,
-   "explanation": "This private helper has a multi-line docstring with a `:param:` list that only repeats the signature. A one-line docstring is enough for a private method.",
-   "principle": "Write caller-facing docstrings and keep private-method docstrings to one line, without parameter lists.",
+   "explanation": "The new private helper has a multi-line docstring with a `:param:` list. Private-method docstrings should be one line.",
+   "principle": "Private-method docstrings are one line and have no parameter lists.",
    "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
   }
  ],
- "request_id": "server-8435-issue-7423038502",
- "seconds": 69.97141313600001,
- "credits": 47.99486
+ "request_id": "server-8435-issue-7739773854",
+ "seconds": 102.08461078299999,
+ "credits": 64.2329
 }
