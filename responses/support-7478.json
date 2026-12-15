@@ -3,15 +3,20 @@
   "request_id": "support-7478-new-cb359604da4f",
   "issue": 7478,
   "attempt": 1,
-  "time": "2026-12-15T22:55:34Z",
-  "outcome": "posting",
+  "time": "2026-12-15T22:55:40Z",
+  "outcome": "held",
   "verdict": "LIKELY_CAUSE",
   "posted": [],
   "labels": {
-   "added": [],
+   "added": [
+    "needs-attention"
+   ],
    "removed": []
   },
   "summary": "Misleading FFmpeg error for a missing media-source announcement file; offered a possible empty-clip cause as a hypothesis and asked for the MA add-on log",
-  "credits": 91.8708
+  "credits": 91.8708,
+  "draft": "Thanks for the clear write-up and the steps to reproduce it! The error you quoted comes from Home Assistant's ESPHome integration (`esphome.ffmpeg_proxy`), not from Music Assistant itself. It shows that FFmpeg couldn't read the announcement Music Assistant served, but it doesn't show why, or that the file came back as a 404.\n\nOne possibility: Music Assistant couldn't fetch the missing file, so it served an announcement with no audio in it. The current development code can carry on like that after a failed fetch, but we can't confirm that 2.10.16 does the same.\n\nCould you check the Music Assistant add-on log from the time of your test? Is there a warning about fetching the announcement audio, or one saying no audio was available? If you set the Music Assistant log level to debug and run your mistyped `sirens.mp3` call once more, the log should show what happened to the source before the speaker got it.",
+  "first_reply": "Thanks for the clear write-up and the steps to reproduce it! The error you quote comes from Home Assistant's ESPHome integration (`esphome.ffmpeg_proxy`), not from Music Assistant itself. It fails because the speaker gets an announcement clip with no audio in it. In the current development code, Music Assistant tries to decode the announcement source. When that fails, it writes a warning to its own log (\"Failed to fetch announcement audio from ...\" followed by \"no audio available for ...\"). It still gives the speaker the announcement address, so the speaker ends up with an empty clip. Since 2.10.16 may differ in the details, you can check the Music Assistant add-on log from the time of your test. If those warnings are there, they show the real reason, though they don't say it was a 404.\n\nYou're right that the cause should be clearer, and the announcement could stop before the speaker gets an empty clip. Whether to do that, and how to word the error, is for a maintainer to decide, so this is now with the team.",
+  "check_reason": "The revision correctly presents the empty clip as a hypothesis, but the added debug logging recommendation and expected source-fetch details are not verified for 2.10.16. The available release notes mention log-level controls only in later prereleases."
  }
 ]
