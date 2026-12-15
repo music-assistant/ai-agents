@@ -1,0 +1,259 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "10e4e3ff60b6adbdc6f2e2c80a0ba63d0b5cc055",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Still open from the last review: album/track searches that come back short fuzzy-search artists with the whole query (WRatio partial scoring lets 'Yellow' match 'Yellowcard') and append every matched artist's items, although library_items already adds exact artist-name matches.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1058
+   },
+   {
+    "ids": [
+     "A2",
+     "B4",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No caller of _localized_search_fallback passes artist_ids (only library_items at line 754 and genres.py:388), so the filter is dead code unrelated to the PR.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3250
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The alternate-grouping retry came out of the 'two forty thousand' crash discussion, where the author proposed trying both readings. It runs only when nothing else matched, so it adds complexity but doesn't cause wrong behaviour.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1001
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The tracks.py rework of the ' - ' branch builds the same clauses as before; it is churn only.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 490
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The public search_library_items has three parameters but only a one-line docstring, while the repo standard asks for :param: docs.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 938
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "TracksController.library_items can append up to another limit of artist matches, so exact_items can exceed limit. The old library search had the same behaviour, and going over the limit in filesystem search causes no failure, so this isn't critical.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 987
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The artist lookup is limited before title matching, but going wrong needs more than limit library artists containing the queried name and one of them having a fuzzy title match. That is an edge case, not a critical one.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 962
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The compound path's number variants only look at the resolved artist's items, only fill the remaining slots after exact matches, and were added because an earlier review asked to normalize the title ('Adele - twenty one').",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 5083
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Skip the fuzzy pass when the exact search already filled the limit.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277522"
+    ],
+    "settled_by": [
+     "pullreview-6278223996"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Rank and cap fuzzy candidates instead of an unsorted OR over trigrams / uncapped candidate query.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277574",
+     "pullreview-6279520402",
+     "review-4872080778"
+    ],
+    "settled_by": [
+     "issue-7586997854"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move fuzzy and number matching from filesystem_local into the library search in controllers/music.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277587"
+    ],
+    "settled_by": [
+     "pullreview-6279520402"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "num2words and rapidfuzz should not be core dependencies if only one provider uses them.",
+    "raised_by": [
+     "review-4870277606"
+    ],
+    "settled_by": [
+     "pullreview-6279520402"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "KeyError in normalize_number_words for a scale word in third position.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465924"
+    ],
+    "settled_by": [
+     "issue-7592136811"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Fuzzy fallback on 'artist - title' queries for tracks and albums matches other artists' titles.",
+    "raised_by": [
+     "review-4873465949",
+     "review-4875440359"
+    ],
+    "settled_by": [
+     "issue-7612864741",
+     "issue-7618831867"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Replace the copied helpers file with real tests.",
+    "raised_by": [
+     "review-4875440346"
+    ],
+    "settled_by": [
+     "issue-7612864741"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Document the new library search in the controller README.",
+    "raised_by": [
+     "pullreview-6294206976"
+    ],
+    "settled_by": [
+     "issue-7612864741"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Load fuzzy matches in one IN query rather than one query each.",
+    "raised_by": [
+     "pullreview-6314028134"
+    ],
+    "settled_by": [
+     "issue-7694385051"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Short numeric variants like '21' are dropped and the artist-scoped title isn't number-normalized.",
+    "raised_by": [
+     "pullreview-6326536096",
+     "review-4909791912"
+    ],
+    "settled_by": [
+     "issue-7696286600"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Apply provider/artist filters inside the capped FTS subquery.",
+    "raised_by": [
+     "review-4911111579"
+    ],
+    "settled_by": [
+     "issue-7696286600"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Cap the short numeric LIKE branch.",
+    "raised_by": [
+     "review-4911969064"
+    ],
+    "settled_by": [
+     "issue-7702984092"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Drop or tighten the extra fuzzy artist pass that appends unrelated artists' catalogues to short album/track searches.",
+    "raised_by": [
+     "pullreview-6333612016",
+     "review-4915395555"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization to the shared library search. It resolves \"artist - title\" queries by artist first, and the local file provider now uses this search, so voice requests like \"twenty one pilots\" or \"Hoodie Ellen\" find local items. The earlier fixes are all still in place: the candidate queries are ranked, filtered and capped, short numeric variants work, matches load in one query, and the helpers have real tests. One point from the last review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] Still open: when an album or track search comes back short, the code fuzzy-searches artists with the whole query and appends the items of every matched artist (`music_assistant/controllers/music/media/base.py:1058`). WRatio's partial scoring lets \"Yellow\" match \"Yellowcard\", so that artist's unrelated catalogue fills the remaining slots, while `library_items` already adds exact artist-name matches. Drop this extra pass, or only use it when the artist name is close to the whole query (for example `fuzz.ratio` at or above the cutoff).",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Fuzzy and number-aware library search is in good shape, but the extra fuzzy artist pass that fills short album and track results with unrelated catalogues is still open."
+ },
+ "request_id": "server-8874-push-10e4e3ff60b6",
+ "seconds": 182.50997208499996,
+ "credits": 86.52654
+}
