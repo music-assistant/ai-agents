@@ -6,23 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "B1",
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The new helper repeats the type check and the translated PlayerCommandFailed that _prepare_transfer_target already has, but the messages and keys are the same and the two copies sit in one file. It's a tidy-up for reuse, not a behaviour problem.",
+    "reason": "The new helper does repeat the type check and error in _prepare_transfer_target. But the two paths treat a missing player differently: transfer raises PlayerUnavailableError, while play_media lets it through. The overlap is a few lines in one class, so sharing them is a nice-to-have, not a defect.",
     "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 2576
+    "line": 3842
    },
    {
     "ids": [
-     "A2",
+     "B2",
      "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The guidelines want private-method docstrings to be one line with no parameter list. _check_plays_audio has a multi-line docstring with :param:/:raises:.",
+    "reason": "The docstring of the private helper runs over several lines and has :param:/:raises: lists. The guidelines say that is minor style.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 2577
    },
@@ -32,7 +32,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_streaming_resolver builds a MediaResolver that never reaches play_media, so setting the mock player's type there is unneeded. It does no harm.",
+    "reason": "_streaming_resolver tests never reach play_media, so setting the mock's type there is unnecessary but harmless.",
     "file": "tests/controllers/player_queues/test_player_queues_sort.py",
     "line": 337
    }
@@ -40,30 +40,33 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A play request naming a live audio source reached select_source before the new check, so a light could still be taken out of its group.",
+    "point": "A live audio source request reaches select_source before the new check, so a light could still leave its group.",
     "raised_by": [
      "pullreview-6359310985",
      "review-4936067845"
     ],
     "settled_by": [
      "issue-7748581585",
-     "review-4936181550"
+     "review-4936181550",
+     "issue-7748662336",
+     "pullreview-6359521114",
+     "review-4936248469"
     ],
     "status": "addressed"
    }
   ],
   "hardware": {
-   "needed": false,
+   "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This refuses a play request on a player that can't play audio (a light, screen or controller) up front, with a clear message. It now also covers live audio sources: they're refused before `select_source` runs (`music_assistant/controllers/player_queues/controller.py:931`), which fixes the change requested in the last review. The main check runs after the redirect to the playback owner, so media added on a grouped light still goes to the player it follows. The new tests cover a light on its own, a light in each kind of group, and the live-source path.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR refuses play requests on players that can't play audio (lights, screens, controllers) up front, with a clear translated message. The check runs after the redirect to the playback owner, so media added on a grouped light still goes to the player it follows. Live audio sources are refused before `select_source` runs, so a light can't leave its group that way either. Tests cover a light on its own, a light in each kind of group, and the live-source path.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "",
+   "device": "speaker group with a light as a member",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -74,9 +77,9 @@
     "draft": null
    }
   },
-  "summary": "The earlier live-source gap is fixed. Only minor tidy-ups remain: duplicated refusal logic, a long private docstring and an unneeded test mock line."
+  "summary": "The fix is sound and the earlier live-source gap is closed. Only minor style and duplication points remain, so no changes are requested."
  },
- "request_id": "server-9022-issue-7748582200",
- "seconds": 27.439306009999996,
- "credits": 23.15132
+ "request_id": "server-9022-push-43afd6bd98b3",
+ "seconds": 26.604657468,
+ "credits": 27.62226
 }
