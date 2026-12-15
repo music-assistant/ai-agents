@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8471f780eebd16a8263c07a3c8496199a7009cfd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/components/statistics/StatisticsTopItemsTable.test.ts",
+   "line": 22,
+   "explanation": "The test builds the user by hand with `as unknown as User`. The project standards ask tests to reuse the typed factories in `tests/fixtures/`, and `user.ts` there already returns a full User.",
+   "fix": "Use `store.currentUser = user({ user_id: \"user-1\", preferences })` from `tests/fixtures/user.ts` and drop the cast."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the leaf component StatisticsTopItemsTable changes. Its single caller, StatisticsView, passes the same props as before. The new write calls the existing setUserPreference helper the same way StatisticsTeaserRow already does.",
+   "file": "src/components/statistics/StatisticsTeaserRow.vue",
+   "line": 95
+  }
+ ],
+ "unread": [],
+ "summary": "The change is small and correct. It reads the saved tab with a validated fallback and saves the tab only when the user changes it, the same way StatisticsTeaserRow saves its period. The only point is a minor one: the test should use the user fixture instead of building the user by hand.",
+ "request_id": "frontend-3659-issue-7752967831",
+ "seconds": 36.22806118999998,
+ "credits": 21.56588
+}
