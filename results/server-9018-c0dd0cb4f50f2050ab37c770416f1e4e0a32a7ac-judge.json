@@ -1,0 +1,87 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c0dd0cb4f50f2050ab37c770416f1e4e0a32a7ac",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Real but narrow race. `park()` only cancels the writer. A warm start still running (flush, or waiting on `wait_clock_ready`/`stream.start`) passes its ownership checks because `_airplay_stream_start_task` and `_airplay_stream` stay the same. It can still send START after STANDBY. The next resume or the pause-timeout teardown recovers it, so it is not critical.",
+    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+    "line": 1721
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`send_cli_command` returns a bool by design, and a failed standby still falls back to a stop or release. The only loss is the error cause in the log.",
+    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+    "line": 801
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`_notify_bridges_explicit_stop` now also sends holds, but its name still says only stop.",
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 2632
+   },
+   {
+    "ids": [
+     "A3",
+     "B2",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private methods `_park`, `_on_bridge_hold` and `_stop_playback` have multi-line docstrings with `:param:` lists or internal details, against the team's docstring style.",
+    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+    "line": 790
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! When a Sendspin group with AirPlay speakers is paused, this now parks the speakers with a standby on their open connection instead of tearing them down. A resume then goes through the warm flush-refill path, as a seek does. If a speaker can't be parked, it is stopped as before, and the pause timeout still releases the connection. The design is sound and the tests cover the main paths. One race needs attention.\n\n**Requested changes**\n\n1. [PROBLEM] Parking cancels the writer but leaves a warm start that is still running (`music_assistant/providers/airplay/sendspin_bridge.py:1721`, `park()` from `_on_bridge_hold` at line 757). If the user pauses during a seek or resume while `flush()`, `wait_clock_ready()` or the START ack is pending, that task still owns the transport and can send START after the STANDBY, which undoes the park. Cancel or invalidate the pending start before parking, and add a test for this ordering.\n\nThis changes a player provider, so it also needs a test on a real AirPlay speaker before merge.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+    "line": 1721,
+    "body": "[PROBLEM] This cancels the writer but not a warm start that is still running (`_airplay_stream_start_task`). A pause during a seek or resume can leave that task to send START after the STANDBY, which undoes the park. Invalidate or cancel the pending start here, and add a test for the pause-during-resume ordering.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay speaker in a Sendspin group",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "AirPlay speakers in a Sendspin group now stay connected through a pause. One race needs a fix: a warm start still running can undo the park. A test on a real AirPlay speaker is still needed."
+ },
+ "request_id": "server-9018-issue-7740817417",
+ "seconds": 97.78300971400006,
+ "credits": 44.43102
+}
