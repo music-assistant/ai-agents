@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3494074968083de78cb6a0c916899ae75b0f4b24",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/PlayerType.kt",
+   "line": 14,
+   "explanation": "The server's player type enum also has `source`, a capture-only device that plays no audio. Here it falls back to PLAYER, which plays audio. Today it stays out of the list only because the server forces `hide_in_ui` on it, the same flag dependency this PR removes for lights.",
+   "fix": "Add `SOURCE(\"source\", playsAudio = false)` and add \"source\" to the serialization test."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`mergePlayerDataList` is only called from `buildPlayerDataList`, which feeds `_playersData`. The new `playsAudio` filter only narrows `remotePlayers`. `candidates` still comes from `others` without the filter, so these players can still be offered and shown as group members.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1907
+  },
+  {
+   "fact": "An unknown or missing type still falls back to PLAYER, which keeps `playsAudio = true`. Players with types the app doesn't know, such as `multi_channel`, behave as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/factory/PlayerFactory.kt",
+   "line": 32
+  }
+ ],
+ "unread": [],
+ "summary": "The filter sits at the one place every playback target reads, and group membership still works. The only point is optional: also mark the `source` type as a type that plays no audio.",
+ "request_id": "mobile-app-1575-push-349407496808",
+ "seconds": 39.68851780499999,
+ "credits": 24.93712
+}
