@@ -1,0 +1,85 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e464f643a4934609ffb3df824a7039216d520423",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_drop_left_members` never checks whether a member is online. A speaker that loses power or drops off the network also disappears from its leader's member list, so after the debounce the dynamic group removes it for good. Before this change the group kept such a member until it came back, which is what the form path still does at line 1121.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 2270
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "If a member leaves while an unrelated command holds the group's lock, the loss is ignored and the group falls back to the behaviour it had before this PR. That leaves a small gap in the fix, but it doesn't break anything new. The window is only a command's runtime.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 2233
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Restoring the preset members on power-on is intended: the comment at line 453 says unjoins stick only until the next power cycle. A member removed in Music Assistant comes back on power-on in the same way, and the README says a dropped member stays out like one taken out in Music Assistant. This only applies when a power control is assigned.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 453
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helpers have multi-line docstrings with parameter lists, which the review guidelines flag as minor.",
+    "file": "tests/scenarios/test_member_left_by_itself.py",
+    "line": 44
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This PR makes a dynamic sync group drop a member that left its leader outside Music Assistant, such as a soundbar switching to its TV input or a speaker removed in the vendor's app. It ignores the group's own regroupings and members that rejoin by themselves, such as AirPlay speakers. The approach is clean and the scenario tests cover it well. One regression needs fixing first.\n\n**Requested changes**\n\n1. [PROBLEM] `_drop_left_members` doesn't check whether a member is still online (`music_assistant/providers/sync_group/player.py:2270`). A speaker that loses power or drops off the network also vanishes from its leader's member list, so after the debounce the group drops it for good instead of keeping it until it's back. The form path at line 1121 keeps offline members. Skip members where `_is_online(member)` is false, and ideally add a scenario test for a member that goes offline.\n\nThis changes a player provider, so it also needs a test on real hardware: for example, switching a Sonos soundbar in a dynamic group to its TV input, then playing the group again.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 2270,
+    "body": "[PROBLEM] A member that went offline also drops out of the leader's member list, and this permanently removes it from the dynamic group. Until now an offline member stayed until it was back (see line 1121). Skip members where `_is_online(member)` is false here.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos soundbar with a TV input",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One confirmed problem: a dynamic group now permanently drops members that only went offline. A test on real hardware is needed and hasn't been confirmed."
+ },
+ "request_id": "server-9026-issue-7751636411",
+ "seconds": 94.78759889499997,
+ "credits": 49.53892
+}
