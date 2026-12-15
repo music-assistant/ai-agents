@@ -16,7 +16,8 @@ TRIES = 5
 
 
 def upsert(log, entry):
-    """The log with the entry added, or replacing the one with the same request_id (keeping posted links and the first replay claim).
+    """The log with the entry added, or replacing the one with the same request_id (keeping posted links, the first replay claim and
+    what was published).
 
     Keeps the last 50 and under 80,000 characters, dropping the oldest; the entry itself always stays."""
     log = list(log)
@@ -29,6 +30,8 @@ def upsert(log, entry):
         entry = {**entry, "posted": posted} if posted else entry
         if "replay_run" in log[at]:
             entry = {**entry, "replay_run": log[at]["replay_run"]}
+        if "publish" in log[at] and "publish" not in entry:
+            entry = {**entry, "publish": log[at]["publish"]}
         log[at] = entry
     log = log[-KEEP:]
     while len(log) > 1 and len(json.dumps(log, indent=1)) > MAX_CHARS:

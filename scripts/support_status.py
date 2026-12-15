@@ -11,6 +11,12 @@ WAITING = {"reporter": "you", "team": "a maintainer", "marley": "Bot-MArley", "r
 STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
 ESCAPED = {"-": "\\u002d", "<": "\\u003c", ">": "\\u003e"}
 REPLY_END = re.compile(r"\n\n<!-- marley \S+ issue reply -->$")  # the end of a reply, which may carry the status before it
+PULLS = "https://github.com/music-assistant/server/pull/"
+BUILD = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:\.dev[0-9]+|b[0-9]+|rc[0-9]+)?")  # a server release's tag
+# A fix's stages: open for review, merged but in no release, in a release the reporter was asked to test, what they said, or closed
+STAGES = ("review", "merged", "testing", "confirmed", "still-broken", "closed")
+TESTED = {"FTBC_CONFIRMED": "confirmed", "FTBC_STILL_BROKEN": "still-broken"}  # the writer's verdict on the reporter's test
+TESTING = "Fix to be Confirmed"  # support's label while the reporter tests a build, which its sweep never reminds or closes
 
 
 def section(state, visible):
@@ -21,7 +27,40 @@ def section(state, visible):
     lines = [f"**Status:** {clean(visible['summary'], ())}", f"**Waiting on:** {WAITING[visible['waiting_on']]}"]
     if visible.get("cause"):
         lines.append(f"**Cause:** {clean(visible['cause'], ())}")
+    if fix := fix_of(state):
+        lines.append(f"**Fix:** {fix_line(fix)}")
     return f"{MARKER}{text} -->\n\n" + "\n\n".join(lines)
+
+
+def fix_of(state):
+    """The server PR the status follows, or None when it follows none or its record isn't one."""
+    fix = state.get("fix_pr")
+    if not (isinstance(fix, dict) and set(fix) == {"number", "ours", "stage", "build", "superseded"} and is_number(fix["number"])
+            and isinstance(fix["ours"], bool) and fix["stage"] in STAGES and (fix["superseded"] is None or is_number(fix["superseded"]))):
+        return None
+    # A build exactly from the request to test it on
+    tested = fix["stage"] in ("testing", "confirmed", "still-broken")
+    if not (isinstance(fix["build"], str) and BUILD.fullmatch(fix["build"]) if tested else fix["build"] is None):
+        return None
+    return fix
+
+
+def waits_on_team(fix):
+    """Whether a maintainer has the next step: everything but a release the reporter was asked to test."""
+    return fix is not None and fix["stage"] != "testing"
+
+
+def fix_line(fix):
+    number, build = fix["number"], fix["build"]
+    said = {"review": "in review", "merged": "merged, not in a release yet", "testing": f"in {build}, to be confirmed",
+            "confirmed": f"confirmed working in {build}", "still-broken": f"still broken in {build}", "closed": "closed without merging"}
+    line = f"[music-assistant/server#{number}]({PULLS}{number}), {said[fix['stage']]}"
+    return line + (f", in place of music-assistant/server#{fix['superseded']}" if fix["superseded"] else "")
+
+
+def is_number(value):
+    """A PR or issue number as GitHub gives one."""
+    return type(value) is int and 0 < value < 2 ** 31
 
 
 def render(state, visible):

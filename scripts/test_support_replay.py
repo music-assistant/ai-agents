@@ -57,3 +57,19 @@ def test_real_prequeued_sleep(tmp_path):
     assert result["regression"] == result["existing"] == "passed"
     assert (out / replay.TEST).read_bytes() == replay.REGRESSION.encode()
     subprocess.run(["git", "-C", server, "apply", "--check", out / "candidate.diff"], check=True)
+
+
+def test_the_request_is_in_the_result_and_the_state_is_the_jobs_output(server, tmp_path, monkeypatch):
+    monkeypatch.setattr(replay, "isolated", lambda *args: "passed")
+    report = replay.replay(server, tmp_path / "out", 7, 12, "support-7-reply-501")
+    assert report["request_id"] == "support-7-reply-501" and report["state"] == "skipped"
+    assert json.loads((tmp_path / "out" / "result.json").read_text())["request_id"] == "support-7-reply-501"
+
+
+def test_the_diff_is_what_publish_rebuilds(server, tmp_path, monkeypatch):
+    outcomes = iter(["missing-stop", "passed", "passed"])
+    monkeypatch.setattr(replay, "isolated", lambda *args: next(outcomes))
+    assert replay.replay(server, tmp_path / "out", 7, 12, "support-7-reply-501")["state"] == "candidate-passed"
+    source = (server / replay.SOURCE).read_text()
+    assert (tmp_path / "out" / "candidate.diff").read_bytes() == replay.diff_of(source, replay.candidate(source))
+

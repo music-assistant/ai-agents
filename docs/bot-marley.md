@@ -208,7 +208,8 @@ was observed without a passing candidate; `candidate-passed` requires the
 unchanged test plus the existing pause, cancellation and position tests.
 Review `test_prequeued_sleep.py` and `candidate.diff` against that SHA.
 This tests scheduling with a simulated clock, not audible playback or
-the reporter's installed version. Nothing pushes, merges, closes or replies.
+the reporter's installed version. Unless `SUPPORT_PUBLISH` is on, nothing
+pushes, merges, closes or replies.
 
 The job builds a Python image before checking out server. Each pytest pass
 gets a fresh non-root, networkless Docker container with read-only inputs,
@@ -222,6 +223,70 @@ this repository, in Bash:
 docker build -t support-replay - < scripts/support-replay.Dockerfile
 REPLAY_SERVER=/path/to/server python -m pytest -q scripts/test_support_replay.py
 ```
+
+### Optional draft fixes
+
+`SUPPORT_PUBLISH` is off unless set to `on` alongside `SUPPORT_ISSUES` and
+`SUPPORT_REPLAY`. Then a `candidate-passed` replay can become one draft PR
+by Bot-MArley against server `dev`. The [publish job](../scripts/support_publish.py)
+runs nothing it downloads. It rebuilds the test and change from this repository's
+recipe and server's source at `dev`'s head, and requires the evidence to match
+byte for byte, for the same issue, request, run and commit. Act's entry must
+have claimed that run. Anything stale, altered, missing or ambiguous publishes
+nothing; the entry records `publish.state: refused` with one word, and Discord
+is told. A `stale` refusal (dev moved during the replay) is not retried: the
+next eligible writer answer on the issue replays again.
+
+The branch is `marley/support-{issue}` on server itself: one commit on
+`dev`'s head with `sleep_timer.py` and
+`tests/controllers/player_queues/test_prequeued_sleep.py`. Maintainers can
+push to it to take the draft over. The job never writes over a branch holding
+anything else, and never reopens a PR from it. Before any PR exists, a commit
+whose tree is exactly the recipe's on its own parent is moved onto a newer
+`dev`; anything else on the branch is left as it is.
+If a maintainer's open server PR names the issue in its body, or a merged
+one that `dev` didn't have yet when the bug reproduced, the status follows
+that PR instead; a stranger's open PR doesn't count. The body uses server's PR template, ticks only
+**Bugfix**, links the run and commit, and uses `related issue`, not a closing
+keyword. Nothing merges, closes or marks it ready.
+
+[Follow fixes](../scripts/support_fix.py) runs hourly in Support daily and
+moves the status's **Fix** line on:
+
+| Stage | Waiting on | What happens |
+| --- | --- | --- |
+| in review | a maintainer | Nothing, also after another answer |
+| merged, not in a release yet | a maintainer | Nothing |
+| in a release, to be confirmed | the reporter | One test request names the first published release with the merge commit (nightly and beta too) and gives the steps; adds `Fix to be Confirmed`, which support's sweep never reminds or closes |
+| confirmed working / still broken | a maintainer | The writer's `FTBC_CONFIRMED` or `FTBC_STILL_BROKEN` on the reporter's reply removes `Fix to be Confirmed` |
+| closed without merging | a maintainer | Nothing until a PR merged after the draft was opened names the issue; that one is followed, shown as replacing it (also while the draft is still open) |
+
+Muted, `triage/hold`, `triage/skip` and taken-over issues are left alone.
+An issue that follows a fix claims no further replay.
+
+**Before switching it on.** Server's AI policy is for external
+contributors; Bot-MArley is the maintainers' own bot. Then:
+
+1. Make sure `BOT_GITHUB_TOKEN` can push branches to server and open PRs
+   there: a classic token with `public_repo`, or a fine-grained one with
+   contents write and pull requests write on server. It has both already for
+   queue-merge, and server's "protect dev" ruleset keeps it off `dev`. If a
+   ruleset ever limits who may create branches, let Bot-MArley create
+   `marley/support-*`. The job checks that the account has `push` on server
+   and publishes nothing otherwise. That check can't see a token's scopes: a
+   403 fails the job and leaves any branch it made, which the next attempt
+   reuses.
+2. Set `SUPPORT_PUBLISH=on`. The workflows' own tokens need nothing new.
+
+**Inspect** with `publish` in `responses/support-{n}.json` (`published`,
+`existing` or `refused`, and the PR or the reason), the **Publish the fix**
+job of the run named there, and the status's hidden `fix_pr`.
+
+**Roll back** by setting `SUPPORT_PUBLISH` to anything but `on`: no new drafts,
+and no more follow passes, so statuses stay as they are. Issues already asked
+to test keep `waiting-for-user` and `Fix to be Confirmed`, which support's
+sweep skips: remove that label to put them back on its schedule. Close any
+unwanted drafts and delete their `marley/support-*` branches on server by hand.
 
 ## Where to look when nothing happens
 
@@ -237,6 +302,7 @@ match the PR number and current commit or issue number to its saved record.
 | Board, hardware, bump or merge action pending | [Dashboard](../.github/workflows/dashboard.yml): hourly at :15 | `dashboard-shadow`: `actions.json`, `cache.json`, `summaries.json` and built dashboard. Compare dispatch with the downstream workflow outcome. |
 | Support reply missing | [Support router](../.github/workflows/support-router.yml): `support-wake` or every five minutes; [Support](../.github/workflows/support.yml) | `support-state`: `support.json`; `responses`: `responses/support-{n}.json` |
 | Support status stale | [Support daily](../.github/workflows/support-daily.yml): dashboard hourly at :15, sweep daily at 07:00 | Issue status comment, labels and `SUPPORT.md` on `main` |
+| Support fix PR missing or not followed | [Support](../.github/workflows/support.yml) **Publish the fix**; [Support daily](../.github/workflows/support-daily.yml) **Follow fixes** hourly at :15 | `responses`: `publish` in `responses/support-{n}.json`; the status's `fix_pr` |
 
 ### Optional server review check
 

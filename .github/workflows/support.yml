@@ -4,6 +4,8 @@
 # became of `answer`, and counts a missing answer as a failed run, not as the writer's. No text of people and none of the model
 # gets into a log, a name or a shell. The request, which is numbers, logins, comment IDs and fixed words, does get into the
 # log, as an input. A run is never run again: the router starts another attempt. Only a fixed recipe name can reach replay.
+# publish runs nothing of replay's: it rebuilds what replay tested from scripts/ and server's source, and checks the evidence
+# against it, before Bot-MArley opens a draft on server.
 
 name: Support
 run-name: Support ${{ inputs.request_id }} attempt ${{ inputs.attempt }}
@@ -349,6 +351,8 @@ jobs:
   replay:
     name: Offline regression
     needs: act
+    outputs:
+      state: ${{ steps.replay.outputs.state }}
     if: >-
       vars.SUPPORT_REPLAY == 'on' && needs.act.outputs.recipe == 'prequeued-sleep'
       && github.ref == 'refs/heads/main' && github.run_attempt == 1
@@ -378,9 +382,11 @@ jobs:
           persist-credentials: false
 
       - name: Replay the timer
+        id: replay
         timeout-minutes: 5
         env:
           ISSUE: ${{ inputs.issue }}
+          REQUEST_ID: ${{ inputs.request_id }}
         run: python3 -I scripts/support_replay.py
 
       - name: Save evidence
@@ -392,3 +398,52 @@ jobs:
           path: evidence
           retention-days: 7
           if-no-files-found: error
+
+  # Off unless SUPPORT_PUBLISH is on too. The evidence is data here, never run: its files must be exactly what the recipe makes of
+  # server's source at dev's head
+  publish:
+    name: Publish the fix
+    needs: [act, replay]
+    if: >-
+      vars.SUPPORT_PUBLISH == 'on' && vars.SUPPORT_REPLAY == 'on' && needs.replay.outputs.state == 'candidate-passed'
+      && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Only for the entry: Bot-MArley's token writes the branch on server, opens the draft and edits the status
+    permissions:
+      contents: write
+    # With act's group, so one issue's status is written by one job at a time
+    concurrency:
+      group: support-act-${{ inputs.issue }}
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - name: Get the evidence
+        timeout-minutes: 1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: support-replay-${{ github.run_id }}
+          path: /home/runner/replay-evidence
+
+      - name: Check out the scripts
+        timeout-minutes: 1
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/
+          sparse-checkout-cone-mode: false
+
+      - name: Publish
+        timeout-minutes: 3
+        env:
+          ISSUE: ${{ inputs.issue }}
+          REQUEST_ID: ${{ inputs.request_id }}
+          EVIDENCE: /home/runner/replay-evidence
+          BOT_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+          STATE_TOKEN: ${{ github.token }}
+          ALARM_WEBHOOK_URL: ${{ secrets.ALARM_WEBHOOK_URL }}
+          SUPPORT_ISSUES: ${{ vars.SUPPORT_ISSUES }}
+          SUPPORT_REPLAY: ${{ vars.SUPPORT_REPLAY }}
+          SUPPORT_PUBLISH: ${{ vars.SUPPORT_PUBLISH }}
+        run: python3 -I scripts/support_publish.py

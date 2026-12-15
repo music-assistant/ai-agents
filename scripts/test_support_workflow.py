@@ -81,7 +81,7 @@ def runs(document=None):
 def test_the_top_of_the_document():
     assert set(flow()) == {"name", "run-name", True, "permissions", "concurrency", "defaults", "jobs"}
     assert flow()["defaults"] == {"run": {"shell": "bash"}}
-    assert set(flow()["jobs"]) == {"answer", "act", "replay"}
+    assert set(flow()["jobs"]) == {"answer", "act", "replay", "publish"}
     assert flow()["concurrency"] == {"group": "support-${{ inputs.issue }}", "cancel-in-progress": False, "queue": "max"}
     assert flow()["jobs"]["act"]["concurrency"] == {"group": "support-act-${{ inputs.issue }}", "cancel-in-progress": False, "queue": "max"}
 
@@ -130,7 +130,8 @@ ORDER = {
                ("search", None), ("copy", None), ("answer", None), ("upload", UPLOAD), ("Say what happened", None), ("Remove what the sandbox wrote", None)],
     "act": [("download", DOWNLOAD), ("Check out the scripts", CHECKOUT), ("post", None)],
     "replay": [("Check out replay scripts", CHECKOUT), ("Build the test runtime without server or issue data", None),
-               ("Check out server", CHECKOUT), ("Replay the timer", None), ("Save evidence", UPLOAD)],
+               ("Check out server", CHECKOUT), ("replay", None), ("Save evidence", UPLOAD)],
+    "publish": [("Get the evidence", DOWNLOAD), ("Check out the scripts", CHECKOUT), ("Publish", None)],
 }
 
 
@@ -166,16 +167,17 @@ def test_permissions_are_empty_at_the_top_and_no_job_has_both_a_model_and_a_writ
     assert flow()["permissions"] == {}
     assert flow()["jobs"]["answer"]["permissions"] == {"contents": "read"}
     # issues: write is Bot-MArley's, through BOT_TOKEN; the job's own token writes only this repo's state
-    assert flow()["jobs"]["act"]["permissions"] == {"contents": "write"}
+    assert flow()["jobs"]["act"]["permissions"] == flow()["jobs"]["publish"]["permissions"] == {"contents": "write"}
     assert places(r"(?i)secrets") == {
         "answer/Gather what the writer reads/env/GH_MODELS_TOKEN", "answer/Write the answer/env/COPILOT_GITHUB_TOKEN",
-        "act/Post and save/env/BOT_TOKEN", "act/Post and save/env/ALARM_WEBHOOK_URL"}
+        "act/Post and save/env/BOT_TOKEN", "act/Post and save/env/ALARM_WEBHOOK_URL", "publish/Publish/env/BOT_TOKEN",
+        "publish/Publish/env/ALARM_WEBHOOK_URL"}
     assert step("answer", "Gather what the writer reads")["env"]["GH_MODELS_TOKEN"] == "${{ secrets.GH_MODELS_TOKEN }}"
     assert step("answer", "Write the answer")["env"]["COPILOT_GITHUB_TOKEN"] == "${{ secrets.COPILOT_GITHUB_TOKEN }}"
     assert step("act", "Post and save")["env"]["BOT_TOKEN"] == "${{ secrets.BOT_GITHUB_TOKEN }}"
     assert step("act", "Post and save")["env"]["ALARM_WEBHOOK_URL"] == "${{ secrets.ALARM_WEBHOOK_URL }}"
     assert places(r"(?i)github\s*\.\s*token|github\s*\[|toJSON") == {
-        "answer/Gather what the writer reads/env/READ_TOKEN", "act/Post and save/env/STATE_TOKEN"}
+        "answer/Gather what the writer reads/env/READ_TOKEN", "act/Post and save/env/STATE_TOKEN", "publish/Publish/env/STATE_TOKEN"}
     for name, job in flow()["jobs"].items():
         model = any(re.search(r"\bawf\b|COPILOT|sandbox", text) for _, text in respond.strings(job))
         writes = "write" in job["permissions"].values() or any("BOT_GITHUB_TOKEN" in text for _, text in respond.strings(job))
@@ -198,7 +200,11 @@ def test_every_steps_env_is_the_one_listed():
         "post": {**GIVEN, "GATHERED": there % "gathered.json", "RESULT": there % "result.json", "BOT_TOKEN": "${{ secrets.BOT_GITHUB_TOKEN }}",
                  "STATE_TOKEN": "${{ github.token }}", "ALARM_WEBHOOK_URL": "${{ secrets.ALARM_WEBHOOK_URL }}",
                  "SUPPORT_ISSUES": "${{ vars.SUPPORT_ISSUES }}", "SUPPORT_REPLAY": "${{ vars.SUPPORT_REPLAY }}"},
-        "Replay the timer": {"ISSUE": GIVEN["ISSUE"]},
+        "replay": {"ISSUE": GIVEN["ISSUE"], "REQUEST_ID": GIVEN["REQUEST_ID"]},
+        "Publish": {"ISSUE": GIVEN["ISSUE"], "REQUEST_ID": GIVEN["REQUEST_ID"], "EVIDENCE": "/home/runner/replay-evidence",
+                    "BOT_TOKEN": "${{ secrets.BOT_GITHUB_TOKEN }}", "STATE_TOKEN": "${{ github.token }}",
+                    "ALARM_WEBHOOK_URL": "${{ secrets.ALARM_WEBHOOK_URL }}", "SUPPORT_ISSUES": "${{ vars.SUPPORT_ISSUES }}",
+                    "SUPPORT_REPLAY": "${{ vars.SUPPORT_REPLAY }}", "SUPPORT_PUBLISH": "${{ vars.SUPPORT_PUBLISH }}"},
     }
     assert {key(s): s.get("env", {}) for job in ORDER for s in steps(job)} == {name: envs.get(name, {}) for job in ORDER for name, _ in ORDER[job]}
     # The name's own place is its mapping's
@@ -277,12 +283,14 @@ def test_no_issue_text_or_model_output_reaches_a_run_step_through_expressions():
     names = {("run-name", "request_id"), ("run-name", "attempt"), ("concurrency/group", "issue"), ("act/concurrency/group", "issue"),
              ("answer/Hand over the answer/with/name", "request_id"), ("answer/Hand over the answer/with/name", "attempt"),
              ("act/Get what was written/with/name", "request_id"), ("act/Get what was written/with/name", "attempt")}
-    assert found == env | names | {("answer/Gather what the writer reads/env/REQUEST", "request"), ("replay/Replay the timer/env/ISSUE", "issue")}
+    names |= {("publish/concurrency/group", "issue"), ("publish/Publish/env/ISSUE", "issue"), ("publish/Publish/env/REQUEST_ID", "request_id"),
+              ("replay/Replay the timer/env/ISSUE", "issue"), ("replay/Replay the timer/env/REQUEST_ID", "request_id")}
+    assert found == env | names | {("answer/Gather what the writer reads/env/REQUEST", "request")}
     assert not places(r"github\s*\.\s*event")
     # Of the steps' outputs only gather's word, the times, the image's tag and the outcomes are read
     outputs = {m for _, text in respond.strings(flow()) for m in re.findall(r"steps\.([\w-]+)\.outputs\.([\w-]+)", text)}
     assert outputs == {("gather", "write"), ("check", "at"), ("folders", "at"), ("remove", "at"), ("after", "at"), ("sandbox", "image-tag"),
-                       ("post", "recipe")}
+                       ("post", "recipe"), ("replay", "state")}
 
 
 def test_the_scripts_run_by_the_jobs():
@@ -318,6 +326,27 @@ def test_replay_receives_only_the_recipe_after_act_on_a_fresh_read_only_runner()
     assert server["with"] == {"repository": "music-assistant/server", "ref": "dev", "path": "server", "persist-credentials": False}
     assert run["run"] == "python3 -I scripts/support_replay.py"
     assert upload["if"] == "always()" and upload["with"]["path"] == "evidence" and upload["with"]["retention-days"] == 7
+    assert job["outputs"] == {"state": "${{ steps.replay.outputs.state }}"}
+
+
+def test_publish_reads_the_evidence_of_its_own_run_and_runs_only_after_a_passing_candidate():
+    job, act = flow()["jobs"]["publish"], flow()["jobs"]["act"]
+    assert job["needs"] == ["act", "replay"] and job["runs-on"] == "ubuntu-latest" and job["timeout-minutes"] == 5
+    assert set(job) == {"name", "needs", "if", "runs-on", "timeout-minutes", "permissions", "concurrency", "steps"}
+    # act's group: one issue's status is written by one job at a time
+    assert job["concurrency"] == act["concurrency"]
+    for publish in ("on", "off", "", "On"):
+        for replay in ("on", "off"):
+            for state in ("candidate-passed", "reproduced", "skipped", "failed", ""):
+                for ref, attempt in (("refs/heads/main", 1), ("refs/heads/other", 1), ("refs/heads/main", 2)):
+                    values = {"vars.SUPPORT_PUBLISH": publish, "vars.SUPPORT_REPLAY": replay, "needs.replay.outputs.state": state,
+                              "github.ref": ref, "github.run_attempt": attempt}
+                    wanted = publish.lower() == replay == "on" and state == "candidate-passed" and ref == "refs/heads/main" and attempt == 1
+                    assert respond.evaluate(job["if"], values, True, False) == wanted, values
+    download, scripts, run = job["steps"]
+    assert download["with"] == {"name": "support-replay-${{ github.run_id }}", "path": "/home/runner/replay-evidence"}
+    assert "continue-on-error" not in download and scripts == steps("act")[1]
+    assert run["run"] == "python3 -I scripts/support_publish.py" and "if" not in run
 
 
 # ---- the checks of the actor, the ref and the run ----
@@ -467,8 +496,8 @@ def test_daily_runs_on_its_two_schedules_and_by_hand_with_no_permissions_at_the_
     assert set(daily()) == {"name", True, "permissions", "defaults", "jobs"}
     assert daily()[True] == {"schedule": [{"cron": SWEEP_CRON}, {"cron": DASHBOARD_CRON}], "workflow_dispatch": None}
     assert daily()["permissions"] == {} and daily()["defaults"] == {"run": {"shell": "bash"}}
-    assert set(daily()["jobs"]) == {"sweep", "dashboard"}
-    assert daily()["jobs"]["sweep"]["permissions"] == {"contents": "read"}
+    assert set(daily()["jobs"]) == {"sweep", "dashboard", "fixes"}
+    assert daily()["jobs"]["sweep"]["permissions"] == daily()["jobs"]["fixes"]["permissions"] == {"contents": "read"}
     # Only to write SUPPORT.md on main, through a pull request it merges: Bot-MArley's token is the sweep's, and the dashboard has none
     assert daily()["jobs"]["dashboard"]["permissions"] == {"contents": "write", "pull-requests": "write"}
     for name, job in daily()["jobs"].items():
@@ -489,7 +518,10 @@ def test_each_job_runs_on_its_schedule_or_by_hand_and_only_while_support_issues_
 def test_daily_secrets_tokens_and_uses():
     found = {"/".join(part for part in path if part not in ("jobs", "steps"))
              for path, text in respond.strings(daily()) if re.search(r"(?i)secrets|github\s*\.\s*token", text)}
-    assert found == {"sweep/Remind and close/env/BOT_TOKEN", "sweep/Remind and close/env/STATE_TOKEN", "dashboard/Build SUPPORT.md/env/STATE_TOKEN"}
+    assert found == {"sweep/Remind and close/env/BOT_TOKEN", "sweep/Remind and close/env/STATE_TOKEN", "dashboard/Build SUPPORT.md/env/STATE_TOKEN",
+                     "fixes/Follow fixes/env/BOT_TOKEN", "fixes/Follow fixes/env/STATE_TOKEN"}
+    assert daily_step("fixes", "Follow fixes")["env"] == {"BOT_TOKEN": "${{ secrets.BOT_GITHUB_TOKEN }}", "STATE_TOKEN": "${{ github.token }}",
+                                                          "SUPPORT_ISSUES": "${{ vars.SUPPORT_ISSUES }}", "SUPPORT_PUBLISH": "${{ vars.SUPPORT_PUBLISH }}"}
     assert daily_step("sweep", "Remind and close")["env"] == {
         "BOT_TOKEN": "${{ secrets.BOT_GITHUB_TOKEN }}", "STATE_TOKEN": "${{ github.token }}", "SUPPORT_SCRIPTS": SUPPORT_SCRIPTS,
         "SUPPORT_ISSUES": "${{ vars.SUPPORT_ISSUES }}"}
@@ -519,6 +551,19 @@ def test_the_dashboard_job_runs_the_systems_python_on_this_repos_scripts():
     assert [s["name"] for s in steps("dashboard", "support-daily.yml")] == ["Check out the scripts", "Build SUPPORT.md"]
     assert daily_step("dashboard", "Check out the scripts") == daily_step("sweep", "Check out the scripts")
     assert daily_step("dashboard", "Build SUPPORT.md")["run"] == "python3 -I scripts/support_dashboard.py"
+
+
+def test_the_fixes_job_runs_hourly_only_while_support_issues_and_support_publish_are_on():
+    assert [s["name"] for s in steps("fixes", "support-daily.yml")] == ["Check out the scripts", "Follow fixes"]
+    assert daily_step("fixes", "Check out the scripts") == daily_step("sweep", "Check out the scripts")
+    assert daily_step("fixes", "Follow fixes")["run"] == "python3 -I scripts/support_fix.py"
+    for issues in ("on", "off"):
+        for publish in ("on", "off", ""):
+            for event, schedule in (("schedule", SWEEP_CRON), ("schedule", DASHBOARD_CRON), ("workflow_dispatch", "")):
+                values = {"vars.SUPPORT_ISSUES": issues, "vars.SUPPORT_PUBLISH": publish, "github.event_name": event,
+                          "github.event.schedule": schedule}
+                wanted = issues == publish == "on" and (event == "workflow_dispatch" or schedule == DASHBOARD_CRON)
+                assert respond.evaluate(daily()["jobs"]["fixes"]["if"], values, True, False) == wanted, values
 
 
 @linux

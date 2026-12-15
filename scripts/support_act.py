@@ -95,7 +95,8 @@ def act(request, gathered, result, tokens):
             return stop
         found = support_status.find(comments)
         old = support_status.parse(found["body"]) if found else {}
-        write_status(number, found, support_status.section(status_state(old, None, visible, request, comments, False, old.get("body")), visible), bot)
+        state = status_state(old, None, visible, request, comments, False, old.get("body"), support_status.fix_of(old))
+        write_status(number, found, support_status.section(state, visible), bot)
         labelled(relabel(number, [NEEDS_TEAM], [WAITING_USER], bot))
         return None
 
@@ -129,12 +130,19 @@ def act(request, gathered, result, tokens):
     try:
         text = None if answer["reply"] is None else clean(answer["reply"], people)
         found = support_status.find(comments)
+        old = support_status.parse(found["body"]) if found else {}
+        fix = support_status.fix_of(old)
+        tested = not held and fix and fix["stage"] == "testing" and answer["verdict"] in support_status.TESTED
+        if not held:
+            fix = {**fix, "stage": support_status.TESTED[answer["verdict"]]} if tested else fix
+            if support_status.waits_on_team(fix):
+                # Until a release has the fix the reporter has nothing to test
+                answer = {**answer, "state": NEEDS_TEAM, "status": {**answer["status"], "waiting_on": "team"}}
         asks = not held and text is not None and not there and answer["verdict"] == "NEEDS_REPORTER_INFO"
         visible = HELD_STATUS if held else answer["status"]
-        old = support_status.parse(found["body"]) if found else {}
         # A held answer read the body for no one: the next answer still sees what changed since the last
         seen = old.get("body") if held else gathered.get("body_sha")
-        status = support_status.section(status_state(old, answer, visible, request, comments, asks, seen), visible)
+        status = support_status.section(status_state(old, answer, visible, request, comments, asks, seen, fix), visible)
     except Refused as err:
         entry["summary"] = REFUSED.format(word=err)
         save()
@@ -171,7 +179,10 @@ def act(request, gathered, result, tokens):
         return end("held", draft=text, first_reply=first_reply(result.get("first_reply"), people),
                    check_reason=short(reason) if isinstance(reason, str) else "")
     labelled(set_labels(number, answer, gathered, bot))
-    if (os.environ.get("SUPPORT_REPLAY") == "on" and answer["verdict"] in ("CONFIRMED_FROM_CODE", "LIKELY_CAUSE")
+    if tested:  # the reporter has said how the build went
+        labelled(relabel(number, [], [support_status.TESTING], bot))
+    # An issue that already follows a fix replays nothing: the PR it follows is the one fix per issue
+    if (os.environ.get("SUPPORT_REPLAY") == "on" and answer["verdict"] in ("CONFIRMED_FROM_CODE", "LIKELY_CAUSE") and fix is None
             and answer["confidence"] != "unsure" and not answer["team_took_over"] and answer["reproduce"] == SLEEP_PLAN):
         return end("done", replay_run=os.environ["GITHUB_RUN_ID"])
     return end("done")
@@ -253,14 +264,15 @@ def posted(comments, rid, part):
     return None
 
 
-def status_state(old, answer, visible, request, comments, asks, seen):
+def status_state(old, answer, visible, request, comments, asks, seen, fix):
     """The status comment's hidden state after this answer, waiting on whom the visible status says. seen: the hash of the issue's
-    body as MArley last answered it, or None."""
+    body as MArley last answered it, or None. fix: the server PR it follows, from support_status.fix_of, or None."""
     count = old.get("asks")
     newest = [c["id"] for c in request["comments"]] or [c["id"] for c in comments if not pr.is_bot(c.get("user"))]
     return {"v": 1, "verdict": answer and answer["verdict"], "confidence": answer and answer["confidence"], "waiting_on": visible["waiting_on"],
-            "asks": (count if type(count) is int and count >= 0 else 0) + asks, "last_comment": max(newest, default=None), "fix_pr": None,
-            "repro": None, "body": seen if isinstance(seen, str) else None, "updated": now()}
+            "asks": (count if type(count) is int and count >= 0 else 0) + asks, "last_comment": max(newest, default=None), "fix_pr": fix,
+            "repro": None, "body": seen if isinstance(seen, str) else None, "updated": now(),
+            "took_over": answer["team_took_over"] if answer else old.get("took_over") is True}
 
 
 def write_status(number, found, status, token):

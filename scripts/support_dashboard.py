@@ -55,7 +55,8 @@ def main():
             continue
         entries += responses.read(pr.api, triage, REPO, number, token)
         found = support_status.find(list(pr.paged(f"repos/{pr.ORG}/{REPO}/issues/{number}/comments", token)))
-        issues.append({**issue, "waiting_on": support_status.parse(found["body"]).get("waiting_on") if found else None})
+        state = support_status.parse(found["body"]) if found else {}
+        issues.append({**issue, "waiting_on": state.get("waiting_on"), "fix": support_status.fix_of(state)})
     text = build(entries, issues, now=now)
     old, sha = needs_triage.read_text(triage, PATH, "main", token)
     if text == old:
@@ -67,8 +68,8 @@ def main():
 
 
 def build(entries, issues, *, now):
-    """SUPPORT.md's text. entries: those of the issues, in any order. issues: support's open issues, each with the waiting_on of its
-    status comment (None without one). An issue is shown by its newest done, held or failed entry."""
+    """SUPPORT.md's text. entries: those of the issues, in any order. issues: support's open issues, each with the waiting_on and the
+    fix of its status comment (None without one). An issue is shown by its newest done, held or failed entry."""
     by_issue = {}
     for entry in entries:
         by_issue.setdefault(entry.get("issue"), []).append(entry)
@@ -94,12 +95,15 @@ def build(entries, issues, *, now):
 
 
 def row(issue, entry, now):
-    """One issue's line: its link, the verdict, its age and the entry's summary; a held one with the draft and the check's reason."""
+    """One issue's line: its link, the verdict, its age, the entry's summary and the fix it follows; a held one with the draft and the
+    check's reason."""
     number = issue["number"]
     title = re.sub(r"\[", "(", re.sub(r"\]", ")", line(issue.get("title")))) or NO_TITLE
     word = ", ".join(filter(None, (entry["outcome"] if entry["outcome"] in ("held", "failed") else None,
                                    entry.get("verdict") if entry.get("verdict") in VERDICTS else None))) or "-"
     text = f"- [support#{number} {title}]({URL}/{number}) · {word} · {age(issue, now)} · {line(entry.get('summary')) or '-'}"
+    if fix := issue.get("fix"):
+        text += f" · fix {support_status.fix_line(fix)}"
     return text + "\n\n" + textwrap.indent(details(entry), "  ") if entry["outcome"] == "held" else text
 
 

@@ -108,6 +108,11 @@ def candidate(source):
 ''')
 
 
+def diff_of(source, changed):
+    """The unified diff of the candidate, as the evidence holds it."""
+    return "".join(difflib.unified_diff(source.splitlines(True), changed.splitlines(True), "a/" + SOURCE, "b/" + SOURCE)).encode()
+
+
 def isolated(server, test, targets, patch=None):
     mounts = [(server / name, name) for name in ("music_assistant", "tests")] + [(test, TEST)]
     if patch:
@@ -123,9 +128,9 @@ def isolated(server, test, targets, patch=None):
     return {41: "passed", 42: "missing-stop", 43: "test-failed"}.get(code, "failed")
 
 
-def replay(server, out, issue, run):
+def replay(server, out, issue, run, request_id=None):
     out.mkdir()
-    report = {"issue": issue, "run": run, "recipe": "prequeued-sleep", "state": "failed", "stage": "checkout"}
+    report = {"issue": issue, "run": run, "request_id": request_id, "recipe": "prequeued-sleep", "state": "failed", "stage": "checkout"}
     try:
         def git(*args):
             return subprocess.check_output(["git", "-C", server, *args], stderr=subprocess.DEVNULL, timeout=20).strip()
@@ -148,8 +153,7 @@ def replay(server, out, issue, run):
         changed = candidate(source)
         if not changed:
             return report
-        diff = difflib.unified_diff(source.splitlines(True), changed.splitlines(True), "a/" + SOURCE, "b/" + SOURCE)
-        (out / "candidate.diff").write_bytes("".join(diff).encode())
+        (out / "candidate.diff").write_bytes(diff_of(source, changed))
         with tempfile.TemporaryDirectory() as folder:
             patch = Path(folder) / "sleep_timer.py"
             patch.write_bytes(changed.encode())
@@ -168,9 +172,12 @@ def replay(server, out, issue, run):
 
 
 if __name__ == "__main__":
-    issue, run = os.environ["ISSUE"], os.environ["GITHUB_RUN_ID"]
-    if not all(re.fullmatch("[1-9][0-9]*", value) for value in (issue, run)):
+    issue, run, rid = os.environ["ISSUE"], os.environ["GITHUB_RUN_ID"], os.environ["REQUEST_ID"]
+    if not (all(re.fullmatch("[1-9][0-9]*", value) for value in (issue, run))
+            and re.fullmatch(rf"support-{issue}-(new|edited|reply|team)-[0-9a-f]{{1,20}}", rid)):
         sys.exit(1)
-    result = replay(Path("server"), Path("evidence"), int(issue), int(run))
+    result = replay(Path("server"), Path("evidence"), int(issue), int(run), rid)
     print(result["state"])
+    with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+        print(f"state={result['state']}", file=output)
     sys.exit(int(result["state"] == "failed"))

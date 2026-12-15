@@ -33,6 +33,15 @@ def test_an_entry_is_updated_in_place_and_keeps_its_links():
     assert len(log) == 1 and log[0]["posted"] == ["u1", "u2"] and log[0]["outcome"] == "done"
 
 
+def test_a_later_save_of_the_request_keeps_its_replay_claim_and_what_was_published():
+    log = rs.upsert([], {"request_id": "r1", "outcome": "done", "replay_run": "12"})
+    log = rs.upsert(log, {"request_id": "r1", "outcome": "done", "replay_run": "12", "publish": {"state": "published", "pr": 9}})
+    log = rs.upsert(log, {"request_id": "r1", "outcome": "done", "replay_run": "13"})
+    assert log == [{"request_id": "r1", "outcome": "done", "replay_run": "12", "publish": {"state": "published", "pr": 9}}]
+    log = rs.upsert(log, {"request_id": "r1", "outcome": "done", "publish": {"state": "refused", "reason": "stale"}})
+    assert log[0]["publish"] == {"state": "refused", "reason": "stale"}
+
+
 def test_an_update_keeps_the_place_of_the_entry():
     log = [{"request_id": "r1"}, {"request_id": "r2"}]
     assert [e["request_id"] for e in rs.upsert(log, {"request_id": "r1", "outcome": "done"})] == ["r1", "r2"]
