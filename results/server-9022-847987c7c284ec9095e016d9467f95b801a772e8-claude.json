@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "847987c7c284ec9095e016d9467f95b801a772e8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 933,
+   "explanation": "The new refusal copies the PLAYBACK_TARGET_TYPES check and PlayerCommandFailed error from _prepare_transfer_target (line 3830). If one copy changes later, the two error paths can drift apart.",
+   "fix": "Move the check and error into one small private helper and call it from both places."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "play_media now raises for players whose type is outside PLAYBACK_TARGET_TYPES (PLAYER, MULTI_CHANNEL, GROUP). Audio players never land outside that set: reported_type turns PROTOCOL into PLAYER and STEREO_PAIR into MULTI_CHANNEL, and protocols default to PLAYER. So only lights, displays, visualizers, controllers and sources are refused.",
+   "file": "music_assistant/models/player.py",
+   "line": 673
+  },
+  {
+   "fact": "The check runs after _get_play_media_target. A grouped light whose request goes to its owner is checked against the owner's type, so adding media through a light still reaches the owner's queue. Only a request that stays on the light itself is refused.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 931
+  },
+  {
+   "fact": "Sendspin line-in autostart, the internal caller most likely to name a non-audio player, resolves its target to the active queue, the sync leader or the group first, so it does not call play_media on a light's own queue.",
+   "file": "music_assistant/providers/sendspin/sources.py",
+   "line": 754
+  },
+  {
+   "fact": "The translation key player_cannot_play_audio already exists in strings.json and the translations, so no new strings are needed.",
+   "file": "music_assistant/controllers/player_queues/strings.json",
+   "line": 219
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is correct: a light, screen or controller is refused before its queue is loaded or it leaves its group, and media added through a grouped light still goes to the player it follows. The only point is a minor one: the new check copies one that already exists.",
+ "request_id": "server-9022-issue-7748216752",
+ "seconds": 91.973723811,
+ "credits": 55.6498
+}
