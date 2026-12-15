@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ca4b8ee8b46317b7c6000dfd16c00a36eee4547c",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared system_auth_context() hands off to user_auth_context(None). That sets current_user to None and impersonated_user to None, then resets both afterwards, exactly like the removed private _system_auth_context. So every Music Quiz call that switched over behaves the same.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 496
+  },
+  {
+   "fact": "The PR changes only provider code: the private helper it deletes was used only in Music Quiz, no reference to _system_auth_context remains anywhere in repo/, and nothing else in the module uses the dropped imports (Iterator, contextmanager, current_user, impersonated_user).",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 102
+  }
+ ],
+ "unread": [],
+ "summary": "Music Quiz now uses the shared system_auth_context(), which behaves the same as the private copy it replaces, and the demo player template gets an accurate one-line note on when to use it. No issues found.",
+ "request_id": "server-8958-issue-7751264474",
+ "seconds": 28.913823334,
+ "credits": 19.79854
+}
