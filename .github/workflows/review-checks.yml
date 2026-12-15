@@ -1,0 +1,54 @@
+name: Server review checks
+
+on:
+  workflow_run:
+    workflows: [Review]
+    branches: [main]
+    types: [in_progress, completed]
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+# Each pass reconciles the entire pilot, so a newer pending run can replace an older one.
+concurrency:
+  group: server-review-checks
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'music-assistant/pr-triage' && github.ref == 'refs/heads/main'
+      && (vars.SERVER_REVIEW_CHECKS == 'live' || vars.SERVER_REVIEW_CHECKS == 'drain')
+      && (github.event_name != 'workflow_run' || startsWith(github.event.workflow_run.display_title, 'Review server-'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      actions: read
+      contents: write  # only the publisher's ledger on responses
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/
+          sparse-checkout-cone-mode: false
+      - name: Get a server-only Checks token
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          client-id: Iv23liiClwbdYraQPAfv  # bot-marley-checks (6216649)
+          private-key: ${{ secrets.MARLEY_CHECKS_PRIVATE_KEY }}
+          owner: music-assistant
+          repositories: server
+          permission-checks: write
+      - name: Reconcile advisory checks
+        env:
+          STATE_TOKEN: ${{ github.token }}
+          CHECKS_TOKEN: ${{ steps.app.outputs.token }}
+          SERVER_REVIEW_CHECKS: ${{ vars.SERVER_REVIEW_CHECKS }}
+          SERVER_REVIEW_CHECK_PRS: ${{ vars.SERVER_REVIEW_CHECK_PRS }}
+          REVIEWS_BY: ${{ vars.REVIEWS_BY }}
+        run: python3 -I scripts/publish_checks.py
