@@ -1,9 +1,9 @@
-# Compare, 2026-12-14 23:20 UTC
+# Compare, 2026-12-15 00:44 UTC
 
 - PRs compared: 62
 - Carried over: 4
 - Verdicts agreeing: 38, differing: 20
-- Statuses agreeing: 35, differing: 23
+- Statuses agreeing: 34, differing: 24
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -44,8 +44,8 @@
 | frontend#3640 | badges | approved before latest changes, reviewed on Actions | - |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | 2026-12-14T21:30:01Z |
-| mobile-app#1548 | badges | maintainer change request open | - |
 | mobile-app#1565 | badges | CI compile failing, iOS test pending, reviewed on Actions | - |
+| mobile-app#1566 | verdict | almost ready | not ready yet |
 | server#5928 | verdict | almost ready | not ready yet |
 | server#5928 | status | needs maintainer attention | waiting for author |
 | server#5928 | attention_since | 2026-11-16T13:46:16Z | - |
@@ -104,9 +104,9 @@
 | server#8449 | verdict | almost ready | not ready yet |
 | server#8449 | attention_since | 2026-12-12T09:46:45Z | 2026-12-06T18:12:01Z |
 | server#8449 | badges | author answered marcelveldt: pk/pi stay the same across restarts, reviewed on Actions | - |
-| server#8555 | verdict | not ready yet | almost ready |
-| server#8555 | size | XL | L |
-| server#8555 | reviewed_head_sha | 65b4e0bff9ae7845d394fe2b3db70522ef7acc7e | c82693958743b017388555e2bf7317778a7cb4ea |
+| server#8555 | status | needs maintainer attention | waiting for author |
+| server#8555 | attention_since | 2026-12-14T21:46:05Z | - |
+| server#8555 | badges | hardware confirmed, maintainer change request open | - |
 | server#8786 | status | needs maintainer attention | waiting for author |
 | server#8786 | attention_since | 2026-12-11T19:49:09Z | - |
 | server#8786 | badges | board question, open maintainer point | - |
@@ -146,7 +146,6 @@
 
 ## Only in the routine
 
-- mobile-app#1568
 
 ## Only here
 
@@ -161,7 +160,6 @@
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1538
-- mobile-app#1566
 - models#497
 - models#498
 - models#499
