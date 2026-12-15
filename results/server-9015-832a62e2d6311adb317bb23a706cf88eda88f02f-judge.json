@@ -10,28 +10,31 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "lokalise-upload.yml runs without --cleanup-mode, so the key stays in Lokalise. The download keeps writing it to es, ru_RU, sv_SE, sk_SK and sr_Latn, and the locale bundle is checked before en.json (_lookup). Users of those languages can keep seeing the translated 'Empty' label until someone deletes the key in Lokalise.",
-    "file": "music_assistant/translations/es.json",
-    "line": 3543
+    "reason": "Already raised on this same head in the earlier review, so the earlier decision stands. lokalise-upload.yml runs without --cleanup-mode, and the stale 'Empty' translations stay in es/ru_RU/sv_SE/sk_SK/sr_Latn until someone deletes the key in Lokalise by hand. The PR description now records this manual step.",
+    "file": "music_assistant/translations/en.json",
+    "line": 2574
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Delete the plextv_divider key in Lokalise by hand after merge, because uploads don't prune removed keys, or stop the description from saying the key goes away on its own.",
+    "raised_by": [
+     "pullreview-6351057092",
+     "review-4929393620"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @anatosun! This removes the empty `plextv_divider` label from Plex Connect's `strings.json` and from the generated `translations/en.json`, so Lokalise stops offering an empty source string that translators filled in as \"Empty\". The change is correct and doesn't affect runtime behaviour in English. One follow-up step is still needed before the stale translations actually go away.\n\n**Requested changes**\n\n1. [PROBLEM] The upload in `.github/workflows/lokalise-upload.yml` deliberately runs without `--cleanup-mode`, so removing the key from `en.json` won't delete it in Lokalise. The download will keep writing `provider.plex_connect.config_entries.plextv_divider.label` into `es.json`, `ru_RU.json`, `sv_SE.json`, `sk_SK.json` and `sr_Latn.json` (for example `music_assistant/translations/es.json:3543`), and the translation lookup checks the locale file before `en.json`. Please ask a maintainer to delete the key in Lokalise by hand when this merges (locale files aren't edited in PRs), or update the description so it doesn't say the key goes away on its own.",
-  "inline": [
-   {
-    "file": "music_assistant/translations/en.json",
-    "line": 2574,
-    "body": "[PROBLEM] This refers to the removed `plextv_divider.label` line above. Lokalise uploads run without `--cleanup-mode`, so the key and its \"Empty\" translations (es, ru_RU, sv_SE, sk_SK, sr_Latn) stay in Lokalise and keep coming back on download. Someone needs to delete the key in Lokalise by hand.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @anatosun! This removes the empty `plextv_divider` label from Plex Connect's `strings.json` and from the generated `translations/en.json`. The divider is created without a translation key, so nothing changes at runtime. The change is correct and small.\n\nThe Lokalise cleanup raised in the earlier review is still a manual step after merge. The description now says so.\n\n**Requested changes**\n\nNo new changes are requested. This looks good, and a maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -46,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "A small, correct cleanup of the source strings. One problem: the stale translated keys need a manual delete in Lokalise, because the upload doesn't prune removed keys."
+  "summary": "This translation-only fix is correct. The only open point is the earlier one: the key has to be deleted in Lokalise by hand after merge, and the description now records that."
  },
- "request_id": "server-9015-push-832a62e2d631",
- "seconds": 97.19242672900003,
- "credits": 47.35304
+ "request_id": "server-9015-refresh-832a62e2d631-2612151250",
+ "seconds": 40.456400767000005,
+ "credits": 21.0439
 }
