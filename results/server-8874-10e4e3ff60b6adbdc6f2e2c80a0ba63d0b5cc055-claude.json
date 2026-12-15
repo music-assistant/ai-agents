@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "10e4e3ff60b6adbdc6f2e2c80a0ba63d0b5cc055",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1058,
+   "explanation": "This is still open from the last review. When an album or track search comes back short, the code fuzzy-searches artists with the whole query and adds every matched artist's items. WRatio's partial scoring lets \"Yellow\" match \"Yellowcard\" at about 90, so that artist's unrelated catalogue fills the remaining slots, even though `library_items` already adds exact artist-name matches.",
+   "fix": "Drop this extra artist pass, or use it only when the artist name is close to the whole query (for example `fuzz.ratio` at or above the cutoff)."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3250,
+   "explanation": "No caller passes `artist_ids` to `_localized_search_fallback`, and only the genre and playlist searches use it. Filtering that key out does nothing and isn't related to this PR.",
+   "fix": "Revert this change."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`search(..., \"library\")` now goes through `search_library_items`. Its non-UI caller, the radio metadata lookup, checks every result's artist and title with `compare_strings`, so extra fuzzy results can't change which item it picks.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 596
+  },
+  {
+   "fact": "The old library `search` passed `collapse_collections=False`, which is already the default of `library_items`, so leaving it out changes nothing.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 694
+  },
+  {
+   "fact": "The album and track `library_items` refactor still builds the same artist and title match clauses for \" - \" queries. Only where the clause is built moved, so the exact results are unchanged.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 295
+  },
+  {
+   "fact": "Every media table has a trigram `_fts` table, so the new fuzzy clause works for every media type `search` handles.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 626
+  }
+ ],
+ "unread": [],
+ "summary": "One point from the last review is still open: the extra fuzzy artist pass fills short album and track results with unrelated artists' catalogues. Beyond that there is only a small piece of unrelated churn. No schema number needs a bump.",
+ "request_id": "server-8874-push-10e4e3ff60b6",
+ "seconds": 101.99908396000001,
+ "credits": 83.15206
+}
