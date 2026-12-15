@@ -1,0 +1,250 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "87c394aaca55af7818ec4c3a7466af3e9a3ce6b3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only happens with very small limits. Callers use 25 (the default) or 8 (get_item_by_name), so the real artist is among the resolved artists, and its exact title matches come before fuzzy ones in _search_library_items_by_artists. get_track_by_name also checks every result with compare_strings. A wrong artist would need to win the literal substring ranking and also own a title within the 80% cutoff.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 961
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Number-normalizing the title in the artist-scoped path was asked for in an earlier review, so \"Adele - twenty one\" finds \"21\". It only searches items related to the resolved artist, which keeps the extra work and the risk of false matches small.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 5072
+   },
+   {
+    "ids": [
+     "A3",
+     "B3",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "No caller passes artist_ids to library_items or to the fallback, so this one-line filter is dead code that has nothing to do with this PR. It's harmless churn, not a behaviour problem.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3239
+   },
+   {
+    "ids": [
+     "A4",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The earlier review asked for this design: rank by overlap and cap in SQL. The recheck accepted it. The query needs a minimum trigram overlap, the cap is 500 per term, it runs only when the literal pass leaves room, and it runs on the database connection, not the event loop. Common trigrams still make it scan, but there is no evidence that this slows normal use noticeably.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 223
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The alternate-grouping retry only runs for artist and album searches when both the literal and the primary fuzzy pass found nothing and the query holds an ambiguous number phrase. The author proposed it in the thread. It adds complexity but costs little at runtime.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1020
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The rewritten ' - ' branch in albums and tracks library_items builds the same clauses as before. It also drops the existing '# handle combined artist + title search' comment.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 295
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The public search_library_items, fuzzy_search_clause and fuzzy_search_items take several parameters but have one-line docstrings without :param: entries.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 938
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The related-artist clause matches artist_id and also the same artist's own name through FTS. The ID alone already pins the artist.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 5030
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The README says album and track searches resolve library artists, but the code only does that for spaced-dash queries. The README is slightly too broad, but the next sentence describes the dash case correctly.",
+    "file": "music_assistant/controllers/music/README.md",
+    "line": 20
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Skip the fuzzy pass when the exact search already filled the limit.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277522"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Rank and cap fuzzy candidates in SQL instead of taking an unsorted or uncapped trigram OR.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277574",
+     "pullreview-6279520402",
+     "review-4872080778"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Move fuzzy and number matching from filesystem_local into the library search in controllers/music.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277587"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't add provider-only dependencies to the core dependencies.",
+    "raised_by": [
+     "review-4870277606",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "normalize_number_words raises KeyError for phrases like \"two forty thousand\".",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465924"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "\"artist - title\" queries must not fuzzy-match another artist's track or album.",
+    "raised_by": [
+     "review-4873465949",
+     "pullreview-6283708670",
+     "review-4875440359"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Replace the copied helpers file with real tests for the search helpers.",
+    "raised_by": [
+     "review-4875440346",
+     "pullreview-6283708670"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Describe the new library search in the controller README.",
+    "raised_by": [
+     "pullreview-6294206976"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Load fuzzy matches in one query instead of one get_library_item per match.",
+    "raised_by": [
+     "pullreview-6314028134"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Short numeric titles like \"21\" should be found by their spoken form, also in the artist-scoped path.",
+    "raised_by": [
+     "pullreview-6326536096",
+     "review-4909791912",
+     "pullreview-6328206444"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Apply provider, library and artist filters before the candidate LIMIT.",
+    "raised_by": [
+     "pullreview-6328206444",
+     "review-4911111579"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Cap the short numeric LIKE branch.",
+    "raised_by": [
+     "pullreview-6329307521",
+     "review-4911969064"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Drop the fuzzy artist pass that filled album and track results with whole catalogues.",
+    "raised_by": [
+     "pullreview-6333612016",
+     "review-4915395555"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization (`21` \u2194 `twenty one`) to the shared library search. \"artist - title\" queries now resolve the artist first, and the local file provider uses the same search. The candidate queries are ranked, filtered and capped, the helpers have real tests, and the README describes the flow. Earlier requested changes all stay fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. That includes the open question in the thread about how far artist matching should go for plain album and track searches, such as \"21 pilots\" bringing up that artist's albums and tracks.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The earlier requested changes are all fixed. The remaining findings are minor or were rejected (dead artist_ids filter, docstrings, small README overstatement, scan cost), so the PR is almost ready."
+ },
+ "request_id": "server-8874-push-87c394aaca55",
+ "seconds": 291.1150343559998,
+ "credits": 111.51652
+}
