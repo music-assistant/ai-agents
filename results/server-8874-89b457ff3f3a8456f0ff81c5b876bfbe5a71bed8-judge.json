@@ -1,0 +1,154 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "89b457ff3f3a8456f0ff81c5b876bfbe5a71bed8",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "README says the artist fallback runs when a search 'leaves room', but the code only runs it when results are empty; a doc wording mismatch, and the empty-only behaviour is intended and tested.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1057
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Inside the `if not results` branch the merge, `limit - len(results)` and slice are no-ops; simplification only.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1058
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "tracks.library_items can append artist matches beyond limit, but the library search path already called library_items before this PR and the extra rows are harmless in merged search results.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 534
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Number normalization in the artist-scoped title path was requested and accepted in an earlier review, and candidates are constrained to the resolved artist's items.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 5080
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Additive parsing of sequences like 'one two three' is applied symmetrically to query and names and only after the literal search finds nothing; a rare edge case.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 306
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No caller passes artist_ids to _localized_search_fallback; the filter is dead but harmless.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3247
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Move num2words/rapidfuzz out of core deps or into the provider manifest.",
+    "raised_by": [
+     "review-4870277606"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Move fuzzy and number matching from the filesystem provider into the shared library search and cap candidates.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4872080778"
+    ],
+    "settled_by": [
+     "issue-7586997854"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Replace the copied helpers file with real tests and update the controller README.",
+    "raised_by": [
+     "review-4875440346",
+     "pullreview-6294206976"
+    ],
+    "settled_by": [
+     "issue-7612864741"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Short numeric variants and artist-scoped titles must be number-normalized and bounded.",
+    "raised_by": [
+     "review-4909791912",
+     "review-4911111579",
+     "review-4911969064"
+    ],
+    "settled_by": [
+     "issue-7696286600",
+     "issue-7702984092"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Partial artist matching should not pull whole catalogues into album/track results.",
+    "raised_by": [
+     "review-4915395555"
+    ],
+    "settled_by": [
+     "review-4926776239"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching and number-word normalization (`21` \u2194 `twenty one`) to the shared library search. Local file search now uses it too. This review covers the changes since the last one. The artist fallback is back, now limited to close whole-name artist matches and only used when an album or track search finds nothing. That keeps \"21 pilots\" and \"Hoodie Ellen\" working without letting \"Yellow\" pull in Yellowcard's catalogue. Earlier requested changes all stay fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The bounded whole-name artist fallback holds up; only minor points remain and no changes are requested."
+ },
+ "request_id": "server-8874-push-89b457ff3f3a",
+ "seconds": 111.07577996499998,
+ "credits": 71.43718
+}
