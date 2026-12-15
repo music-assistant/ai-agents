@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "10e4e3ff60b6adbdc6f2e2c80a0ba63d0b5cc055",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1058,
+   "explanation": "For albums and tracks, `library_items` already adds items whose artist name matches the query. This block then runs a fuzzy artist search and `_search_library_items_by_artists` again. A global search also runs the artist search separately, so one query searches artists three times, each with extra candidate and lookup queries.",
+   "principle": "Prefer the simplest solution that works; reject overengineered code and keep it simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1001,
+   "explanation": "The second fuzzy pass with an alternate grouping of numbers, plus the hand-written parser for ambiguous spoken numbers (`number_search_fallback_variants`, the 3-word scale branch in `normalize_number_words`), handles phrases like \"two forty thousand\" that are not part of the reported problem. The linked cases (\"twenty one pilots\", \"Hoodie Ellen\") work without it.",
+   "principle": "Prefer the simplest solution that works; reject overengineered code and keep it simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 295,
+   "explanation": "Reworking the \"artist - title\" branch only moves code around. The same SQL is built before and after, and the same change is made in tracks.py (around line 490). This churn is not needed for the feature.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated refactors into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3250,
+   "explanation": "Nothing calls `_localized_search_fallback` with an `artist_ids` kwarg (only the genre and base `library_items` call it), so this filter is dead code that has nothing to do with this PR.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated fixes into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 938,
+   "explanation": "`search_library_items` is a new public controller method with three parameters, and other providers can call it too. Its one-line docstring does not describe the parameters using the Sphinx `:param:` format.",
+   "principle": "Write Sphinx-style docstrings with `:param:` syntax (summary on its own next line).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8874-push-10e4e3ff60b6",
+ "seconds": 486.48524274100004,
+ "credits": 186.90056
+}
