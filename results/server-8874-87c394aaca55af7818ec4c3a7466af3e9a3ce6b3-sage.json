@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "87c394aaca55af7818ec4c3a7466af3e9a3ce6b3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 223,
+   "explanation": "Every library search with fewer literal hits than the limit now runs an FTS OR-match over all of the query's trigrams. It then computes an instr() overlap score twice per matching row, once in WHERE and once in ORDER BY. Common trigrams such as \"the\" match most of a large tracks table, and this runs for every media type of the global library search, not just filesystem_local, so ordinary searches can get much slower on big libraries.",
+   "principle": "Prefer the simplest solution that works; reject overengineered code and keep it maintainable (and avoid needless heavy work per user action).",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1020,
+   "explanation": "The second-pass 'alternate number grouping' retry adds another full candidate query and RapidFuzz pass, plus its own heuristics in normalize_number_words, for rare cases like \"two forty thousand\". The linked issue (\"twenty one pilots\" / \"Hoodie Ellen\") needs neither, so this is extra complexity for very little gain.",
+   "principle": "Prefer the simplest solution that works; reject overengineered \"AI slop\" and keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3239,
+   "explanation": "Dropping an 'artist_ids' kwarg in _localized_search_fallback has nothing to do with fuzzy search. No caller passes artist_ids to library_items or to this fallback, so this is an unrelated change slipped into the PR.",
+   "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes or refactors into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 295,
+   "explanation": "The rewrite of the existing ' - ' artist+title handling in library_items does not change behaviour, and the same churn is repeated in tracks.py. It also deletes the existing '# handle combined artist + title search' comment for no reason.",
+   "principle": "MUST keep pull requests small and single-purpose; respect existing comments from authors and don't remove them unless needed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 938,
+   "explanation": "search_library_items is a new public method that takes several parameters, and the new public helpers fuzzy_search_clause and fuzzy_search_items do too. All of them have one-line docstrings with no Sphinx ':param:' entries.",
+   "principle": "MUST write Sphinx-style docstrings with ':param:' syntax (summary on its own next line).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5030,
+   "explanation": "The related-artist clause checks both the resolved artist's item_id and a name match against that same artist's own name. The ID alone already pins the artist, so the name check is redundant and adds an extra FTS subquery for each artist.",
+   "principle": "Prefer the simplest solution that works.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-8874-push-87c394aaca55",
+ "seconds": 518.229369941,
+ "credits": 190.5362
+}
