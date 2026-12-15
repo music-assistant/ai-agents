@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e464f643a4934609ffb3df824a7039216d520423",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2269,
+   "explanation": "`_drop_left_members` does not check whether a member that left is offline. A member that drops off the network or loses power also vanishes from the leader's member list, so after 2 s it is dropped from the dynamic group for good. Until now the group kept such members until they came back (see the comment at line 1114), and the next play no longer takes the speaker back.",
+   "fix": "Skip members that are not online (`_is_online(member)` is False) when dropping, and keep them noted until they are back or the leader changes."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only shared-code change adds a new method, `is_player_locked`, and changes nothing that exists. Its only callers are in the sync_group provider.",
+   "file": "music_assistant/controllers/players/locks.py",
+   "line": 114
+  },
+  {
+   "fact": "The change to `left_group_by_itself` touches only its docstring; it still returns False, so its callers in sync_group behave as before.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1696
+  }
+ ],
+ "unread": [],
+ "summary": "Dropping members that left the leader by themselves works for the cases described. But it also drops members that only went offline, which the group used to keep until they came back.",
+ "request_id": "server-9026-issue-7751636411",
+ "seconds": 254.09638178999995,
+ "credits": 109.5751
+}
