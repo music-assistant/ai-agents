@@ -134,6 +134,18 @@ def test_old_attempt_cannot_overwrite_newer_request(server):
     assert pub.main() == 0 and len(server.writes) == 3
 
 
+def test_a_queued_push_does_not_cancel_the_just_posted_reviews_check(server):
+    assert pub.main() == 0
+    push = "server-7-push-aaaaaaaaaaaa"
+    server.runs.append(run(12, push))
+    server.requests = {push: {"head_sha": HEAD, "attempt": 1}}
+    server.entries = [answer(verdict="not-ready-yet")]
+    assert pub.main() == 0
+    assert server.checks[1]["conclusion"] == "neutral" and server.checks[1]["details_url"] == URL
+    server.entries.append({"request_id": push, "outcome": "done", "covered_by": RID})
+    assert pub.main() == 0 and len(server.writes) == 2
+
+
 def test_no_unmatched_or_shadow_run_can_create_a_check(server):
     server.requests.clear()
     server.entries = [answer(check={})]
@@ -150,4 +162,15 @@ def test_publisher_is_scoped_and_separate_from_review():
     token = next(step for step in job["steps"] if step.get("id") == "app")
     assert token["with"] == {"client-id": "Iv23liiClwbdYraQPAfv", "owner": "music-assistant", "repositories": "server",
                              "permission-checks": "write", "private-key": "${{ secrets.MARLEY_CHECKS_PRIVATE_KEY }}"}
-    assert "MARLEY_CHECKS_PRIVATE_KEY" not in (workflow / "review.yml").read_text()
+
+
+@pytest.mark.parametrize("flow,script", [("reply-poller", "poll_replies"), ("triage-gate", "needs_triage"), ("review", "review_act")])
+def test_publisher_callers_can_dispatch_without_the_app_key(flow, script):
+    text = (HERE.parent / ".github" / "workflows" / f"{flow}.yml").read_text()
+    assert "MARLEY_CHECKS_PRIVATE_KEY" not in text
+    job, env = next((job, step["env"]) for job in yaml.safe_load(text)["jobs"].values()
+                    for step in job["steps"] if step.get("run", "").endswith(f"scripts/{script}.py"))
+    assert job["permissions"]["actions"] == "write"
+    assert env["STATE_TOKEN"] == "${{ github.token }}"
+    for name in ("SERVER_REVIEW_CHECKS", "SERVER_REVIEW_CHECK_PRS"):
+        assert env[name] == "${{ vars." + name + " }}"

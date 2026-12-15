@@ -108,6 +108,8 @@ def act(request, files, tokens):
         if outcome == "done" and judge_ok and not quiet and not refreshed:
             more["memory"] = propose(judge["answer"]["memory_candidates"], request, now()[:10], tokens)
         entry.update(outcome=outcome, time=now(), review={"full_head": head if complete else earlier, "mode": mode}, **more)
+        if complete and not quiet and not moved and not push and re.fullmatch("[0-9a-f]{64}", str(gathered.get("context"))):
+            entry["context"] = gathered["context"]
         earlier_open = SAID_OPEN in entry.get("blocked", [])
         if (os.environ.get("SERVER_REVIEW_CHECKS") == "live" and os.environ.get("GITHUB_RUN_ID")
                 and not quiet and not moved and outcome != "moved"
@@ -115,6 +117,7 @@ def act(request, files, tokens):
                 and review_checks.eligible(request, pull)):
             entry["check"] = {"run": os.environ["GITHUB_RUN_ID"], "last": request["last"], "earlier_open": earlier_open}
         save()
+        pr.wake_checks(request, state)
         if push:
             start_gate(triage, state)
         elif outcome != "done" and not refreshed:
@@ -166,6 +169,18 @@ def act(request, files, tokens):
     # 2. The head: the router's, the one reviewed and the PR's must be one
     head = gathered.get("head") if rg.is_sha(gathered.get("head")) else request["head_sha"]
     moved = not pull["head"]["sha"] == request["head_sha"] == head
+
+    # A queued push may have been covered while it waited. Never replace the real judge or post from a skipped run.
+    if push and gathered.get("covered_by"):
+        covered = (not moved and gathered.get("discussion") == review_gather.discussion_digest(talk)
+                   and gathered["covered_by"] == review_gather.covered_by(log, talk, gathered.get("context"), pr.clock()))
+        outcome = "moved" if moved else "done" if covered or muted or pull["state"] != "open" else "incomplete"
+        entry = {"request_id": rid, "attempt": request["attempt"], "time": now(), "head_sha": head, "action": action,
+                 "outcome": outcome, "posted": [], "judge": "ok" if covered else "no-run", "covered_by": gathered["covered_by"]}
+        save()
+        pr.wake_checks(request, state)
+        start_gate(triage, state)
+        return outcome
 
     # 3. Every file checked again; a leg forced out only where gather says so, and the judge never
     raw = review_judge.with_handed_over({leg: files.get(f"{leg}.json") for leg in review_judge.LEGS}, gathered)

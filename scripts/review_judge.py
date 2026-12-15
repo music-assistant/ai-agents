@@ -122,7 +122,7 @@ def main():
         results = with_handed_over(results, gathered)
         letters = judge_input(results, box, env["REQUEST_ID"], standards)
         Path(env["LETTERS"]).write_text(json.dumps(letters))
-        judged = any(status_of(leg, result, standards) == "ok" for leg, result in results.items())
+        judged = not gathered.get("covered_by") and any(status_of(leg, result, standards) == "ok" for leg, result in results.items())
         with open(env["GITHUB_OUTPUT"], "a") as output:
             output.write(f"judge={'true' if judged else 'false'}\n")
     except Exception as err:

@@ -23,7 +23,7 @@ LOST = ("Neutral", "Review incomplete. Ask a maintainer to retry.")
 
 def latest(number, head, requests, entries, runs, now, current):
     """Join actual runs to either a live dispatch or its saved result. Never infer a head from the run title."""
-    found = []
+    found, posted = [], []
     for run in runs:
         match = re.fullmatch(rf"Review (server-{number}-(?:push-[0-9a-f]{{12}}|(?:issue|review)-[0-9]+)) attempt ([1-9][0-9]*)",
                              run["display_title"])
@@ -40,7 +40,16 @@ def latest(number, head, requests, entries, runs, now, current):
         active = request and request["head_sha"] == head and request["attempt"] == attempt
         if saved or (active and run["status"] == "in_progress"):
             found.append({"rid": rid, "run": run["id"], "attempt": attempt, "head": head, "started": run["created_at"]})
-    return max(found, key=lambda item: item["run"], default=None)
+            if saved and entry.get("outcome") == "done" and checks.review_url(number, entry):
+                posted.append(found[-1])
+    # The gate can queue a push behind a requested review of the same commit. Finish the posted
+    # review's check first; the push only gets another check if Act actually produces a new result.
+    newest = max(found, key=lambda item: item["run"], default=None)
+    if posted and "-push-" in newest["rid"]:
+        entry = responses.find(entries, newest["rid"])
+        if not entry or entry.get("check", {}).get("run") != str(newest["run"]):
+            return max(posted, key=lambda item: item["run"])
+    return newest
 
 
 def desired(current, requests, entry, now):

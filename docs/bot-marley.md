@@ -197,10 +197,18 @@ or incomplete coverage; read the summary for the next step. A superseded
 review can be **cancelled**. Use the PR conversation for replies and rechecks.
 
 The [publisher](../.github/workflows/review-checks.yml) runs separately from
-Review, on start and completion and every 15 minutes for recovery. It reads
+Review. The poller or gate wakes it when dispatching a pilot review, and the
+posting job wakes it after saving the outcome. A 15-minute schedule catches
+missed updates. It reads
 the poller, gate and saved Act outcomes, not PR code or review artifacts.
 It records the current request, commit and check ID per PR in
 `review-checks.json` on `responses`. A publisher failure does not fail Review.
+
+If a server push waits behind a complete requested review of the same commit,
+it can skip the judge for up to an hour. The posted review must still be visible,
+all three reviewer results must be reusable, and the discussion, PR details,
+base and review material must still match. `review again` still forces a
+fresh review. The check itself never runs a model.
 
 To pilot it, use **Settings > Secrets and variables > Actions** in `pr-triage`:
 

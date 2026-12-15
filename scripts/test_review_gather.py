@@ -813,6 +813,31 @@ def pushed(**more):
     return {**request, "request_id": requests_state.request_id(request), "attempt": 1}
 
 
+def test_push_reuses_only_a_fresh_posted_review_with_the_same_inputs(box, gh, origin, monkeypatch):
+    saved_results(monkeypatch, origin.head)
+    request = {**asked("review_again"), "head_sha": origin.head}
+    first = gather(box, request)
+    assert "covered_by" not in first
+    url = "https://github.com/music-assistant/server/pull/1#pullrequestreview-7"
+    gh.reviews[KEY] = [{"id": 7, "user": BOT, "body": "Feedback", "commit_id": origin.head, "state": "COMMENTED",
+                        "html_url": url, "submitted_at": first["talk_at"]}]
+    prior = {"request_id": request["request_id"], "action": "review_again", "time": first["talk_at"], "head_sha": origin.head,
+             "judge": "ok", "outcome": "done", "context": first["context"], "posted": [url], "read_all": True,
+             "legs": dict.fromkeys(review_judge.LEGS, "ok")}
+    gh.responses["server-1"] = [prior]
+    other = box.parent / "push"
+    other.mkdir()
+    assert gather(other, pushed(head_sha=origin.head))["covered_by"] == request["request_id"]
+    talk = respond_gather.load_talk(request, "read")
+    now = review_gather.when(first["talk_at"])
+    for changes in ({"time": "2020-01-01T00:00:00Z"}, {"posted": []}, {"outcome": "incomplete"}, {"head_sha": OLD}, {"legs": {}}):
+        assert not review_gather.covered_by([{**prior, **changes}], talk, first["context"], now)
+    team = pr.team_list(TRIAGE, "read")
+    assert review_gather.review_context(other, talk, team) == first["context"]
+    talk["issue"][0]["body"] = "Tested on hardware"
+    assert review_gather.review_context(other, talk, team) != first["context"]
+
+
 def test_load_request_takes_a_push_only_without_comments_or_requester():
     env = {**dispatched(pushed()), "LAST": "false"}
     assert env["REQUEST_ID"] == "server-1-push-aaaaaaaaaaaa"

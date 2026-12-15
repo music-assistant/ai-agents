@@ -37,6 +37,7 @@ GROK = {"severity": "minor", "file": P, "line": 2, "explanation": "A nit."}
 SAGE = {**GROK, "principle": "Keep it simple.", "citation_url": "https://music-assistant.github.io/pr-triage/simple.md"}
 CLAUDE = {"findings": [{**GROK, "fix": None}], "earlier": [], "blast_radius": [], "unread": [], "summary": "Fine."}
 POLLER = f"POST repos/{TRIAGE}/actions/workflows/reply-poller.yml/dispatches"
+CHECKS = f"POST repos/{TRIAGE}/actions/workflows/review-checks.yml/dispatches"
 
 
 class Fake(FakeGitHub):
@@ -257,7 +258,20 @@ def test_live_act_marks_only_pilot_results_and_never_publishes(gh, monkeypatch, 
     monkeypatch.setenv("GITHUB_RUN_ID", "123")
     assert act(gh) == "done"
     assert entry(gh).get("check") == ({"run": "123", "last": False, "earlier_open": False} if marked else None)
+    assert (CHECKS in gh.calls) == marked
     assert not any("check-runs" in call for call in gh.calls)
+
+
+def test_live_publisher_wakes_on_dispatch_and_after_save_even_if_it_is_unavailable(gh, monkeypatch):
+    monkeypatch.setenv("SERVER_REVIEW_CHECKS", "live")
+    monkeypatch.setenv("SERVER_REVIEW_CHECK_PRS", "1")
+    monkeypatch.setenv("GITHUB_RUN_ID", "123")
+    gh.broken.add(CHECKS)
+    assert pr.start({**asked(), "tries": 0, "moved": 0, "queued_at": gh.now.isoformat()}, False, "state")
+    assert gh.calls.count(CHECKS) == 1
+    assert act(gh) == "done"
+    assert gh.calls.count(CHECKS) == 2 and gh.calls[-1] == CHECKS
+    assert entry(gh)["check"]["run"] == "123" and len(gh.posted) == 1
 
 
 # ---- the ten of the brief ----
@@ -1419,6 +1433,20 @@ def pushed(head=H, attempt=1):
 
 def push_files(*decided, head=H, **more):
     return artifact(*decided, rid=f"server-1-push-{head[:12]}", head=head, **more)
+
+
+@pytest.mark.parametrize("changed", [False, True])
+def test_covered_push_preserves_the_posted_judge_and_retries_if_talk_changed(gh, changed):
+    context = "b" * 64
+    assert act(gh, artifact(context=context)) == "done"
+    saved = copy.deepcopy(gh.results)
+    discussion = review_gather.discussion_digest(respond_gather.load_talk(pushed(), "bot"))
+    if changed:
+        gh.add(comment(99, "server", 1, "I tested on a device.", login="carol"))
+    files = push_files(context=context, discussion=discussion, covered_by=RID, judge=False, reused=RESULTS)
+    assert act(gh, files, pushed()) == ("incomplete" if changed else "done")
+    assert gh.results == saved and len(gh.posted) == 1
+    assert entry(gh, PUSH_RID)["covered_by"] == RID and GATE in gh.calls
 
 
 def reviewed_before(gh, *decided):
