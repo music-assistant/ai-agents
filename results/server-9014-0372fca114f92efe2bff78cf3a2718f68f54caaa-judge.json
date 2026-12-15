@@ -1,0 +1,105 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0372fca114f92efe2bff78cf3a2718f68f54caaa",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_dj_guard_seed` now reads aired times only from clips still in the queue, so a clear or Replace drops them and an hourly section can air again two songs into the new queue. The PR changed the existing test (`test_a_break_that_aired_holds_nothing_after_a_clear`) to expect this, so the test now hides the regression. This is the same 'airs too often' symptom the PR fixes. Keeping a per-section last-aired time on `DJQueueState`, set only when a clip is stamped, would keep the hourly limit and stay compatible with the test that unaired breaks don't count.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 792
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A song inserted between the previous track and a pending clip does leave the clip's static <prev_songinfo> stale, since only section IDs are compared. The base code had the same behaviour, though. The result is a slightly wrong intro line, not broken playback or guard spacing.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 520
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When paused, `_stamp_airing_dj_clip` clears `airing_clip_id` (state is not PLAYING), so a resume restamps the clip with a later time. That only pushes the next hourly break later. It never makes breaks air more often, so the impact is small.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 828
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The reconcile walk is linear and not awaited, and `update_items` only runs when clips change. The PR measured about 7 ms for a 10,000-track queue, so there's no realistic event-loop impact.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 504
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The guard seed is a single linear pass over the played prefix. Its events come only from DJ clips, so there are few of them, and the guard scan over them is trivial. This isn't a realistic performance problem.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 785
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`signal_update(items_changed=True)` runs once per clip start. It sends a full items update to clients and triggers another replan pass, but this is an optional optimisation.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 837
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @MarvinSchenkel! This PR makes the queue the only record of AI DJ breaks. Each clip now carries its section IDs and an aired timestamp, every pass replans the upcoming gaps from the queue as it stands, the hourly guard counts wall-clock minutes, and planning is capped at 500 tracks ahead. This fixes the stale-position bug behind the repeated hourly news, and the reconcile path is much simpler than the old decided-gaps bookkeeping. One regression needs another look.\n\n**Requested changes**\n\n1. [PROBLEM] `_dj_guard_seed` (`music_assistant/providers/ai_radio/queue_dj.py:792`) only knows aired times from clips still in the queue. Playing a new album or playlist with Replace (a normal action on a sticky DJ queue) wipes them, so a once-per-hour news break can air again a couple of songs later. That is the same 'airs too often' symptom this PR fixes. The existing test was changed to expect it (`test_a_break_that_aired_holds_nothing_after_a_clear`). Consider keeping the last aired time per section on `DJQueueState`, set only when a clip gets its aired stamp, and seeding the `max_per_60min` guard from it as well. Unaired breaks would still cost nothing, and only the song-count guard would start fresh.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 792,
+    "body": "[PROBLEM] This is the only source of aired times, so a queue clear or Replace drops them, and an hourly section can air again a couple of songs into the new queue. Keeping each section's last aired time on `DJQueueState` (set in `_stamp_airing_dj_clip`) and seeding the 60-minute guard from it would keep the hourly limit across a replace.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "There's one problem: a queue clear or replace drops the hourly guard, so a break can air again too soon, and the changed test hides this. The other findings are minor or rejected."
+ },
+ "request_id": "server-9014-issue-7728720630",
+ "seconds": 125.577980997,
+ "credits": 58.78048
+}
