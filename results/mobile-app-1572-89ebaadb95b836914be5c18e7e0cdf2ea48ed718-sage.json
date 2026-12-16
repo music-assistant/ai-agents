@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "89ebaadb95b836914be5c18e7e0cdf2ea48ed718",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/QueueDisplayRows.kt",
+   "line": 51,
+   "explanation": "Changing `buildDisplayRows` from `Audiobook.chapters` to `navigationChapters()` adds podcast-episode chapter rows to the in-app queue, Android Auto and CarPlay, because all three use this function. The PR description doesn't mention this, no test covers podcast rows here, and the docs still say the rows are audiobook-only: the KDoc at lines 41-42, `.claude/carplay.md` line 57 and the comment in `SharedMediaSessionManager`.",
+   "principle": "Keep pull requests small and single-purpose. A behaviour change on shared system media surfaces needs to be stated, documented and tested, not slipped in.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 876,
+   "explanation": "For a podcast episode on a server without `start_position`, the guard `return` sits inside the argument to `playDispatcher.play(...)`. So the 'Session.PlayDispatch' line is logged for a play that is never sent. Put the guard before the log, as a plain early return.",
+   "principle": "Prefer early guard clauses over control flow nested inside expressions.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2180#discussion_r2078576454"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemHeader.kt",
+   "line": 615,
+   "explanation": "The `Audiobook` branch copies the `PodcastEpisode` branch line for line. The same type switch is repeated in `chapterPlayback` (ChapterProgress.kt) and `canResume` (ItemPlayButton.kt). One shared accessor for fullyPlayed and resumePositionMs would remove the duplication.",
+   "principle": "Prefer reusing or extracting shared logic over duplicating it, and keep the code simple.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 233,
+   "explanation": "The KDoc says 'Chapter markers of the open audiobook', but the flow now also serves podcast episodes. The `ProgressBadge` KDoc in MediaItems.kt (line 568) also leaves out the new `inProgress` case.",
+   "principle": "Docstrings must describe what the code currently does, for its callers.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "mobile-app-1572-push-89ebaadb95b8",
+ "seconds": 190.92428420599998,
+ "credits": 95.70204
+}
