@@ -1,0 +1,136 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "67c376cea6943e4dd6a0a1863127f0615225efee",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`availableRows` reads the constructor `artist`, not `current`, so after an Updated event that makes the artist a library item, the library-only rows (appears on, discography) stay unavailable. The old code reloaded with the updated artist.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+    "line": 64
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`withRowsEdit` does reapply every row of the local snapshot, so a web change to another row is overwritten. That only happens when someone edits the same layout on the web and on mobile at the same time, which is rare.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/RowsConfig.kt",
+    "line": 112
+   },
+   {
+    "ids": [
+     "B3",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Reset does refetch rows that the pending layout and type change already reload. Reset is a rare action, and the discography rows cancel their in-flight load, so the cost is a few extra requests on one tap.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+    "line": 183
+   },
+   {
+    "ids": [
+     "B2",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The picker's ticks come from the loaded listing, so they lag behind the preference by the write plus the fetch. This is a UX lag that the user can undo, not broken behaviour.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsScreen.kt",
+    "line": 1298
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`onFailure { items.setError() }` makes the row disappear along with its picker. It only happens when a fetch fails.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+    "line": 308
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Empty discography rows now always show their empty text. This is deliberate, so the types can still be changed, but it's worth checking against the web.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsScreen.kt",
+    "line": 1314
+   },
+   {
+    "ids": [
+     "B5",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private `offer` and `savedOption` come before the public `select`, against the ordering guideline. Style only.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+    "line": 354
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Ticking a release type closes the type menu because the row goes to Loading and drops headerActions.",
+    "raised_by": [
+     "pullreview-6364209295",
+     "review-4940236058"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A saved non-default source refetches a listing that FetchArtistItemsUseCase already fetched.",
+    "raised_by": [
+     "pullreview-6364209295",
+     "review-4940236070"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! This moves the artist page onto the server-shared `artist.rows` layout. It adds a Discover-style edit mode, saved row sources and per-row release types for the discography rows, and it refactors the shared rows code. Both earlier points are now fixed: the discography row keeps its releases while new types load, so the type menu stays open, and a saved source now reuses the items that were already fetched. One behaviour regression is left.\n\n**Requested changes**\n\n1. [PROBLEM] `availableRows` reads the constructor `artist` instead of the updated `current` (`ArtistDetailsViewModel.kt:64`). When an update turns the open artist into a library artist, the library-only rows (appears on, discography) stay unavailable. Before this PR, the page reloaded with the updated artist. `savedKey` and `offersAutomatic` in `SourceRow` have the same issue. Note that `current` is declared after `visibleRows` is first computed, so move its declaration up before reading it here.",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+    "line": 64,
+    "body": "[PROBLEM] This uses the original `artist`, so after an update that makes it a library artist, the library-only rows never become available, and before this PR they did. Read `current` here (and in `SourceRow.savedKey`). Declare `current` before `visibleRows`, because that initializer already calls this getter.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "unsure",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Both earlier points are fixed. One problem is left: the artist page's row availability ignores artist updates."
+ },
+ "request_id": "mobile-app-1576-push-67c376cea694",
+ "seconds": 278.99779291799996,
+ "credits": 107.94182
+}
