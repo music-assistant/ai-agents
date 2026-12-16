@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "61f55e2fa021d663206c9ebe4070e6edf115a871",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 299,
+   "explanation": "Discarding removes the draft before the cloud reload succeeds, so a network failure loses unsaved edits despite the command reporting failure. Recreating the draft also resets its version, allowing an older open view with the same version to overwrite subsequent changes."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 284,
+   "explanation": "The draft reference is captured before asynchronously resolving the tracks. If another view discards the draft during resolution, this appends to the detached draft and reports success even though the added tracks are missing from the returned draft."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 575,
+   "explanation": "The worker marks a job failed or done before awaiting the final reload and reconciling the draft, releasing the edit and save guard prematurely. A retry during that reload can queue already-appended tracks for another upload, while a discard can be undone when the worker restores later additions."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 600,
+   "explanation": "If connectivity fails after a successful append and both the immediate chapter lookup and final reload fail, the uploaded file is never reconciled on a later successful refresh. The draft then contains both the original new entry and its cloud chapter, so retrying uploads the track twice."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 222,
+   "explanation": "An update accepts the same entry key multiple times, but saving indexes uploaded files and appended chapters by that key. Reject duplicate keys so repeated entries cannot overwrite each other's upload bookkeeping or produce duplicate chapter IDs in the replacement request."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 527,
+   "explanation": "This comprehension walks an arbitrarily long playlist without yielding, contrary to the repository's event-loop rule. Move the availability check into the existing cooperative loop in add_to_draft."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/creative_tonie/test_provider.py",
+   "line": 162,
+   "explanation": "The save tests replace the entire export implementation, leaving the actual filesystem-only stream selection and tempo conversion untested. Add focused export tests with mocked stream candidates and ffmpeg to verify that streaming and disallowed mappings never reach the audio pipeline."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 529,
+   "explanation": "Several private helpers use multiline docstrings with parameter lists or implementation walkthroughs, including _own_file_mappings, _take_in_appended, _save, _record_appended, _current_tonie and _export_track. Keep private docstrings to one line and leave implementation details in the README or necessary inline comments."
+  }
+ ],
+ "request_id": "server-9047-push-61f55e2fa021",
+ "seconds": 33.29303981800001,
+ "credits": 49.82316
+}
