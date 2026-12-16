@@ -6,118 +6,123 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "C2"
+     "A1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "Wrapping the existing Box in CompositionLocalProvider re-indents a large block of unchanged code; it is churn, not a bug.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
-    "line": 459
+    "reason": "RpcEngine only sends nonblank `details` to the error bus, so a refusal without details would be silent. Server error answers normally carry the exception text as details, so this is rare in normal use.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/RpcEngine.kt",
+    "line": 104
    },
    {
     "ids": [
+     "A2",
      "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "RpcEngine only forwards nonblank details to the error bus, so a refusal without details gives no feedback. Server errors normally carry details, so this is rare in normal use.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/RpcEngine.kt",
-    "line": 104
+    "reason": "The `openUri` failure is swallowed, but the URL is already checked to be http(s) and the provider's message toast still shows. Almost every device has a browser, so it rarely matters.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
+    "line": 221
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private `sessionManifests` sits between public members, following the existing `sessionProviders` placement. Style only.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/repository/ProviderRepository.kt",
+    "line": 84
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The inline comment repeats the KDoc line about the uri and the guard right below it.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/ProviderMenu.kt",
+    "line": 48
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private `offersFor` and `toItem` come before the public `isPlainProviderMenuIcon` and `isWebUrl`.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/ProviderMenu.kt",
+    "line": 70
+   },
+   {
+    "ids": [
+     "A6",
+     "A7",
+     "A8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private test fixture helpers are placed above or between the public test methods. Ordering nit only.",
+    "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/ProviderMenuActionsTest.kt",
+    "line": 60
    },
    {
     "ids": [
      "B2",
      "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Swallowing openUri failures only matters when no app can handle an http(s) URL, which is rare on a phone. The provider's message toast is still shown.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
-    "line": 221
-   },
-   {
-    "ids": [
-     "C3"
-    ],
     "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The handler logic sits in an anonymous object in the composable rather than a view model; it works and is covered by ProviderMenuActionsTest, so this is a nice-to-have refactor.",
+    "severity": "problem",
+    "reason": "`CompositionLocalProvider` wraps the whole existing `Box` and re-indents a large unchanged block. This causes the conflict with #1581, and a maintainer already raised it.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
-    "line": 196
+    "line": 459
    },
    {
     "ids": [
      "B3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "sessionManifests sits right after the property that uses it, matching the existing providers/sessionProviders pattern in the same file.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/repository/ProviderRepository.kt",
-    "line": 84
-   },
-   {
-    "ids": [
-     "B4"
-    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The inline comment repeats the KDoc's last sentence and the guard right below it.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/ProviderMenu.kt",
-    "line": 48
-   },
-   {
-    "ids": [
-     "B5"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Private offersFor and toItem come before the public isPlainProviderMenuIcon and isWebUrl.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/ProviderMenu.kt",
-    "line": 70
-   },
-   {
-    "ids": [
-     "B6"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Private test helper comes before the public test methods; ordering nit only.",
-    "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/ProviderMenuActionsTest.kt",
-    "line": 60
-   },
-   {
-    "ids": [
-     "B7"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Private fixture helpers are mixed in with public tests; ordering nit only.",
-    "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/data/repository/ProviderRepositoryTest.kt",
-    "line": 102
-   },
-   {
-    "ids": [
-     "B8"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Private fixture helpers come before the public tests; ordering nit only.",
-    "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/common/items/ProviderMenuTest.kt",
-    "line": 17
+    "reason": "The action handling lives in an anonymous object inside the composable. Moving it to a view model would make it easier to test, but the current code works and is covered by the feature test.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
+    "line": 196
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Rebase to resolve the MainNavRoot.kt conflict with #1581, and keep the CompositionLocalProvider wrapper narrower to avoid re-indenting the Box.",
+    "raised_by": [
+     "issue-7780545581"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Optional: hide provider entries for an unavailable, non-external item, as the web does; the app only checks for a URI.",
+    "raised_by": [
+     "issue-7780545581"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Optional: architecture.md says ProviderMenuUi.kt runs the action, but MainNavRoot does.",
+    "raised_by": [
+     "issue-7780545581"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
-   "evidence": [
-    "body"
-   ]
+   "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MF1DD! This loads provider manifests from server 2.11 and shows each provider's `menu_actions` as a submenu in the long-press menu of a single item. The actions are filtered by media type and scope, disabled when they need a player and none is selected, and run through `providers/invoke_menu_action`. The result is shown the same way the web frontend shows it. Older servers and multi-selection are left unchanged, and tests cover the main paths.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @MF1DD! This loads provider manifests from server 2.11 and shows each provider's `menu_actions` as a submenu in the long-press menu of a single item. Actions are filtered by media type and scope, disabled when they need a player and none is selected, and run through `providers/invoke_menu_action`, with the result shown the way the web frontend shows it. The logic is sound and well tested.\n\n**Requested changes**\n\nNo new requested changes. The rebase and narrower `CompositionLocalProvider` wrapper in `MainNavRoot.kt` that was already asked for on this PR is still open; once that's done, a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -129,13 +134,13 @@
    "board": {
     "fit": "new",
     "items": [],
-    "covers": "Closes #1577: provider menu actions (from manifests, server 2.11) in the Android long-press context menu.",
+    "covers": "",
     "draft": null
    }
   },
-  "summary": "Only minor points remain: error feedback edge cases, re-indentation churn and method ordering. No requested changes."
+  "summary": "Sound, well-tested feature with no new blocking issues; the maintainer's rebase and narrower-wrapper request is still open."
  },
- "request_id": "mobile-app-1578-push-84a3e5d6ea12",
- "seconds": 64.24938975000003,
- "credits": 37.26966
+ "request_id": "mobile-app-1578-refresh-84a3e5d6ea12-2612161810",
+ "seconds": 85.149136354,
+ "credits": 38.7873
 }
