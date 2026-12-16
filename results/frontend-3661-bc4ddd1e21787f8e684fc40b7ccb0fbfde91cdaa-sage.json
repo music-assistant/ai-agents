@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bc4ddd1e21787f8e684fc40b7ccb0fbfde91cdaa",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 75,
+   "explanation": "The bare `catch` in updateDraft treats every failure as a version conflict. It quietly reloads the server draft and shows no toast, so a rename, reorder or tempo change that fails just disappears with no explanation. If the reload also fails, that rejection goes unhandled.",
+   "principle": "Show every API-call failure to the user with toast.error, and never silently swallow errors.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 70,
+   "explanation": "Each update sends the `version` of the local optimistic draft, and that version only changes when the server answers. Two quick edits (holding Alt+ArrowDown, or several moves in a row) therefore send the same old version. The second one is rejected and the draft silently jumps back to the server state. Updates need to be queued, or the pending one awaited, before the next is sent.",
+   "principle": "Guard UI actions against inconsistent state and never mask failures with a silent fallback.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/creative-tonie/creativeTonieMenuItem.ts",
+   "line": 41,
+   "explanation": "`getContextMenuItems` awaits a `creative_tonie/tonies` round trip every time the menu opens on an album, artist, playlist or track. This slows down the most common menu for an optional plugin, when the tonie list could be loaded once and cached in the shared composable.",
+   "principle": "Avoid needless background work: no extra fetches for content the user hasn't asked for.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2141#discussion_r3634158277"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/creative-tonie/useDraftSelection.ts",
+   "line": null,
+   "explanation": "The new composables `useDraftSelection` (click, Ctrl and Shift range logic, pruning of removed entries), `useCreativeTonies` (optimistic update, rollback, stale-answer drop) and `useTonieLibrary` have no Vitest tests. Only the pure helpers and the menu item are tested.",
+   "principle": "New composables and helpers must ship with Vitest unit tests that cover their edge cases.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/creative_tonie.ts",
+   "line": 11,
+   "explanation": "`OWN_FILE_DOMAINS` hard-codes \"filesystem_local\", which `src/helpers/provider_domain.ts` already exports as `LOCAL_FILES_DOMAIN`. Reuse that constant.",
+   "principle": "Reuse existing shared helpers instead of reimplementing them.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/creative_tonie.ts",
+   "line": 91,
+   "explanation": "`fillPercent` is only called from its own test, so it is dead code here.",
+   "principle": "Don't add abstractions without a real consumer, and avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/router.ts",
+   "line": 271,
+   "explanation": "The `beforeEnter` block that waits for the connection, with its 10000 ms timeout, is now copied a third time (ai-radio, creative-tonies, visualizer). Pull it into one shared guard helper; that also removes the magic number.",
+   "principle": "Prefer extracting duplicated logic into a shared helper over reimplementing it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "frontend-3661-push-bc4ddd1e2178",
+ "seconds": 382.278448008,
+ "credits": 145.03786
+}
