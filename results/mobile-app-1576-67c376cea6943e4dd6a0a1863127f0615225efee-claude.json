@@ -1,0 +1,75 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "67c376cea6943e4dd6a0a1863127f0615225efee",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+   "line": 308,
+   "explanation": "If a reload after a type tick fails, the row is set to Error. CategoryRow draws nothing for Error, so the row disappears along with its type picker, and the user cannot change the types back until the page reopens.",
+   "fix": "On failure, keep the current data, or keep the row and its picker on screen with an error text."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsScreen.kt",
+   "line": 1298,
+   "explanation": "The picker reads its ticks from the loaded listing, which only updates after the preference write and the new discography fetch both finish. The checkbox lags by two round trips, so a user who taps again thinking the first tap was missed unticks the type.",
+   "fix": "Take the picker's ticks from `artistDiscographyTypes` instead of from the loaded listing."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+   "line": 183,
+   "explanation": "On reset, the types preference change already makes the collector reload the discography rows. Then `loaded.clear()` and `load` fetch every visible row again, so the discography is requested twice and Appears on is fetched again for no reason.",
+   "fix": "After the reset, reload only the source rows (top tracks and releases)."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsScreen.kt",
+   "line": 1314,
+   "explanation": "Both discography rows now stay on screen when empty. A library artist with no live releases, or with no MusicBrainz match, permanently shows one or two 'No releases of the selected types.' rows where the row used to be hidden.",
+   "fix": "Check this against the web. Possibly show the empty text only after the user has changed the types."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+   "line": 354,
+   "explanation": "In `SourceRow`, the private `offer` and `savedOption` come before the public `select`. The team's guidelines put public methods first.",
+   "fix": "Move `select` above the private helpers."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`update` now delegates to `updateAll`, and `next == current` holds exactly when the new value equals `current[key]`. The early return without a write is unchanged for every existing caller.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/UserPreferences.kt",
+   "line": 112
+  },
+  {
+   "fact": "`ArtistItems` changed shape, but only `ArtistDetailsViewModel` and its tests use it. Every one of them reads `itemList`, `items` or `options` as the new class provides them.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/items/FetchArtistItemsUseCase.kt",
+   "line": 41
+  },
+  {
+   "fact": "`subItems` gains `albumTypes` with an empty default and only sends it when it is not empty, so every other sub-item request is unchanged.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
+   "line": 1261
+  },
+  {
+   "fact": "`CategoryRow` only skips the early return when `emptyText` is set, and `emptyText` defaults to null, so every existing row that hides when empty still hides.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/CategoryRow.kt",
+   "line": 155
+  },
+  {
+   "fact": "No reference to `DiscoverRows`, `arrangeHomeRows`, `withHomeRowsEdit` or `editDiscoverRows` is left. `AutoLibrary` only calls `visibleHomeFolders` with `discoverRows.value`, which keeps its behavior.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/auto/AutoLibrary.kt",
+   "line": 277
+  }
+ ],
+ "unread": [],
+ "summary": "Both earlier points are fixed: the discography row keeps its data while new types load, and saved sources reuse the first fetch. What's left is five minor UX and tidiness points; none blocks merge.",
+ "request_id": "mobile-app-1576-push-67c376cea694",
+ "seconds": 825.9687264700001,
+ "credits": 284.12934
+}
