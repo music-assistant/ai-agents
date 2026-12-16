@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d65e625d3b50ff20940bbd79bbf3e46c7e77cc5b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2270,
+   "explanation": "This check no longer skips fixed groups, and `take_out_for_announcement` holds only the leader's lock, not the group's. So for any clip longer than the 2 s debounce, a member taken out for an announcement gets added to `_left_member_ids`. `take_back_after_announcement` then re-adds the member, but the stale entry stays until the next play from a stop, so a later change of leader (`_session_member_ids`) or a later dropout (`_missing_members`) leaves it out.",
+   "principle": "A sync group's README describes how it behaves now, and the code must match it. The README says a member taken off the leader for an announcement still belongs to the group as a member that dropped out and is added back afterwards. It must not be treated as one that left by itself. The same stale entry also stays for a member that rejoins its leader outside Music Assistant.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9050-issue-7774252755",
+ "seconds": 162.97753310900003,
+ "credits": 90.40958
+}
