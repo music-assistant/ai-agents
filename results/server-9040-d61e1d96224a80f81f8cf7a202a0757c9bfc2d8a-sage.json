@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d61e1d96224a80f81f8cf7a202a0757c9bfc2d8a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2124,
+   "explanation": "`_track_by_recording_id` now stores the find itself. Its only caller, `get_item_by_external_id` in base.py, then calls `_store_external_id_find` again on the returned row, because `MB_RECORDING` is now in `stored_external_id_types`. So every new find writes its external ids twice, and when the track has a different recording id of its own, the cache entry is written twice too. Keep one store path, for example by setting the recording context around the base call rather than storing in both places.",
+   "principle": "Prefer the simplest solution that works; avoid overengineered or duplicated logic.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-9040-issue-7789161239",
+ "seconds": 292.590165494,
+ "credits": 130.70274
+}
