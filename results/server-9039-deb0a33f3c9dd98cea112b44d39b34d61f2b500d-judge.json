@@ -1,0 +1,108 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "deb0a33f3c9dd98cea112b44d39b34d61f2b500d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is a release synced from the provider's own upstream repository (tag v1.8.15). Bundling its debug logging with the dependency fix is how these updates arrive, and the logging doesn't change behaviour. Splitting it would gain little.",
+    "file": "music_assistant/providers/zvuk_music/provider.py",
+    "line": 553
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Every decorated call logs a 'completed in' line at debug, and provider-level lines repeat the same counts. That makes sync logs noisy but doesn't break anything.",
+    "file": "music_assistant/providers/zvuk_music/api_client.py",
+    "line": 107
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The annotated list plus extend() is needless churn compared with list(await ...). It is style only.",
+    "file": "music_assistant/providers/zvuk_music/provider.py",
+    "line": 559
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The description promises not to log URL query strings, not search text. Logging the search term at debug level is ordinary provider practice and leaks no credentials.",
+    "file": "music_assistant/providers/zvuk_music/provider.py",
+    "line": 143
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "raise_for_status isn't used, so ClientResponseError with its full URL isn't raised here. Connector and timeout errors don't carry the query string. The line is debug only.",
+    "file": "music_assistant/providers/zvuk_music/provider.py",
+    "line": 687
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The count is of stream records, not quality options. It only affects the wording of a debug log.",
+    "file": "music_assistant/providers/zvuk_music/provider.py",
+    "line": 895
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper sits above the public definitions. It is ordering only.",
+    "file": "music_assistant/providers/zvuk_music/api_client.py",
+    "line": 51
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @trudenboy! This moves the Zvuk Music provider to v1.8.15. It bumps `zvuk-music[async]` to 0.6.6, which sends the request URL as Referer and avoids the ServicePipe HTTP 418 responses. `connect()` now maps `BotDetectedError` to `ProviderUnavailableError`. The PR also adds debug logging across the provider, with tests for the redaction. The manifest and `requirements_all.txt` pin the same version.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The Zvuk Music v1.8.15 update fixes the HTTP 418 errors and maps bot detection at setup to a clear provider error. Only minor logging remarks remain, so it is almost ready."
+ },
+ "request_id": "server-9039-push-deb0a33f3c9d",
+ "seconds": 34.424690578999986,
+ "credits": 19.97916
+}
