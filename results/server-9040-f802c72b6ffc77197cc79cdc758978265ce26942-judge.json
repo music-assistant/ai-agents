@@ -1,0 +1,86 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f802c72b6ffc77197cc79cdc758978265ce26942",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Confirmed. `_track_by_recording_id` rejects a library row that has the ISRC but fails `recording_matches_track`. The provider copy it then finds is stored through `add_item_to_library`, and `_get_library_item_by_match` picks candidates by ISRC, so with about the same length that copy joins the rejected row and gives it the recording id. The edited test only passes because it sets duration=320. Counted as a problem, not critical: it needs a reused ISRC with a matching length, which is rare.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1347
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The top tracks listing is cached through `_cached_item_listing`, but a stale entry only matters until the cache expires. A cached external track still resolves to the stored row on play via `get_item_by_external_id`. Library tracks in the same listing already age the same way.",
+    "file": "music_assistant/controllers/music/media/artists.py",
+    "line": 803
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private-method docstring grew longer and keeps its parameter list, against the guidelines' docstring style.",
+    "file": "music_assistant/controllers/music/media/artists.py",
+    "line": 2561
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper's docstring has several lines and a parameter list.",
+    "file": "tests/controllers/player_queues/test_external_tracks.py",
+    "line": 433
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This keeps tracks found by their MusicBrainz recording id as database rows outside the library, the way #8966 does for albums. Artist top tracks now list a stored find in place of its recording while a copy is available, and discography and top tracks share one batch lookup. The approach is consistent with the album work and well tested. One path can still attach a recording to the wrong song.\n\n**Requested changes**\n\n1. [PROBLEM] A recording find can merge into a song the recording check just rejected. `_track_by_recording_id` turns down a library row that carries the ISRC but isn't the recording. The provider copy it finds is then stored with `add_item_to_library` (`music_assistant/controllers/music/media/base.py:1347`), and the library matcher joins on ISRC plus about the same length. So that rejected row gets the recording id and the new copy, and every later play of the recording loads the wrong song. The edited `test_library_track_of_another_name_is_not_taken_for_its_isrc` only passes because it now gives the other song `duration=320`, which hides this case. Please keep the original equal-length case in the test, and don't let a stored find join a row that fails `recording_matches_track`: create a new row instead.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 255,
+    "body": "[PROBLEM] With this, a recording find is stored through `add_item_to_library` (base.py:1347), and its ISRC-plus-length match can join the very row `_track_by_recording_id` rejected for being another song. That row then carries the recording id for good. The test change to `duration=320` in `test_library_track_of_another_name_is_not_taken_for_its_isrc` hides this. Please don't let the find join a row that fails `recording_matches_track`, and keep the equal-length test case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a recording find can merge into a song the ISRC check rejected, and an edited test hides it. Two docstring nits and a cache note are minor."
+ },
+ "request_id": "server-9040-issue-7765419979",
+ "seconds": 86.88447196099997,
+ "credits": 49.22182
+}
