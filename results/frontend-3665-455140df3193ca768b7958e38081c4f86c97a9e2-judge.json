@@ -1,0 +1,129 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "455140df3193ca768b7958e38081c4f86c97a9e2",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The long-press test only checks that the menu opens once. The x/y check moved to the right-click test, so nothing tests the touch coordinates any more.",
+    "file": "tests/components/ListviewItem.test.ts",
+    "line": 128
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The row has no role because the earlier review asked for that and accepted the fix: a button role would hide the nested checkbox, favourite, play and menu controls. The row is still focusable and opens on Enter and Space, and every action has its own labelled button. LiveSourceListItem has no nested controls, so it isn't an equivalent case.",
+    "file": "src/components/ListviewItem.vue",
+    "line": 5
+   },
+   {
+    "ids": [
+     "C2",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "ItemTitle is a flex div with no truncation, so long genre or alias names now wrap where the Vuetify title used ellipsis. Overlapping the buttons needs a single unbroken word wider than the row, which is unlikely for genre names, so the usual effect is a taller row.",
+    "file": "src/components/genre/GenreAliasManager.vue",
+    "line": 23
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Container.vue replaced and deleted with useContainer.ts and its test (#3073).",
+    "status": "not-applicable",
+    "evidence": "Done earlier in #3073, not part of this PR."
+   },
+   {
+    "requirement": "ListItem.vue replaced with ui/item and deleted with useListItem.ts and its test.",
+    "status": "met",
+    "evidence": "pr.diff deletes src/components/ListItem.vue, src/composables/useListItem.ts and tests/components/ListItem.test.ts; src/components/genre/GenreAliasManager.vue:10 and GenreExclusionManager.vue:15 now use Item."
+   },
+   {
+    "requirement": "Button.vue replaced with ui/button and deleted with useButton.ts and its test.",
+    "status": "met",
+    "evidence": "pr.diff deletes src/components/Button.vue, src/composables/useButton.ts and tests/composables/useButton.test.ts; no import is left (src/components/ui/button/index.ts:3 is the only Button export)."
+   },
+   {
+    "requirement": "Parents' CSS that targets the old classes (.v-list-item) is updated.",
+    "status": "met",
+    "evidence": "pr.diff removes .album-track-row :deep(.v-list-item__content) from src/components/ListviewItem.vue; the row keeps list-item-main (src/components/ListviewItem.vue:6)."
+   },
+   {
+    "requirement": "Done when the three components and their composables are deleted.",
+    "status": "met",
+    "evidence": "ListItem.vue, Button.vue, useListItem.ts and useButton.ts are deleted in pr.diff; Container was deleted in #3073."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "The list row had role=\"button\" while holding the checkbox, favourite, play and menu controls.",
+    "raised_by": [
+     "pullreview-6378860001",
+     "review-4952038356"
+    ],
+    "settled_by": [
+     "review-4952368364"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Promotable alias rows had role=\"button\" wrapping the promote and remove buttons.",
+    "raised_by": [
+     "pullreview-6378860001",
+     "review-4952038374"
+    ],
+    "settled_by": [
+     "review-4952368766"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The list-row subtitle no longer clamped to one line.",
+    "raised_by": [
+     "pullreview-6378860001",
+     "review-4952038381"
+    ],
+    "settled_by": [
+     "review-4952369124"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @dmoo500! This retires the last Vuetify `ListItem` and `Button` wrappers. Music lists, cards and the genre settings now use `ui/item` and `ui/button`, and the old components, composables and tests are deleted, which finishes backlog#372. The three points from the last review are fixed: the list row and the alias rows no longer have a button role, and the subtitle stays on one line again.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "Covers the remaining ListItem.vue and Button.vue parts of backlog#372, which completes that item.",
+    "draft": null
+   }
+  },
+  "summary": "A clean refactor that finishes backlog#372. The earlier points are fixed and only minor issues remain, so nothing more is requested."
+ },
+ "request_id": "frontend-3665-push-455140df3193",
+ "seconds": 69.26878309200004,
+ "credits": 36.40626
+}
