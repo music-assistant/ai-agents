@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "25b89ad93367b20b09ea607ccd7301e48e94f294",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The guard removed from _gate_installed is no longer needed: start() now runs _remove_shipped first, under the same lock, and _remove drops the domain from the state before it touches the files. So _gate_installed never sees a domain the server ships, even when deleting the files fails.",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 197
+  },
+  {
+   "fact": "remove_provider keeps its old behaviour. Its body moved unchanged into _remove, and loader.stop still skips a provider that is not tier COMMUNITY, so the built-in provider with the same domain keeps running while the catalog copy is removed at start.",
+   "file": "music_assistant/controllers/community_catalog/loader.py",
+   "line": 131
+  },
+  {
+   "fact": "Moved providers are not affected: _waiting_moves still leaves out taken domains, now through _taken_domains, which returns the same set of manifest domains as before.",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 399
+  },
+  {
+   "fact": "The NOT_FOR_THIS_VERSION verdict and its translations are still used by gate.evaluate and versions.update_at_start, so dropping one place that set it orphans nothing.",
+   "file": "music_assistant/controllers/community_catalog/versions.py",
+   "line": 139
+  }
+ ],
+ "unread": [],
+ "summary": "I found no problems. At start, catalog copies of providers that Music Assistant now ships are removed before gating, under the lock, and the Marketplace no longer lists them. The refactor keeps remove_provider's behaviour, no schema numbers change, and the new tests cover the removal at start and the Marketplace filter.",
+ "request_id": "server-9060-issue-7789032373",
+ "seconds": 88.226230585,
+ "credits": 39.05594
+}
