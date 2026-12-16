@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "96dc42675af008985d2b880ff6423e37159202ca",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 685,
+   "explanation": "`EventType.USER_UPDATED` has to exist in the pinned `music-assistant-models==1.1.264`. This PR doesn't change the pin, and the linked models PR suggests the enum value is new. If 1.1.264 lacks it, this check raises AttributeError for every event that reaches it, so event delivery to all clients breaks, and `update_active_user` fails as well. The installed models package isn't in the folder, so reading can't settle this.",
+   "fix": "Make sure the pinned models release includes USER_UPDATED, or bump the pin in pyproject.toml and requirements_all.txt in this PR."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "update_active_user only gains a signal_event call at its end. Its four callers in auth.py (update_user, update_user_preferences, the player filter update and remove_from_user_filters) don't use its result, so the only new effect is one USER_UPDATED event per call. The websocket filter sends it only to that user's own connections.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 667
+  },
+  {
+   "fact": "The new filter in handle_event only returns early for USER_UPDATED events, so other event types pass through as before.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 685
+  }
+ ],
+ "unread": [],
+ "summary": "A small, well-tested change that sends USER_UPDATED only to the user's own connections; no schema bump is needed for a new enum value. One open point: the pinned models release has to contain the new EventType value.",
+ "request_id": "server-9033-issue-7754052913",
+ "seconds": 44.487857477999995,
+ "credits": 21.67218
+}
