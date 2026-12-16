@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2e6e2d1998d1ed1718882bcb50de652216beb7ee",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/helpers/embedded.ts",
+   "line": 19,
+   "explanation": "The docstring for claimHomeAssistantMainWindow walks through how Home Assistant works inside, and the comment at Login.vue line 1983 says the same thing again. The guidelines ask for short docstrings that tell a caller what they need, and no comments that repeat a docstring.",
+   "fix": "Cut the docstring to one or two lines and drop the comment in Login.vue."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "releaseHomeAssistantMainWindow does nothing unless window.name is exactly 'ha-main-window', and nothing else in src/ reads or sets window.name. Running it on every app load changes nothing for other sessions.",
+   "file": "src/helpers/embedded.ts",
+   "line": 40
+  },
+  {
+   "fact": "isEmbedded is unchanged. The only new call that sets the name runs inside the frame just before the redirect to Home Assistant's sign-in page, so the other callers of isEmbedded and top-level sessions behave as before.",
+   "file": "src/views/Login.vue",
+   "line": 1985
+  }
+ ],
+ "unread": [],
+ "summary": "A small, well-scoped fix: inside a frame, the sign-in names the window 'ha-main-window' and clears the name when the app loads again. It comes with colocated tests. The only point is a minor one: the docstring is long and the comment in Login.vue repeats it.",
+ "request_id": "frontend-3662-push-2e6e2d1998d1",
+ "seconds": 38.549899537000016,
+ "credits": 17.05298
+}
