@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3f43fae944b68b5e9c74d727cf969b0b091f601d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/genre/GenreAliasManager.vue",
+   "line": 14,
+   "explanation": "The template repeats `canPromoteAlias(alias) && !operationInProgress` three times, for the class, the role and the tabindex. The repository standard asks for complex template expressions to move out of the template.",
+   "fix": "Add a helper such as `isAliasClickable(alias)` and bind the class, role and tabindex from it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Nothing in repo/ still imports `components/ListItem.vue`, `components/Button.vue`, `useListItem` or `useButton`, so deleting them leaves no caller behind.",
+   "file": "src/components/ListviewItem.vue",
+   "line": 335
+  },
+  {
+   "fact": "The old ListItem long-press handling is kept: ListviewItem now binds `useHoldToOpenMenu` itself, and a click swallowed in the capture phase never reaches `onClick`. A new test covers this.",
+   "file": "src/components/ListviewItem.vue",
+   "line": 581
+  },
+  {
+   "fact": "No parent stylesheet still targets the removed `.list-item-main` wrapper styles or the `btn-list`/`btn-icon` classes. The `.v-list-item__content` rules left in HomeWidgetRows.vue and MediaItemImages.vue target other `v-list-item` elements.",
+   "file": "src/components/HomeWidgetRows.vue",
+   "line": 1288
+  }
+ ],
+ "unread": [],
+ "summary": "A clean refactor that meets backlog#372 for ListItem and Button: the wrappers, their composables and their tests are deleted, and no importers remain. Long-press, context menu and keyboard activation still work. There is one minor point about a repeated template expression.",
+ "request_id": "frontend-3665-push-3f43fae944b6",
+ "seconds": 170.69907075700002,
+ "credits": 81.54362
+}
