@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f3ace6302b025f9885d449fad414f7dec4aa3cbc",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new early return only fires when extra_input_args holds `-readrate 0`. On dev the only providers that set -readrate (Spotify Connect, Apple Music live radio) pass `-readrate 1`, so every existing AUDIO_SOURCE is still wrapped in realtime_pcm_pacer as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5364
+  },
+  {
+   "fact": "get_media_stream adds its default `-readrate 1` only when the provider passed no -re or -readrate, so a provider's `-readrate 0` reaches ffmpeg unchanged and the ffmpeg pacing goes off together with the pacer.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4612
+  }
+ ],
+ "unread": [],
+ "summary": "This is a small, well-scoped opt-out: a provider that passes `-readrate 0` now skips realtime_pcm_pacer, and the silence keepalive stays in place. No current provider triggers it, the README and tests are updated, and no schema bump is needed. No findings.",
+ "request_id": "server-9046-push-f3ace6302b02",
+ "seconds": 34.101330098999995,
+ "credits": 17.86072
+}
