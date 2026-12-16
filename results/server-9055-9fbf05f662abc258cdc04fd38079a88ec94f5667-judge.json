@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Dockerfile.base still pulls python:*-slim-trixie from Docker Hub at lines 12, 111 and 180, and build-base-image.yml only logs in to ghcr.io. That workflow can still hit the rate limit, but this is outside the PR's stated scope, which is the BuildKit pull.",
+    "reason": "Dockerfile.base still pulls python:*-slim-trixie from Docker Hub at lines 12, 111 and 180, so a rate limit can still hit the base image workflow. The PR only sets out to fix the BuildKit pull, so this is a side note.",
     "file": "Dockerfile.base",
     "line": 12
    }
@@ -23,13 +23,13 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This makes every `setup-buildx` step in the release, development image and base image workflows pull BuildKit from `mirror.gcr.io` instead of Docker Hub, so a Docker Hub rate limit or auth error no longer stops image builds. All seven `setup-buildx-action` uses are covered and nothing else depends on these steps.\n\nIt looks good. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! Every `setup-buildx` step in the release, development image and base image workflows now pulls BuildKit from `mirror.gcr.io` instead of Docker Hub. Where a build sets `BUILDKIT_SYNTAX`, the Dockerfile frontend also comes from the mirror. The workflow tests are updated so they accept the `BUILDKIT_*` build arg. All seven `setup-buildx-action` uses are covered, and nothing else depends on these steps.\n\nIt looks good. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "",
-   "bugfix": true,
+   "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
@@ -39,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "A CI-only change that pulls BuildKit from a Docker Hub mirror. The only finding is minor and out of scope: the base Dockerfile still pulls Python images from Docker Hub."
+  "summary": "This CI-only change moves BuildKit pulls to a Docker Hub mirror. It has only one minor side note (the Python base images still come from Docker Hub), so no changes are requested."
  },
- "request_id": "server-9055-issue-7784935773",
- "seconds": 24.180171548000004,
- "credits": 14.75718
+ "request_id": "server-9055-push-9fbf05f662ab",
+ "seconds": 15.803809978000018,
+ "credits": 13.17238
 }
