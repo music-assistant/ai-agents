@@ -3,15 +3,20 @@
   "request_id": "support-7484-new-aa740eeacaa1",
   "issue": 7484,
   "attempt": 1,
-  "time": "2026-12-16T13:21:47Z",
-  "outcome": "posting",
+  "time": "2026-12-16T13:21:52Z",
+  "outcome": "held",
   "verdict": "LIKELY_CAUSE",
   "posted": [],
   "labels": {
-   "added": [],
+   "added": [
+    "needs-attention"
+   ],
    "removed": []
   },
   "summary": "Open Subsonic shows '(Unknown Album)' in titles; likely the parser treating Navidrome's '[Unknown Album]' as a version; asked for the getAlbum response to confirm",
-  "credits": 80.47008
+  "credits": 80.47008,
+  "draft": "Thanks for the clear report and the Home Assistant attributes, they make this easy to follow. This looks like the Open Subsonic provider reading Navidrome's placeholder album name as a version. When the server sends no separate album version, the provider runs the album name through Music Assistant's title and version parser. For a name like `[Unknown Album]`, that parser treats the bracketed part as a version, so the album gets an empty name and the track inherits \"Unknown Album\" as its version. That fits \"La belle vie (Unknown Album)\" with an empty `media_album_name`, but your diagnostics don't show what Navidrome actually sent for that album.\n\nCould you check the album response for one of the affected tracks?\n\n1. In Navidrome's web UI, open the track and note its album id. The address of the album page ends with it.\n2. In a browser, open `http://<navidrome-host>:4533/rest/getAlbum?id=<album-id>&u=<user>&p=<password>&v=1.16.1&c=test&f=json`\n3. Tell us whether `name` is `[Unknown Album]` and whether there is a `version` field and what it holds.\n\nPlease leave out your username and password when you paste anything here.",
+  "first_reply": "Thanks for the clear report and the Home Assistant attributes, they make this easy to follow. The code bears out what you describe. When the Open Subsonic server sends no separate album version, the provider runs the album name through Music Assistant's title and version parser. For a name like `[Unknown Album]`, that parser treats the bracketed part as a version because it contains the word \"album\". The album ends up with an empty name and the version \"Unknown Album\". The track then inherits that album version, so you see \"La belle vie (Unknown Album)\" while `media_album_name` stays empty. Local Files never goes through this Navidrome placeholder, so its titles stay clean.\n\nYour second observation also matches the code. In the library track sync, a song without an album id keeps the album of the song before it in the same page. We haven't seen that with the official Navidrome image, though.\n\nkhers, could you take a look at how the Open Subsonic provider handles Navidrome's unknown-album placeholder?",
+  "check_reason": "The revision correctly hedges the cause, but introduces unsafe instructions to put a password in a plain HTTP URL, exposing it to browser history and potentially logs or network observers. The Navidrome UI steps are also unverified for the installed version."
  }
 ]
