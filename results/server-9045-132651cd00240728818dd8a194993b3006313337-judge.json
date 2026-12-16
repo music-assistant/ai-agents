@@ -1,0 +1,57 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "132651cd00240728818dd8a194993b3006313337",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`_check_usable` runs before the send, so aggregate requests already in flight when the tenth refusal arrives each find the count at ten or more and log the warning again. It only happens with requests running at the same time and only adds log noise.",
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 460
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`_BARCODE.match` and `_ISRC.match` with `$` accept a trailing newline. The anchors were there before this PR and tags rarely end in a newline. Since a refusal now costs only that one item, this is a nice-to-have.",
+    "file": "music_assistant/controllers/provider_proxy/aggregate.py",
+    "line": 101
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This keeps the provider proxy's aggregates on when the proxy refuses a single aggregate query with a 400. MA now looks that one item up itself, and only ten refusals in a row, with no 200 between them, switch aggregates off until a restart. Barcodes and ISRCs written with digits from other scripts are now left out of the query, and the README matches the new behaviour. The change is small and has tests for a single refusal, a run of refusals and a 200 restarting the count.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two minor findings, both confirmed and neither blocking. There is no spec and nothing needs changing."
+ },
+ "request_id": "server-9045-issue-7766706431",
+ "seconds": 25.109638173000008,
+ "credits": 18.94268
+}
