@@ -1,0 +1,67 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "920a3532cdbffee8056c7f719ced6e6535eb6638",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 171,
+   "explanation": "`addToDraft` skips the edit queue and replaces `draft` without recording the version it returns in `updatedVersions`. If the user moves chapters and then clicks + in the library while a move is still in flight or queued, the queued update goes out on the old version. The server refuses it, the catch reloads the draft, and the user's moves are lost.",
+   "fix": "Chain the add onto `updates`, the same way `submit` does, and record `result.version` for that tonie."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 88,
+   "explanation": "A reload started by PROVIDER_EVENT while edits are pending can be answered after the queue has drained. Since `pendingUpdates` is then 0, the older server draft replaces the newer one. The next edit is then refused and the draft jumps back.",
+   "fix": "Before applying a fetched draft, skip it if its version is lower than the version of the draft already shown."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/creative-tonie/useTonieLibrary.ts",
+   "line": 136,
+   "explanation": "`ownSources` builds a new array on every PROVIDERS_UPDATED event, so the watch fires each time. It resets `parent`, which throws the user out of the album or playlist they are browsing whenever any provider changes.",
+   "fix": "Watch a stable key, such as `ownSources.value.join()`, or compare the old and new lists before resetting."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/creative-tonie/useTonieLibrary.ts",
+   "line": 86,
+   "explanation": "An artist's albums are fetched without a provider filter, so albums from streaming services show up with an add button. Adding them only gets the 'left out' warning.",
+   "fix": "Filter the children to the own-file sources, the same way the top-level listings are filtered."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/creative_tonie.ts",
+   "line": 91,
+   "explanation": "`fillPercent` is exported and tested but nothing in `src/` uses it.",
+   "fix": "Remove it and its test."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/router.ts",
+   "line": 292,
+   "explanation": "The router and `getMenuItems.ts` (line 225) repeat the literal \"creative_tonie\", even though `CREATIVE_TONIE_DOMAIN` exists. The standards ask for no magic strings.",
+   "fix": "Use `CREATIVE_TONIE_DOMAIN` in both places."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`getContextMenuItems` (used by ItemContextMenu.vue:533 and DetailHero.vue:258) now waits for `creativeTonieMenuItem`. That function returns undefined before sending any request when the media type isn't addable, the plugin isn't enabled or the user lacks library write. It also returns undefined when the fetch fails, so existing menus don't change while the plugin is off.",
+   "file": "src/composables/creative-tonie/creativeTonieMenuItem.ts",
+   "line": 29
+  },
+  {
+   "fact": "The new sidebar entry is gated on the plugin being enabled and on LIBRARY_WRITE. The only existing test change adds it to the expected order of plugin entries.",
+   "file": "src/components/navigation/utils/getMenuItems.ts",
+   "line": 224
+  }
+ ],
+ "unread": [],
+ "summary": "The three points from the last review are fixed. One problem is left: adding from the library bypasses the edit queue and can drop moves still in flight. The other points are minor.",
+ "request_id": "frontend-3661-push-920a3532cdbf",
+ "seconds": 883.601039602,
+ "credits": 268.97852
+}
