@@ -1,0 +1,88 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a6fa67ccd62721e7f705d860cd679f7449780bc1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The device's delay is only kept when `unsub_event_cb is None` or while the delay entry is reloading. `_refresh_player` runs after a pairing or trust change, when roles are recreated and the entry already exists. It calls `on_config_updated` with the client subscribed, so `_apply_static_delay` pushes the saved value. That can overwrite a delay another server set while the client was held elsewhere, which is the case this PR sets out to fix. Every later config save sends it again too.",
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 1817
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "This is the trade-off the PR chose on purpose. CALIBRATION.md documents it and the delay is logged by value, so this is optional.",
+    "file": "music_assistant/providers/sendspin/calibration_session.py",
+    "line": 733
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "README.md:101-102 still says every speaker is put back the way it was. CALIBRATION.md now explains the exception, so this is only a wording fix in the high-level summary.",
+    "file": "music_assistant/providers/sendspin/README.md",
+    "line": 101
+   },
+   {
+    "ids": [
+     "B3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring of the private `_own_static_delay` has a second paragraph. The team's style keeps private-method docstrings to one line.",
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 2976
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This makes a native Sendspin client keep its own output delay when it registers, following the Sendspin spec. Music Assistant now takes the delay the device reports instead of pushing the one it saved. Bridges keep the delay Music Assistant saved. After a Sendspin Sync session, a speaker that was away is logged rather than restored. The approach is clean and well tested. One path still pushes the saved delay to a native client.\n\n**Requested changes**\n\n1. [PROBLEM] In `on_config_updated` (`music_assistant/providers/sendspin/player.py:1817`), the device's delay is only kept on first attach (`unsub_event_cb is None`) or while the delay entry is reloading. `_refresh_player` (`provider.py:2236`) runs after a pairing or trust change, when roles are recreated, and calls `on_config_updated` with the client already subscribed. That pushes the saved delay over one the device kept, for example one another server set while it held the client. Any later config save sends it again. Gate the native push on an actual change of the delay setting, or on the role being new, rather than on whether the client is subscribed yet.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 1817,
+    "body": "[PROBLEM] This only keeps the device's delay on first attach or while the entry reloads. `_refresh_player` calls `on_config_updated` after a pairing or trust change, when roles are recreated and the client is already subscribed. So `_apply_static_delay` pushes the saved delay over one the device kept, for example one another server set. Unrelated config saves push it too. Consider sending a delay to a native client only when the delay setting itself changed.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The fix follows the Sendspin spec and is well tested. One problem remains: a pairing or trust refresh, or any later config save, still pushes the saved delay to a native client."
+ },
+ "request_id": "server-9048-issue-7767623059",
+ "seconds": 115.056711173,
+ "credits": 46.9518
+}
