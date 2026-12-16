@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bc4ddd1e21787f8e684fc40b7ccb0fbfde91cdaa",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 70,
+   "explanation": "The optimistic update copies the old `version`. If you press Alt+Down twice quickly, both requests go out with the same version, so the server rejects the second one as a conflict and `selectTonie` reloads. The second move is lost, and the first answer can briefly undo the optimistic state.",
+   "fix": "Send updates one at a time (await the one in flight, or queue them), or debounce reorders so each request carries the latest server version. Add a composable test for two quick moves."
+  },
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 734,
+   "explanation": "When the plugin is enabled, `getContextMenuItems` now waits for a `creative_tonie/tonies` round trip on every album, artist, playlist or track menu, and DetailHero builds this menu on every detail page. That slows every menu and page. From the frontend alone it's unclear whether the server answers from a cache or asks the Tonie Cloud.",
+   "fix": "Build the submenu from the tonies already held in `useCreativeTonies` (load them once, refresh on PROVIDER_EVENT), or open the view with a tonie picker instead of fetching on each menu open."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 97,
+   "explanation": "The tonie's name for the toast comes from `tonies`, which is empty until the view has loaded. Adding from the context menu before opening the view shows \"Added 3 track(s) to the draft of \" with no name.",
+   "fix": "Pass the name from the menu's list into `addToDraft`, or load the tonies first."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/creative-tonie/useTonieLibrary.ts",
+   "line": 114,
+   "explanation": "`loadMore` has no in-flight guard, so a double click fetches the same offset twice. The items are appended twice and the list gets duplicate `item.uri` keys.",
+   "fix": "Return early while a page is loading, and disable the button meanwhile."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/router.ts",
+   "line": 272,
+   "explanation": "This is the third copy of the wait-for-connection `beforeEnter` block (party, ai-radio, and now creative-tonies).",
+   "fix": "Pull it into a shared guard helper that takes the plugin domain."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/creative_tonie.ts",
+   "line": 91,
+   "explanation": "`fillPercent` is exported and tested but nothing in `src/` uses it.",
+   "fix": "Remove it and its test."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`creativeTonieMenuItem` returns undefined before sending any request unless the plugin is enabled, the user has library write access and every item is an album, artist, playlist or track. Menus for other items and setups work as before.",
+   "file": "src/composables/creative-tonie/creativeTonieMenuItem.ts",
+   "line": 31
+  },
+  {
+   "fact": "Both callers of `getContextMenuItems` already await it, so making it await one more call doesn't change their shape. Only the latency grows.",
+   "file": "src/components/details/DetailHero.vue",
+   "line": 258
+  },
+  {
+   "fact": "The existing context-menu tests that reach `getContextMenuItems` with albums or tracks already mock `store.enabledPlugins`, and the PR adds it to the one that lacked it.",
+   "file": "tests/layouts/ItemContextMenuHydration.test.ts",
+   "line": 27
+  }
+ ],
+ "unread": [],
+ "summary": "The view is well structured and follows the UI standards. Two problems should be fixed: quick reorders lose edits because each request reuses a stale draft version, and every media context menu and detail page now waits for a server round trip.",
+ "request_id": "frontend-3661-push-bc4ddd1e2178",
+ "seconds": 385.72967691599996,
+ "credits": 153.47242
+}
