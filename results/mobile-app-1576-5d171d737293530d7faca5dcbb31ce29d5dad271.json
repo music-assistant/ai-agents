@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "5d171d737293530d7faca5dcbb31ce29d5dad271",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+   "line": 167,
+   "explanation": "Saving compares the entire edited snapshot against the freshly fetched server layout, rather than applying only changes made during editing. If the web hides Albums while the phone edits Top tracks, Done silently re-enables Albums and can similarly overwrite an unrelated reorder."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+   "line": 342,
+   "explanation": "FetchArtistItemsUseCase already fetched every source to determine which options have items. Fetching a saved non-default source again means Albums and Singles & EPs can request the same provider listing three times on page load, even when one row is hidden. Retain and reuse the fetched results instead."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+   "line": 299,
+   "explanation": "Each release-type change calls MediaItemDataMediator.set, which switches the section to Loading. CategoryRow then removes the picker from composition, losing its remembered expanded state and closing the menu after every tick on a real network request."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+   "line": 63,
+   "explanation": "Row availability uses the original artist rather than the updated artist stored in current. When a provider artist becomes a library artist while the page is open, the reload still excludes library-only rows, unlike the previous loadSections implementation."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsScreen.kt",
+   "line": 1367,
+   "explanation": "Both discography rows now render the same title, including when the second row has no matching releases. The existing ArtistTest uses ItemPage.assertRowShown with onNodeWithText, which requires a unique match and fails when both headers are composed. Identify the rows individually in the test."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+   "line": 260,
+   "explanation": "The private libraryTrackFallback docstring spans multiple lines and explains implementation details. Reduce it to a single line describing the fallback."
+  }
+ ],
+ "request_id": "mobile-app-1576-push-5d171d737293",
+ "seconds": 32.23891048600001,
+ "credits": 71.50744
+}
