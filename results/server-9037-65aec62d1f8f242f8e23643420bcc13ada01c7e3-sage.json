@@ -1,0 +1,90 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "65aec62d1f8f242f8e23643420bcc13ada01c7e3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/websearch.py",
+   "line": 40,
+   "explanation": "The module keeps its own cache in a module-level `_CACHE` dict with its own TTL. That dict is never pruned, it is shared across every provider instance, and its key is only the query, so changing the SearXNG URL or max results still returns the old cached results.",
+   "principle": "External-API lookups go through MA's cache (`mass.cache` / `@use_cache`) with a TTL. Providers must never build their own cache layer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ai_radio/websearch.py",
+   "line": 168,
+   "explanation": "`fetch_results` creates and closes its own `aiohttp.ClientSession` when no session is passed. The only caller always passes `mass.http_session`, so this fallback is unused and goes against the shared-session rule. Make `session` a required argument.",
+   "principle": "Always reuse the shared global aiohttp session (`self.mass.http_session`). Never create a new ClientSession per request.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1817#discussion_r1903244819"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/websearch.py",
+   "line": 185,
+   "explanation": "`except Exception` swallows every error, including programming bugs, and turns it into `[]`. The weather lookup next to it catches only specific errors (`ClientError`, `TimeoutError`, `ValueError`, `MusicAssistantError`), and this code should do the same.",
+   "principle": "Catch specific, expected exception types. A broad or bare except hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/runtime.py",
+   "line": 952,
+   "explanation": "A second blanket `except Exception` wraps a call whose own docstring says it never raises. This can only hide bugs in `gather_search_block`. Remove it, or catch the specific failures that can actually happen.",
+   "principle": "Never silently swallow errors. Catch specific exception types rather than everything.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/runtime.py",
+   "line": 944,
+   "explanation": "`gather_search_block` is called without `songinfo_ctx`, so the artist-fact query in `build_queries` (`\"<artist> facts known for\"`) never runs in production. Artist-fact sections fall back to sending the first 200 characters of the whole resolved prompt as a search query. The feature described in the PR is only exercised by the unit tests.",
+   "principle": "Fix the real problem in the correct place. New functionality must actually work end to end, not just in isolated tests.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/ai_radio/test_websearch.py",
+   "line": null,
+   "explanation": "The tests load `websearch.py` through importlib and include a stdlib `__main__` runner, but nothing tests the runtime wiring. No test covers `_generate_text` adding the search block, or the config gating and fallback in `_gather_search_block`. This is how the unpassed `songinfo_ctx` went unnoticed.",
+   "principle": "Add or update tests under `tests/` for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/ai_radio/test_websearch.py",
+   "line": 315,
+   "explanation": "The custom standalone test runner and the importlib module loading add complexity the project's pytest setup doesn't need. Import the module normally and let pytest run it.",
+   "principle": "Prefer the simplest solution that works, and keep AI-assisted code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ai_radio/websearch.py",
+   "line": 76,
+   "explanation": "The multi-line docstrings start on the opening line and have no `:param:` entries. They also describe internals, such as the heuristic, the caching and the 'never raises' paths, instead of what a caller needs.",
+   "principle": "Use Sphinx-style docstrings with `:param:` and the summary on its own next line. Docstrings serve the caller rather than explaining internals.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ai_radio/constants.py",
+   "line": 95,
+   "explanation": "The same defaults are defined twice, here and as `DEFAULT_MAX_RESULTS`/`DEFAULT_TIMEOUT_SECONDS` in `websearch.py`, and only a comment keeps them in sync. `websearch.py` should import them from `.constants`.",
+   "principle": "Prefer the simplest solution that works, and avoid duplicated logic.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The PR description is a long essay with custom sections (Motivation, Design, Configuration surface, Degradation behaviour, Notes for reviewers) instead of the PR template's short description of what changed.",
+   "principle": "Keep the PR description short and specific, in your own words, and use the PR template as-is without adding extra sections.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+  }
+ ],
+ "request_id": "server-9037-push-65aec62d1f8f",
+ "seconds": 101.130554018,
+ "credits": 63.97154
+}
