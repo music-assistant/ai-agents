@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d61e1d96224a80f81f8cf7a202a0757c9bfc2d8a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `in_library_or_available` parameter defaults to False, and the filter only runs when it is set. Every existing caller of `get_library_items_by_external_id_batch` keeps its old results.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1281
+  },
+  {
+   "fact": "The recording check in `_confirm_library_candidate` only applies while `_RECORDING_BEING_STORED` is set, which happens only inside `_store_recording_find`. Library matching for syncs, `merge_recording_duplicates` and album work runs as before.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2148
+  },
+  {
+   "fact": "`_track_by_recording_id` is reached only through `get_item_by_external_id`. Its callers (`_get_external_item`, the share resolver and the queue's `look_up_external_track`) already handle a library row as the result, as they do for stored albums. The share resolver checks `item.available`, which a stored row with an available copy passes.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1347
+  },
+  {
+   "fact": "No `DB_SCHEMA_VERSION` or `API_SCHEMA_VERSION` change is needed: the PR adds no migration and no API command, and `schema.json` shows matching base and merged numbers.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 260
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The earlier point is fixed: a find for a recording no longer joins a row that fails `recording_matches_track`, through the `_RECORDING_BEING_STORED` check in `_confirm_library_candidate`, and the equal-length test case is back. The test edits that move cache tests to ISRC lookups match the new storage behavior and don't hide a regression.",
+ "request_id": "server-9040-issue-7789161239",
+ "seconds": 191.02025528499996,
+ "credits": 92.97644
+}
