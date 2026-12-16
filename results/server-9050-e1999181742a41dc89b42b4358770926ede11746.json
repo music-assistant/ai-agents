@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e1999181742a41dc89b42b4358770926ede11746",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 544,
+   "explanation": "A leader can report IDLE between tracks while the group remains formed during its idle grace period. Clearing the exclusions on that transient state lets the next track pull a deliberately removed speaker back in; reset them at an actual session boundary instead."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1159,
+   "explanation": "Dynamic groups skip a soundbar on its TV only during the current formation. Once the TV turns off, the next play_media call can sync it again, and a leader handover can add it even while the TV is still playing because _session_member_ids has no record of the exclusion."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1404,
+   "explanation": "The input check is bypassed when the group already has a leader, because _form_syncgroup reuses self.sync_leader directly. With Fake power control keeping a stopped group formed, a soundbar that switches to TV between plays will still receive the next playback instead of yielding to another member."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2302,
+   "explanation": "The debounce re-evaluates previously confirmed exclusions alongside newly departed members. If an intentionally removed speaker is offline when another member leaves, its exclusion is discarded and it will be automatically regrouped when it returns; keep pending departures separate from confirmed session exclusions."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/scenarios/test_grouping.py",
+   "line": 985,
+   "explanation": "Changing the shared fixture to simulate a network outage also changes the premise of the existing GROUP-72 and GROUP-75 tests, which describe device-side removal rather than a network failure. Split the fixture or update those scenarios and their assertions so they exercise the behavior they claim to prove."
+  }
+ ],
+ "request_id": "server-9050-issue-7770379108",
+ "seconds": 29.07111213399999,
+ "credits": 201.58904
+}
