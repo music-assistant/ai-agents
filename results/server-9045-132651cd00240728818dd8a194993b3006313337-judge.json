@@ -6,23 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`re.match` with `$` does accept a trailing newline. This was already true before the PR, and tag values with a trailing newline are rare. A trailing newline only costs that one item its aggregate, which the PR now handles cheaply.",
-    "file": "music_assistant/controllers/provider_proxy/aggregate.py",
-    "line": 28
+    "reason": "Once the count reaches ten, every aggregate request already in flight also takes the warning branch, because the count keeps rising past the limit and each check `< AGGREGATE_REFUSALS_TO_STOP` fails. Extra warnings are possible but harmless, and only happen under concurrency.",
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 461
    },
    {
     "ids": [
      "C1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The counter keeps rising past the threshold, so aggregate requests still in flight when the tenth refusal lands each reach the warning branch. The only result is a few extra log lines in a rare case.",
-    "file": "music_assistant/controllers/provider_proxy/controller.py",
-    "line": 460
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The `$` anchor was already there before this PR. Also, with this change a refused query only costs that one item its aggregate, so a tag with a stray trailing newline no longer does any real harm.",
+    "file": "music_assistant/controllers/provider_proxy/aggregate.py",
+    "line": 28
    }
   ],
   "spec": [],
@@ -33,13 +33,13 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This keeps the provider proxy's aggregates on when the proxy refuses one aggregate query with a 400. Music Assistant now looks that one item up itself. Only ten refusals in a row, with no 200 between them, switch aggregates off until a restart. Barcodes and ISRCs written with digits from other scripts are left out of the query, and the README matches the new behaviour. The change is small, focused and covered by tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This keeps the provider proxy's aggregates on when the proxy refuses one aggregate query with a 400. Music Assistant now looks that one item up itself. Only ten refusals in a row, with no 200 between them, switch aggregates off until a restart. Barcodes and ISRCs written with digits from other scripts are now left out of the query, and the README describes the new behaviour. The change is small and focused, and tests cover a single refusal, a run of refusals and a 200 that resets the count.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "",
-   "bugfix": true,
+   "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
@@ -49,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "Both findings hold up but are minor, so no changes are requested. The PR has no spec and needs no test on real hardware."
+  "summary": "A small maintenance change to how the provider proxy handles refused aggregate queries. Only a minor point came up, and nothing needs to change."
  },
- "request_id": "server-9045-issue-7768912920",
- "seconds": 23.257182677000003,
- "credits": 18.47704
+ "request_id": "server-9045-refresh-132651cd0024-2612161124",
+ "seconds": 25.819497365999993,
+ "credits": 19.50292
 }
