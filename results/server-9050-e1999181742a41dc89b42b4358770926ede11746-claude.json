@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e1999181742a41dc89b42b4358770926ede11746",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2312,
+   "explanation": "In a fixed group, a member counts as having dropped off the network only if it is already offline when the 2-second debounce ends. A provider that notices the drop later will have the member judged as having left by itself, so it stays out until the next play instead of coming back once it is back. The new test only covers a drop reported 0.5 s after the leader lets go.",
+   "fix": "When a member in `_left_member_ids` goes offline later, take it off the set, so it comes back as a member that dropped off the network."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All code changes are inside `music_assistant/providers/sync_group/`. Outside it the PR only adds entries to `controllers/players/SCENARIOS.md`, so no shared code changes behavior.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": null
+  },
+  {
+   "fact": "An announcement takes a member out while it holds the group's lock, so `_note_left_members`, which now also runs for fixed groups, returns early. A member taken out for an announcement is therefore not marked as having left by itself.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 209
+  }
+ ],
+ "unread": [],
+ "summary": "The change does what it says: fixed groups leave out members that left on their own and soundbars playing their TV until the next play, and it is tested and documented. One minor point: a network drop the provider notices late is treated as the member leaving on its own.",
+ "request_id": "server-9050-issue-7770379108",
+ "seconds": 160.79993566500002,
+ "credits": 68.34334
+}
