@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f768659bc3147acd3de515fb3b65123c24e7c37b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 624,
+   "explanation": "The final reorder assumes the last N chapters are exactly the uploads from this job. If someone adds a chapter in mytonies during the append loop, the subsequent replacement can silently delete a chapter; identify uploads by their file IDs and reject unexpected changes before replacing the list."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 619,
+   "explanation": "If one chapter is appended successfully and a later append or reorder fails, the refresh adds the successful chapter to the dirty draft while retaining its pending upload. Retrying the save duplicates that track; reconcile completed uploads with their draft entries before allowing a retry."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 537,
+   "explanation": "The worker preserves only entries with keys absent from its snapshot, so renames, removals and reordering accepted through update_draft while a save is queued or running are silently lost on success. Reject those edits during saving or reconcile them against the saved snapshot."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 280,
+   "explanation": "Discarding a draft resets its version counter, allowing an old view's version to match a newly created draft and overwrite subsequent edits. Keep the version monotonically increasing across discards."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 538,
+   "explanation": "Clearing the draft before awaiting the cloud refresh leaves it backed by the pre-save tonie if that refresh fails. The next get_draft then reconstructs obsolete chapters and omits successful uploads; use the confirmed post-save state or require a successful refresh before serving the draft again."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 265,
+   "explanation": "Building entries for an entire playlist synchronously performs random-key generation and image URL construction for every track without yielding to the event loop. Process the tracks cooperatively with asyncio.sleep(0) per item as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
+   "line": 102,
+   "explanation": "The plugin implements its external service client directly in the provider package, whereas the demo plugin requires a dedicated async library for external services. Extract the Tonie Cloud client into an async dependency declared in the manifest."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 577,
+   "explanation": "The private _save docstring describes the implementation in four steps rather than its caller-facing purpose. Keep it to one line and leave the workflow explanation in the README."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 633,
+   "explanation": "The private _current_tonie docstring includes implementation details and a parameter list; reduce it to a single line describing the conflict check."
+  }
+ ],
+ "request_id": "server-9047-push-f768659bc314",
+ "seconds": 25.78445515899999,
+ "credits": 42.3852
+}
