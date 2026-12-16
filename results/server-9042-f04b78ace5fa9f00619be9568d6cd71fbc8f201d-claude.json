@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f04b78ace5fa9f00619be9568d6cd71fbc8f201d",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Callers that iterate stderr until it ends (ffmpeg's log reader, smart fades, pulse_capture, airplay, spotify and others) don't depend on the old early EOF. `_readline` already blocked on the stream until EOF whenever a read started before the exit, so the old returncode check only cut off lines that were still buffered after the exit. Now every reader runs on to the real EOF of a pipe the reaped process has closed.",
+   "file": "music_assistant/helpers/process.py",
+   "line": 660
+  },
+  {
+   "fact": "An attached reader task that `close()` gives up on is cancelled, which releases the stderr lock. With no reader left on stderr, the reap then calls `communicate()` and drains it. So with `_stderr_left_to_reader` still True, a later `read_stderr()` gets EOF instead of hanging.",
+   "file": "music_assistant/helpers/process.py",
+   "line": 496
+  },
+  {
+   "fact": "`kill()` cancels the attached stderr reader before it reads the lock state. The new flag is only True when a caller's own reader still holds stderr, and that reader stops when the kill closes the pipe.",
+   "file": "music_assistant/helpers/process.py",
+   "line": 596
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. `read_stderr()` now uses the close flag the same way `read_stdout()` does, the reader-ownership flag is set the same way in `close()` and `kill()`, and both new tests would fail on the old code.",
+ "request_id": "server-9042-issue-7765929646",
+ "seconds": 108.970691412,
+ "credits": 41.72966
+}
