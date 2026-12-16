@@ -1,0 +1,114 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "42ca647b4b370e91d6970caf0675814f08b9c682",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "True: withRowsEdit compares each row in the edited snapshot with the latest saved layout and sets it again, so a change made on the web during the edit is undone. But it only happens when someone edits the rows on two devices during the same edit session, which is rare.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/RowsConfig.kt",
+    "line": 112
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When the saved account was removed, its service can't be looked up, so the row falls back to its default source. That is a reasonable outcome in a rare case.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistRowSources.kt",
+    "line": 40
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A failed fetch sets Error, and CategoryRow draws nothing for Error, the same as every other artist row. The picked types are saved, so reopening the page brings the row back. A failure only follows an occasional server or network error.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+    "line": 317
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "kotlinx.coroutines.flow.map is no longer used: the remaining .map calls are on DataState or on lists. It is cosmetic.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+    "line": 37
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Ticking a release type closes the type menu, because the row reloads into Loading.",
+    "raised_by": [
+     "pullreview-6364209295",
+     "review-4940236058"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A saved non-default source fetches a listing that was already fetched.",
+    "raised_by": [
+     "pullreview-6364209295",
+     "review-4940236070"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "availableRows and SourceRow read the constructor artist instead of the updated current artist.",
+    "raised_by": [
+     "pullreview-6366323905",
+     "review-4941999263"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The release type picker should take its ticks from the saved types, not from the loaded listing.",
+    "raised_by": [
+     "pullreview-6374133972",
+     "review-4948213831"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! This moves the artist page onto the server-shared `artist.rows` layout. It adds a Discover-style edit mode, saved row sources and per-row release types for the two discography rows, and it refactors the shared rows code. The points from the earlier reviews are all fixed now: the type menu stays open, fetched sources are reused, the available rows follow the updated artist, and the picker's ticks come from the saved types.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "Implements #1563 and #1564: server-decided artist rows with a Discover-style edit mode, saved row sources and per-row discography release types.",
+    "draft": null
+   }
+  },
+  "summary": "An XL feature PR for server-shared artist rows. All earlier points are fixed, and the only new findings are minor."
+ },
+ "request_id": "mobile-app-1576-push-42ca647b4b37",
+ "seconds": 152.944322962,
+ "credits": 70.1877
+}
