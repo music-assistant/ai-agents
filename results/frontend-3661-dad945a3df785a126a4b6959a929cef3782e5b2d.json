@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "dad945a3df785a126a4b6959a929cef3782e5b2d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 121,
+   "explanation": "Switching Tonies while multiple edits are queued silently drops every edit that has not started yet because the shared draft now belongs to another Tonie. Preserve the queue and version per Tonie, or finish pending edits before switching."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 190,
+   "explanation": "Save bypasses the edit queue, so clicking Save immediately after several reorder or tempo changes can upload an earlier draft than the one displayed. Wait for pending edits to succeed before starting the save, and prevent further edits while the save request is outstanding."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 181,
+   "explanation": "Both discard and save unconditionally replace the shared draft when their requests resolve. If the user selects another Tonie meanwhile, a slow response can put the previous Tonie's chapters under the newly selected Tonie's name, and subsequent edits target the wrong Tonie."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 82,
+   "explanation": "Checking only whether edits are currently pending does not reject a stale refresh that started before an edit and finishes after it succeeds. Such a provider-event response can overwrite the newer draft and version; track request generations or compare versions before applying it."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/creative-tonie/TonieDraftPanel.vue",
+   "line": 193,
+   "explanation": "The failure message is hidden whenever the draft is dirty, precisely when a failed save leaves unsaved changes to retry. The card only says \u201cfailed,\u201d so the user loses the server's explanation of what went wrong."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/creative_tonie.ts",
+   "line": 76,
+   "explanation": "The fitting-tempo calculation ignores the chapter limit even though draftFits checks it. An over-limit draft can therefore advertise \u201cFits at +6 %\u201d while applying that suggestion still leaves Save disabled."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/creative-tonie/useTonieLibrary.ts",
+   "line": 138,
+   "explanation": "Changing tabs while browsing an album, playlist or artist calls reload directly and again through the parent watcher when parent is cleared. The debounced search has the same issue, causing duplicate library requests whose first response is discarded."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/creative-tonie/TonieLibraryPanel.vue",
+   "line": 37,
+   "explanation": "A playlist can contain the same track more than once, so its URI is not a unique Vue key. Use an occurrence-specific key for playlist rows to avoid duplicate-key warnings and incorrect row reuse."
+  }
+ ],
+ "request_id": "frontend-3661-push-dad945a3df78",
+ "seconds": 32.648490687000006,
+ "credits": 44.56516
+}
