@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The comment explains a non-obvious choice: it keys on the close flag instead of the returncode, the same way read_stdout() does. It is short and does not just restate the condition.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment only names the design choice. A short note on why (buffered lines after exit) would help, but this is style only.",
     "file": "music_assistant/helpers/process.py",
     "line": 392
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "close() now carries a PLR0915 noqa. The cited earlier decision is not a rule in the shared memory, and the codebase has many such noqa comments, so this is a nice-to-have only.",
+    "reason": "close() gets a PLR0915 noqa where a small helper could carry the stderr bookkeeping. The cited PR comment is not a rule in memory-index.md, so this is judged on its own merits as a maintainability nit.",
     "file": "music_assistant/helpers/process.py",
     "line": 437
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comments in close() (line 454) and kill() (line 587) still say only stdout may be left to a reader, but the first call now also sets _stderr_left_to_reader.",
+    "reason": "The comments in close() (line 454) and kill() (line 587) still say only stdout may be left to a reader, but the first call now also sets _stderr_left_to_reader. The comments are out of date, but behaviour is not affected.",
     "file": "music_assistant/helpers/process.py",
     "line": 454
    }
@@ -38,7 +38,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "close() set the attached stderr reader flag only after several awaits, so the reader could hit EOF early. Set it right after _close_called and add a regression test.",
+    "point": "Set _stderr_left_to_reader before the first await in close(), so the attached reader doesn't hit EOF during the stdout drain, and add a regression test.",
     "raised_by": [
      "pullreview-6368400421",
      "review-4943666278"
@@ -56,7 +56,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This makes `read_stderr()` key on the close flag instead of the returncode, the same way `read_stdout()` does, so log lines still buffered after ffmpeg exits reach the reader and the ebur128 summary is no longer cut off. `close()` and `kill()` now record when they leave stderr to a reader. The attached reader is flagged before the first await. Tests cover the buffered tail, EOF after close, and reading through the stdout drain.\n\nThis looks good, and a maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! This makes `read_stderr()` key on the close flag instead of the returncode, the same way `read_stdout()` does. Log lines still in the buffer after the process exits now reach the reader, so the ffmpeg ebur128 summary is no longer cut off. `close()` and `kill()` record when they leave stderr to a reader, and the attached reader is flagged before the first await. New tests cover the buffered tail, EOF after close and reading through the stdout drain.\n\nThis looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -72,9 +72,9 @@
     "draft": null
    }
   },
-  "summary": "A sound fix for stderr lines lost after a process exits. The earlier ordering gap is fixed and only minor comment and noqa nits remain."
+  "summary": "All three findings are confirmed but minor. The earlier ordering issue is fixed, and there are no requested changes."
  },
- "request_id": "server-9042-issue-7766598728",
- "seconds": 38.211523718000024,
- "credits": 28.16302
+ "request_id": "server-9042-refresh-320871019e31-2612161006",
+ "seconds": 24.738625434,
+ "credits": 17.42172
 }
