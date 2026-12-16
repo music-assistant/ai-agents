@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3f43fae944b68b5e9c74d727cf969b0b091f601d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/ListviewItem.vue",
+   "line": 5,
+   "explanation": "The row is now `role=\"button\"` and wraps other controls: the selection checkbox, favourite, touch play and the new \u22ee menu button. ARIA treats a button's children as presentational, so screen readers may flatten the row and stop announcing those nested controls. The old `v-list-item` did not have this problem. Keep the row clickable without a button role, or move the inner controls outside it.",
+   "principle": "Custom interactive elements must be accessible (role, tabindex, Enter/Space handlers), and they must not hide the controls inside them from assistive technology.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350635"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/genre/GenreAliasManager.vue",
+   "line": 19,
+   "explanation": "An alias row that can be promoted gets `role=\"button\"` but still contains the promote and remove `Button`s. Those nested controls can drop out of the accessibility tree, the same way as in the ListviewItem row.",
+   "principle": "Custom interactive elements must be accessible (role, tabindex, Enter/Space handlers), and they must not hide the controls inside them from assistive technology.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350635"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/genre/GenreAliasManager.vue",
+   "line": 14,
+   "explanation": "The template repeats `canPromoteAlias(alias) && !operationInProgress` four times (class, role, tabindex and through the click handler). One helper such as `isAliasClickable(alias)` would make it easier to read and harder to let the copies drift apart.",
+   "principle": "No magic numbers or strings; move complex template expressions out of the template (CLAUDE.md, Code).",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/genre/GenreExclusionManager.vue",
+   "line": 25,
+   "explanation": "This prepend block was rewritten for the new `Item` but still uses a static inline `style=\"width: 30px; margin\u2026; display: flex\u2026\"`. Tailwind utilities (`flex w-[30px] mx-2.5 items-center`) can express all of it.",
+   "principle": "Style with Tailwind utility classes first; avoid `style=\"\"` except for dynamic values.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/ListviewItem.test.ts",
+   "line": 91,
+   "explanation": "This test used to check that a long-press opens the menu at the touch coordinates. It now fires a `contextmenu` mouse event instead. The new long-press test only checks that the menu was called, so nothing covers the touch-position path (`getEventPosition` on a TouchEvent through `v-hold`) any more.",
+   "principle": "Changed tests are a warning sign: when a PR edits an existing test to fit new behaviour, check that coverage of the old behaviour isn't lost.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  }
+ ],
+ "request_id": "frontend-3665-push-3f43fae944b6",
+ "seconds": 325.22221984600003,
+ "credits": 126.4256
+}
