@@ -12,19 +12,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private `_own_static_delay` has a multi-line docstring. The team's style keeps private-method docstrings to one line.",
+    "reason": "The private `_own_static_delay` has a docstring longer than one line. The guidelines count that as a minor style point.",
     "file": "music_assistant/providers/sendspin/player.py",
-    "line": 2952
+    "line": 2979
    },
    {
     "ids": [
      "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A client that disconnects is unregistered, and `_handle_client_added` builds a new SendspinPlayer when it reconnects, so `_agreed_static_delay` starts at None and the client's own delay is taken. Only the hello-update path reuses the old object. There it would push the delay the session took off, which is just the restore the session meant to do, so nothing is lost.",
-    "file": "music_assistant/providers/sendspin/provider.py",
-    "line": 2393
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only happens when a native client drops mid-session and its player object is reused within aiosendspin's cleanup delay. A reconnect after that delay creates a new player with `_agreed_static_delay` None, which takes the reported delay. Even in the narrow case, the later push puts back the delay the speaker had before calibration, which is the user's own value. At worst the config shows a stale delay for a while, which is not a bug that blocks merge.",
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 1822
    },
    {
     "ids": [
@@ -32,9 +32,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "CALIBRATION.md was updated in this PR. Only the one-line overview in README.md ('puts every speaker back the way it was') is now a bit loose, and it already skipped the browser-tab case before this PR.",
+    "reason": "The README section is a short summary that points to CALIBRATION.md for the design. The PR updated CALIBRATION.md (lines 168-186) to describe a native speaker coming back at zero with its delay logged.",
     "file": "music_assistant/providers/sendspin/README.md",
-    "line": 101
+    "line": 102
    },
    {
     "ids": [
@@ -42,7 +42,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A bridge always takes the first branch of `on_config_updated`, so this test adds little. The late-entry path itself is covered in test_static_delay.py (test_a_player_that_accepts_a_delay_late_reads_what_its_device_reported). Making the test stronger is a nice-to-have.",
+    "reason": "For a bridge, `_own_static_delay` returns None, so `on_config_updated` always applies the saved delay however late the entry loads. The test overlaps with the bridge registration test but hides no untested branch.",
     "file": "tests/providers/sendspin/test_output_delay.py",
     "line": 193
    }
@@ -50,12 +50,13 @@
   "spec": [],
   "human_points": [
    {
-    "point": "on_config_updated pushed the saved delay to a native client after a pairing or trust change, or after an unrelated config save. Send it only when the delay setting itself changed.",
+    "point": "on_config_updated still pushed the saved delay to an already-subscribed native client after a pairing or trust change, or after an unrelated config save.",
     "raised_by": [
      "pullreview-6369528086"
     ],
     "settled_by": [
-     "issue-7768056892"
+     "issue-7768056892",
+     "issue-7768143388"
     ],
     "status": "addressed"
    }
@@ -63,12 +64,13 @@
   "hardware": {
    "needed": true,
    "evidence": [
+    "issue-7768143677",
     "body"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This makes a native Sendspin client keep the output delay it reports when it registers, as the Sendspin spec asks. Music Assistant now sends a delay only when the user changes it. Bridges still get the delay Music Assistant saved. After a Sendspin Sync session, a native speaker that was away is logged rather than restored.\n\nThis review covers the PR as of 083cecd. The earlier requested change is fixed: a pairing, a trust change or a save of another setting no longer pushes the saved delay over the one the speaker kept, because the push now depends on whether the delay setting itself changed since the speaker and Music Assistant last agreed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! When a native Sendspin client registers, Music Assistant now keeps the output delay the client reports, as the Sendspin spec asks. It sends a delay only when the user changes it. Bridges still get the delay Music Assistant saved. After a Sendspin Sync session, a native speaker that was away comes back at zero and its old delay is logged. The new gate on `_agreed_static_delay` is clean, and the tests cover registration, bridges, user edits and config reloads.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -84,9 +86,9 @@
     "draft": null
    }
   },
-  "summary": "The earlier problem with re-sending the saved delay is fixed, and only minor style and doc points remain. This needs a test on a real Sendspin speaker."
+  "summary": "Nothing needs changing before merge. The four points left are minor: a two-line private docstring, a narrow stale-config case after a calibration restore, a short README summary and some overlap between tests."
  },
- "request_id": "server-9048-issue-7768057513",
- "seconds": 115.95200540500002,
- "credits": 58.79164
+ "request_id": "server-9048-issue-7768177626",
+ "seconds": 152.31475870100007,
+ "credits": 64.73066
 }
