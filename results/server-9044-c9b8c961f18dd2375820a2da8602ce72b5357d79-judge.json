@@ -6,29 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of the private _wait_for_buffer_drain has several lines, and the repo standards and guidelines ask for one line on private methods. This is style only.",
+    "reason": "The private method's docstring runs to several lines and describes when it is called. The team's guidelines treat a private-method docstring longer than one line as a minor point.",
     "file": "music_assistant/providers/sendspin/playback.py",
-    "line": 2840
+    "line": 2841
    }
   ],
   "spec": [],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7766651117"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This fixes the end of playback being cut off in Sendspin groups whose speakers have different output delays. At a natural end of stream, the server now waits until the speaker with the smallest output delay has handed all committed audio to its output, and only then ends the stream. The wait still stops when no player is taking audio, and new playback still cancels it. The new tests cover mixed delays, equal delays, a full buffer and cancellation.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Because this is a player provider, it still needs a check on a real Sendspin speaker group with mixed output delays. The lab run didn't include real speakers.",
+  "review": "Thanks @maximmaxim345! When playback ends on its own in a Sendspin group whose speakers have different output delays, the server now waits for the speaker with the smallest delay to hand over all committed audio before it ends the stream. The wait still ends when no player is taking audio, and new playback still cancels it. The new tests cover mixed delays, equal delays, a full buffer and cancellation. You've also confirmed a run on two real ESPHome Sendspin speakers with different output delays.\n\nThis looks good. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sendspin speaker",
+   "device": "Sendspin speaker group with mixed output delays",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -39,9 +41,9 @@
     "draft": null
    }
   },
-  "summary": "This is a clean bug fix for cut-off playback in Sendspin groups with mixed output delays. There is one minor docstring point, and it still needs a test on real speakers."
+  "summary": "The only finding is minor: a private method's docstring is longer than one line. A maintainer confirmed a run on real speakers, so the PR is almost ready."
  },
- "request_id": "server-9044-push-c9b8c961f18d",
- "seconds": 23.959131639999995,
- "credits": 15.59728
+ "request_id": "server-9044-issue-7766651581",
+ "seconds": 26.33264108999998,
+ "credits": 20.19892
 }
