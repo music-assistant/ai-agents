@@ -1,0 +1,69 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "65aec62d1f8f242f8e23643420bcc13ada01c7e3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/runtime.py",
+   "line": 944,
+   "explanation": "`gather_search_block` is called without `songinfo_ctx`, so the artist-fact query in websearch.py:97 is never built. For the preset `artist_fact` segment (allow mode), the query ends up being the first 200 characters of the resolved prompt, i.e. a full instruction sentence sent to SearXNG, which returns poor or unrelated results.",
+   "fix": "Pass the next track's songinfo through `_generate_text` (for example from the queue item attributes) as `songinfo_ctx`, or drop the unused artist branch."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/ai_radio/test_config.py",
+   "line": 50,
+   "explanation": "This test asserts the exact set of advanced config keys. The four new advanced `search_*` entries are not in that set, so the test no longer matches the config.",
+   "fix": "Add the four `search_*` keys to the expected set."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ai_radio/websearch.py",
+   "line": 40,
+   "explanation": "The module-level `_CACHE` is keyed only by query text and never pruned. Expired entries are dropped only when the same query comes back, so prompt-derived queries (one per song) pile up for as long as the server runs. Because the URL and `max_results` are not in the key, changing either setting can also return stale results.",
+   "fix": "Prune expired entries on write and include the URL and max_results in the key, or use the provider's cache."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ai_radio/websearch.py",
+   "line": 132,
+   "explanation": "The search language is hardcoded to `en` and the news query is always \"top world news today\", even when the host speaks another language or locale. Non-English stations get English, non-local headlines.",
+   "fix": "Pass the host language or `mass.metadata.locale` through to `fetch_results`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ai_radio/websearch.py",
+   "line": 168,
+   "explanation": "The fallback that creates a short-lived `ClientSession` is never used, because runtime always passes `mass.http_session`. It adds code paths to maintain for no benefit.",
+   "fix": "Make `session` required and remove the own-session branch."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ai_radio/runtime.py",
+   "line": 910,
+   "explanation": "The private method's docstring runs to several lines and starts on the opening line. The websearch.py docstrings explain internals and use no `:param:` fields, which goes against the repo's Sphinx docstring style.",
+   "fix": "Use a one-line docstring for the private method, and Sphinx-style docstrings with the first line on the next line for the public functions."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/ai_radio/test_websearch.py",
+   "line": 24,
+   "explanation": "The test loads the module through importlib and ships its own `__main__` runner instead of a normal import under pytest. It also does not cover the `_generate_text` wiring or the fallback to the plain hint.",
+   "fix": "Import `music_assistant.providers.ai_radio.websearch` directly, drop the custom runner, and add a test for the runtime fallback."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All changes are inside the ai_radio provider. The only caller of `_generate_text` is rendering.py, and with the search provider set to disabled by default it gets the same plain hint as before.",
+   "file": "music_assistant/providers/ai_radio/rendering.py",
+   "line": 455
+  }
+ ],
+ "unread": [],
+ "summary": "The opt-in SearXNG grounding is safe by default, but the artist-fact query is never built because runtime never passes songinfo. The config test's expected set of advanced keys also needs updating.",
+ "request_id": "server-9037-push-65aec62d1f8f",
+ "seconds": 118.829070317,
+ "credits": 51.3453
+}
