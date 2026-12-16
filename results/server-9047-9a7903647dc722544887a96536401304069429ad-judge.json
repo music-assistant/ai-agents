@@ -1,0 +1,263 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9a7903647dc722544887a96536401304069429ad",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "After a discard the rebuilt draft can reuse an old version number. But a stale edit at that version was based on the same cloud chapters the discard restores, and open views refetch on the signal, so little can be lost.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 297
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs a discard from another view while a playlist is still resolving. That is rare, and the user just sees no added tracks and adds them again.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 282
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "If `get_creative_tonie` fails after a successful `add_chapter`, the chapter never reaches `job.appended`. `_take_in_appended` skips it, and the next refresh adds it as an unseen chapter while its new entry stays, so a retry uploads it again. That is a duplicate chapter the user can remove, not data loss.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 698
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The window is a single reload. The only plausible effect is that a discard made during that reload gets the tracks added while saving back, which is an annoyance, not lost work.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 576
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only filters an existing list by an attribute, which takes microseconds even for thousands of tracks. The real per-track loop already yields with `asyncio.sleep(0)`.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 525
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Many in-tree providers keep a small aiohttp API client in their own folder (tidal, apple_music, musicbrainz `api_client.py`). The only library for this API is blocking, so a local async client is the established pattern.",
+    "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
+    "line": 102
+   },
+   {
+    "ids": [
+     "A7",
+     "B4",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several private methods have multi-line docstrings with parameter lists or numbered internals, which the review guidelines treat as a minor style point.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 709
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is the top-level handler of a long-running worker, and it logs the full traceback. Narrowing it would let an unexpected error kill the worker and leave every later save stuck in 'queued'.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 571
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The main user-facing errors already have translation keys. The rest are rare: the frontend bounds the tempo, version conflicts lead to a refetch, and save-failure texts are free-form job errors. It's a consistency gap, not broken behaviour.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 223
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`get_config` is only called from the tests.",
+    "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
+    "line": 134
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Saving must not delete chapters added elsewhere; compare with the chapter IDs the draft has seen.",
+    "raised_by": [
+     "review-4944364004"
+    ],
+    "settled_by": [
+     "issue-7769993105"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Skip the reload and the conversion watcher after a cancelled save.",
+    "raised_by": [
+     "review-4944364018"
+    ],
+    "settled_by": [
+     "issue-7769993105"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Open and close the upload file through asyncio.to_thread.",
+    "raised_by": [
+     "review-4944364028"
+    ],
+    "settled_by": [
+     "issue-7769993105"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add worker-level tests for _run_jobs.",
+    "raised_by": [
+     "review-4944364039"
+    ],
+    "settled_by": [
+     "issue-7769993105"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Link the frontend and documentation PRs.",
+    "raised_by": [
+     "review-4944364049"
+    ],
+    "settled_by": [
+     "issue-7769993105"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Export only from the calling user's usable music sources.",
+    "raised_by": [
+     "review-4946193707"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't empty the draft before the reload after a save.",
+    "raised_by": [
+     "review-4946193723"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Refuse draft edits while a save is queued or running.",
+    "raised_by": [
+     "review-4946193732"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Yield per track when adding a playlist or artist.",
+    "raised_by": [
+     "review-4946193740"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Add the 'saving' error text to strings.json.",
+    "raised_by": [
+     "review-4947672631"
+    ],
+    "settled_by": [
+     "issue-7775253635"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Find the appended chapters by comparing IDs, not by taking the last N.",
+    "raised_by": [
+     "review-4947672700"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Match already-appended chapters with their draft entries after a partial failure, so a retry doesn't upload twice.",
+    "raised_by": [
+     "review-4947672718"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep only new entries in 'later'.",
+    "raised_by": [
+     "review-4947672738"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @redeye86! This adds a Creative Tonie plugin. You edit a draft of a tonie's chapters, and saving exports your own files as MP3, uploads them to the Tonie Cloud and sets the chapters. The points from the earlier rounds are fixed. That includes finding the appended chapters by ID and carrying them into the draft after a failed save. One small gap is left in the append phase.\n\n**Requested changes**\n\n1. [PROBLEM] Sometimes `add_chapter` succeeds but the `get_creative_tonie` reload right after it fails (`music_assistant/providers/creative_tonie/provider.py:698`). The chapter is then never recorded in `job.appended`, so `_take_in_appended` can't match it. The next refresh adds it to the draft as an unseen chapter while its new entry stays, and saving again uploads the track a second time. Record the append before reloading, for example by its uploaded file ID, so the retry can match it.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 698,
+    "body": "[PROBLEM] If this reload fails after `add_chapter` succeeded, the new chapter never reaches `job.appended`. The next refresh adds it to the draft as an unseen chapter while its new entry stays, so a retry uploads the track again. Record the append before this reload (e.g. by its file ID) so `_take_in_appended` can match it.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The earlier points are all fixed. One problem is left: a reload failing right after an append can make a retry upload the same track twice."
+ },
+ "request_id": "server-9047-push-9a7903647dc7",
+ "seconds": 239.05861767,
+ "credits": 87.7806
+}
