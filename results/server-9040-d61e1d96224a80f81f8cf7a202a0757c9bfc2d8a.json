@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d61e1d96224a80f81f8cf7a202a0757c9bfc2d8a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2138,
+   "explanation": "A provider find is stored here and then stored again by `MediaControllerBase.get_item_by_external_id` because `MB_RECORDING` is now in `stored_external_id_types`. The second call deletes and reinserts the row's external IDs from a snapshot, so it can discard IDs added by a concurrent update; give the storage operation a single owner."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2149,
+   "explanation": "The recording check is bypassed when `_get_library_item_by_match` finds an existing provider mapping, since that path returns before calling `_confirm_library_candidate`. If a provider track was previously merged into another song through a reused ISRC, this lookup permanently attaches the recording ID to that wrong song; validate the mapped row before updating it too."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 2605,
+   "explanation": "The public `top_tracks` endpoint caches the assembled listing, so this substitution only runs on a cache miss. After a recording is stored or its last copy becomes unavailable, the cached listing continues returning the old external placeholder or stale library row; refresh the substitutions on cached reads or invalidate the affected listing, and test through `top_tracks`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2129,
+   "explanation": "The new private `_store_recording_find` method has a multiline docstring and parameter list; use a one-line docstring for this private helper."
+  }
+ ],
+ "request_id": "server-9040-issue-7789161239",
+ "seconds": 31.618766197000014,
+ "credits": 204.45312
+}
