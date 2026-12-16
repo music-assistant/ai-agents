@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f768659bc3147acd3de515fb3b65123c24e7c37b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 538,
+   "explanation": "Say a save succeeds while tracks were added to the draft, and the reload after it fails. The draft has already been emptied, so line 549 makes it a dirty draft that holds only the added tracks. The tonie's old chapters are still in `known_ids`, so the next `_sync_draft` never adds them back, and the next save passes `_current_tonie` and sends a PATCH that deletes them from the tonie.",
+   "fix": "Empty the draft only after `_refresh_tonies()` succeeds. Until then, keep the job's entries as they are and add `later` after them."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 577,
+   "explanation": "Private methods such as `_save` and `_current_tonie` have docstrings of several lines, and `_current_tonie` also lists its parameter. The guidelines ask for one-line docstrings on private methods, with no parameter lists.",
+   "fix": "Cut them to one line and move the step list into an inline comment or the README."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Outside the new provider folder and its tests, the PR only adds `provider.creative_tonie.*` keys to the English translations. No existing behavior or caller changes.",
+   "file": "music_assistant/translations/en.json",
+   "line": 1612
+  }
+ ],
+ "unread": [],
+ "summary": "The draft and save design is clear, and all earlier review points are fixed: the save checks for unseen chapters, there are worker-level tests, and the frontend and documentation PRs are linked. One problem remains: a reload that fails after a successful save can leave a draft whose next save deletes the tonie's existing chapters.",
+ "request_id": "server-9047-push-f768659bc314",
+ "seconds": 461.318692833,
+ "credits": 168.90102
+}
