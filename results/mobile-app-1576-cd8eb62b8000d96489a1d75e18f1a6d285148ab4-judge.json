@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The picker's ticks come from the loaded listing's types, and the listing only updates after the fetch succeeds. The saved preference changes at once, so on a slow or failed fetch the menu shows the old ticks. A second tap on a type that looks unticked then removes it again.",
+    "reason": "Already raised on this head and still unfixed: the picker reads types from the loaded listing, which only updates on a successful fetch, while the saved types change at once.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsScreen.kt",
     "line": 1298
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "withRowsEdit only writes rows whose edited visibility differs from the server value. A stale row only comes back when the web changes that row during the mobile edit session, which is a narrow race. Discover's saveHomeRows works the same way.",
+    "reason": "withRowsEdit diffs the local edit against the fresh server value, so a row hidden on the web during a mobile edit session can be shown again. This needs the same user editing on two clients at the same moment, which is rare; it is not broken functionality.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/RowsConfig.kt",
     "line": 108
    },
@@ -30,29 +30,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Reset sets pending first, so newly visible rows load once with the old settings and again after the write. Reset is a rare user action and this is a handful of extra requests, not a catalogue walk.",
+    "reason": "Setting pending before the reset write does trigger loads with the old types, and loaded.clear() then reloads. That is a fixed handful of duplicate requests on a rare one-off user action, not a catalogue walk.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
     "line": 182
-   },
-   {
-    "ids": [
-     "A1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "muted = item.isExternalItem grays every external item, including ones the server can still play. The docstring says this matches the web, so it is a cosmetic point at most.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/MediaItems.kt",
-    "line": 152
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The muted artwork is tied to the new discography rows, which list external releases, and the PR describes refactoring the shared places. It is part of this feature, not an unrelated change.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/MediaItems.kt",
-    "line": 152
    },
    {
     "ids": [
@@ -60,36 +40,59 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private updateAll sits between public methods. The team's guidelines count method ordering as a minor style point.",
+    "reason": "The private updateAll sits between public methods, which the review guidelines flag as minor.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/UserPreferences.kt",
     "line": 118
+   },
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "External items have no provider mappings, so they can't play (Album.isPlayable is !isExternalItem). They were already dimmed as unplayable before this PR. The gray artwork only changes how the same items look, and it goes with showing external releases in the new discography rows, as documented in the PR.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/items/Album.kt",
+    "line": 40
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Ticking a release type closes the type menu because the row reloads to Loading.",
+    "point": "Ticking a release type closed the type menu because the row went to Loading.",
     "raised_by": [
+     "pullreview-6364209295",
      "review-4940236058"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A saved non-default source refetches a listing that was already fetched.",
+    "point": "A saved non-default source refetched a listing that had just been fetched.",
     "raised_by": [
+     "pullreview-6364209295",
      "review-4940236070"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "availableRows and SourceRow read the constructor artist instead of the updated current artist.",
+    "point": "availableRows and SourceRow read the constructor artist instead of the updated one.",
     "raised_by": [
+     "pullreview-6366323905",
      "review-4941999263"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "The release type picker takes its ticks from the loaded listing instead of the saved types.",
+    "raised_by": [
+     "pullreview-6374133972",
+     "review-4948213831"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -97,16 +100,9 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @formatBCE! This moves the artist page onto the server-shared `artist.rows` layout. It adds a Discover-style edit mode, saved row sources and per-row release types for the discography rows, and it refactors the shared rows code. All earlier points are now fixed. The type menu stays open while new types load, a saved source reuses the items already fetched, and the available rows now follow the updated artist. One behaviour issue is left in the release type picker.\n\n**Requested changes**\n\n1. [PROBLEM] The release type picker takes its ticks from the loaded listing (`ItemDetailsScreen.kt:1298`), which only changes once the discography fetch succeeds (`ArtistDetailsViewModel.kt:311`). The saved types change at once. So on a slow or failed fetch, a type the user just ticked still looks unticked, and the old sole type stays disabled. Tapping that type again unticks it. Take the ticks from the saved discography types instead.",
-  "inline": [
-   {
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsScreen.kt",
-    "line": 1298,
-    "body": "[PROBLEM] These ticks only update after the discography fetch succeeds, but the saved types change at once. On a slow or failed fetch, a type the user just ticked still looks unticked, and tapping it again unticks it. Take the ticks from the saved discography types (`row.discographyTypes(...)`) instead of the loaded listing.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @formatBCE! This moves the artist page onto the server-shared `artist.rows` layout. It adds a Discover-style edit mode, saved row sources and per-row release types for the discography rows, and it refactors the shared rows code for both pages. The earlier points about the type menu closing, the duplicate source fetch and the available rows following the updated artist are all fixed. One point from the last review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] The release type picker still takes its ticks from the loaded listing (`ItemDetailsScreen.kt:1298`), which only changes once the discography fetch succeeds. On a slow or failed fetch, a type the user just ticked still looks unticked. Take the ticks from the saved discography types instead.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -115,15 +111,15 @@
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "new",
+    "fit": "unsure",
     "items": [],
-    "covers": "Server-shared artist page rows with an edit mode, saved row sources and per-row discography release types (linked #1563 and #1564).",
+    "covers": "Closes mobile-app issues #1563 and #1564: server-shared artist rows and Discover-style editing of the artist page.",
     "draft": null
    }
   },
-  "summary": "The earlier points are fixed. One problem is left: the release type picker shows stale ticks until the discography fetch succeeds."
+  "summary": "The earlier points are fixed and the new findings are minor or rejected. The release type picker point from the last review is still open."
  },
- "request_id": "mobile-app-1576-push-cd8eb62b8000",
- "seconds": 154.81461746000002,
- "credits": 65.57888
+ "request_id": "mobile-app-1576-refresh-cd8eb62b8000-2612161520",
+ "seconds": 110.14849711000001,
+ "credits": 58.5844
 }
