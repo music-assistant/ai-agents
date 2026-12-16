@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "920a3532cdbffee8056c7f719ced6e6535eb6638",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/helpers/creative_tonie.ts",
+   "line": 11,
+   "explanation": "`OWN_FILE_DOMAINS` writes out \"filesystem_local\" again, though `src/helpers/provider_domain.ts` already exports it as `LOCAL_FILES_DOMAIN`. Building the list from the existing constant keeps one place that names the Local files domain.",
+   "principle": "Prefer reusing existing shared helpers over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/creative_tonie.ts",
+   "line": 91,
+   "explanation": "`fillPercent` is exported and tested, but nothing in the app calls it (CapacityBar works out its own percentage). It is speculative code that should be removed.",
+   "principle": "Prefer not introducing an abstraction for logic with no real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/creative-tonie/useTonieLibrary.ts",
+   "line": 79,
+   "explanation": "The panel promises \"Only your own music files\", but the Playlists tab lists every library playlist unfiltered, and opening an artist or playlist (lines 85-92) lists streaming-service albums and tracks too. These show an Add button, and the server then drops them as \"skipped\". Filter them out, or disable adding for them, so the UI doesn't offer actions that silently do nothing.",
+   "principle": "Guard UI actions against missing or invalid state; keep new UI behaviour consistent with what it tells the user.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/composables/creative-tonie/useTonieLibrary.test.ts",
+   "line": 25,
+   "explanation": "The tests build fake albums, media items and draft entries by hand with `as` casts (also in creativeTonieMenuItem.test.ts). The typed factories in `tests/fixtures/` (album.ts, track.ts, \u2026) exist for this.",
+   "principle": "Reuse the typed factories in tests/fixtures/ instead of hand-rolling mock objects (repository CLAUDE.md, Testing).",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/main/CLAUDE.md"
+  }
+ ],
+ "request_id": "frontend-3661-push-920a3532cdbf",
+ "seconds": 384.835733552,
+ "credits": 158.55592
+}
