@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a6fa67ccd62721e7f705d860cd679f7449780bc1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/calibration_session.py",
+   "line": 733,
+   "explanation": "A native speaker that is away when a Sendspin Sync session ends now comes back with the zero the calibration wrote. Its earlier delay only shows up in a log warning, so most users will just hear a speaker that is out of sync. The session wrote that zero itself, so sending the owed delay once when the speaker registers again would still count as a delay the user's action changed.",
+   "fix": "Keep the owed delay for a native client, send it once when the client registers again, then drop it. Or accept the trade-off and keep it documented as it is now."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PR only changes files under music_assistant/providers/sendspin and tests/. No shared code changes. Bridges keep their old behaviour because _own_static_delay returns None when underlying_protocol_id is set, so on_config_updated still calls _apply_static_delay for them.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2981
+  }
+ ],
+ "unread": [],
+ "summary": "The change is small and matches the Sendspin spec: a native client's reported delay now wins when it registers, and bridges and delays the user sets are still sent. One minor point: a speaker that was away when a calibration session ended comes back at zero.",
+ "request_id": "server-9048-issue-7767623059",
+ "seconds": 95.07903451000001,
+ "credits": 45.3344
+}
