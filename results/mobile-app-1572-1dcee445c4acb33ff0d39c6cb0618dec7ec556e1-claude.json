@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1dcee445c4acb33ff0d39c6cb0618dec7ec556e1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 233,
+   "explanation": "The KDoc of `chapterPlayback` says it tracks \"the open audiobook\", but it also covers podcast episodes with chapters.",
+   "fix": "Say \"audiobook or podcast episode\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`PlayMediaSupport` gained a required `startPosition` field. Every construction site in repo/ passes it: NONE, ALL, `playMediaSupport()` and the test in AudioSourceMappingTest.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/server/PlayMediaSupport.kt",
+   "line": 48
+  },
+  {
+   "fact": "The new abstract members of `ItemDetailsMainDataSource` are implemented by its only two implementers, MainDataSource and FakeItemDetailsMainDataSource.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 189
+  },
+  {
+   "fact": "`onChapterClick` now takes a `Chapter` instead of an `Int`. Its only caller passes the method reference from ItemDetailsScreen.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsScreen.kt",
+   "line": 224
+  },
+  {
+   "fact": "The queue now lists podcast chapters too. Its chapter tap seeks to `chapter.start` on the player, which works for any item, so it doesn't depend on the `start_position` gate.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayersPager.kt",
+   "line": 829
+  },
+  {
+   "fact": "`startPosition` is a new optional argument of `Request.Library.play` and defaults to null. It is only sent when set, so existing callers send the same request as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
+   "line": 1126
+  }
+ ],
+ "unread": [],
+ "summary": "Only one minor point: a KDoc that names audiobooks only. The `start_position` gate, the English-only strings and the maintainer's requested changes are all in the current code.",
+ "request_id": "mobile-app-1572-push-1dcee445c4ac",
+ "seconds": 82.22834747899999,
+ "credits": 62.43998
+}
