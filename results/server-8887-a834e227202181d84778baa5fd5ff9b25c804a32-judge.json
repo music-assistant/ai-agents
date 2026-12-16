@@ -6,41 +6,41 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Only a rare layout is affected: an album with files in the album folder itself and in disc folders. There, an earlier no-release outcome for the parent alone (question set, folder in without_album) is not settled again until a file changes. Behaviour is the same as before the PR, so nothing regresses; the album just isn't picked up at once.",
+    "reason": "Only a rare layout (files in the album folder and in a disc folder) with an outcome already stored for the album folder's own files is affected. The album keeps exactly what it had before the PR, and the next change to any of its files, or reading all files again, reaches _kept_release, where the new question's fingerprint no longer matches, so it is asked again. A missed improvement, not a regression.",
     "file": "music_assistant/providers/filesystem_local/missing_tags.py",
     "line": 857
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A Various Artists album with only one track on each disc folder isn't a realistic case. Files that are synced still go through fill_from_release, which counts the whole album through _unit.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The per-folder two-file check in _albums_of only matters for a Various Artists album with a single track on every disc, which is unusual. _settle_release applies the threshold to the combined album via _unit, so normal albums in disc folders are evaluated as one.",
     "file": "music_assistant/providers/filesystem_local/missing_tags.py",
     "line": 885
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Each item only costs an os.path.split and an anchored regex match. The comprehension has the same shape as the dirname comprehension that was already there, and the heavy loops below already yield with asyncio.sleep(0). It won't hold the loop for hundreds of milliseconds.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The comprehensions only split a path and match a short regex per folder, which costs microseconds per item. The same pattern was already there before the PR (the removed_folders and various_artists comprehensions), and the listings themselves are read cooperatively with asyncio.sleep(0).",
     "file": "music_assistant/providers/filesystem_local/missing_tags.py",
     "line": 840
    },
    {
     "ids": [
-     "B4"
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helpers _musicbrainz_pairs and _add_discs have multi-line docstrings with parameter lists, which the team's guidelines flag as minor.",
+    "reason": "The private test helpers _musicbrainz_pairs and _add_discs have multiline docstrings with parameter lists, which the guidelines flag as minor.",
     "file": "tests/providers/filesystem_local/test_folder_release.py",
     "line": 190
    }
@@ -53,7 +53,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR makes the local files provider look up an album folder and its disc folders (`CD1`, `Disc 2` and similar) on MusicBrainz as one album. A file without a disc number of its own takes the number from its disc folder. Albums without disc folders are asked the same question as before, so nothing is looked up again after the update. The shared change is one small helper, `disc_folder_number`, and tests cover the new behaviour, including an existing library with disc folders.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR makes the local files provider look up an album folder and its disc folders (`CD1`, `Disc 2` and similar) on MusicBrainz as one album. A file without a disc number of its own takes the number of its disc folder, so a title that appears on two discs is matched to the right one. Albums without disc folders are asked the same question as before, so nothing is looked up again after the update. The shared change is one small helper, `disc_folder_number`, and tests cover the new behaviour, including an existing library with disc folders.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,9 +69,9 @@
     "draft": null
    }
   },
-  "summary": "Only minor points remain after checking: a rare mixed album layout is not settled again at once, and two test helpers have long docstrings. Nothing needs to change."
+  "summary": "Clean enhancement to the local files provider: four findings checked, none needs a change before merge (three downgraded to minor, one confirmed minor)."
  },
- "request_id": "server-8887-issue-7788975422",
- "seconds": 151.788415917,
- "credits": 59.84924
+ "request_id": "server-8887-push-a834e2272021",
+ "seconds": 161.88382308099997,
+ "credits": 57.93182
 }
