@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f04b78ace5fa9f00619be9568d6cd71fbc8f201d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "close() sets _close_called at line 457 but only sets _stderr_left_to_reader at line 490. In between it can wait on the stdin feeder cancel, the stdin/stdout lock waits and the stdout drain. During those waits the attached ffmpeg log reader's next read_stderr() returns b\"\" and it stops, dropping the last lines. That is a regression from the old returncode check while the process is still running. The worst outcome is lost log lines on close, with no hang: the reap still calls communicate() to drain stderr. So it is a problem, not critical.",
+    "file": "music_assistant/helpers/process.py",
+    "line": 457
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @MarvinSchenkel! This makes `read_stderr()` key on the close flag instead of the returncode, the same way `read_stdout()` already does. Log lines still in the buffer after the process exits now reach the reader, so the ebur128 summary no longer gets cut off. It adds tests that match the stdout ones. The approach is sound, but one ordering gap in `close()` reopens the same kind of loss.\n\n**Requested changes**\n\n1. [PROBLEM] `close()` sets `_close_called` at `music_assistant/helpers/process.py:457`. It only marks stderr as left to the attached reader task at line 490, and there are awaits in between: the stdin feeder cancel, the stdin and stdout lock waits and the stdout drain. During those waits the ffmpeg log reader's next `read_stderr()` returns EOF and it quits, dropping the last lines. Before this PR the reader kept going until the process exited. Set `_stderr_left_to_reader = True` right after `_close_called = True` when `first_close` and `_stderr_reader_task` is set, before any await. Add a regression test for this ordering, for example with a stdin feeder or stdout drain still pending while stderr is written.",
+  "inline": [
+   {
+    "file": "music_assistant/helpers/process.py",
+    "line": 489,
+    "body": "[PROBLEM] This runs too late. `_close_called` is already True from line 457, and the stdin feeder cancel, the lock waits and the stdout drain above all yield. In that gap the attached reader's `read_stderr()` returns EOF and it drops the last lines. Set this flag right after `self._close_called = True`, before the first await.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: close() marks _close_called before it leaves stderr to the attached reader, so a reader can still get an early EOF and lose the last lines while close() is waiting. There is no spec."
+ },
+ "request_id": "server-9042-issue-7765929646",
+ "seconds": 69.12084210399999,
+ "credits": 31.37518
+}
