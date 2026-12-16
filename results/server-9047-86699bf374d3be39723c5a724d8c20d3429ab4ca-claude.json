@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "86699bf374d3be39723c5a724d8c20d3429ab4ca",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 609,
+   "explanation": "A save that fails partway leaves the draft with its tracks still marked new. Example: the third add_chapter call times out, or the final reorder fails. The chapters already appended stay on the tonie, so saving again uploads and appends them a second time.",
+   "fix": "When _save fails after the first add_chapter, reload the tonie and turn the new entries that were already appended into chapter entries, or drop them from the draft."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/manifest.json",
+   "line": 9,
+   "explanation": "The plugin has no UI of its own. Without the frontend view, which the PR says is still to come, the plugin can be set up but not used. The documentation URL points to a page that the promised docs PR has not created yet.",
+   "fix": "Link the frontend and documentation PRs before merge."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
+   "line": 159,
+   "explanation": "The upload file is opened with a blocking path.open on the event loop. The project standard puts blocking I/O in a thread.",
+   "fix": "Open the file with asyncio.to_thread, or read it into the payload in a thread."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 276,
+   "explanation": "A track whose duration is unknown is counted as 0 seconds. The capacity check in save_draft can then pass a draft that is too long, and the cloud rejects it only after the uploads.",
+   "fix": "Refuse or flag new entries with no known duration in the capacity check."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 563,
+   "explanation": "The docstring of the private _save method covers several lines and describes the steps inside it. The guidelines ask for one-line docstrings on private methods.",
+   "fix": "Use a one-line docstring and move the steps into an inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only shared file changed is translations/en.json, and the PR only adds new provider.creative_tonie.* keys. No existing key changes, and the new commands are used only by the bundled frontend, so no API_SCHEMA_VERSION bump is needed (https://github.com/music-assistant/server/pull/6816#discussion_r4235399158). Both DB_SCHEMA_VERSION constants are unchanged and the PR adds no migration.",
+   "file": "music_assistant/translations/en.json",
+   "line": 1612
+  }
+ ],
+ "unread": [],
+ "summary": "A new self-contained plugin that keeps streaming audio out, as the usage policy requires. A save that fails partway can put the same tracks on the tonie twice, and the frontend and docs PRs are still missing.",
+ "request_id": "server-9047-push-86699bf374d3",
+ "seconds": 336.38495252300004,
+ "credits": 119.65162
+}
