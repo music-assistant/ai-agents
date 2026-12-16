@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0649ac4eb40bb540b0fda58f06b976ac79e6a715",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/zvuk_music/api_client.py",
+   "line": 94,
+   "explanation": "The shared decorator now logs at ERROR every time it maps a BotDetectedError or API error, and then raises anyway. Callers that deliberately handle these errors as expected and log them at debug, such as `_get_editorial_playlists` and `get_track_metadata`, will still produce an ERROR line each time. Leave the logging to whoever handles the raised MA error, or log at debug here.",
+   "principle": "Don't spam the log: messages about expected or handled conditions belong at debug level, not info/error",
+   "citation_url": "https://github.com/music-assistant/server/pull/3127#discussion_r2985041231"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/zvuk_music/provider.py",
+   "line": 142,
+   "explanation": "The PR mixes the dependency bump that fixes HTTP 418 and the setup BotDetectedError mapping with roughly 300 lines of unrelated debug logging spread across search, browse, library sync, playlist editing, streams and images. Put the logging overhaul in its own PR.",
+   "principle": "MUST keep pull requests small and single-purpose; move unrelated changes into their own dedicated PR",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/zvuk_music/provider.py",
+   "line": 553,
+   "explanation": "The `browse` branches swap `return list(await ...)` for a pre-typed list plus `extend` only so they can log a count. That adds churn for no change in behaviour.",
+   "principle": "Prefer the simplest solution that works; avoid unneeded churn",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The description adds sections the template doesn't have ('What's new', 'Changed files', a per-file list). It reads as a long generated changelog rather than a short summary of the concrete fix.",
+   "principle": "MUST keep the PR description short, specific, in your own words, and use the PR template as-is without extra sections",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+  }
+ ],
+ "request_id": "server-9039-push-0649ac4eb40b",
+ "seconds": 92.5977329,
+ "credits": 65.78296
+}
