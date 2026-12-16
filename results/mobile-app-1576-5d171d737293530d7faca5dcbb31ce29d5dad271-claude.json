@@ -1,10 +1,54 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "5d171d737293530d7faca5dcbb31ce29d5dad271",
- "error": "timeout",
- "findings": [],
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+   "line": 299,
+   "explanation": "Each tick in the type menu reloads the discography row, and `MediaItemDataMediator.reload` sets it to Loading. The Loading branch of `CategoryRow` renders `actions = {}` and drops `headerActions`, so `DiscographyTypePicker` leaves composition, loses `expanded`, and the menu closes after every tick, though its docstring says it stays open.",
+   "fix": "Keep the current items while the new types load (for example, skip the Loading state on reload), or keep the picker composed in the Loading placeholder."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+   "line": 342,
+   "explanation": "`FetchArtistItemsUseCase.run` has already fetched every source, but `ArtistItems` keeps only the default's items, so a saved non-default source asks for the same listing again. With saved sources on both Albums and Singles & EPs, one provider listing can be requested three times when the page opens, even when one of those rows is hidden.",
+   "fix": "Return the fetched items for each option from the use case and reuse them here and in `select`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`Library.subItems` gets `albumTypes` with an empty default and sends it only when it isn't empty, so every other caller sends the same request as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
+   "line": 1261
+  },
+  {
+   "fact": "The early return of `CategoryRow` now also checks `emptyText`. That field defaults to null, so every row that doesn't set it hides when empty, as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/CategoryRow.kt",
+   "line": 464
+  },
+  {
+   "fact": "`update` now goes through `updateAll`. It writes nothing for a null result or an unchanged object, the same as the old check on a single key, so Discover, click actions and grouped players save as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/UserPreferences.kt",
+   "line": 111
+  },
+  {
+   "fact": "`MediaArtwork` gets `muted` with a false default and only the item overload sets it, so `AiRadioScreen` and the other direct callers draw as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/MediaItems.kt",
+   "line": 166
+  },
+  {
+   "fact": "Android Auto uses only `visibleHomeFolders` and `userPreferences.discoverRows`. Both keep their names and now take `RowsConfig`, and nothing in `repo/` still names `DiscoverRows`, `arrangeHomeRows`, `withHomeRowsEdit` or `editDiscoverRows`.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/auto/AutoLibrary.kt",
+   "line": 277
+  }
+ ],
+ "unread": [],
+ "summary": "The artist rows layout, row sources and release types follow the web and are well tested. Two problems remain: ticking a release type closes the type menu, and a saved non-default release source fetches the same listing again.",
  "request_id": "mobile-app-1576-push-5d171d737293",
- "seconds": 1200.0633927380002,
- "credits": null
+ "seconds": 145.33392977300002,
+ "credits": 103.60744
 }
