@@ -1,0 +1,258 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "920a3532cdbffee8056c7f719ced6e6535eb6638",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "addToDraft sends creative_tonie/draft/add outside the `updates` queue and never records the version it gets back in updatedVersions. A move that is still queued then goes out on the old version, the server rejects it, and the catch reloads the draft, so the user's moves are lost. submit only awaits `updates`, so it doesn't wait for an add that is still in flight either.",
+    "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+    "line": 175
+   },
+   {
+    "ids": [
+     "A6",
+     "B3",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Only the top-level album, artist and track listings pass the own-file sources. The Playlists tab (line 79), the artist's albums (line 86) and the album and playlist tracks are not filtered, so streaming items show an Add button and the server then skips them. A user who has streaming playlists in the library sees a tab full of items that can't be added.",
+    "file": "src/composables/creative-tonie/useTonieLibrary.ts",
+    "line": 79
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs a queued edit to fail while a save is pending. sendUpdate then reloads and shows the server draft before submit continues. Outside the add race, which is covered by its own decision, a version conflict is rare.",
+    "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+    "line": 161
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only happens if the user edits one tonie, switches to another and presses Discard, or an edit fails, while the first tonie's edits are still queued. That window is very short in normal use.",
+    "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+    "line": 206
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs the selected tonie to disappear from the account during a refresh, which is rare. The draft is then replaced by the next selectTonie fetch.",
+    "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+    "line": 52
+   },
+   {
+    "ids": [
+     "A5",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The draft fetch is sent after fetchTonies returns. Any edit sent later is answered after that fetch, so the pendingUpdates guard catches it in the usual order. A stale overwrite needs the server to answer out of order.",
+    "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+    "line": 88
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The request counter keeps the result correct. The only cost is one duplicate library request when changing tabs inside a parent.",
+    "file": "src/composables/creative-tonie/useTonieLibrary.ts",
+    "line": 138
+   },
+   {
+    "ids": [
+     "A8"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The suggestion is misleading only when a draft is over both the time limit and the chapter limit. Save stays disabled and the capacity text shows the chapter count, so nothing breaks.",
+    "file": "src/helpers/creative_tonie.ts",
+    "line": 76
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "LOCAL_FILES_DOMAIN already exists in provider_domain.ts:2.",
+    "file": "src/helpers/creative_tonie.ts",
+    "line": 11
+   },
+   {
+    "ids": [
+     "B2",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "fillPercent is used only in its test.",
+    "file": "src/helpers/creative_tonie.ts",
+    "line": 91
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The tests build their mocks by hand, though typed factories exist in tests/fixtures (album.ts, track.ts).",
+    "file": "tests/composables/creative-tonie/useTonieLibrary.test.ts",
+    "line": 25
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The computed returns a new array whenever providers change, which resets `parent`. Provider updates are infrequent.",
+    "file": "src/composables/creative-tonie/useTonieLibrary.ts",
+    "line": 136
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "router.ts:292 and getMenuItems.ts:225 repeat the literal although CREATIVE_TONIE_DOMAIN exists.",
+    "file": "src/plugins/router.ts",
+    "line": 292
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Rapid edits sent the same version, so the second was rejected; serialize updates.",
+    "raised_by": [
+     "review-4944410492"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Switching tonies showed the old draft under the new name before the new one loaded.",
+    "raised_by": [
+     "review-4944410530"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The converting stripes in the capacity bar were invisible.",
+    "raised_by": [
+     "review-4944410539"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The context menu made a tonies round trip every time it opened.",
+    "raised_by": [
+     "review-4944410607"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "loadMore had no guard against a double click.",
+    "raised_by": [
+     "review-4944410656"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The new composables needed tests.",
+    "raised_by": [
+     "pullreview-6369373024"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "saveDraft must wait for the edit queue and block edits while saving.",
+    "raised_by": [
+     "review-4948106426"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Switching tonies dropped queued edits.",
+    "raised_by": [
+     "review-4948106436"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Discard and save answers were applied after switching tonies.",
+    "raised_by": [
+     "review-4948106448"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @redeye86! This adds the Creative Tonies view: tonie cards with capacity bars, a library of your own files, a chapter editor with reorder, rename, multi-select and tempo, and an \"Add to Creative Tonie\" context menu entry. All the earlier points are fixed. Edits are queued, Save and Discard wait for the queue and block edits, answers for a tonie you've left are dropped, and queued edits survive switching tonies. Two things still need attention.\n\n**Requested changes**\n\n1. [PROBLEM] `addToDraft` sends its request outside the edit queue and doesn't record the version it gets back (`src/composables/creative-tonie/useCreativeTonies.ts:175`). If you move chapters and then click + right away, the queued move goes out on the old version. The server rejects it, the draft reloads and your moves are gone. Save also doesn't wait for an add that's still in flight. Chain the add onto `updates` and record `result.version` for that tonie.\n2. [PROBLEM] The library promises only your own files, but only the top-level listings are filtered (`src/composables/creative-tonie/useTonieLibrary.ts:79` and `:86`). The Playlists tab, an artist's albums and the album and playlist tracks also list streaming items. They show an Add button, and the server then skips them. Filter these by the own-file sources too, or disable Add for items that can't go on a tonie.",
+  "inline": [
+   {
+    "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+    "line": 175,
+    "body": "[PROBLEM] This add skips the edit queue and doesn't store the version it returns. A move that is still queued then goes out on the old version, gets rejected, and the reload drops it. Save doesn't wait for this add either. Chain it onto `updates` and record `result.version` in `updatedVersions`.",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/creative-tonie/useTonieLibrary.ts",
+    "line": 79,
+    "body": "[PROBLEM] Playlists here, and the children fetched for an artist, album or playlist (line 86 onwards), aren't limited to the own-file sources. Streaming items get an Add button and are then skipped. Filter them, or disable Add for them, so the panel matches \"only your own music files\".",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "All earlier points are fixed. Two problems remain: adding tracks races with queued edits, and the library lists streaming items that can't be added."
+ },
+ "request_id": "frontend-3661-push-920a3532cdbf",
+ "seconds": 188.56193850400007,
+ "credits": 70.62402
+}
