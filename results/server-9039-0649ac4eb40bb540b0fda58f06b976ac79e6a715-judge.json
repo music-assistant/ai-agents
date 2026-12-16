@@ -1,0 +1,114 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0649ac4eb40bb540b0fda58f06b976ac79e6a715",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new ERROR log on BotDetectedError fires before raising ProviderUnavailableError. Callers that expect this error and log it at debug still get an ERROR line every time: _get_editorial_playlists (provider.py:1020) and get_track_metadata (provider.py:602), which runs once per track. The other ERROR branches were already there before this PR.",
+    "file": "music_assistant/providers/zvuk_music/api_client.py",
+    "line": 95
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is a version sync of an externally maintained provider. The title states the debug logging, and every change stays inside the provider, so splitting it out is optional.",
+    "file": "music_assistant/providers/zvuk_music/provider.py",
+    "line": 142
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The browse branches build a list and extend it only so they can log a count. Behaviour is unchanged.",
+    "file": "music_assistant/providers/zvuk_music/provider.py",
+    "line": 553
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The extra subsections sit under the template's own heading, and the template is otherwise intact. This is a style nit about a release-sync changelog.",
+    "file": "pr.md",
+    "line": null
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "raise_for_status is never called, so non-200 responses take the status branch. Connector errors don't include the query string, the token goes in a header, and the old code logged the full path at debug anyway. The leak is unlikely and only at debug level.",
+    "file": "music_assistant/providers/zvuk_music/provider.py",
+    "line": 682
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "len(streams) counts stream objects, while the qualities are fields (flac/high/mid) on streams[0]. The debug value is misleading but harmless.",
+    "file": "music_assistant/providers/zvuk_music/provider.py",
+    "line": 895
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private module helper _describe_result sits above the public decorator and client, against the file-structure convention.",
+    "file": "music_assistant/providers/zvuk_music/api_client.py",
+    "line": 51
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @trudenboy! This moves the Zvuk Music provider to v1.8.15. It bumps `zvuk-music[async]` to 0.6.6 to avoid the ServicePipe HTTP 418 responses, maps `BotDetectedError` during `connect()` to `ProviderUnavailableError`, and adds debug logging across the provider with redaction tests. Overall it looks solid. One logging change needs a look.\n\n**Requested changes**\n\n1. [PROBLEM] `handle_zvuk_errors` now logs every `BotDetectedError` at ERROR before raising (`music_assistant/providers/zvuk_music/api_client.py:95`). Callers that expect this and handle it at debug level still produce an ERROR line each time. These are `_get_editorial_playlists` and `get_track_metadata`, which runs once per track. Please log this at debug, or leave it to the caller, and adjust `test_decorator_logs_bot_detection_with_method_name` to match.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/zvuk_music/api_client.py",
+    "line": 95,
+    "body": "[PROBLEM] This logs at ERROR every time and then raises anyway. `_get_editorial_playlists` and `get_track_metadata` treat `ProviderUnavailableError` as expected and log it at debug, so while bot protection is active this fills the log with ERROR lines, once per track for lyrics. Log at debug here. The test in `tests/providers/zvuk_music/test_debug_logging.py` then needs `caplog.set_level(logging.DEBUG)`.",
+    "suggestion": "                LOGGER.debug("
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Provider version sync that fixes the HTTP 418 errors and adds debug logging. One problem remains: bot-detection errors are now logged at ERROR even where callers handle them as expected."
+ },
+ "request_id": "server-9039-push-0649ac4eb40b",
+ "seconds": 195.142929945,
+ "credits": 85.09766
+}
