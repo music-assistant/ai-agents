@@ -6,33 +6,33 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "isSelectablePlayer does not check hide_in_ui, unlike isQueueTransferTarget and the fallback in player_settings_actions.ts. A hidden member could be selected, but a hidden player inside a sync group is uncommon.",
+    "reason": "The selection now moves before the set_members call. If that call fails, restorePlayer puts the group membership back but leaves the selection alone. This needs a failed server command, which is rare in normal use, and the user can just pick the speaker again.",
     "file": "src/helpers/player_group_playback.ts",
-    "line": 65
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The description says the app stayed on the removed speaker. That is a user-facing fix, but only the 'Maintenance / chore' box is ticked, which only changes the release-notes section.",
-    "file": "pr.md",
-    "line": null
+    "line": 70
    },
    {
     "ids": [
      "C1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "The selection is not reverted when playerCommandSetMembers fails (sendMemberUpdate .catch(restorePlayer) only restores membership). This only happens when a command fails, and the selected member is still a working player, so it is minor.",
-    "file": "src/components/PlayerGroupMembers.vue",
-    "line": 241
+    "reason": "isSelectablePlayer checks enabled, available, needs_setup and canPlayAudio, but not hide_in_ui. Other automatic picks skip hidden players: isQueueTransferTarget and the fallback in player_settings_actions.ts. Hidden group members are uncommon, so this stays minor.",
+    "file": "src/helpers/players.ts",
+    "line": 277
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The repo standard says to tick the one type box that matches the change. This change alters which speaker gets selected, which users see, but the PR is labelled maintenance. It only affects the release notes.",
+    "file": "pr.md",
+    "line": null
    }
   ],
   "spec": [],
@@ -43,7 +43,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When you take the selected speaker out of its group, the app now switches to the first remaining speaker right away. It does this after \"Keep playing\", after \"Stop and ungroup\" and when nothing plays. With \"Keep playing\" it still follows the music if the server hands it to another member. It never overrides a speaker you picked yourself, and the removal is now sent without the panel's delay. The hand-off is well guarded: power off keeps its selection, group and synced players are skipped, and each case has a test.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When you take the selected speaker out of its group, the app now switches to the first remaining speaker right away. That happens after \"Keep playing\", after \"Stop and ungroup\" and when nothing plays. With \"Keep playing\" it still follows the music if the server hands it to another member. It never overrides a speaker you picked yourself, and the removal is sent without the panel's delay. The hand-off is well guarded, and each case has a test.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "A small, well-tested fix to which speaker is selected after a group change. Only minor points remain, so nothing needs changing."
+  "summary": "No blocking issues. There are only minor points: the selection isn't reverted when the removal fails, hidden members can be selected, and the type box should be bugfix rather than maintenance."
  },
- "request_id": "frontend-3663-push-3a5a91807599",
- "seconds": 33.81341456,
- "credits": 28.54608
+ "request_id": "frontend-3663-issue-7782930492",
+ "seconds": 78.38085355899999,
+ "credits": 54.00166
 }
