@@ -1,0 +1,74 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "61daba2d596104180f0dc83fe3ee7b366e218cc8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1558,
+   "explanation": "`_ensure_loaded` now runs a full `reload` request in every parser for every partial object, even when the parser only reads attributes the listing already holds. Listings that don't pass through `_load_full_metadata` therefore cost one server round trip per item. That includes `get_library_playlists` and the collections loop, because playlists and collections from those listings are partial.",
+   "principle": "Never make a per-item API call inside a loop over a listing (N+1); batch it or reuse data already fetched.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1878,
+   "explanation": "`_parse_playlist`, like every other `_parse_*` method this PR touches, now starts with a network reload through `_ensure_loaded`, so the parsers do IO. Loading full metadata belongs to the callers, which can batch it the way `_load_full_metadata` already does.",
+   "principle": "Parsers stay lightweight and IO-free (raw provider data to MA models); giving a parser network calls is a hard no.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2472#discussion_r2400974607"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/setup_flow.py",
+   "line": 155,
+   "explanation": "`_account_servers` catches every `Exception` and quietly falls back to the address form, which also hides programming errors. `list_account_servers` documents `PlexServerAccessError` (plus request errors), so catch only those.",
+   "principle": "Catch specific, expected exception types; no broad except.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 360,
+   "explanation": "`_connect_first_preferred` logs any exception a connection attempt raises at debug and drops it, including `Unauthorized` or programming errors. Every failure then turns into a generic 'unreachable' `ConnectionError`, so an auth failure shows up as a connection problem.",
+   "principle": "Never silently swallow errors or collapse them into a generic failure; catch the expected connection errors and let the rest propagate.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1784,
+   "explanation": "The PR bundles two separate changes: connecting to account servers through plex.tv and Plex Relay, and a rework of event-loop metadata loading across every parser and listing. The second has its own risk and deserves its own PR.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated fixes into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 360,
+   "explanation": "The docstrings of the private helpers `_connect_first_preferred` and `_choose_account_server` run several lines with parameter lists and describe internals. `connect_account_server` also explains how it works rather than what the caller gets.",
+   "principle": "Docstrings serve the caller and don't explain internals; private-method docstrings are one line.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/plex/test_no_reload_on_loop.py",
+   "line": 13,
+   "explanation": "The new test module imports the private helpers `_FakePlexItem` and `_make_provider` from another test module, so the two test files depend on each other. A shared conftest or fixture module would avoid that.",
+   "principle": "Prefer reusing shared helpers by extracting them into a shared module rather than cross-importing private ones.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The description is long, written with AI help (Claude Code is named) and reads like an essay, yet the AI Policy checkbox is not ticked. It should be short and in the author's own words, and the AI policy compliance box should be confirmed.",
+   "principle": "Keep the PR description short, specific and in your own words, and follow the AI policy for AI-assisted contributions.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+  }
+ ],
+ "request_id": "server-9058-push-61daba2d5961",
+ "seconds": 760.806212318,
+ "credits": 114.93346
+}
