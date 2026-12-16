@@ -8,31 +8,31 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The removal is sent at once and a failure is handled asynchronously by restorePlayer, which brings the membership back but not the selection. That only matters when the set_members command fails, which is rare, and the user can pick the leader again.",
-    "file": "src/components/PlayerGroupMembers.vue",
-    "line": 241
-   },
-   {
-    "ids": [
-     "B1"
-    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "isSelectablePlayer does not check hide_in_ui, while isQueueTransferTarget and the settings fallback both skip hidden players. A hidden player that is also a group member is uncommon, so this stays minor.",
+    "reason": "isSelectablePlayer does not check hide_in_ui, unlike isQueueTransferTarget and the fallback in player_settings_actions.ts. A hidden member could be selected, but a hidden player inside a sync group is uncommon.",
     "file": "src/helpers/player_group_playback.ts",
     "line": 65
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The description says the app stayed on the removed speaker, which is a user-facing fix, but the Maintenance box is ticked. The repo standard asks for the box that matches the change. This is labelling only.",
+    "reason": "The description says the app stayed on the removed speaker. That is a user-facing fix, but only the 'Maintenance / chore' box is ticked, which only changes the release-notes section.",
     "file": "pr.md",
     "line": null
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The selection is not reverted when playerCommandSetMembers fails (sendMemberUpdate .catch(restorePlayer) only restores membership). This only happens when a command fails, and the selected member is still a working player, so it is minor.",
+    "file": "src/components/PlayerGroupMembers.vue",
+    "line": 241
    }
   ],
   "spec": [],
@@ -43,7 +43,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When you take the selected speaker out of its group, the app now switches to the first remaining speaker right away. This happens after \"Keep playing\", after \"Stop and ungroup\" and when nothing plays. With \"Keep playing\" it still follows the music if the server hands it to another member. It never overrides a speaker you picked yourself, and the removal is sent without the panel's delay.\n\nThe hand-off is well guarded: power off keeps its selection, group and synced players are skipped, and every case has a test.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When you take the selected speaker out of its group, the app now switches to the first remaining speaker right away. It does this after \"Keep playing\", after \"Stop and ungroup\" and when nothing plays. With \"Keep playing\" it still follows the music if the server hands it to another member. It never overrides a speaker you picked yourself, and the removal is now sent without the panel's delay. The hand-off is well guarded: power off keeps its selection, group and synced players are skipped, and each case has a test.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "A focused fix for which speaker is selected after the leader leaves its group. Only minor points remain, so nothing needs to change before merge."
+  "summary": "A small, well-tested fix to which speaker is selected after a group change. Only minor points remain, so nothing needs changing."
  },
- "request_id": "frontend-3663-issue-7782776295",
- "seconds": 50.46472935700001,
- "credits": 34.23426
+ "request_id": "frontend-3663-push-3a5a91807599",
+ "seconds": 33.81341456,
+ "credits": 28.54608
 }
