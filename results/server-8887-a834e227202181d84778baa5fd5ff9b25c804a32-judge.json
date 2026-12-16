@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This only happens with an uncommon layout: files directly in the album folder plus disc subfolders, with an outcome already stored for the parent. The stored question no longer matches the new fingerprint, so `_kept_release` drops the old release outside a sync, and the first file change asks the whole album again. Nothing goes wrong for good, it just waits for the next change.",
+    "reason": "Only a rare layout is affected: an album with files in the album folder itself and in disc folders. There, an earlier no-release outcome for the parent alone (question set, folder in without_album) is not settled again until a file changes. Behaviour is the same as before the PR, so nothing regresses; the album just isn't picked up at once.",
     "file": "music_assistant/providers/filesystem_local/missing_tags.py",
     "line": 857
    },
@@ -20,9 +20,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This needs a Various Artists album with only one track on every disc, which is not a realistic library. Once any file changes, `_settle_release` counts the files of the whole unit through `_unit`.",
+    "reason": "A Various Artists album with only one track on each disc folder isn't a realistic case. Files that are synced still go through fill_from_release, which counts the whole album through _unit.",
     "file": "music_assistant/providers/filesystem_local/missing_tags.py",
-    "line": 1001
+    "line": 885
    },
    {
     "ids": [
@@ -30,7 +30,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The same comprehensions over the same sets were already there with `os.path.dirname`. The change only adds a path split and one anchored regex match per item, which is microseconds each and far from holding the loop for hundreds of milliseconds. The loops that do real per-item work already call `asyncio.sleep(0)`.",
+    "reason": "Each item only costs an os.path.split and an anchored regex match. The comprehension has the same shape as the dirname comprehension that was already there, and the heavy loops below already yield with asyncio.sleep(0). It won't hold the loop for hundreds of milliseconds.",
     "file": "music_assistant/providers/filesystem_local/missing_tags.py",
     "line": 840
    },
@@ -40,9 +40,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helpers `_musicbrainz_pairs` and `_add_discs` have multi-line docstrings with parameter lists, which guidelines.md lists as a minor style point.",
+    "reason": "The private test helpers _musicbrainz_pairs and _add_discs have multi-line docstrings with parameter lists, which the team's guidelines flag as minor.",
     "file": "tests/providers/filesystem_local/test_folder_release.py",
-    "line": 189
+    "line": 190
    }
   ],
   "spec": [],
@@ -53,7 +53,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR makes the local files provider look up an album folder and its disc folders (`CD1`, `Disc 2` and similar) on MusicBrainz as one album. Files without a disc number of their own take it from their disc folder. Albums without disc folders keep the same question and fingerprint as before, so nothing is looked up again after the update. The shared change is one small helper, `disc_folder_number` in `helpers/util.py`, and tests cover the new behaviour.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR makes the local files provider look up an album folder and its disc folders (`CD1`, `Disc 2` and similar) on MusicBrainz as one album. A file without a disc number of its own takes the number from its disc folder. Albums without disc folders are asked the same question as before, so nothing is looked up again after the update. The shared change is one small helper, `disc_folder_number`, and tests cover the new behaviour, including an existing library with disc folders.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,9 +69,9 @@
     "draft": null
    }
   },
-  "summary": "An enhancement to the local files provider with no blocking issues; only minor points remain, and no test on real hardware is needed."
+  "summary": "Only minor points remain after checking: a rare mixed album layout is not settled again at once, and two test helpers have long docstrings. Nothing needs to change."
  },
- "request_id": "server-8887-issue-7788683360",
- "seconds": 105.56635293500005,
- "credits": 42.77762
+ "request_id": "server-8887-issue-7788975422",
+ "seconds": 151.788415917,
+ "credits": 59.84924
 }
