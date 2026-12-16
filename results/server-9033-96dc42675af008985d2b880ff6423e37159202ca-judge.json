@@ -1,0 +1,67 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "96dc42675af008985d2b880ff6423e37159202ca",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Unverifiable concern. The new tests use EventType.USER_UPDATED with the pinned models release, so the test suite fails if the value is missing. The companion models PR is linked, and a pin bump would be a separate release step.",
+    "file": "tests/test_webserver_auth.py",
+    "line": 786
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only a combined profile, preferences and player-filter request sends more than one event. Each event just makes the user's own clients reload the user, so there's no wrong state, only a redundant reload in a rare case.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 1794
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The comment follows the pattern of the neighbouring favorite and bookmark filters and adds that object_id holds the user id. It isn't redundant.",
+    "file": "music_assistant/controllers/webserver/websocket_client.py",
+    "line": 690
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This PR makes the server send a `user_updated` event every time a user changes (profile, preferences or player access), through `update_active_user`. Only that user's own connections receive it, so tabs and devices that are already open can reload the user before their next save and won't put old settings back. The filter in `handle_event` follows the existing pattern for favorites and bookmarks. Tests cover both who receives the event and that a preferences update announces it.\n\nIt looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Small, well-tested bug fix that tells a user's other sessions when the user changes. No requested changes."
+ },
+ "request_id": "server-9033-issue-7754052913",
+ "seconds": 50.040286732,
+ "credits": 24.6319
+}
