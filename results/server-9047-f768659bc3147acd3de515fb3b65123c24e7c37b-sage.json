@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f768659bc3147acd3de515fb3b65123c24e7c37b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 656,
+   "explanation": "`_export_track` calls `get_stream_candidates(..., None)`, which allows every music source. `add_to_draft` never checks the calling user either (no `check_item_playable_for_user` or `playback_sources_for(get_current_user())`). A user with `library.write` could therefore export and upload another user's private filesystem tracks to their own tonie.",
+   "principle": "Only keep or serve a track through music sources the acting user may use; pass that user's allowed sources rather than None.",
+   "citation_url": "https://github.com/music-assistant/server/pull/8281#discussion_r4727755819"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 577,
+   "explanation": "The `_save` docstring lists its internal steps, and the `_current_tonie` docstring (line 633) explains internals and has a `:param:` list. Both are private methods, so a one-line docstring would do.",
+   "principle": "Docstrings serve the caller and do not explain internals; private-method docstrings stay to one line without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
+   "line": 134,
+   "explanation": "Nothing in the PR calls `TonieCloud.get_config`. Likewise, `SaveJob.finished` (provider.py line 81) is set but never read. Both are unused code.",
+   "principle": "Do not add speculative code without a consumer; keep AI-assisted code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 293,
+   "explanation": "Errors the user sees, such as 'This tonie is being saved already', the tempo range error (line 215) and `DraftConflictError` (line 201), have hardcoded English text. Other errors in the same file use a `translation_key`.",
+   "principle": "Route user-facing error messages through strings.json with a translation_key.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+  }
+ ],
+ "request_id": "server-9047-push-f768659bc314",
+ "seconds": 352.1345913,
+ "credits": 152.79078
+}
