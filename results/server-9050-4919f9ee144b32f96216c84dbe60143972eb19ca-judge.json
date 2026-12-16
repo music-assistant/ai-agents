@@ -1,0 +1,114 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4919f9ee144b32f96216c84dbe60143972eb19ca",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "play_media clears both exclusion sets whenever the group isn't PLAYING/PAUSED. The group stays formed during the idle grace window, and the queue can start the next item on its own after the leader reports IDLE: the end-of-item advance for track-by-track players (playback_tracker.py:719) and the resume after a flow stream when items were added (stream_end.py:93). That pulls a departed speaker back in without the user starting the group. It only happens on those automatic paths, so it is a problem rather than critical.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 545
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The leader's can_group_with comes from the leader's own state and protocols (player_state.py:1186-1204). A solo soundbar playing its TV isn't excluded by _should_include_player, so it isn't pruned before on_input is computed.",
+    "file": "music_assistant/models/player_state.py",
+    "line": 1186
+   },
+   {
+    "ids": [
+     "A3",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Both are about judging a departure by the member's online state at the 2-second debounce deadline. A speaker that drops and comes back within 2 s, or one that is marked offline only after the window, is misjudged. Both are edge timings in normal use, and the group recovers at the next play.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 2323
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Dynamic groups should also keep out a soundbar skipped for its TV input.",
+    "raised_by": [
+     "pullreview-6372486733",
+     "review-4946900587"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Update GROUP-72/GROUP-75 in SCENARIOS.md to match the changed fixture.",
+    "raised_by": [
+     "pullreview-6372486733",
+     "review-4946900605"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep confirmed exclusions separate from pending departures in _drop_left_members.",
+    "raised_by": [
+     "pullreview-6373616182",
+     "review-4947818930"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Update GROUP-50, which said a first member playing its own input keeps leading.",
+    "raised_by": [
+     "pullreview-6373616182",
+     "review-4947818942"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7771110696"
+   ]
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! A fixed sync group now keeps a speaker its leader let go of outside Music Assistant out of its playback until the group plays again. A speaker that only dropped off the network still comes back. A play also leaves a soundbar on its TV alone. Both points from the last review are fixed: confirmed exclusions now live in their own set, and GROUP-50 matches the new leader rule. One point is left.\n\n**Requested changes**\n\n1. [PROBLEM] `play_media` clears `_left_member_ids` and `_kept_out_member_ids` whenever the group isn't playing or paused (`music_assistant/providers/sync_group/player.py:545`). The group stays formed through its idle grace window, though. The queue can start the next item by itself after the leader reports idle: the end-of-item advance for track-by-track players, or the resume after a flow stream when items were added. That pulls a speaker taken out in the vendor's app back in without the user starting the group. Reset the exclusions at a real session start instead, for example when `_form_syncgroup` forms a group that had no leader, or on a user play/stop.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 545,
+    "body": "[PROBLEM] IDLE doesn't always mean a new session. During the idle grace window the group is still formed, and the queue can advance on its own: the track-by-track end-of-item advance, or the resume after a flow stream. Clearing both sets here takes a departed speaker back in on that automatic play. Reset them at a real session boundary instead, such as forming a group that had no leader.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos speaker pair in a fixed sync group",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Earlier points are fixed. One problem is left: the exclusions are cleared on automatic queue advances during the idle grace window."
+ },
+ "request_id": "server-9050-issue-7775081155",
+ "seconds": 291.7484246859999,
+ "credits": 105.86968
+}
