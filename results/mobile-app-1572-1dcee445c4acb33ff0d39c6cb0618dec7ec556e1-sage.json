@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1dcee445c4acb33ff0d39c6cb0618dec7ec556e1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 876,
+   "explanation": "For an episode on an older server, the `startPositionSupported` check is a `return` buried inside the `playDispatcher.play(...)` argument. It runs after the PlayDispatch log line, so the log records a chapter play that is never sent. Check this at the top of the function with the other guard clauses.",
+   "principle": "Prefer early guard clauses / returns over nested if/else blocks.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2180#discussion_r2078576454"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 233,
+   "explanation": "The KDoc says these are the chapter markers of 'the open audiobook', but the flow now also serves podcast episodes. It should describe what the code does now.",
+   "principle": "Write caller-facing docstrings that describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemHeader.kt",
+   "line": 620,
+   "explanation": "The `PodcastEpisode` and `Audiobook` branches make the same `ProgressBadge` call. `canResume` in ItemPlayButton.kt and `chapterPlayback()` in ChapterProgress.kt repeat the same per-type check. One shared accessor for played state and resume position would remove the copies.",
+   "principle": "Prefer reusing shared helpers and extracting duplicated logic over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1572-push-1dcee445c4ac",
+ "seconds": 125.945851918,
+ "credits": 79.51824
+}
