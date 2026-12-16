@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fd6ed2916bbc1a81eedae1205a46195ea50c2d28",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/HomeWidgetRows.vue",
+   "line": 1017,
+   "explanation": "`.catch(() => undefined)` drops a failed `statistics/plays_over_time` call with no log or other sign. Other loaders in this file, like `loadRecommendationRows` and `fetchRowItems`, at least log their failures, so a check that keeps failing would go unnoticed here. Keeping the row on failure is fine, but the error should still be reported.",
+   "principle": "MUST never silently swallow errors or anomalous data; let it propagate or raise, and don't collapse failures into a bool, `None`, or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/HomeWidgetRows.vue",
+   "line": 1019,
+   "explanation": "`plays.length > 0` treats any returned bucket as a play. Elsewhere the code says this command returns every bucket, empty ones included (StatisticsHeroCard.vue), so a zero-value bucket would keep the '0 plays' row. The existing `summarizePlays(plays).total > 0` helper checks for real plays and doesn't depend on how the server fills buckets.",
+   "principle": "Prefer reusing existing shared helpers over reimplementing the same logic.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "frontend-3660-issue-7763265393",
+ "seconds": 82.54811434800001,
+ "credits": 51.39594
+}
