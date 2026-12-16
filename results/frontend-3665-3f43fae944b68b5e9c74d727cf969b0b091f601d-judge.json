@@ -1,0 +1,146 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3f43fae944b68b5e9c74d727cf969b0b091f601d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The whole row is now role=\"button\" and holds the checkbox, the favourite and play controls and the new menu Button. ARIA treats a button's children as presentational, so assistive technology may not expose those controls.",
+    "file": "src/components/ListviewItem.vue",
+    "line": 5
+   },
+   {
+    "ids": [
+     "A2",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Same nested-interactive pattern: an alias row that can be promoted gets role=\"button\" but still holds the promote and remove Buttons.",
+    "file": "src/components/genre/GenreAliasManager.vue",
+    "line": 19
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The old #subtitle slot was rendered inside Vuetify's list-item subtitle, which clamps to one line. The new plain div has no clamp, and only the track, album and collab branches carry ma-line-clamp-1. Owner, authors, publisher and the description (up to 150 characters) can now wrap and make rows taller.",
+    "file": "src/components/ListviewItem.vue",
+    "line": 164
+   },
+   {
+    "ids": [
+     "A3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The same expression is repeated for class, role and tabindex; the repository standard asks for complex template expressions to move out of the template.",
+    "file": "src/components/genre/GenreAliasManager.vue",
+    "line": 14
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The rewritten block keeps a static inline style that Tailwind can express. Nice to have, since it is carried over from the old code.",
+    "file": "src/components/genre/GenreExclusionManager.vue",
+    "line": 25
+   },
+   {
+    "ids": [
+     "A5",
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The edited test now uses contextmenu coordinates, and the new long-press test only checks that the menu is called, so nothing checks the touch position any more. The behaviour itself is still covered, which keeps this minor.",
+    "file": "tests/components/ListviewItem.test.ts",
+    "line": 105
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Container.vue replaced and deleted with useContainer.ts and its test (#3073).",
+    "status": "not-applicable",
+    "evidence": "Done in an earlier PR (#3073); this PR covers ListItem and Button only."
+   },
+   {
+    "requirement": "ListItem.vue replaced with ui/item and deleted with useListItem.ts and its test.",
+    "status": "met",
+    "evidence": "src/components/ListviewItem.vue:3; pr.diff deletes src/components/ListItem.vue, src/composables/useListItem.ts, tests/components/ListItem.test.ts and tests/composables/useListItem.test.ts"
+   },
+   {
+    "requirement": "Button.vue replaced with ui/button and deleted with useButton.ts and its test.",
+    "status": "met",
+    "evidence": "src/components/PanelviewItem.vue:69; pr.diff deletes src/components/Button.vue, src/composables/useButton.ts and tests/composables/useButton.test.ts"
+   },
+   {
+    "requirement": "Each PR updates the parents' CSS that targets the old classes.",
+    "status": "met",
+    "evidence": "src/components/ListviewItem.vue:760 (.album-track-row now targets [data-slot=\"item-content\"])"
+   },
+   {
+    "requirement": "Done when the three components and their composables are deleted.",
+    "status": "met",
+    "evidence": "No remaining imports of components/ListItem.vue, components/Button.vue, useListItem or useButton in repo/src"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! This retires the last Vuetify `ListItem` and `Button` wrappers. Music lists, cards and the genre settings now use `ui/item` and `ui/button`, and the old components, composables and tests are deleted. That completes the remaining parts of backlog#372. The migration is clean, but it changes how the rows look and how screen readers see them, which a pure refactor shouldn't do.\n\n**Requested changes**\n\n1. [PROBLEM] The whole list row is now `role=\"button\"` and holds the selection checkbox, the favourite and play controls and the menu button (`src/components/ListviewItem.vue:5`). A button's children are presentational to assistive technology, so those controls can drop out. Keep the row clickable without the button role, or move the inner controls out of it.\n2. [PROBLEM] The same problem affects alias rows that can be promoted. They get `role=\"button\"` but still hold the promote and remove buttons (`src/components/genre/GenreAliasManager.vue:19`).\n3. [PROBLEM] The subtitle used to sit in Vuetify's list-item subtitle, which clamps it to one line. The new container doesn't clamp, so playlist owners, audiobook authors, publishers and descriptions can now wrap over several lines and make rows taller (`src/components/ListviewItem.vue:164`).",
+  "inline": [
+   {
+    "file": "src/components/ListviewItem.vue",
+    "line": 5,
+    "body": "[PROBLEM] This row holds other controls: the checkbox, favourite, play and the menu button. With `role=\"button\"` they become presentational to screen readers. Keep the row clickable without the button role, or move the inner controls out of it.",
+    "suggestion": null
+   },
+   {
+    "file": "src/components/genre/GenreAliasManager.vue",
+    "line": 19,
+    "body": "[PROBLEM] This `role=\"button\"` wraps the promote and remove buttons, so assistive technology may not expose them. Offer the promotion through its own accessible control instead of giving the row a button role.",
+    "suggestion": null
+   },
+   {
+    "file": "src/components/ListviewItem.vue",
+    "line": 164,
+    "body": "[PROBLEM] Without Vuetify's subtitle wrapper this container no longer clamps to one line. Owner, authors, publisher and description subtitles can now wrap. Truncating every child keeps the old single-line look.",
+    "suggestion": "      <div class=\"subtitle text-muted-foreground text-sm leading-5 *:truncate\">"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "Covers the ListItem and Button parts of backlog#372; Container was done earlier.",
+    "draft": null
+   }
+  },
+  "summary": "The backlog#372 cleanup is complete, but there are three problems: nested controls inside role=\"button\" rows (list and alias rows) and list subtitles that are no longer clamped to one line."
+ },
+ "request_id": "frontend-3665-push-3f43fae944b6",
+ "seconds": 119.31362182799995,
+ "credits": 58.81846
+}
