@@ -1,0 +1,82 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "86699bf374d3be39723c5a724d8c20d3429ab4ca",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 608,
+   "explanation": "A chapter added through mytonies after the draft was created is absent from `kept`, so saving silently deletes it. Track the original cloud chapter IDs and reject conflicting external changes before replacing the chapter list."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 522,
+   "explanation": "The worker preserves only entries with new keys, so renames, removals, reordering and tempo changes accepted while a save is queued or running are silently lost. Reject those edits during a save or reconcile them against the saved snapshot."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 523,
+   "explanation": "The worker clears the draft before refreshing the cloud state. If that refresh fails, the next draft read rebuilds it from the stale pre-save cache, potentially causing a subsequent save to delete newly uploaded chapters."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 277,
+   "explanation": "Discarding a draft resets its version counter, allowing an older view with the same version to overwrite a newly created draft. Preserve a monotonically increasing version across discards and refresh successfully before dropping unsaved changes."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 263,
+   "explanation": "The draft reference is captured before resolving media asynchronously. If another view discards the draft during resolution, the additions go into a detached object and the command reports success without adding any tracks to the current draft."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 539,
+   "explanation": "Cancelling the worker during a save still executes the refresh and starts a conversion watcher in `finally`, potentially leaving a task polling the cloud after the provider is unloaded. Skip post-save work on cancellation and await task shutdown in `unload`."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
+   "line": 203,
+   "explanation": "Cloud requests have no throttling or shared Retry-After handling, so a rate-limited save can immediately issue another request through the worker's final refresh or conversion polling. Use a shared throttler that respects the service's requested cooldown."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 262,
+   "explanation": "Building entries for an entire long playlist synchronously, including image URL generation, can block the playback event loop. Process tracks cooperatively with `await asyncio.sleep(0)` per item, including the filtering passes."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
+   "line": 159,
+   "explanation": "Opening and closing the upload file synchronously performs blocking filesystem I/O on the event loop. Move both operations to a worker thread, as the export path already does."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/creative_tonie/test_provider.py",
+   "line": 142,
+   "explanation": "The save tests call `_save` directly, bypassing the worker responsible for draft reconciliation, failure recovery and cancellation. Add worker-level tests covering concurrent edits, failed post-save refreshes and unload during a save."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 563,
+   "explanation": "The private `_save` docstring describes implementation steps already documented in the README. Keep it to a single line describing the method's purpose."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/setup_flow.py",
+   "line": 26,
+   "explanation": "Move the private `_error` helper below the public `run_setup` function to follow the repository's file-ordering convention."
+  }
+ ],
+ "request_id": "server-9047-push-86699bf374d3",
+ "seconds": 37.526782536,
+ "credits": 41.92272
+}
