@@ -11,17 +11,17 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of the private test helper `_player` runs to several lines and has a parameter list. The team's guidelines keep private docstrings to one line.",
+    "reason": "The private helper `_player` has a multi-line docstring with a parameter list. The style guide wants one line for private docstrings.",
     "file": "tests/providers/sendspin/test_play_media_regroup.py",
     "line": 40
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "pytest-timeout is set to 120 seconds for the suite, so a regression fails the test instead of hanging it forever. A bounded wait in the test is only a nicety.",
+    "reason": "pytest-timeout is configured with timeout = 120, so a regression that never reaches the cancel fails the test instead of hanging forever.",
     "file": "pyproject.toml",
     "line": 206
    }
@@ -30,16 +30,18 @@
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7767199945"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This fixes a bug in Sendspin. A track change that waits for the previous playback to end could start in a group its player had joined in the meantime, which replaced that group's music. `play_media` now checks the play generation again after the `keep_stream` cancel. Stops, newer requests and group changes all bump that generation, so the start is dropped in each of those cases. The new tests cover a move into another playing group and a normal track change.\n\n**Requested changes**\n\nNone. The change looks good, and a maintainer will take it from here. This is a player provider change, so it still needs a test on a real Sendspin device, for example moving a player into another playing group during a track change. The lab run had no Sendspin device on its bench.",
+  "review": "Thanks @maximmaxim345! This fixes a Sendspin track change that waits for the previous playback to end and then starts in a group its player has meanwhile joined, which replaced that group's music. After the `keep_stream` cancel, `play_media` now checks the play generation again, the same check it already does around the Cast app launch. Stops, newer requests and group changes all bump that generation through `_abort_pending_cast_start`. The new tests cover the move into another playing group and a normal track change. You also tested it with two unmodified Sendspin reference players.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
-   "author_says_untested": true,
-   "device": "Sendspin speaker",
+   "author_says_untested": false,
+   "device": "Sendspin player",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -50,9 +52,9 @@
     "draft": null
    }
   },
-  "summary": "A focused Sendspin bug fix with tests. The only findings are minor and need no change, but it still needs a test on a real Sendspin device."
+  "summary": "A small, correct Sendspin bug fix with tests. The only thing found is a minor docstring style point, and the author has tested it on reference Sendspin players."
  },
- "request_id": "server-9043-push-d376eec75374",
- "seconds": 26.182627861,
- "credits": 19.12884
+ "request_id": "server-9043-issue-7767200455",
+ "seconds": 34.05127993000001,
+ "credits": 20.06724
 }
