@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "83ebbd13dd0f27e3c64157f460cd5fcd71eb4a2d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 500,
+   "explanation": "Suppose an admin installs a provider after the API opens but before the catalog starts. `_install` sets its decision to LOAD, but its community manifest is already registered, so `taken` contains it and the decision is replaced with NOT_FOR_THIS_VERSION. The provider keeps running, yet the start logs 'Not loading community provider' and the Marketplace lists it as UNAVAILABLE until the next restart. `test_install_before_the_catalog_starts` doesn't check the listing, so it doesn't catch this.",
+   "fix": "When the registered manifest for the domain is the community one (the provider is already loaded), keep the existing decision and skip it instead of overriding it. Assert the listed state in the test."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_remove` is the old body of `remove_provider` moved over unchanged, so `community_catalog/remove` behaves exactly as before.",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 464
+  },
+  {
+   "fact": "`ProviderLoader.stop` returns early unless the registered manifest has the COMMUNITY tier. Removing a shipped copy at start therefore never unloads the server's own provider or its instances.",
+   "file": "music_assistant/controllers/community_catalog/loader.py",
+   "line": 131
+  },
+  {
+   "fact": "`_taken_domains` gives the same set as the inline expressions it replaces in `_waiting_moves`, `_gate_installed` and `_installable`. The only new user of it is the filter in `get_providers`.",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 406
+  },
+  {
+   "fact": "`VersionChanger.targets` already skips built-in domains, so a copy that could not be removed is never switched or updated.",
+   "file": "music_assistant/controllers/community_catalog/versions.py",
+   "line": 265
+  }
+ ],
+ "unread": [],
+ "summary": "The startup cleanup and the Marketplace filter are correct, and the schema numbers are unchanged with no bump needed. One minor point: if an admin installs a provider before the catalog starts, the provider runs but is listed as unavailable until the next restart.",
+ "request_id": "server-9060-issue-7789550320",
+ "seconds": 102.757615413,
+ "credits": 50.36064
+}
