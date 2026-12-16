@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4da62b9452116d326c1f1b82bce098d090061c50",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 323,
+   "explanation": "With ignore_chapters set, the MP4 demuxer no longer marks the chapter text track as discarded, and the concat demuxer doesn't seem to pass the output's -sn on to the inner file. For M4B files whose chapter samples sit at the end, such as those ffmpeg writes, a remote part may then seek to the end and back at each chapter boundary during playback. That is the same number of requests, moved from startup into playback; this can't be confirmed without running ffmpeg.",
+   "fix": "Check with an ffmpeg-muxed M4B over HTTP that playback past several chapter boundaries makes no extra range requests."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of build_concat_filelist is get_multi_file_stream. The change only adds a per-file demuxer option, which non-MP4 demuxers leave unused, and the required ffmpeg version (8 or later) supports it.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1215
+  }
+ ],
+ "unread": [],
+ "summary": "A small, focused fix that skips reading embedded chapters for each multipart file, with updated tests. One minor point: check that chapter samples aren't read during playback instead of at startup.",
+ "request_id": "server-9056-issue-7788419210",
+ "seconds": 103.252204805,
+ "credits": 32.39564
+}
