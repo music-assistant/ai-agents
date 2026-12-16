@@ -8,31 +8,31 @@
     "ids": [
      "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Unverifiable concern. The new tests use EventType.USER_UPDATED with the pinned models release, so the test suite fails if the value is missing. The companion models PR is linked, and a pin bump would be a separate release step.",
-    "file": "tests/test_webserver_auth.py",
-    "line": 786
-   },
-   {
-    "ids": [
-     "B1"
-    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Only a combined profile, preferences and player-filter request sends more than one event. Each event just makes the user's own clients reload the user, so there's no wrong state, only a redundant reload in a rare case.",
+    "reason": "update_user_profile can call update_user, update_user_preferences and update_user_filters in one request, so up to three USER_UPDATED events go out. Each one only makes that user's own clients reload the user, which is harmless and costs little. It doesn't corrupt any state.",
     "file": "music_assistant/controllers/webserver/auth.py",
-    "line": 1794
+    "line": 1783
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The comment follows the pattern of the neighbouring favorite and bookmark filters and adds that object_id holds the user id. It isn't redundant.",
+    "reason": "The comment follows the pattern of the favorites and bookmarks filters right above it (\"as are bookmarks; ...\"), and it explains that object_id holds the user id. It isn't just noise.",
     "file": "music_assistant/controllers/webserver/websocket_client.py",
-    "line": 690
+    "line": 689
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Both new tests reference EventType.USER_UPDATED. If the pinned models release lacked it, they would fail at once in CI, and the author reports that pytest passes. There's no realistic way for this to ship broken unnoticed.",
+    "file": "pyproject.toml",
+    "line": 30
    }
   ],
   "spec": [],
@@ -43,7 +43,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR makes the server send a `user_updated` event every time a user changes (profile, preferences or player access), through `update_active_user`. Only that user's own connections receive it, so tabs and devices that are already open can reload the user before their next save and won't put old settings back. The filter in `handle_event` follows the existing pattern for favorites and bookmarks. Tests cover both who receives the event and that a preferences update announces it.\n\nIt looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR makes the server send a `user_updated` event after every change to a user (profile, preferences or player access), from `update_active_user`. Only that user's own connections get it, so tabs and devices that are already open can reload the user before their next save, instead of putting old settings back. The filter in `handle_event` follows the existing pattern for favorites and bookmarks. Tests cover who receives the event, and that a preferences update announces it.\n\nIt looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "Small, well-tested bug fix that tells a user's other sessions when the user changes. No requested changes."
+  "summary": "A small, well-tested server change that announces user updates to that user's own sessions. There are no requested changes."
  },
- "request_id": "server-9033-issue-7754052913",
- "seconds": 50.040286732,
- "credits": 24.6319
+ "request_id": "server-9033-refresh-96dc42675af0-2612160051",
+ "seconds": 36.523532079999995,
+ "credits": 23.08442
 }
