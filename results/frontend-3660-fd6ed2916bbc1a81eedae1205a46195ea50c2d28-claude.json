@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fd6ed2916bbc1a81eedae1205a46195ea50c2d28",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/HomeWidgetRows.vue",
+   "line": 1019,
+   "explanation": "The check treats any returned point as a play, but `statistics_time_series.ts` says the server returns every bucket, empty ones included. If the all-time range ever has zero-value buckets, for example after the play history is reset, the row shows with \"0 plays\" again. I couldn't confirm the server's empty-range behaviour from this repo.",
+   "fix": "Use `plays.some((point) => point.value > 0)` instead of `plays.length > 0`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only change to shared code is the new `isStatisticsRowVisible` export in rowItems.ts. Existing functions are unchanged, and the new gate in `displayedRows` applies only to rows of kind `statistics`, so the other row kinds keep their old visibility logic.",
+   "file": "src/components/HomeWidgetRows.vue",
+   "line": 842
+  }
+ ],
+ "unread": [],
+ "summary": "The statistics row is now hidden until the user has a play, using an all-time check that won't break the period picker. There is one minor point: the check counts returned points instead of summing their values.",
+ "request_id": "frontend-3660-issue-7763265393",
+ "seconds": 49.969502561,
+ "credits": 29.8282
+}
