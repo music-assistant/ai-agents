@@ -1,10 +1,141 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "d65e625d3b50ff20940bbd79bbf3e46c7e77cc5b",
- "error": "timeout",
- "answer": null,
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "An announcement on a member runs under get_group_and_player_lock, so it holds the sync group's playback lock while the member is taken out and added back. _note_left_members returns early while that lock is held, so the member is never noted as having left.",
+    "file": "music_assistant/controllers/players/announcements.py",
+    "line": 209
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Queue playback normally moves to the next track through enqueue_next_media, which leaves the exclusions alone. The reset only runs when a leader without ENQUEUE gets a play_media after reporting IDLE between tracks. That is a narrow path, and the only effect is that a speaker rejoins.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 544
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only happens if the leader leaves a soundbar on its TV out of can_group_with while that soundbar is online. Nothing in the code or tests shows any provider doing that, so it is speculative.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 1131
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "_drop_left_members empties the whole set and judges every entry again. A confirmed exclusion that is offline at that moment hits `continue` and is never added back. Once it reconnects, _missing_members takes it back. This needs a specific sequence of events, so it is a problem rather than critical.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 2310
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "GROUP-50 still says a first member playing its own input keeps leading, but _select_sync_leader now skips such a member and GROUP-81 describes that. The GROUP-50 test sets active_source without an is_input source, so it never exercises the new filter.",
+    "file": "music_assistant/controllers/players/SCENARIOS.md",
+    "line": 1918
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "This depends on the order in which the device reports going offline. The code can't tell whether this happens on Sonos.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 2320
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The behaviour users see changes, but only the maintenance box is ticked. This is a labelling issue.",
+    "file": "music_assistant/providers/sync_group/README.md",
+    "line": 106
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Dynamic groups should also keep out the soundbar they skipped for its TV, for the whole session.",
+    "raised_by": [
+     "pullreview-6372486733",
+     "review-4946900587"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "GROUP-72/GROUP-75 scenario text no longer matches the shared fixture, which now simulates a network drop.",
+    "raised_by": [
+     "pullreview-6372486733",
+     "review-4946900605"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7771110696"
+   ]
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! A fixed sync group now keeps a speaker that left it outside Music Assistant out of its playback until the group plays again. A speaker that only dropped off the network still comes back. A play also leaves a soundbar on its TV alone: a dynamic group drops it and it doesn't lead. Both earlier points are fixed in this head: dynamic groups now drop the soundbar on its TV, and GROUP-72/75 match the new fixture. Two points are left.\n\n**Requested changes**\n\n1. [PROBLEM] Pending departures and confirmed exclusions share `_left_member_ids`, and `_drop_left_members` judges all of them again whenever another member leaves (`music_assistant/providers/sync_group/player.py:2310`). If a speaker taken out in the Sonos app is offline at that moment, it hits `continue`, loses its exclusion, and `_missing_members` pulls it back once it reconnects. Keep confirmed exclusions when you judge them again, or keep them in a separate set from the pending departures.\n2. [PROBLEM] GROUP-50 in `music_assistant/controllers/players/SCENARIOS.md:1918` still says a first member playing an input of its own keeps leading. `_select_sync_leader` now passes over such a member, as GROUP-81 describes. Please update GROUP-50 so it covers an undeclared source rather than a real input. Its test sets `active_source` without an `is_input` source, so it never hits the new rule.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 2310,
+    "body": "[PROBLEM] This also judges exclusions that were already confirmed. One that is offline now hits the `continue` below and is lost, so `_missing_members` takes the speaker back once it reconnects. Keep confirmed exclusions apart from the pending departures, or carry them over here.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/players/SCENARIOS.md",
+    "line": 1800,
+    "body": "[PROBLEM] This contradicts GROUP-50 (line 1918), which still says a first member playing an input of its own keeps leading. Please update GROUP-50 and its test, which sets `active_source` without an `is_input` source.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos soundbar with a TV input",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Both earlier points are fixed. Two problems remain: an exclusion is lost when the speaker is offline while another member's departure is judged, and GROUP-50 contradicts the new leader-selection rule."
+ },
  "request_id": "server-9050-issue-7774252755",
- "seconds": 300.07389743899995,
- "credits": null
+ "seconds": 210.46945828000003,
+ "credits": 88.47568
 }
