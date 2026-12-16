@@ -6,169 +6,47 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "A3"
+     "B1",
+     "B3"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "problem",
-    "reason": "`_save` replaces the chapter list with only the draft's chapter entries, so any cloud chapter the draft doesn't know is deleted. That covers a chapter added in the mytonies app while a draft is dirty, since `_sync_draft` never adds cloud chapters to a dirty draft. It also covers a draft rebuilt from a stale cache after a failed refresh. This is a real data-loss path, but it needs a concurrent edit or a failed refresh followed by another save, so it's a problem, not a critical.",
+    "reason": "Decided in the earlier review of this same commit, and the code hasn't changed. The PATCH keeps only the chapters the draft knows, so a chapter added elsewhere, or one missing from a draft rebuilt from a stale cache after a failed refresh, gets deleted.",
     "file": "music_assistant/providers/creative_tonie/provider.py",
     "line": 608
    },
    {
     "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Edits made to saved entries during a save are dropped when the draft is rebuilt. Nothing is deleted from the tonie; only in-flight renames or reorders are lost, and the view refetches.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 522
-   },
-   {
-    "ids": [
-     "A4"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "After a discard, the version restarts at 1, so a stale second view could pass the version check. That needs two open views and a discard in between. The effect is an applied rename or reorder, not data loss.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 277
-   },
-   {
-    "ids": [
-     "A5"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This needs a discard from another view inside the short window while one add resolves its tracks. That isn't realistic in normal use.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 263
-   },
-   {
-    "ids": [
-     "A6",
-     "B2"
+     "A2",
+     "B6"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "On unload during a save, the cancelled worker's `finally` still awaits `_refresh_tonies()` and calls `_watch_converting()`. That creates a new watcher task after `unload` has cancelled the old one, and nothing cancels the new one.",
+    "reason": "Decided in the earlier review of this same commit, unchanged. The worker's finally block reloads the tonies and calls _watch_converting() after a cancel, so a new watcher starts that unload never cancels.",
     "file": "music_assistant/providers/creative_tonie/provider.py",
     "line": 539
    },
    {
     "ids": [
-     "A7"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The Tonie Cloud is the user's own storage service, not a music catalogue. Requests are per user action, plus a 15 s conversion poll. A failed request triggers at most one follow-up refresh. Handling a 429 would be nice, but nothing here hammers the service.",
-    "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
-    "line": 203
-   },
-   {
-    "ids": [
-     "A8"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "`_new_entry` only builds a dict and an image URL string. Even long playlists don't block the loop in any meaningful way.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 262
-   },
-   {
-    "ids": [
-     "A9",
-     "B1",
+     "A1",
+     "B9",
      "C3"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "`path.open(\"rb\")` and its close run in the coroutine, while provider.py wraps its own file I/O in `asyncio.to_thread`. The project standard puts blocking I/O in a thread.",
+    "reason": "Decided in the earlier review of this same commit, unchanged. path.open is blocking I/O on the event loop, while _export_track already uses asyncio.to_thread.",
     "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
     "line": 159
    },
    {
     "ids": [
-     "A10"
+     "B10"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The tests call `prov._save` directly. The reconciliation, failure and cancellation logic in `_run_jobs` has no tests.",
+    "reason": "Decided in the earlier review of this same commit, unchanged. The tests call _save directly, so nothing tests _run_jobs.",
     "file": "tests/providers/creative_tonie/test_provider.py",
     "line": 142
-   },
-   {
-    "ids": [
-     "A11",
-     "B7",
-     "C5"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private `_save` has a multi-line, step-by-step docstring. Private-method docstrings should be one line.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 563
-   },
-   {
-    "ids": [
-     "A12"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private `_error` helper sits above the public `run_setup`.",
-    "file": "music_assistant/providers/creative_tonie/setup_flow.py",
-    "line": 26
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This is a long-running background worker loop. Catching `Exception` with `logger.exception` keeps the worker alive and reports the error on the job, which is the right pattern here.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 513
-   },
-   {
-    "ids": [
-     "B4"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Three error messages have no `translation_key`, while the others do. This is a consistency nicety; the repository standards don't require it.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 290
-   },
-   {
-    "ids": [
-     "B5"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Only the tests call `get_config`.",
-    "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
-    "line": 133
-   },
-   {
-    "ids": [
-     "B6"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "`SaveJob.finished` is written at line 528 but never read or returned.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 78
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "On the next save, `set_chapters(tonie, kept)` replaces the list with the draft's chapter entries only. Chapters appended by the failed run are dropped before the new ones are added, so no duplicates remain.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 609
    },
    {
     "ids": [
@@ -176,9 +54,131 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The plugin has no UI without the frontend view, and the documentation URL points to a page that doesn't exist yet. The PR marks both companion PRs as still to come.",
+    "reason": "Decided in the earlier review of this same commit. The PR description now links frontend#3661 and docs#1420, so the request is met.",
     "file": "music_assistant/providers/creative_tonie/manifest.json",
     "line": 9
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Three user-facing InvalidDataError messages have no translation_key, while the other errors in this file use strings.json. The project standard asks for keys.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 290
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "update_draft doesn't block edits while a save runs. After a successful save the draft is cleared and only entries with unsaved keys come back, so renames, removals and reordering made during a long save are silently lost. The tonie's content is not lost, only those edits, so this is not critical.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 522
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is the top-level catch of the background worker loop. It logs with logger.exception and marks the job failed, so nothing is swallowed silently and the worker stays alive. Narrowing it is optional.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 513
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Only the tests call get_config.",
+    "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
+    "line": 133
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "SaveJob.finished is set but never read.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 78
+   },
+   {
+    "ids": [
+     "A7",
+     "B11",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private _save docstring lists internal steps. The standard asks for caller-facing docstrings.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 563
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A discard does recreate Draft() with version 0, which goes back to 1. A clash needs a second view that has been at version 1 since the start, and its update can only reorder or rename known keys. Unlikely and low impact.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 277
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs another view to discard the same tonie's draft during the few seconds the URIs resolve. Saving and refreshing change the draft object in place, so in normal use it stays attached.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 240
+   },
+   {
+    "ids": [
+     "B7"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The Tonie Cloud is the user's own account service, not a music catalogue. Requests scale only with the tracks the user adds, and polling is one request per household every 15 s. Handling 429/Retry-After is a nice-to-have.",
+    "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
+    "line": 203
+   },
+   {
+    "ids": [
+     "B8"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "_new_entry only builds a dict and an image URL string per track. Even a long playlist takes milliseconds, so there is no real event-loop blocking.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 465
+   },
+   {
+    "ids": [
+     "B12"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private module-level _error helper is above the public run_setup, against the ordering standard.",
+    "file": "music_assistant/providers/creative_tonie/setup_flow.py",
+    "line": 26
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "No duplicates: after a failed save the draft doesn't know the appended chapters, so the next save's set_chapters replaces the list without them before appending again.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 606
    },
    {
     "ids": [
@@ -186,49 +186,77 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`track.duration or 0` counts tracks of unknown length as 0 s in the capacity check. That's rare for local files.",
+    "reason": "A track with no duration counts as 0 s in the capacity check. That is rare for local files.",
     "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 276
+    "line": 475
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Saving deletes chapters the draft doesn't know (added in the mytonies app, or missing from a stale rebuilt draft).",
+    "raised_by": [
+     "pullreview-6369311891",
+     "review-4944364004"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A cancelled save still reloads and starts an untracked conversion watcher after unload.",
+    "raised_by": [
+     "pullreview-6369311891",
+     "review-4944364018"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "upload_file opens and closes the file with blocking I/O on the event loop.",
+    "raised_by": [
+     "pullreview-6369311891",
+     "review-4944364028"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add worker-level tests for _run_jobs.",
+    "raised_by": [
+     "pullreview-6369311891",
+     "review-4944364039"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Link the frontend and documentation PRs.",
+    "raised_by": [
+     "pullreview-6369311891",
+     "review-4944364049"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @redeye86! This adds a Creative Tonie plugin. You edit a draft of a tonie's chapters, and saving exports your own files as MP3, uploads them to the Tonie Cloud and sets the chapters. The draft/save model is clear, streaming audio is kept out properly, and there are good tests for the draft and `_save` logic. A few things need attention before this can go in.\n\n**Requested changes**\n\n1. [PROBLEM] Saving replaces the chapter list with only the chapters the draft knows (`music_assistant/providers/creative_tonie/provider.py:608`). A chapter added in the mytonies app while a draft has unsaved changes, or a draft rebuilt from a stale cache after a failed refresh, means a save silently deletes chapters from the tonie. Compare against the chapter IDs the draft started from, and refuse (or merge) when the cloud has chapters the draft never saw.\n2. [PROBLEM] When the plugin unloads during a save, the cancelled worker's `finally` still reloads the tonies and calls `_watch_converting()` (`provider.py:539`). That starts a new polling task after `unload` has cancelled the old one, and nothing ever stops it. Skip the post-save work when the job was cancelled.\n3. [PROBLEM] `upload_file` opens and closes the MP3 with a blocking `path.open` on the event loop (`music_assistant/providers/creative_tonie/tonie_cloud.py:159`). Move the open and close to `asyncio.to_thread`, as `_export_track` already does.\n4. [PROBLEM] The tests call `_save` directly (`tests/providers/creative_tonie/test_provider.py:142`), so the logic in `_run_jobs` (keeping entries added during a save, failure handling, cancellation) is untested. Add a few worker-level tests.\n5. [PROBLEM] Without the frontend view the plugin can be set up but not used, and the documentation URL in `manifest.json` points to a page that doesn't exist yet. Please link the frontend and documentation PRs.",
+  "review": "Thanks @redeye86! This adds a Creative Tonie plugin that edits drafts of a tonie's chapters and saves them through the Tonie Cloud, using only tracks from your own files. The earlier review of this commit still stands: the four open points on chapter deletion, the watcher after unload, blocking file I/O in `upload_file` and worker-level tests haven't changed. The frontend and docs PRs are now linked, thanks. Two more things need attention.\n\n**Requested changes**\n\n1. [PROBLEM] Three user-facing errors have no `translation_key`: \"This tonie is being saved already\" (`music_assistant/providers/creative_tonie/provider.py:290`), the draft conflict error (line 198) and the tempo range error (line 212). Add keys to `strings.json` like the other errors in this provider.\n2. [PROBLEM] `update_draft` still accepts edits while a save is queued or running. After a successful save, `_run_jobs` clears the draft and keeps only newly added entries (`provider.py:522`), so renames, removals and reordering made during a long save are silently lost. Reject those edits during a save, or reconcile them with the saved snapshot.",
   "inline": [
    {
     "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 608,
-    "body": "[PROBLEM] `kept` holds only the chapters the draft knows, so this PATCH deletes any chapter added elsewhere (e.g. in the mytonies app) after the draft got changes, or one missing from a draft rebuilt from a stale cache. Compare against the chapter IDs the draft started from, and refuse or merge when the cloud has chapters the draft never saw.",
+    "line": 290,
+    "body": "[PROBLEM] This message reaches the user but has no `translation_key`. The same goes for the conflict error at line 198 and the tempo error at line 212. Add keys to `strings.json` like the other errors here.",
     "suggestion": null
    },
    {
     "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 539,
-    "body": "[PROBLEM] On unload during a save, this `finally` still runs after the cancel: it reloads the tonies and starts a new conversion watcher that `unload` never cancels. Skip the reload and the watcher when the job was cancelled.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
-    "line": 159,
-    "body": "[PROBLEM] `path.open` (and its close) is blocking I/O on the event loop. Open and close the file through `asyncio.to_thread`, as `_export_track` does.",
-    "suggestion": null
-   },
-   {
-    "file": "tests/providers/creative_tonie/test_provider.py",
-    "line": 142,
-    "body": "[PROBLEM] This calls `_save` directly, so `_run_jobs` (keeping entries added during a save, a failed save, a failed reload afterwards, cancellation) isn't covered. Please add a few tests through the worker.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/creative_tonie/manifest.json",
-    "line": 9,
-    "body": "[PROBLEM] This page doesn't exist yet, and without the frontend view the plugin can't be used. Please link the documentation and frontend PRs.",
+    "line": 522,
+    "body": "[PROBLEM] Only entries with keys that weren't saved are kept here. Renames, removals or reordering done with `update_draft` while the save ran are dropped silently. Block edits during a save, or reconcile them against `job.entries`.",
     "suggestion": null
    }
   ],
@@ -246,9 +274,9 @@
     "draft": null
    }
   },
-  "summary": "A new Creative Tonie plugin, with five problems to fix: a save can delete chapters added elsewhere, a task leaks on unload, a file is opened with blocking I/O, the save worker has no tests, and the frontend and docs PRs aren't linked yet."
+  "summary": "Four points from the earlier review of this commit are still open, and there are two new problems: missing translation keys, and edits made during a save being lost."
  },
- "request_id": "server-9047-push-86699bf374d3",
- "seconds": 293.962191987,
- "credits": 95.38452
+ "request_id": "server-9047-refresh-86699bf374d3-2612161032",
+ "seconds": 186.978486641,
+ "credits": 68.0586
 }
