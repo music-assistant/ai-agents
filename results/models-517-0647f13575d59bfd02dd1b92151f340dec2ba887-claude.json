@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0647f13575d59bfd02dd1b92151f340dec2ba887",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/enums.py",
+   "line": 631,
+   "explanation": "The PlayerFeature docstring lists each feature, but the new volume_step value isn't added, so readers can't tell how it differs from volume_set.",
+   "fix": "Add a line such as 'volume_step: The player supports relative volume up/down steps.' to the docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The changes only add things: a new enum member, a new bool field defaulting to False and two callbacks defaulting to None that are left out of serialization. Older payloads without supports_volume_step still load, and older clients map an unknown feature to UNKNOWN through _missing_.",
+   "file": "music_assistant_models/enums.py",
+   "line": 668
+  },
+  {
+   "fact": "supports_volume_step sits between supports_volume and supports_mute. Nothing in repo/ builds a PlayerControl from positional arguments, so the new position breaks no caller here.",
+   "file": "music_assistant_models/player_control.py",
+   "line": 32
+  }
+ ],
+ "unread": [],
+ "summary": "A small change that only adds a volume-step capability flag and two server-side callbacks, with a test covering serialization. One minor point about the enum docstring.",
+ "request_id": "models-517-push-0647f13575d5",
+ "seconds": 24.847460111000004,
+ "credits": 12.5084
+}
