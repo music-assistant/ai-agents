@@ -2,7 +2,7 @@
  {
   "request_id": "server-9037-push-65aec62d1f8f",
   "attempt": 1,
-  "time": "2026-12-16T08:45:53Z",
+  "time": "2026-12-16T08:46:02Z",
   "talk_at": "2026-12-16T08:39:47Z",
   "action": "push",
   "requested_by": "",
@@ -15,7 +15,7 @@
   },
   "judge": "ok",
   "review": {
-   "full_head": null,
+   "full_head": "65aec62d1f8f242f8e23643420bcc13ada01c7e3",
    "mode": "full"
   },
   "still_open": [
@@ -29,9 +29,22 @@
    "[problem] pr.md:None: The description is a long essay with custom sections (Motivation, Design, Configuration surface and others) instead of the short PR template the project standard asks for."
   ],
   "verdict": "not-ready-yet",
-  "posted": [],
-  "said": {},
-  "outcome": "posting",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/9037#pullrequestreview-6367523900"
+  ],
+  "said": {
+   "review": [
+    "[problem] music_assistant/providers/ai_radio/runtime.py:944: `_gather_search_block` never passes `songinfo_ctx`, so the artist query is never built. The preset `artist_fact` segment (allow mode, prompt contains 'fact') sends the first 200 characters of the resolved instruction prompt as its search q",
+    "[problem] tests/providers/ai_radio/test_config.py:50: The test checks the exact set of advanced keys: timezone, weather_provider, weather_timeout_seconds and tts_loudness_boost. The four new advanced `search_*` entries make that set differ, and the PR doesn't update the test.",
+    "[problem] music_assistant/providers/ai_radio/websearch.py:40: The module-level `_CACHE` is keyed only by the query and is never pruned. It ignores the URL and max_results, so changing them can return stale results. Its own cache layer goes against the project standard of using mass.cache / use_cache",
+    "[problem] music_assistant/providers/ai_radio/websearch.py:93: Any prompt containing 'news' or 'headline' is turned into the fixed query 'top world news today'. The preset global bulletin fits that, but a custom local or music-news segment gets unrelated global results and is then told to use only th",
+    "[problem] music_assistant/providers/ai_radio/websearch.py:90: The check is a substring match on the resolved prompt, and song titles are substituted into it. A transition segment set to allow (the music nerd and morning show presets) searches whenever a title contains a word like 'born', 'today' or",
+    "[problem] music_assistant/providers/ai_radio/websearch.py:185: `fetch_results` catches every Exception, and the runtime wraps it in a second blanket except, even though the gather uses return_exceptions. The weather lookup in the same file catches specific errors (runtime.py:591). The project standa",
+    "[problem] tests/providers/ai_radio/test_websearch.py:None: No test covers the runtime wiring: `_generate_text` adding the block, the config gating in `_gather_search_block`, or the fallback to the plain hint. That gap is how the missing songinfo_ctx went unnoticed.",
+    "[problem] pr.md:None: The description is a long essay with custom sections (Motivation, Design, Configuration surface and others) instead of the short PR template the project standard asks for."
+   ]
+  },
+  "outcome": "done",
   "memory": [],
   "read_all": true,
   "schema": {},
@@ -39,6 +52,11 @@
    "needed": false,
    "ok": true
   },
-  "open_points": []
+  "open_points": [],
+  "blocked": [
+   "the review doesn't find it ready to merge",
+   "first-time contributors are never auto-approved"
+  ],
+  "backport_applies": false
  }
 ]
