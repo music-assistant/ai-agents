@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "64bd3a64d317bd38a4d2b5b599b9fb8ae7ec0b89",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/zvuk_music/api_client.py",
+   "line": 114,
+   "explanation": "The decorator now writes a DEBUG line with timing and a result summary for every decorated Zvuk API call. A library sync or a browse makes many such calls, so a user who turns on debug logging for this provider gets flooded. Per-request trace output like this belongs at `VERBOSE_LOG_LEVEL`, which many providers already use.",
+   "principle": "Use the verbose log level (`self.logger.log(VERBOSE_LOG_LEVEL, ...)`) for extensive per-request debug logging, not plain debug (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/3043#discussion_r2740939124"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/zvuk_music/provider.py",
+   "line": 670,
+   "explanation": "`resolve_image` now logs a DEBUG line for every image it fetches. `get_track_metadata` does the same for every track's lyrics (line 619). Both run per item while lists are shown, so they flood the debug log and should use the verbose level or be dropped.",
+   "principle": "Drop high-volume per-item log lines, or move them to the verbose log level (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/2411#discussion_r2373450277"
+  }
+ ],
+ "request_id": "server-9039-push-64bd3a64d317",
+ "seconds": 101.94196772100003,
+ "credits": 68.96048
+}
