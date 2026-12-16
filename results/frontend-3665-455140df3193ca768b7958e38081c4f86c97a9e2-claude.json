@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "455140df3193ca768b7958e38081c4f86c97a9e2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/components/ListviewItem.test.ts",
+   "line": 105,
+   "explanation": "This test used to check the menu position on a long-press. It now uses a right-click instead, and the new long-press test only checks that the menu opens, so nothing tests the touch coordinates any more.",
+   "fix": "In the long-press test, also assert that handleMenuBtnClick receives x 90 and y 240."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No file in repo/ still imports the deleted ListItem.vue, Button.vue, useListItem.ts or useButton.ts. The only Button import left is the ui/button one, so the deletions break no caller.",
+   "file": "src/components/ui/button/index.ts",
+   "line": 3
+  },
+  {
+   "fact": "The new row keeps the list-item-main class, so the hover rules that reveal the play button still match.",
+   "file": "src/components/ListviewItem.vue",
+   "line": 6
+  },
+  {
+   "fact": "useHoldToOpenMenu hasn't changed. Its capture-phase swallowClickAfterHold now sits on the rows themselves, so a long-press still opens the menu without also activating the row.",
+   "file": "src/composables/useHoldToOpenMenu.ts",
+   "line": 47
+  }
+ ],
+ "unread": [],
+ "summary": "The migration is clean and completes backlog#372, and the three points from the earlier review are fixed in the current code. One minor point: the tests no longer check the long-press menu position.",
+ "request_id": "frontend-3665-push-455140df3193",
+ "seconds": 83.20201411000001,
+ "credits": 54.96754
+}
