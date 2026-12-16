@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dad945a3df785a126a4b6959a929cef3782e5b2d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/creative-tonie/useTonieLibrary.ts",
+   "line": 136,
+   "explanation": "`ownSources` is a computed that builds a new array whenever `api.providers` changes, and a PROVIDERS_UPDATED event empties that object and fills it again. So any provider update makes this watcher set `parent` to null and reload the list, even when the own-file sources stay the same, and a user browsing inside an album or playlist is sent back to the top level.",
+   "fix": "Watch a stable value, such as `ownSources.value.join(',')`, or compare the old and new lists before resetting."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/creative-tonie/TempoControl.vue",
+   "line": 22,
+   "explanation": "If the draft already uses a faster tempo and then fits at normal speed (for example after removing tracks), the suggestion is 1 and the button reads \"Fits at +0 %\".",
+   "fix": "Show the 'normal' label when the suggestion is 1, or only offer a suggestion that is faster than the current tempo."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/creative_tonie.ts",
+   "line": 91,
+   "explanation": "`fillPercent` is exported and tested, but no code uses it.",
+   "fix": "Remove it and its test."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only shared-code change is a new awaited call in `getContextMenuItems`. It returns undefined unless every item is an album, artist, playlist or track, the creative_tonie plugin is enabled and the user has library write scope, so existing menus are unchanged when the plugin is off.",
+   "file": "src/composables/creative-tonie/creativeTonieMenuItem.ts",
+   "line": 32
+  },
+  {
+   "fact": "The tonies are fetched once per session with the global error toast suppressed, and kept current through PROVIDER_EVENT. Only the first context menu, or the first DetailHero menu, waits for a round trip.",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 61
+  }
+ ],
+ "unread": [],
+ "summary": "The points from the last review are all addressed: edits are sent one at a time, the draft is cleared when switching tonies, the converting stripes are visible, the menu uses the cached tonie list, loadMore is guarded and there are new tests. Three minor points remain: the library resets on any provider update, the \"+0 %\" tempo suggestion, and an unused helper.",
+ "request_id": "frontend-3661-push-dad945a3df78",
+ "seconds": 668.641697348,
+ "credits": 207.66156
+}
