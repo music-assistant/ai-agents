@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "This is a plausible ffmpeg side effect. With ignore_chapters, the chapter text track is not marked discarded, so its samples at the end of the file could cause seeks during playback. It can't be shown without running ffmpeg, and the author tested M4B parts over HTTP, so it is only worth a manual check.",
+    "reason": "Plausible: when chapters are skipped, the MP4 chapter text track is no longer discarded, so a seekable remote part may make a range request at chapter boundaries during playback. Those requests are spread over playback instead of all at startup, and it can't be checked without running ffmpeg, so it stays minor.",
     "file": "music_assistant/helpers/audio.py",
     "line": 323
    }
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This adds `option ignore_chapters 1` to every part in the concat file list, so ffmpeg no longer reads each embedded chapter title when it opens an MP4/M4B part. That should stop multipart audiobooks with many chapters from starting slowly or timing out on remote servers. The change is small and limited to `build_concat_filelist`, which only the multipart stream uses. Other demuxers ignore the option, and the tests are updated for the new file list.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This adds `option ignore_chapters 1` to every part in the concat file list. ffmpeg then no longer reads each embedded chapter title when it opens an MP4/M4B part, which made multipart audiobooks with many chapters slow to start or time out on remote servers. The change is small and stays inside `build_concat_filelist`, which only the multipart stream uses. Other demuxers ignore the option, and the tests cover the new file list.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -39,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "A small, focused bugfix that skips embedded chapters for multipart audiobook parts. Only one speculative minor point came up, and no changes are requested."
+  "summary": "A small, well-tested fix so multipart audiobooks start faster; no changes requested, with only one minor point about possible chapter-boundary requests during playback."
  },
- "request_id": "server-9056-issue-7788419210",
- "seconds": 53.204377994,
- "credits": 21.57766
+ "request_id": "server-9056-issue-7789090590",
+ "seconds": 61.414769568,
+ "credits": 25.33618
 }
