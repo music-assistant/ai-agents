@@ -1,0 +1,225 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "65aec62d1f8f242f8e23643420bcc13ada01c7e3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_gather_search_block` never passes `songinfo_ctx`, so the artist query is never built. The preset `artist_fact` segment (allow mode, prompt contains 'fact') sends the first 200 characters of the resolved instruction prompt as its search query. Search falls back instead of breaking the render, so this is a problem rather than a critical.",
+    "file": "music_assistant/providers/ai_radio/runtime.py",
+    "line": 944
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The test checks the exact set of advanced keys: timezone, weather_provider, weather_timeout_seconds and tts_loudness_boost. The four new advanced `search_*` entries make that set differ, and the PR doesn't update the test.",
+    "file": "tests/providers/ai_radio/test_config.py",
+    "line": 50
+   },
+   {
+    "ids": [
+     "A3",
+     "B3",
+     "B4",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The module-level `_CACHE` is keyed only by the query and is never pruned. It ignores the URL and max_results, so changing them can return stale results. Its own cache layer goes against the project standard of using mass.cache / @use_cache.",
+    "file": "music_assistant/providers/ai_radio/websearch.py",
+    "line": 40
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Any prompt containing 'news' or 'headline' is turned into the fixed query 'top world news today'. The preset global bulletin fits that, but a custom local or music-news segment gets unrelated global results and is then told to use only those facts.",
+    "file": "music_assistant/providers/ai_radio/websearch.py",
+    "line": 93
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`language` defaults to 'en' and the runtime never passes the host language or locale.",
+    "file": "music_assistant/providers/ai_radio/websearch.py",
+    "line": 132
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The check is a substring match on the resolved prompt, and song titles are substituted into it. A transition segment set to allow (the music nerd and morning show presets) searches whenever a title contains a word like 'born', 'today' or 'tour'. That contradicts the PR's claim that transitions never search.",
+    "file": "music_assistant/providers/ai_radio/websearch.py",
+    "line": 90
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only the tags and the grounding instruction (about 170 characters) can go past the 1200-character cap. That has no real effect on the prompt.",
+    "file": "music_assistant/providers/ai_radio/websearch.py",
+    "line": 237
+   },
+   {
+    "ids": [
+     "A5",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The only caller always passes `mass.http_session`, so the branch that creates its own ClientSession is dead code.",
+    "file": "music_assistant/providers/ai_radio/websearch.py",
+    "line": 168
+   },
+   {
+    "ids": [
+     "C3",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`fetch_results` catches every Exception, and the runtime wraps it in a second blanket except, even though the gather uses return_exceptions. The weather lookup in the same file catches specific errors (runtime.py:591). The project standard asks for specific exception types.",
+    "file": "music_assistant/providers/ai_radio/websearch.py",
+    "line": 185
+   },
+   {
+    "ids": [
+     "A7",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "No test covers the runtime wiring: `_generate_text` adding the block, the config gating in `_gather_search_block`, or the fallback to the plain hint. That gap is how the missing songinfo_ctx went unnoticed.",
+    "file": "tests/providers/ai_radio/test_websearch.py",
+    "line": null
+   },
+   {
+    "ids": [
+     "B7",
+     "C7"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The importlib loading and the `__main__` runner are unneeded complexity, but the tests still run under pytest.",
+    "file": "tests/providers/ai_radio/test_websearch.py",
+    "line": 24
+   },
+   {
+    "ids": [
+     "A6",
+     "B8",
+     "C8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstrings are multi-line, explain internals and don't follow the Sphinx `:param:` style. The private method's docstring is longer than one line.",
+    "file": "music_assistant/providers/ai_radio/runtime.py",
+    "line": 910
+   },
+   {
+    "ids": [
+     "C9"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The defaults are duplicated in constants.py and websearch.py, and only a comment keeps them in sync.",
+    "file": "music_assistant/providers/ai_radio/constants.py",
+    "line": 95
+   },
+   {
+    "ids": [
+     "C10"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The description is a long essay with custom sections (Motivation, Design, Configuration surface and others) instead of the short PR template the project standard asks for.",
+    "file": "pr.md",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @Athena00111111! This adds an optional SearXNG backend to AI Radio, so `allow`/`force` segments can be grounded in real search results. It is off by default and falls back to the current prompt hint. The opt-in design and the fallback are good, but the artist-fact path doesn't work end to end yet, and a few parts need tidying before this can go in.\n\n**Requested changes**\n\n1. [PROBLEM] `_gather_search_block` never passes `songinfo_ctx` to `gather_search_block` (`music_assistant/providers/ai_radio/runtime.py:944`). The artist-fact query never runs: the preset `artist_fact` segment sends the first 200 characters of its instruction prompt to SearXNG instead.\n2. [PROBLEM] `tests/providers/ai_radio/test_config.py:50` checks the exact set of advanced config keys. Add the four new `search_*` keys to it.\n3. [PROBLEM] `websearch.py:40` builds its own module-level cache, keyed only by the query and never pruned, so a changed URL or result limit can return stale results. Use `mass.cache` / `@use_cache` instead, as the [project standard](https://github.com/music-assistant/server/pull/586#discussion_r1150074534) asks.\n4. [PROBLEM] Every prompt that mentions news or headlines gets the fixed query \"top world news today\" (`websearch.py:93`). A local or music-news segment then gets unrelated world headlines and is told to use only those.\n5. [PROBLEM] Fact-seeking is detected by substring matching on the resolved prompt, which already includes the song titles (`websearch.py:90`). A transition segment set to `allow` searches whenever a title contains words like \"born\", \"today\" or \"tour\". Base the decision on the segment template, not on the rendered text.\n6. [PROBLEM] Blanket `except Exception` in `websearch.py:185` and `runtime.py:952`. Catch the specific errors, as the weather lookup does at `runtime.py:591`, and drop the runtime wrapper, since the gather already returns exceptions ([standard](https://github.com/music-assistant/server/pull/3096#discussion_r2768368356)).\n7. [PROBLEM] There are no tests for the runtime wiring: `_generate_text` adding the block, the config gating in `_gather_search_block`, and the fallback to the plain hint. Please add some under `tests/providers/ai_radio/`.\n8. [PROBLEM] Please cut the PR description down to the PR template's short description of what changed, without the extra sections ([AI policy](https://github.com/music-assistant/.github/blob/main/AI_POLICY.md)).",
+  "inline": [
+   {
+    "file": "music_assistant/providers/ai_radio/runtime.py",
+    "line": 944,
+    "body": "[PROBLEM] `songinfo_ctx` is never passed here, so the artist-fact query in `build_queries` can't run. The `artist_fact` preset ends up searching with its own instruction text. Pass the next track's songinfo through from the queue item.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/ai_radio/runtime.py",
+    "line": 952,
+    "body": "[PROBLEM] This blanket except can only hide bugs, because `gather_search_block` already returns the fetch exceptions. Remove it, or catch the specific errors that can actually happen.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/ai_radio/websearch.py",
+    "line": 40,
+    "body": "[PROBLEM] This module-level cache is keyed only by the query and never pruned, so changing the URL or result limit can return stale results. Use `mass.cache` / `@use_cache` instead of a cache of your own.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/ai_radio/websearch.py",
+    "line": 90,
+    "body": "[PROBLEM] This substring check runs on the resolved prompt, which already contains the song titles. A transition segment set to `allow` searches whenever a title contains \"born\", \"today\", \"tour\" and so on. Base the decision on the segment template instead.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/ai_radio/websearch.py",
+    "line": 93,
+    "body": "[PROBLEM] Every news-like prompt becomes \"top world news today\", so a local or music-news segment gets unrelated global headlines and is told to use only those. Build the query from the prompt's topic.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/ai_radio/websearch.py",
+    "line": 185,
+    "body": "[PROBLEM] Catch the specific errors here instead of every Exception, as the weather lookup does.",
+    "suggestion": "    except (aiohttp.ClientError, OSError, ValueError) as err:"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Optional SearXNG grounding for AI Radio. Seven code problems need work, including the unreachable artist-fact query, a config test that no longer matches, a cache layer of its own and broad excepts, and the PR description doesn't follow the template."
+ },
+ "request_id": "server-9037-push-65aec62d1f8f",
+ "seconds": 143.99541616200003,
+ "credits": 70.2902
+}
