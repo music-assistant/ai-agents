@@ -6,50 +6,50 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B3"
+     "A3",
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Same point as the one raised on this head: availability is checked once, when the 2 s debounce ends, so a slow offline report or a short outage counts as leaving on purpose. The maintainer decided to keep this as is (review-4949832929): bringing such a speaker back by itself is best effort, and it comes back at the next start of the group. That is not a critical bug.",
+    "reason": "This is the point about checking once when the 2 s timer ends, already raised on this head. The maintainer waived it: a dropped speaker coming back by itself is best effort, and it returns at the group's next start.",
     "file": "music_assistant/providers/sync_group/player.py",
     "line": 2330
    },
    {
     "ids": [
-     "B1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The leader's can_group_with only leaves out unavailable peers and playing peers that hold group members (player_state.py:1154-1173). A solo soundbar on its TV stays on that list, so it isn't pruned and does reach the on_input check. Pruning a member for being incompatible, and _missing_members taking it back later, is how it worked before this PR.",
-    "file": "music_assistant/models/player_state.py",
-    "line": 1165
-   },
-   {
-    "ids": [
-     "B2"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "_can_lead does count a member on its own input as a possible follower (member_ids holds every group member). But it only matters when the first candidate can group with nothing except the soundbar on its TV while a later pair could play together. That is a narrow case, not a bug in normal use.",
+    "reason": "The pruning only drops online members that are not on the leader's can_group_with list. It hurts only if a provider leaves a soundbar playing its TV off that list and puts it back once the TV is off. Nothing shows that happens in normal use (it didn't on the Sonos hardware run).",
     "file": "music_assistant/providers/sync_group/player.py",
-    "line": 1418
+    "line": 1140
    },
    {
     "ids": [
-     "C1"
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "_can_lead does count the skipped soundbar in member_ids. It only matters in a mixed-ecosystem fixed group where the first member can group only with that soundbar, which is a rare edge case.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 1420
+   },
+   {
+    "ids": [
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "With Fake power control on, stop() returns before dissolving the group (line 505), so sync_leader stays set and the exclusions aren't cleared at line 1087 on the next play. This only affects groups pinned by Fake power control.",
+    "reason": "With Fake power control on, stop() returns before dissolving, so sync_leader stays set. The exclusions are cleared only when a group forms without a leader (line 1087), so a pinned group doesn't take the member back on its next play. This is a niche case.",
     "file": "music_assistant/providers/sync_group/player.py",
-    "line": 505
+    "line": 503
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Dynamic groups should also keep out the soundbar they skipped for its TV.",
+    "point": "Dynamic groups should also keep out the soundbar skipped for its TV.",
     "raised_by": [
      "pullreview-6372486733",
      "review-4946900587"
@@ -58,7 +58,7 @@
     "status": "addressed"
    },
    {
-    "point": "GROUP-72/75 scenario text no longer matched the changed shared fixture.",
+    "point": "Update GROUP-72/75 to match the network-drop fixture, or split the fixture.",
     "raised_by": [
      "pullreview-6372486733",
      "review-4946900605"
@@ -67,7 +67,7 @@
     "status": "addressed"
    },
    {
-    "point": "Pending departures and confirmed exclusions shared one set, so a confirmed exclusion could be lost when judged again.",
+    "point": "Keep confirmed exclusions apart from pending departures so an offline excluded speaker isn't taken back.",
     "raised_by": [
      "pullreview-6373616182",
      "review-4947818930"
@@ -76,7 +76,7 @@
     "status": "addressed"
    },
    {
-    "point": "GROUP-50 contradicted the new rule that a member on its own input doesn't lead.",
+    "point": "Update GROUP-50 to match the new rule that a member playing its own input doesn't lead.",
     "raised_by": [
      "pullreview-6373616182",
      "review-4947818942"
@@ -85,7 +85,7 @@
     "status": "addressed"
    },
    {
-    "point": "play_media cleared the exclusions on any idle play, including the queue advancing by itself.",
+    "point": "Don't clear the exclusions in play_media on idle. Reset them at a real session start.",
     "raised_by": [
      "pullreview-6374072357",
      "review-4948164230"
@@ -94,7 +94,7 @@
     "status": "addressed"
    },
    {
-    "point": "Availability is checked only once, when the debounce ends, so a speaker that drops off the network can be kept out.",
+    "point": "The one online check when the debounce ends can keep out a speaker that only dropped off the network.",
     "raised_by": [
      "pullreview-6374447817",
      "review-4948461511"
@@ -114,7 +114,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When a speaker in a fixed sync group is taken out of the group outside Music Assistant, the group now leaves it out until it forms again. A speaker that only drops off the network still comes back. Starting a group also leaves a soundbar playing its TV alone, and it doesn't lead while another member can. The earlier points are fixed. The remaining one, about how a dropped speaker is told apart from one taken out, is kept as is by your decision. The scenario tests cover these cases well.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! A fixed sync group now leaves out a speaker its leader let go of outside Music Assistant (for example in the Sonos app) until the group forms again, and the speaker stays a configured member. Starting a group leaves a soundbar playing its TV alone, and it doesn't lead while another member can. A dynamic group drops it as a member. The earlier points are fixed, and the one about telling a dropped speaker from one taken out stays as is by your decision. The scenario tests cover these cases well, and the change ran on Sonos hardware and in the lab.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -130,9 +130,9 @@
     "draft": null
    }
   },
-  "summary": "Nothing blocking: the earlier points are fixed, and the debounce point was set aside by the maintainer. Two minor findings remain, and the change was tested on Sonos hardware and in the lab."
+  "summary": "No blocking issues: the timer concerns were waived by a maintainer, and the rest are minor edge cases. Hardware and lab runs back the change."
  },
- "request_id": "server-9050-issue-7778877518",
- "seconds": 158.219098313,
- "credits": 59.26342
+ "request_id": "server-9050-refresh-69cecac8e696-2612161700",
+ "seconds": 66.59067051199999,
+ "credits": 34.25786
 }
