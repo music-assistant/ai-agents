@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7a380c8a4ee04f6e7318ea26263dabfd10ee920e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".github/workflows/test.yml",
+   "line": 86,
+   "explanation": "Stable releases are dispatched from `dev`, and the test and build steps now read the `Dockerfile` of `source_sha`. `stable`'s `Dockerfile` still says `ARG BASE_IMAGE_VERSION=latest`, so a stable patch release fails the preflight until the pin is backported, and PRs into `stable` keep the old pin lookup. Neither the PR description nor the release guide says the backport is needed.",
+   "fix": "Backport the `Dockerfile` pin (1.6.3, stable's current base image) and the workflow changes to `stable` right after merge, or add that step to the release guide."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of `release.yml`, auto-release, passes just version, channel, source_sha and important_notes. Dropping the `base_image_version` input breaks nothing.",
+   "file": ".github/workflows/auto-release.yml",
+   "line": 150
+  },
+  {
+   "fact": "The only workflow_call of `test.yml` now passes just `ref`. The `changes` job checks that ref out before it reads the `Dockerfile` pin.",
+   "file": ".github/workflows/release.yml",
+   "line": 332
+  },
+  {
+   "fact": "The exact image is built from `source/Dockerfile` at `source_sha` with no `BASE_IMAGE_VERSION` build-arg, so it uses the same pin the tests read.",
+   "file": ".github/workflows/release.yml",
+   "line": 926
+  }
+ ],
+ "unread": [],
+ "summary": "The pin moves cleanly into the `Dockerfile`, and no caller passes the removed inputs. The one minor point: stable patch releases and PRs into `stable` need the `Dockerfile` pin backported, which nothing in the PR records.",
+ "request_id": "server-8910-issue-7788178818",
+ "seconds": 58.361260548999994,
+ "credits": 31.93194
+}
