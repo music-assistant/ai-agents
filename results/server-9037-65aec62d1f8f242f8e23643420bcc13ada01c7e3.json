@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "65aec62d1f8f242f8e23643420bcc13ada01c7e3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/ai_radio/runtime.py",
+   "line": 944,
+   "explanation": "The runtime never supplies `songinfo_ctx`, so the artist-specific query builder exercised by the tests is unreachable during actual renders. Pass the relevant track context through the planning and rendering pipeline and cover it with a runtime test."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/ai_radio/websearch.py",
+   "line": 93,
+   "explanation": "Every news request becomes `top world news today`, discarding the requested topic or location. A station asking for local news or music industry headlines receives unrelated global results and is then instructed to use only those facts."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/ai_radio/websearch.py",
+   "line": 149,
+   "explanation": "The cache key ignores the SearXNG URL, result limit, language and filters. Changing the configured backend or lowering the result limit can therefore continue returning the previous backend's results or more results than configured for 20 minutes."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/websearch.py",
+   "line": 223,
+   "explanation": "Expired cache entries are removed only when the same query is requested again. Track-specific and timestamped prompts produce a growing collection of unique queries whose results remain in memory indefinitely; use a bounded TTL cache."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/websearch.py",
+   "line": 90,
+   "explanation": "Substring matching treats ordinary transition prompts such as 'Bridge the current track into the next one' as fact-seeking, and even matches keywords in substituted song titles. Determine search intent from the section template rather than incidental words in the rendered prompt."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/websearch.py",
+   "line": 237,
+   "explanation": "The character budget excludes the opening and closing tags and grounding instruction, so the complete block can exceed the documented hard cap. Reserve space for that overhead and assert the length of the complete block in the test."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/ai_radio/test_websearch.py",
+   "line": 24,
+   "explanation": "Loading the module dynamically and maintaining a separate test runner duplicates the repository's pytest infrastructure and bypasses the actual provider import path. Import the module normally and use the existing async pytest conventions."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ai_radio/runtime.py",
+   "line": 910,
+   "explanation": "The private helper's multi-line docstring describes internal fallback behavior rather than providing the single-line summary required by the review guidelines."
+  }
+ ],
+ "request_id": "server-9037-push-65aec62d1f8f",
+ "seconds": 26.119648953000024,
+ "credits": 43.93264
+}
