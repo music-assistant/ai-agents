@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1e66ed51c10f713498d29a8d251dab42be91f682",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 669,
+   "explanation": "Assuming the last N chapters are the uploaded tracks can delete a chapter added through mytonies during the append phase. Match chapters to the uploaded file IDs and refuse the final replacement if unexpected chapters are present."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 664,
+   "explanation": "If one chapter is appended successfully but a subsequent append or final reorder fails, the refresh adds the successful chapter to the draft while retaining its pending upload. Retrying then uploads it twice; reconcile successful appends with their draft entries before allowing a retry."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 295,
+   "explanation": "Discarding recreates the draft with its version counter reset, so an edit from an older view can match a reused version and overwrite newer changes. Preserve a monotonically increasing version across discards."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 280,
+   "explanation": "The draft reference is captured before asynchronous track resolution. If another view discards the draft during that work, the additions go into the detached draft and the command reports success even though the tracks are lost; resolve the current draft again before applying the additions."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 579,
+   "explanation": "A refresh during the append phase can put newly uploaded cloud chapters into the dirty draft. Their chapter keys differ from the job's pending-entry keys, so they are retained as later additions and duplicated when the saved draft is rebuilt; retain only pending new tracks added during the save."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 523,
+   "explanation": "This comprehension traverses potentially large playlists or artist track lists without yielding to the event loop. Move the availability check into the existing cooperative loop in add_to_draft."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/strings.json",
+   "line": 29,
+   "explanation": "The provider raises the `saving` translation key and includes it in the generated English translations, but the provider's source strings omit it. Add it here so translation regeneration preserves the message."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 621,
+   "explanation": "The private `_save` docstring describes implementation steps rather than its caller-facing contract. Keep it to one line and leave the workflow explanation in the README; the same applies to `_own_file_mappings`, `_current_tonie` and `_export_track`."
+  }
+ ],
+ "request_id": "server-9047-push-1e66ed51c10f",
+ "seconds": 34.22818567099999,
+ "credits": 44.88224
+}
