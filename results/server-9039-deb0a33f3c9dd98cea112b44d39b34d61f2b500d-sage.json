@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "deb0a33f3c9dd98cea112b44d39b34d61f2b500d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/zvuk_music/provider.py",
+   "line": 553,
+   "explanation": "The PR is labelled as a bugfix: the zvuk-music 0.6.6 bump for the HTTP 418 errors, plus mapping BotDetectedError in connect(). It also adds debug logging to almost every provider and client method, which is a separate change. That logging should go in its own PR so the bugfix can be reviewed and backported on its own.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/zvuk_music/api_client.py",
+   "line": 107,
+   "explanation": "Every decorated API call now logs a 'completed in' line at DEBUG. Together with the per-batch sync lines (provider.py ~990) and the per-call like/unlike logs, this floods the debug log during library syncs. Detail at this level belongs at VERBOSE_LOG_LEVEL from music_assistant.constants.",
+   "principle": "Prior project decision: extensive, high-volume log output uses the VERBOSE log level instead of debug, so the logs don't fill up.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3043#discussion_r2740939124"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/zvuk_music/provider.py",
+   "line": 559,
+   "explanation": "`return list(await ...)` was turned into an annotated empty list plus extend() only so a log line could be added. This rewrite is not needed: `items = list(await self._get_editorial_playlists())` followed by the log call would do the same (the for_you branch at line 553 has the same issue).",
+   "principle": "Prefer the simplest solution that works; avoid unnecessary churn.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-9039-push-deb0a33f3c9d",
+ "seconds": 74.06036142699999,
+ "credits": 53.08716
+}
