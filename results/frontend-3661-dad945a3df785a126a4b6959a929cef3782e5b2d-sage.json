@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dad945a3df785a126a4b6959a929cef3782e5b2d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/creative-tonie/useTonieLibrary.ts",
+   "line": 136,
+   "explanation": "`ownSources` is a computed that builds a new array whenever `api.providers` changes, and every PROVIDERS_UPDATED event refills that object. So this watcher fires on any provider update, even when the instance ids are unchanged: it sets `parent` back to null and reloads, dropping the user out of the album, playlist or artist they had open. Compare the ids, for example joined into a string, before resetting.",
+   "principle": "Prefer computed properties for derived state and keep watchers thin; a watcher should only react to a real change in what it depends on.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/376#discussion_r1491212728"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/creative_tonie.ts",
+   "line": 11,
+   "explanation": "`OWN_FILE_DOMAINS` repeats the literal \"filesystem_local\". `src/helpers/provider_domain.ts` already exports this as `LOCAL_FILES_DOMAIN`, so use that constant.",
+   "principle": "Prefer reusing existing shared helpers and constants over reimplementing them.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/creative_tonie.ts",
+   "line": 91,
+   "explanation": "`fillPercent` is exported and tested, but nothing in the app calls it (`CapacityBar` works out its own percentage), so it is dead code.",
+   "principle": "Prefer not introducing abstractions with no real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/router.ts",
+   "line": 271,
+   "explanation": "This `beforeEnter` copies the ai-radio route's wait-for-connection block line for line, and only the plugin domain and toast key differ. Moving it into a shared guard factory would avoid a second copy that has to be kept in sync.",
+   "principle": "Prefer extracting duplicated logic into a shared helper over reimplementing it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/router.ts",
+   "line": 292,
+   "explanation": "The plugin domain is written as the literal \"creative_tonie\" here and in `getMenuItems.ts`, although the PR adds `CREATIVE_TONIE_DOMAIN` for it and uses that constant elsewhere.",
+   "principle": "No magic numbers or strings.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/composables/creative-tonie/creativeTonieMenuItem.test.ts",
+   "line": 25,
+   "explanation": "This test builds media items with a hand-rolled cast (`as MediaItemTypeOrItemMapping`), and so does the `albums()` helper in `useTonieLibrary.test.ts`. The typed factories in `tests/fixtures/` (`album.ts`, `track.ts`, `artist.ts`, `playlist.ts`) should be used instead.",
+   "principle": "Reuse the typed factories in tests/fixtures/ instead of hand-rolling mock objects.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  }
+ ],
+ "request_id": "frontend-3661-push-dad945a3df78",
+ "seconds": 502.152565509,
+ "credits": 182.83216
+}
