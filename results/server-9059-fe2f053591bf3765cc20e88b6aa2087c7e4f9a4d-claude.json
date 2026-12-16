@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fe2f053591bf3765cc20e88b6aa2087c7e4f9a4d",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Nothing else used the removed `base_image_version` inputs and `BASE_IMAGE_VERSION_*` pins. test.yml now reads the version from the Dockerfile's own `ARG BASE_IMAGE_VERSION`, which the release build also uses because it no longer passes that build arg.",
+   "file": ".github/workflows/test.yml",
+   "line": 86
+  },
+  {
+   "fact": "Stable now builds and tests on base image 1.7.4 instead of 1.6.3. This matches the 2.11 line, which needs av==19.0.2 (the base image builds its PyAV wheel from the Sendspin manifest pin). The old guide noted that stable patches fail the PyAV check until the pin is raised.",
+   "file": "Dockerfile",
+   "line": 4
+  },
+  {
+   "fact": "Dockerfile.dev uses its own `BASE_IMAGE` arg, so changing the Dockerfile default from `latest` to a pinned version doesn't affect the dev image builds.",
+   "file": "Dockerfile.dev",
+   "line": 8
+  }
+ ],
+ "unread": [],
+ "summary": "This CI-only backport moves the base image pin into the Dockerfile and pulls BuildKit and the Dockerfile frontend from a Docker Hub mirror. I found no issues, and no schema versions change.",
+ "request_id": "server-9059-push-f4ebce595e9a",
+ "seconds": 62.60730657300002,
+ "credits": 33.5274
+}
