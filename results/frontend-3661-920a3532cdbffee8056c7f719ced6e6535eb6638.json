@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "920a3532cdbffee8056c7f719ced6e6535eb6638",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 222,
+   "explanation": "A rejected edit is caught by sendUpdate and the updates promise resolves successfully, so a pending Save still submits the server's draft even though it differs from what the user chose to save. Abort the save when a prerequisite edit fails and require the user to review the reloaded draft."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 206,
+   "explanation": "The update round is global across all Tonies. Discarding one Tonie while another has queued edits silently cancels those unrelated edits too; the failure handler at line 161 has the same problem. Track cancellation per Tonie."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 175,
+   "explanation": "Adding tracks bypasses the draft update queue, so an add can race with queued reorders or removals, invalidate their versions and overwrite optimistic changes. Save and discard also do not wait for pending additions, allowing a save to omit a track the user just added."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 52,
+   "explanation": "When a refresh removes the selected Tonie, assigning the replacement key here bypasses selectTonie's draft-clearing branch. The previous Tonie's chapters remain editable under the replacement's name until its draft loads, or indefinitely if that request fails or no Tonies remain."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 88,
+   "explanation": "The pendingUpdates check only protects edits that are still in flight when a draft fetch returns. A slow provider-event refresh can overwrite a newer completed edit for the same Tonie with an older draft; reject stale responses using the draft version or a request generation."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/creative-tonie/useTonieLibrary.ts",
+   "line": 86,
+   "explanation": "The own-file provider filter is applied only to the top-level library. Opening an artist with both local and streaming albums fetches unfiltered albums, and the album and playlist branches likewise expose streaming tracks as addable despite the panel promising only the user's own files."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/creative-tonie/useTonieLibrary.ts",
+   "line": 138,
+   "explanation": "Changing tabs while inside an album, artist or playlist triggers reload twice: once explicitly and once through the parent watcher. The debounced search has the same issue at line 145; the request counter discards the first response but does not prevent the duplicate API call."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/creative_tonie.ts",
+   "line": 76,
+   "explanation": "fittingTempo ignores chapters_max, so an over-limit draft can offer a 'Fits at +x %' suggestion even though applying it leaves Save disabled. Distinguish chapter overflow from duration overflow and avoid suggesting a speed change that cannot make the draft fit."
+  }
+ ],
+ "request_id": "frontend-3661-push-920a3532cdbf",
+ "seconds": 33.61876297800001,
+ "credits": 47.07888
+}
