@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "69cecac8e6963a663d777616049c6a1c080873d5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1087,
+   "explanation": "The exclusions are cleared only when the group forms without a leader. A group pinned with Fake power control keeps its leader through a stop (`stop()` returns early at line 503), so playing it again doesn't take back a member that was taken out in the vendor's app. That member stays out until the group is powered off, which goes against the GROUP-80 text that says playing again after a stop takes it back.",
+   "fix": "Also clear `_left_member_ids` and `_kept_out_member_ids` in `stop()` when the group stays powered, or note the powered case in GROUP-80 and the README."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All the changed behaviour is inside the sync_group provider. `_plays_own_input`, the new exclusion set and the changed `_select_sync_leader` filter are only used within `SyncGroupPlayer`, and no shared controller code is touched.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 76
+  },
+  {
+   "fact": "No `*SCHEMA_VERSION` constant changes, and none needs to: the PR adds no API command and no database migration.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "Earlier points are all resolved: the exclusions are now cleared only when the group forms without a leader. One minor point is left: a group pinned with Fake power control keeps a member that left by itself out until the group is powered off.",
+ "request_id": "server-9050-issue-7775800428",
+ "seconds": 171.307665325,
+ "credits": 77.23082
+}
