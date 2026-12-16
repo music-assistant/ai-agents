@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "69cecac8e6963a663d777616049c6a1c080873d5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2329,
+   "explanation": "A fixed group now decides whether a member left the leader by itself or dropped off the network by checking `_is_online` once, when the 2-second `REFORM_DEBOUNCE_SECONDS` timer ends. A speaker that loses power is often dropped from the leader's group before Music Assistant sees it go unavailable. If that takes longer than 2 seconds, the member goes into `_kept_out_member_ids` and is no longer re-added when it comes back, even though the PR says such a speaker still comes back. The test for this case leaves only 0.5 seconds between the two reports.",
+   "principle": "Fix problems at their root, and don't trade one failure mode for another. Before this change a fixed group always took back a member that dropped off once it returned. Now that depends on the order and timing of two separate device reports. Keep it out only when the member is confirmed to have left on its own, or check again once it comes back online.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  }
+ ],
+ "request_id": "server-9050-issue-7775800428",
+ "seconds": 269.25600262,
+ "credits": 117.7036
+}
