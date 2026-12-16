@@ -18,5 +18,20 @@
   "draft": "Thanks for the detailed report and the `ffprobe` values, @MF1DD. No log or diagnostics report is attached, so this is based on the code and the tags you listed, not on your sync itself.\n\nIn the current `dev` code, `_parse_audiobook()` in Local files sets a file aside as a chapter only when its own track tag is higher than 1, or when it has no track tag and isn't the alphabetically first audio file in its folder. A file with embedded chapters always counts as a book of its own. That means every file tagged `track=1` with no embedded chapters, such as your 001, 015 and 029, would become a separate audiobook item from Local files. Some of those items can then be linked to the same library entry, which would explain the 10 mappings on 44. Others stay as their own entries.\n\nFor Ready Player One, `compare_audiobook()` first checks the item ID, ASIN and barcode. After that, a same-name match also needs a shared author. With no authors and different file paths, the two items can't be linked. The code doesn't explain why some Harry Potter items with the same name and author still stayed separate. The search change in 2.11.0rc4 (music-assistant/server#8748) only changes how search results are listed, and nothing after your rc5 up to rc8 changes this import path.\n\nThe [audiobook docs](https://www.music-assistant.io/music-providers/local-files/#audiobooks) say \"Multi-disc books also need a disc number tag\". Could you test one folder to confirm this?\n\n1. In the \"Feuerkelch\" folder, give the chapters track numbers that run 1 to N through the whole book, or remove the track tag from all of them.\n2. Delete all copies of that book from the library.\n3. Run a sync of the Local files source.\n4. Tell us whether you get one entry or several.",
   "first_reply": "Thanks for the detailed report and the `ffprobe` values, @MF1DD. The current `dev` code works the way you describe. In `_parse_audiobook()` in `music_assistant/providers/filesystem_local/__init__.py`, a file is only skipped as a chapter when its own track tag is greater than 1. The disc tag and the other files in the folder aren't checked. So every file tagged `track=1` (001, 015, 029 and so on) is imported as its own audiobook. Each of those books then gets all the matching files in the folder as chapters, which is why every entry shows the same 268 chapters.\n\nYour Ready Player One case also fits the code. With no author on either side, `compare_audiobook()` in `music_assistant/helpers/compare.py` ends with `return False`, so two books with the same name are never merged. The search fix in 2.11.0rc4, music-assistant/server#8748, is already in your rc5. It doesn't help here because these are separate library items. Nothing in the later RCs changes this import path.\n\nThe [Local files audiobook docs](https://www.music-assistant.io/music-providers/local-files/#audiobooks) say \"Multi-disc books also need a disc number tag\". Even with disc tags, though, the first track of each disc would still be imported as its own book. Until this is looked at, the workaround you found should help: give the chapters track numbers that run 1..N through the whole folder, remove the extra library entries, then sync again. A maintainer will decide how the importer should pick the book file in a folder.",
   "check_reason": "The draft assumes the reported files have no embedded chapters and overstates why authorless items cannot merge. The status also incorrectly says compare_audiobook() is the only matching route; existing provider mappings are checked first. Keep the diagnosis tentative and ask for a non-destructive c"
+ },
+ {
+  "request_id": "support-7457-reply-7763607340",
+  "issue": 7457,
+  "attempt": 1,
+  "time": "2026-12-16T08:22:45Z",
+  "outcome": "posting",
+  "verdict": "FTBC_CONFIRMED",
+  "posted": [],
+  "labels": {
+   "added": [],
+   "removed": []
+  },
+  "summary": "Reporter confirmed that 2.11.0rc10 (music-assistant/server#9008) fixes duplicate audiobooks and cleans up existing ones; thanked them",
+  "credits": 64.34252000000001
  }
 ]
