@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1e66ed51c10f713498d29a8d251dab42be91f682",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/strings.json",
+   "line": 25,
+   "explanation": "The `saving` error raised by `_refuse_while_saving` (provider.py:411) appears in `translations/en.json` but not in this authoring file. `scripts/build_translations.py` builds en.json from strings.json, so the next time it runs it drops `provider.creative_tonie.errors.saving`, and the error then has no text.",
+   "fix": "Add `\"saving\": \"{0} is being saved. Wait until saving is done.\"` under `errors` in strings.json, then rebuild en.json."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Outside the new provider and its tests, the only change is new `provider.creative_tonie.*` keys in the generated en.json, so no shared behavior changes.",
+   "file": "music_assistant/translations/en.json",
+   "line": 1612
+  },
+  {
+   "fact": "Only filesystem mappings go to `get_stream_candidates`, and stand-ins are limited to streaming providers of the same domain, so no streaming audio can be exported.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 113
+  }
+ ],
+ "unread": [],
+ "summary": "The four points from the last round are fixed in the code: the export uses the adding user's sources, the draft is rebuilt from the saved chapters, edits are refused while saving and the add loop now yields. One problem is left: the `saving` error string is missing from strings.json.",
+ "request_id": "server-9047-push-1e66ed51c10f",
+ "seconds": 126.86795482499998,
+ "credits": 77.0209
+}
