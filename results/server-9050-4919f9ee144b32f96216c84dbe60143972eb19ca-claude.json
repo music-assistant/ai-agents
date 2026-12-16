@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4919f9ee144b32f96216c84dbe60143972eb19ca",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2323,
+   "explanation": "A member of a fixed group still counts as a network drop only if it is reported offline within the 2-second debounce after its leader lets it go. A speaker that is unplugged or rebooting, and is marked unavailable only after that window, is kept out until the next play, where before it came back once it was online. Whether real providers report unavailable that quickly can't be settled by reading the code; the tests only cover a 0.5-second gap.",
+   "fix": "Let a member that goes offline while in `_kept_out_member_ids` leave that set, so it is treated as a network drop once it is back."
+  }
+ ],
+ "earlier": [
+  {
+   "point": "Pending departures and confirmed exclusions share `_left_member_ids`, so a confirmed exclusion that is offline when judged again is lost",
+   "status": "fixed",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 128
+  },
+  {
+   "point": "GROUP-50 still says a first member playing an input of its own keeps leading",
+   "status": "fixed",
+   "file": "music_assistant/controllers/players/SCENARIOS.md",
+   "line": 1920
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "All logic changes are inside the sync_group provider (`player.py`); `_plays_own_input`, `_kept_out_member_ids` and `_left_by_itself` are private and used only there, so no shared code or other provider is affected.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 76
+  }
+ ],
+ "unread": [],
+ "summary": "Both earlier points are fixed: confirmed exclusions now have their own set, and GROUP-50 covers an undeclared source. One minor point is left, about a slow offline report being mistaken for a speaker that left by itself.",
+ "request_id": "server-9050-issue-7775081155",
+ "seconds": 109.02508592499998,
+ "credits": 56.67764
+}
