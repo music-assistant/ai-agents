@@ -1,0 +1,277 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1e66ed51c10f713498d29a8d251dab42be91f682",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_refuse_while_saving` raises translation_key `saving`, and en.json:1623 has the text, but strings.json has no `saving` key. build_translations.py builds en.json from strings.json, so the next rebuild drops it.",
+    "file": "music_assistant/providers/creative_tonie/strings.json",
+    "line": 32
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "DraftConflictError is raised with a hardcoded message and no translation_key.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 207
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The tempo range error is a hardcoded f-string with no translation_key. The frontend limits tempo with max_tempo, so users rarely see it.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 221
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Nothing in the provider calls `TonieCloud.get_config`.",
+    "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
+    "line": 134
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper `_error` sits above the public `run_setup`. This is about order only.",
+    "file": "music_assistant/providers/creative_tonie/setup_flow.py",
+    "line": 26
+   },
+   {
+    "ids": [
+     "B6",
+     "C8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method docstrings run to several lines with step and parameter lists. This is style only.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 621
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "After the appends, `appended = tonie.chapters[-len(new_entries):]` assumes the last N chapters are ours. `_current_tonie` only checks before the appends, so a chapter added in mytonies at that moment gets mapped by mistake and one of ours is dropped by the final set_chapters. The window is narrow, so this is not critical.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 669
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "If one add_chapter works and a later one fails, the job fails with the draft still dirty. The refresh then adds the new cloud chapter, which is not in known_ids, while its `new` entry stays. A retry passes `_current_tonie` and uploads that track again. The duplicate shows in the draft, so nothing is lost silently.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 664
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Discard resets the version, but a collision needs a stale view at exactly the new version, and discard signals every view to reload. Also, a discarded draft holds no newer edits that could be overwritten.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 295
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs a discard from another view during track resolution. The returned draft then visibly lacks the tracks, so it is a rare race with a visible result.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 250
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "`_follow_converting`, which runs for up to 30 min after a save, or a refresh from a view can sync the newly appended chapters into the dirty draft as `c<id>` entries. Their keys are not in job_keys, so line 579 keeps them as `later` and adds them again after the reload, which duplicates chapters in the draft.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 579
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The comprehension only filters on an attribute, and the loop that does the real per-track work already yields with asyncio.sleep(0) (line 261).",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 523
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Saving deletes chapters the draft never saw; compare against known chapter IDs.",
+    "raised_by": [
+     "pullreview-6369311891",
+     "review-4944364004"
+    ],
+    "settled_by": [
+     "issue-7769993105"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Cancelled save still reloads and starts a conversion watcher after unload.",
+    "raised_by": [
+     "pullreview-6369311891",
+     "review-4944364018"
+    ],
+    "settled_by": [
+     "issue-7769993105"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Blocking file open/close in upload_file.",
+    "raised_by": [
+     "pullreview-6369311891",
+     "review-4944364028"
+    ],
+    "settled_by": [
+     "issue-7769993105"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add worker-level tests for _run_jobs.",
+    "raised_by": [
+     "pullreview-6369311891",
+     "review-4944364039"
+    ],
+    "settled_by": [
+     "issue-7769993105"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Link the frontend and documentation PRs.",
+    "raised_by": [
+     "pullreview-6369311891",
+     "review-4944364049"
+    ],
+    "settled_by": [
+     "issue-7769993105"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Export uses all sources and add_to_draft ignores the calling user's allowed sources.",
+    "raised_by": [
+     "pullreview-6371609729",
+     "review-4946193707"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Draft emptied before the reload, so a failed reload loses chapters.",
+    "raised_by": [
+     "pullreview-6371609729",
+     "review-4946193723"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Edits made through update_draft during a save are lost.",
+    "raised_by": [
+     "pullreview-6371609729",
+     "review-4946193732"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "add_to_draft loop never yields to the event loop.",
+    "raised_by": [
+     "pullreview-6371609729",
+     "review-4946193740"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @redeye86! This adds a Creative Tonie plugin. You edit a draft of a tonie's chapters, and saving exports your own files as MP3, uploads them to the Tonie Cloud and sets the chapters. All points from the earlier rounds are fixed: per-user sources, rebuilding the draft from the saved tonie, refusing edits while saving, and yielding in `add_to_draft`. A few things are still left in the append phase of a save, plus one missing string.\n\n**Requested changes**\n\n1. [PROBLEM] The `saving` error text is in `translations/en.json` but not in `music_assistant/providers/creative_tonie/strings.json`. `en.json` is generated from `strings.json`, so the next rebuild drops it. Add it under `errors`.\n2. [PROBLEM] After the appends, the last N chapters on the tonie are assumed to be the new ones (`provider.py:669`). If a chapter is added in the mytonies app at that moment, it gets mapped by mistake, and the final `set_chapters` drops one of the uploaded chapters. Pick the new chapters by comparing chapter IDs before and after the appends, and stop if the count doesn't match.\n3. [PROBLEM] If one `add_chapter` works and a later one fails (`provider.py:664`), the draft stays dirty. The refresh then adds the appended chapter to the draft, while its pending new entry stays too. Saving again uploads that track a second time. Match the chapters that were appended with their draft entries before allowing a retry.\n4. [PROBLEM] A refresh during the append phase, for example from the conversion watcher left by an earlier save, puts the appended chapters into the dirty draft as chapter entries. Their keys aren't in the job, so `later` (`provider.py:579`) keeps them and adds them back after the reload, which duplicates them in the draft. Keep only `new` entries in `later`.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/creative_tonie/strings.json",
+    "line": 32,
+    "body": "[PROBLEM] `_refuse_while_saving` raises `saving`, but it isn't here. The next `en.json` rebuild drops its text.",
+    "suggestion": "    \"too_many_chapters\": \"{0} would have {1} chapters, but holds only {2}.\",\n    \"saving\": \"{0} is being saved. Wait until saving is done.\""
+   },
+   {
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 669,
+    "body": "[PROBLEM] This assumes the last N chapters are the ones just appended. A chapter added in mytonies during the appends gets mapped by mistake, and the `set_chapters` below drops one of ours. Compare the chapter IDs before and after the appends, and stop if the new IDs aren't exactly N.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 664,
+    "body": "[PROBLEM] If a later append (or the reorder) fails, the chapters already appended are synced into the draft while their new entries stay. A retry then uploads them twice. Match the appended chapters with their draft entries before a retry.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 579,
+    "body": "[PROBLEM] A refresh during the appends (e.g. `_follow_converting`) adds the new cloud chapters to the draft as `c<id>` entries. They aren't in `job_keys`, so they come back as `later` and duplicate the chapters. Keep only new tracks here.",
+    "suggestion": "                    later = [e for e in draft.entries if e[\"key\"] not in job_keys and e[\"type\"] == \"new\"]"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Earlier points are all fixed. A missing `saving` string and three save-flow races in the append phase remain as problems."
+ },
+ "request_id": "server-9047-push-1e66ed51c10f",
+ "seconds": 158.581668341,
+ "credits": 64.36054
+}
