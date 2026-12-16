@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "132651cd00240728818dd8a194993b3006313337",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/provider_proxy/aggregate.py",
+   "line": 28,
+   "explanation": "In Python, `$` also matches just before a trailing newline. A barcode or ISRC read from a tag as \"00602547924094\\n\" still passes the filter, gets sent, and the proxy refuses it, which is the kind of value this PR means to leave out.",
+   "fix": "Use `_BARCODE.fullmatch(...)` and `_ISRC.fullmatch(...)`, or end the patterns with `\\Z`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new 400 branch in `_handle_refusal` runs only when `route is AGGREGATE_ROUTE`. Provider routes still fall through to the old path: they are marked refused until a restart, with one warning.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 456
+  },
+  {
+   "fact": "The MusicBrainz client is the only caller of `aggregate()`. It already treats None as \"no aggregate\" and goes to the mirror, so one refused item still falls back as before.",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 276
+  },
+  {
+   "fact": "The run of refusals is reset only after a 200 from the proxy, which matches the README's \"without a 200 between them\".",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 210
+  }
+ ],
+ "unread": [],
+ "summary": "The change works: a single 400 now only skips that one item's aggregate, and ten in a row still switch aggregates off. No schema numbers change. One optional point: the value filters still let through a value with a trailing newline.",
+ "request_id": "server-9045-issue-7766706431",
+ "seconds": 76.479146432,
+ "credits": 35.8238
+}
