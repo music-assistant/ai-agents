@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "89ebaadb95b836914be5c18e7e0cdf2ea48ed718",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 233,
+   "explanation": "The KDoc for `chapterPlayback` still says \"the open audiobook\" and \"that book\", but the flow now also drives the chapter markers for podcast episodes.",
+   "fix": "Say \"the open audiobook or podcast episode\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`ItemDetailsMainDataSource` has exactly two implementers, `MainDataSource` and the test fake. Both implement the new abstract `playMediaSupport`, `selectedPlayerFlow` and `observePosition`, so no implementer silently falls back to a default.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 482
+  },
+  {
+   "fact": "`tabsFor` gains `startPositionSupported = false`, and its only caller passes the state value. The episode chapters tab therefore fails closed on servers below schema 102.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 147
+  },
+  {
+   "fact": "The queue now lists chapters for podcast episodes too (via `navigationChapters`). Every queue `onChapterClick` caller seeks with `PlayerAction.SeekTo` instead of sending `play_media`, so episode chapter taps there need no schema gate.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayersPager.kt",
+   "line": 829
+  },
+  {
+   "fact": "The new `inProgress` parameter on `ProgressBadge` and `RowBadges` defaults to null, so the existing track, episode and audiobook badges render as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/MediaItems.kt",
+   "line": 575
+  }
+ ],
+ "unread": [],
+ "summary": "The maintainer's requested changes are all in: the interface members are abstract, the chapter tap gate reads one `false`-default state field, `chapterList()` is gone and `CHAPTERS` replaces the old tab name. The only finding left is a minor stale KDoc.",
+ "request_id": "mobile-app-1572-push-89ebaadb95b8",
+ "seconds": 90.280338597,
+ "credits": 71.72432
+}
