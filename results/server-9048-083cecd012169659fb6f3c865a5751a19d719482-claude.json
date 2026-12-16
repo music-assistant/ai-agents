@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "083cecd012169659fb6f3c865a5751a19d719482",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2979,
+   "explanation": "The docstring of the private `_own_static_delay` runs to more than one line, which the team's docstring style asks to avoid for private methods.",
+   "fix": "Shorten it to one line, for example \"Return the delay a native client keeps itself, None for a bridge or a client that takes none.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every change is under music_assistant/providers/sendspin/. The only new dependency outside the player is the bool that store_player_static_delay already returned, and put_static_delay_back is now the one place that reads it.",
+   "file": "music_assistant/providers/sendspin/calibration_session.py",
+   "line": 730
+  },
+  {
+   "fact": "Delays the user or a calibration sets still reach the device. set_player_static_delay stores the value and then calls _apply_static_delay directly, which also records the agreed delay, so it does not depend on the new gate in on_config_updated.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 1050
+  }
+ ],
+ "unread": [],
+ "summary": "After a pairing, a refresh or a save that leaves the delay alone, a native client now keeps its own delay. Music Assistant sends one only when the delay setting itself changed. This fixes the earlier point. Bridges still get the delay Music Assistant saved. Only one minor docstring point remains.",
+ "request_id": "server-9048-issue-7768057513",
+ "seconds": 129.793278738,
+ "credits": 50.07172
+}
