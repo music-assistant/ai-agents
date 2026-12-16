@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d65e625d3b50ff20940bbd79bbf3e46c7e77cc5b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 544,
+   "explanation": "An IDLE report between tracks is not necessarily a new playback session: the group deliberately keeps its leader during the idle grace period. Clearing the exclusions here lets the next track pull an externally removed speaker back in; reset them at an actual session boundary instead."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1153,
+   "explanation": "The input check runs after compatibility pruning and `_take_over_from_other_groups()`. A fixed group's soundbar that is temporarily incompatible while playing its TV is removed before it can be recorded as excluded, so `_missing_members()` can pull it back when the TV turns off; identify excluded members before pruning or taking over other groups."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2310,
+   "explanation": "Pending departures and confirmed session exclusions share one set, so every subsequent departure re-evaluates all previously excluded speakers. If an intentionally removed speaker is offline when another member leaves, its exclusion is discarded and it rejoins on reconnect; keep pending departures separate from confirmed exclusions."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/SCENARIOS.md",
+   "line": 1794,
+   "explanation": "GROUP-81 contradicts GROUP-50, which still promises that a first member playing its own input keeps leading. Update GROUP-50 and its existing test to distinguish an undeclared source from a recognized input; that test currently sets `active_source` without registering an input in `source_list`."
+  }
+ ],
+ "request_id": "server-9050-issue-7774252755",
+ "seconds": 32.067256873999995,
+ "credits": 203.88624
+}
