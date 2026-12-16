@@ -11,7 +11,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new `_item_xml` helper builds the same item XML as the existing `_item` helper at line 28. The parser finds the parts with regex search, so calling `_item(...).decode()` would work. It's an optional cleanup.",
+    "reason": "The new `_item_xml` test helper repeats the wire format that the existing `_item` helper at line 28 already builds. Calling `_item(...).decode()` would work because the parser takes a str and ignores the trailing newline.",
     "file": "tests/providers/airplay_receiver/test_metadata_reader.py",
     "line": 238
    },
@@ -21,7 +21,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "It's true that both binary test payloads are invalid UTF-8 (`\\xd4\\x01` and `\\xff`), so no test covers the NUL-byte branch. But the main case the PR fixes, a plist with a JPEG inside, is invalid UTF-8 and is covered. A test for valid UTF-8 with a NUL byte would be nice to have.",
+    "reason": "It's true that no test reaches the NUL-byte branch: both binary test payloads are invalid UTF-8. But real `copl` plists carry JPEG bytes and fail strict decoding anyway, so the NUL check is a backstop. Adding a test for it would be nice, not needed.",
     "file": "music_assistant/providers/airplay_receiver/metadata.py",
     "line": 235
    }
@@ -36,12 +36,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @mariusdkm! This stops the AirPlay Receiver from decoding binary metadata, such as the `copl` plist iOS sends, as UTF-8 text and dumping it into verbose logs. Artist, album and title still decode leniently. Other items stay text only when they are clean UTF-8 with no NUL bytes; everything else stays bytes and is logged by its size. The change is small and focused, and the new tests cover the main cases.\n\nIt looks good to me, and a maintainer will take it from here.",
+  "review": "Thanks @mariusdkm! This stops the AirPlay Receiver from decoding binary metadata as UTF-8 text and dumping it into verbose logs. One example is the `copl` plist that iOS sends. Artist, album and title still decode leniently. Other items stay text only when they are clean UTF-8 with no NUL bytes. Anything else stays bytes and is logged by its size. The change is small and focused, and the new tests cover the main cases.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "iOS device streaming to the AirPlay Receiver",
+   "device": "iOS device streaming over AirPlay",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -52,9 +52,9 @@
     "draft": null
    }
   },
-  "summary": "A focused fix that keeps binary AirPlay metadata out of verbose logs. There are only minor test notes and no requested changes."
+  "summary": "A small, focused bug fix with no blocking issues. Only minor test-helper points came up."
  },
- "request_id": "server-9021-push-2ead50a2486b",
- "seconds": 25.619378059000013,
- "credits": 17.96162
+ "request_id": "server-9021-refresh-2ead50a2486b-2612160838",
+ "seconds": 34.558154480999974,
+ "credits": 24.51028
 }
