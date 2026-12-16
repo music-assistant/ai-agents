@@ -1,0 +1,152 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "61daba2d596104180f0dc83fe3ee7b366e218cc8",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_ensure_loaded` reloads every partial object from inside the parsers. `get_library_playlists` still walks `playlists()` and `collections()` without batching, so every sync sends one reload, plus the plex.tv ping in `_run_async`, for each playlist and each collection. The parsers now do network IO, so loading belongs with the callers.",
+    "file": "music_assistant/providers/plex/__init__.py",
+    "line": 1559
+   },
+   {
+    "ids": [
+     "A3",
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The broad catch only drops setup back to the existing address form. It logs a warning with the traceback, so errors aren't hidden, and it also covers the expected StepExpiredError from progress_until.",
+    "file": "music_assistant/providers/plex/setup_flow.py",
+    "line": 155
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The access token comes straight from plex.tv for this resource, so an auth failure on every connection is unlikely in normal use. Each failure is still logged at debug.",
+    "file": "music_assistant/providers/plex/helpers.py",
+    "line": 397
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "plex.direct connections carry certificates bound to the server's hash, and the server's own access token is sent. Reaching a different unauthenticated server at a stale address is not a realistic case, and plexapi's own resource connect behaves the same way.",
+    "file": "music_assistant/providers/plex/helpers.py",
+    "line": 400
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The per-batch yielding pattern was already there before this PR. The batch fetch suspends, and the library sync consumers await DB writes for each item.",
+    "file": "music_assistant/providers/plex/__init__.py",
+    "line": 1542
+   },
+   {
+    "ids": [
+     "B3",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The listing is capped at MAX_TOP_TRACKS = 25 items, so it can't hold the loop in any meaningful way. Using collect_cooperatively would only be a consistency tidy-up.",
+    "file": "music_assistant/providers/plex/__init__.py",
+    "line": 1077
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The loop-stall fix is tightly coupled to the new remote and relay connections: slow reloads over those connections are what made the parsers stall.",
+    "file": "music_assistant/providers/plex/__init__.py",
+    "line": 1545
+   },
+   {
+    "ids": [
+     "A6",
+     "B5",
+     "B6",
+     "B7",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private helpers have multi-line docstrings with parameter lists and internals, and new private helpers sit between public functions in helpers.py.",
+    "file": "music_assistant/providers/plex/helpers.py",
+    "line": 360
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The test imports private helpers from another test module.",
+    "file": "tests/providers/plex/test_no_reload_on_loop.py",
+    "line": 13
+   },
+   {
+    "ids": [
+     "A8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The AI Policy checkbox is not ticked although the description says AI was used. The PR checks have already flagged it.",
+    "file": "pr.md",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @Breezyslasher! This lets a signed-in user pick a server from their Plex account and connect through the connections plex.tv lists for it (local, remote or Plex Relay). It also moves metadata loading off the event loop so remote connections don't stall playback. The connection logic is careful and well tested. One change is needed before this goes further.\n\n**Requested changes**\n\n1. [PROBLEM] `_ensure_loaded` (`music_assistant/providers/plex/__init__.py:1559`) now runs a network reload inside every parser. `get_library_playlists` still parses `playlists()` and `collections()` one by one, so each library sync sends one server request per playlist and per collection, plus the plex.tv ping that `_run_async` makes. Keep the parsers IO-free: load full metadata in the callers, batched through `_load_full_metadata` as the other listings now do, or skip the reload for playlists and collections where the listing already holds what the parser reads.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/plex/__init__.py",
+    "line": 1559,
+    "body": "[PROBLEM] This reload runs inside every parser. `get_library_playlists` doesn't batch `playlists()` or `collections()`, so each sync makes one request per playlist and per collection, plus a plex.tv ping from `_run_async`. Please load full metadata in the callers (`_load_full_metadata`) and keep the parsers IO-free.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: parsers now reload partial objects themselves, which causes one request per playlist and per collection during sync. The other findings are minor or rejected."
+ },
+ "request_id": "server-9058-push-61daba2d5961",
+ "seconds": 215.04347167899994,
+ "credits": 89.54954
+}
