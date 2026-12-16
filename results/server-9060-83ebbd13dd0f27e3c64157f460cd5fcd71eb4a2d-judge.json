@@ -6,41 +6,42 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "A1",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A provider installed during the startup window is already registered, so `_gate_installed` sees it in `taken` and overwrites its LOAD decision with NOT_FOR_THIS_VERSION. That avoids registering it twice, but after `_started` the provider is listed as unavailable while it runs. It needs an install during the short startup window and clears on restart, so it is minor.",
+    "reason": "The private `_remove` docstring runs over several lines with `:param:` and `:raises:` sections, which the review guidelines flag as minor for private methods.",
     "file": "music_assistant/controllers/community_catalog/controller.py",
-    "line": 500
+    "line": 464
    },
    {
     "ids": [
-     "B1",
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper `_start_shipping_it` has a multi-line docstring with a parameter list; this is a minor style point under the guidelines.",
+    "file": "tests/controllers/community_catalog/test_controller.py",
+    "line": 790
+   },
+   {
+    "ids": [
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private `_remove` has a multi-line docstring with `:param:` and `:raises:`. The review guidelines flag that as minor.",
+    "reason": "A provider installed during the short startup window is already registered, so `_gate_installed` finds it in `taken` and sets NOT_FOR_THIS_VERSION. It keeps running, but until the next restart it is logged as not loading and listed as unavailable. This needs a rare race and only affects what is shown.",
     "file": "music_assistant/controllers/community_catalog/controller.py",
-    "line": 466
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private test helper `_start_shipping_it` has a multi-line docstring with a parameter list. That is a minor style point.",
-    "file": "tests/controllers/community_catalog/test_controller.py",
-    "line": 787
+    "line": 500
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Handle `OSError` from `save_state` in `_remove_shipped`, and keep a domain that couldn't be removed from loading next to the built-in provider.",
+    "point": "`_remove_shipped` should handle an `OSError` from `save_state` without stopping the catalog start, and keep a copy that couldn't be removed from loading next to the built-in provider.",
     "raised_by": [
+     "pullreview-6382244301",
      "review-4954802915"
     ],
     "settled_by": [
@@ -56,7 +57,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! At start, this removes the community catalog copy of any provider that Music Assistant now ships itself. Its settings entries stay and are used by the built-in provider. The Marketplace also stops listing catalog providers whose domain the server already has. The latest commit stops a provider installed during startup from being registered twice, and the earlier start-path issue stays fixed. The tests cover the new paths.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! At start, this removes a community catalog copy of any provider that Music Assistant now ships itself. Its settings entries stay and are used by the built-in provider. The Marketplace also stops listing catalog providers whose domain the server already has. The start path now handles a state file that can't be written, and a provider installed during startup isn't registered twice. Tests cover these paths, and only small style points are left.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -72,9 +73,9 @@
     "draft": null
    }
   },
-  "summary": "No blocking issues: only minor points (a narrow startup-race listing glitch and docstring style). The earlier OSError point is fixed."
+  "summary": "Only minor style and edge-case points remain; nothing blocks the PR."
  },
- "request_id": "server-9060-issue-7789550320",
- "seconds": 49.05455314500003,
- "credits": 30.55824
+ "request_id": "server-9060-push-83ebbd13dd0f",
+ "seconds": 46.803946034000006,
+ "credits": 30.30822
 }
