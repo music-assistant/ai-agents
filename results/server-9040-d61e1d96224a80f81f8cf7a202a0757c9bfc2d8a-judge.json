@@ -6,55 +6,57 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "B1",
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Real duplicate write: `_store_recording_find` stores the find, then `get_item_by_external_id` calls `_store_external_id_find` again on the returned library row, which only rewrites the same external ids via `set_external_ids`. Redundant work. Losing ids needs a concurrent update in that short window, which is not a normal-use failure.",
+    "reason": "The base call stores the returned row again, but it already has the recording id, so it only rewrites the row's own external ids from a fresh read. The extra write is redundant and the concurrent-update window is tiny. A cleanup, not a realistic bug.",
     "file": "music_assistant/controllers/music/media/base.py",
-    "line": 1347
+    "line": 1345
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The provider-mapping shortcut in `_get_library_item_by_match` skips the recording check, but it only does harm when an earlier library sync had already merged two different songs that share an ISRC. This PR doesn't create that state, and that row already plays the merged copy.",
+    "reason": "The provider-mapping shortcut skips the recording check only when that provider track was already merged into another song earlier. The find passes recording_matches_track, so this needs prior library corruption to matter. An unlikely edge case.",
     "file": "music_assistant/controllers/music/media/base.py",
-    "line": 2508
+    "line": 2510
    },
    {
     "ids": [
-     "A3"
+     "B3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The top-tracks listing is cached for only LISTING_CACHE_EXPIRATION (15 minutes). A stale external placeholder still resolves to the stored row, because `get_item_by_external_id` checks the database first. So the staleness is short and harmless.",
-    "file": "music_assistant/controllers/music/constants.py",
-    "line": 56
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A cached listing that still shows the external placeholder plays through get_item_by_external_id, which now returns the stored row without a lookup. The substitution only shows up once the cache refreshes. Cached top-track listings already behave this way.",
+    "file": "music_assistant/controllers/music/media/artists.py",
+    "line": 2603
    },
    {
     "ids": [
-     "A4"
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The team guidelines flag private-method docstrings longer than one line or with parameter lists as minor.",
+    "reason": "The private helper has a multiline docstring with a parameter list, which the guidelines flag as minor.",
     "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 2129
+    "line": 2127
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A recording find could join a library row that fails the recording check; keep the equal-length test case.",
+    "point": "A stored recording find must not join a row that fails recording_matches_track, and the equal-length test case should be kept.",
     "raised_by": [
      "pullreview-6368152950",
      "review-4943468368"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6382339960"
+    ],
     "status": "addressed"
    }
   ],
@@ -64,7 +66,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This keeps tracks found by their MusicBrainz recording id as database rows outside the library, as #8966 does for albums. Artist top tracks list a stored find in place of its recording while a copy is available, and the discography and top tracks share one batch lookup. The earlier requested change is fixed: a recording find no longer joins a song that fails the recording check. The approach matches the album work and is well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This keeps tracks found by their MusicBrainz recording id as rows outside the library, the way #8966 does for albums. Artist top tracks list a stored find in place of its recording while a copy is available, and the discography and top tracks share one batch lookup. A find no longer joins a song that fails the recording check (`music_assistant/controllers/music/media/tracks.py:2148`). The change is consistent with the album work and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -80,9 +82,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: two findings were cut to minor, one minor docstring finding was confirmed, one finding was rejected, and the earlier requested change is fixed."
+  "summary": "Recording finds are now stored like album finds; only minor points remain and the earlier problem is fixed."
  },
- "request_id": "server-9040-refresh-d61e1d96224a-2612162342",
- "seconds": 114.415683287,
- "credits": 53.58142
+ "request_id": "server-9040-issue-7789647464",
+ "seconds": 99.837246168,
+ "credits": 42.75178
 }
