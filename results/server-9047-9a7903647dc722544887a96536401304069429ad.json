@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "9a7903647dc722544887a96536401304069429ad",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 297,
+   "explanation": "Discarding a draft resets its version counter, so an older view can submit an edit whose version matches the rebuilt draft and silently overwrite newer changes. Keep versions monotonically increasing across discards."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 282,
+   "explanation": "If another view discards the draft while track resolution is awaiting I/O, this appends to the detached draft and reports success even though the tracks are lost. Reacquire the current draft after resolution before applying the additions."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 698,
+   "explanation": "If the chapter POST succeeds but this reload fails, the appended track is never recorded in `job.appended`. A subsequent refresh keeps both the new-track entry and the cloud chapter, so retrying uploads a duplicate; reconcile successful appends using their uploaded file IDs before retrying."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 576,
+   "explanation": "Marking the job done before the awaited refresh unlocks the draft while tracks added during saving are temporarily absent. A discard during that refresh can have its discarded tracks restored afterward, or another save can queue an incomplete draft; keep the job running until reconciliation finishes."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 525,
+   "explanation": "This synchronous comprehension scans an entire potentially large playlist or artist listing before the cooperative loop in `add_to_draft`. Move the availability check into that existing yielding loop to comply with the event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
+   "line": 102,
+   "explanation": "The plugin implements the external Tonie Cloud API client directly inside the provider, whereas the demo plugin requires a dedicated async library for external-service communication. Extract the client into a versioned async dependency and declare it in the manifest."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 527,
+   "explanation": "Several private methods have multiline docstrings with parameter lists or internal implementation steps, including `_own_file_mappings`, `_take_in_appended`, `_save`, `_record_appended`, `_current_tonie` and `_export_track`. Use single-line private-method docstrings and keep necessary implementation explanations beside the relevant code."
+  }
+ ],
+ "request_id": "server-9047-push-9a7903647dc7",
+ "seconds": 33.25732073,
+ "credits": 50.36544
+}
