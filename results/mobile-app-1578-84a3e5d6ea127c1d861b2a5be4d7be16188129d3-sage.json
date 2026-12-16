@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "84a3e5d6ea127c1d861b2a5be4d7be16188129d3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
+   "line": 221,
+   "explanation": "`runCatching { uriHandler.openUri(openUrl) }` catches every exception and drops it without logging or telling the user. If no app can open the provider's URL, nothing happens and nobody can see why. Catch the specific exception that is expected here (for example, no app can handle the URL), and log it or show a toast.",
+   "principle": "MUST catch specific, expected exception types and never silently swallow errors.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
+   "line": 459,
+   "explanation": "Wrapping the whole existing `Box` in `CompositionLocalProvider` re-indents about 190 unchanged lines, which hides the real change and adds blame churn. The local could be provided with a much smaller change, for example from `ProvideProviderMenu` in App.kt, which already wraps the tree.",
+   "principle": "Keep pull requests minimal and single-purpose; avoid unrelated churn.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
+   "line": 196,
+   "explanation": "Running the action, picking the player, choosing between the provider's message and the generic toast, and opening the URL all live in an anonymous object inside a composable. Item-action results elsewhere go through `ActionsViewModel`, which emits toasts. Moving this into a view model would follow that pattern and make it testable without the UI.",
+   "principle": "Prefer reusing existing shared patterns and helpers over reimplementing the same thing in a new place.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1578-push-84a3e5d6ea12",
+ "seconds": 250.364902107,
+ "credits": 143.01252
+}
