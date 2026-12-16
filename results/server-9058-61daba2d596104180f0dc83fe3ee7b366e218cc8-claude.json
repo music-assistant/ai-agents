@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "61daba2d596104180f0dc83fe3ee7b366e218cc8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 593,
+   "explanation": "Library sync parses playlists and collections straight from `playlists()` and `collections()`, with no batched load. `_ensure_loaded` now reloads each partial object on its own. Every sync therefore sends one server request per playlist and per collection, plus the plex.tv `ping()` that `_run_async` sends with every call, and these requests grow with the library.",
+   "fix": "Run these listings through `_load_full_metadata`, or skip `_ensure_loaded` for playlists and collections, whose parsers read only attributes the listing already holds."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1077,
+   "explanation": "The top tracks are read with `[... async for ...]`. The project's event loop rule says a whole async listing is read with `collect_cooperatively`.",
+   "fix": "Collect with `collect_cooperatively(self._load_full_metadata(...))`, then parse."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 360,
+   "explanation": "Several private helpers have multi-line docstrings with parameter lists and internal details (`_connect_first_preferred`, `_ensure_loaded`, `_choose_account_server`). The guidelines ask for one-line docstrings on private methods.",
+   "fix": "Cut them to one line and move the reasoning into inline comments where it is needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The diff only changes provider-internal code. plex_connect, the one outside reader of `_baseurl`, still gets it: `_baseurl` is now set right after `connect()` on both connection paths.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 440
+  },
+  {
+   "fact": "No schema constant needs a bump. Only provider setup data gains the optional `server_id` key, and handle_async_init treats a missing key as an address setup.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 370
+  }
+ ],
+ "unread": [],
+ "summary": "The account server list and the parallel connection logic look sound. Library sync now reloads each playlist and collection one at a time, which should be batched, and there are two minor style points.",
+ "request_id": "server-9058-push-61daba2d5961",
+ "seconds": 327.063501598,
+ "credits": 126.36488
+}
