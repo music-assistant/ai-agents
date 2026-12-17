@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "eb097ad71dd1c1a1d74e32d7d704b74a510a877e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1209,
+   "explanation": "The PR says MP3 parts still read up to the position because a fast MP3 seek lands seconds off on VBR files, but this code doesn't check the content type. Any part with a known duration, MP3 included, gets an `inpoint`, so resuming a VBR MP3 audiobook can now start seconds away from the saved position. The code should send MP3/MPEG parts down the `-ss` path, as the description says.",
+   "principle": "Correctness: the change must do what it claims and must not break existing behaviour (critical = bugs and broken functionality).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/streams/test_get_media_stream.py",
+   "line": 859,
+   "explanation": "This existing test was changed so a `.mp3` part now expects `inpoint 200` and no `-ss`. That locks in the inexact MP3 seek the PR says it avoids, and there is no test showing MP3 parts keep reading up to the position.",
+   "principle": "Changed tests are a warning sign: an edit that makes an existing test pass against new behaviour can hide a regression, and new behaviour needs tests.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9062-issue-7790719399",
+ "seconds": 50.076748783,
+ "credits": 28.94292
+}
