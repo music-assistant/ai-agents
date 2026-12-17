@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ea6ca27d23f7dc9a1662d2f4c8ad89492d5786dd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 577,
+   "explanation": "Under Measured loudness and Fallback fixed gain, an album whose tracks never reach 90% coverage never gets its own album value. A streaming album (for example Qobuz) is not measured by the filesystem-only nightly scan, and a track that is skipped mid-play is never stored. If a user always skips some of its tracks, every track keeps playing unadjusted or at the fixed gain, including tracks that were adjusted by their own value before this change. The README says the next play gets the value, which is not true in this case.",
+   "fix": "Add this case to the Known limits in the README, or let a run that cannot reach the coverage fall back to each track's own value."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_normalization_mode only changes behavior when prefer_album_loudness is set. Its only caller is StreamsAudio._resolve_normalization_mode, so tracks that play on their own and radio keep the old modes.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 894
+  },
+  {
+   "fact": "get_tracks_audio_metadata still picks, per track, the first ranked copy with metadata. It now does this through _get_tracks_analysis, so its only caller, playlists.py, gets the same results.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1949
+  },
+  {
+   "fact": "volume_normalization_applies has one caller, the loudness_analysis provider. Its new album branch only widens which tracks get measured under Measured loudness, which is what the PR intends.",
+   "file": "music_assistant/providers/loudness_analysis/provider.py",
+   "line": 231
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier Measured-loudness run issue is fixed: an album item is now marked as started by its stream details, whatever its mode. The only remaining point is minor: an album that never reaches 90% coverage is not listed as a known limit in the README.",
+ "request_id": "server-9078-issue-7809700487",
+ "seconds": 173.195693753,
+ "credits": 80.79958
+}
