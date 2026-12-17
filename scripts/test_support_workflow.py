@@ -175,7 +175,7 @@ def test_permissions_are_empty_at_the_top_and_no_job_has_both_a_model_and_a_writ
     assert step("answer", "Gather what the writer reads")["env"]["GH_MODELS_TOKEN"] == "${{ secrets.GH_MODELS_TOKEN }}"
     assert step("answer", "Write the answer")["env"]["COPILOT_GITHUB_TOKEN"] == "${{ secrets.COPILOT_GITHUB_TOKEN }}"
     assert step("act", "Post and save")["env"]["BOT_TOKEN"] == "${{ secrets.BOT_GITHUB_TOKEN }}"
-    assert step("act", "Post and save")["env"]["ALARM_WEBHOOK_URL"] == "${{ secrets.ALARM_WEBHOOK_URL }}"
+    assert step("act", "Post and save")["env"]["ALARM_WEBHOOK_URL"] == "${{ vars.DISCORD_POSTS == 'on' && secrets.ALARM_WEBHOOK_URL || '' }}"
     assert places(r"(?i)github\s*\.\s*token|github\s*\[|toJSON") == {
         "answer/Gather what the writer reads/env/READ_TOKEN", "act/Post and save/env/STATE_TOKEN", "publish/Publish/env/STATE_TOKEN"}
     for name, job in flow()["jobs"].items():
@@ -198,12 +198,12 @@ def test_every_steps_env_is_the_one_listed():
         "Say what happened": {"OUTCOMES": outcomes, "STARTED": "${{ steps.check.outputs.at }}", "FOLDERS": "${{ steps.folders.outputs.at }}",
                               "REMOVED": "${{ steps.remove.outputs.at }}", "SEARCHED": "${{ steps.after.outputs.at }}"},
         "post": {**GIVEN, "GATHERED": there % "gathered.json", "RESULT": there % "result.json", "BOT_TOKEN": "${{ secrets.BOT_GITHUB_TOKEN }}",
-                 "STATE_TOKEN": "${{ github.token }}", "ALARM_WEBHOOK_URL": "${{ secrets.ALARM_WEBHOOK_URL }}",
+                 "STATE_TOKEN": "${{ github.token }}", "ALARM_WEBHOOK_URL": "${{ vars.DISCORD_POSTS == 'on' && secrets.ALARM_WEBHOOK_URL || '' }}",
                  "SUPPORT_ISSUES": "${{ vars.SUPPORT_ISSUES }}", "SUPPORT_REPLAY": "${{ vars.SUPPORT_REPLAY }}"},
         "replay": {"ISSUE": GIVEN["ISSUE"], "REQUEST_ID": GIVEN["REQUEST_ID"]},
         "Publish": {"ISSUE": GIVEN["ISSUE"], "REQUEST_ID": GIVEN["REQUEST_ID"], "EVIDENCE": "/home/runner/replay-evidence",
                     "BOT_TOKEN": "${{ secrets.BOT_GITHUB_TOKEN }}", "STATE_TOKEN": "${{ github.token }}",
-                    "ALARM_WEBHOOK_URL": "${{ secrets.ALARM_WEBHOOK_URL }}", "SUPPORT_ISSUES": "${{ vars.SUPPORT_ISSUES }}",
+                    "ALARM_WEBHOOK_URL": "${{ vars.DISCORD_POSTS == 'on' && secrets.ALARM_WEBHOOK_URL || '' }}", "SUPPORT_ISSUES": "${{ vars.SUPPORT_ISSUES }}",
                     "SUPPORT_REPLAY": "${{ vars.SUPPORT_REPLAY }}", "SUPPORT_PUBLISH": "${{ vars.SUPPORT_PUBLISH }}"},
     }
     assert {key(s): s.get("env", {}) for job in ORDER for s in steps(job)} == {name: envs.get(name, {}) for job in ORDER for name, _ in ORDER[job]}

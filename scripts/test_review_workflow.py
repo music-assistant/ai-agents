@@ -355,7 +355,7 @@ def test_every_steps_env_is_the_one_listed():
                                    "STATE_TOKEN": "${{ github.token }}", **{name: f"${{{{ needs.review.outputs.{name.lower()} }}}}" for name in TIMES}},
         "Post the review": {**ACT_GIVEN, "ANSWER": "${{ steps.download.outcome == 'success' && '/home/runner/bot-answer' || '' }}",
                             **{name: f"${{{{ needs.review.outputs.{name.lower()} }}}}" for name in TIMES}, "BOT_TOKEN": "${{ secrets.BOT_GITHUB_TOKEN }}",
-                            "STATE_TOKEN": "${{ github.token }}", "ALARM_WEBHOOK_URL": "${{ secrets.ALARM_WEBHOOK_URL }}", "REVIEWS_BY": "${{ vars.REVIEWS_BY }}",
+                            "STATE_TOKEN": "${{ github.token }}", "ALARM_WEBHOOK_URL": "${{ vars.DISCORD_POSTS == 'on' && secrets.ALARM_WEBHOOK_URL || '' }}", "REVIEWS_BY": "${{ vars.REVIEWS_BY }}",
                             "TRIAGE_BY": "${{ vars.TRIAGE_BY }}", "SERVER_REVIEW_CHECKS": "${{ vars.SERVER_REVIEW_CHECKS }}",
                             "SERVER_REVIEW_CHECK_PRS": "${{ vars.SERVER_REVIEW_CHECK_PRS }}",
                             **{name: "${{ vars.%s }}" % name for name in ("GPT_MODEL", "SAGE_MODEL", "REVIEW_MODEL", "WRITER_MODEL")}},
