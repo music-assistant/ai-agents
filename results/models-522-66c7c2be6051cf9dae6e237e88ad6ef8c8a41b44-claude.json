@@ -1,0 +1,31 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "66c7c2be6051cf9dae6e237e88ad6ef8c8a41b44",
+ "findings": [],
+ "earlier": [
+  {
+   "point": "In MediaItemMetadata.update(), any incoming word_lyrics replaced the stored value, even an empty list, so a lower-priority provider could overwrite better word lyrics.",
+   "status": "fixed",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 296
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "The only change to shared behavior is a new word_lyrics branch in update(). It runs only for that new field and then continues, so the existing merge rules for every other field stay the same. Metadata without the field still parses because it defaults to None.",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 296
+  },
+  {
+   "fact": "The new __post_serialize__ on MediaItemMetadata only drops the word_lyrics key when it is None. No other key changes, and the base class had no earlier hook that it could override.",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 323
+  }
+ ],
+ "unread": [],
+ "summary": "I found no issues. The earlier merge concern is fixed: update() now sets word_lyrics only when none is stored and ignores empty lists, and tests cover this.",
+ "request_id": "models-522-push-66c7c2be6051",
+ "seconds": 34.331999954999986,
+ "credits": 20.92344
+}
