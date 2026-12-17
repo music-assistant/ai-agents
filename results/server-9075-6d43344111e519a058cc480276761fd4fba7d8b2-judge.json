@@ -6,23 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Both jobs now use the same shared lookup helper, which is what the PR describes. They can only disagree if the blog feed changes in the minutes between the two jobs, and the only effect is that one of them leaves out the blog link. The announcement also looks up the blog for RC releases, which the add-on update never does, so passing one value between the jobs would not cover it.",
-    "file": "scripts/release_announcement.py",
-    "line": 366
+    "reason": "This only goes wrong if a frontend bullet arrives with a bare '#N', and nothing shows that happens in real use. The release-notes generator copies frontend bullets as they are. Both new test fixtures modelled on real notes show frontend bullets already linked to the frontend repo (e.g. scripts/test_release_workflow.py:141, 942). The bare '#100' in tests/test_generate_release_notes.py is only a stand-in for a filter test. A bare '#N' would also already point at the server repo on GitHub's own release page, so this is not new.",
+    "file": "scripts/release_workflow.py",
+    "line": 62
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Frontend bullets are copied as they are into the release notes. A bare '#N' there would link to a server PR, but GitHub's own release page already links a bare '#N' that way, so the add-on changelog only repeats what the release page shows. The PR's test data shows frontend bullets already linked to the frontend repo. Any real fix belongs in the release-notes generator.",
-    "file": "scripts/release_workflow.py",
-    "line": 62
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Both jobs call the same stable_blog_post_url helper, which is what the PR says it does. The two lookups only differ if the blog post goes live between the two jobs. Even then, each output is still correct: it either links the post or falls back to the full notes. Passing the URL between jobs is a design preference, not a defect.",
+    "file": "scripts/release_announcement.py",
+    "line": 368
    }
   ],
   "spec": [],
@@ -33,7 +33,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This turns the server pull request numbers in the add-on changelog into links, including the older entries it keeps, because Home Assistant's update dialog does not link bare `#N` references. For a stable `X.Y.0` that has a release blog post, the changelog now shows only the important notes and breaking changes, followed by links to the blog post and the full release notes. The add-on update and the Discord announcement now use the same blog lookup helpers. The change is small, focused and well covered by tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This turns the server pull request numbers in the add-on changelog into links, including in the older entries it keeps, because Home Assistant's update dialog does not link bare `#N` references. For a stable `X.Y.0` with a release blog post, the add-on changelog now shows only the important notes and breaking changes, followed by links to the blog post and the full release notes. The add-on update and the Discord announcement now use the same blog lookup helpers. The change is focused and well covered by tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -49,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "Release-script fix that links PR numbers in the add-on changelog and shortens X.Y.0 entries when a release blog post exists. No problems were confirmed."
+  "summary": "Release-tooling fix for add-on changelog links and blog-linked summaries. Both findings were rejected after checking the code, and no changes are requested."
  },
- "request_id": "server-9075-issue-7801536072",
- "seconds": 57.124123279,
- "credits": 31.44588
+ "request_id": "server-9075-issue-7802069417",
+ "seconds": 28.771299513000002,
+ "credits": 20.31386
 }
