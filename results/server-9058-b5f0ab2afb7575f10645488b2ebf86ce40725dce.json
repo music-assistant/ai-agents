@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b5f0ab2afb7575f10645488b2ebf86ce40725dce",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 400,
+   "explanation": "A successful connection is accepted without checking that the responding server's machineIdentifier matches the selected resource. Shared servers can advertise private addresses that overlap the user's own network, so another Plex server accepting local connections could win the race; reject mismatched identifiers before ranking successful connections."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1542,
+   "explanation": "The metadata generator can yield 500 items per batch without suspending, and the parsers now explicitly avoid requests that might otherwise suspend execution. Add `await asyncio.sleep(0)` per item so large collections and library listings process cooperatively as required by the event-loop standards."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/setup_flow.py",
+   "line": 106,
+   "explanation": "When reconfiguring and choosing a different account server, `_collect_library` still receives the old library selection, which `_default_library_selection` accepts even when it is absent from the new server's options. Only preselect the stored library if it exists among the returned sections."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 360,
+   "explanation": "The new private helpers precede public functions such as `get_account_server_section_info` and `get_section_info`. Move them below the public functions to follow the repository's file-order convention."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 361,
+   "explanation": "The private helper's multiline docstring describes the connection algorithm and lists parameters. Keep it to one line and put any necessary explanation of the grace period beside the implementation."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/setup_flow.py",
+   "line": 166,
+   "explanation": "Replace the private `_choose_account_server` helper's multiline docstring and parameter list with a single-line description of its return value."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 2702,
+   "explanation": "The private `_without_reload` helper's docstring explains parser internals and includes a parameter list; a single-line description is sufficient."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 2732,
+   "explanation": "Shorten `_reload_each`'s private docstring to one line, retaining the requirement to run it off the event loop."
+  }
+ ],
+ "request_id": "server-9058-push-b5f0ab2afb75",
+ "seconds": 32.21865712600001,
+ "credits": 43.31872
+}
