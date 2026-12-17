@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d77b39d03cc904a9e7db8fbb74bafe4b16142662",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 989,
+   "explanation": "The outcome is worked out only on the first stop() call, but the warning is logged only once the teardown finishes. If that first teardown is cancelled part-way, the retry gets `outcome = None` because `_stopped` is already set. The failed run then appears in the diagnostics but never logs its 'gave no audio' warning. Keep the outcome on the run, for example as `self._outcome_record`, and warn from it when the retried teardown completes.",
+   "principle": "A cancelled teardown is redone by the next stop() call, and every step must be idempotent. Work that depends on the teardown finishing must not be lost when the first attempt is cancelled.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5918#discussion_r3838319275"
+  }
+ ],
+ "request_id": "server-9101-issue-7823015003",
+ "seconds": 250.10398048999997,
+ "credits": 94.62896
+}
