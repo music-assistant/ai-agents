@@ -117,6 +117,15 @@ def test_actionable_neutral_titles(server, fields, title):
     assert check["conclusion"] == "neutral" and check["output"]["title"] == title
 
 
+@pytest.mark.parametrize("verdict, fields", [("ready-to-merge", {}), ("not-ready-yet", {"still_open": ["[critical] a.py:1"], "hardware": {"ok": False}})])
+def test_a_held_new_provider_waits_for_a_maintainer_whatever_its_unposted_review_found(server, verdict, fields):
+    server.entries = [answer(verdict=verdict, blocked=[pub.checks.PLACEMENT_HELD], **fields)]
+    assert pub.main() == 0
+    check = server.checks[1]
+    assert check["conclusion"] == "neutral" and check["output"]["title"] == "Maintainer decision needed"
+    assert "community catalog" in check["output"]["summary"] and "critical" not in check["output"]["summary"]
+
+
 def test_fast_completion_without_start_and_without_arbitrary_markdown(server):
     server.requests.clear()
     server.runs[0]["status"] = "completed"

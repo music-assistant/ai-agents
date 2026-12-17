@@ -11,6 +11,7 @@ import requests_state as rules  # noqa: E402
 BOT = "Bot-MArley"
 SIZES = ((50, "S"), (300, "M"), (1000, "L"))  # below the limit; XL from 1000 up (TRIAGE.md step 7)
 FIRST_TIME_CONTRIBUTOR = ("FIRST_TIME_CONTRIBUTOR", "FIRST_TIMER")
+PLACEMENT_BADGE = "placement: community catalog?"  # a new provider whose review waits for a maintainer to decide where it belongs
 
 
 def current(log, head):
@@ -75,7 +76,7 @@ def status_of(entry, pull, reviews, comments, reporter_reply, team, bot, previou
         return "needs maintainer attention", kept or reporter_reply["created_at"]
     author, bot, team = pull["user"]["login"].lower(), bot.lower(), {name.lower() for name in team}
     events = [r["submitted_at"] for r in team_approvals(reviews, entry["head_sha"], team) if r.get("submitted_at")]
-    if entry["verdict"] == "ready to merge" and entry.get("reviewed_at"):
+    if (entry["verdict"] == "ready to merge" or PLACEMENT_BADGE in entry.get("badges", [])) and entry.get("reviewed_at"):
         events.append(entry["reviewed_at"])
     if reporter_reply is not None:
         events.append(reporter_reply["created_at"])
@@ -101,6 +102,7 @@ def badges_of(key, head, entry, log, reviews, judge, poller, gate, team, associa
         ("no GPT review", entry is not None and legs.get("grok") != "ok"),
         ("no Sage review", entry is not None and legs.get("sage") != "ok"),
         ("open maintainer point", any(p.get("team") for p in (entry or {}).get("open_points", []))),
+        (PLACEMENT_BADGE, bool(((entry or {}).get("placement") or {}).get("held"))),
         ("maintainer approved", bool(team_approvals(reviews, head, team))),
         ("muted", key in poller.get("muted", [])),
         ("approve requested", poller.get("approve_requests", {}).get(key, {}).get("head_sha") == head),

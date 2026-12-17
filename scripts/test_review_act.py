@@ -2078,3 +2078,69 @@ def test_a_late_approval_follows_the_repos_rules(by_github, repo, approves, kind
     assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
     assert [r["state"] for r in reviews_on(gh, key)] == ["COMMENTED", *(["APPROVED"] if approves else [])]
     assert entry_on(gh, repo, request["request_id"])["blocked"] == ([] if approves else ["models PRs are approved only on their author's request"])
+
+
+PLACEMENT_TEXT = "Thanks @carol! Nobody but you has asked for this yet, so it may fit the community catalog better."
+
+
+def placed(verdict="community", rid=RID, **more):
+    """The files for a review of a provider the PR adds, whose judge placed it."""
+    files = artifact(rid=rid, new_provider=["demo"], **more)
+    files["judge.json"]["answer"]["placement"] = {"verdict": verdict, "signals": ["No demand from others."],
+                                                  "comment": PLACEMENT_TEXT if verdict == "community" else ""}
+    return files
+
+
+def test_a_new_provider_for_the_community_catalog_gets_one_comment_instead_of_its_review(gh):
+    assert act(gh, placed()) == "done"
+    assert not bot_reviews(gh)
+    assert [c["body"] for c in issue_posts(gh)] == [f"{NOTE}\n\n{PLACEMENT_TEXT}\n\n{pr.marker(RID, H, 'placement')}"]
+    saved = entry(gh)
+    assert saved["placement"] == {"verdict": "community", "signals": ["No demand from others."], "held": True}
+    assert review_act.PLACEMENT_HELD in saved["blocked"] and saved["outcome"] == "done"
+
+
+def test_the_placement_question_is_asked_once_while_the_review_is_held(gh):
+    act(gh, placed())
+    gh.add(comment(6, "server", 1, "@Bot-MArley review", login="carol", minutes_ago=0))
+    assert act(gh, placed(rid="server-1-issue-6"), asked(cid=6)) == "done"
+    assert not bot_reviews(gh) and len(issue_posts(gh)) == 1
+    assert entry(gh, "server-1-issue-6")["placement"]["held"] is True
+
+
+def test_a_maintainer_asking_for_a_review_after_the_question_lifts_the_hold_for_good(gh):
+    act(gh, placed())
+    gh.add(comment(7, "server", 1, "@Bot-MArley review", login="alice", minutes_ago=0))
+    assert act(gh, placed(rid="server-1-issue-7"), asked(cid=7, by="alice")) == "done"
+    assert len(bot_reviews(gh)) == 1 and len(issue_posts(gh)) == 1
+    assert entry(gh, "server-1-issue-7")["placement"] == {"verdict": "community", "signals": ["No demand from others."], "held": False, "lifted": True}
+    # Later reviews remember it
+    gh.add(comment(8, "server", 1, "@Bot-MArley review again", login="carol", minutes_ago=0))
+    act(gh, placed(rid="server-1-issue-8"), asked(action="review_again", cid=8))
+    assert entry(gh, "server-1-issue-8")["placement"]["held"] is False
+
+
+def test_a_maintainer_asking_before_the_question_doesnt_lift_the_hold(gh):
+    assert act(gh, placed(), asked(by="alice")) == "done"
+    assert not bot_reviews(gh) and len(issue_posts(gh)) == 1 and entry(gh)["placement"]["held"] is True
+
+
+@pytest.mark.parametrize("verdict", ["server", "unsure"])
+def test_a_provider_placed_in_the_server_or_unsure_is_reviewed_as_any_pr(gh, verdict):
+    assert act(gh, placed(verdict)) == "done"
+    assert len(bot_reviews(gh)) == 1 and not issue_posts(gh)
+    assert entry(gh)["placement"]["held"] is False and review_act.PLACEMENT_HELD not in entry(gh)["blocked"]
+
+
+def test_a_placement_on_a_pr_that_adds_no_provider_is_ignored(gh):
+    files = placed()
+    del files["gathered.json"]["new_provider"]
+    assert act(gh, files) == "done"
+    assert len(bot_reviews(gh)) == 1 and "placement" not in entry(gh)
+
+
+def test_a_wrong_placement_is_dropped_and_the_review_goes_on(gh):
+    files = placed()
+    files["judge.json"]["answer"]["placement"]["verdict"] = "catalog"
+    assert act(gh, files) == "done"
+    assert len(bot_reviews(gh)) == 1 and "placement" not in entry(gh)

@@ -78,6 +78,7 @@ OPEN_POINT = "a point in the conversation is still open"
 NO_HARDWARE = "it needs a test on real hardware that the author hasn't confirmed"
 CHANGES = review_checks.CHANGES
 SAID_OPEN = "my review of this commit raised a critical or a problem that no maintainer waived"
+PLACEMENT_HELD = review_checks.PLACEMENT_HELD
 VENDORED = "it adds vendored or minified code"
 BUMP_UNREAD = "the review can't be checked for this head yet"
 NOT_HERE = "dependency bumps and PRs outside server, frontend and models are approved by the hourly review"
@@ -232,6 +233,14 @@ def act(request, files, tokens):
              **({"reused": reused} if reused else {}), **({"errors": errors} if errors else {})}
     if answer and review_checks.eligible(request, pull) and any(item["status"] in ("not-met", "partly-met") for item in answer["spec"]):
         entry["requirements_unmet"] = True
+    # A new provider that may belong in the community catalog gets one comment instead of its review, until a maintainer decides
+    placement = answer.get("placement") if answer and gathered.get("new_provider") else None
+    asked_before = placement_asked(talk["issue"])
+    lifted = bool(placement) and (any((e.get("placement") or {}).get("lifted") for e in log if isinstance(e, dict))
+                                  or (asked_before and action in review_gather.ACTIONS + ("approve",) and request["requested_by"].lower() in team))
+    hold = bool(placement) and placement["verdict"] == "community" and not lifted
+    if placement:
+        entry["placement"] = {"verdict": placement["verdict"], "signals": placement["signals"], "held": hold, **({"lifted": True} if lifted else {})}
     save()
     if pull["state"] != "open":
         if not muted and not refreshed:
@@ -316,6 +325,9 @@ def act(request, files, tokens):
         kind = "review"  # the head has the bot's approval: never a second one
     if kind == "link" and any(is_review(part) for part in mine):
         kind = "nothing"  # this request's own review is its answer
+    if hold:
+        kind, outcome = "nothing" if asked_before or refreshed or muted or moved else "placement", "moved" if moved else "done"
+        entry["blocked"] = [*entry.get("blocked", []), PLACEMENT_HELD]
     part = f"followup-{followups + 1}" if kind == "followup" else kind
 
     # 7. A part this request posted before is there
@@ -349,6 +361,9 @@ def act(request, files, tokens):
             # With findings held back, the head's follow-ups are used up or no leg ran fresh: there is more, which isn't posted here
             line = (FOLLOWUPS_USED if new else NOTHING_FRESH) if held else LINK
             review = reply(part, line.format(url=on_head[0]["html_url"] if on_head else ""))
+        elif kind == "placement":
+            text = clean(review_decide.FORGED.sub("", placement["comment"]), people, limit=MAX_REVIEW)
+            review = {"event": "REPLY", "commit_id": head, "body": f"{NOTE}\n\n{text}\n\n{pr.marker(rid, head, part)}"}
         elif kind == "approval-waits":
             review = reply(part, WAITS)
         else:
@@ -450,6 +465,16 @@ def marked(item, head):
     if (item.get("user") or {}).get("id") != pr.BOT_ID or not text.startswith(f"{NOTE}\n\n") or not found or found[2] != head:
         return None
     return found[1], found[3]
+
+
+def placement_asked(issue_comments):
+    """Whether Bot-MArley asked on the PR, on any head, where its new provider belongs."""
+    for item in issue_comments:
+        text = (item.get("body") or "").replace("\r\n", "\n").strip()
+        found = MARKED.fullmatch(text.rsplit("\n", 1)[-1])
+        if (item.get("user") or {}).get("id") == pr.BOT_ID and text.startswith(f"{NOTE}\n\n") and found and found[3] == "placement":
+            return True
+    return False
 
 
 def is_review(part):

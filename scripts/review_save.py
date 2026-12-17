@@ -28,7 +28,7 @@ sys.dont_write_bytecode = True
 import respond_gather as rg  # noqa: E402
 import review_judge  # noqa: E402
 from poll_replies import ORG, api  # noqa: E402
-from review_answer import judge_errors, without_bad_triage  # noqa: E402
+from review_answer import judge_errors, without_bad_placement, without_bad_triage  # noqa: E402
 
 REASON = re.compile(r"[a-z]{1,20}(-[a-z]{1,20}){0,2}")
 from review_gather import ACTIONS  # noqa: E402
@@ -91,6 +91,11 @@ def judge_result(files, gathered, raw_legs, letters):
         status = "bad-shape"
     if status == "ok":
         raw = {**raw, "answer": without_bad_triage(raw["answer"])}  # Ruling R18: a wrong triage is dropped, the review goes on
+        # So is a wrong placement, and one of a PR that adds no provider
+        answer = without_bad_placement(raw["answer"])
+        if not gathered.get("new_provider"):
+            answer = {key: value for key, value in answer.items() if key != "placement"}
+        raw = {**raw, "answer": answer}
     return kept(raw, status)
 
 

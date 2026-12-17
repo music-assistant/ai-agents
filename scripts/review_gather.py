@@ -45,7 +45,7 @@ ACTIONS = ("review", "review_again")
 # What a request may ask for: an approval gets the same gathering, and counts in no review log
 REQUEST_ACTIONS = ACTIONS + ("approve", "push", "refresh")
 TEXTS = rg.TEXTS + ("comments.json", "spec.md", "standards.md", "review-corpus.jsonl", "repo.txt", "mode.md", "delta.diff", "schema.json", "legs.json",
-                    "model.txt", "backlog.md", "board-request.md")
+                    "model.txt", "backlog.md", "board-request.md", "placement.md")
 NAME = re.compile(r"[A-Za-z0-9][\w.-]*", re.A)
 # (leg, its model's variable, its effort's variable, its prompt)
 LEGS = (("grok", "GPT_MODEL", "GPT_EFFORT", "grok.md"), ("sage", "SAGE_MODEL", "SAGE_EFFORT", "sage.md"), ("claude", "REVIEW_MODEL", None, "review.md"))
@@ -69,6 +69,14 @@ SCHEMA = re.compile(r"^[ \t]*([A-Z][A-Z0-9_]*SCHEMA_VERSION)[ \t]*(?::[ \t]*int[
 TALK = re.compile(r"^## ((?:issue|review|pullreview)-\d+), @\S+ \((maintainer|author|other|bot|you)\)", re.M)
 BINARY = re.compile(r"^Binary files .* differ$", re.M)
 CHECKLIST = re.compile(r"\s*- \[[ xX]\]")
+NEW_PROVIDER = re.compile(r"music_assistant/providers/([a-z0-9][a-z0-9_]*)/manifest\.json")
+REQUEST_LINK = re.compile(r"https://github\.com/(?:orgs/music-assistant|music-assistant/([\w.-]+))/(discussions|issues)/([1-9][0-9]*)", re.A)
+ORG_DISCUSSIONS = "support"  # the repository that holds the organisation's discussions
+# The public repositories requests live in. The description is the author's to write, and the token reads private repositories too.
+REQUEST_REPOS = ("support", "backlog")
+DISCUSSION = """query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){discussion(number:$n){
+  author{login} createdAt upvoteCount reactions{totalCount}
+  comments(first:100){totalCount nodes{author{login} replies(first:50){nodes{author{login}}}}}}}}"""
 INCREMENTAL = "the delta is small and in the same places"
 
 
@@ -118,7 +126,7 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
     finally:
         shutil.rmtree(box / "stable", ignore_errors=True)
     put(box, "pr.md", rg.describe(repo, number, pull, merged, conflicts, about, team))
-    schema = {}
+    schema, new_provider = {}, []
     if repo == "server":
         paths = sorted({key.split("@", 1)[1] for key in schema_numbers(box / "repo", {})})
         files = rg.again(lambda: list(pr.paged(f"repos/{pr.ORG}/{repo}/pulls/{number}/files", token)))
@@ -131,6 +139,10 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
         numbers = schema_numbers(box / "repo", on_base)
         put(box, "schema.json", json.dumps({**cut, **numbers}, indent=1))
         schema = {key: found["merged"] for key, found in numbers.items() if found["merged"] is not None and found["merged"] != found["base"]}
+        # Whether a new provider belongs in the server is the maintainers' call, and a maintainer's own provider is theirs to place
+        if (domains := new_providers(files)) and rg.login_of(pull.get("user")).lower() not in team:
+            put(box, "placement.md", placement(pull, domains, token))
+            new_provider = domains
     log = responses.read(rg.api, triage, repo, number, token)
     earlier = last_review(log, state_entry(triage, repo, number, token))
     change = None
@@ -156,10 +168,71 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
             "limits": limits_of(lines, request["attempt"]), "sage_standards": bool(standards.strip()),
             # What the judge's answer is checked against, kept where no sandbox can change it
             "comments": comments, "rule_names": rule_names, "reused": reused, "forced_out": sorted(forced),
-            **({"schema": schema} if repo == "server" else {}),
+            **({"schema": schema} if repo == "server" else {}), **({"new_provider": new_provider} if new_provider else {}),
             # A push whose own patches are those of the last full review: only the base was merged in
             "base_only": request["action"] == "push" and change is not None and not change["own"],
             "backport_applies": backport, "talk_at": talk_at, **coverage}
+
+
+def new_providers(files):
+    """The domains of the providers the PR adds: a manifest.json it adds in a provider's own folder. The demo templates don't count."""
+    return sorted({found[1] for f in files if f.get("status") == "added" and (found := NEW_PROVIDER.fullmatch(f.get("filename") or ""))
+                   and not found[1].startswith("_")})
+
+
+def placement(pull, domains, token):
+    """placement.md: what tells whether a new provider belongs in the server: who opened it, and the requests it links with who
+    asked and how many others joined in. Only links into REQUEST_REPOS are read. Whatever can't be read is said so; nothing here fails the review."""
+    author, opened = rg.login_of(pull.get("user")), pull["created_at"]
+    lines = ["# A new provider", "", f"The PR adds {', '.join(f'`{d}`' for d in domains)}. @{author} opened it at {opened}.", ""]
+    try:
+        query = f"repo:{pr.ORG}/server is:pr is:merged author:{author}"
+        merged = (rg.api("GET", f"search/issues?q={url_quote(query, safe='')}&per_page=1", token) or {}).get("total_count")
+        lines.append(f"@{author} has {merged} merged PRs in the server, this one not counted." if isinstance(merged, int) else
+                     f"How many PRs of @{author} the server merged couldn't be read.")
+    except RuntimeError:
+        lines.append(f"How many PRs of @{author} the server merged couldn't be read.")
+    links = list(dict.fromkeys((m[1] or ORG_DISCUSSIONS, m[2], int(m[3])) for m in REQUEST_LINK.finditer(pull.get("body") or "")
+                               if (m[1] or ORG_DISCUSSIONS) in REQUEST_REPOS))
+    lines += ["", "## The requests its description links", ""]
+    if not links:
+        lines.append("Its description links no feature request or discussion.")
+    for repo, kind, number in links[:MAX_LINKS]:
+        lines.append(f"- {repo}#{number} ({kind[:-1]}): {request_facts(repo, kind, number, author, opened, token)}")
+    if len(links) > MAX_LINKS:
+        lines.append(f"- {len(links) - MAX_LINKS} more weren't read.")
+    return "\n".join(lines) + "\n"
+
+
+def request_facts(repo, kind, number, author, opened, token):
+    """One line on a linked request: who opened it and when, against the PR, and the people besides the PR's author who joined in."""
+    try:
+        if kind == "discussions":
+            found = ((rg.api("POST", "graphql", token, {"query": DISCUSSION, "variables": {"o": pr.ORG, "r": repo, "n": number}}) or {})
+                     .get("data") or {}).get("repository") or {}
+            item = found.get("discussion")
+            if not item:
+                return "couldn't be read."
+            people = [c.get("author") for c in item["comments"]["nodes"]]
+            people += [r.get("author") for c in item["comments"]["nodes"] for r in c["replies"]["nodes"]]
+            asker, at = rg.login_of(item.get("author")), item["createdAt"]
+            counts = f"{item['upvoteCount']} upvotes, {item['reactions']['totalCount']} reactions, {item['comments']['totalCount']} comments"
+        else:
+            item = rg.api("GET", f"repos/{pr.ORG}/{repo}/issues/{number}", token)
+            if not item:
+                return "couldn't be read."
+            comments = rg.api("GET", f"repos/{pr.ORG}/{repo}/issues/{number}/comments?per_page=100", token) or []
+            people = [c.get("user") for c in comments]
+            asker, at = rg.login_of(item.get("user")), item["created_at"]
+            counts = f"{(item.get('reactions') or {}).get('total_count', 0)} reactions, {item.get('comments', 0)} comments"
+    except (RuntimeError, KeyError, TypeError):
+        return "couldn't be read."
+    others = {rg.login_of(p).lower() for p in people} - {author.lower(), asker.lower(), "ghost"}
+    days = (pr.parse_time(opened) - pr.parse_time(at)).total_seconds() / 86400
+    by = f"@{asker}" + (" (the PR's author)" if asker.lower() == author.lower() else "")
+    before = f"{days:.1f} days before the PR" if days >= 0 else f"{-days:.1f} days after the PR"
+    return (f"opened by {by} at {at}, {before}. {counts}; {len(others)} people besides its opener and the PR's author commented"
+            f"{': ' + ', '.join('@' + o for o in sorted(others)[:10]) if others else ''}.")
 
 
 def discussion_digest(talk):

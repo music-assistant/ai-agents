@@ -138,6 +138,16 @@ sequenceDiagram
   match alone does not authorize linking or creating an issue. After merge,
   [board update](../scripts/board_update.py) can tick fulfilled requirements
   and close completed non-Epic items when no other open PR links them.
+- **New providers:** On a PR that adds a provider and isn't by a maintainer,
+  the review also weighs whether it belongs in the server or in the
+  [community catalog](https://github.com/music-assistant/.github/blob/main/COMMUNITY_CATALOG_RULES.md):
+  demand from users other than the author, overlap with what Music Assistant
+  already has, a narrow audience (one country or region included), a brittle
+  integration, and fit with what Music Assistant is for. When the signals
+  point to the catalog, the bot posts one comment instead of its review and
+  holds the review. The dashboard shows `placement: community catalog?`. A
+  maintainer's `@Bot-MArley review` after that comment lifts the hold for
+  good. The rules are in the [judge's prompt](../.github/prompts/judge.md#placement).
 - **Shared knowledge:** A review can [propose a memory entry](../.github/workflows/propose-memory.yml)
   as a separate PR. Code owners review it before merge.
   [Publication](../.github/workflows/publish-memory.yml) checks and publishes
@@ -319,6 +329,7 @@ the summary lists **all** applicable actions, not just the first.
 | Check title | GitHub result | What to do |
 | --- | --- | --- |
 | Review in progress / Review retrying | In progress | Wait for the review or automatic retry. |
+| Maintainer decision needed | Neutral | A maintainer decides whether a new provider belongs in the server or the community catalog. The review is held until then, and no other step applies. |
 | Changes required | Neutral | Address critical findings, unmet requirements or a maintainer's requested changes. |
 | Feedback to address | Neutral | Address problems in the review or feedback still open from an earlier review. |
 | Merge conflicts | Neutral | Resolve conflicts with the base branch. |
