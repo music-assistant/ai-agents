@@ -1,0 +1,114 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "166df9e136548b12590e3c818c5f48f575d38303",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new Profile \u2192 Dashboards entry uses the plain English strings \"Dashboards\" and \"What your casts show, on every display\" instead of translation keys. Every neighbouring entry uses an auth.profile_pages.* key, and the repo standards say user-facing strings belong in en.json.",
+    "file": "src/helpers/settings_sections.ts",
+    "line": 343
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "On a dashboard viewer, the Party page's on/off state now follows the casting user's Party switch, but the Droplet button still calls toggleVisualizerForPlayer and writes the viewer's own preference. On a touch kiosk, tapping it changes nothing. That is a broken control, not a crash or data loss, so it counts as a problem.",
+    "file": "src/views/PartyDashboardView.vue",
+    "line": 91
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The earlier review already accepted the 25 ms gate (0.75 slack). Cast receivers and TV boxes almost always output 60 Hz, where the cap holds at 30 fps. Hitting 40 fps on a 120 Hz panel is a small overshoot.",
+    "file": "src/composables/visualizer/useVisualizerEngine.ts",
+    "line": 275
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The TV profile, capability reporting and viewer preferences depend on each other and have been reviewed together over many rounds. Splitting the PR now would be churn with little gain.",
+    "file": "src/helpers/visualizer/quality.ts",
+    "line": 75
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "visualizerPreference only forwards to dashboardPreference.",
+    "file": "src/composables/visualizer/useVisualizer.ts",
+    "line": 86
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Status of the companion backend PR.",
+    "raised_by": [
+     "issue-6468713243"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-6898296773"
+   ]
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @jozefKruszynski! This adds a Profile \u2192 Dashboards page. There you choose a waveform or a plain progress bar for Now Playing, and switch MilkDrop on separately for Now Playing and Party. Cast displays follow those choices live, using the caster's appearance settings. The rendering side was already in good shape and was run on real hardware. Two things in the new switches need attention before this goes in, and it still needs server#5928 to land with it.\n\n**Requested changes**\n\n1. [PROBLEM] `src/helpers/settings_sections.ts:343`: the Dashboards entry's label and description are plain English strings, while every other profile page uses a translation key. Please add `auth.profile_pages.dashboards` and `auth.profile_pages.dashboards_description` to `src/translations/en.json`, use them here and update the `UserProfile` test.\n2. [PROBLEM] `src/views/PartyDashboardView.vue:91`: on a cast dashboard, the visualizer now follows the casting user's Party switch, but the Droplet button still writes the viewer's own per-player preference. On a touch kiosk, tapping it does nothing. Either hide the button for dashboard viewers (`v-if=\"visualizerAvailable && !authManager.isDashboardViewer()\"`) or have it control the setting that is actually shown.",
+  "inline": [
+   {
+    "file": "src/helpers/settings_sections.ts",
+    "line": 343,
+    "body": "[PROBLEM] These two strings won't be translated. Please add `auth.profile_pages.dashboards` and `auth.profile_pages.dashboards_description` to `en.json` and use the keys here, like the neighbouring pages do.",
+    "suggestion": null
+   },
+   {
+    "file": "src/views/PartyDashboardView.vue",
+    "line": 556,
+    "body": "[PROBLEM] With `\"party\"` passed here, a dashboard viewer's visualizer state follows the caster's Party switch. The Droplet button at line 91 still toggles the viewer's own per-player preference, though, so on a touch kiosk it does nothing. Hide it for dashboard viewers, or make it control the setting that is actually shown.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Chromecast receiver or Android TV box",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain: untranslated strings on the new Dashboards page, and a Party visualizer toggle that does nothing on cast dashboards. No spec is linked."
+ },
+ "request_id": "frontend-2617-push-166df9e13654",
+ "seconds": 91.22490478200001,
+ "credits": 61.71516
+}
