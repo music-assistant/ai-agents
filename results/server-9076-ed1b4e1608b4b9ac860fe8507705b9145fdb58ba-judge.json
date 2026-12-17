@@ -6,42 +6,42 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Real gap: lookups are only watched on controllers built through __init__, while the player registries are patched on the class. But it only affects the end-of-run lookup list in an opt-in test mode. The tests that build controllers with __new__ keep their queue records under the player id, so they fail in this mode anyway and are already on the work list.",
+    "reason": "Queue lookups are only watched for controllers made through __init__, so test stand-ins built with __new__ are not watched. Those stand-ins keep their queue records under player ids, so they already fail in this mode and are on the known work list. The lookup detector only feeds a summary for triage, so this is a small coverage gap.",
     "file": "tests/distinct_queue_ids.py",
     "line": 201
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Unrealistic. The class-, module- and session-scoped fixtures in the suite only build library-only instances or certificates, with no players or queue controller, so they never reach the watched registries.",
+    "reason": "Only music-library, certificate and wheel fixtures use a class, module or session scope, and none of them touches the player registry or the queue controller. The function-scoped mass fixtures are set up after the autouse detector and torn down before it, so their hits are collected.",
     "file": "tests/conftest.py",
     "line": 167
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Private helpers come before the public tests and have longer docstrings; this is a style point only.",
+    "reason": "The private helpers _queues and _players sit above the public tests and have docstrings with parameter lists.",
     "file": "tests/controllers/player_queues/test_distinct_queue_ids.py",
     "line": 32
    },
    {
     "ids": [
-     "B4",
+     "A4",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Private helpers such as _player_key_watchers, _lock_owner_check and _has_queue_binding have multi-line docstrings with parameter lists; this is a style point only.",
+    "reason": "The private helpers from _player_key_watchers onwards have multi-line docstrings with :param: lists and some details of how they work, which the docstring guidelines advise against.",
     "file": "tests/distinct_queue_ids.py",
     "line": 343
    }
@@ -50,27 +50,27 @@
    {
     "requirement": "Server: the link between a queue and its player",
     "status": "not-applicable",
-    "evidence": "Already ticked on backlog#667; done in earlier PRs."
+    "evidence": "Already ticked on backlog#667 and done by an earlier PR; this PR covers only the last item."
    },
    {
     "requirement": "Server: the queue controller, the players and the streams go through it",
     "status": "not-applicable",
-    "evidence": "Already ticked on backlog#667; done in earlier PRs."
+    "evidence": "Already ticked on backlog#667 and done by an earlier PR."
    },
    {
     "requirement": "Server: the providers go through it",
     "status": "not-applicable",
-    "evidence": "Already ticked on backlog#667; done in earlier PRs."
+    "evidence": "Already ticked on backlog#667 and done by an earlier PR."
    },
    {
     "requirement": "Server: a test run with different ids that finds missed places",
     "status": "met",
-    "evidence": "tests/conftest.py:66 registers DistinctQueueIdsPlugin with --distinct-queue-ids; tests/distinct_queue_ids.py:180"
+    "evidence": "tests/distinct_queue_ids.py:166 (DistinctQueueIdsPlugin), registered in tests/conftest.py:67, covered by tests/controllers/player_queues/test_distinct_queue_ids.py"
    },
    {
     "requirement": "No change in behaviour.",
     "status": "met",
-    "evidence": "Only tests/ and the queue controller README change; the plugin only registers with the flag (tests/conftest.py:66)."
+    "evidence": "Only tests and the queue controller README change; the mode is registered only with --distinct-queue-ids (tests/conftest.py:66)."
    }
   ],
   "human_points": [],
@@ -80,7 +80,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This adds an opt-in `pytest --distinct-queue-ids` mode. In it, the queue of player `X` gets the id `queueof_X`. A test fails when a queue id reaches the player registry or a player lock, and the end of the run lists where a queue was looked up by a player id. Nothing in the server changes, and the mode is only active when the flag is passed. It finishes the last item of backlog#667.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This adds an opt-in `pytest --distinct-queue-ids` mode. In it, the queue of player `X` gets the id `queueof_X`. A test fails when a queue id reaches the player registry or a player lock, and the end of the run lists where a queue was looked up by a player id. Nothing in the server changes, and the mode only runs when the flag is passed. It finishes the last item of backlog#667.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -92,13 +92,13 @@
    "board": {
     "fit": "no",
     "items": [],
-    "covers": "Covers the last item of backlog#667: a test run with distinct queue and player ids that finds missed places.",
+    "covers": "Adds the test run with distinct queue ids, the last open item of backlog#667.",
     "draft": null
    }
   },
-  "summary": "A test-only, opt-in mode with no blocking issues; the remaining backlog#667 item is met. Only minor points: docstring style and a small coverage gap in the lookup list."
+  "summary": "An opt-in test mode for finding where a queue id and a player id are mixed up. No problems found, only minor docstring and coverage notes; the remaining spec item is met."
  },
- "request_id": "server-9076-issue-7802190034",
- "seconds": 68.620938593,
- "credits": 36.71188
+ "request_id": "server-9076-refresh-ed1b4e1608b4-2612171003",
+ "seconds": 94.166740918,
+ "credits": 46.19292
 }
