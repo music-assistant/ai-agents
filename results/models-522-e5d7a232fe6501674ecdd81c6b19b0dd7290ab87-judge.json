@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e5d7a232fe6501674ecdd81c6b19b0dd7290ab87",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "update() lets any non-None word_lyrics replace the stored value, and an empty list wipes it. lyrics and lrc_lyrics, by contrast, are only filled when empty, which keeps the higher-priority provider's data. The words inside a document still don't need merging, but which provider wins is now the opposite of the sibling lyrics fields.",
+    "file": "music_assistant_models/media_items/metadata.py",
+    "line": 296
+   },
+   {
+    "ids": [
+     "B2",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The __post_serialize__ hook drops only word_lyrics when it is None, while every other optional field, such as transcript_cues, serializes as null. It is a one-off special case, but nothing breaks.",
+    "file": "music_assistant_models/media_items/metadata.py",
+    "line": 323
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "No test checks that the key is left out, but that only matters if the one-off hook stays, and that hook is itself only a minor point.",
+    "file": "tests/test_lyrics.py",
+    "line": 87
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "ACCURATE_TIME is a separate player-capability surface, but the PR says it is for players with a precise clock, which word-synced lyrics need. The PlayerFeature docstring on the base branch already documents accurate_time, and unknown values fall back to UNKNOWN. A one-line addition tied to the feature.",
+    "file": "music_assistant_models/enums.py",
+    "line": 669
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The overlap with MediaItemTranscriptCue is real, but the cue needs a start time and has no words, agents, kind or language. Line-only and multi-singer lyrics need those, so a separate model is defensible.",
+    "file": "music_assistant_models/media_items/metadata.py",
+    "line": 150
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @Schnurzel700! This adds the shared models for word-level lyrics: `MediaItemLyrics` with its line, word and agent models, a `LyricsKind` enum, an optional `MediaItemMetadata.word_lyrics` field and a `PlayerFeature.ACCURATE_TIME` capability. The change only adds things, has defaults, and comes with tests. One point about how metadata from several providers is merged needs a look before this goes in.\n\n**Requested changes**\n\n1. [PROBLEM] In `MediaItemMetadata.update()` (`music_assistant_models/media_items/metadata.py:296`), any incoming `word_lyrics` replaces the stored value, even an empty list. `lyrics` and `lrc_lyrics` are only filled when empty, so the higher-priority provider's data is kept. With this branch, a later, lower-priority provider overwrites better word lyrics, and the plain and word lyrics of one track can end up coming from different providers. Please fill the gap like the other lyrics fields (replace the whole document only when none is set), or explain why a full replace is right here and how the server's merge order makes it safe. Update `test_metadata_update_replaces_word_lyrics` to match.",
+  "inline": [
+   {
+    "file": "music_assistant_models/media_items/metadata.py",
+    "line": 298,
+    "body": "[PROBLEM] This replaces the stored word lyrics with any incoming value, even an empty list, while `lyrics` and `lrc_lyrics` are only filled when empty so the higher-priority provider wins. Please fill the gap here too (only set the document when none is stored), or explain why a full replace is right given the server's merge order.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Additive word-level lyrics models with tests. One problem: update() overwrites word_lyrics instead of filling the gap like the other lyrics fields."
+ },
+ "request_id": "models-522-push-e5d7a232fe65",
+ "seconds": 84.787052458,
+ "credits": 39.0096
+}
