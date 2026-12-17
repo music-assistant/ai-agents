@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This point was already raised on an earlier head and a maintainer waived it. The `.wav` URL only sets the first `strm`. aioslimproto then sends a `codc` built from the response Content-Type before `cont`, and that is the codc the test builds. The maintainer confirmed this on a real Squeezelite build (pcm size 2 \u2192 3, bit-exact output).",
+    "reason": "This was raised before and waived by the maintainer. The .wav URL only sets the initial strm. The codc sent before cont is built from the response Content-Type, which the test covers. A real squeezelite build switched to pcm size 3 and played the 24 bit stream bit-exact.",
     "file": "tests/providers/squeezelite/test_player.py",
     "line": 219
    },
@@ -20,15 +20,15 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper `_pcm_passthrough_stream` has a multi-line docstring with internal detail and a `:param:` list. The team guidelines count that as a minor style point.",
+    "reason": "This private helper's docstring runs to several lines, explains internals and lists parameters, which guidelines.md flags as minor. The PR touched it while renaming the helper.",
     "file": "music_assistant/controllers/streams/live_sources.py",
-    "line": 80
+    "line": 83
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The slimproto mime type comes from the `.wav` URL extension, so the player may not be told it is getting 24 bit PCM. Test the real play_media path instead.",
+    "point": "The slimproto mime type comes from the .wav URL extension, so the player may not be told the 24 bit PCM format. Test the real play_media path.",
     "raised_by": [
      "pullreview-6395615138",
      "review-4965551612"
@@ -37,18 +37,27 @@
      "review-4965577139"
     ],
     "status": "waived"
+   },
+   {
+    "point": "Test on a real Squeezelite player at 24 bit: a hi-res track, flow mode and a live source.",
+    "raised_by": [
+     "pullreview-6395615138"
+    ],
+    "settled_by": [
+     "issue-7821647207"
+    ],
+    "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
    "evidence": [
-    "review-4965577139",
     "issue-7821647207"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This fixes the loud static on Squeezelite and Squeezebox players playing 24 bit uncompressed audio. These players now get raw PCM with no WAV header, and the format goes in the stream's Content-Type. Squeezelite goes back to FLAC by default. A live source still skips the re-encode when the PCM goes out unchanged. Other protocols keep their WAV header, because only the Squeezelite player sets `reads_wav_header` to False. The approach is clean, and your real-device and lab runs cover hi-res tracks, flow mode and the FLAC default.\n\n**Requested changes**\n\nNothing left to change: this looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This fixes the loud static on Squeezelite and Squeezebox players playing 24 bit uncompressed audio. They now get raw PCM with no WAV header, and the format goes in the stream's Content-Type. Squeezelite goes back to FLAC by default. A live source still skips the re-encode when the PCM goes out unchanged. Only the Squeezelite player sets `reads_wav_header` to False, so every other protocol keeps its WAV header. Your real-device and lab runs cover hi-res tracks, flow mode and the FLAC default.\n\n**Requested changes**\n\nNothing left to change: this looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -62,9 +71,9 @@
     "draft": null
    }
   },
-  "summary": "Only a minor docstring point is left. The earlier codc concern was waived by a maintainer, and real-hardware tests are recorded."
+  "summary": "A clean fix for 24 bit static on Squeezelite and Squeezebox players, tested on real hardware. Only a minor docstring point remains."
  },
- "request_id": "server-9089-issue-7823068610",
- "seconds": 25.57140773900001,
- "credits": 18.80662
+ "request_id": "server-9089-refresh-d28c5f577c18-2612172230",
+ "seconds": 23.793390415000005,
+ "credits": 19.65402
 }
