@@ -1,0 +1,78 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dd80f68c4d150cb935e50b38312d4fab2e8352c9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on the earlier head and waived by a maintainer as by design. The pool only runs on a dynamic queue (is_dynamic), and a dynamic source never retires (_reconcile_tracks only handles TRACKS sources), so a mix of only finite sources can't happen. The ungated fallback only runs when the dynamic source also has nothing left, so that playback doesn't stop.",
+    "file": "music_assistant/controllers/player_queues/managed_pool.py",
+    "line": 577
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Any finite source is kept as a source in an already-dynamic queue, single tracks included (queue_loader.py:1247), so a song added twice now comes back after every duplicate gap. That follows the 'added more than once' meaning but goes beyond the playlist, album and artist the description names.",
+    "file": "music_assistant/controllers/player_queues/managed_pool.py",
+    "line": 440
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers _mix and _set_plays sit above the tests and have multiline docstrings with parameter lists, which the review guidelines flag as minor.",
+    "file": "tests/controllers/player_queues/test_source_added_more_than_once.py",
+    "line": 49
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A restarted small playlist can loop with no gap through the ungated fallback when it is the only source with songs left.",
+    "raised_by": [
+     "review-4955123849"
+    ],
+    "settled_by": [
+     "review-4955185645"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This keeps a playlist, album or artist that was added to an Endless Mix more than once in the mix. Once it has played through, it starts over and fetches its current songs again. A source added once, or one that was emptied or removed, still leaves the mix as before. Adding a used-up source again now counts as adding it more than once. The tests cover the restart, a changed playlist, an emptied or removed one, and a second add.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A small enhancement to the Endless Mix pool with good tests. The only earlier point was waived by a maintainer, and only minor points remain."
+ },
+ "request_id": "server-9061-issue-7790051902",
+ "seconds": 68.52777259700002,
+ "credits": 38.43206
+}
