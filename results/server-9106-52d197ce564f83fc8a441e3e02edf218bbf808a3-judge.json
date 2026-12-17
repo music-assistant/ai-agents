@@ -11,27 +11,27 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper `_leaving_native` has a docstring of several lines with a parameter list. The review guidelines count that as a minor style point.",
+    "reason": "The new private helper's docstring runs to several lines and lists its parameters. The guidelines treat that as a minor style point.",
     "file": "music_assistant/controllers/players/grouping_plan.py",
-    "line": 1337
+    "line": 1340
    },
    {
     "ids": [
      "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The order among members that can't group natively comes from `_select_grouping` and `_common_output`, which this PR doesn't change. The new sort only puts those members ahead of native-capable ones and keeps their order among themselves. This is existing behaviour, outside what the PR fixes.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The new sort only puts members that can't group natively ahead of those that can. Which protocol two non-native members end up on was never sorted, before or after this PR, and is decided in `_select_grouping`/`_common_output`, which this PR doesn't change. The PR doesn't cause the issue and it is outside its scope.",
     "file": "music_assistant/controllers/players/grouping_plan.py",
-    "line": 994
+    "line": 992
    },
    {
     "ids": [
      "B2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The guard that skips migration when the leader already plays over another audio protocol is unchanged. Hitting it needs a native follower that lacks AirPlay but still has a usable Sendspin output while the leader is already on AirPlay. That is an unlikely case, and the author noted that followers without AirPlay keep the old behaviour. It could be a follow-up.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The guard on the active output in `_migrate_stranded` is unchanged by this PR. The case needs a Sonos follower without AirPlay but with a Sendspin bridge, sitting under a leader already on AirPlay. That is unlikely in normal use, and the author lists Sonos speakers without AirPlay as unchanged behaviour.",
     "file": "music_assistant/controllers/players/grouping_plan.py",
     "line": 1243
    }
@@ -39,7 +39,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Leave members removed in the same command out of the move to the group protocol, and add a regression scenario.",
+    "point": "Leave members removed in the same command out of the move onto the group protocol, and add a regression scenario.",
     "raised_by": [
      "pullreview-6400727149",
      "review-4969579579"
@@ -59,12 +59,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! In a group that needs AirPlay or Sendspin, members that have that protocol now join on it whatever order they come in. When the leader moves onto the protocol, its native members that have it move along, and the others stay natively grouped. The earlier requested change is fixed: members removed in the same command are no longer moved onto the group protocol, and a regression scenario covers it. The scenario tests and the repeated runs on Sonos and Sendspin speakers look convincing.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! In a group that needs AirPlay or Sendspin, members that have that protocol now join on it whatever order they come in. Native grouping is kept for members without it. When the leader moves onto such a protocol, its native members that have it move along, and members removed in the same command stay behind. The scenario tests cover the new paths, and the device runs on Sonos and Sendspin speakers at the head commit back this up.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sonos speaker grouped with a Sendspin or AirPlay speaker",
+   "device": "Sonos speaker group with a Sendspin client",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -73,9 +73,9 @@
     "draft": null
    }
   },
-  "summary": "The earlier removal problem is fixed and no further changes are needed. Only minor points remain, and the author has tested it on real Sonos and Sendspin speakers."
+  "summary": "The fix is sound and the device runs at the head commit confirm it. Only a minor docstring point remains, so no changes are requested."
  },
- "request_id": "server-9106-issue-7822167454",
- "seconds": 73.80305303199998,
- "credits": 36.83726
+ "request_id": "server-9106-issue-7822361859",
+ "seconds": 74.041075299,
+ "credits": 37.2038
 }
