@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ff52f61164e011169d2d1da7f19adb3e92c9bb30",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify_connect/soloist/runtime.py",
+   "line": 65,
+   "explanation": "The comment above UNPAIRED_MARKER still says the engine has no other way to report that a stored session is gone. NO_STORED_LOGIN_MARKER, added just below it, is now such a way, so the comment is out of date.",
+   "fix": "Drop or reword the last sentence of that comment."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/setup_flow.py",
+   "line": 578,
+   "explanation": "Per the new README text, the engine erases only its cached login, so the settings/Users/<name>-user folder stays. Reconfiguring after this error therefore still treats the instance as paired and offers to keep the pairing; keeping it loads fine and fails again on the next track. Whether the cache path lies under the data dir can't be settled by reading.",
+   "fix": "When the run detects the erased login, remove the per-user folder or record the lost pairing, so reconfigure goes straight to pairing again."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only change outside the Spotify backend is the extra entry in KNOWN_ENGINE_MESSAGES. Its other user, the Spotify Connect daemon log reader, only records which known lines appeared, so the new entry changes nothing else there.",
+   "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
+   "line": 846
+  }
+ ],
+ "unread": [],
+ "summary": "A small, well-tested change that treats the engine's 'requires stored credentials' line as a lost pairing. There are two minor points: an outdated comment in runtime.py, and reconfigure may still offer to keep a pairing whose cached login is gone.",
+ "request_id": "server-9107-issue-7821710014",
+ "seconds": 77.41468822899999,
+ "credits": 43.03914
+}
