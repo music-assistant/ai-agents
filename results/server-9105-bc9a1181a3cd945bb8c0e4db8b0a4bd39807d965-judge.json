@@ -6,61 +6,61 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The PR is linked as only part of backlog#616, and its description only covers naming the files. Putting these files first in the nightly analysis is the other checklist item, so it is out of scope. An earlier review on this PR already decided the same.",
+    "reason": "The PR is linked as only 'Part of' backlog#616 and covers naming these files. Putting them first in the nightly analysis was already judged out of scope on an earlier head of this PR, and that code hasn't changed.",
     "file": "tests/providers/acoustid_lookup/test_provider.py",
     "line": 2222
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "When a file is in the list to read again, the sync forces it to be read again (line 1811). The list is cleared even after an incomplete scan, but the other reread flags already behave the same way on purpose. A missed file is only left unnamed until it is next read, so in normal use this is an edge case.",
+    "reason": "This works the same way as the existing reread flags, which are also cleared after an incomplete scan (a fatal scan returns before mark_read). The worst case is that a file stays unnamed, which is how it was before this PR. Nothing gets a wrong name.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 968
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "AcoustID returns results ranked by score, and `_parse_response` already uses the same top-5 cap (line 1191). Results below the top five score lower, and each one still has to clear the minimum score and the length and submission checks, so this is not a realistic way to name a file wrongly.",
+    "reason": "The existing matcher uses the same MAX_CANDIDATES cutoff (line 1191). AcoustID results are sorted by score, and every match must also pass min_score, the length check and the submission-count check. A contradicting result beyond the top five isn't a realistic risk.",
     "file": "music_assistant/providers/acoustid_lookup/provider.py",
     "line": 1272
    },
    {
     "ids": [
-     "A4"
+     "C4"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The list only holds identified files that have no artist, and every sync clears it. Identifications arrive at the pace of the AcoustID throttle, so sorting a small set on each one is not a realistic bottleneck.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This list only grows when a file is identified by sound, which happens one track at a time at AcoustID's rate limit. Sorting and saving a list of paths each time is cheap at that pace.",
     "file": "music_assistant/providers/filesystem_local/identifications.py",
     "line": 158
    },
    {
     "ids": [
-     "A5"
+     "C5"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Passing a partial list of MBIDs would make `_resolve_artists_with_mbids` look up names at MusicBrainz (line 3780), so the all-or-nothing check is a deliberate guard. MusicBrainz artist credits from AcoustID nearly always carry ids, so little is lost.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Recording artists in AcoustID payloads are MusicBrainz artists, so they always carry an id. Passing all MBIDs or none keeps the names and ids aligned in _resolve_artists_with_mbids.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 3623
    },
    {
     "ids": [
-     "A6"
+     "C6"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The guidelines ask for a one-line docstring on private helpers with no parameter list, and this docstring has several lines and lists its parameters.",
+    "reason": "The private helper's docstring runs several lines and lists its parameters, which the docstring guideline flags.",
     "file": "music_assistant/providers/acoustid_lookup/provider.py",
     "line": 1258
    }
@@ -69,27 +69,22 @@
    {
     "requirement": "Server: a recognised file gets its artist and title, not only its ids",
     "status": "met",
-    "evidence": "music_assistant/providers/filesystem_local/__init__.py:3561 (title) and :3619 (artists); tests/providers/filesystem_local/test_track_identifications.py"
+    "evidence": "music_assistant/providers/acoustid_lookup/provider.py:295 passes the title and artists to on_track_identified; music_assistant/providers/filesystem_local/__init__.py:3545 and 3618 apply them; tests/providers/filesystem_local/test_track_identifications.py"
    },
    {
     "requirement": "Server: these files go first in the nightly analysis",
     "status": "not-applicable",
-    "evidence": "The PR is linked as 'Part of' backlog#616 and covers only the naming of files."
+    "evidence": "The PR is 'Part of' backlog#616 and covers only naming these files."
    },
    {
-    "requirement": "AcoustID stays something the user turns on (it needs the user's own AcoustID account).",
+    "requirement": "Keep the guard against different tracks sharing an AcoustID (maintainer comment on backlog#616)",
     "status": "met",
-    "evidence": "No change to how the AcoustID provider is enabled; music_assistant/providers/acoustid_lookup/provider.py"
-   },
-   {
-    "requirement": "Maintainer comment: guard against a wrong match where several tracks share one AcoustID (the title check).",
-    "status": "met",
-    "evidence": "music_assistant/providers/acoustid_lookup/provider.py:592 (_has_title_tag) and :1255 (every backing recording must agree on one title and one artist)"
+    "evidence": "music_assistant/providers/acoustid_lookup/provider.py:1255 _pick_recording_by_sound requires all qualifying recordings to agree on one title and one artist"
    }
   ],
   "human_points": [
    {
-    "point": "A track with a real title tag but no artist tag was counted as unnamed and matched by sound alone.",
+    "point": "A track with a real title tag but no artist tag must not be matched by sound alone.",
     "raised_by": [
      "pullreview-6400088416",
      "review-4969065675"
@@ -100,13 +95,14 @@
     "status": "addressed"
    },
    {
-    "point": "Identifications were looked up by path only, so a different file put at the same path would take the old name.",
+    "point": "Tie a stored identification to the file content so a replaced file isn't named after the old one.",
     "raised_by": [
      "pullreview-6401091441",
      "review-4969840502"
     ],
     "settled_by": [
-     "review-4969954636"
+     "review-4969954636",
+     "review-4969989388"
     ],
     "status": "addressed"
    }
@@ -117,7 +113,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt!\n\nThis lets AcoustID name Local files tracks that have no tags and no telling file name by their sound alone, but only when every recording backing the match agrees on one title and one artist. Local files keeps each identification with the length of its file and uses it only to fill what the tags lack. Both earlier points are fixed: a file with a real title tag is no longer matched by sound, and a file of another length at the same path no longer takes the old name. This PR covers naming these files. Putting them first in the nightly analysis, the other item on backlog#616, is outside its scope.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt!\n\nThis lets AcoustID name Local files tracks that have no tags and no telling file name by their sound alone, but only when every recording behind the match agrees on one title and one artist. Local files stores each identification with the length of its file. It uses the identification only to fill what the tags lack, and reads the file again on the next sync. The earlier points are fixed, and the part of backlog#616 this PR covers is met. Putting these files first in the nightly analysis stays outside its scope.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -127,13 +123,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the backlog#616 item where a file recognised by AcoustID gets its title and artist. Putting these files first in the nightly analysis is not part of this PR.",
+    "covers": "Covers the first item of backlog#616: a file recognised by AcoustID gets its title and artist. It does not put these files first in the nightly analysis.",
     "draft": null
    }
   },
-  "summary": "No critical issues or problems left. Both earlier points are fixed, and the backlog#616 item this PR covers is met."
+  "summary": "No requested changes: only minor findings remain, and both earlier points are fixed. The part of backlog#616 this PR covers is met."
  },
- "request_id": "server-9105-issue-7822831391",
- "seconds": 103.663114522,
- "credits": 60.43318
+ "request_id": "server-9105-issue-7823743826",
+ "seconds": 81.606327647,
+ "credits": 41.9151
 }
