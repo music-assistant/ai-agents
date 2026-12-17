@@ -524,21 +524,6 @@ def test_link_already_on_the_issue_plans_nothing(gh):
     assert planned_of(gh) == []
 
 
-def test_offer_quotes_the_cleaned_title(gh):
-    reviewed(gh, 1)
-    judged_with(gh, triage=triaged(board=board(fit="existing", items=[12], covers="x")))
-    server_pull(gh)
-    gh.backlog[12] = {"issue": {"number": 12, "title": "Fix @someone <!-- x --> [y](https://evil.example)", "state": "open"}, "comments": []}
-    assert build.main([]) == 0
-    [item] = planned_of(gh)
-    assert "(Fix someone  y)" in item["text"] and "evil.example" not in item["text"]
-    gh.backlog[12]["issue"]["title"] = "x" * 200
-    gh.later(60)
-    gh.prs["server#1"]["updated_at"] = "2026-12-05T09:00:00Z"
-    assert build.main([]) == 0
-    assert planned_of(gh) == [build.planned.note("board offer", "question: backlog#12 has no title to quote")]
-
-
 def test_planned_queue_merge(gh):
     reviewed(gh, 1)
     server_pull(gh)

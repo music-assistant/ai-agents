@@ -296,7 +296,7 @@ def test_their_checks_are_unchanged():
 
 ACTIONS_BULLET = (
     '- When the payload has `"actions": "github"`, GitHub Actions takes this run\'s actions on GitHub: hardware asks and drafts, '
-    "approvals, the board's links, offers, items and ticks, and merge queueing. Post, approve, dispatch and move to draft nothing, "
+    "approvals, the board's links, items and ticks, and merge queueing. Post, approve, dispatch and move to draft nothing, "
     "and request no reviews. Do everything else as usual, record what you find on GitHub in `state.json` (Actions' posts and runs "
     "count as yours), and keep the dashboard current."
 )

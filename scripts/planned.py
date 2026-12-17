@@ -4,7 +4,7 @@ plan() returns items {"action", "detail"}, plus "text" when a post would carry t
 An item made by note() is a note for a maintainer, not an action: see is_note().
 
 facts: pull, comments, reviews, timeline, entry, answer, poller, team (lower-case set), backlog (linked issue numbers),
-linked_on_issue ({issue: bool}), checks ({name: conclusion}) and titles ({issue: title} of the backlog items offered).
+linked_on_issue ({issue: bool}) and checks ({name: conclusion}).
 Optional: done (action_ledger.of_key), queue_runs and board_runs (the Queue merge and Board update workflows' runs) and bump_green
 (CI read again for a bump that waits only for it); after_talk() also reads review_comments, None when they couldn't be read.
 """
@@ -20,11 +20,7 @@ from post_checked import BOT_ID, draft_problems
 ASK_START = "Changes in this area must be tested on real hardware"
 REFUSED_HARDWARE = "it needs a test on real hardware that the author hasn't confirmed"  # review_act.NO_HARDWARE
 NOT_HERE = "dependency bumps and PRs outside server, frontend and models are approved by the hourly review"  # review_act.NOT_HERE
-OFFER_EXISTING = ("This looks like part of [backlog#{n}](https://github.com/music-assistant/backlog/issues/{n}){title}. "
-                  "A maintainer can comment @Bot-MArley link backlog#{n} and I'll link it here.")
-OFFER_NEW = ("This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board "
-             "and I'll write up the backlog item and link it here.")
-OFFER_MARKERS = ("looks like part of [backlog#", "belongs on the board")
+OFFER_MARKERS = ("looks like part of [backlog#", "belongs on the board")  # in the board offers the bot made before; act won't repeat one
 DRAFT_MARK = "marking this as a draft"
 BUMP_APPROVED = ("Looks good to me :raised_hands: Approved: {what}, CI is green, and the lockfile changes only what the bump brings in, "
                  "from the official registries or, for our own packages, our own releases.")
@@ -122,20 +118,6 @@ def bump_text(pull, bump):
     return BUMP_APPROVED.format(what=" and ".join(f"{KINDS[kind]} {' and '.join(names)}" for kind, names in groups.items()))
 
 
-def offer_text(pull, triage, titles):
-    """The one line offering the board, or None when the judge didn't find a single fit."""
-    board = triage["board"]
-    if board["fit"] == "new":
-        return _opener(pull) + OFFER_NEW
-    if board["fit"] == "existing" and len(board["items"]) == 1:
-        n = board["items"][0]
-        if not titles.get(n):
-            return None
-        title = f" ({titles[n]})"
-        return _opener(pull) + OFFER_EXISTING.format(n=n, title=title)
-    return None
-
-
 def _hardware(facts, triage, pull, head):
     hardware = (facts["entry"] or {}).get("hardware") or {}
     if not hardware.get("needed") or hardware.get("ok") or pull.get("draft") or not _person(pull["user"]):
@@ -151,7 +133,7 @@ def _hardware(facts, triage, pull, head):
     return [{"action": "ask hardware", "detail": why, "text": ask_text(pull, device)}]
 
 
-def _board(key, facts, triage, pull):
+def _board(key, facts, triage):
     board, poller, team, backlog = triage["board"], facts["poller"], facts["team"], facts["backlog"]
     items, covers = [], board.get("covers")
     linked = {int(k): v for k, v in facts["linked_on_issue"].items()}
@@ -164,16 +146,6 @@ def _board(key, facts, triage, pull):
     asked = poller.get("board_requests", {}).get(key)
     if asked and asked["by"].lower() in team and board.get("draft") and not backlog:
         items.append({"action": "board create", "detail": f"requested by {asked['by']}", "data": board["draft"]})
-    offered = any(_bot(c) and any(m in (c.get("body") or "") for m in OFFER_MARKERS) for c in [*facts["comments"], *facts["reviews"]])
-    titles = {int(k): v for k, v in (facts.get("titles") or {}).items()}
-    if backlog or offered or triage.get("bugfix") or triage.get("held"):
-        return items
-    if board["fit"] == "unsure" and board["items"]:
-        items.append(note("board offer", f"question: can't tell where this belongs on the board ({covers or 'no summary'}); candidates {board['items']}"))
-    elif board["fit"] == "existing" and len(board["items"]) == 1 and not titles.get(board["items"][0]):
-        items.append(note("board offer", f"question: backlog#{board['items'][0]} has no title to quote"))
-    elif text := offer_text(pull, triage, titles):
-        items.append({"action": "board offer", "detail": "adds functionality and links no backlog item", "text": text})
     return items
 
 
@@ -297,9 +269,9 @@ def plan(key, facts):
     triage = (facts["answer"] or {}).get("triage")
     items = []
     if triage:
-        # A maintainer's hold silences the asks and the offer; what a maintainer asked for still goes ahead
-        found = ([] if triage.get("held") else _hardware(facts, triage, pull, head)) + _board(key, facts, triage, pull)
-        # A judgement from before the hold check can't tell a held PR, so its asks and offer wait for the next judgement
+        # A maintainer's hold silences the asks; what a maintainer asked for still goes ahead
+        found = ([] if triage.get("held") else _hardware(facts, triage, pull, head)) + _board(key, facts, triage)
+        # A judgement from before the hold check can't tell a held PR, so its asks wait for the next judgement
         old = "held" not in triage
         items += [note(i["action"], OLD_JUDGEMENT) if old and i["action"] in JUDGED and not is_note(i) else i for i in found]
     items += _board_runs(key, facts) + _bump(facts, head) + _merge(key, facts, pull, head)

@@ -132,7 +132,9 @@ def draft(gh):
 
 
 def offer(gh):
-    text = planned.offer_text(pull_of(gh), {"board": {"fit": "existing", "items": [7]}}, {7: "Group players"})
+    # the bot no longer plans offers, but act still refuses to repeat one it made before
+    text = (f"@{pull_of(gh)['user']['login']} This looks like part of [backlog#7](https://github.com/music-assistant/backlog/issues/7) "
+            "(Group players). A maintainer can comment @Bot-MArley link backlog#7 and I'll link it here.")
     return {"action": "board offer", "detail": "adds functionality and links no backlog item", "text": text}
 
 
