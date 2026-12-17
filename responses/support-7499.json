@@ -18,5 +18,20 @@
   "draft": "Thanks for the detailed timings and console output, @camphomie! In the current frontend code, the 2-second timer behind the \"Timeout waiting for remote mode acknowledgment\" warning isn't cleared when the service worker does acknowledge. So that warning can appear even after an ack, which could explain why you see two acks followed by two timeouts. We haven't checked whether your 2.11.0 frontend behaves the same way, or whether this wait is really what keeps the login card on screen. The card could also be waiting on other startup steps after the connection opens.\n\nTo check this, please turn on timestamps in Chrome's console (the gear icon in the Console panel, then \"Show timestamps\"). Then reload Music Assistant from the sidebar and paste the timestamped lines from that one load. Please also note roughly when the app appears. If the app appears right when the timeout warnings print, the ack wait is blocking the load. If it appears earlier or much later, the delay is coming from something else.",
   "first_reply": "Thanks for the detailed timings and console output, @camphomie! In the current frontend code, the 2-second timer behind the \"Timeout waiting for remote mode acknowledgment\" warning isn't cancelled when the service worker does answer. So the warning still prints about 2 s later even after an ack. Your console shows two acks followed by two timeouts, which matches that. These warnings probably aren't what keeps the card on screen. The \"Reconnecting\" text is also just the state the login card shows while the first connection finishes, not a real drop.\n\nWhat probably keeps the card up is the startup work after the socket connects: loading your user, the player state and the library counts, one call after another. Over a Cloudflare Tunnel, each round trip adds to that. Could you open Music Assistant from the sidebar using Home Assistant's local address (for example `http://homeassistant.local:8123`) and time a reload the same way? If it's clearly faster there, it points at latency through the tunnel. If it still takes about 2 s on the LAN, please share the Network tab's timing of the websocket messages during that load.",
   "check_reason": "The revised reply still claims that matching timestamps prove the acknowledgment wait blocks startup. The frontend code shows the warning can fire after the promise has already resolved, so timing alone cannot establish that cause."
+ },
+ {
+  "request_id": "support-7499-reply-7805884554",
+  "issue": 7499,
+  "attempt": 1,
+  "time": "2026-12-17T12:40:56Z",
+  "outcome": "posting",
+  "verdict": "NEEDS_DECISION",
+  "posted": [],
+  "labels": {
+   "added": [],
+   "removed": []
+  },
+  "summary": "Reporter dropped the SW ack theory and showed slow Ingress startup from back-to-back init commands. Checked against frontend main (it awaits each command in turn) and left the load-order change for a maintainer to decide.",
+  "credits": 36.87424
  }
 ]
