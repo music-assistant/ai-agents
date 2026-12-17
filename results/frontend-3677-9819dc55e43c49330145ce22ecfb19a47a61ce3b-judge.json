@@ -7,66 +7,55 @@
    {
     "ids": [
      "A1",
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The template calls isWordActive for every word, and isWordActive reads effectivePosition directly. In word mode the whole sheet therefore re-renders on every animation frame instead of only when the active word changes.",
-    "file": "src/components/LyricsViewer.vue",
-    "line": 63
-   },
-   {
-    "ids": [
-     "A2",
-     "B1",
+     "B2",
      "C5"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "PlayerFullscreen and PartyDashboardView carry the same accurateTime and usePlayerClock computeds. The standards say shared stateful logic belongs in src/composables/. usePlayerClock also only checks that the array is non-empty, while LyricsViewer's wordMode checks for word timings, so the two can disagree.",
+    "reason": "Already decided in the last review of this same commit. The `accurateTime`/`usePlayerClock` computeds are still duplicated, and the clock switch checks only that the document array is non-empty, not that it has word timings.",
     "file": "src/views/PartyDashboardView.vue",
     "line": 632
    },
    {
     "ids": [
-     "A3",
-     "B6"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The 'Build the unified display array' comment now sits above buildWordLyricsLines, not fetchLyrics, which it describes.",
-    "file": "src/components/LyricsViewer.vue",
-    "line": 296
-   },
-   {
-    "ids": [
-     "B3"
+     "A2",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The PR adds the MediaItemLyrics* models, word_lyrics and ACCURATE_TIME, and changes the getTrackLyrics return shape. Models PR #522 isn't released and the server PR isn't open. The recorded standard is to ship models first, then the paired companion PRs.",
-    "file": "src/plugins/api/interfaces.ts",
-    "line": 1188
+    "reason": "Already decided in the last review of this same commit. `isWordActive` reads `effectivePosition` from the template for every word, so the sheet re-renders on every frame.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 63
    },
    {
     "ids": [
      "C1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "problem",
-    "reason": "Word end times are optional. When the last word has no end and the line has no end, wordEnd is that word's start. A gap of 5 s or more before the next line then inserts a break at that time. isWordActive uses the break as the word's end, so the last word never highlights. This is a visible glitch, not broken functionality.",
+    "reason": "Already decided as a problem in the last review of this same commit. If no end is given, the gap break starts at the last word's start, so that word gets zero highlight time.",
     "file": "src/components/LyricsViewer.vue",
-    "line": 343
+    "line": 340
    },
    {
     "ids": [
      "C2"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "problem",
-    "reason": "Without a player clock, a word document's line timings are used only when there is neither LRC nor plain text. With plain text plus a timed word document, the viewer shows unsynced text, which the karaoke view (anticipation set) hides. It isn't a regression, but the timed data goes unused.",
+    "reason": "Already decided as a problem in the last review of this same commit. With plain text and no LRC, the word document's line timings are skipped, and karaoke mode hides the unsynced text.",
     "file": "src/components/LyricsViewer.vue",
     "line": 368
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already decided in the last review of this same commit. The models mirror unreleased models PR #522, and the paired server PR isn't open yet.",
+    "file": "src/plugins/api/interfaces.ts",
+    "line": 1188
    },
    {
     "ids": [
@@ -74,9 +63,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "wordMode checks only for non-empty words, not for start times. A word document with words but no timings is unlikely in practice, since its purpose is timing.",
+    "reason": "`wordMode` checks only that words exist, not that they have start times. A provider sending a word document with no timings at all is unlikely in normal use.",
     "file": "src/components/LyricsViewer.vue",
-    "line": 222
+    "line": 221
    },
    {
     "ids": [
@@ -84,37 +73,48 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The player clock does skip the queue's announcement_in_progress hold. But it applies only to this browser's own Sendspin player, with word lyrics showing, during a short announcement. That is a narrow, cosmetic case.",
+    "reason": "The player clock does bypass the queue's `positionHeld` announcement hold. It only matters when an announcement plays on this browser's own Sendspin player while word lyrics are open, which is a rare case.",
     "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
     "line": 34
    },
    {
     "ids": [
-     "B4",
+     "A4",
      "C6"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "noteProgressState still subtracts highlightLeadTime even though word mode activates breaks at their own time, so the notes fill 0.5 s early. This is cosmetic only.",
+    "reason": "`noteProgressState` still subtracts `highlightLeadTime` in word mode, so the notes fill 0.5 s early. This is a small visual issue only.",
     "file": "src/components/LyricsViewer.vue",
     "line": 492
    },
    {
     "ids": [
-     "B5",
+     "A5",
      "C7"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The scoped opacity and transition rules could be Tailwind utilities, which the frontend standards prefer. It's a small style point, and the component already has a scoped block.",
+    "reason": "The new opacity and transition rules could be Tailwind utilities. The component already styles its lines with scoped CSS, though, so this is a small consistency point.",
     "file": "src/components/LyricsViewer.vue",
     "line": 739
+   },
+   {
+    "ids": [
+     "A6",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The \"Build the unified display array\" comment now sits above `buildWordLyricsLines` instead of the LRC path it describes.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 296
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Word-only lyrics on a player without a precise clock open an empty panel; build line-synced rows from the word document.",
+    "point": "A word-only document should render line-synced from the line start times when word mode is off.",
     "raised_by": [
      "pullreview-6394019508",
      "review-4964296844"
@@ -123,7 +123,7 @@
     "status": "addressed"
    },
    {
-    "point": "Turn word mode on only when a player clock is actually registered, not just on the server's ACCURATE_TIME flag.",
+    "point": "Turn word mode on only when a player clock is actually registered.",
     "raised_by": [
      "pullreview-6394019508",
      "review-4964296878"
@@ -141,7 +141,7 @@
     "status": "addressed"
    },
    {
-    "point": "Word mode drops lines without word timings and the intro/break entries.",
+    "point": "Word mode drops lines without word timings and the intro and break entries.",
     "raised_by": [
      "pullreview-6394019508",
      "review-4964296853"
@@ -150,7 +150,7 @@
     "status": "addressed"
    },
    {
-    "point": "Add tests for word-mode line building, isWordActive boundaries, resolvePlayerClockElapsedTime and the player-clock path.",
+    "point": "Add tests for word-mode line building, isWordActive, resolvePlayerClockElapsedTime and the player-clock path.",
     "raised_by": [
      "pullreview-6394019508"
     ],
@@ -158,12 +158,57 @@
     "status": "addressed"
    },
    {
-    "point": "Add before/after screenshots, including phone width.",
+    "point": "Add before and after screenshots, including at phone width.",
     "raised_by": [
      "pullreview-6394019508"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "isWordActive in the template re-renders the whole sheet every frame; use a computed active word index.",
+    "raised_by": [
+     "pullreview-6395312738",
+     "review-4965312135"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Move the duplicated accurateTime/usePlayerClock into a composable and base the clock switch on the word-timing check.",
+    "raised_by": [
+     "pullreview-6395312738",
+     "review-4965312145"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A last word without an end gets zero highlight when a gap break follows.",
+    "raised_by": [
+     "pullreview-6395312738",
+     "review-4965312155"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Prefer the word document's line timings over untimed plain text when there is no LRC.",
+    "raised_by": [
+     "pullreview-6395312738",
+     "review-4965312158"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Land after the models release, together with the paired server PR.",
+    "raised_by": [
+     "pullreview-6395312738",
+     "review-4965312176"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -172,39 +217,8 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @Schnurzel700! This adds word-level lyric highlighting on top of the line-synced sheet. A player-clock registry lets this browser's own Sendspin player supply a precise position. Every point from the last review is now handled: word-only fallback, clock-gated word mode, last-word timing, keeping untimed lines and breaks, tests, and screenshots. Good progress. A few things still need attention before this can land.\n\n**Requested changes**\n\n1. [PROBLEM] `isWordActive` reads the playback position straight from the template (`src/components/LyricsViewer.vue:63`). In word mode the whole sheet therefore re-renders on every animation frame. Compute the active line and word index once in a computed property and compare indices in the template.\n2. [PROBLEM] `accurateTime` and `usePlayerClock` are copied between `src/layouts/default/PlayerOSD/PlayerFullscreen.vue:859` and `src/views/PartyDashboardView.vue:632`. Per the [project standard](https://github.com/music-assistant/frontend/pull/2156#discussion_r3611283885), move them into a composable, for example next to `useLyricsElapsedTime`. Base the clock switch on the same word-timing check `LyricsViewer` uses, so the views and the viewer can't disagree.\n3. [PROBLEM] When the last word has no `end` and the line has no `end`, the line's end falls back to that word's start (`src/components/LyricsViewer.vue:343`). A gap of 5 s or more to the next line then inserts a break at that moment, so the last word never highlights. Only insert a gap break when a real end time is known, or give the last word a minimum length.\n4. [PROBLEM] Without a player clock, the word document's line timings are used only when there's neither LRC nor plain text (`src/components/LyricsViewer.vue:368`). With plain text plus a timed word document, the viewer shows unsynced text, and the party karaoke view hides that entirely. Prefer the word document's line timings over untimed plain text when it has them.\n5. [PROBLEM] The new lyrics models, `word_lyrics`, `ACCURATE_TIME` and the third `getTrackLyrics` value depend on models PR #522 and a server PR that isn't open yet (`src/plugins/api/interfaces.ts:1188`). Per the [models-first standard](https://github.com/music-assistant/models/pull/163#issuecomment-3867979673), this should land after the models release, together with its paired server PR.",
-  "inline": [
-   {
-    "file": "src/components/LyricsViewer.vue",
-    "line": 63,
-    "body": "[PROBLEM] Calling `isWordActive` here reads the playback position in the render, so the whole sheet re-renders on every animation frame in word mode. Compute the active line and word index in a computed property and compare indices here instead.",
-    "suggestion": null
-   },
-   {
-    "file": "src/views/PartyDashboardView.vue",
-    "line": 632,
-    "body": "[PROBLEM] This is a copy of the `accurateTime` and `usePlayerClock` logic in `PlayerFullscreen.vue`. Move it into a shared composable, and base the clock switch on the same word-timing check `LyricsViewer` uses for `wordMode`.",
-    "suggestion": null
-   },
-   {
-    "file": "src/components/LyricsViewer.vue",
-    "line": 343,
-    "body": "[PROBLEM] Without `line.end` and a last-word `end`, this falls back to the last word's start. A following gap break then starts at that moment, and the last word never highlights. Only add a gap break when a real end time is known.",
-    "suggestion": null
-   },
-   {
-    "file": "src/components/LyricsViewer.vue",
-    "line": 368,
-    "body": "[PROBLEM] With plain text plus a timed word document and no LRC, this falls through to unsynced plain text. The karaoke view hides that, so it shows nothing. Prefer the word document's line timings over untimed plain text when it has them.",
-    "suggestion": null
-   },
-   {
-    "file": "src/plugins/api/interfaces.ts",
-    "line": 1188,
-    "body": "[PROBLEM] These models mirror the unreleased models PR #522. The server side isn't open yet either. Please land this after the models release, together with its paired server PR.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @Schnurzel700! This adds word-level lyric highlighting on top of the line-synced sheet, using a player-clock registry so this browser's own Sendspin player can supply a precise position. The fallbacks and the tests you added for the first round look good.\n\nThis review is on the same commit as the last one. The five requested changes from that review still stand and aren't repeated here: per-frame re-rendering from `isWordActive`, the duplicated clock logic, the zero-length last word before a gap break, plain text winning over timed word lines, and landing after the models release together with the server PR.\n\n**Requested changes**\n\nNothing new beyond the points above. Once those are handled, a maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -219,9 +233,9 @@
     "draft": null
    }
   },
-  "summary": "Every earlier point is addressed. Five problems remain: per-frame re-renders, duplicated clock logic, two word-timing edge cases, and landing before the models release and server PR."
+  "summary": "No new requested changes. The five problems from the last review of this same commit are still open, so it isn't ready yet."
  },
- "request_id": "frontend-3677-push-9819dc55e43c",
- "seconds": 240.322782976,
- "credits": 95.3082
+ "request_id": "frontend-3677-refresh-9819dc55e43c-2612171623",
+ "seconds": 94.75111535799999,
+ "credits": 48.81346
 }
