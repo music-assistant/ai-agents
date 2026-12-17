@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The touch comment still points at the removed #append slot; the play/menu controls now live in ItemActions.",
+    "reason": "The touch comment still points at the removed #append slot; the play button now lives in ItemActions.",
     "file": "src/components/ListviewItem.vue",
     "line": 37
    },
@@ -18,69 +18,65 @@
     "ids": [
      "B1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The icon wrapper keeps a static inline style block, which the repository's Tailwind-first rule says to avoid; it is moved code with no behaviour impact.",
-    "file": "src/components/genre/GenreExclusionManager.vue",
-    "line": 25
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A maintainer confirmed that on main only track and album subtitles are clamped and the rest wrap; the current code clamps exactly those two with ma-line-clamp-1, so this matches the old behaviour.",
+    "file": "src/components/ListviewItem.vue",
+    "line": 163
    },
    {
     "ids": [
      "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A maintainer confirmed that on main only the track and album subtitles are clamped (they keep ma-line-clamp-1 here) and that descriptions, authors and owners wrap, so the unclamped container matches main.",
-    "file": "src/components/ListviewItem.vue",
-    "line": 163
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The static inline style block on the icon wrapper could be Tailwind classes per CLAUDE.md, but it is carried over unchanged and only re-indented.",
+    "file": "src/components/genre/GenreExclusionManager.vue",
+    "line": 25
    }
   ],
   "spec": [
    {
-    "requirement": "Replace ListItem.vue (v-list-item) with ui/item and delete it with useListItem.ts and its test.",
-    "status": "met",
-    "evidence": "src/components/ListviewItem.vue:3 uses Item; ListItem.vue, useListItem and its test are deleted in pr.diff and nothing in src/ imports them"
-   },
-   {
-    "requirement": "Replace Button.vue (v-btn, v-icon) with ui/button and delete it with useButton.ts and its test.",
-    "status": "met",
-    "evidence": "src/components/PanelviewItem.vue:84 imports ui/button; Button.vue, useButton and its test are deleted and nothing in src/ imports them"
-   },
-   {
-    "requirement": "Update the parents' CSS that targets the old classes (.v-list-item).",
-    "status": "met",
-    "evidence": "The only remaining .v-list-item__content selectors target .panel-item-details (src/components/HomeWidgetRows.vue:1288), which never rendered through the deleted wrapper"
-   },
-   {
-    "requirement": "Container.vue replaced and deleted with useContainer.ts and its test.",
+    "requirement": "Container.vue replaced and deleted with useContainer.ts and its test (#3073).",
     "status": "not-applicable",
-    "evidence": "Done earlier in #3073; not part of this PR"
+    "evidence": "Done in an earlier PR (#3073)."
    },
    {
-    "requirement": "Done when the three components and their composables are deleted.",
+    "requirement": "ListItem.vue replaced with ui/item and deleted with useListItem.ts and its test.",
     "status": "met",
-    "evidence": "No ListItem.vue, Button.vue, useListItem, useButton or useContainer remains under src/"
+    "evidence": "pr.diff deletes src/components/ListItem.vue, src/composables/useListItem.ts and tests/composables/useListItem.test.ts; src/components/ListviewItem.vue:3 uses Item."
+   },
+   {
+    "requirement": "Button.vue replaced with ui/button and deleted with useButton.ts and its test.",
+    "status": "met",
+    "evidence": "pr.diff deletes src/components/Button.vue, src/composables/useButton.ts and tests/composables/useButton.test.ts; src/components/ListviewItem.vue:330 uses ui/button."
+   },
+   {
+    "requirement": "Parents' CSS that targets the old .v-list-item classes is updated.",
+    "status": "met",
+    "evidence": "No .v-list-item selectors that targeted the removed wrapper remain in src/."
+   },
+   {
+    "requirement": "Done when: the three components and their composables are deleted.",
+    "status": "met",
+    "evidence": "No src file imports ListItem.vue, Button.vue, useListItem or useButton."
    }
   ],
   "human_points": [
    {
-    "point": "The list row's role=\"button\" hid the nested checkbox, favourite, play and menu controls from assistive technology.",
+    "point": "Keep the row clickable without role=button so the nested controls keep their semantics.",
     "raised_by": [
      "review-4952038356"
     ],
-    "settled_by": [
-     "review-4952368364"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Promotable alias rows had role=\"button\" around the promote and remove buttons.",
+    "point": "Drop role=button from the alias rows that hold the promote and remove buttons.",
     "raised_by": [
      "review-4952038374"
     ],
-    "settled_by": [
-     "review-4952368766"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
@@ -94,7 +90,7 @@
     "status": "waived"
    },
    {
-    "point": "Add truncate to the list-row ItemTitle so long titles don't run under the buttons or push the explicit icon onto a third line.",
+    "point": "Add truncate to the list-row ItemTitle so long titles don't run under the buttons or wrap.",
     "raised_by": [
      "issue-7806866128"
     ],
@@ -102,7 +98,7 @@
     "status": "open"
    },
    {
-    "point": "Restore the list-row menu button to 48px (size-12) and add relative so the play button doesn't take taps meant for the menu on phones.",
+    "point": "Restore the 48px list-row menu button (size-12) and add relative so the touch play button doesn't take taps meant for the menu.",
     "raised_by": [
      "issue-7806866128"
     ],
@@ -110,7 +106,7 @@
     "status": "open"
    },
    {
-    "point": "Remove *:truncate from the subtitle container again, since on main only the track and album subtitles are clamped.",
+    "point": "Remove *:truncate from the subtitle so descriptions, authors and owners wrap like on main.",
     "raised_by": [
      "issue-7806866128"
     ],
@@ -118,7 +114,7 @@
     "status": "open"
    },
    {
-    "point": "Restore the genre alias and exclusion name style (16px with ellipsis) with block w-full truncate text-base font-normal.",
+    "point": "Restore the genre alias and exclusion name style (16px, truncated) on ItemTitle.",
     "raised_by": [
      "issue-7806866128"
     ],
@@ -134,7 +130,7 @@
     "status": "open"
    },
    {
-    "point": "Restore the 48px exclusions menu button with size-12.",
+    "point": "Restore the 48px menu button (size-12) in the genre exclusions rows.",
     "raised_by": [
      "issue-7806866128"
     ],
@@ -142,7 +138,7 @@
     "status": "open"
    },
    {
-    "point": "Visual parity adjustments for the cards in PanelviewItem.vue.",
+    "point": "Visual-parity points for the cards in PanelviewItem.vue.",
     "raised_by": [
      "issue-7806866128"
     ],
@@ -156,7 +152,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! This retires the last Vuetify `ListItem` and `Button` wrappers. Music lists, cards and the genre settings now use `ui/item` and `ui/button`, and the old components, composables and tests are deleted, which finishes backlog#372. The current code already seems to include the visual-parity fixes that were requested on the PR: title truncation, the 48px menu buttons, the subtitle clamp only on track and album rows, and the genre name style and spacing. Please confirm those with the maintainer who asked for them.\n\n**Requested changes**\n\nNo further changes from this review. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @dmoo500! This retires the last Vuetify `ListItem` and `Button` wrappers. Music lists, cards and the genre settings now use `ui/item` and `ui/button`, and the old components, composables and tests are deleted, which completes backlog#372. The current code appears to include the visual-parity fixes a maintainer asked for: title truncation, the 48px menu buttons, the subtitle clamp only on track and album rows, and the genre name style and spacing. That maintainer still needs to confirm them.\n\n**Requested changes**\n\nNone from this review. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -168,13 +164,13 @@
    "board": {
     "fit": "no",
     "items": [],
-    "covers": "Finishes backlog#372: ListItem.vue and Button.vue are replaced with ui/item and ui/button and deleted with their composables and tests.",
+    "covers": "Completes backlog#372: replaces ListItem.vue and Button.vue with ui/item and ui/button and deletes them with their composables and tests.",
     "draft": null
    }
   },
-  "summary": "A clean refactor that finishes backlog#372 with only minor nits left; the maintainer's visual-parity points look applied but haven't been accepted by them yet."
+  "summary": "Clean refactor that completes backlog#372, with only minor findings. The maintainer's visual-parity points appear to be done and are waiting for his confirmation."
  },
- "request_id": "frontend-3665-push-edf3a53d5e2b",
- "seconds": 86.32101318800005,
- "credits": 40.3791
+ "request_id": "frontend-3665-refresh-edf3a53d5e2b-2612171442",
+ "seconds": 66.70743180300002,
+ "credits": 41.26108
 }
