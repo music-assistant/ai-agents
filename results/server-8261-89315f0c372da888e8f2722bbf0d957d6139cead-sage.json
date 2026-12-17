@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "89315f0c372da888e8f2722bbf0d957d6139cead",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1,
+   "explanation": "This PR splits the provider module into provider.py, evaluator.py and source_evaluator.py, moves many tests and adds the selected-sources feature, all in about 12k changed lines. Mixing the refactor with the feature makes the behavior changes hard to review.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated refactors into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 540,
+   "explanation": "`_for_current_user` is now async and makes a separate DB lookup for every selected library or playlist source. `list_smart_playlists` calls it for every stored playlist, so one listing makes one lookup per source of every playlist.",
+   "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 353,
+   "explanation": "This loop runs `SourceFilters.matches` on every track gathered from the selected albums, playlists and folders, and it never suspends. A long playlist or a big folder source holds the event loop for the whole pass. The deduplication and mapping loops above it do the same.",
+   "principle": "A loop over a listing that can grow large suspends in every round (`await asyncio.sleep(0)`) so it does not hold the event loop.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 376,
+   "explanation": "With `preserve_source_order` set, `_evaluate_rules` returns every matching track and ignores `rules.limit`. The `count` passed to `generate_playlist` therefore does nothing, and the caller gets the whole source pool instead of the number of tracks they asked for.",
+   "principle": "Fix problems at their owning location: the evaluation must respect the requested limit rather than silently dropping it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  }
+ ],
+ "request_id": "server-8261-push-89315f0c372d",
+ "seconds": 198.85368589400002,
+ "credits": 112.29272
+}
