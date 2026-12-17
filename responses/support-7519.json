@@ -3,15 +3,20 @@
   "request_id": "support-7519-new-99f437615259",
   "issue": 7519,
   "attempt": 1,
-  "time": "2026-12-17T22:40:31Z",
-  "outcome": "posting",
+  "time": "2026-12-17T22:40:35Z",
+  "outcome": "held",
   "verdict": "NEEDS_DECISION",
   "posted": [],
   "labels": {
-   "added": [],
+   "added": [
+    "needs-attention"
+   ],
    "removed": []
   },
   "summary": "Sonos S1 beeps at transitions at Lossless, uncompressed since 2.11.0, possibly a regression from music-assistant/server#8245/#8412; handed to a maintainer; FLAC resume cause left as a hypothesis, asked where resume was started",
-  "credits": 108.49936
+  "credits": 108.49936,
+  "draft": "Thanks for the very thorough test matrix, @maxela! Two Sonos S1 changes landed in 2.11.0. S1 speakers now default to **Lossless, uncompressed** (music-assistant/server#8245), and they can pause, resume and seek by themselves within a track (music-assistant/server#8412). In your tests, the beeps happen only at **Lossless, uncompressed**, with either track-by-track method. That points to a regression from those changes, but the code doesn't show the cause yet, so a maintainer will look into it and decide how to handle it. For now, **High quality, compressed** with the default playback method is a good workaround, since in your tests it had no beeps and pause and seek worked.\n\nThe continuous stream result is expected: the docs say a player can pause and seek by itself only when \"**Playback method** is anything except **Continuous stream**\" ([Pausing and seeking on the player itself](https://www.music-assistant.io/settings/individual-player/#pausing-and-seeking-on-the-player-itself)). Those docs also list **Lossless, compressed** for this only on Sonos (S2) and Google Cast players. One possibility is that an S1 speaker gets FLAC without a known length, so it can't resume where it paused. That isn't confirmed yet. To check it: when resume or seek failed at **Lossless, compressed**, did you press pause and play in the Sonos app or on the speaker, or in Music Assistant? Feel free to add the Sonos Connect results when you have them.",
+  "first_reply": "Thanks for the very thorough test matrix, @maxela! In 2.11.0, Sonos S1 speakers started defaulting to **Lossless, uncompressed** (music-assistant/server#8245). They also started getting each track as a WAV file with a known length, so they can pause, resume and seek by themselves (music-assistant/server#8412). Your results show the beeps only on that WAV path, in both track-by-track methods, so it looks like a regression from those changes. The code doesn't show the cause yet, so a maintainer will look into it and decide how to handle it.\n\nThe other two results match how 2.11.0 works. On S1, **Lossless, compressed** (FLAC) is sent as a stream with no known length, so the speaker can't pick up where it paused. **Continuous stream** sends one long stream, and the docs list it as the one method that can't pause or seek on the player itself ([Sonos settings](https://www.music-assistant.io/player-support/sonos/#settings), [Pausing and seeking on the player itself](https://www.music-assistant.io/settings/individual-player/#pausing-and-seeking-on-the-player-itself)). Until then, **High quality, compressed** with the default playback method is the right workaround. Feel free to add the Sonos Connect results when you have them.",
+  "check_reason": "The FLAC hypothesis is now appropriately hedged, but the reply still calls the continuous-stream failure expected based on documentation explicitly scoped to Sonos S2, DLNA and Google Cast, not S1. The reporter hasn't established whether playback was controlled from the speaker or Music Assistant, s"
  }
 ]
