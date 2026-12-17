@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "37e1f2d3ea60c63964eebb70847e047f1528fa78",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/config_entries.py",
+   "line": 745,
+   "explanation": "`PlayerQueueConfig.queue_id` also names a queue, but it doesn't go through the resolver. Once the server gives queues their own ids, a client that asks for a queue's config would get the internal id back, unlike the four fields the PR covers.",
+   "fix": "Map `queue_id` through `client_queue_id` in a `__post_serialize__` on `PlayerQueueConfig`, or say in the `queue_ids.py` comment that the server has to translate it itself. Do the same for `MassEvent.object_id` on queue events."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "With no resolver set, `client_queue_id` returns the id it was given. So `to_dict`/`to_cache` output for `PlayerQueue`, `QueueItem`, `PlayerMedia` and `Player` stays the same until the server sets `CLIENT_QUEUE_ID_RESOLVER`.",
+   "file": "music_assistant_models/queue_ids.py",
+   "line": 27
+  },
+  {
+   "fact": "Nothing in the repo subclasses `QueueItem`, `PlayerMedia`, `PlayerQueue` or `Player`. That means no existing `__post_serialize__` override is shadowed or chained wrongly by the new hooks.",
+   "file": "music_assistant_models/queue_item.py",
+   "line": 68
+  }
+ ],
+ "unread": [],
+ "summary": "The change is small, opt-in and has tests, and it doesn't change output until the server sets the resolver. One minor point: `PlayerQueueConfig.queue_id` also names a queue but doesn't go through the resolver.",
+ "request_id": "models-520-issue-7791781669",
+ "seconds": 57.51916046400001,
+ "credits": 29.34604
+}
