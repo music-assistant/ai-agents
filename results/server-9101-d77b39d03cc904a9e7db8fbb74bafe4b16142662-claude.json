@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d77b39d03cc904a9e7db8fbb74bafe4b16142662",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 1032,
+   "explanation": "The no-audio warning is only logged once the whole teardown finishes, but the run is already marked as stopped before that starts. If a second cancel cuts the teardown short, the follow-up `stop()` finds `_stopped` set and never logs the warning. That can happen in `_start_run`, where the stop after a cancelled start is not shielded, for example when the user skips while the queue gives up on a silent track.",
+   "fix": "Log the warning before the teardown awaits start, or keep the outcome on the run so a repeated `stop()` can still log it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`stop()` gains an optional `start_error` that defaults to None, so the other callers (`unload` at line 341 and `_end_run` at line 498) behave as before. Only `_start_run` passes the start's error.",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 491
+  },
+  {
+   "fact": "Every changed line is in the Spotify provider and its tests. `SoloistBinaryManager.diagnostics()` in spotify_connect is only read, not changed, and returns `version` or `{installed: False}`, which `.get(\"version\") or \"unknown\"` handles.",
+   "file": "music_assistant/providers/spotify_connect/soloist/runtime.py",
+   "line": 416
+  },
+  {
+   "fact": "An engine that exits during the connect wait now goes through `_raise_failed_start`. That function drains the log first, so a pairing loss or busy data directory is still reported ahead of the generic exit message.",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 1193
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier two points are both fixed: delivery failures now set `_error`, and the expired build's version is captured before it is replaced. One minor point remains: a teardown cut short by a second cancel can lose the no-audio warning.",
+ "request_id": "server-9101-issue-7823015003",
+ "seconds": 247.74509588,
+ "credits": 86.53506
+}
