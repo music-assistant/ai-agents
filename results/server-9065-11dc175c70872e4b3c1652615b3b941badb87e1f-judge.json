@@ -1,0 +1,103 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "11dc175c70872e4b3c1652615b3b941badb87e1f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_is_unused` still reads the queue settings at `CONF_PLAYER_QUEUES/{player_id}`, but queue settings are keyed by queue id (`config/queues.py:64`). The next line in the same expression now uses `queue_id_for`. The players controller also still keys queue settings by player id when merging players (merging.py:278-291) and when deleting a player's config (lifecycle.py:988). Today the two ids are the same, so nothing breaks yet. Still, these lookups fall inside the players part of the refactor.",
+    "file": "music_assistant/controllers/players/merging.py",
+    "line": 644
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The access filter in `handle_event` lists the same four queue events by hand instead of reusing `QUEUE_EVENTS`.",
+    "file": "music_assistant/controllers/webserver/websocket_client.py",
+    "line": 647
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper `_players` has a multi-line docstring with a parameter list, which the docstring style guideline flags.",
+    "file": "tests/controllers/players/test_queue_id_for_source.py",
+    "line": 14
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: the link between a queue and its player",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/controller.py:485 (queue_id_for) and :496 (player_id_for), added by #9063"
+   },
+   {
+    "requirement": "Server: the queue controller, the players and the streams go through it",
+    "status": "partly-met",
+    "evidence": "Most players and streams lookups now go through the link, but the players controller still keys queue settings by player id at music_assistant/controllers/players/merging.py:644, merging.py:278-291 and lifecycle.py:988"
+   },
+   {
+    "requirement": "Server: the providers go through it",
+    "status": "not-applicable",
+    "evidence": "PR is the second of four; providers are left for a later PR"
+   },
+   {
+    "requirement": "Server: a test run with different ids that finds missed places",
+    "status": "not-applicable",
+    "evidence": "Left for a later PR in the series"
+   },
+   {
+    "requirement": "No change in behaviour",
+    "status": "met",
+    "evidence": "queue_id_for and player_id_for return the id unchanged (music_assistant/controllers/player_queues/controller.py:485, :496); no existing test assertion changed"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This sends the players controller, the streams controller and the player models through `queue_id_for` / `player_id_for`. It adds `queue_id_for_source` with its own tests, and the websocket access filter now maps queue events to their player. Both lookups still return the id unchanged, so behaviour stays the same. The `_drop_player` fix from the last review is in. A few places in the players controller still use the player id as the key for queue settings.\n\n**Requested changes**\n\n1. [CRITICAL] Backlog #667, \"the queue controller, the players and the streams go through it\", is only partly met for the players. In `music_assistant/controllers/players/merging.py:644`, `_is_unused` still reads `CONF_PLAYER_QUEUES/{player_id}`, while the next line already uses `queue_id_for`. Queue settings are keyed by queue id (`controllers/config/queues.py:64`). Once the ids differ, a player with saved queue settings but no items will count as unused. The same player-id keys remain in `_merge_player_config` (`merging.py:278-291`), which would move the wrong queue settings, and in `_delete_player_config` (`lifecycle.py:988`), which would leave the queue settings behind. Build these keys from `self.mass.player_queues.queue_id_for(...)` for the player, `keep_id` and `absorb_id`.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/players/merging.py",
+    "line": 644,
+    "body": "[CRITICAL] Queue settings are keyed by queue id, but this line still reads them by player id, while the line just below uses `queue_id_for`. Use `self.mass.player_queues.queue_id_for(player_id)` for this key too. The queue keys in `_merge_player_config` (lines 278-291) and in `lifecycle.py:988` need the same change.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "network speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "Covers the players and streams part of backlog #667's second item. The queue controller, the providers and the test run with different ids are left for later PRs.",
+    "draft": null
+   }
+  },
+  "summary": "A refactor routing player/queue lookups through one link. The players controller still keys queue settings by player id in `_is_unused`, the merge and the config delete, so the #667 players item is only partly met."
+ },
+ "request_id": "server-9065-issue-7794880418",
+ "seconds": 46.41282642500002,
+ "credits": 26.91432
+}
