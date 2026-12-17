@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0624dc92c708f21d209402eb0f4a182f2cc8a26c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
+   "line": 752,
+   "explanation": "Planned respawns, such as a sink replacement or a binary refresh, are counted in `restarts` and their exit codes go into `last_exit_codes`, just like crashes. Only `_stop_called` is excluded, so a healthy device that refreshed its build can look like one that keeps crashing. Separately, `active_device` is not reset when a new daemon starts, unlike `logged_in` and `last_status`, so after a crash it can still show the old daemon's value.",
+   "fix": "Skip the exit code (and the restart count) when `_respawn_requested` is set, and reset `_device_active` along with the other fields when a daemon is spawned."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The marker constants moved to the shared soloist runtime with the same values, and no reference to the old private names is left anywhere in repo/, so the Spotify music provider behaves the same.",
+   "file": "music_assistant/providers/spotify_connect/soloist/runtime.py",
+   "line": 61
+  },
+  {
+   "fact": "get_diagnostics overrides the base provider hook, which may return None, so a go-librespot instance returning None is allowed.",
+   "file": "music_assistant/models/provider.py",
+   "line": 230
+  }
+ ],
+ "unread": [],
+ "summary": "A clean, provider-only diagnostics addition: the blocking metadata read runs in a thread and no secrets or names end up in the report. One minor point: planned respawns are counted as restarts, and `active_device` keeps its old value after a respawn.",
+ "request_id": "server-9102-issue-7819465113",
+ "seconds": 50.40777325099998,
+ "credits": 33.6057
+}
