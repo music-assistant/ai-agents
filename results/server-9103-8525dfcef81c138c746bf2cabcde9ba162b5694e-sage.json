@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8525dfcef81c138c746bf2cabcde9ba162b5694e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 277,
+   "explanation": "The bridge takes its formats from `airplay_player.stream_pcm_formats`, and that property returns only 16-bit when `renders_audio` is False. A home theater set's own device has `renders_audio` False, so its HomePods still get 44.1 kHz/16-bit in a Sendspin group even with 24-bit on. Outside Sendspin, `get_stream_pcm_format` gives each HomePod 24-bit, so this PR fixes the bug for single speakers but not for sets.",
+   "principle": "A fix must resolve the whole reported problem at the right layer. A change that leaves part of the issue unaddressed should be fixed before merge, for example by deriving the bridge formats from its endpoints rather than from the set's silent device.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9103-issue-7824278395",
+ "seconds": 222.41910725,
+ "credits": 106.38332
+}
