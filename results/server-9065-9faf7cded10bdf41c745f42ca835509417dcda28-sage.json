@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9faf7cded10bdf41c745f42ca835509417dcda28",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/lifecycle.py",
+   "line": 854,
+   "explanation": "This players-controller path still goes from a player to its queue without the binding. `purge_saved_queue` takes a queue id, but `_drop_player` passes the player id, so once the two ids differ, removing a disabled player leaves its saved queue state and items in the cache.",
+   "principle": "Code that goes from a player to its queue maps the id with `queue_id_for(player_id)`, and per-queue records are keyed by the queue id.",
+   "citation_url": "https://github.com/music-assistant/server/blob/dev/music_assistant/controllers/player_queues/README.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 644,
+   "explanation": "The next condition now looks up the queue's items with `queue_id_for(player_id)`, but this line still reads the queue's config under the player id. The queue config is keyed by queue id (`config/queues.py`), so the two checks look at different queues once the ids differ. The queue-config moves in `_merge_config` (around lines 278-291) have the same problem.",
+   "principle": "Code that goes from a player to its queue maps the id with `queue_id_for(player_id)`, and per-queue records are keyed by the queue id.",
+   "citation_url": "https://github.com/music-assistant/server/blob/dev/music_assistant/controllers/player_queues/README.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/audio_sources.py",
+   "line": 756,
+   "explanation": "`select_source` now decides whether a source is a queue with `queue_id_for(resolve_player_id(source))`, but `_handle_select_source` still checks `player_queues.get(source)` with the raw source. Once the ids differ, a source that passed as a queue in the first check is not found as one here.",
+   "principle": "Code that goes from a player to its queue maps the id with `queue_id_for(player_id)`.",
+   "citation_url": "https://github.com/music-assistant/server/blob/dev/music_assistant/controllers/player_queues/README.md"
+  }
+ ],
+ "request_id": "server-9065-issue-7794286991",
+ "seconds": 125.540017142,
+ "credits": 72.2768
+}
