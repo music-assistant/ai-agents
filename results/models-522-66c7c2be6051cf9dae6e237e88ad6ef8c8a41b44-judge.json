@@ -7,34 +7,24 @@
    {
     "ids": [
      "A1",
-     "A2",
-     "B1"
+     "B1",
+     "B2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Filling word_lyrics only when the slot is empty is deliberate. The last review asked for it, and it matches how lyrics and lrc_lyrics keep the higher-priority provider's data. The test checks that intended behaviour. The only remaining issue is that the PR description still says a refresh replaces the whole document.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Fill-the-gap is the intended behaviour. The previous review asked for it so that word_lyrics merges the same way as lyrics and lrc_lyrics and the higher-priority provider's document is kept. The test locks in that agreed behaviour. Only the PR description is outdated, and that was already pointed out on this head.",
     "file": "music_assistant_models/media_items/metadata.py",
     "line": 296
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The hook is the only place that drops an unset optional metadata field. It works and keeps old payloads unchanged, but it differs from sibling fields such as transcript_cues and chapters.",
+    "reason": "The hook only removes a null key. Many models already define __post_serialize__, but none of the sibling optional metadata fields gets this special case. It's a nice-to-have cleanup, not a defect.",
     "file": "music_assistant_models/media_items/metadata.py",
     "line": 323
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "No test checks that to_dict() leaves out the word_lyrics key when it is unset. This is a coverage gap for a small behaviour, not a defect.",
-    "file": "tests/test_lyrics.py",
-    "line": 93
    },
    {
     "ids": [
@@ -42,7 +32,17 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "ACCURATE_TIME exists so word timings can be synced to a precise player clock, and the base PlayerFeature docstring already documents accurate_time. It belongs to this feature, so it is not an unrelated change.",
+    "reason": "Asserting that the key is left out of to_dict() when unset would cover the hook. Nothing breaks without this test, so it's optional.",
+    "file": "tests/test_lyrics.py",
+    "line": 97
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "ACCURATE_TIME belongs with this feature, because word-level highlighting needs a precise player clock. The PlayerFeature docstring on the base branch already documents accurate_time, so the PR only adds the missing member. The cited thread can't be checked and isn't a recorded rule.",
     "file": "music_assistant_models/enums.py",
     "line": 669
    }
@@ -50,13 +50,24 @@
   "spec": [],
   "human_points": [
    {
-    "point": "word_lyrics in update() should fill the gap like the other lyrics fields instead of overwriting with any incoming value, including an empty list.",
+    "point": "word_lyrics in update() replaced the stored document with any incoming value. It should fill the gap like lyrics and lrc_lyrics.",
     "raised_by": [
      "pullreview-6393975271",
      "review-4964261491"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "issue-7812452002",
+     "pullreview-6395242611"
+    ],
     "status": "addressed"
+   },
+   {
+    "point": "Update the PR description sentence that says a refreshed word document replaces the previous one.",
+    "raised_by": [
+     "pullreview-6395242611"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -65,7 +76,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @Schnurzel700! This adds the shared models for word-level lyrics: `MediaItemLyrics` with its line, word and agent models, the `LyricsKind` enum, an optional `MediaItemMetadata.word_lyrics` field that is left out of the output when unset, and the `PlayerFeature.ACCURATE_TIME` capability. The change only adds things, uses defaults, and comes with tests.\n\nThe merge issue from the last review is fixed. `update()` now sets `word_lyrics` only when none is stored, like `lyrics` and `lrc_lyrics`. Small note: the PR description still says a refreshed document replaces the previous one, so please update that sentence.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @Schnurzel700! This adds the shared models for word-level lyrics: `MediaItemLyrics` with its line, word and agent models, the `LyricsKind` enum with an `unknown` fallback, an optional `MediaItemMetadata.word_lyrics` field and the `PlayerFeature.ACCURATE_TIME` member. The change only adds things, uses defaults and comes with tests. `update()` now fills `word_lyrics` only when the slot is empty, the same way as `lyrics` and `lrc_lyrics`.\n\nAs noted before, the PR description still says that a refreshed document replaces the previous one. Please update that sentence so it matches the code.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -81,9 +92,9 @@
     "draft": null
    }
   },
-  "summary": "The earlier merge issue is fixed, and only minor points remain. This additive models PR looks good."
+  "summary": "This additive models PR for word-level lyrics looks good. Only minor optional points are left, plus the outdated sentence in the PR description that was already pointed out."
  },
- "request_id": "models-522-push-66c7c2be6051",
- "seconds": 60.20359647699996,
- "credits": 34.92238
+ "request_id": "models-522-refresh-66c7c2be6051-2612171619",
+ "seconds": 56.293130426999994,
+ "credits": 31.08056
 }
