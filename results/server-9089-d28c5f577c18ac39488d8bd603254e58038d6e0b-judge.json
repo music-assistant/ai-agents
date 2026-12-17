@@ -1,0 +1,79 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d28c5f577c18ac39488d8bd603254e58038d6e0b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper `_pcm_passthrough_stream` has a docstring of several lines with a parameter list. The team guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/streams/live_sources.py",
+    "line": 83
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This was already raised on this PR and waived by a maintainer. The `.wav` URL only sets the first strm. aioslimproto then sends a codc built from the response Content-Type, which is the codc the test builds. The maintainer also checked this on a real Squeezelite build.",
+    "file": "tests/providers/squeezelite/test_player.py",
+    "line": 219
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The slimproto mime_type comes from the `.wav` URL extension, so the test may not cover the codc the player actually gets.",
+    "raised_by": [
+     "review-4965551612"
+    ],
+    "settled_by": [
+     "review-4965577139"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Test on a real Squeezelite player at 24 bit (hi-res track, flow mode and a live source).",
+    "raised_by": [
+     "pullreview-6395615138"
+    ],
+    "settled_by": [
+     "issue-7821647207"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7821647207",
+    "review-4965577139"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This fixes the static on Squeezelite and Squeezebox players playing uncompressed audio. Players that don't read the WAV header now get raw PCM, with the format in the Content-Type. Squeezelite goes back to FLAC by default, and a live source still skips the re-encode when its PCM goes out unchanged. Other protocols keep their WAV header. The change is small and well tested, and your real-device and lab runs cover it.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Squeezelite player",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Only one minor docstring point. The earlier codc concern was waived by a maintainer, and the real-hardware test is confirmed."
+ },
+ "request_id": "server-9089-push-d28c5f577c18",
+ "seconds": 26.266571079000016,
+ "credits": 18.56492
+}
