@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e176820e090760f26880057cb574434956f149b3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 55,
+   "explanation": "The range queries still include every track in play history, with no exclusion for the user's hidden tracks as required by #683. Apply the exclusion consistently across summaries, rankings, discoveries and activity, including the 50-play eligibility check."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 164,
+   "explanation": "Distinct tracks and artists exclude plays whose tracks have no library mapping, even though those plays count toward eligibility and appear in the rankings. A user with 50 provider-only plays can therefore receive a wrap claiming zero unique tracks and artists; count normalized identities with the same provider fallback as the rankings."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 287,
+   "explanation": "COUNT(track_id) tests whether a track resolves to the library, not whether the credited artist does. This drops discoveries of resolved library artists heard exclusively on unmapped tracks and admits unresolved artists on mapped tracks; apply the discovery criterion to the normalized artist identity instead."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 296,
+   "explanation": "The unbounded discovery result is converted into a set without yielding to the event loop, and the subsequent top-new-artist search can synchronously scan every seasonal artist. Compute the discovery count and highest-ranked discovery in SQL or process these potentially large collections cooperatively."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/rankings.py",
+   "line": 400,
+   "explanation": "A fresh wrap refreshes its top-track references here and then repeats those database lookups in _refresh_wrap_references. Move the rankings refresh to the public get_top_items wrapper so the wrap refreshes all its references once."
+  }
+ ],
+ "request_id": "server-9093-push-e176820e0907",
+ "seconds": 36.34735919600001,
+ "credits": 77.43252
+}
