@@ -1,0 +1,146 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "074ec476be5a493ea1477a7435a4afd93e9f2052",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "On a re-cast, App.vue calls router.replace without awaiting it, then marks the app initialized. The view can mount on the old route and then be reused for the query-only change. The player is pinned only in onMounted, so the old player stays on screen. useDashboardPreferences already watches dashboard_id/viewer_key for this same case, but the `player` query isn't watched.",
+    "file": "src/views/DashboardNowPlayingView.vue",
+    "line": 111
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The bundled pieces belong to this feature. The re-pin is needed because the viewer key rotates on every cast, and the TV profile, capability report and canvas-engine split all serve MilkDrop on cast displays. Splitting it after months of review gains little.",
+    "file": "src/App.vue",
+    "line": 455
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Vitest runs the tests in declared order, so it passes reliably today. It's fragile, but not a real failure.",
+    "file": "tests/views/DashboardNowPlayingView.test.ts",
+    "line": 155
+   },
+   {
+    "ids": [
+     "A2",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "visualizerPreference only forwards to dashboardPreference. It's a harmless extra name.",
+    "file": "src/composables/visualizer/useVisualizer.ts",
+    "line": 86
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A covered canvas reconnects its relay when the player changes.",
+    "raised_by": [
+     "review-4586650348",
+     "pullreview-5921185487"
+    ],
+    "settled_by": [
+     "review-4586967233",
+     "review-4587043224"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A re-cast must refetch the viewer preferences with the new viewer_key.",
+    "raised_by": [
+     "review-4586650372"
+    ],
+    "settled_by": [
+     "review-4586967588",
+     "review-4587627469"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add tests for the 30 fps frame-rate cap.",
+    "raised_by": [
+     "review-4621986152",
+     "pullreview-5966514147"
+    ],
+    "settled_by": [
+     "review-4624681409",
+     "review-4624723021"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Translate the Dashboards page label and description.",
+    "raised_by": [
+     "review-4962304221",
+     "pullreview-6391440873"
+    ],
+    "settled_by": [
+     "review-4962509589",
+     "issue-7806820887"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Hide the Party visualizer toggle on cast displays.",
+    "raised_by": [
+     "review-4962304230"
+    ],
+    "settled_by": [
+     "review-4962509894",
+     "issue-7806820887"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-6898296773"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @jozefKruszynski! This adds Profile \u2192 Dashboards, where you choose a waveform or a plain progress bar for Now Playing and switch MilkDrop on separately for Now Playing and Party. Cast displays render MilkDrop with a TV profile capped at 30 fps, follow the caster's appearance settings live and report what they can render. All the earlier fixes are still in place. One thing is left, in the re-cast flow, and the PR still needs server#5928 to land with it.\n\n**Requested changes**\n\n1. [PROBLEM] On a re-cast, `App.vue` re-pins the viewer with an un-awaited `router.replace`, so Now Playing can mount on the old route and then be reused for the new query. The player is pinned only in `onMounted` (`src/views/DashboardNowPlayingView.vue:111`). Re-casting Now Playing for another player can then keep the old player's artwork and visualizer on screen, with the new cast's preferences. Watching `route.query.player` (immediately), the way `useDashboardPreferences` already watches `dashboard_id`/`viewer_key`, would fix it.",
+  "inline": [
+   {
+    "file": "src/views/DashboardNowPlayingView.vue",
+    "line": 181,
+    "body": "[PROBLEM] This now follows the new cast's preferences after a re-cast, but the player itself is pinned only in `onMounted` (line 111). The view is reused when only the query changes, so a re-cast for another player can keep the old one. Please watch `route.query.player` with `immediate: true` instead.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Chromecast or Android TV display",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a re-cast can leave the old player on Now Playing. The other findings are minor, and all earlier points are fixed."
+ },
+ "request_id": "frontend-2617-push-074ec476be5a",
+ "seconds": 262.355113259,
+ "credits": 116.48508
+}
