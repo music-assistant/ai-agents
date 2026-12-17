@@ -10,18 +10,18 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "`select_source` now decides `is_queue` through `queue_id_for(resolve_player_id(source))`, but `_handle_select_source` still calls `player_queues.get(source)` with the resolved player id. Once the ids differ, selecting the player's own queue passes the first check but is not recognised as a queue here. It then falls through to the provider and native source-selection path. That is a player-to-queue step this PR was meant to route.",
+    "reason": "`select_source` sends the resolved id through `queue_id_for` (line 211), but `_handle_select_source` still calls `player_queues.get(source)` with the player id (line 756). Today both ids are the same, so nothing breaks yet. Once they differ, selecting a player's own queue falls through to provider or native source selection. The latest review on this head already raised this.",
     "file": "music_assistant/controllers/players/audio_sources.py",
     "line": 756
    },
    {
     "ids": [
-     "B1",
+     "A1",
      "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The access-filter tuple still writes out the same four queue events that `QUEUE_EVENTS` already holds.",
+    "reason": "The access-filter tuple repeats the four queue events that `QUEUE_EVENTS` (line 72) already lists. Reusing the constant would keep the two in step.",
     "file": "music_assistant/controllers/webserver/websocket_client.py",
     "line": 647
    },
@@ -31,41 +31,46 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private `_players` test helper has a multi-line docstring with a parameter list and sits above the public tests, against the team's docstring and ordering style.",
+    "reason": "The private test helper `_players` has a docstring of several lines with a parameter list, and it sits above the public tests. The team guidelines flag this as minor.",
     "file": "tests/controllers/players/test_queue_id_for_source.py",
     "line": 14
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#667: Server: the link between a queue and its player",
-    "status": "not-applicable",
-    "evidence": "Already ticked; added by #9063 (music_assistant/controllers/player_queues/controller.py:475)"
-   },
-   {
-    "requirement": "backlog#667: Server: the queue controller, the players and the streams go through it (this PR: players and streams)",
-    "status": "partly-met",
-    "evidence": "The streams and most of the players controller now route through queue_id_for/player_id_for, but music_assistant/controllers/players/audio_sources.py:756 still looks the queue up by player id. The queue-controller part belongs to another PR."
-   },
-   {
-    "requirement": "backlog#667: Server: the providers go through it",
-    "status": "not-applicable",
-    "evidence": "Already ticked; not part of this PR"
-   },
-   {
-    "requirement": "backlog#667: Server: a test run with different ids that finds missed places",
-    "status": "not-applicable",
-    "evidence": "Left to a later PR in the series; this PR only adds tests/controllers/players/test_queue_id_for_source.py"
-   },
-   {
-    "requirement": "backlog#667: No change in behaviour",
+    "requirement": "#667: No change in behaviour.",
     "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/controller.py:485 and :496 return the id unchanged"
+    "evidence": "music_assistant/controllers/player_queues/controller.py:485 (queue_id_for and player_id_for return the id unchanged)"
+   },
+   {
+    "requirement": "#667: Server: the link between a queue and its player",
+    "status": "not-applicable",
+    "evidence": "Added in #9063; this PR only uses it."
+   },
+   {
+    "requirement": "#667: Server: the queue controller, the players and the streams go through it",
+    "status": "partly-met",
+    "evidence": "The players and streams controllers are routed, but music_assistant/controllers/players/audio_sources.py:756 still looks up the queue by player id. The queue controller part is left to a later PR."
+   },
+   {
+    "requirement": "#667: Server: the providers go through it",
+    "status": "not-applicable",
+    "evidence": "Already done and outside this PR's scope."
+   },
+   {
+    "requirement": "#667: Server: a test run with different ids that finds missed places",
+    "status": "not-applicable",
+    "evidence": "A later PR in the series covers this; this PR only adds tests/controllers/players/test_queue_id_for_source.py."
+   },
+   {
+    "requirement": "#668: queues get their own id (all items)",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't link #668; it is later work."
    }
   ],
   "human_points": [
    {
-    "point": "`_drop_player` should purge the saved queue by queue id, not player id.",
+    "point": "_drop_player should purge the saved queue by queue id.",
     "raised_by": [
      "pullreview-6384796505"
     ],
@@ -75,20 +80,31 @@
     "status": "addressed"
    },
    {
-    "point": "Queue-settings keys in `_is_unused`, `_merge_player_config` and `_delete_player_config` should go through `queue_id_for`.",
+    "point": "Queue-settings keys in _is_unused, _merge_player_config and _delete_player_config should go through queue_id_for.",
     "raised_by": [
-     "pullreview-6385061400",
-     "review-4957209440"
+     "review-4957209440",
+     "pullreview-6385061400"
     ],
     "settled_by": [
-     "review-4959433901"
+     "review-4959433901",
+     "review-4959475394"
     ],
     "status": "addressed"
    },
    {
-    "point": "Test the change on a real network speaker before merging.",
+    "point": "_handle_select_source still looks up the queue by player id (audio_sources.py:756).",
     "raised_by": [
-     "issue-7796029431"
+     "pullreview-6387910251",
+     "review-4959516738"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Test the change on a real network speaker.",
+    "raised_by": [
+     "issue-7796029431",
+     "issue-7800563157"
     ],
     "settled_by": [],
     "status": "open"
@@ -100,15 +116,8 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! This sends the players controller, the streams controller and the player models through `queue_id_for` / `player_id_for`. It adds `queue_id_for_source` with its own tests, and the websocket access filter now maps queue events to their player. Behaviour stays the same today, because both lookups return the id unchanged. The queue-settings keys in `merging.py` and `lifecycle.py` and the `_drop_player` purge now go through `queue_id_for`, so both earlier requested changes are fixed. One place in source selection still uses the player id where the queue id is meant.\n\n**Requested changes**\n\n1. [CRITICAL] Backlog #667, \"the queue controller, the players and the streams go through it\", is only partly met for the players. In `music_assistant/controllers/players/audio_sources.py:756`, `_handle_select_source` still checks `self.mass.player_queues.get(source)` with the resolved player id. `select_source` (line 210) already maps that id through `queue_id_for`. Once the ids differ, selecting the player's own queue passes the check in `select_source`, but `_handle_select_source` doesn't see a queue. It then falls through to the provider and native source-selection path. Look the queue up with `self.mass.player_queues.queue_id_for(source)` here too.\n\nA test on a real network speaker is still needed: the lab runs so far used virtual players only.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/players/audio_sources.py",
-    "line": 774,
-    "body": "[PROBLEM] About line 756 in this method: `if self.mass.player_queues.get(source):` still uses the resolved player id, while `select_source` maps it through `queue_id_for` first. Once the ids differ, selecting a player's own queue skips this branch and ends up in native source selection. Use `self.mass.player_queues.get(self.mass.player_queues.queue_id_for(source))`.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! This sends the players controller, the streams controller and the player models through `queue_id_for` / `player_id_for`. It also adds `queue_id_for_source` with its own tests and makes the websocket access filter map queue events to their player. Both lookups still return the id unchanged, so behaviour stays the same today. The `_drop_player` purge and the queue-settings keys are fixed. One place in source selection still uses the player id where the queue id is meant.\n\n**Requested changes**\n\n1. [CRITICAL] Backlog #667, \"the queue controller, the players and the streams go through it\", is only partly met for the players. `_handle_select_source` in `music_assistant/controllers/players/audio_sources.py:756` still calls `self.mass.player_queues.get(source)` with the resolved player id, but `select_source` (line 211) maps it through `queue_id_for`. Once the ids differ, selecting a player's own queue falls through to native source selection. Use `self.mass.player_queues.get(self.mass.player_queues.queue_id_for(source))`.\n\nA test on a real network speaker is still needed, because the lab runs so far used virtual players only.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": true,
@@ -119,13 +128,13 @@
    "board": {
     "fit": "no",
     "items": [],
-    "covers": "Players and streams part of backlog #667: routes player-to-queue lookups in the players and streams controllers through queue_id_for/player_id_for.",
+    "covers": "Part of backlog #667: routes the players and streams controllers through the queue\u2013player link; the queue controller and the different-id test run come in later PRs.",
     "draft": null
    }
   },
-  "summary": "Both earlier requested changes are fixed. One player-to-queue lookup in `_handle_select_source` is still not routed, so #667's players part is only partly met; it also still needs a test on a real speaker."
+  "summary": "One problem is still open: `_handle_select_source` looks up the queue by player id, so #667 is only partly met for the players. A test on a real speaker is also still needed."
  },
- "request_id": "server-9065-push-07ee5cb026cf",
- "seconds": 97.987010113,
- "credits": 47.34152
+ "request_id": "server-9065-refresh-07ee5cb026cf-2612170851",
+ "seconds": 57.912031651999996,
+ "credits": 34.0187
 }
