@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8afeee67d2d3f5ca58516b54a00b3078fba26ffa",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/raumfeld/provider.py",
+   "line": 1303,
+   "explanation": "Any unavailable output in the room counts as stale if an output of the same domain matching the room's current renderer exists elsewhere; the stale output is never checked against any speaker. In a multi-speaker room, the player can still hold the output of a second speaker that is only switched off (see _take_back_outputs), and remove_protocol at line 1318 then deletes that output and its config for good instead of leaving it in place.",
+   "fix": "Skip an unavailable output whose identity matches another renderer the host lists for the room (self.host.renderer_udns(room) other than the current one, via _speaker_of), and add a test for that case."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/raumfeld/provider.py",
+   "line": 1278,
+   "explanation": "The docstrings of the private methods _drop_superseded_outputs and _superseding_output explain internals across many lines and list parameters. The review guidelines ask for short docstrings on private methods.",
+   "fix": "Cut each docstring to one line, and move the reasoning into a short inline comment if it is needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [],
+ "unread": [],
+ "summary": "The change is provider-only and fixes the duplicate renderer case, but in a multi-speaker room it can permanently remove the output of a speaker that is only offline. One optional docstring point as well.",
+ "request_id": "server-9085-push-8afeee67d2d3",
+ "seconds": 131.76002841199997,
+ "credits": 50.69656
+}
