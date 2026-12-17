@@ -7,22 +7,31 @@
    {
     "ids": [
      "A1",
-     "C1",
-     "C2"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The earlier review on this same commit raised this point, and a maintainer said it doesn't apply. Without +fastseek, ffmpeg's MP3 in point falls back to a generic seek that reads frames up to the position. They measured it as matching -ss to within 45 ms on a VBR part, and the code doesn't set +fastseek. The description was updated to match, so the test asserts the intended behaviour.",
+    "reason": "Already raised on this commit and waived by the maintainer: without +fastseek the MP3 demuxer reaches the inpoint by reading frames up to it, so the start is exact. The code there is unchanged.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 1209
    },
    {
     "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this commit and waived by the maintainer: the inpoint 200 assertion for the MP3 part is the intended behaviour.",
+    "file": "tests/controllers/streams/test_get_media_stream.py",
+    "line": 859
+   },
+   {
+    "ids": [
      "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The suite mocks ffmpeg on purpose, and the new tests cover both paths of the file list and the arguments. The maintainer reports measuring seek accuracy against real ffmpeg. A real-ffmpeg regression test would be nice to have, but it isn't required.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The unit tests check the file list and seek-argument contract for both paths. The VBR MP3 accuracy concern behind this request was settled by the maintainer's measurement. A real-ffmpeg test isn't needed for this change.",
     "file": "tests/controllers/streams/test_get_media_stream.py",
     "line": 860
    }
@@ -30,14 +39,21 @@
   "spec": [],
   "human_points": [
    {
-    "point": "MP3 parts should skip the concat inpoint and keep using -ss, and the test asserting inpoint for an .mp3 part should change.",
+    "point": "MP3 parts get the inpoint seek, which could land off on VBR files; add an MP3 check.",
     "raised_by": [
-     "pullreview-6383071978",
-     "review-4955540943",
+     "review-4955540943"
+    ],
+    "settled_by": [
+     "review-4955547436"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "The test should expect -ss for MP3 parts rather than inpoint 200.",
+    "raised_by": [
      "review-4955540950"
     ],
     "settled_by": [
-     "review-4955547436",
      "review-4955547610"
     ],
     "status": "waived"
@@ -49,7 +65,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When a multipart audiobook resumes, this opens the part holding the resume position at that position, using a concat `inpoint`, instead of reading the part from its start. Parts without a known duration keep the `-ss` path. The change is small and well scoped, and new tests cover the file list and both seek paths. Your explanation of the MP3 seek settles the earlier concern.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When a multipart audiobook resumes, this opens the part that holds the resume position at that position, using a concat `inpoint`, instead of reading the part from its start. Parts without a known duration keep the `-ss` path. The change is small and well scoped, and tests cover the new file list and both seek paths. The earlier MP3 concern was settled by your explanation of the seek path.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -65,9 +81,9 @@
     "draft": null
    }
   },
-  "summary": "The earlier MP3 point was waived by the maintainer, who explained the seek is exact. Only a minor testing nice-to-have remains, so the PR is almost ready."
+  "summary": "No open problems. The earlier MP3 points were waived by the maintainer, and the change is ready for a maintainer to take over."
  },
- "request_id": "server-9062-issue-7790845380",
- "seconds": 41.80313355000001,
- "credits": 22.55958
+ "request_id": "server-9062-refresh-eb097ad71dd1-2612170056",
+ "seconds": 46.65342920500001,
+ "credits": 24.13382
 }
