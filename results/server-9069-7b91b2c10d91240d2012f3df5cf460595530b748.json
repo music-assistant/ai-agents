@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7b91b2c10d91240d2012f3df5cf460595530b748",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 189,
+   "explanation": "The provider attaches the TeddyCloud bearer token to playback and duration requests even when a tag's `audioUrl` is an absolute URL on another host. Restrict authentication to the configured TeddyCloud origin in both paths, as already done for images."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 380,
+   "explanation": "The status check passes the current token to `_login` rather than the token it actually checked. If another request refreshes the session while the status request is pending, the stale response can trigger another login and discard the fresh token; capture the token before awaiting the status request."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 391,
+   "explanation": "Clearing the token before awaiting login lets concurrent playback requests with cached tags skip `_ensure_session` and return an unauthenticated stream. The same happens after a failed refresh while the tag cache remains valid; playback should wait for an ongoing refresh or propagate the authentication failure."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 396,
+   "explanation": "The cooldown always reports `invalid_credentials`, including after a 429 lockout. Preserve the failure reason so subsequent requests during the cooldown still tell users to wait rather than change their credentials."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 344,
+   "explanation": "The new private `_request` and `_login` methods have multiline docstrings with parameter lists. Use single-line descriptions for both private helpers."
+  }
+ ],
+ "request_id": "server-9069-push-7b91b2c10d91",
+ "seconds": 26.518293822000004,
+ "credits": 43.04184
+}
