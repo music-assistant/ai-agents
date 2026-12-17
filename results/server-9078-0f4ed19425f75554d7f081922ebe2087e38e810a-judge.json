@@ -1,0 +1,84 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0f4ed19425f75554d7f081922ebe2087e38e810a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The album value is worked out again at every track start (`_album_loudness_would_apply` / `_get_album_loudness`) and never kept for the run. On a first play of an unmeasured album under Measured loudness or Fallback fixed gain, the tracks that start after coverage reaches 90% switch from unadjusted or fixed gain to the album gain. That changes the album's balance on that play. It only happens on the first play and nothing breaks, so this is a problem rather than a critical.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1822
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The loop was moved unchanged from get_tracks_audio_metadata, and the playlist caller of that method already existed. The only new caller passes one album's run of queue items, which is small, and the per-track work is cheap dict building between awaited DB queries.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 2568
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The docstring follows the project's Sphinx format. It documents the new parameter for the caller and doesn't describe how the method works inside.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 3712
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Base the album loudness on the tracks the queue actually plays (library-tracks-only setting), not the album's full listing, and drop the matching known limit from the README.",
+    "raised_by": [
+     "pullreview-6389859050",
+     "review-4961085983"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! When there's no album tag or provider value, this works out an album's loudness from the stored values of the tracks the queue plays of it, once 90% of their playing time is covered. Every track played as part of the album then uses that value under Automatic, Measured loudness and Fallback fixed gain. The earlier request is fixed: the value now comes from the run of queue items around the track, so the library-tracks-only setting is respected. The weighted mean, the batched lookup and the tests look solid. One problem is left.\n\n**Requested changes**\n\n1. [PROBLEM] The album value is worked out again at every track start (`music_assistant/controllers/streams/audio.py:1822`). On a first play of an unmeasured album under Measured loudness, the early tracks play unadjusted. Once coverage reaches 90%, the last track or two switch to the album gain partway through the album, which is the imbalance this PR sets out to avoid. Fallback fixed gain has the same switch, from the fixed gain to the album gain. Keep the decision made at the start of the album run for the rest of that run, or document this in the README's known limits if it's intended.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1822,
+    "body": "[PROBLEM] The album value is looked up again at every track start. On a first play of an unmeasured album under Measured loudness or Fallback fixed gain, the tracks that start after coverage reaches 90% switch to the album gain partway through the album, so that play loses its balance. Keep the decision made at the start of the album run for the rest of that run, or list this in the README's known limits.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The earlier library-tracks-only point is fixed. One problem is left: the album gain can switch on partway through an album on its first play."
+ },
+ "request_id": "server-9078-issue-7808241797",
+ "seconds": 104.340603939,
+ "credits": 54.20574
+}
