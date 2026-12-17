@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f3edec8b3d6a266c1365165139520fad33b16485",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 1314,
+   "explanation": "Each player has one bridge, and `stream_pcm_formats` returns only 44.1 kHz/16-bit when `renders_audio` is False. That is always the case for the Apple TV that carries a home theater set. So a set whose speakers play 24-bit still gets 16-bit in a Sendspin group, even though it gets 24-bit when it plays on its own, and the bug this PR fixes stays open for sets.",
+   "principle": "A change that leaves part of the reported problem unaddressed must be fixed before merge; a fix should cover the issue it claims to resolve.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/helpers.py",
+   "line": 46,
+   "explanation": "`_PCM_SAMPLE_SIZES`/`cli_frame_size` add a third copy of the content-type-to-sample-size table. The same table is already inline in `stream_session.py` (line 140) and `announce.py` (line 536). Those two could call the new helper instead of keeping their own copies.",
+   "principle": "Prefer reusing shared helpers and extracting duplicated logic over reimplementing the same thing in several places.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/bridge_role.py",
+   "line": 434,
+   "explanation": "The private `_played_format` hook has a multi-line docstring with a `:param:` list, and so does its override in squeezelite/bridge_role.py. The private `_supported_formats` in airplay/sendspin_bridge.py has the same. Private methods should have a one-line docstring.",
+   "principle": "Private-method docstrings should be one line, without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9103-issue-7819758645",
+ "seconds": 132.022915947,
+ "credits": 87.32012
+}
