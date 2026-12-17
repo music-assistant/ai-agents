@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c3784031abd1e75a30d04e517b4700bd883d214c",
+ "findings": [],
+ "earlier": [
+  {
+   "point": "Design options were keyed by the RoomCorrectionOption enum, so options an older client doesn't know would collapse into one unknown key",
+   "status": "fixed",
+   "file": "music_assistant_models/room_correction.py",
+   "line": 574
+  },
+  {
+   "point": "Speaker fields used AudioChannel, whose fallback is ALL, so speakers an older client doesn't know would collapse into one entry",
+   "status": "fixed",
+   "file": "music_assistant_models/room_correction.py",
+   "line": 560
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "The only change to shared models adds room_correction_name to AudioDSPDetails with a None default, so payloads without it still decode; the only constructors and assertions in repo/ are in tests/test_audio_processing.py, which the PR updates.",
+   "file": "music_assistant_models/audio_processing.py",
+   "line": 99
+  },
+  {
+   "fact": "The three new EventType members only add values, and EventType already decodes values it doesn't know through _missing_.",
+   "file": "music_assistant_models/enums.py",
+   "line": 777
+  }
+ ],
+ "unread": [],
+ "summary": "The PR adds the room correction models, the room_correction_name field and three event types; every shared-code change only adds things. Speakers, options and versions now travel as plain names, which fixes both earlier points, and I found no new problems.",
+ "request_id": "models-499-issue-7802237341",
+ "seconds": 45.26500386000001,
+ "credits": 30.89972
+}
