@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b5f0ab2afb7575f10645488b2ebf86ce40725dce",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 362,
+   "explanation": "The new private helpers `_connect_first_preferred`, `_account_server_resources`, `_is_relay_url` and `_music_sections` sit between public functions, above `get_account_server_section_info` and `get_section_info`. The project standards put private functions at the bottom of the file.",
+   "fix": "Move the private helpers below the public functions."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 2701,
+   "explanation": "The docstrings of the private helpers `_without_reload` and `_reload_each` (and `_connect_first_preferred` and `_choose_account_server` elsewhere) run over several lines, include parameter lists and explain internals. Private-method docstrings should be one line.",
+   "fix": "Cut each to a one-line docstring and keep the reasoning in a short inline comment where it's needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "plex_connect reads `provider._baseurl` and `_plex_server`. Both are still set after connect on both paths, because `_baseurl` is now assigned right after `_run_async(connect)`.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 440
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier point about a reload inside every parser is fixed. Parsers now only turn reload off, and `get_library_playlists` parses from the listing with no request per playlist. Only two optional style points remain, and no schema bump is needed.",
+ "request_id": "server-9058-push-b5f0ab2afb75",
+ "seconds": 105.67593258099998,
+ "credits": 62.16152
+}
