@@ -1,0 +1,78 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3f5c973723d99feeef9e7d0b7579825ac0771af3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Under Measured loudness, a track whose album has no value resolves to DISABLED (helpers/audio.py:904), so `_prepare_volume_normalization` leaves `volume_normalization_gain_correct` as None. The new run check then never matches, and the tracks that start after coverage reaches 90% switch to the album gain partway through. Fallback fixed gain and Automatic always set a gain, so the check works there. The test only passes because it sets `gain_correct = 0.0` by hand (tests/controllers/streams/test_automatic_normalization.py:811). This is the earlier open point, still open for Measured loudness.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 3852
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When a run starts with the album value, later tracks look it up again. Coverage was already at least 90%, so only the last 10% of playing time can still be measured. That bounds the drift to a small shift, not a real imbalance.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 3858
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Build the album value from the tracks the queue actually plays, so the library-tracks-only setting is respected.",
+    "raised_by": [
+     "pullreview-6389859050",
+     "review-4961085983"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the album-run decision made at the start of the run, so a first play doesn't switch to the album gain partway through.",
+    "raised_by": [
+     "pullreview-6392860474",
+     "review-4963386664"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This review covers the changes since the last one. When there's no album tag or provider value, the PR works out an album's loudness from the tracks the queue plays of it, and uses that value for the whole album run. The latest commit adds a check so that a run which started without the album value plays to its end that way. That fixes the earlier request for Fallback fixed gain and Automatic, but not for Measured loudness. The library-tracks-only request from before is still fixed.\n\n**Requested changes**\n\n1. [PROBLEM] The run check still misses Measured loudness (`music_assistant/controllers/streams/audio.py:3852`). It treats the previous track as started only when `volume_normalization_gain_correct` is set. Under Measured loudness, a track without the album value resolves to Disabled, so that field stays None. On a first play of an unmeasured album, the tracks that start after coverage reaches 90% still switch to the album gain partway through. `test_an_album_run_plays_on_as_it_started` hides this because it sets the gain to 0.0 by hand, which real playback never does under Measured loudness. Mark a started item in a way that also covers Disabled, and let the test rely on what playback really sets.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The earlier library-tracks-only point is fixed. The fix that keeps an album run as it started still fails under Measured loudness, so one problem remains."
+ },
+ "request_id": "server-9078-issue-7808948817",
+ "seconds": 72.80197232999998,
+ "credits": 41.18234
+}
