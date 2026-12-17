@@ -689,8 +689,16 @@ def test_the_prompt_asks_for_the_shape_judge_errors_checks():
 
 def test_judge_prompt_lists_triage():
     example = json.loads(re.search(r"```json\n(.*?)\n```", prompt(), re.S).group(1))
-    assert set(example) == review_answer.JUDGE_KEYS and set(example["triage"]) == review_answer.TRIAGE
-    assert set(example["triage"]["board"]) == review_answer.BOARD
+    assert set(example) == review_answer.JUDGE_KEYS | {"placement"} and set(example["triage"]) == review_answer.TRIAGE
+    assert set(example["triage"]["board"]) == review_answer.BOARD and example["placement"] is None
+
+
+def test_judge_prompt_asks_for_the_placement_placement_errors_checks():
+    doc = prompt()
+    for key in review_answer.PLACEMENT | set(review_answer.PLACEMENT_VERDICTS):
+        assert f'"{key}"' in doc or f"`{key}`" in doc, key
+    assert f"at most {review_answer.MAX_SIGNALS} lines of at most {review_answer.SIGNAL_LIMIT}" in doc
+    assert "placement.md" in doc and "community catalog" in doc
 
 
 def test_the_example_object_passes_judge_errors():
@@ -744,3 +752,28 @@ def test_main_takes_reused_results_from_gathered_and_forced_out_legs_as_forced_o
     assert entry(box, by_leg["grok"])["status"] == "ok" and len(entry(box, by_leg["grok"])["findings"]) == 2
     assert entry(box, by_leg["sage"]) == {"letter": by_leg["sage"], "status": "forced-out"}
     assert entry(box, by_leg["claude"])["status"] == "ok" and (tmp_path / "output").read_text() == "judge=true\n"
+
+
+PLACED = {"verdict": "community", "signals": ["No demand from others.", "An unofficial API."], "comment": "Thanks @carol! This may fit the catalog."}
+
+
+@pytest.mark.parametrize("placement", [PLACED, {**PLACED, "verdict": "server", "comment": ""}, {**PLACED, "verdict": "unsure", "signals": []},
+                                       {**PLACED, "signals": ["s" * 200] * 6}])
+def test_a_good_placement_is_kept(placement):
+    answer = {**JUDGED, "placement": placement}
+    assert errors(answer) == [] and review_answer.placement_errors(placement) == [] and review_answer.without_bad_placement(answer) == answer
+
+
+@pytest.mark.parametrize("placement", [None, "community", {**PLACED, "verdict": "catalog"}, {**PLACED, "comment": ""}, {**PLACED, "comment": "  "},
+                                       {**PLACED, "signals": "No demand."}, {**PLACED, "signals": ["s"] * 7}, {**PLACED, "signals": ["s" * 201]},
+                                       {**PLACED, "signals": ["One.\nTwo."]}, {**PLACED, "signals": [""]}, {**PLACED, "more": 1},
+                                       {key: value for key, value in PLACED.items() if key != "comment"}], ids=range(12))
+def test_a_wrong_placement_is_dropped_and_the_answer_kept(placement):
+    answer = {**JUDGED, "placement": placement}
+    assert review_answer.placement_errors(placement) == [error("placement must be an object")]
+    assert errors(answer) == [] and review_answer.without_bad_placement(answer) == JUDGED
+
+
+def test_a_placement_names_no_leg():
+    placement = {**PLACED, "comment": "Thanks @carol! Grok thinks this fits the catalog."}
+    assert review_answer.placement_errors(placement) == [error("no text may name")]

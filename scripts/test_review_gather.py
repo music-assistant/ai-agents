@@ -952,3 +952,58 @@ def test_a_refresh_runs_no_leg_and_hands_the_judge_only_the_saved_ok_legs(comman
     letters = review_judge.judge_input(results, box, "seed")
     entries = {letters[e["letter"]]: e for e in json.loads(read(box, "legs.json"))["findings"]}
     assert sorted(leg for leg, e in entries.items() if e["status"] == "ok") == ["grok", "sage"] and "findings" not in entries["claude"]
+
+
+TOY = "music_assistant/providers/toy"
+REQUEST = "https://github.com/music-assistant/support/issues/12"
+
+
+def adds_a_provider(gh, body=f"Adds a toy. {REQUEST}", author="carol"):
+    """server#1 adds the provider `toy`, links support#12 (opened by carol a day before, with one comment by dave) and carol has no merged PRs."""
+    gh.prs[KEY].update(body=body, created_at="2026-12-16T10:00:00Z", user={"login": author})
+    gh.files[KEY] = [{"filename": f"{TOY}/manifest.json", "status": "added"}, {"filename": f"{TOY}/__init__.py", "status": "added"}]
+    query = review_gather.url_quote(f"repo:music-assistant/server is:pr is:merged author:{author}", safe="")
+    gh.elsewhere[f"search/issues?q={query}&per_page=1"] = {"total_count": 0}
+    gh.elsewhere["repos/music-assistant/support/issues/12"] = {"user": {"login": "carol"}, "created_at": "2026-12-15T10:00:00Z",
+                                                               "reactions": {"total_count": 2}, "comments": 2}
+    gh.elsewhere["repos/music-assistant/support/issues/12/comments?per_page=100"] = [{"user": {"login": "dave"}}, {"user": {"login": "carol"}}]
+
+
+def test_a_new_provider_gets_what_tells_where_it_belongs(box, gh):
+    adds_a_provider(gh)
+    gathered = gather(box)
+    assert gathered["new_provider"] == ["toy"]
+    assert read(box, "placement.md") == (
+        "# A new provider\n\nThe PR adds `toy`. @carol opened it at 2026-12-16T10:00:00Z.\n\n"
+        "@carol has 0 merged PRs in the server, this one not counted.\n\n## The requests its description links\n\n"
+        "- support#12 (issue): opened by @carol (the PR's author) at 2026-12-15T10:00:00Z, 1.0 days before the PR. 2 reactions, 2 comments; "
+        "1 people besides its opener and the PR's author commented: @dave.\n")
+
+
+def test_a_new_provider_that_links_no_request_says_so(box, gh):
+    adds_a_provider(gh, body="Adds a toy.")
+    gather(box)
+    assert "Its description links no feature request or discussion." in read(box, "placement.md")
+
+
+def test_a_request_that_cant_be_read_says_so(box, gh):
+    adds_a_provider(gh, body="See https://github.com/orgs/music-assistant/discussions/7")
+    gather(box)
+    assert "- support#7 (discussion): couldn't be read." in read(box, "placement.md")
+
+
+def test_a_maintainers_provider_or_a_changed_one_has_no_placement(box, gh):
+    adds_a_provider(gh, author="alice")
+    assert "new_provider" not in gather(box) and not (box / "placement.md").exists()
+    adds_a_provider(gh)
+    gh.files[KEY] = [{"filename": f"{TOY}/manifest.json", "status": "modified"}]
+    assert "new_provider" not in regather(box) and not (box / "placement.md").exists()
+
+
+def test_only_a_manifest_added_in_a_providers_own_folder_is_a_new_provider():
+    files = [{"filename": "music_assistant/providers/toy/manifest.json", "status": "added"},
+             {"filename": "music_assistant/providers/_demo_x/manifest.json", "status": "added"},
+             {"filename": "music_assistant/providers/old/manifest.json", "status": "modified"},
+             {"filename": "music_assistant/providers/toy/sub/manifest.json", "status": "added"},
+             {"filename": "tests/providers/zed/manifest.json", "status": "added"}]
+    assert review_gather.new_providers(files) == ["toy"]

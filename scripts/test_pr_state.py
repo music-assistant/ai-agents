@@ -74,7 +74,7 @@ def test_approval_blocked_only_when_ready():
 
 def test_badges_order_and_values():
     log = [entry(legs={"claude": "ok", "grok": "failed", "sage": "failed"},
-                 open_points=[{"point": "p", "raised_by": ["kahrendt"], "team": True}])]
+                 open_points=[{"point": "p", "raised_by": ["kahrendt"], "team": True}], placement={"verdict": "community", "signals": [], "held": True})]
     judge = {"status": "ok", "answer": {"spec": [{"requirement": "a", "status": "met"}, {"requirement": "b", "status": "not-met"},
                                                 {"requirement": "c", "status": "not-applicable"}]}}
     ended = [{"request": {"repo": "server", "pr": 7, "head_sha": HEAD}, "outcome": "gave-up", "judge": "failed"}]
@@ -82,7 +82,7 @@ def test_badges_order_and_values():
     reviews = [{"user": {"login": "kahrendt"}, "state": "APPROVED", "commit_id": HEAD}]
     out = build(log, pull(author_association="FIRST_TIMER"), reviews, judge, poller=poller, g=gate(ended))
     assert out["badges"] == ["review failed on Actions", "no GPT review", "no Sage review", "open maintainer point",
-                             "maintainer approved", "muted", "approve requested", "merge requested", "spec 1/2",
+                             "placement: community catalog?", "maintainer approved", "muted", "approve requested", "merge requested", "spec 1/2",
                              "first-time contributor"]
 
 
@@ -229,3 +229,10 @@ def test_only_the_authors_own_commits_count_as_the_authors_answer():
     assert status(reviews=reviews, commits=pushed({"login": "DEV"})) == (ATTN, "2026-12-04T13:00:00Z")
     assert status(reviews=reviews, commits=pushed({"login": "kahrendt"})) == (WAIT, None)  # a maintainer pushed to the PR
     assert status(reviews=reviews, commits=pushed(None)) == (WAIT, None)  # GitHub knows no account for the commit
+
+
+def test_a_held_new_provider_needs_a_maintainer_from_its_review_on():
+    held = entry(time="2026-12-05T02:00:00Z", placement={"verdict": "community", "signals": ["No demand."], "held": True})
+    assert status([held]) == (ATTN, "2026-12-05T02:00:00Z")
+    assert status([{**held, "placement": {"verdict": "community", "signals": [], "held": False, "lifted": True}}]) == (WAIT, None)
+    assert "placement: community catalog?" not in build([entry(placement={"verdict": "server", "signals": [], "held": False})])["badges"]
