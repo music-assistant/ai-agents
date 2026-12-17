@@ -1,0 +1,193 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e176820e090760f26880057cb574434956f149b3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "There is no hidden-tracks list to leave out yet: #619 hasn't landed and no statistics query or table in repo/ knows about hidden tracks. No other statistics command leaves them out either, so the wrap matches the rest. The earlier review on this PR already noted this.",
+    "file": "music_assistant/controllers/statistics/queries.py",
+    "line": 47
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "unique_tracks counts only library-resolved history_tracks and unique_artists keeps only credits with a library track_id. The eligibility total (played_pairs) and the top tracks and top artists also count plays outside the library. A user who streams without adding to the library can get 50+ plays and a full top 10 next to 0 unique tracks and artists. The test pins 2 unique artists while the same wrap lists 3 top artists. The numbers are wrong but nothing breaks, so this is a problem, not a critical.",
+    "file": "music_assistant/controllers/statistics/wrap.py",
+    "line": 164
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The discovery filter uses the same library-track test as unique_artists on purpose, so new_artists never exceeds unique_artists. It also fits the spec's 'per resolved library item' wording. The mismatch cases are narrow, and it should simply follow whatever fix the unique counts get.",
+    "file": "music_assistant/controllers/statistics/wrap.py",
+    "line": 287
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "One user's artists for one season run to hundreds or a few thousand rows at most. Building a set and scanning them takes negligible time, and the result is cached per season. In normal use this doesn't block the event loop.",
+    "file": "music_assistant/controllers/statistics/wrap.py",
+    "line": 296
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "On the first build, _get_top_items refreshes the top-track references and get_seasonal_wrap then refreshes them again. On cache hits it refreshes only once. The cost is an extra lookup for 10 items on the first build only.",
+    "file": "music_assistant/controllers/statistics/rankings.py",
+    "line": 400
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "#683: internal [start, end) range for the statistics queries; public commands unchanged",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/queries.py:53-54 and 104-105, rankings.py:269-327; rolling commands pass OPEN_END_TIMESTAMP (base.py:34)"
+   },
+   {
+    "requirement": "#683: season helper for the four three-month seasons and the last finished one in the client's timezone",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:323-334; tests/controllers/statistics/test_wrap.py:195"
+   },
+   {
+    "requirement": "#683: statistics/seasonal_wrap(timezone) for the current user; None under 50 completed track plays or before 1 December 2026",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:49-82"
+   },
+   {
+    "requirement": "#683: new queries: total listening time, distinct tracks, albums and artists, days listened, longest streak, busiest day",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:94-106 and 149-190"
+   },
+   {
+    "requirement": "#683: top 5 artists with plays and listening time, top 10 tracks, genres, decades and the hour-by-weekday activity, with the range",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:84-118"
+   },
+   {
+    "requirement": "#683: previous season's totals and discoveries only when the user's history covers them",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:121-145; test_wrap.py test_wrap_recaps_the_season"
+   },
+   {
+    "requirement": "#683: leaves out the user's hidden tracks (#619), like every statistics command",
+    "status": "not-applicable",
+    "evidence": "#619 hasn't landed: no hidden-tracks list exists in repo/ and no statistics command filters on one yet"
+   },
+   {
+    "requirement": "#683: cached per user, season and timezone",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:71-74; test_wrap.py test_wrap_is_cached_per_user"
+   },
+   {
+    "requirement": "#683: music-assistant-models pin with SeasonalWrap; no API_SCHEMA_VERSION bump",
+    "status": "met",
+    "evidence": "pyproject.toml:30 (music-assistant-models==1.1.267); no schema constant changed"
+   },
+   {
+    "requirement": "#683: tests in tests/controllers/statistics/, registration test updated, EXPLAIN QUERY PLAN index check",
+    "status": "met",
+    "evidence": "tests/controllers/statistics/test_controller.py:104; tests/controllers/statistics/test_wrap.py:514-518"
+   },
+   {
+    "requirement": "#681: one wrap per user from that user's plays only; no wrap under 50 track plays",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:60-82"
+   },
+   {
+    "requirement": "#681: first wrap covers Dec 2026 to Feb 2027 and shows from 1 March 2027",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:38 and 63-64"
+   },
+   {
+    "requirement": "#681: the wrap carries its start and end, never a season name",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:181-185"
+   },
+   {
+    "requirement": "#681: compare with the previous season and show discovered artists once history goes back far enough",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:121-145"
+   },
+   {
+    "requirement": "#681: the Statistics page and its commands stay unchanged",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/base.py:34 (open end); test_statistics_api_registration_is_unchanged only adds the new command"
+   },
+   {
+    "requirement": "#681: listening time stays an estimate at the length of each completed play's track; skip rate and radio time left out",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:156-163"
+   },
+   {
+    "requirement": "#681: story dialog, slides, playing or saving top tracks, opening once and Statistics page access",
+    "status": "not-applicable",
+    "evidence": "Frontend work, in the linked frontend PR"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "The wrap's heatmap counts radio, audiobook and podcast plays while the totals count tracks only.",
+    "raised_by": [
+     "review-4966546488"
+    ],
+    "settled_by": [
+     "review-4966904946"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @stvncode! This adds `statistics/seasonal_wrap`, a recap of the current user's last finished season. It brings season helpers, an end bound on the shared statistics queries, per-user caching and solid tests, including the index check. The rolling commands keep their old behaviour through the open end. The heatmap point from the earlier review was waived. One change is still needed.\n\n**Requested changes**\n\n1. [PROBLEM] The unique counts only see plays that resolve to a library track (`music_assistant/controllers/statistics/wrap.py:164` and `:170`). The play total, the top tracks and the top artists also count plays from outside the library. So a user who streams without adding to their library can get a wrap with 50+ plays and a full top 10 that says 0 unique tracks and artists. Count tracks and artists by the same identity the rankings use, falling back to the played provider item. Then update the test that pins 2 unique artists next to 3 top artists.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/statistics/wrap.py",
+    "line": 164,
+    "body": "[PROBLEM] `unique_tracks` (and `unique_artists` below, via `track_id IS NOT NULL`) only counts library-resolved plays. The play total, top tracks and top artists also include plays from outside the library, so a user who streams can get a wrap with 0 unique tracks next to a full top 10. Count the same identities the rankings use, falling back to the played provider item.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     683
+    ],
+    "covers": "Covers the server side of #683 (part of #681): the seasonal_wrap command, end bounds on the statistics queries, caching and tests. Leaving out hidden tracks waits on #619.",
+    "draft": null
+   }
+  },
+  "summary": "The seasonal wrap command meets its spec. One problem remains: the unique track and artist counts leave out plays from outside the library, which the rankings include."
+ },
+ "request_id": "server-9093-push-e176820e0907",
+ "seconds": 124.11845725500007,
+ "credits": 55.97894
+}
