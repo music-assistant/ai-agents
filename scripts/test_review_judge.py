@@ -289,7 +289,7 @@ JUDGED = {
                {"file": "a.py", "line": 4, "body": "[PROBLEM] Here too.", "suggestion": None}],
     "memory_candidates": [CANDIDATE],
     "triage": {"author_says_untested": False, "device": "A Sonos speaker", "bugfix": True, "breaking": False, "held": False,
-               "board": {"fit": "existing", "items": [12], "covers": "Part of the grouping item.", "draft": None}},
+               "board": {"covers": "Part of the grouping item.", "draft": None}},
     "summary": "One problem.",
 }
 
@@ -439,10 +439,8 @@ TRIAGE_WRONG = [
     judged(("triage", "device"), "d" * 81),
     judged(("triage", "device"), None),
     judged(("triage", "more"), 1),
-    judged(("triage", "board", "fit"), "maybe"),
-    judged(("triage", "board", "items"), ["12"]),
-    judged(("triage", "board", "items"), [True]),
-    judged(("triage", "board", "items"), 12),
+    judged(("triage", "board", "fit"), "existing"),  # the judge no longer answers where a PR fits on the board
+    judged(("triage", "board", "items"), [12]),
     judged(("triage", "board", "covers"), "c" * 301),
     judged(("triage", "board", "draft"), {"title": "t", "body": "b"}),
     judged(("triage", "board", "draft"), {**DRAFT, "labels": "feature"}),
@@ -483,7 +481,7 @@ def test_a_triage_text_of_more_than_one_line_is_dropped(path, value):
 
 def test_a_good_triage_has_no_errors():
     for answer in (judged(("triage", "board", "draft"), DRAFT), judged(("triage", "device"), "d" * 80), judged(("triage", "board", "covers"), "c" * 300),
-                   judged(("triage", "board"), {"fit": "no", "items": [], "covers": "", "draft": None}),
+                   judged(("triage", "board"), {"covers": "", "draft": None}),
                    judged(("triage", "board", "draft"), {**DRAFT, "body": "Two\nlines."})):
         assert errors(answer) == [] and review_answer.triage_errors(answer["triage"]) == [] and review_answer.without_bad_triage(answer) == answer
 

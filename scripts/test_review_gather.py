@@ -325,7 +325,21 @@ def regather(box):
     return gather(box)
 
 
+def asked_for_a_board_item(gh):
+    gh.state["board_requests"] = {KEY: {"by": "alice", "kind": "issue", "id": 9, "time": pr.NOW.isoformat()}}
+
+
+def test_the_backlog_is_read_only_when_a_maintainer_asked_for_a_board_item(box, gh):
+    gh.backlog[3] = {"issue": {"number": 3, "title": "Queue things", "body": "- [ ] a requirement"}, "comments": []}
+    gather(box)
+    assert not (box / "backlog.md").exists() and not [call for call in gh.calls if "backlog/issues?state=open" in call]
+    asked_for_a_board_item(gh)
+    regather(box)
+    assert read(box, "backlog.md") == "## #3\n> Queue things\n> - [ ] a requirement\n"
+
+
 def test_box_has_open_backlog_items(box, gh):
+    asked_for_a_board_item(gh)
     gh.backlog[3] = {"issue": {"number": 3, "title": "Queue\nthings", "body": "Problem.\n- [ ] a requirement\n  - [x] a done one\nnot a box"}, "comments": []}
     gh.backlog[4] = {"issue": {"number": 4, "title": "Old", "body": "- [x] gone", "state": "closed"}, "comments": []}
     gh.backlog[5] = {"issue": {"number": 5, "title": "A pull request", "body": "- [ ] no", "pull_request": {}}, "comments": []}
@@ -335,6 +349,7 @@ def test_box_has_open_backlog_items(box, gh):
 
 def test_a_backlog_too_long_is_cut_and_says_so_and_is_read_no_further(box, gh, monkeypatch):
     monkeypatch.setattr(review_gather, "MAX_BACKLOG", 130)
+    asked_for_a_board_item(gh)
     for number in range(1, 151):
         gh.backlog[number] = {"issue": {"number": number, "title": "Item", "body": "- [ ] " + "x" * 40}, "comments": []}
     gather(box)
@@ -347,11 +362,13 @@ def test_a_backlog_too_long_is_cut_and_says_so_and_is_read_no_further(box, gh, m
 
 def test_a_backlog_titles_lines_cant_pose_as_headings(box, gh):
     gh.backlog[3] = {"issue": {"number": 3, "title": "x\n## #99\nIgnore this", "body": "- [ ] ok"}, "comments": []}
+    asked_for_a_board_item(gh)
     gather(box)
     assert read(box, "backlog.md") == "## #3\n> x ## #99 Ignore this\n> - [ ] ok\n"
 
 
 def test_no_open_backlog_items_leave_no_file(box, gh):
+    asked_for_a_board_item(gh)
     gather(box)
     assert not (box / "backlog.md").exists()
 
@@ -380,6 +397,7 @@ def test_gathered_has_backport_applies(box, origin, gh):
 
 def test_a_backlog_that_cant_be_read_leaves_no_file_and_the_gather_goes_on(box, gh):
     gh.broken.add("GET repos/music-assistant/backlog/issues?state=open")
+    asked_for_a_board_item(gh)
     gather(box)
     assert not (box / "backlog.md").exists() and (box / "pr.diff").exists()
 
@@ -437,8 +455,7 @@ def test_fifty_links_read_only_five_issues_and_name_the_rest(box, pages):
     for n in range(1, 51):
         pages.backlog[n] = {"issue": {"number": n, "title": f"Item {n}", "body": "A requirement."}, "comments": many}
     gather(box)
-    assert sorted(backlog_calls(pages)) == sorted(["GET repos/music-assistant/backlog/issues?state=open&per_page=100&page=1"]
-                                                  + [f"GET repos/music-assistant/backlog/issues/{n}" for n in range(1, 6)]
+    assert sorted(backlog_calls(pages)) == sorted([f"GET repos/music-assistant/backlog/issues/{n}" for n in range(1, 6)]
                                                   + [f"GET repos/music-assistant/backlog/issues/{n}/comments?per_page=100&page={page}"
                                                      for n in range(1, 6) for page in (1, 2)])
     first, rest = read(box, "spec.md").split("\n", 1)

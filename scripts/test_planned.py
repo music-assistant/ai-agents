@@ -15,7 +15,7 @@ HEAD = "a" * 40
 BOT = {"id": 344840164, "login": "Bot-MArley"}
 TEAM = {"alice", "bob", "carol", "dave", "erin"}
 SILENT = "Fixes the player."
-BOARD = {"fit": "no", "items": [], "covers": "", "draft": None}
+BOARD = {"covers": "", "draft": None}
 
 
 def triage(**over):

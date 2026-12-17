@@ -89,13 +89,6 @@ def test_a_file_whose_changed_parts_were_all_read_counts_as_read_everywhere():
         assert "read in full)" not in text(name) and "did not read in full" not in text(name)
 
 
-def test_judge_words_the_strong_signals_for_the_board():
-    signals = "the PR or a comment talks about the board, backlog or roadmap; a `new-feature` or `new-provider` label; it changes both server and frontend; it's XL"
-    assert signals in text("judge.md")
-    assert "a small enhancement inside one provider (artwork, logos, a config option, a tweak to existing behaviour)" in text("judge.md")
-    assert "`pr.md` gives the labels and the size" in text("judge.md") and "a linked companion PR" in text("judge.md")
-
-
 def test_triage_words_the_hardware_rulings():
     rules = (ROOT / "TRIAGE.md").read_bytes().decode("utf-8")
     assert "Code that runs on a watch or other wearable needs it too." in rules
