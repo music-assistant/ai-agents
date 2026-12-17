@@ -1,0 +1,79 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a4294ab173aafaf6357c3a9f1a0a424607c897c8",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper `_held_source_id` has a docstring of several lines with a `:param:` list. The team's guidelines list this as a minor style point.",
+    "file": "music_assistant/controllers/players/playback.py",
+    "line": 1306
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`cmd_resume` now turns media from the player's own queue that has no playback session into a resume of that queue, so behaviour changes. The `refactor` label means the release notes leave it out. The description already explains the change, so this is only a labelling point.",
+    "file": "music_assistant/controllers/players/playback.py",
+    "line": 208
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: random queue ids inside, the link to the player is stored",
+    "status": "not-applicable",
+    "evidence": "The PR is only part of backlog#668. `queue_id_for` still returns the player id (music_assistant/controllers/player_queues/controller.py:485)."
+   },
+   {
+    "requirement": "Server: a saved queue and its settings move once to the queue's own id",
+    "status": "not-applicable",
+    "evidence": "This PR doesn't touch queue storage. It only prepares source handling."
+   },
+   {
+    "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for",
+    "status": "partly-met",
+    "evidence": "This PR covers the active-source part, as it says. Source selection and resume accept the player id (music_assistant/controllers/players/audio_sources.py:724, music_assistant/controllers/players/playback.py:199). The source-list lookup finds either id (music_assistant/helpers/player.py:180). Tests: tests/scenarios/test_own_queue_source.py. The rest of the item is not-applicable to this PR."
+   },
+   {
+    "requirement": "Server: a test that no internal id leaves the server",
+    "status": "not-applicable",
+    "evidence": "Already ticked on the backlog item. This PR doesn't change it."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This PR prepares the server for queues that get their own id (backlog#668). A player now holds its own queue as its active source under the queue's id. Source selection and `players/cmd/resume` accept the queue under its player's id. The source-list lookup for seek, shuffle, repeat, next, previous, play and pause now sits in one place. A Cast group member falls back to the group's queue. While the two ids are the same, behaviour stays the same, apart from the resume-with-media case the description explains. The new paths have tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. The Chromecast provider changed, so this still needs a test on a real Cast group.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Google Cast speaker group",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "Part of backlog#668: the active source of a player holds its own queue's id, and source selection and resume accept the queue under its player's id.",
+    "draft": null
+   }
+  },
+  "summary": "No changes needed. There are only minor docstring and labelling points, and part of backlog#668 is covered as the PR says. It still needs a test on a real Cast group, because the Chromecast provider changed."
+ },
+ "request_id": "server-9091-issue-7818171708",
+ "seconds": 49.537742897999976,
+ "credits": 28.0445
+}
