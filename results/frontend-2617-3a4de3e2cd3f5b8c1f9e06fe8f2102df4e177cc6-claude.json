@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3a4de3e2cd3f5b8c1f9e06fe8f2102df4e177cc6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/settings_sections.ts",
+   "line": 342,
+   "explanation": "The new profile page's label \"Dashboards\" and description \"What your casts show, on every display\" are hardcoded English strings and are not in en.json. CLAUDE.md says user-facing strings go in `src/translations/en.json`, so every non-English user sees these two strings in English in the profile menu and on the page header.",
+   "fix": "Add `auth.profile_pages.dashboards` and `auth.profile_pages.dashboards_description` to en.json, use them here and in the UserProfile test, and remove the 'plain text until' comment."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 91,
+   "explanation": "On a dashboard viewer, `visualizerEnabledPref` now follows only the caster's `dashboard.party.show_visualizer`, but the Party header still shows the visualizer toggle, which writes a per-player preference. On a touch kiosk running the party screen, tapping it does nothing visible.",
+   "fix": "Hide the toggle when `authManager.isDashboardViewer()`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/visualizer/useVisualizerEngine.ts",
+   "line": 382,
+   "explanation": "`destroy()` now calls `visualizer.loseGLContext()`, which only the music-assistant butterchurn fork provides. Reading the code can't confirm that the pinned tarball (v3.0.0-beta.5.ma.4) exports it, because the package isn't in the tree. If it doesn't, every teardown, quality rebuild and cover throws a TypeError.",
+   "fix": "Confirm the pinned fork version has `loseGLContext`, or call it optionally."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`ignorePreference` was replaced by `show`. DashboardNowPlayingView was its only caller and now passes `show`. MiniEqualizer, PlayerFullscreen and QueueListItem pass no options, so they still follow the setting.",
+   "file": "src/views/DashboardNowPlayingView.vue",
+   "line": 168
+  },
+  {
+   "fact": "`VisualizerRelayClient.reportError` was removed, and nothing in src calls it any more. The `reportError` in useMusicQuizPlayerHeartbeat is an unrelated local function.",
+   "file": "src/composables/music-quiz/useMusicQuizPlayerHeartbeat.ts",
+   "line": 99
+  },
+  {
+   "fact": "`createVisualizerEngine` gained an optional profile and options argument. Its only caller is useVisualizerCanvasEngine.",
+   "file": "src/composables/visualizer/useVisualizerCanvasEngine.ts",
+   "line": 106
+  },
+  {
+   "fact": "Callers that don't pass `dashboard` (PlayerFullscreen, VisualizerMenuControl) keep the per-player toggles, because the dashboard switch only applies when one is passed and the session is a dashboard viewer.",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 148
+  },
+  {
+   "fact": "App.vue writes the re-pinned path to sessionStorage before `router.replace`, so the router guard compares against the new path and doesn't redirect back to the old cast.",
+   "file": "src/App.vue",
+   "line": 459
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier threads are resolved, and the dashboard preferences, TV profile and capability reporting look sound. The new profile page's label and description are hardcoded English instead of translation keys, plus two minor points. It still depends on server#5928.",
+ "request_id": "frontend-2617-issue-7806030983",
+ "seconds": 189.16774773199998,
+ "credits": 122.82642
+}
