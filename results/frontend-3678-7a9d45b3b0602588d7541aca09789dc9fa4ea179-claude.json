@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7a9d45b3b0602588d7541aca09789dc9fa4ea179",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsView.vue",
+   "line": 50,
+   "explanation": "Until 1 March 2027 nobody has a wrap. If /statistics is opened directly, or the connection drops and comes back while the page is open, the placeholder appears and then collapses when the server answers null. The hero card and the cards below it then move up. On every reconnect they also move down first.",
+   "fix": "Show the placeholder only on the first load, while no answer has come back yet. For example, keep a `loaded` flag in `useSeasonalWrap` and use `v-else-if=\"wrapLoading && !loaded\"`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `SlideDots` variant defaults to `default`, which keeps the old `bg-muted-foreground/40 group-hover:bg-muted-foreground/70` classes. The only other caller, `CatalogTopPick`, passes no variant, so its dots look the same.",
+   "file": "src/components/ui/slide-dots/index.ts",
+   "line": 10
+  },
+  {
+   "fact": "Every new field on `StatisticsTopItemResult` is optional, so the existing callers of `getTopItems` keep working.",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 1270
+  },
+  {
+   "fact": "`getSeasonalWrap` goes through `sendStatisticsCommand`, which adds the timezone and turns off the global error toast. On a server without the command, the request fails quietly.",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 101
+  }
+ ],
+ "unread": [],
+ "summary": "I read the whole diff. Both earlier points are fixed: the banner's place is held and `loading` was added, and the `failed` state was waived. One minor point is left: the placeholder can make the page jump the other way when there is no wrap.",
+ "request_id": "frontend-3678-push-7a9d45b3b060",
+ "seconds": 86.81060575800001,
+ "credits": 61.56162
+}
