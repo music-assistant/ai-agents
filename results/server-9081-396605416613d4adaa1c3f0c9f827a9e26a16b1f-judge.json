@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "396605416613d4adaa1c3f0c9f827a9e26a16b1f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Correct that the kernels are compiled without nogil, so the worker thread holds the GIL while each kernel runs. That is roughly 14\u201324 ms per meter hypothesis, once per analysed track, and it replaces Python code that also held the GIL for much longer in total. Stream buffers easily absorb a pause that short. Adding nogil=True is a cheap improvement, not a required change.",
+    "file": "music_assistant/providers/smart_fades/dbn_postprocessor.py",
+    "line": 296
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The module now imports numba directly, but numba is only present because librosa==1.0.0 is pinned and depends on it. numba itself isn't declared in pyproject.toml or requirements_all.txt. The pinned librosa makes breakage unlikely, so this is a hygiene point.",
+    "file": "music_assistant/providers/smart_fades/dbn_postprocessor.py",
+    "line": 8
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The earlier decision it cites can't be checked from the repo or memory, and no recorded rule covers it. The PR reports a 36\u201340x speedup, and parity tests check the kernel against a frame-by-frame reference Viterbi. Whether the extra code is worth that is the maintainer-author's own call.",
+    "file": "tests/providers/smart_fades/test_dbn_postprocessor.py",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MarvinSchenkel!\n\nThis replaces the frame-by-frame Python Viterbi in the Smart Fades DBN beat postprocessor with a beat-by-beat semi-Markov Numba kernel. The kernel is compiled once while models load. The PR reports the same beats, downbeats, BPM and meter at about 36\u201340x the speed. Parity and edge-case tests compare it against a reference Viterbi, and the change stays inside the smart_fades provider.\n\nI found nothing that needs changing before merge. Two optional notes:\n- Adding `nogil=True` to the kernels would stop the decode from holding the GIL.\n- `numba` is now imported directly but only arrives through `librosa`, so you could declare it or add a comment saying where it comes from.\n\nThis looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A performance chore inside the Smart Fades provider, with parity tests. Only minor points were found, and none of them block it."
+ },
+ "request_id": "server-9081-issue-7806313685",
+ "seconds": 46.609596838000016,
+ "credits": 24.51786
+}
