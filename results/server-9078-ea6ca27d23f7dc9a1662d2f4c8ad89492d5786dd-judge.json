@@ -1,0 +1,104 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ea6ca27d23f7dc9a1662d2f4c8ad89492d5786dd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The lookup does run again when the previous track started with the album value: the hold-back only applies when the previous track's loudness_album is None. The album value can only move after it already covers 90% of the run, when one of the last unmeasured tracks (at most 10% of the playing time) gets measured. That shifts the weighted mean by a fraction of a dB in practice, not the large mid-album jump the PR sets out to avoid.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 3855
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs the album to cross 90% coverage while its first track is still playing, so other tracks of the album would have to be measured or scanned in those few minutes. A track is stored only once it ends cleanly or after 10 minutes, and the background scan runs nightly. That doesn't plausibly happen during a seek in normal use.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 3830
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The docstring already had a parameter list before this PR. Adding the new parameter keeps it complete, and rewriting the docstring would be unrelated churn.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 3716
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An album where the user always skips a track worth more than 10% of the playing time, on a service the filesystem-only scan doesn't cover, never reaches the 90% coverage. Under Measured loudness its tracks then stay unadjusted. The README's known limits don't mention this. It follows from the coverage design the PR describes, so it is a documentation gap rather than a bug.",
+    "file": "music_assistant/controllers/streams/README.md",
+    "line": 578
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Build the album value from the tracks the queue actually plays, so the library-tracks-only setting is respected.",
+    "raised_by": [
+     "pullreview-6389859050",
+     "review-4961085983"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the decision made at the start of an album run for the rest of that run, instead of switching to the album gain partway through.",
+    "raised_by": [
+     "pullreview-6392860474",
+     "review-4963386664"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The run check missed Measured loudness because it relied on volume_normalization_gain_correct, and the test set the gain by hand.",
+    "raised_by": [
+     "pullreview-6393240069"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! When an album has no album tag or provider value, this works out its loudness from the stored values of the tracks the queue plays of it, once 90% of their playing time is covered. Every track played as part of the album then uses that value under Automatic, Measured loudness and Fallback fixed gain.\n\nThe earlier requests are fixed. The value comes from the album run in the queue, so the library-tracks-only setting is respected. Started items are now tracked by their stream details whatever the mode, so a run that started without the album value plays on that way, also under Measured loudness. The test covers all three methods without setting the gain by hand.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "All earlier requested changes are fixed, including the run check under Measured loudness. Only minor points remain, so it is almost ready."
+ },
+ "request_id": "server-9078-issue-7809700487",
+ "seconds": 138.947353614,
+ "credits": 56.8572
+}
