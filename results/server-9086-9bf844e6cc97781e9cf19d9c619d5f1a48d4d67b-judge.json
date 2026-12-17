@@ -1,0 +1,117 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9bf844e6cc97781e9cf19d9c619d5f1a48d4d67b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Both resolvers just return their input today, so the round-trip check always passes and nothing changes for clients. An orphaned setting only matters once real queue IDs exist. That depends on a later PR's resolvers and on settings outliving their binding, which isn't shown to happen in normal use.",
+    "file": "music_assistant/controllers/config/queues.py",
+    "line": 52
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method `_to_client_json` has a multi-line docstring with a parameter list, which goes against the team's docstring style for private methods.",
+    "file": "music_assistant/controllers/webserver/websocket_client.py",
+    "line": 761
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring of `_localized_json_response` describes how the serialization context works inside rather than what the caller gets. This is a style nit.",
+    "file": "music_assistant/controllers/webserver/controller.py",
+    "line": 1133
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`client_error_text` treats any one-string `KeyError` as a missing queue. Today it's harmless because `player_id_for` returns its input unchanged. A typed error raised at the queue lookup would be cleaner, but that's optional.",
+    "file": "music_assistant/controllers/webserver/helpers/api_output.py",
+    "line": 64
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: random queue ids inside, the link to the player is stored",
+    "status": "not-applicable",
+    "evidence": "The PR says it is only part of backlog#668; `queue_id_for` and `player_id_for` are still identity stubs (music_assistant/controllers/player_queues/controller.py:475)."
+   },
+   {
+    "requirement": "Server: a saved queue and its settings move once to the queue's own id",
+    "status": "not-applicable",
+    "evidence": "Not in this PR's scope, which covers only part of the item."
+   },
+   {
+    "requirement": "Server: outside the server a queue shows the id of its player",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/helpers/api_output.py:21 (api_output_context), music_assistant/controllers/config/queues.py:44, music_assistant/providers/party/__init__.py:592,724,825,945"
+   },
+   {
+    "requirement": "Server: the player's id is accepted wherever a queue is asked for",
+    "status": "not-applicable",
+    "evidence": "The PR only covers what the server sends out; input mapping is left to a later part of backlog#668."
+   },
+   {
+    "requirement": "Server: a test that no internal id leaves the server",
+    "status": "met",
+    "evidence": "tests/controllers/webserver/test_client_queue_ids.py (runs with --distinct-queue-ids, including the party commands at line 191)"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Party results (`party/player`, add, boost, skip, listen_in) returned the internal queue ID as plain values that bypass the serializer.",
+    "raised_by": [
+     "pullreview-6395600702",
+     "review-4965541190"
+    ],
+    "settled_by": [
+     "review-4965629493"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": [
+    "issue-7814226973"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This PR makes the websocket and HTTP API name each queue by its player's ID wherever results, errors and events are serialized for a client. Inside the server, queues keep their own IDs. `config/player_queues` and the party commands now give clients the player's ID too, and the tests check this with distinct queue IDs. The party results raised earlier now go through `player_id_for`, so that point is fixed.\n\nNo further changes are requested. It looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "Covers the output side of backlog#668: clients see each queue under its player's ID, with a test using distinct IDs.",
+    "draft": null
+   }
+  },
+  "summary": "The earlier party-result gap is fixed, and only minor style and robustness nits remain. It covers the output side of backlog#668 as intended."
+ },
+ "request_id": "server-9086-issue-7814231800",
+ "seconds": 58.215900034000015,
+ "credits": 30.56776
+}
