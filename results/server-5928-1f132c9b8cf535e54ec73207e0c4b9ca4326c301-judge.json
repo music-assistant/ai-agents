@@ -1,0 +1,138 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1f132c9b8cf535e54ec73207e0c4b9ca4326c301",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only happens when one websocket client registers several displays that show the same dashboard type and player, and then resolves its own url through `dashboard/get_url`. That's an unusual setup. In-server endpoints (Chromecast, AirPlay, Fully Kiosk) pass their own dashboard_id. The only harm is that one display renders the other caster's visualizer settings.",
+    "file": "music_assistant/controllers/dashboard/controller.py",
+    "line": 524
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs two overlapping shows on the same endpoint, where the newer one fails and the older one then succeeds. That's an unlikely race in normal use. The result is only that the display falls back to default settings and the session list is stale until the next show.",
+    "file": "music_assistant/controllers/dashboard/controller.py",
+    "line": 226
+   },
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring explains the shared viewer user and the scope choice. The repository standard keeps docstrings caller-facing.",
+    "file": "music_assistant/controllers/dashboard/controller.py",
+    "line": 283
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private module helper `_escape_for_fully` sits above the public `FullyKioskDashboards` class, against the file-structure standard.",
+    "file": "music_assistant/providers/fully_kiosk/dashboard.py",
+    "line": 30
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper `_can_resolve_url_for_caller` has a multi-line docstring with a parameter list, which the guidelines flag as minor.",
+    "file": "music_assistant/controllers/dashboard/controller.py",
+    "line": 503
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper `_dashboard_route` has a multi-line docstring with a parameter list, which the guidelines flag as minor.",
+    "file": "music_assistant/controllers/dashboard/controller.py",
+    "line": 548
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Should `_last_report` also be cleared in `unload()`?",
+    "raised_by": [
+     "review-3921625958"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Should dashboard settings be per user or per dashboard device, given that Home Assistant automations can't pass a user's preferences?",
+    "raised_by": [
+     "issue-7190926713"
+    ],
+    "settled_by": [
+     "issue-7806206731"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Test the change on a real Chromecast with a display.",
+    "raised_by": [
+     "issue-7657369475"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Sync the new MilkDrop description into strings.json.",
+    "raised_by": [
+     "pullreview-6391437728",
+     "review-4962301814"
+    ],
+    "settled_by": [
+     "review-4962509606",
+     "issue-7806806109"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @jozefKruszynski! This makes cast dashboards (Chromecast, Apple TV, Fully Kiosk) follow the casting user's Profile \u2192 Dashboards settings. It adds a waveform progress bar for Now Playing and separate MilkDrop switches for Now Playing and Party. A per-show secret viewer key keeps the caster's settings private. Active displays refresh when settings or plugins change.\n\nThe dashboard controller and the provider wiring hold up, and the MilkDrop description is now in sync in `strings.json`. The per-user vs per-device question is settled in favour of per-user settings.\n\n**Requested changes**\n\nNo code changes needed. It still needs a test on a real Chromecast with a display: so far the cast flow has only run in a browser receiver. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Chromecast with a display",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes. The confirmed findings are all minor. A test on a real Chromecast with a display is still outstanding, and OzGav hasn't confirmed his `_last_report` point."
+ },
+ "request_id": "server-5928-push-1f132c9b8cf5",
+ "seconds": 99.280152961,
+ "credits": 60.79786
+}
