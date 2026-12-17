@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "841f22e2af407d0b704c70e3459e5b951c7ed7a3",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of `_find_candidates_missing_analysis` is `_run_background_scan`, which goes through the list once in order. The new ORDER BY only changes which tracks are handled first.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1624
+  },
+  {
+   "fact": "The new subquery reads columns that exist in the library schema: `track_artists.track_id`/`artist_id`, `artists.item_id`/`name` and `provider_mappings.item_id`. The UNIQUE(track_id, artist_id) index serves the per-track lookup.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 598
+  },
+  {
+   "fact": "The new `unknown_artist` column is filled only in `_filesystem_track_keys`, and the count query never reads it. The temp table lives only as long as the connection, so a table built by older code can't be left over.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1970
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. Unknown-artist tracks are put first in the candidate list, the README describes the order, tests cover the order and the case where providers decline those tracks, and no schema number needs a bump.",
+ "request_id": "server-9104-issue-7820467836",
+ "seconds": 54.15093880800001,
+ "credits": 30.53088
+}
