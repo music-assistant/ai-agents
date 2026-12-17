@@ -11,19 +11,24 @@
     "evidence": "music_assistant/controllers/player_queues/controller.py:475"
    },
    {
-    "requirement": "Server: the queue controller, the players and the streams go through it",
+    "requirement": "Server: the queue controller goes through the link",
     "status": "met",
-    "evidence": "Queue controller part: music_assistant/controllers/player_queues/helpers.py and controller.py now call queue_id_for/player_id_for; players and streams are left to later PRs in the series (first of four), so that part is not applicable here."
+    "evidence": "music_assistant/controllers/player_queues/controller.py:475 (queue_id_for/player_id_for used across controller.py, helpers.py, stream_slots.py, playback_tracker.py and others)"
+   },
+   {
+    "requirement": "Server: the players and the streams go through it",
+    "status": "not-applicable",
+    "evidence": "PR description: first of four PRs; players and streams are left to later PRs"
    },
    {
     "requirement": "Server: the providers go through it",
     "status": "not-applicable",
-    "evidence": "PR description: first of four PRs, covering only the queue controller."
+    "evidence": "PR description: left to later PRs"
    },
    {
     "requirement": "Server: a test run with different ids that finds missed places",
     "status": "not-applicable",
-    "evidence": "PR description: first of four PRs; this one keeps both ids the same."
+    "evidence": "PR description: left to later PRs"
    },
    {
     "requirement": "No change in behaviour",
@@ -33,30 +38,32 @@
   ],
   "human_points": [],
   "hardware": {
-   "needed": false,
-   "evidence": []
+   "needed": true,
+   "evidence": [
+    "issue-7791670071"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This adds `queue_id_for` and `player_id_for` to the queue controller and sends every spot in the queue controller that goes between a queue and its player through them. Legacy player ids still work where a queue is expected. Both methods return the id they are given, so behaviour stays the same, and the test stand-ins get the same link. This is the first step of backlog#667. The players, streams, providers and the different-id test run are left to the later PRs.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This adds `queue_id_for` and `player_id_for` to the queue controller. Every place in the queue controller that goes from a queue to its player, or back, now goes through them. Both return the id they are given, so behaviour stays the same. Legacy player ids still work where a queue is expected, and the test stand-ins get the same link. This is the first step of backlog#667, and the rest is left to the later PRs.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "",
+   "device": "networked speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
     "fit": "no",
     "items": [],
-    "covers": "Adds the queue-to-player link for backlog#667 and routes the queue controller through it; players, streams, providers and the different-id test come in later PRs.",
+    "covers": "First step of backlog#667: adds the queue/player link and sends the queue controller through it; players, streams, providers and the different-id test run come later.",
     "draft": null
    }
   },
-  "summary": "A refactor that keeps behaviour the same and adds one link between a queue and its player. No problems found, and the part of backlog#667 it covers is met."
+  "summary": "A behaviour-neutral refactor that routes the queue controller through one queue/player link. No issues found, and the part of backlog#667 it covers is met."
  },
- "request_id": "server-9063-issue-7790886431",
- "seconds": 28.759206089000003,
- "credits": 22.0541
+ "request_id": "server-9063-issue-7791671861",
+ "seconds": 27.16226708099998,
+ "credits": 16.69366
 }
