@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8afeee67d2d3f5ca58516b54a00b3078fba26ffa",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/raumfeld/provider.py",
+   "line": 1306,
+   "explanation": "The method only checks that the replacement output matches the room's current renderer. It never checks that the unavailable output belonged to that renderer, so the output of another speaker in a multi-speaker room is permanently deleted with `remove_protocol` (config and all) whenever that speaker is merely offline and a same-domain output of the current renderer sits on another player. Before marking an output stale, check that it matches the renderer as well, for example by IP with `identifiers_match(self._output_identity(output), speaker)`.",
+   "principle": "Fix a problem at its root cause and in the place that owns it, without a change with a wide blast radius. Here the cleanup should remove only the output that the returning renderer actually replaces.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/raumfeld/provider.py",
+   "line": 1278,
+   "explanation": "The docstring of this private method is a long paragraph about Teufel UDN regeneration, slot blocking and merging. It explains how the method works, which is not what a caller needs. One caller-facing line would do; put the reasoning in a short inline comment if needed.",
+   "principle": "Docstrings tell the caller what a method does, not how it works inside. Private-method docstrings stay short.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-9085-push-8afeee67d2d3",
+ "seconds": 104.551208667,
+ "credits": 64.41032
+}
