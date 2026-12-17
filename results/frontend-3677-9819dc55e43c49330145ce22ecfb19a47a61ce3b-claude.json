@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9819dc55e43c49330145ce22ecfb19a47a61ce3b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 64,
+   "explanation": "`isWordActive` reads the playback position from the template, so in word mode the whole sheet, every line and word span, re-renders on each animation frame. Before, it re-rendered only when the active line changed.",
+   "fix": "Compute the active word index of the active line once, in a computed property, and compare indices in the template."
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 858,
+   "explanation": "`PartyDashboardView.vue` (around line 632) has the same `accurateTime` and `usePlayerClock` computeds. The project standards say shared stateful logic belongs in `src/composables/`.",
+   "fix": "Move both computeds into a small composable, or into `useLyricsElapsedTime`, and use it in both views."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 296,
+   "explanation": "The existing comment \"Build the unified display array\u2026\" now sits above `buildWordLyricsLines` instead of `fetchLyrics`, the function it describes. `buildWordLyricsLines` is also a pure function in a component that is already well over the 300 to 400 line guideline.",
+   "fix": "Move the comment back above `fetchLyrics`, and consider moving `buildWordLyricsLines` into `src/helpers/` next to `lrcParser`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The other caller of `getTrackLyrics` destructures only the first two entries of the tuple. Adding a third entry leaves it unchanged.",
+   "file": "src/components/track/trackData.ts",
+   "line": 52
+  },
+  {
+   "fact": "When the `usePlayerClock` argument is not passed or is false, `syncPosition` falls back to `resolveQueueElapsedTime` exactly as before. Existing callers keep the queue clock.",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 33
+  },
+  {
+   "fact": "Outside word mode, `highlightPosition` adds the same `highlightLeadTime` that the old watcher added. Line-synced highlighting timing is unchanged.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 592
+  }
+ ],
+ "unread": [],
+ "summary": "All six points from the previous review are fixed: word-only fallback, a gate on a registered clock, position-based word highlighting, kept lines and breaks, tests and screenshots. Three optional minor points remain: per-frame re-rendering in word mode, a duplicated computed, and a misplaced comment.",
+ "request_id": "frontend-3677-push-9819dc55e43c",
+ "seconds": 109.818192002,
+ "credits": 54.64576
+}
