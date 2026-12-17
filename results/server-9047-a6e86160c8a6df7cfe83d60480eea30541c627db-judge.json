@@ -6,75 +6,35 @@
   "decisions": [
    {
     "ids": [
-     "A3"
-    ],
-    "decision": "downgraded",
-    "severity": "problem",
-    "reason": "This was already raised on this head, and it is still open. If an append fails and the reload after it also fails, `_take_in_appended` adds the appended IDs to `known_ids` while the cached tonie is stale. `_sync_draft` then drops those entries, and the next `set_chapters` deletes them. It needs two cloud failures in a row, so it is a problem rather than a critical.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 660
-   },
-   {
-    "ids": [
-     "B2",
-     "C1"
+     "A1",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "This was already raised on this head, and it is still open. `DraftConflictError`, the tempo error and the save errors that reach `job.error` are still hard-coded English with no `translation_key`.",
+    "reason": "This was already raised in an earlier review and is still open. The save errors (708, 772, 800, 819, 861), the tempo error (237) and DraftConflictError (226) are still hard-coded English with no translation_key, and job.error shows them in the view.",
     "file": "music_assistant/providers/creative_tonie/provider.py",
     "line": 800
    },
    {
     "ids": [
-     "A6",
-     "C2"
+     "A2",
+     "B6"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "This was already raised, and it is still open. Every save test patches `_export_track`, so the filesystem-only selection passed to `get_stream_candidates` is never tested.",
+    "reason": "This was already raised in an earlier review and is still open. Every save test still patches _export_track, so no test runs the filesystem-only selection passed to get_stream_candidates.",
     "file": "tests/providers/creative_tonie/test_provider.py",
     "line": 317
    },
    {
     "ids": [
-     "A1"
+     "B3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "After a discard, a stale view could match the new version only if it never refetched after the signal. Even then `update_draft` only reorders or renames known keys on a draft that was just reset, so no newer edits are lost.",
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The last review raised this as a problem and the code has not changed. When the reload fails, _take_in_appended still adds the appended chapter IDs to known_ids, even though the cached tonie doesn't have those chapters.",
     "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 310
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A save queued while the reload is running snapshots `known_ids` without the appended chapters. `_current_tonie` then finds them unseen and stops before uploading anything. `_take_in_appended` runs right after the reload with no await, so there is no window after that either.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 798
-   },
-   {
-    "ids": [
-     "A4"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This only filters an in-memory list on the `available` flag, right after an awaited fetch. Per item it is negligible, and the per-track loop in `add_to_draft` already yields.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 546
-   },
-   {
-    "ids": [
-     "A5"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The demo template only recommends a separate library. The project has no rule that requires one, and the client is small and self-contained.",
-    "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
-    "line": 102
+    "line": 660
    },
    {
     "ids": [
@@ -82,28 +42,68 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The catch-all keeps the long-running worker and the watcher alive, and it logs the full traceback with `logger.exception`, so bugs stay visible. Narrowing it would be nicer, but nothing is hidden.",
+    "reason": "discard_draft does pop the draft, so its version starts again from 0. But open views are signalled on discard and reload the draft. An overwrite needs a stale view whose old version happens to equal the new small number, which is unlikely in normal use.",
     "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 617
+    "line": 313
    },
    {
     "ids": [
-     "A7",
-     "B3"
+     "B2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Private methods such as `_save`, `_take_in_appended`, `_record_appended`, `_current_tonie` and `_export_track` have multi-line docstrings with `:param:` lists.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A save queued during the reload captures known_ids from before the appended chapters were seen. _current_tonie then stops that save before any upload, because the tonie has chapters the draft never saw, so nothing is uploaded twice.",
     "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 700
+    "line": 797
    },
    {
     "ids": [
      "B4"
     ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The comprehension only checks one attribute on a list get_tracks_for_playback has already built, so the per-item work is trivial. The heavier loop in add_to_draft already yields for every track.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 546
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Many built-in providers keep a small in-tree API client (for example tidal/api_client.py and musicbrainz/api_client.py), and the repository's standards don't require an external package for this.",
+    "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
+    "line": 102
+   },
+   {
+    "ids": [
+     "B7",
+     "C3"
+    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Only the tests call `get_config`, and `SaveJob.finished` is set but never read.",
+    "reason": "The private-method docstrings for _save, _take_in_appended, _record_appended, _current_tonie, _export_track and _own_file_mappings are multi-line and include :param: lists.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 688
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "These are top-level guards in long-running background tasks and log the full traceback with logger.exception. Without them, an unexpected error would kill the save worker for good, so they don't hide bugs. Narrowing them is optional.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 618
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "TonieCloud.get_config is never called by the plugin, and SaveJob.finished is set but never read.",
     "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
     "line": 134
    }
@@ -111,190 +111,9 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Does this provider belong in the server repository at all? The maintainer thinks it should go to the community catalog.",
+    "point": "Does this provider belong in the server repository, or should it go to the community catalog?",
     "raised_by": [
      "issue-7790547227"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Saving deletes chapters the draft never saw (added in the mytonies app or missing from a stale cache).",
-    "raised_by": [
-     "pullreview-6369311891",
-     "review-4944364004"
-    ],
-    "settled_by": [
-     "issue-7769993105"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "A cancelled worker still reloads and starts a conversion watcher after unload.",
-    "raised_by": [
-     "pullreview-6369311891",
-     "review-4944364018"
-    ],
-    "settled_by": [
-     "issue-7769993105"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Blocking file open in `upload_file`.",
-    "raised_by": [
-     "pullreview-6369311891",
-     "review-4944364028"
-    ],
-    "settled_by": [
-     "issue-7769993105"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Add worker-level tests for `_run_jobs`.",
-    "raised_by": [
-     "pullreview-6369311891",
-     "review-4944364039"
-    ],
-    "settled_by": [
-     "issue-7769993105"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Link the frontend and documentation PRs.",
-    "raised_by": [
-     "pullreview-6369311891",
-     "review-4944364049"
-    ],
-    "settled_by": [
-     "issue-7769993105"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Use the calling user's usable sources for export and adding.",
-    "raised_by": [
-     "pullreview-6371609729",
-     "review-4946193707"
-    ],
-    "settled_by": [
-     "pullreview-6373427445"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Empty the draft only after the reload succeeds.",
-    "raised_by": [
-     "pullreview-6371609729",
-     "review-4946193723"
-    ],
-    "settled_by": [
-     "pullreview-6373427445"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Edits made during a save are lost.",
-    "raised_by": [
-     "pullreview-6371609729",
-     "review-4946193732"
-    ],
-    "settled_by": [
-     "pullreview-6373427445"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Yield per track in `add_to_draft`.",
-    "raised_by": [
-     "pullreview-6371609729",
-     "review-4946193740"
-    ],
-    "settled_by": [
-     "pullreview-6373427445"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "The `saving` error is missing from strings.json.",
-    "raised_by": [
-     "pullreview-6373427445",
-     "review-4947672631"
-    ],
-    "settled_by": [
-     "issue-7775253635"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Pick the appended chapters by ID, not as the last N.",
-    "raised_by": [
-     "pullreview-6373427445",
-     "review-4947672700"
-    ],
-    "settled_by": [
-     "pullreview-6374803111"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Match the appended chapters with their draft entries after a failed save.",
-    "raised_by": [
-     "pullreview-6373427445",
-     "review-4947672718"
-    ],
-    "settled_by": [
-     "pullreview-6374803111"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Keep only new entries in `later`.",
-    "raised_by": [
-     "pullreview-6373427445",
-     "review-4947672738"
-    ],
-    "settled_by": [
-     "pullreview-6374803111"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Record the append before the reload, so a failed reload doesn't cause a duplicate upload.",
-    "raised_by": [
-     "pullreview-6374803111",
-     "review-4948745977"
-    ],
-    "settled_by": [
-     "pullreview-6380240379"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Route the hard-coded error texts through strings.json.",
-    "raised_by": [
-     "pullreview-6380240379",
-     "review-4953096807"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Add a focused test of the real `_export_track`.",
-    "raised_by": [
-     "pullreview-6380240379",
-     "review-4953096824"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "A stale cache after an append and reload both fail marks the appended chapters as known, and the next save then deletes them.",
-    "raised_by": [
-     "pullreview-6382679835",
-     "review-4955163528"
     ],
     "settled_by": [],
     "status": "open"
@@ -306,7 +125,7 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @redeye86! This adds a Creative Tonie plugin. You edit a draft of a tonie's chapters, and saving exports your own files as MP3, uploads them to the Tonie Cloud and sets the chapters. This review found nothing new beyond what was already posted. Three earlier points are still open on this commit: the hard-coded error texts, a focused test of the real `_export_track`, and the stale-cache case in `_take_in_appended`. @marcelveldt has also asked whether this provider belongs in the server repository or in the community catalog. Please answer that first.\n\n**Requested changes**\n\nNo new requested changes beyond the open points above. A maintainer will take it from here.",
+  "review": "Thanks @redeye86! This adds a Creative Tonie plugin. You edit a draft of a tonie's chapters in its own view, and saving exports your own files as MP3, uploads them to the Tonie Cloud and sets the chapters. This round found nothing new that needs changing. The three points from the earlier reviews are still open: the hard-coded error texts, a focused test of the real `_export_track`, and the `known_ids` gap after a failed append and reload. Before going further, @marcelveldt's question needs an answer: does this provider belong in the server, or in the community catalog?\n\n**Requested changes**\n\nNo new changes beyond the open points above. A maintainer will take it from here once the server-or-community-catalog question is settled.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -322,9 +141,9 @@
     "draft": null
    }
   },
-  "summary": "Nothing new was confirmed. Three earlier problems are still open, and a maintainer's question about moving this provider to the community catalog has no answer yet."
+  "summary": "No new problems this round. Three earlier points are still open, and a maintainer's question on whether this belongs in the server or the community catalog is unanswered."
  },
- "request_id": "server-9047-refresh-a6e86160c8a6-2612170048",
- "seconds": 141.02854113100003,
- "credits": 69.44134
+ "request_id": "server-9047-refresh-a6e86160c8a6-2612170732",
+ "seconds": 233.23052520800002,
+ "credits": 100.9411
 }
