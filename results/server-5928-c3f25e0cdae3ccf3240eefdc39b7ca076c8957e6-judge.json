@@ -10,49 +10,9 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The PR updates only the manifest description. strings.json line 3 and translations/en.json still hold the old text, and the UI reads its text from strings.json. This was already requested on this same head and is still open.",
+    "reason": "The manifest now has the Butterchurn and WebGL2/WebAssembly text, but strings.json line 3 still has the old description, and translations are built from it. The earlier review on this same head already asked for this and it is still open.",
     "file": "music_assistant/providers/milkdrop_visualizer/strings.json",
     "line": 3
-   },
-   {
-    "ids": [
-     "A1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This needs one websocket client to register several displays that show the same dashboard type, or the same Now Playing player, at once. The in-server Chromecast, AirPlay and Fully Kiosk paths pass their own dashboard_id, so they are not affected. This is unlikely in normal use.",
-    "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 524
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This needs the previous caster to change a preference during the short launch window, and then the launch has to fail. The display is only stale until the next sessions-updated event.",
-    "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 240
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This needs a show to start while a hide is still waiting for its device callback. In that case _forget_session drops the pending cast and the show returns without a session (line 244). That is a narrow race, not normal use.",
-    "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 271
-   },
-   {
-    "ids": [
-     "A4"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private method _can_resolve_url_for_caller has a multi-line docstring with parameter lists. The team's guidelines flag this as minor.",
-    "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 500
    },
    {
     "ids": [
@@ -60,15 +20,63 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The get_viewer_preferences docstring explains the internal authorization reasoning, not just what a caller needs. That is a minor style point.",
+    "reason": "The docstring explains how authorization works inside the method (shared viewer user, guests holding PROVIDERS_READ) instead of what a caller needs to know.",
     "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 283
+    "line": 285
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "This private method's docstring is several lines long and lists parameters and the return value, against the one-line convention for private methods.",
+    "file": "music_assistant/controllers/dashboard/controller.py",
+    "line": 500
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only goes wrong when one websocket client registers several displays that show the same dashboard type (and the same player) at once. In-server endpoints pass their own dashboard_id, and a browser receiver registers a single display, so it isn't a realistic path in normal use.",
+    "file": "music_assistant/controllers/dashboard/controller.py",
+    "line": 523
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Three things would have to happen together: the previous caster changes a dashboard setting, during the few seconds a replacement launch is in flight, and that launch then fails. The display also picks up the right settings on the next sessions update. Not a realistic way to fail in normal use.",
+    "file": "music_assistant/controllers/dashboard/controller.py",
+    "line": 240
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs a new show to start on the same dashboard while a hide is still waiting on the device's callback. The UI waits for the hide command to finish, so this only happens with concurrent callers. The result is a session that isn't listed, not a data leak.",
+    "file": "music_assistant/controllers/dashboard/controller.py",
+    "line": 271
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Should dashboard settings follow the casting user or be configured per dashboard device, given that Home Assistant automations can't pass user preferences?",
+    "point": "Should unload() also clear _last_report?",
+    "raised_by": [
+     "review-3921625958"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Should dashboard settings follow the casting user or be set per dashboard device, given that Home Assistant automations can't pass user preferences?",
     "raised_by": [
      "issue-7190926713"
     ],
@@ -78,15 +86,7 @@
     "status": "addressed"
    },
    {
-    "point": "Should unload() also clear _last_report? The author says that code has since been removed.",
-    "raised_by": [
-     "review-3921625958"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Test the cast flow on a real Chromecast with a display. So far it has only been tested in a browser receiver.",
+    "point": "Test this on a real Chromecast with a display; so far it has only been tested in a browser receiver.",
     "raised_by": [
      "issue-7657369475",
      "issue-7806206731"
@@ -110,7 +110,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @jozefKruszynski! This PR lets cast dashboards (Chromecast, Apple TV, Fully Kiosk) follow the casting user's Profile \u2192 Dashboards settings. It also adds a waveform progress bar to Now Playing and separate MilkDrop switches for Now Playing and Party. A per-show secret viewer key keeps the caster's settings private.\n\nThe maintainers have settled the per-user vs per-device question in favour of per-user settings. The dashboard controller logic holds up, and I found nothing new to change in it.\n\n**Requested changes**\n\n1. [PROBLEM] Still open from the last review: the new MilkDrop description (Butterchurn, WebGL2/WebAssembly requirement) is only in `manifest.json`. `music_assistant/providers/milkdrop_visualizer/strings.json:3` still has the old text, and the UI text is built from that file.\n\nThe test on a real Chromecast with a display is also still needed. So far the flow has only been tried in a browser receiver. Once both are done, a maintainer will take it from here.",
+  "review": "Thanks @jozefKruszynski! This makes dashboards cast to Chromecast, Apple TV and Fully Kiosk follow the casting user's Profile \u2192 Dashboards settings. It adds a waveform progress bar to Now Playing and separate MilkDrop switches for Now Playing and Party. A per-show secret viewer key keeps those settings private. The per-user approach has now been agreed by the maintainers.\n\nThe dashboard controller holds up, and this full review found nothing new to change. Two points from earlier are still open: the MilkDrop description in `music_assistant/providers/milkdrop_visualizer/strings.json:3` still needs the new text, and the change still needs a test on a real Chromecast with a display.\n\n**Requested changes**\n\nNothing new beyond those two open points. Once they are settled, a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -126,9 +126,9 @@
     "draft": null
    }
   },
-  "summary": "The controller logic holds up. The earlier strings.json point is still open, and a test on a real Chromecast with a display is still needed."
+  "summary": "Nothing new to change. The earlier strings.json text fix and a test on a real Chromecast with a display are still open."
  },
- "request_id": "server-5928-refresh-c3f25e0cdae3-2612171235",
- "seconds": 176.449717717,
- "credits": 82.47704
+ "request_id": "server-5928-refresh-c3f25e0cdae3-2612171252",
+ "seconds": 79.696104934,
+ "credits": 51.5068
 }
