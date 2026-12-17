@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "37e1f2d3ea60c63964eebb70847e047f1528fa78",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "PlayerQueueConfig.queue_id names a queue and goes out to API clients, but no __post_serialize__ passes it through client_queue_id. The PR covers four other fields and says clients must not notice the internal id. Once the server sets the resolver, a queue's config would show clients the internal id.",
+    "file": "music_assistant_models/config_entries.py",
+    "line": 745
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The five-line comment repeats the module docstring and the helper's docstring. One or two lines would do.",
+    "file": "music_assistant_models/queue_ids.py",
+    "line": 8
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A hook that lets the server show a queue under the id of its player",
+    "status": "met",
+    "evidence": "music_assistant_models/queue_ids.py:13; tests/test_queue_ids.py"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This adds `CLIENT_QUEUE_ID_RESOLVER`, a hook the server can set while it serializes for an API client. Through it, `PlayerQueue.queue_id`, `QueueItem.queue_id`, `PlayerMedia.source_id` and `Player.active_source` show the id clients know a queue by. Nothing changes until the server sets it, and the tests cover the cases with and without a resolver well. One serialized queue id is still missing.\n\n**Requested changes**\n\n1. [PROBLEM] `PlayerQueueConfig.queue_id` (`music_assistant_models/config_entries.py:745`) also names a queue and goes out to API clients, but it doesn't go through `client_queue_id`. Once the server gives queues their own ids, a queue's config would show clients the internal id, while every other model shows the player id. Add a `__post_serialize__` that calls `super()` and maps `queue_id`. If the server should translate it itself instead, say so in `queue_ids.py`. The same goes for `MassEvent.object_id` on queue events.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "Adds the models hook from backlog #669 that lets the server show a queue under its player's id; PlayerQueueConfig.queue_id isn't covered yet.",
+    "draft": null
+   }
+  },
+  "summary": "The hook is in place and tested. One problem: PlayerQueueConfig.queue_id doesn't go through the resolver."
+ },
+ "request_id": "models-520-issue-7791781669",
+ "seconds": 37.82817033800001,
+ "credits": 24.47314
+}
