@@ -6,33 +6,33 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Breaks the AGENTS.md rule that provider_domain='library' never exists, but only in a test fixture that builds library items. 13 other test files already use the same pattern, and no production behaviour depends on it.",
+    "reason": "The fixture's `provider_domain=\"library\"` mapping goes against the repo's standard, but over a dozen existing tests already use it and it doesn't touch the queue ids under test. Only test hygiene.",
     "file": "tests/controllers/music/test_playlog_queue_player.py",
     "line": 181
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Resolution happens in one place, run_api_command, which every route calls. resolve_queue_ids is unit-tested with distinct queue ids. Under the documented --distinct-queue-ids mode the transport tests see distinct ids too, so a skipped transport is unlikely to go unnoticed.",
+    "reason": "True that queue_id_for still returns its input, so the HTTP and websocket tests can't spot a transport that skips queue resolution. But all three transports call the same run_api_command, which resolves queue ids, and the helper's unit tests use distinct queue ids. Skipping it on one transport isn't a realistic risk.",
     "file": "music_assistant/helpers/api.py",
     "line": 294
    },
    {
     "ids": [
-     "C3",
-     "C4",
-     "C5"
+     "B3",
+     "B4",
+     "B5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Private test helpers have multi-line docstrings with parameter lists, which guidelines.md lists as a minor style point.",
+    "reason": "The new private test helpers have multiline docstrings with parameter lists, which the team's docstring style flags as minor.",
     "file": "tests/controllers/webserver/test_queue_id_arguments.py",
     "line": 239
    }
@@ -41,7 +41,7 @@
    {
     "requirement": "Server: random queue ids inside, the link to the player is stored",
     "status": "not-applicable",
-    "evidence": "The PR is only part of backlog#668. queue_id_for still returns the id it is given (music_assistant/controllers/player_queues/controller.py:475)."
+    "evidence": "The PR is part of backlog#668. queue_id_for still returns the player id (music_assistant/controllers/player_queues/controller.py:475)."
    },
    {
     "requirement": "Server: a saved queue and its settings move once to the queue's own id",
@@ -51,12 +51,12 @@
    {
     "requirement": "Server: a player's id is accepted wherever a queue is asked for",
     "status": "met",
-    "evidence": "music_assistant/helpers/api.py:294 and :338; tests/controllers/webserver/test_queue_id_arguments.py; tests/helpers/test_resolve_player_ids.py"
+    "evidence": "music_assistant/helpers/api.py:294 and :338. Covered by tests/controllers/webserver/test_queue_id_arguments.py and tests/helpers/test_resolve_player_ids.py."
    },
    {
     "requirement": "Server: outside the server a queue shows the id of its player",
     "status": "not-applicable",
-    "evidence": "This PR only resolves incoming arguments. Outgoing ids are not part of it."
+    "evidence": "Only the playlog part is in this PR: it keeps the player id (tests/controllers/music/test_playlog_queue_player.py). The rest is outside this PR's part of the item."
    },
    {
     "requirement": "Server: a test that no internal id leaves the server",
@@ -66,27 +66,24 @@
   ],
   "human_points": [
    {
-    "point": "The webserver README step 5 should explain that a queue argument also needs its name in QUEUE_ID_ARGUMENTS.",
+    "point": "Explain QUEUE_ID_ARGUMENTS next to PLAYER_ID_ARGUMENTS in step 5 of the webserver README's \"Adding New API Endpoints\".",
     "raised_by": [
      "pullreview-6393598859",
      "review-4963971582"
     ],
     "settled_by": [
-     "review-4963982264",
-     "issue-7809832144"
+     "review-4963982264"
     ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": false,
-   "evidence": [
-    "issue-7809885112"
-   ]
+   "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When a client names a queue by its player's id, this PR swaps in the id of that player's queue for `queue_id`, `source_queue_id` and `target_queue_id`. It does this in `run_api_command`, after legacy player ids are resolved, so the websocket, HTTP and Snapcast routes all get it. The playlog and play history keep storing the player id. The README step for queue arguments is now fixed, and the change is well covered by tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When a client names a queue by its player's id, or by a legacy id of that player, this PR swaps in the id of that player's queue for `queue_id`, `source_queue_id` and `target_queue_id`. It does this in `run_api_command`, so the websocket, HTTP and Snapcast routes all get it. The playlog and play history keep storing the player id, and the README now explains `QUEUE_ID_ARGUMENTS`. The change is small and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -98,13 +95,13 @@
    "board": {
     "fit": "no",
     "items": [],
-    "covers": "",
+    "covers": "Part of backlog#668: a player's id is accepted wherever an API command asks for a queue, and the playlog keeps the player id.",
     "draft": null
    }
   },
-  "summary": "No problems confirmed, only minor test-style points. The PR covers the backlog#668 requirement that a player's id is accepted wherever a queue is asked for."
+  "summary": "There are no requested changes: the two test-quality findings were downgraded to minor, and the earlier README point is fixed. Of backlog#668, the PR meets the part it covers."
  },
- "request_id": "server-9083-push-5d9272acea6e",
- "seconds": 74.39332624000002,
- "credits": 47.32166
+ "request_id": "server-9083-issue-7810116334",
+ "seconds": 49.412226374000014,
+ "credits": 30.20286
 }
