@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9c75f845195b7188123a1b862d9048d5ff03c36e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/controllers/webserver/test_queue_id_arguments.py",
+   "line": 92,
+   "explanation": "`queue_id_for` still returns the player id it is given (controller.py:484), so `_queue_id(scenario, kitchen)` equals `kitchen`. These end-to-end tests would pass even if `resolve_queue_ids` were never called. Only the stub-based unit tests in test_resolve_player_ids.py would fail without the change.",
+   "fix": "In one route test, monkeypatch `mass.player_queues.queue_id_for` to return a different id, as `bound_queue` does in test_playlog_queue_player.py. The routes are then shown to resolve the id."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every API route goes through `run_api_command`: the HTTP endpoint (webserver/controller.py:1002), the websocket (websocket_client.py:386) and snapcast (socket_server.py:195). No route calls `handler.target` directly, so the new resolution covers them all.",
+   "file": "music_assistant/helpers/api.py",
+   "line": 294
+  },
+  {
+   "fact": "`queue_id_for` still returns the id it is given, so for now resolving `queue_id`, `source_queue_id` and `target_queue_id` changes nothing for any core or provider command.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 475
+  },
+  {
+   "fact": "`player_id_for` also returns the id it is given, so the rows `mark_item_played` writes and the filter `recently_played` uses stay the same for internal callers. These callers pass player ids or no queue at all.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 487
+  },
+  {
+   "fact": "`resolve_queue_ids` runs after `resolve_player_ids`, so a legacy id is first turned into its player and then into that player's queue.",
+   "file": "music_assistant/helpers/api.py",
+   "line": 294
+  }
+ ],
+ "unread": [],
+ "summary": "The change is a safe refactor: resolution happens in one place, every route goes through it, and both mappings are identities for now. No schema bump is needed. One minor point: the route-level tests can't tell whether the queue id was resolved.",
+ "request_id": "server-9083-issue-7809563460",
+ "seconds": 68.891052689,
+ "credits": 44.29008
+}
