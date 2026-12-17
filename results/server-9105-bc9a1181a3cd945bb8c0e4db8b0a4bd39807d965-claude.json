@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bc9a1181a3cd945bb8c0e4db8b0a4bd39807d965",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only shared-code change adds `MusicProvider.on_track_identified` as an empty default hook, so existing providers keep their behavior. Its only caller is the AcoustID `post_analysis`, and Local files is the only provider that overrides it.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1278
+  },
+  {
+   "fact": "The new `IdentifiedArtist` and `TrackIdentification` dataclasses are only added; nothing existing in `audio_analysis.py` changes.",
+   "file": "music_assistant/models/audio_analysis.py",
+   "line": 246
+  },
+  {
+   "fact": "`_parse_response` now returns the recording dict instead of its id. Its only callers are `_finalize` and the updated tests, so no other code reads the old tuple shape.",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 524
+  },
+  {
+   "fact": "If `on_track_identified` raises inside `post_analysis`, the caller catches and logs the exception, so session cleanup still runs.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 273
+  },
+  {
+   "fact": "No `*SCHEMA_VERSION` constant changes, and the PR adds no API command or DB migration. The identifications are kept in persistent cache entries under the new categories 15 and 16, which no other category uses.",
+   "file": "music_assistant/providers/filesystem_local/constants.py",
+   "line": 231
+  }
+ ],
+ "unread": [],
+ "summary": "No new findings. The earlier point about a replaced file is fixed: an identification is now kept with the file's length and dropped when audio of another length sits at that path. The title-tag guard and the rule that all counted recordings must agree still hold.",
+ "request_id": "server-9105-issue-7822831391",
+ "seconds": 150.75506919900002,
+ "credits": 89.39716
+}
