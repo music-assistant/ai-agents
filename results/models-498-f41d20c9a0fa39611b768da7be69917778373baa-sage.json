@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f41d20c9a0fa39611b768da7be69917778373baa",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant_models/dsp.py",
+   "line": 348,
+   "explanation": "`bass_db` is the boost at the player's current volume, which changes during playback, but it is a normal serialized field on `LoudnessFilter`. That filter also lives in the persisted `DSPConfig`. Nothing in the model keeps a client from sending the value back when it saves the config, so the PR's promise that `bass_db` is never saved isn't enforced. The value belongs on the playback-details contract (`AudioDSPDetails`), or should be omitted from serialization on the config path.",
+   "principle": "Keep server-only state out of the serialized API contract. Per-playback details go on the `audio_processing.outputs[].dsp` contract, not on the stored `DSPConfig` (models#356 and models#307).",
+   "citation_url": "https://github.com/music-assistant/models/pull/356#discussion_r3745612848"
+  }
+ ],
+ "request_id": "models-498-issue-7800824029",
+ "seconds": 108.65073278599999,
+ "credits": 52.8693
+}
