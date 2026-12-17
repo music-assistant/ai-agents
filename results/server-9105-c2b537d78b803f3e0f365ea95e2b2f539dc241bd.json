@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c2b537d78b803f3e0f365ea95e2b2f539dc241bd",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "tests/providers/acoustid_lookup/test_provider.py",
+   "line": 2268,
+   "explanation": "The nightly scan test checks eligibility, not the required priority. The controller still processes candidates without prioritizing unnamed tracks, so its time budget can expire before reaching them; implement the ordering and test it with both named and unnamed tracks."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 1272,
+   "explanation": "Limiting consensus to the first five results ignores qualifying recordings in later results that contradict the chosen title or artist. Check every above-threshold result before naming an otherwise unidentified file, keeping the candidate cap only for stored diagnostics."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/identifications.py",
+   "line": 60,
+   "explanation": "Every newly identified unnamed file reloads, copies, sorts and persists the entire pending set. This makes a large nightly batch increasingly expensive and performs unbounded collection work on the event loop; store pending paths individually or batch updates cooperatively."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 593,
+   "explanation": "The new private helper has a multiline docstring with a parameter list, contrary to the private-method documentation guideline. Reduce it to a single sentence describing when the file counts as titled."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3716,
+   "explanation": "The new private `_identification_of` method should use a one-line docstring without a parameter list."
+  }
+ ],
+ "request_id": "server-9105-issue-7820927211",
+ "seconds": 36.673599874999994,
+ "credits": 42.33968
+}
