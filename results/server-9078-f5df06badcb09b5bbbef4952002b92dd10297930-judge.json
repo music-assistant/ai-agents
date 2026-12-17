@@ -1,0 +1,86 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f5df06badcb09b5bbbef4952002b92dd10297930",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The album value is built from the full listing (albums.tracks without in_library_only), while the queue resolver plays only library tracks when the album selection setting is 'library_tracks' (media_resolver.py:815, 1201). Non-library tracks are never played or measured, so a partly-in-library album may never reach 90% coverage. Under Measured loudness, tracks that do have their own value now resolve to DISABLED (helpers/audio.py treats prefer_album_loudness without loudness_album as unmeasured), which is a regression for those users. The README documents it as a known limit instead of fixing it.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 3851
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Both waits only add up when the album lookup times out and the item then resolves to DYNAMIC. The estimate task keeps running during the first wait, so the extra delay is at most 250 ms, and only on a slow analysis database. That is a small latency cost, not a functional problem.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 3880
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The non-suspending loop and the batched queries were already in get_tracks_audio_metadata; the refactor moves them into _get_tracks_analysis without changing behaviour. Each round is a cheap in-memory conversion, so the cache that was removed saves almost nothing.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1015
+   },
+   {
+    "ids": [
+     "A3",
+     "A4",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists. This matches the surrounding private methods in the file, so it is only a minor style point.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 3816
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This works out an album's loudness from the stored loudness of its tracks once 90% of its playing time is covered. It uses that value for every track played as part of the album under Automatic, Measured loudness and Fallback fixed gain, so albums without ReplayGain album tags keep their balance. The duration- and energy-weighted mean, the batched lookup and the tests look solid. One problem needs fixing first.\n\n**Requested changes**\n\n1. [PROBLEM] `_get_album_loudness` builds the album value from the album's full listing (`music_assistant/controllers/streams/audio.py:3851`), but with the album selection setting on library tracks only, the queue plays only the library tracks (`_album_library_tracks_only` in `player_queues/media_resolver.py`). The other tracks are never played or measured, so such an album may never reach 90% coverage. Under Measured loudness its tracks then play unadjusted, even ones that were adjusted by their own value before this change. Under Fallback fixed gain they stay at the fixed gain. Pass the same `in_library_only` choice the queue uses, then drop the matching known limit from the streams README.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 3851,
+    "body": "[PROBLEM] This reads the album's full listing, but with the album selection setting on library tracks only, the queue plays only the library tracks (`_album_library_tracks_only` in `media_resolver.py`). The other tracks are never measured, so a partly-in-library album may never reach 90% coverage. Under Measured loudness its tracks then play unadjusted, including ones that used their own value before. Pass the same `in_library_only` choice the queue resolver uses, and remove the known limit from the README.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker playing a full album",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Album loudness from track values is well built, but it ignores the library-tracks-only album setting, so such albums can stay unadjusted under Measured loudness. One problem to fix."
+ },
+ "request_id": "server-9078-issue-7803563812",
+ "seconds": 100.659534339,
+ "credits": 60.40794
+}
