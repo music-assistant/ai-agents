@@ -1,0 +1,80 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "841f22e2af407d0b704c70e3459e5b951c7ed7a3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The two EXISTS lookups per mapping use the track_artists(track_id) index, so the extra cost when opening coverage is small. It could be kept off the count path, but that is optional.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1985
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A track is skipped without decoding only when no provider accepts it (line 1793). The README sentence could be read as one provider declining being enough.",
+    "file": "music_assistant/controllers/streams/README.md",
+    "line": 542
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The fixture now also creates the artists and track_artists tables, but its docstring still says it holds only provider_mappings.",
+    "file": "tests/controllers/streams/test_audio_analysis_database.py",
+    "line": 58
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: a recognised file gets its artist and title, not only its ids",
+    "status": "not-applicable",
+    "evidence": "The PR says it covers only part of backlog#616 and covers only the ordering."
+   },
+   {
+    "requirement": "Server: these files go first in the nightly analysis",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio_analysis.py:1899; tests/controllers/streams/test_audio_analysis_database.py test_candidates_without_a_known_artist_come_first"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This change makes the nightly audio analysis start with local files whose only artist is `[unknown]`, so an AcoustID lookup can name them first. It marks these tracks while copying the filesystem keys into the temp table and sorts on that flag. The README now describes the order. Tests cover the new order, the unchanged count, and getting past tracks a provider declines. This covers the \"go first\" part of backlog#616.\n\nNo changes requested. It looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     616
+    ],
+    "covers": "Covers the 'files without a known artist go first in the nightly analysis' part of #616; naming recognised files is not part of this PR.",
+    "draft": null
+   }
+  },
+  "summary": "The change puts tracks without a known artist first in the nightly scan, with tests. Only minor points remain, and the part of backlog#616 it covers is met."
+ },
+ "request_id": "server-9104-issue-7820467836",
+ "seconds": 41.052143255000004,
+ "credits": 28.47576
+}
