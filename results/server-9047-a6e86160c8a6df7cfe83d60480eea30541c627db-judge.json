@@ -1,0 +1,292 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a6e86160c8a6df7cfe83d60480eea30541c627db",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "This was raised in the last review and is still open. The save errors at 708, 772, 800, 819 and 861, the tempo error at 237 and DraftConflictError at 226 are still hard-coded English. They reach job.error or the view, but the project standard routes them through strings.json.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 800
+   },
+   {
+    "ids": [
+     "A2",
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "This was raised in the last review and is still open. Every save test patches _export_track, so the filesystem-only guard passed to get_stream_candidates is never exercised.",
+    "file": "tests/providers/creative_tonie/test_provider.py",
+    "line": 317
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Discard signals every view to refetch. A colliding stale version would carry the same chapter keys from the same cloud state, so at worst it re-applies edits to an equivalent base. No realistic loss.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 313
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The window is a single refresh, and the failed state is only signalled after that refresh. A duplicate also needs a concurrent refresh to have synced the appended chapters into known_ids, otherwise _current_tonie refuses the retry. Narrow race.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 594
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Real: when the append and the reload both fail (e.g. a network drop), _take_in_appended builds chapter entries from the stale cached tonie and adds their IDs to known_ids. _sync_draft then drops them as deleted, and they never return as unseen, so the next save's set_chapters removes them from the cloud. It needs two failures, so problem rather than critical.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 660
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is a cheap in-memory attribute filter on a list that is already loaded, and the add_to_draft loop yields per track right after. Negligible event-loop impact.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 546
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is advice from the demo template, not a recorded standard. It is a small client for an unofficial API, and whether to move it to a library is for a maintainer to decide.",
+    "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
+    "line": 102
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "These are catch-alls in the long-running worker and the poll loop. They log with traceback (logger.exception) and keep the save worker alive, so later saves don't hang queued forever. They don't hide bugs.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 618
+   },
+   {
+    "ids": [
+     "B7",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private methods (_take_in_appended, _record_appended, _current_tonie, _export_track, _own_file_mappings, _save) have multi-line docstrings with :param: lists.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 690
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Only tests call get_config, and SaveJob.finished is written at 590/612 but never read.",
+    "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
+    "line": 134
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Saving deletes chapters added elsewhere; compare against chapter IDs the draft saw.",
+    "raised_by": [
+     "pullreview-6369311891",
+     "review-4944364004"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Cancelled worker's finally still reloads and starts a conversion watcher.",
+    "raised_by": [
+     "pullreview-6369311891",
+     "review-4944364018"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "upload_file opens the file with blocking I/O on the event loop.",
+    "raised_by": [
+     "pullreview-6369311891",
+     "review-4944364028"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Add worker-level tests for _run_jobs.",
+    "raised_by": [
+     "pullreview-6369311891",
+     "review-4944364039"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Link the frontend and documentation PRs.",
+    "raised_by": [
+     "pullreview-6369311891",
+     "review-4944364049"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Export uses all sources; restrict to the calling user's usable sources.",
+    "raised_by": [
+     "pullreview-6371609729",
+     "review-4946193707"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Draft emptied before the reload after a successful save.",
+    "raised_by": [
+     "pullreview-6371609729",
+     "review-4946193723"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Edits during a save are silently lost.",
+    "raised_by": [
+     "pullreview-6371609729",
+     "review-4946193732"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "add_to_draft loop never yields to the event loop.",
+    "raised_by": [
+     "pullreview-6371609729",
+     "review-4946193740"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The saving error text is missing from strings.json.",
+    "raised_by": [
+     "pullreview-6373427445",
+     "review-4947672631"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Appended chapters are assumed to be the last N on the tonie.",
+    "raised_by": [
+     "pullreview-6373427445",
+     "review-4947672700"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A failed later append leads to duplicate uploads on retry.",
+    "raised_by": [
+     "pullreview-6373427445",
+     "review-4947672718"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep only new entries in later.",
+    "raised_by": [
+     "pullreview-6373427445",
+     "review-4947672738"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Record the append before the reload so a failed reload doesn't duplicate it.",
+    "raised_by": [
+     "pullreview-6374803111",
+     "review-4948745977"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Save, tempo and draft-conflict errors are hard-coded English; route through strings.json.",
+    "raised_by": [
+     "pullreview-6380240379",
+     "review-4953096807"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add a focused test of the real _export_track with mocked stream candidates and ffmpeg.",
+    "raised_by": [
+     "pullreview-6380240379",
+     "review-4953096824"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @redeye86! This adds a Creative Tonie plugin. You edit a draft of a tonie's chapters, and saving exports your own files as MP3, uploads them to the Tonie Cloud and sets the chapters. The save flow has come a long way. The two points from the last review are still open: the hard-coded error texts and a focused test of the real `_export_track`. One more gap showed up in the failure path.\n\n**Requested changes**\n\n1. [PROBLEM] A cloud outage during a save can make both an append and the reload after it fail. `_take_in_appended` then builds the appended chapters from the stale cached tonie and adds their IDs to `known_ids` (`music_assistant/providers/creative_tonie/provider.py:660`). The next `_sync_draft` drops those entries as deleted elsewhere. After a later successful refresh they don't come back, because their IDs are known. The next save's `set_chapters` then deletes the uploaded chapters from the tonie. Only add IDs to `known_ids` for chapters the cached tonie actually has, or update the cached tonie with the appended chapters when the reload failed.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 660,
+    "body": "[PROBLEM] If the reload before this failed, `self._tonies` is stale and doesn't have these chapters. The next `_sync_draft` drops the entries as deleted. Because their IDs are already in `known_ids`, they never come back as unseen, and the next save deletes them from the tonie. Only mark IDs as known that the cached tonie has, or put the appended chapters into the cached tonie first.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One new problem: a double failure can lead to uploaded chapters being deleted on the next save. The two points from the last review (translated errors, export test) are still open."
+ },
+ "request_id": "server-9047-push-a6e86160c8a6",
+ "seconds": 287.92230095599996,
+ "credits": 102.0731
+}
