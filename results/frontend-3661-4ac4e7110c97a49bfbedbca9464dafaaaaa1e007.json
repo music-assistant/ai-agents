@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4ac4e7110c97a49bfbedbca9464dafaaaaa1e007",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 294,
+   "explanation": "Discarding a draft increments the global update round, silently cancelling queued edits for every Tonie. If a user makes several quick edits to one Tonie, switches to another and discards its draft, unsent edits to the first are lost."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 185,
+   "explanation": "The queue retains added entries until all requests finish, even after the user explicitly removes them. If another request is pending when a newly added track is removed, a subsequent edit made before the queue drains can append that removed track again because it is no longer in the edit's known keys."
+  },
+  {
+   "severity": "critical",
+   "file": "src/views/CreativeTonieView.vue",
+   "line": 93,
+   "explanation": "The library still accepts additions while a save or discard is being submitted because canAdd ignores submitting. These additions can race the submission, which only awaits the queue as it existed when submission started, causing newly added tracks to be discarded or saved unexpectedly."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+   "line": 216,
+   "explanation": "If both an edit and its recovery fetch fail, the optimistic draft remains visible and saveable even though the server never accepted it. A subsequent save sends only the Tonie key, so it can save different chapters from those displayed."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/creative_tonie.ts",
+   "line": 72,
+   "explanation": "The tempo suggestion checks duration but ignores chapters_max. A draft exceeding the chapter limit can consequently advertise a tempo at which it supposedly fits even though applying it leaves Save disabled."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/creative-tonie/useTonieLibrary.ts",
+   "line": 129,
+   "explanation": "Reloading leaves the previous items and pagination state in place until the request succeeds, and the fire-and-forget callers do not handle rejection. A failed album, tab or search request therefore leaves unrelated items actionable under the new heading and produces an unhandled rejection."
+  }
+ ],
+ "request_id": "frontend-3661-push-4ac4e7110c97",
+ "seconds": 25.07435040500002,
+ "credits": 45.8124
+}
