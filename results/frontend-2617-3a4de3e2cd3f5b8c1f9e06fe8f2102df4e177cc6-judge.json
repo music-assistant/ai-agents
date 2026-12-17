@@ -1,0 +1,178 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3a4de3e2cd3f5b8c1f9e06fe8f2102df4e177cc6",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B4",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "useVisualizer reads the enabled state from the caster's dashboard switch for a dashboard viewer (useVisualizer.ts:148), but toggleVisualizer still writes the per-player preference (useVisualizer.ts:165), and the Party header shows the toggle whenever the plugin is loaded (PartyDashboardView.vue:91). Tapping it on a touch kiosk does nothing visible. It is a dead control, not broken functionality, so problem rather than critical.",
+    "file": "src/views/PartyDashboardView.vue",
+    "line": 556
+   },
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The label and description are literal English strings with no en.json keys, while every sibling profile page uses auth.profile_pages.* keys. The repo standard requires user-facing strings in src/translations/en.json.",
+    "file": "src/helpers/settings_sections.ts",
+    "line": 342
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The 0.75 slack is intentional and documented (useVisualizerEngine.ts:25). The 25 ms gate was already reviewed and accepted with its tests. Cast receivers and TV boxes run at 60 Hz, where the cap holds; a 120 Hz receiver rendering about 40 fps is an edge case.",
+    "file": "src/composables/visualizer/useVisualizerEngine.ts",
+    "line": 275
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs a cover (fullscreen player) during the async engine load. That is rare on a dashboard viewer, which is the only session that reports. The relay-close-on-cancel path already existed in main's initialize().",
+    "file": "src/composables/visualizer/useVisualizerCanvasEngine.ts",
+    "line": 134
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The webgl2 field uses isVisualizerSupported(), which also requires WebAssembly. Real but rare, and diagnostic only.",
+    "file": "src/plugins/visualizer-relay.ts",
+    "line": 119
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The TV profile, capability report, re-cast pinning and engine lifecycle composable are all part of bringing the visualizer to cast dashboards. That has been this PR's scope through earlier reviews, so they are not unrelated changes.",
+    "file": "src/App.vue",
+    "line": 455
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "visualizerPreference only forwards to dashboardPreference. It is harmless indirection.",
+    "file": "src/composables/visualizer/useVisualizer.ts",
+    "line": 86
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The type declaration adds loseGLContext and the test mocks it. The pinned fork (package.json:38) cannot be inspected here, so a quick check that the pinned release exports it is worthwhile.",
+    "file": "src/composables/visualizer/useVisualizerEngine.ts",
+    "line": 382
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "What is the status of the backend PR?",
+    "raised_by": [
+     "issue-6468713243"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A covered canvas reconnects the relay on a player switch.",
+    "raised_by": [
+     "review-4586650348"
+    ],
+    "settled_by": [
+     "review-4586967233",
+     "review-4587043224"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A re-cast fetches preferences with a stale viewer_key.",
+    "raised_by": [
+     "review-4586650372"
+    ],
+    "settled_by": [
+     "review-4586967588",
+     "review-4587627469"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add tests for the maxFps pacing gate.",
+    "raised_by": [
+     "review-4621986152"
+    ],
+    "settled_by": [
+     "review-4624681409",
+     "review-4624723021"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-6898296773"
+   ]
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @jozefKruszynski! This adds Profile \u2192 Dashboards, where casting users choose a waveform or progress bar for Now Playing and switch MilkDrop on separately for Now Playing and Party. Cast displays render it with a fixed TV profile, follow the caster's appearance settings, and report what they can render. The earlier points (relay reconnect while covered, the viewer_key refetch and the pacing tests) are still fixed. Two small things remain, and it still needs server#5928 to land with it.\n\n**Requested changes**\n\n1. [PROBLEM] The new Dashboards page hardcodes its label and description in English (`src/helpers/settings_sections.ts:342-343`). Per the [project standard](https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md), please add `auth.profile_pages.dashboards` and `auth.profile_pages.dashboards_description` to `src/translations/en.json` and use them here.\n2. [PROBLEM] On a dashboard viewer, the Party visualizer's on/off state now follows the caster's Party switch, but the header toggle (`src/views/PartyDashboardView.vue:91`) is still shown and writes the per-player preference, so tapping it on a touch kiosk does nothing. Hiding it when `authManager.isDashboardViewer()` is true would fix it.",
+  "inline": [
+   {
+    "file": "src/helpers/settings_sections.ts",
+    "line": 342,
+    "body": "[PROBLEM] These two strings are hardcoded English, so the page stays English in every locale. Please add `auth.profile_pages.dashboards` / `auth.profile_pages.dashboards_description` to `src/translations/en.json` and reference them here, like the sibling pages.",
+    "suggestion": null
+   },
+   {
+    "file": "src/views/PartyDashboardView.vue",
+    "line": 556,
+    "body": "[PROBLEM] With `\"party\"` passed here, a dashboard viewer's on/off state follows the caster's Party switch, but the toggle button at line 91 is still shown and writes the per-player preference, so it does nothing on a kiosk. Hide it for dashboard viewers (`authManager.isDashboardViewer()`).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "cast receiver or Android TV box",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain: untranslated strings on the new Dashboards profile page, and a Party visualizer toggle that does nothing on dashboard viewers. Earlier points are all fixed."
+ },
+ "request_id": "frontend-2617-issue-7806030983",
+ "seconds": 167.226001135,
+ "credits": 89.7407
+}
