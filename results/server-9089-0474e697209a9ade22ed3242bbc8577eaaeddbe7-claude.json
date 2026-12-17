@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0474e697209a9ade22ed3242bbc8577eaaeddbe7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/player.py",
+   "line": 499,
+   "explanation": "The slimproto player gets its codec from `mime_type`, which comes from the URL extension. For uncompressed audio that is `.wav`, so the player is told `audio/wav`, not the `audio/pcm;rate=\u2026;bitrate=24` Content-Type that the new test passes to `_parse_codc`. If aioslimproto maps `audio/wav` to its 16 bit/44.1 kHz default, 24 bit raw PCM still plays as static, now without a header to detect. aioslimproto isn't in `repo/`, so this can't be confirmed by reading.",
+   "fix": "Add a test that runs `play_media` with a `.wav` stream URL and checks the codc built from the `mime_type` sent to `play_url`. Or build the mime type from the PCM output format instead of the URL extension."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "WAV is only rewritten to raw PCM when `reads_wav_header` is False. The base default is True and only the Squeezelite protocol overrides it, so other players keep getting WAV with a header.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 397
+  },
+  {
+   "fact": "The wider passthrough check only skips ffmpeg when the output content type equals the source's PCM type and the rate, depth and channels match. A raw PCM request in the same format gets the same bytes as before, and float to integer still goes through ffmpeg.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 486
+  },
+  {
+   "fact": "A universal group serving a Squeezelite member asks for the member's own output protocol, so the member also gets raw PCM with a matching Content-Type.",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 893
+  },
+  {
+   "fact": "`calculate_content_length` returns the bare PCM size for PCM content types, so a declared length for headerless PCM stays exact.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 596
+  }
+ ],
+ "unread": [],
+ "summary": "The change is contained to Squeezelite and is safe for other players. One point is open: the slimproto player is told the codec from the `.wav` URL extension, not from the PCM Content-Type the test checks, and that path has no test.",
+ "request_id": "server-9089-issue-7812804107",
+ "seconds": 272.753633873,
+ "credits": 103.86788
+}
