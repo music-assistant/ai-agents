@@ -10,9 +10,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This only happens when one websocket connection registers two displays that show the same dashboard and player. The code knowingly returns no dashboard id in that case. The second display then shows default settings, so nothing breaks and no data leaks. It is a rare edge case, not a critical bug.",
+    "reason": "This only happens when one websocket connection registers two displays that show the same dashboard and player. The code knowingly returns no dashboard_id in that case, and the display then falls back to default settings. It doesn't break anything and is unlikely in normal use.",
     "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 522
+    "line": 524
    },
    {
     "ids": [
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This needs a preference change inside the short window of a replacement launch, and then that launch has to fail. The old display stays stale only until the next sessions update. That is unlikely to happen in normal use.",
+    "reason": "To hit this, the caster would have to change a dashboard setting during the few seconds a replacement launch runs, and that launch would then have to fail. The display only stays on its old settings until the next sessions-updated event.",
     "file": "music_assistant/controllers/dashboard/controller.py",
     "line": 489
    },
@@ -28,31 +28,22 @@
     "ids": [
      "A3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "compare_digest raises TypeError on a non-ASCII str, but only a malformed or hostile client sends one. The request still fails and nothing is exposed; only the error type is wrong.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The viewer key comes from token_urlsafe in the server-built launch url, so it is always ASCII. Only a hand-crafted malformed request could send a non-ASCII key, and it would still be refused, just with a different error. Normal use never hits this.",
     "file": "music_assistant/controllers/dashboard/controller.py",
     "line": 262
    },
    {
     "ids": [
-     "A4"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private _can_resolve_url_for_caller docstring has param and return lists, which the guidelines flag as a minor style point.",
-    "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 499
-   },
-   {
-    "ids": [
+     "A4",
      "A5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private _dashboard_route docstring gains another param line; this is a minor style point.",
+    "reason": "The private _can_resolve_url_for_caller and _dashboard_route docstrings have multi-line param and return lists. The guidelines flag this as a minor style point.",
     "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 550
+    "line": 505
    },
    {
     "ids": [
@@ -60,7 +51,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new module-level private helper sits above the public class, against the private-at-bottom convention. It is a minor style point.",
+    "reason": "The private module function _escape_for_fully sits above the public FullyKioskDashboards class. This is a minor ordering point.",
     "file": "music_assistant/providers/fully_kiosk/dashboard.py",
     "line": 30
    },
@@ -70,7 +61,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The get_viewer_preferences docstring explains the scope choice and viewer-user internals rather than what the caller needs. It is a minor style point.",
+    "reason": "The get_viewer_preferences docstring explains internals: the viewer user and why this scope was chosen. A caller doesn't need that. This is a minor docstring point.",
     "file": "music_assistant/controllers/dashboard/controller.py",
     "line": 247
    }
@@ -78,7 +69,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Should unload() also clear _last_report?",
+    "point": "Should _last_report also be cleared in the MilkDrop provider's unload()?",
     "raised_by": [
      "review-3921625958"
     ],
@@ -86,7 +77,7 @@
     "status": "open"
    },
    {
-    "point": "Should dashboard settings be per user or per dashboard device, given that Home Assistant automations can't pass user preferences?",
+    "point": "Should dashboard settings follow the casting user or be set per dashboard device, given that Home Assistant automations can't pass user preferences?",
     "raised_by": [
      "issue-7190926713"
     ],
@@ -94,6 +85,15 @@
      "issue-7806206731"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Test the cast flow on a real Chromecast with a display. So far it has only run in a browser receiver.",
+    "raised_by": [
+     "issue-7657369475",
+     "issue-7806206731"
+    ],
+    "settled_by": [],
+    "status": "open"
    },
    {
     "point": "Sync the new MilkDrop description into strings.json.",
@@ -104,14 +104,6 @@
      "review-4962509606"
     ],
     "status": "addressed"
-   },
-   {
-    "point": "Test the change on a real Chromecast with a display.",
-    "raised_by": [
-     "issue-7657369475"
-    ],
-    "settled_by": [],
-    "status": "open"
    }
   ],
   "hardware": {
@@ -120,7 +112,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @jozefKruszynski! This makes cast dashboards (Chromecast, Apple TV, Fully Kiosk) follow the casting user's Profile \u2192 Dashboards settings. It adds a waveform progress bar for Now Playing and separate MilkDrop switches for Now Playing and Party. A per-show secret viewer key keeps the caster's settings private, and active displays refresh when settings or plugins change.\n\nThis fresh review of the full PR found nothing new that needs to change. The key handling, the launch and restore paths and the provider wiring all hold up.\n\n**Requested changes**\n\nNo code changes needed. Two points already raised on this PR are still open. The test on a real Chromecast with a display is outstanding: so far the cast flow has only run in a browser receiver. @OzGav's `_last_report` thread also still waits for him to confirm, since that code is gone now. Once those are settled, a maintainer will take it from here.",
+  "review": "Thanks @jozefKruszynski! This makes cast dashboards on Chromecast, Apple TV and Fully Kiosk follow the casting user's Profile \u2192 Dashboards settings. It adds a waveform progress bar for Now Playing and separate MilkDrop switches for Now Playing and Party. A secret viewer key, made fresh for each show, keeps the caster's settings private, and active displays refresh when settings or plugins change.\n\nThe key handling, the launch and restore paths and the provider wiring all hold up. I found nothing that needs a code change.\n\n**Requested changes**\n\nNo code changes needed. Two points already raised on this PR are still open:\n\n- The test on a real Chromecast with a display. So far the cast flow has only run in a browser receiver.\n- OzGav's `_last_report` thread, which still needs his confirmation. That code is gone now.\n\nOnce those are settled, a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -136,9 +128,9 @@
     "draft": null
    }
   },
-  "summary": "No requested code changes: all findings are minor or were downgraded. A test on a real Chromecast with a display is still outstanding."
+  "summary": "No confirmed critical or problem findings: three findings were downgraded or rejected, and only minor style points remain. A test on a real Chromecast with a display and OzGav's `_last_report` thread are still open."
  },
- "request_id": "server-5928-issue-7808078999",
- "seconds": 90.12600928999996,
- "credits": 58.51742
+ "request_id": "server-5928-push-2e60f1e1c50d",
+ "seconds": 86.158120538,
+ "credits": 55.16572
 }
