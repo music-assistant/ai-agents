@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ea9bce3bc641ffb087e0fb77b1fc905e741b66c0",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the Deezer provider. Both callers of _get_artist_releases (get_author_audiobooks and get_artist_albums_page) use only the releases, the audiobook ids and the cursor, so not loading top tracks changes nothing they read.",
+   "file": "music_assistant/providers/deezer/media.py",
+   "line": 243
+  },
+  {
+   "fact": "get_artist_albums_page passes the cursor through unchanged, and the loop still stops at ARTIST_ALBUMS_LIMIT. A page still costs at most the same bounded number of throttled requests, now normally one.",
+   "file": "music_assistant/providers/deezer/media.py",
+   "line": 1073
+  },
+  {
+   "fact": "Other get_artist calls (_is_author_only, _is_favorite_author, get_artist) are unchanged and keep the library defaults.",
+   "file": "music_assistant/providers/deezer/media.py",
+   "line": 1084
+  }
+ ],
+ "unread": [],
+ "summary": "This small, provider-only change cuts an artist's release page from 4 requests to 1 and stops loading top tracks that aren't used. Both callers and the tests line up. I found nothing to flag.",
+ "request_id": "server-9077-push-ea9bce3bc641",
+ "seconds": 41.348884677,
+ "credits": 24.85232
+}
