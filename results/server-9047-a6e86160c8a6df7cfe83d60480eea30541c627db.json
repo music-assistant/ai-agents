@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a6e86160c8a6df7cfe83d60480eea30541c627db",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 313,
+   "explanation": "Discarding a draft resets its version counter, so an outdated view can have the same version as the replacement draft and silently overwrite newer changes. Preserve a monotonically increasing version across discards."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 594,
+   "explanation": "The worker marks a job failed or done before awaiting the final cloud refresh and reconciling the draft. Another client can queue a retry during that await, capturing already-appended tracks as new entries and uploading them twice; keep the job running until reconciliation finishes."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 656,
+   "explanation": "If a later append fails and the final cloud refresh also fails, this converts previously appended tracks into chapters without updating the cached tonie. The next `_sync_draft` drops those chapters as missing, and because their IDs are already in `known_ids`, a subsequent save can delete them from the cloud."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 546,
+   "explanation": "This comprehension walks an entire potentially large playlist without yielding to the event loop. Move the availability check into the existing cooperative loop in `add_to_draft`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
+   "line": 102,
+   "explanation": "The plugin implements the external service client inside the provider instead of using a dedicated async library as required by the demo plugin template. Extract the client into a versioned async dependency and declare it in the manifest."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/creative_tonie/test_provider.py",
+   "line": 161,
+   "explanation": "The save tests replace `_export_track` entirely, leaving the actual filesystem-only export boundary and FFmpeg tempo configuration untested. Add focused tests that exercise the real export method with mocked stream candidates and FFmpeg, including a mixed streaming/filesystem track and a track whose permitted mapping disappears before saving."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 688,
+   "explanation": "Several private methods, including `_save`, `_take_in_appended`, `_record_appended` and `_export_track`, have lengthy implementation-oriented docstrings or parameter lists. Keep private docstrings to one line and leave the detailed save algorithm in the README."
+  }
+ ],
+ "request_id": "server-9047-push-a6e86160c8a6",
+ "seconds": 26.817709401000016,
+ "credits": 49.78952
+}
