@@ -10,17 +10,17 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Queue ids are never minted while the switch is off (_mint_queue_ids is False), so _unsaved_queue_ids stays empty and every queue saves under its player id. Even with the switch on, it needs a failed config save, then a merge, then a crash before the purge. That isn't a plausible path in normal use.",
+    "reason": "`_unsaved_queue_ids` only gets an entry once queue ids are being created (line 558), and that switch (`_mint_queue_ids`, line 318) is hard-coded off. With it on, this still needs a failed config save, then a merge, then a crash before the purge. That isn't plausible in normal use.",
     "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 318
+    "line": 543
    },
    {
     "ids": [
      "A2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The precedence does differ from queue adoption, but only with the switch on (it is off), after a downgrade, and while the one-time Bluesound migration flag is still unset. With the switch off, queue_id_for returns the player id, so both lookups are the same key.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "With the switch off, `queue_id_for` returns the player id, so both lookups read the same snapshot. The one-time migration also sets its flag before any queue id can exist, so the downgrade case can't reach it.",
     "file": "music_assistant/controllers/config/playback_method_migration.py",
     "line": 195
    },
@@ -31,7 +31,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers, such as _adopt_stored_queue and _queue_state, have multiline docstrings with :param: lists, which the guidelines flag as minor.",
+    "reason": "The private helpers have docstrings of several lines with `:param:` lists, against the docstring style guideline.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 4190
    },
@@ -41,7 +41,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The has_data docstring describes internals ('Cheap probe...'). This is a minor style point.",
+    "reason": "The `has_data` docstring describes how it works inside rather than what a caller needs.",
     "file": "music_assistant/controllers/cache/controller.py",
     "line": 287
    }
@@ -50,22 +50,22 @@
    {
     "requirement": "Server: random queue ids inside, the link to the player is stored",
     "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/controller.py:530 (ensure_queue_id and _store_queue_id_link, behind the switch)"
+    "evidence": "music_assistant/controllers/player_queues/controller.py:543-560 (behind the off switch, as the PR describes)"
    },
    {
     "requirement": "Server: a saved queue and its settings move once to the queue's own id",
     "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/controller.py:4190 (_adopt_stored_queue, _adopt_queue_settings, _adopt_saved_queue)"
+    "evidence": "music_assistant/controllers/player_queues/controller.py:4190-4215 (_adopt_stored_queue), tests/controllers/player_queues/test_queue_id_binding.py"
    },
    {
     "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for",
     "status": "not-applicable",
-    "evidence": "The PR is part of backlog#668 and keeps the switch off, so the outside view is unchanged."
+    "evidence": "The PR is part of backlog#668 only and keeps the switch off, so outside ids don't change."
    },
    {
     "requirement": "Server: a test that no internal id leaves the server",
     "status": "not-applicable",
-    "evidence": "Already ticked on the backlog item; not part of this PR."
+    "evidence": "Already ticked on backlog#668. The `--distinct-queue-ids` test mode now runs on the real switch (tests/distinct_queue_ids.py)."
    }
   ],
   "human_points": [],
@@ -77,25 +77,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This lets a queue have an id of its own (`mq_` plus 16 hex characters). It stores the link between a player and its queue in the config and moves stored queue settings and saved queues once to the new id. It all sits behind a switch that stays off, so nothing changes for users yet. Removing or merging a player cleans up the link, and the cache can move entries in place. The crash-safe ordering is careful and well tested, and the queue and player lab run on this commit passed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This lets a queue have an id of its own (`mq_` plus 16 hex characters). It stores the link between a player and its queue in the config and moves stored queue settings and saved queues once to the new id. All of it sits behind a switch that stays off, so nothing changes for users yet. Removing or merging a player cleans up the link. The crash-safe ordering is careful and well tested, and the queue and player lab run on this commit passed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "network speaker or other playback device",
+   "device": "speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "no",
-    "items": [],
-    "covers": "Part of backlog#668: internal queue ids with a stored player link, and a one-time move of saved queues and settings, all behind a switch that stays off.",
+    "covers": "Part of backlog#668: queues can get their own ids with a stored player link and a one-time move of saved queues and settings, all behind a switch that stays off.",
     "draft": null
    }
   },
-  "summary": "Two findings don't apply while the queue-id switch stays off, and the rest are minor docstring points. The spec items this PR covers are met, and the lab run passed."
+  "summary": "No requested changes: two edge-case findings were rejected because the switch stays off, and only minor docstring style points remain. The spec items in scope are met."
  },
- "request_id": "server-9087-refresh-714c2f7447eb-2612172129",
- "seconds": 45.377718525999995,
- "credits": 27.50812
+ "request_id": "server-9087-refresh-714c2f7447eb-2612172142",
+ "seconds": 50.59021671800001,
+ "credits": 31.26378
 }
