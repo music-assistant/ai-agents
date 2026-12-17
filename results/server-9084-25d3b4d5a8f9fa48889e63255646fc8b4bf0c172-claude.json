@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "25d3b4d5a8f9fa48889e63255646fc8b4bf0c172",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only makes merge_recording_duplicates skip more candidates. The album caller uses the returned set only to skip tracks that were merged away, so a track kept apart is simply linked on its own later in the same loop.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1363
+  },
+  {
+   "fact": "The other callers, set_identifiers and metadata enrichment, ignore the return value, so a skipped merge leaves both tracks in place and breaks nothing.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1087
+  },
+  {
+   "fact": "track_versions_conflict wraps the existing _track_versions_conflict and _track_version, which compare_track_evidence already uses, so the merge and provider matching now treat recording-changing versions the same way.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 663
+  }
+ ],
+ "unread": [],
+ "summary": "The merge now skips a candidate whose version (live, acoustic, instrumental, remix and so on) conflicts with the track's. It reuses the existing compare helper and comes with an end-to-end test; no problems found.",
+ "request_id": "server-9084-issue-7810104536",
+ "seconds": 56.23328034000001,
+ "credits": 34.8355
+}
