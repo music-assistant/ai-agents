@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a9594bb5f924c5d141d7b45d075ec02488fa8d82",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "client_queue_id returns the id unchanged when no resolver is set, so every existing to_dict, to_raw and to_cache caller keeps its old output until the server sets CLIENT_QUEUE_ID_RESOLVER.",
+   "file": "music_assistant_models/queue_ids.py",
+   "line": 28
+  },
+  {
+   "fact": "PlayerQueueConfig's new __post_serialize__ calls super() first, so the base Config hook that drops password values still runs before queue_id is mapped.",
+   "file": "music_assistant_models/config_entries.py",
+   "line": 750
+  },
+  {
+   "fact": "Player.__post_serialize__ only adds the active_source mapping after the existing backward-compatibility aliases, and maps it only when it is not None, so a player with no source still serializes as before.",
+   "file": "music_assistant_models/player.py",
+   "line": 572
+  }
+ ],
+ "unread": [],
+ "summary": "Adds an optional resolver so a queue's own id can be shown to API clients as the id they know it by. Without a resolver, output is unchanged. Every serialized field that can name a queue now goes through it, and the tests cover both the case with a resolver and the case without one. The point raised earlier about PlayerQueueConfig is fixed.",
+ "request_id": "models-520-push-a9594bb5f924",
+ "seconds": 66.65168922600003,
+ "credits": 35.48872
+}
