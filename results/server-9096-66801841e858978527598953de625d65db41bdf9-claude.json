@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "66801841e858978527598953de625d65db41bdf9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/siriusxm/provider.py",
+   "line": 650,
+   "explanation": "The private helper `_remap_legacy_radio` has a multi-line docstring with a `:param:` list. The team guidelines ask for a one-line docstring on private methods.",
+   "fix": "Shorten it to one line, for example \"Point a library radio's legacy mapping at a current channel.\""
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/siriusxm/provider.py",
+   "line": 586,
+   "explanation": "The private `_migrate_legacy_radios` docstring runs to several lines and describes internals (\"Never raises\", how unmatched mappings are handled). Private-method docstrings should be one line.",
+   "fix": "Keep only the first line and move any needed detail into an inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only touches the SiriusXM provider and its tests. It calls the existing controller methods as documented: `add_provider_mappings` merges an item that already holds the new id into this one, so adding before removing keeps the library row.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1641
+  },
+  {
+   "fact": "Removing the legacy mapping cannot delete the radio. The new mapping is added first, and `remove_provider_mapping` only deletes the item when no mapping is left.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1822
+  }
+ ],
+ "unread": [],
+ "summary": "A contained, well-tested migration of library radios with old-style SiriusXM ids. It makes one catalog request per load and does not change shared code or schema numbers. Only two optional docstring-style points.",
+ "request_id": "server-9096-push-66801841e858",
+ "seconds": 59.621018784,
+ "credits": 35.15612
+}
