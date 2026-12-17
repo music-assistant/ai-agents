@@ -10,71 +10,75 @@
      "B1",
      "C1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The bridge reads its formats from the player it was built for. For a home theater set, that player is the Apple TV, and `renders_audio` is False for it, so `stream_pcm_formats` always returns 44.1 kHz/16-bit. The set's 24-bit HomePods therefore still get 16-bit in a Sendspin group. This is not a regression, since everything was 16-bit before, but it leaves the reported bug open for sets.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A home theater set has no 24-bit toggle and plays 16-bit natively too, so 16-bit through the bridge matches native play. The maintainer waived this on the PR and will make sets follow their Apple TV's 24-bit support in a separate PR.",
     "file": "music_assistant/providers/airplay/player.py",
     "line": 1314
    },
    {
     "ids": [
      "A2",
-     "C2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The same sample-size table already sits inline in stream_session.py:140. Letting that code reuse `cli_frame_size` would be tidier, but the two tables are identical and nothing breaks.",
+    "reason": "The new sample-size table repeats the one already in stream_session.py and announce.py. This PR doesn't touch those paths and their result is the same, so reusing cli_frame_size there would be a nice cleanup but isn't needed.",
     "file": "music_assistant/providers/airplay/helpers.py",
     "line": 46
    },
    {
     "ids": [
      "A3",
-     "C3",
-     "C4",
-     "C5"
+     "B3",
+     "B4",
+     "B5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private methods `_played_format`, its override and `_queue_silence` have multi-line docstrings with parameter lists. The guidelines treat this as a minor style point.",
+    "reason": "Private methods have multi-line docstrings with :param lists, which the review guidelines flag as minor style points.",
     "file": "music_assistant/providers/sendspin/bridge_role.py",
     "line": 434
    }
   ],
   "spec": [],
-  "human_points": [],
-  "hardware": {
-   "needed": true,
-   "evidence": []
-  },
-  "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! This lets the Sendspin bridge of an AirPlay player list the formats its speaker takes and play the format Sendspin picks for each session. A 24-bit speaker in a Sendspin group now gets 24-bit instead of a fixed 44.1 kHz/16-bit. It also moves the squeezelite format selection into a shared role, and the bridge's frame and silence math now follows the chosen format. The refactor is clean and well tested. One gap is left: home theater sets.\n\n**Requested changes**\n\n1. [PROBLEM] Home theater sets still get 16-bit in a Sendspin group. The bridge's formats come from `stream_pcm_formats` of the set's Apple TV (`music_assistant/providers/airplay/sendspin_bridge.py:277`). Because `renders_audio` is False for the Apple TV, it always returns 44.1 kHz/16-bit (`music_assistant/providers/airplay/player.py:1314`). The HomePods of a set with 24-bit on play 24-bit natively but stay at 16-bit in a Sendspin group. Base the bridge's format list on the set's audible speakers.\n\nThis is an AirPlay player provider change, so it still needs a test on real hardware.",
-  "inline": [
+  "human_points": [
    {
-    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
-    "line": 277,
-    "body": "[PROBLEM] For a home theater set, `airplay_player` is the Apple TV. Its `stream_pcm_formats` always returns 44.1 kHz/16-bit because `renders_audio` is False (player.py:1314). A set whose HomePods have 24-bit on stays at 16-bit in a Sendspin group. Build this list from the set's audible endpoints instead.",
-    "suggestion": null
+    "point": "Home theater sets still get 16-bit in a Sendspin group; build the bridge formats from the set's audible speakers.",
+    "raised_by": [
+     "review-4968720187"
+    ],
+    "settled_by": [
+     "review-4969431421"
+    ],
+    "status": "waived"
    }
   ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7823995968"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This lets the Sendspin bridge of an AirPlay speaker list the formats the speaker takes, then play the format Sendspin picks for each session. A speaker with 24-bit on now gets 24-bit in a Sendspin group too, not a fixed 44.1 kHz/16-bit. The squeezelite format selection moves into a shared role, and the bridge's frame and silence math now follows the chosen format. The change is clean and well tested, and the real-hardware run on an Apple TV 4K confirms 48 kHz/24-bit through the bridge.\n\nThe point about home theater sets was settled on the PR: sets play 16-bit natively as well, and that will be handled in a separate PR.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay 2 speaker with 24-bit playback",
+   "device": "AirPlay speaker with 24-bit playback",
    "bugfix": true,
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "no",
-    "items": [],
     "covers": "",
     "draft": null
    }
   },
-  "summary": "Clean fix for 24-bit AirPlay in Sendspin groups. One problem: home theater sets still get 16-bit because the bridge's formats come from the silent Apple TV."
+  "summary": "No changes needed. The home-theater-set point was waived by the maintainer, and only minor style points remain. A real-hardware test on an Apple TV 4K is confirmed."
  },
- "request_id": "server-9103-issue-7819758645",
- "seconds": 63.91055953900002,
- "credits": 44.26352
+ "request_id": "server-9103-issue-7823997854",
+ "seconds": 39.72516760500001,
+ "credits": 27.01192
 }
