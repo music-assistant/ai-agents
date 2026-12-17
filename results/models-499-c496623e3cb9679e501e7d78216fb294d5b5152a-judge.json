@@ -1,0 +1,78 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c496623e3cb9679e501e7d78216fb294d5b5152a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Room correction fields parse speakers into the existing DSP `AudioChannel`, whose `_missing_` returns `ALL`, not `unknown` (dsp.py:22-24). The description says every enum a field parses into has an `unknown` fallback, and this one doesn't. An older client would read a future speaker as `ALL`. In the channel-keyed dicts (`timing`, `early_sound`, `about_room.channels`), several unknown speakers would collapse into one key. That is the same failure the maintainer already fixed for the options.",
+    "file": "music_assistant_models/room_correction.py",
+    "line": 418
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`enum(\"unknown\")` returns the real UNKNOWN member, so the assertion does check that the fallback is `unknown`; a wrong fallback would fail it. Leaving `AudioChannel` out of the test only follows from the channel point and isn't a separate problem.",
+    "file": "tests/test_room_correction.py",
+    "line": 53
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Carry the design options as plain string names (`dict[str, bool]`, `list[str]`) so options an older client doesn't know keep their names and values.",
+    "raised_by": [
+     "pullreview-6387806798",
+     "review-4959433661"
+    ],
+    "settled_by": [
+     "review-4959785544"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! This adds the typed models for the room correction API, `room_correction_name` on `AudioDSPDetails` and three new event types. The changes to shared code only add things, so they're safe. The design options now travel as plain names, which fixes the earlier point, and the new test covers it. One more change to the API contract should be settled before the first release.\n\n**Requested changes**\n\n1. [PROBLEM] The speaker fields reuse the DSP `AudioChannel` (`music_assistant_models/room_correction.py:418`, and also `:441`, `:488`, `:521`, `:553`, `:580`, `:588`, `:599`). Its fallback is `ALL`, not `unknown` (`music_assistant_models/dsp.py:22`). An older client would read a speaker it doesn't know, such as a centre or surround speaker, as all speakers. In the dicts keyed by speaker (`timing`, `early_sound`, `about_room.channels`), several such speakers would collapse into one entry. This goes against the description's statement that every enum has an `unknown` fallback. Use plain `str` speaker names here, as you did for the options, or use a room correction speaker enum with an `unknown` member.",
+  "inline": [
+   {
+    "file": "music_assistant_models/room_correction.py",
+    "line": 418,
+    "body": "[PROBLEM] `AudioChannel` falls back to `ALL`, not `unknown` (`dsp.py:22`). An older client would read a future speaker as all speakers, and several of them would collapse into one key in `timing`, `early_sound` and `about_room.channels`. Plain `str` names, as for the options, or an enum with an `unknown` member would keep them apart.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     483
+    ],
+    "covers": "The models part of built-in room correction: typed session, result and profile models, the DSP room correction name and the events.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: room correction speakers parse into `AudioChannel`, which falls back to `ALL` instead of `unknown`. The earlier point on the design options is fixed."
+ },
+ "request_id": "models-499-issue-7801107628",
+ "seconds": 80.42857980099998,
+ "credits": 37.63786
+}
