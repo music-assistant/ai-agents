@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3734f4cb2aba555fdf9b1d45e69cac9ba6d6c463",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only code change is in the Sonos provider. `_stream_url_player_id` is used only by `_flow_item_media` and `_player_media_for_speaker`. The cloud queue URL and the check in cloud_queue.py on the path id still use `group_queue_id`, so the loaded cloud queue is still found under the same id.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 2562
+  },
+  {
+   "fact": "`player_id_for` returns any id it doesn't know unchanged. While a queue still has its player's id, the stream URLs are exactly what they were before.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 528
+  },
+  {
+   "fact": "`resolve_stream_url` sends its first argument through `get_output_protocol`, which expects a player or protocol id. Passing the group's player id there now matches what the streams README describes.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 764
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The stream links of a sync group led by a Sonos speaker now name the group's player, the cloud queue keeps the queue's id, and nothing changes while the two ids are still the same. The new test covers a queue with an id of its own, and no schema constants changed.",
+ "request_id": "server-9099-issue-7824016427",
+ "seconds": 57.678761318000014,
+ "credits": 33.91668
+}
