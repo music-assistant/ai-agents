@@ -62,9 +62,8 @@ HARDWARE = {"needed", "evidence"}
 INLINE = {"file", "line", "body", "suggestion"}
 CANDIDATE = {"comment", "name", "description", "strength", "body", "why", "reason"}
 TRIAGE = {"author_says_untested", "device", "bugfix", "breaking", "held", "board"}
-BOARD = {"fit", "items", "covers", "draft"}
+BOARD = {"covers", "draft"}
 DRAFT = {"title", "body", "labels"}
-BOARD_FITS = ("existing", "new", "unsure", "no")
 DEVICE_LIMIT = 80
 COVERS_LIMIT = 300
 # The legs' names, as words; a repository's CLAUDE.md, and a path with a name as one of its folders, may be named
@@ -310,8 +309,7 @@ def _triage(triage):
             and all(isinstance(triage[key], bool) for key in ("author_says_untested", "bugfix", "breaking", "held")) and _within(triage["device"], DEVICE_LIMIT)):
         return False
     board = triage["board"]
-    if not (isinstance(board, dict) and set(board) == BOARD and isinstance(board["fit"], str) and board["fit"] in BOARD_FITS
-            and isinstance(board["items"], list) and all(type(item) is int for item in board["items"]) and _within(board["covers"], COVERS_LIMIT)):
+    if not (isinstance(board, dict) and set(board) == BOARD and _within(board["covers"], COVERS_LIMIT)):
         return False
     draft = board["draft"]
     return draft is None or (isinstance(draft, dict) and set(draft) == DRAFT and _said(draft["title"], JUDGE_TEXT) and _said(draft["body"], JUDGE_TEXT)

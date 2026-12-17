@@ -477,7 +477,7 @@ def judged_with(gh, number=1, head=H, **answer):
 
 
 def board(**over):
-    return {"fit": "no", "items": [], "covers": "", "draft": None, **over}
+    return {"covers": "", "draft": None, **over}
 
 
 def triaged(**over):

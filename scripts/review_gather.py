@@ -93,10 +93,11 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
     put(box, "memory.md", rg.public("memory.md"))
     commits = rg.again(lambda: list(pr.paged(f"repos/{pr.ORG}/{repo}/pulls/{number}/commits", token)))
     put(box, "spec.md", spec(backlog_links(pull, talk["issue"] + talk["review"] + talk["reviews"], commits, team), team, token))
-    if text := backlog(token):
-        put(box, "backlog.md", text)
     if request_text := board_request(triage, repo, number, token):
         put(box, "board-request.md", request_text)
+        # The draft of the requested item is written the way the open ones are
+        if text := backlog(token):
+            put(box, "backlog.md", text)
     standards, corpus = sage(token)
     put(box, "standards.md", standards)
     put(box, "review-corpus.jsonl", corpus)
