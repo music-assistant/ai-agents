@@ -1,0 +1,78 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7207ca7f51cf232a7983bd8e6637082ad61cc033",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Correct that every Soloist FATAL_ERROR is sent with provider_wide=True, so the provider unloads and _give_up_daemon never runs for Soloist. That leaves given_up_players always empty under Soloist. The field is harmless dead output in a diagnostics report, not broken behaviour, so this is a KISS clean-up rather than a critical.",
+    "file": "music_assistant/providers/spotify_connect/provider.py",
+    "line": 1380
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "_device_active is not reset on spawn the way _logged_in and _last_status are, so after an exit the report can show a stale active_device. It sits next to running: false, so the reader can still tell, and it only affects diagnostics. Resetting it would also change the existing became_active logic, so it isn't a trivial fix.",
+    "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
+    "line": 255
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_on_player_event also clears _failed_player_ids when the player comes back, so the comment saying given-up daemons stay stopped until the provider reloads is incomplete.",
+    "file": "music_assistant/providers/spotify_connect/provider.py",
+    "line": 735
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Planned respawns should not record their forced exit code in last_exit_codes.",
+    "raised_by": [
+     "pullreview-6399781660"
+    ],
+    "settled_by": [
+     "issue-7820400916"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! When the Spotify Connect plugin uses Soloist, this adds a diagnostics section: the installed build and, for each player's engine, whether it runs, its restarts, its last exit codes, its sign-in state, the active device, its last status and the engine messages we recognise. The shared engine-message constants move to the Soloist runtime with the same values, so the Spotify music provider behaves the same. The earlier point is fixed: planned respawns and intentional stops no longer record exit codes, and a test covers this. Overall it is clean and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Diagnostics for the Spotify Connect Soloist engines are added cleanly. The earlier exit-code point is fixed, and only minor notes remain."
+ },
+ "request_id": "server-9102-push-7207ca7f51cf",
+ "seconds": 53.449200926,
+ "credits": 34.33408
+}
