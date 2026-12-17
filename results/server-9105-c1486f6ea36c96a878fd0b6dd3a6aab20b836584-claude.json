@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c1486f6ea36c96a878fd0b6dd3a6aab20b836584",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `MusicProvider.on_track_identified` hook does nothing by default. Every music provider except Local files keeps its old behavior.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1278
+  },
+  {
+   "fact": "`_parse_response` now returns the whole recording instead of its id. Its only caller in the code reads `chosen_recording[\"id\"]`, and the tests that unpack it were changed to match.",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 524
+  },
+  {
+   "fact": "In `audio_analysis.py` the PR only adds the new `IdentifiedArtist` and `TrackIdentification` dataclasses. No existing model changes.",
+   "file": "music_assistant/models/audio_analysis.py",
+   "line": 246
+  },
+  {
+   "fact": "Only local files that can be read are checked for a missing title tag. Every other track counts as having one, so streaming tracks still have to pass the title check.",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 600
+  },
+  {
+   "fact": "The no-match cooldown method was renamed. Its only caller is `_start_analysis`, which now uses the returned data.",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 391
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The PR doesn't touch any schema constant, the new provider hook does nothing by default, and the fix for the earlier title-tag point (checking `_has_title_tag` before matching by sound) is still in place.",
+ "request_id": "server-9105-issue-7822274475",
+ "seconds": 61.19602510599998,
+ "credits": 47.87378
+}
