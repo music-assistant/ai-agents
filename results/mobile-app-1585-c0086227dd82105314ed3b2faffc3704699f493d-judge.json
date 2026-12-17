@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c0086227dd82105314ed3b2faffc3704699f493d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "A2",
+     "B1",
+     "C2",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The test stabilisation changes (TestViewModels cleanup, longer reconnect timeout) are small and only touch tests. assertPlayer keeps its old 1,000 ms default, so other callers behave as before. Bundling them with a crash fix is a style choice, not a defect.",
+    "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/TestViewModels.kt",
+    "line": 14
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "No test harness exists for MainMediaPlaybackService, and Robolectric doesn't throw ForegroundServiceStartNotAllowedException, so a unit test couldn't reproduce the race. The guard is a simple flag checked under the same lock as stopForeground.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MainMediaPlaybackService.kt",
+    "line": 259
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Confirm the change was tested on a real Android phone with Android Auto.",
+    "raised_by": [
+     "issue-7792718536"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! Every stop path of `MainMediaPlaybackService` now goes through one `stopService()` helper. It sets a flag under the same lock that `postNotification` checks, so a late notification repost between `stopForeground` and `onDestroy` can no longer call `startForeground` from the background. That repost caused the crash in #1584. The PR also makes a few flaky tests more stable. The fix is small and the locking covers the race.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here. It still needs a test on a real Android phone, connecting and disconnecting Android Auto.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone with Android Auto",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A focused fix for the foreground-service crash after a car disconnects. There are no blocking findings, but it still needs a test on real hardware."
+ },
+ "request_id": "mobile-app-1585-push-c0086227dd82",
+ "seconds": 32.920957375,
+ "credits": 27.61176
+}
