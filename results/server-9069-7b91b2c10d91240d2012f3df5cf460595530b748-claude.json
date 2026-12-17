@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7b91b2c10d91240d2012f3df5cf460595530b748",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 357,
+   "explanation": "While the 10-minute retry wait after a 429 lock-out is running, every request raises `invalid_credentials`, so the user is told the username or password is wrong when TeddyCloud has only locked the address out.",
+   "fix": "Remember which error caused the wait and raise `login_rate_limited` again while it lasts."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 330,
+   "explanation": "The private methods `_request` and `_login` have multi-line docstrings with `:param:` lists. The team guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the TeddyCloud provider's behavior changes. The shared files only gain new translation keys, and the reused CONF_USERNAME and CONF_PASSWORD constants are unchanged.",
+   "file": "music_assistant/constants.py",
+   "line": 163
+  },
+  {
+   "fact": "resolve_image may now return bytes. The caller in images.py already accepts bytes and returns them as the image data.",
+   "file": "music_assistant/helpers/images.py",
+   "line": 537
+  },
+  {
+   "fact": "The bearer token passed to ffmpeg through -headers is masked in the logs, because -headers is one of the masked options.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 43
+  }
+ ],
+ "unread": [],
+ "summary": "The TeddyCloud login is cleanly limited to this provider and well tested. There are two minor points: the error message during a lock-out wait, and private-method docstring style.",
+ "request_id": "server-9069-push-7b91b2c10d91",
+ "seconds": 123.314551344,
+ "credits": 58.10532
+}
