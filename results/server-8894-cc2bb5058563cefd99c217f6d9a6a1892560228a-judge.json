@@ -6,89 +6,71 @@
   "decisions": [
    {
     "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "An earlier review on this PR asked for this: when the feed moves to another origin, retry it once with the login. That fix was confirmed at 690fe45 and this code hasn't changed since. The redirect also comes from the feed host the user configured.",
-    "file": "music_assistant/helpers/podcast_parsers.py",
-    "line": 163
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Sending the login only to the episode host that asks for it is the design accepted in earlier reviews on this PR. The enclosure URLs come from the feed the user chose and logged in to, and the login is dropped once a redirect leaves that origin.",
-    "file": "music_assistant/helpers/podcast_parsers.py",
-    "line": 318
-   },
-   {
-    "ids": [
-     "C3"
+     "B1",
+     "B2"
     ],
     "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This only happens if the user types a new feed URL on another host, keeps the username and leaves the password blank. The user chose that host, and the stored password is only sent when the host asks for Basic auth. That is a small edge case, not a security bug.",
-    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
-    "line": 62
-   },
-   {
-    "ids": [
-     "C4"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "On reconfigure, a URL with an embedded password behaves exactly as every feed did before this PR. The check exists so legacy feeds keep their IDs. Limiting it to an unchanged URL would be tidier, but nothing breaks.",
-    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
-    "line": 82
-   },
-   {
-    "ids": [
-     "C5"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "If the URL returns 403, 404 or 429, the stream reader just fails on the same request. Only the error path and its message change, and playback doesn't break any further.",
-    "file": "music_assistant/helpers/podcast_parsers.py",
-    "line": 330
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The retry loop with the requeue and flag is a bit harder to follow, but it is short, has tests and was the requested fix. This is a style point only.",
+    "severity": "problem",
+    "reason": "Confirmed: after a cross-origin feed redirect, or when any episode host sends a Basic challenge, the login goes out with no list of trusted hosts, and an HTTPS-to-HTTP redirect is not blocked. Only a host the feed itself points at can trigger it, so it is a problem rather than critical. A maintainer already raised it.",
     "file": "music_assistant/helpers/podcast_parsers.py",
     "line": 160
    },
    {
     "ids": [
-     "C6"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method `_get_stream_source` has a docstring longer than one line, which the review guidelines flag as minor.",
-    "file": "music_assistant/providers/podcastfeed/__init__.py",
-    "line": 313
+    "reason": "Putting the headers back on the queue and keeping a one-time redirect flag mixes the login handling into the user-agent fallback. A maintainer already asked to separate them.",
+    "file": "music_assistant/helpers/podcast_parsers.py",
+    "line": 163
    },
    {
     "ids": [
-     "C7"
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A blank password keeps the stored one even when the URL changes. Only the user can change the URL, and the username field is shown filled in, so the risk is low.",
+    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+    "line": 62
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A reconfigure skips the password-in-URL check. Before this PR, putting the login in the URL was the only option, so this doesn't make the old behaviour worse.",
+    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+    "line": 82
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A 403, 404 or 429 is returned as playable, so the stream reader requests it once more and fails with a less clear error. Nothing worse happens.",
+    "file": "music_assistant/helpers/podcast_parsers.py",
+    "line": 320
+   },
+   {
+    "ids": [
+     "B6",
+     "B7"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers `_apply_submitted_values` and `_validate_setup_data` have docstrings with parameter lists, which the review guidelines flag as minor.",
-    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
-    "line": 52
+    "reason": "The docstrings of the private helpers run over several lines and list parameters, which the team's style guide flags.",
+    "file": "music_assistant/providers/podcastfeed/__init__.py",
+    "line": 313
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The `refresh_cached_podcast` call added by #8962 in `get_podcast` must pass `authorization=self.feed_authorization`.",
+    "point": "The refresh_cached_podcast call added by #8962 also needs authorization=self.feed_authorization.",
     "raised_by": [
      "issue-7679160156"
     ],
@@ -96,8 +78,41 @@
     "status": "open"
    },
    {
-    "point": "Wrap episode URLs in `encoded_request_url` so percent-escapes are kept.",
+    "point": "Move resolve_login_protected_stream_url and its constants into providers/podcastfeed/helpers.py.",
     "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Separate the login and redirect handling from the user-agent fallback in get_podcastparser_dict.",
+    "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Be explicit about which hosts may receive the credentials; a Basic challenge alone should not mean trust.",
+    "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Changing or removing credentials should force a fresh feed retrieval, so a cached feed can't let a reconfigure succeed with wrong credentials.",
+    "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Wrap episode URLs in encoded_request_url so percent-escapes are kept.",
+    "raised_by": [
+     "pullreview-6291614414",
      "review-4882048149"
     ],
     "settled_by": [
@@ -106,8 +121,9 @@
     "status": "addressed"
    },
    {
-    "point": "A feed redirected to another origin loses the login and reports a 401 as a wrong login.",
+    "point": "Don't report a 401 after a feed redirect that drops the login as a wrong login.",
     "raised_by": [
+     "pullreview-6292658967",
      "review-4882895359"
     ],
     "settled_by": [
@@ -116,8 +132,9 @@
     "status": "addressed"
    },
    {
-    "point": "Keep sending the login on same-origin episode redirects, and add a test.",
+    "point": "Keep sending the login on episode redirects that stay on the same origin.",
     "raised_by": [
+     "pullreview-6292658967",
      "review-4882895368"
     ],
     "settled_by": [
@@ -131,8 +148,8 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @OzGav! This adds an optional username and password to the Podcast RSS feed provider. They're collected in the setup flow and sent as Basic auth when the feed is fetched. When an episode plays, the login goes only to the host that asks for it. Feed refreshes, including the one added with #8962, go through `_refresh_feed` and send the login. The other podcast providers that share these helpers behave as before, and the new behaviour has good tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "verdict": "not-ready-yet",
+  "review": "Thanks @OzGav! This adds an optional username and password to the Podcast RSS feed provider. They are collected in the setup flow and sent as Basic auth for the feed, its refreshes and login-protected episodes. Other podcast providers that share these helpers behave as before. The earlier requested changes are still fixed and have tests.\n\nThe points @MarvinSchenkel raised in his comment are still open: where the stream resolver lives, separating the login handling from the user-agent fallback, an explicit list of hosts that may receive the credentials, and a fresh feed retrieval when the credentials change. They cover what still needs work, including the risk of sending the login to hosts that were never configured.\n\n**Requested changes**\n\nNothing beyond the open points above. A maintainer will take it from here once they are handled.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -148,9 +165,9 @@
     "draft": null
    }
   },
-  "summary": "The PR adds an optional login to the Podcast RSS feed provider. No critical issues or problems remain, only minor points, and the maintainer's heads-up about #8962 is fixed in code but not yet confirmed by that maintainer."
+  "summary": "This adds an optional feed login to the Podcast RSS provider. A maintainer's requested changes are still open, including which hosts may receive the credentials, so the PR is not ready yet."
  },
- "request_id": "server-8894-refresh-cc2bb5058563-2612132307",
- "seconds": 58.17446013999995,
- "credits": 30.08426
+ "request_id": "server-8894-refresh-cc2bb5058563-2612170833",
+ "seconds": 49.874887903000015,
+ "credits": 31.75016
 }
