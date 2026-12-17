@@ -10,17 +10,17 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The autostart queue is mapped back to its player id several times in one branch. Doing it once would read better, but behaviour is the same.",
+    "reason": "The branch calls player_id_for(autostart_queue_id) three times (and maps the owner once through queue_id_for). Working the id out once would read better, but it is optional because the helper only returns its argument.",
     "file": "music_assistant/providers/sendspin/sources.py",
     "line": 292
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "`_universal_group_protocol` and the streams controller lookups still pass `source_id` to `get_player`. Both helpers return their argument unchanged, so nothing breaks now. These places belong to the core step of backlog #667, which is a separate PR in this series, and the earlier review already mentioned them.",
+    "reason": "It's true that _universal_group_protocol and the shared-stream lookups in the streams controller still pass source_id straight to get_player. That code belongs to the core step of backlog #667, which this PR leaves to another part of the series. player_id_for returns its argument unchanged, so nothing breaks now. The earlier review already noted this without asking for a change.",
     "file": "music_assistant/models/player_protocol.py",
     "line": 2238
    }
@@ -28,38 +28,49 @@
   "spec": [
    {
     "requirement": "Server: the link between a queue and its player",
-    "status": "not-applicable",
-    "evidence": "Done in #9063; the helpers are at music_assistant/controllers/player_queues/controller.py:475-496"
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/controller.py:475"
    },
    {
     "requirement": "Server: the queue controller, the players and the streams go through it",
     "status": "not-applicable",
-    "evidence": "The PR says it is the third of four PRs and covers the providers step only; the streams controller is unchanged here"
+    "evidence": "The PR is the providers step of a four-part series; the core step is a separate PR."
    },
    {
     "requirement": "Server: the providers go through it",
     "status": "met",
-    "evidence": "22 providers now use queue_id_for/player_id_for, e.g. music_assistant/providers/sendspin/sources.py:282; the test stand-ins in tests/common.py get the same link"
+    "evidence": "music_assistant/providers/sendspin/sources.py:282; 22 providers changed in pr.diff"
    },
    {
     "requirement": "Server: a test run with different ids that finds missed places",
     "status": "not-applicable",
-    "evidence": "Out of scope for this PR (later step of the series)"
+    "evidence": "Left to a later PR in the series; the PR says no assertion changed."
    },
    {
     "requirement": "No change in behaviour",
     "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/controller.py:485 and :496 return their argument unchanged; no test assertion changed"
+    "evidence": "music_assistant/controllers/player_queues/controller.py:485 and :496 return their argument unchanged"
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Test the change on a real Sonos, WiiM or Bluesound speaker before merge.",
+    "raised_by": [
+     "issue-7796031971"
+    ],
+    "settled_by": [
+     "issue-7796052114"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR makes 22 providers and the shared playback session use `queue_id_for` and `player_id_for` wherever they go from a player to its queue or back. It is the providers step of backlog #667. Both helpers still return the id they're given, so behaviour doesn't change. The test stand-ins get the same link, and no assertion changed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. This changes player providers and hasn't been run on real speakers yet. Sonos, WiiM and Bluesound are among the providers the lab can't cover.",
+  "review": "Thanks @marcelveldt! This sends 22 providers and the shared playback session through `queue_id_for` and `player_id_for` wherever they go from a player to its queue or back. This is the providers step of backlog #667. Both helpers still return the id they are given, so behaviour stays the same, and the test stand-ins get the same link.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Player providers change here, and so far it has only run on virtual players. A run on real speakers for the providers the lab can't cover is still open.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -71,13 +82,13 @@
    "board": {
     "fit": "no",
     "items": [],
-    "covers": "Covers the providers step of backlog #667. The core step and the test run with different ids come in other PRs.",
+    "covers": "Covers the providers step of backlog #667; the core step and the test run with different ids follow in other PRs.",
     "draft": null
    }
   },
-  "summary": "This refactor has no requested changes, only two minor points, and it meets the providers step of backlog #667. A test on real speakers is still needed, and the author says it hasn't been run on any yet."
+  "summary": "No requested changes: the two minor findings are optional. A test on real hardware is still needed and unconfirmed."
  },
- "request_id": "server-9066-issue-7796052114",
- "seconds": 44.979524850999994,
- "credits": 25.35076
+ "request_id": "server-9066-refresh-1f2f86374554-2612170542",
+ "seconds": 55.905558586,
+ "credits": 34.10338
 }
