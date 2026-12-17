@@ -1,0 +1,157 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "89315f0c372da888e8f2722bbf0d957d6139cead",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "When a saved provider playlist leaves the library, `_source_library_playlist` raises UnsupportedFeaturedException (source_evaluator.py:201). `_for_current_user` doesn't catch it, so listing, reading and updating smart playlists all fail for a signed-in user. `_evaluate_sources` (source_evaluator.py:127) doesn't catch it either, so playback fails too.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 862
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "A deleted library track, album or playlist raises MediaNotFoundError in `_for_current_user`, so the save treats it as hidden and puts it back. The user can't remove it or turn on ordered playback. Playback still skips it with a warning, so nothing breaks outright.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 480
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The visibility check on mode switch exists to stop a user validating a hidden dynamic playlist for someone else. Tracks and albums carry no such risk, and evaluation already skips unavailable sources with a warning.",
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 127
+   },
+   {
+    "ids": [
+     "A4",
+     "B2",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`generate_playlist` sets `rules.limit = count`, but with preserve_source_order on, `_evaluate_rules` returns every match without applying the limit. The static playlist ignores the count the caller asked for. It doesn't crash anything, so this is a problem rather than a critical.",
+    "file": "music_assistant/providers/smart_playlist/evaluator.py",
+    "line": 64
+   },
+   {
+    "ids": [
+     "A5",
+     "B1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The filter loop and the dedupe loop at line 370 run over the whole source pool, which can be a full folder tree or a long playlist, and never suspend. The AGENTS.md event-loop section makes that a problem.",
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 353
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Grouping and sorting run in memory over a few thousand tracks against only a handful of folder paths. That is milliseconds of work, so offloading it to a thread is optional.",
+    "file": "music_assistant/providers/smart_playlist/folder_sources.py",
+    "line": 24
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This docstring was moved unchanged from the old `__init__.py`; it isn't new in this PR.",
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 391
+   },
+   {
+    "ids": [
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "About 1,500 lines of provider code and 2,600 lines of tests move into new modules in the same 12k-line PR as the feature. That hides the behaviour changes and makes it hard to see whether any test was dropped.",
+    "file": "music_assistant/providers/smart_playlist/__init__.py",
+    "line": 1
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "These are local library lookups, not calls to a music service. There are only a few smart playlists, each with a few sources, so the extra queries are small.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 851
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! This adds a smart playlist mode that builds from selected tracks, albums, saved playlists and folders. It also adds an optional ordered-playback setting that keeps each album or playlist in its order. Along the way it splits the provider into several modules and moves the tests. The feature is well thought through, but one bug can break the whole smart playlist listing, and a few other points need attention.\n\n**Requested changes**\n\n1. [CRITICAL] A saved provider playlist that has since left the library makes `_source_library_playlist` raise `UnsupportedFeaturedException`. Neither `_for_current_user` (`music_assistant/providers/smart_playlist/provider.py:862`) nor `_evaluate_sources` (`source_evaluator.py:127`) catches it. Listing, reading and editing smart playlists then fail for that user, and the playlist won't play.\n2. [PROBLEM] A deleted library track, album or playlist counts as a hidden source, so every save puts it back (`provider.py:480`). The user can't remove the stale source and can't turn on ordered playback.\n3. [PROBLEM] With ordered playback on, `_evaluate_rules` returns every match and ignores `rules.limit` (`evaluator.py:64`). `generate_playlist` therefore ignores its `count` and can create a static playlist with thousands of tracks. Apply the count when generating, or reject it in that mode.\n4. [PROBLEM] The filter loop (`source_evaluator.py:353`) and the dedupe loop (line 370) run over the whole source pool without suspending. A large folder or a long playlist can block the event loop and make playback stutter. Add `await asyncio.sleep(0)` per item, as the event-loop section of AGENTS.md requires.\n5. [PROBLEM] The module split and test moves come in the same PR as the feature, which makes the behaviour changes hard to review and hides whether any test was dropped. Please consider moving the pure refactor into its own PR first.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 862,
+    "body": "[CRITICAL] `_source_library_playlist` raises `UnsupportedFeaturedException` when a saved provider playlist is no longer in the library. That exception escapes here, so listing, reading and editing all smart playlists fail for this user. Catch it here, and in `_evaluate_sources` (`source_evaluator.py:127`).",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 480,
+    "body": "[PROBLEM] A source that was deleted from the library lands in `hidden_sources` too and is put back on every save. The user can't remove it or turn on ordered playback. Only keep sources that still exist but are hidden from this user.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/smart_playlist/evaluator.py",
+    "line": 64,
+    "body": "[PROBLEM] This return skips `rules.limit`, so `generate_playlist(count=...)` ignores the count in this mode and can create a very large static playlist.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 353,
+    "body": "[PROBLEM] This loop and the dedupe loop at line 370 never suspend, and the pool can be a whole folder tree. Add `await asyncio.sleep(0)` per item.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical bug: a saved provider playlist that has left the library breaks the smart playlist listing and that playlist's playback. There are also problems with stale sources being restored on save, the ignored generate count, event-loop blocking and the mixed-in refactor."
+ },
+ "request_id": "server-8261-push-89315f0c372d",
+ "seconds": 206.92864568699997,
+ "credits": 91.22158
+}
