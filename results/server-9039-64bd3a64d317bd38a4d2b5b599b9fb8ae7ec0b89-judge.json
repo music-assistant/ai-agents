@@ -6,23 +6,41 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "B2"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Every decorated API call, image fetch and lyrics lookup now writes a DEBUG line. That only shows when debug logging is on for this provider. It is noisy but harmless, and no rule in the shared memory requires the verbose level.",
+    "reason": "Every decorated API call now writes a DEBUG timing/result line; noisy under debug logging but harmless, and verbose level would be nicer.",
     "file": "music_assistant/providers/zvuk_music/api_client.py",
     "line": 114
    },
    {
     "ids": [
-     "C1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Per-image and per-track lyrics debug lines add log volume during browsing; optional cleanup.",
+    "file": "music_assistant/providers/zvuk_music/provider.py",
+    "line": 670
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The token is sent as a header, not in the URL; Zvuk image query strings carry no secrets, and the previous code logged the full image URL anyway. Only a small hardening.",
+    "file": "music_assistant/providers/zvuk_music/provider.py",
+    "line": 686
+   },
+   {
+    "ids": [
      "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The token goes in a header, not the URL, so no credential reaches the log. resolve_image doesn't call raise_for_status, so ClientResponseError, whose text includes the URL, isn't raised there. The decorator already logged raw library exceptions at ERROR level before this PR. The leftover risk is limited to URL details in debug or error lines.",
+    "reason": "Auth travels in headers; the request wrapper already logged the same library exceptions at error level before this PR, so this adds no new exposure in normal use.",
     "file": "music_assistant/providers/zvuk_music/api_client.py",
     "line": 171
    },
@@ -32,31 +50,27 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "len(streams) counts stream records, not quality options, so the label is slightly misleading. It only affects a debug line.",
+    "reason": "len(streams) counts stream records, not quality options; only the debug label is misleading.",
     "file": "music_assistant/providers/zvuk_music/provider.py",
-    "line": 892
+    "line": 895
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "BotDetectedError was logged at ERROR in the request wrapper before raising, so callers that handle it got an ERROR line per track or row.",
+    "point": "BotDetectedError was logged at ERROR in the request wrapper even for callers that handle it.",
     "raised_by": [
      "pullreview-6371255745"
     ],
-    "settled_by": [
-     "issue-7771314979"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "API client logging went to the module logger, not the provider's own logger.",
+    "point": "API client logging used the module logger instead of the provider's logger.",
     "raised_by": [
      "pullreview-6372482674"
     ],
-    "settled_by": [
-     "issue-7774443509"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -66,7 +80,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @trudenboy! This moves the Zvuk Music provider to v1.8.17. It bumps `zvuk-music[async]` to 0.6.6 to avoid ServicePipe HTTP 418 responses and maps `BotDetectedError` in `connect()` to `ProviderUnavailableError`. It also routes the API client's logs through the provider's own logger and adds debug logging with tests for the redaction. Both earlier points, the ERROR lines on bot detection and the module logger, are fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @trudenboy! This moves the Zvuk Music provider to v1.8.17. It bumps `zvuk-music[async]` to 0.6.6 to avoid ServicePipe HTTP 418 responses, maps `BotDetectedError` during `connect()` to `ProviderUnavailableError`, sends the API client's logs through the provider's own logger and adds debug logging across the provider, with tests for the redaction. The earlier points are still fixed, and nothing blocking is left.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -82,9 +96,9 @@
     "draft": null
    }
   },
-  "summary": "A Zvuk Music bug fix and logging update with only minor points left. Both earlier requested changes are fixed, and no test on real hardware is needed."
+  "summary": "Zvuk Music provider update with an HTTP 418 fix and safe debug logging; only minor logging remarks, no requested changes."
  },
- "request_id": "server-9039-push-64bd3a64d317",
- "seconds": 58.22242141999999,
- "credits": 34.3291
+ "request_id": "server-9039-refresh-64bd3a64d317-2612171134",
+ "seconds": 49.56987330999999,
+ "credits": 36.54946
 }
