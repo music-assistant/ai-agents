@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e42c9cc864b2355e97bec868fd307f2c0352ab9d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 2358,
+   "explanation": "The `_pauses_in_place` docstring still says the live HLS case is only \"a track that has no length to declare\". With this change it covers any non-radio item, including sound effects, so the docstring is now slightly out of date.",
+   "fix": "Change it to \"an item other than a radio station that has no length to declare\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only a radio station gets a windowed live HLS stream for a queue item. Every other queued item, a sound effect included, gets an EVENT playlist that waits for its player, so `pauses_in_place` returning True for them matches how the stream really behaves.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2739
+  },
+  {
+   "fact": "A live source never plays from a queue: a stored one is marked unavailable. So no longer excluding AUDIO_SOURCE in `pauses_in_place` doesn't reach any queued item.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 298
+  },
+  {
+   "fact": "The only production caller is the Sonos provider. It now pauses instead of stopping, and stops reloading on repeat requests, but only for non-radio items that go out as live HLS. This is the intended fix, and its radio/live-source paths are still guarded separately.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 2811
+  }
+ ],
+ "unread": [],
+ "summary": "A small, correct fix: any non-radio queue item sent as a live HLS stream (an EVENT playlist that waits for its player) now counts as one the player resumes by itself, and a test covers it. The only point is an optional, slightly outdated docstring in the Sonos provider.",
+ "request_id": "server-9116-issue-7824921582",
+ "seconds": 98.48533784799997,
+ "credits": 49.2415
+}
