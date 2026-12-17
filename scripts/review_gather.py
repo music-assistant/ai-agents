@@ -72,6 +72,8 @@ CHECKLIST = re.compile(r"\s*- \[[ xX]\]")
 NEW_PROVIDER = re.compile(r"music_assistant/providers/([a-z0-9][a-z0-9_]*)/manifest\.json")
 REQUEST_LINK = re.compile(r"https://github\.com/(?:orgs/music-assistant|music-assistant/([\w.-]+))/(discussions|issues)/([1-9][0-9]*)", re.A)
 ORG_DISCUSSIONS = "support"  # the repository that holds the organisation's discussions
+# The public repositories requests live in. The description is the author's to write, and the token reads private repositories too.
+REQUEST_REPOS = ("support", "backlog")
 DISCUSSION = """query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){discussion(number:$n){
   author{login} createdAt upvoteCount reactions{totalCount}
   comments(first:100){totalCount nodes{author{login} replies(first:50){nodes{author{login}}}}}}}}"""
@@ -180,7 +182,7 @@ def new_providers(files):
 
 def placement(pull, domains, token):
     """placement.md: what tells whether a new provider belongs in the server: who opened it, and the requests it links with who
-    asked and how many others joined in. Whatever can't be read is said so; nothing here fails the review."""
+    asked and how many others joined in. Only links into REQUEST_REPOS are read. Whatever can't be read is said so; nothing here fails the review."""
     author, opened = rg.login_of(pull.get("user")), pull["created_at"]
     lines = ["# A new provider", "", f"The PR adds {', '.join(f'`{d}`' for d in domains)}. @{author} opened it at {opened}.", ""]
     try:
@@ -191,7 +193,7 @@ def placement(pull, domains, token):
     except RuntimeError:
         lines.append(f"How many PRs of @{author} the server merged couldn't be read.")
     links = list(dict.fromkeys((m[1] or ORG_DISCUSSIONS, m[2], int(m[3])) for m in REQUEST_LINK.finditer(pull.get("body") or "")
-                               if not (m[1] == "server" and m[2] == "issues" and int(m[3]) == pull["number"])))
+                               if (m[1] or ORG_DISCUSSIONS) in REQUEST_REPOS))
     lines += ["", "## The requests its description links", ""]
     if not links:
         lines.append("Its description links no feature request or discussion.")

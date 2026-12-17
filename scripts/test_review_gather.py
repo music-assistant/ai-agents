@@ -1007,3 +1007,12 @@ def test_only_a_manifest_added_in_a_providers_own_folder_is_a_new_provider():
              {"filename": "music_assistant/providers/toy/sub/manifest.json", "status": "added"},
              {"filename": "tests/providers/zed/manifest.json", "status": "added"}]
     assert review_gather.new_providers(files) == ["toy"]
+
+
+def test_only_requests_in_the_public_request_repositories_are_read(box, gh):
+    adds_a_provider(gh, body="See https://github.com/music-assistant/pr-triage/issues/3 and https://github.com/music-assistant/server/issues/4")
+    gh.elsewhere["repos/music-assistant/pr-triage/issues/3"] = {"user": {"login": "secret"}, "created_at": "2026-12-15T10:00:00Z", "comments": 0}
+    gather(box)
+    text = read(box, "placement.md")
+    assert "Its description links no feature request or discussion." in text and "pr-triage" not in text and "secret" not in text
+    assert not [call for call in gh.calls if "pr-triage/issues/3" in call or "server/issues/4" in call]
