@@ -1,0 +1,67 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3006307767ea75399bb277f3e3b930e3ce983142",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`RoomCorrectionOption._missing_` maps every unknown name to `UNKNOWN`. Because the option maps (lines 312, 337, 571) and `available_options` (570) use the enum, a client on an older models version folds all new options into one `unknown` key and loses their values and names. That breaks the PR's stated goal that options can change without a models update. The project prefers plain value types.",
+    "file": "music_assistant_models/room_correction.py",
+    "line": 312
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstrings of `RoomCorrectionIssue` and `RoomCorrectionEarlySound` run to several lines, where the repo uses short one-line docstrings. Style only.",
+    "file": "music_assistant_models/room_correction.py",
+    "line": 409
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! This adds the typed models for the room correction API, `room_correction_name` on `AudioDSPDetails` and three new event types. The new field and event types are additive, so they're safe, and the `unknown` fallback on every enum is a good touch. One design point in the API contract should be settled before it ships, because changing it after a release would break clients.\n\n**Requested changes**\n\n1. [PROBLEM] The design options are keyed by `RoomCorrectionOption` (`music_assistant_models/room_correction.py:312`, `:337`, `:571`), and `available_options` is a `list[RoomCorrectionOption]` (`:570`). A client on an older models version reads every option it doesn't know as `unknown`. Several new options then collapse into one key, and their values and names are lost, including when that client sends the design back. That defeats the stated goal that options can be added later without a models change. Use `dict[str, bool]` and `list[str]` here, in line with the project's preference for [plain value types](https://github.com/music-assistant/models/pull/163#discussion_r2749567718). The enum can stay as the list of known names.",
+  "inline": [
+   {
+    "file": "music_assistant_models/room_correction.py",
+    "line": 312,
+    "body": "[PROBLEM] With enum keys, every option an older client doesn't know parses to `unknown`, so several new options collapse into one key and lose their values and names. Plain string keys keep them. The same applies to `options` on line 337, `available_options` on line 570 (`list[str]`) and `default_options` on line 571.",
+    "suggestion": "    options: dict[str, bool] = field(default_factory=dict)"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     483
+    ],
+    "covers": "The models side of built-in room correction: typed API models for sessions, results and saved corrections, used by the server PR for #483.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the enum-keyed design options lose unknown options on older clients. Otherwise the additive models are fine and no hardware test is needed."
+ },
+ "request_id": "models-499-push-3006307767ea",
+ "seconds": 55.079669663000004,
+ "credits": 35.76716
+}
