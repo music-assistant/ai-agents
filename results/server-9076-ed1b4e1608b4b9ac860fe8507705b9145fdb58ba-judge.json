@@ -1,0 +1,104 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ed1b4e1608b4b9ac860fe8507705b9145fdb58ba",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers starting at _player_key_watchers have multi-line docstrings with parameter lists. The guidelines count this as a minor style point.",
+    "file": "tests/distinct_queue_ids.py",
+    "line": 343
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers _queues and _players come before the public tests and have multi-line docstrings with parameter lists. This is minor style only.",
+    "file": "tests/controllers/player_queues/test_distinct_queue_ids.py",
+    "line": 32
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It's true that the queue-lookup detector only covers controllers built through __init__, while the player registries are watched at class level. But stand-ins built with __new__ hold records under ids the test wrote itself, which the README already lists as outside the mode. If such code looks a queue up by player id, the record isn't found and the test fails anyway. The only loss is the summary line. This is test-only tooling.",
+    "file": "tests/distinct_queue_ids.py",
+    "line": 201
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The class- and module-scoped fixtures in tests/conftest.py build library-only mass instances, so they register no players and use no player locks. A hit lost during wider-scoped setup is unlikely in this suite, and the mode is an opt-in diagnostic.",
+    "file": "tests/distinct_queue_ids.py",
+    "line": 215
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: the link between a queue and its player",
+    "status": "not-applicable",
+    "evidence": "Delivered in an earlier PR of the series; this PR is the last of four and changes no server code."
+   },
+   {
+    "requirement": "Server: the queue controller, the players and the streams go through it",
+    "status": "not-applicable",
+    "evidence": "Delivered in an earlier PR of the series."
+   },
+   {
+    "requirement": "Server: the providers go through it",
+    "status": "not-applicable",
+    "evidence": "Delivered in an earlier PR of the series."
+   },
+   {
+    "requirement": "Server: a test run with different ids that finds missed places",
+    "status": "met",
+    "evidence": "tests/conftest.py:67 registers DistinctQueueIdsPlugin for --distinct-queue-ids; tests/distinct_queue_ids.py holds the detectors; covered by tests/controllers/player_queues/test_distinct_queue_ids.py"
+   },
+   {
+    "requirement": "No change in behaviour",
+    "status": "met",
+    "evidence": "Only tests/ and the README change; the plugin is registered only when the option is passed (tests/conftest.py:67)."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This adds an opt-in `pytest --distinct-queue-ids` mode. In it, the queue of player `X` gets the id `queueof_X`. A test fails when a queue id reaches the player registry or a player lock, and the end of the run lists the places that looked up a queue by a player id. Nothing in the server changes, and the queue controller README explains how to use the mode. This finishes the last item of backlog#667.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "Completes backlog#667's last item: a test run with distinct queue and player ids that finds places that skip the binding.",
+    "draft": null
+   }
+  },
+  "summary": "This test-only PR adds an opt-in mode that gives queues ids of their own, and it meets the last item of backlog#667. Only minor style and coverage points remain."
+ },
+ "request_id": "server-9076-issue-7801882160",
+ "seconds": 72.260897677,
+ "credits": 38.40012
+}
