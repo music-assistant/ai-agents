@@ -1,0 +1,67 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "42d8e42d6b743323a1bdc481630e9ec81e13f016",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Not a regression: before this PR, refusals already passed str(err) as the 404 reason, and this PR only fixes the text for other open failures, as its description says. The RuntimeErrors plugins raise in on_source_selected are fixed one-line messages (e.g. airplay_receiver 'No AirPlay client is streaming to this receiver', sendspin 'Superseded autostart stream request'), so a multi-line refusal is unlikely in normal use. Sanitizing it would be a small hardening.",
+    "file": "music_assistant/controllers/streams/live_sources.py",
+    "line": 741
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private _open_audio_source_stream docstring has a parameter list and raises section, which the review guidelines flag as minor.",
+    "file": "music_assistant/controllers/streams/live_sources.py",
+    "line": 536
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private _open_audio_source_for_request has a multi-line docstring with a parameter list; the guidelines ask for one line.",
+    "file": "music_assistant/controllers/streams/live_sources.py",
+    "line": 722
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This makes the plain source stream route open and release a live source (Spotify Connect, AirPlay Receiver, line-in) through the same `_open_audio_source_stream` path as live HLS and raw PCM. Open failures on both HTTP routes now log one line and answer a 404 with a fixed reason. Unexpected plugin errors no longer turn into a 500. The processing context is published when the source opens. The release-on-failure path and the owner-vs-consumer ids handed to the plugin are preserved, and the new tests cover the multi-line error case and the updated selected_for call.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here. Because this changes how live sources stream to players, a quick check on a real player with a live source (e.g. Spotify Connect or a line-in) would be good before merging.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "player streaming a live source such as Spotify Connect or a line-in",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A clean consolidation of how live sources open across the stream routes. Only minor docstring and hardening points were found, and it still needs a test on a real player."
+ },
+ "request_id": "server-9074-issue-7800731393",
+ "seconds": 49.242008294000016,
+ "credits": 34.43128
+}
