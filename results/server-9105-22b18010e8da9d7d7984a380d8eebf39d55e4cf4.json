@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "22b18010e8da9d7d7984a380d8eebf39d55e4cf4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 390,
+   "explanation": "The unnamed-track check runs only after the nightly scanner has selected a track. The required priority for unnamed files is missing; order the background analysis candidates so these files are processed first."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 522,
+   "explanation": "A track with a genuine title tag but no artist can now match a completely different recording by sound. The filesystem provider's later title check is too late: post_analysis has already written the incorrect identifiers to the library and can also write them into the file."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 1248,
+   "explanation": "Limiting the consensus check to five results silently ignores qualifying recordings beyond that cutoff. A sixth result with a conflicting title or artist should prevent identification, so check all returned results for agreement."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 968,
+   "explanation": "The sync marks every queued identification as read even when an incomplete scan skipped its folder or processing failed. An unchanged file can consequently remain unnamed indefinitely; remove only successfully reread or confirmed-deleted paths from the queue."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/identifications.py",
+   "line": 61,
+   "explanation": "Each newly identified unnamed file loads, copies, sorts and persists the entire pending-path collection. This makes a large batch of identifications quadratic in work and repeatedly performs growing synchronous collection operations on the event loop; use independently stored pending entries or batch the updates."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 1235,
+   "explanation": "The new private helper has a multiline docstring describing its implementation and parameters. Keep it to a single caller-facing line, likewise for _confirms_track and _identification_of."
+  }
+ ],
+ "request_id": "server-9105-issue-7820473550",
+ "seconds": 30.489307445999998,
+ "credits": 38.36392
+}
