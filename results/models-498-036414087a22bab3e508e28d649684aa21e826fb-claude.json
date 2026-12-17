@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "036414087a22bab3e508e28d649684aa21e826fb",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/dsp.py",
+   "line": 348,
+   "explanation": "The description says `bass_db` is never saved with the config, but it is an ordinary field: `DSPConfig.to_dict()` writes it, and `DSPConfig.from_dict()` takes any value a client sends. Only the server code keeps a live value out of the stored config, so it could get saved if the server forgets to clear it.",
+   "fix": "Leave `bass_db` out when serializing a `DSPConfig`, or have the server clear it before saving; at least say in the comment that the server must clear it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PR only adds code. The new check in `DSPConfig.validate()` only counts `LoudnessFilter`, a class that didn't exist before, so configs already saved and existing callers behave the same.",
+   "file": "music_assistant_models/dsp.py",
+   "line": 399
+  },
+  {
+   "fact": "`AudioDSPDetails.filters` uses the `DSPFilter` union, so the playback details pick up the new filter with no other change.",
+   "file": "music_assistant_models/audio_processing.py",
+   "line": 91
+  }
+ ],
+ "unread": [],
+ "summary": "This adds `LoudnessFilter` cleanly, with validation, a one-per-config check and tests. The only point is optional: the model doesn't keep the live `bass_db` value out of the saved config.",
+ "request_id": "models-498-push-036414087a22",
+ "seconds": 32.218290034999995,
+ "credits": 21.9853
+}
