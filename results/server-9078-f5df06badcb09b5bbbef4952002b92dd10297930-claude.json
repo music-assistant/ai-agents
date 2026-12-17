@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f5df06badcb09b5bbbef4952002b92dd10297930",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3816,
+   "explanation": "The new private methods `_album_loudness_would_apply`, `_get_album_loudness` and `_apply_album_loudness`, plus `_get_tracks_analysis` in audio_analysis.py, have multi-line docstrings with parameter lists. The team's guidelines ask for one-line docstrings on private methods. The surrounding private methods use the same longer style, so this is optional.",
+   "fix": "Shorten them to one-line docstrings, or leave them to match the file."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared helper `get_normalization_mode()` now returns something different only when `prefer_album_loudness` is set. Its only caller outside tests is `StreamsAudio._resolve_normalization_mode`, so streams that don't play as part of an album behave as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3801
+  },
+  {
+   "fact": "The wider DISABLED branch of `volume_normalization_applies()` is only called by `loudness_analysis` `_start_analysis`. The base class still skips items that are already measured, so tracks are not measured twice.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 164
+  },
+  {
+   "fact": "`get_tracks_audio_metadata` now goes through `_get_tracks_analysis`. It still takes the first copy, in ranked order, whose analysis yields metadata, so its only caller in playlists.py gets the same results.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1949
+  },
+  {
+   "fact": "The album lookup reads `albums.tracks()` once per track start. That listing comes from the listing cache that queue playback already filled, so it doesn't walk a music service's catalogue.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 546
+  }
+ ],
+ "unread": [],
+ "summary": "The album loudness logic, the mode resolution, task cleanup, the README and the translations are consistent, and the change is well tested. No schema bump is needed, and the only point is an optional docstring-style nit.",
+ "request_id": "server-9078-issue-7803563812",
+ "seconds": 104.91430513,
+ "credits": 60.69482
+}
