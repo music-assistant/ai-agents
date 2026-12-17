@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "`AudioChannel._missing_` returns `ALL`, so an older client reads a speaker it doesn't know as all speakers. Several unknown speakers then collapse into one key in `timing`, `early_sound` and `about_room.channels`. This was already raised on this head commit and is still open.",
+    "reason": "Already decided on this head commit: the speaker fields use the DSP AudioChannel, whose _missing_ returns ALL, not an unknown member, so unknown speakers read as all speakers and collide in channel-keyed dicts.",
     "file": "music_assistant_models/dsp.py",
     "line": 22
    },
@@ -20,15 +20,15 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Every room correction enum the test covers does fall back to `UNKNOWN`, so the code is right today. The assertion could be stricter (`== \"unknown\"`). Leaving `AudioChannel` out of the test is the same point as the speaker-channel fallback.",
+    "reason": "For every enum the test covers, enum('unknown') returns the UNKNOWN member itself, so the equality does check the fallback. It only misses AudioChannel, which is the open speaker-field point and not a separate bug.",
     "file": "tests/test_room_correction.py",
-    "line": 59
+    "line": 53
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Design options were keyed by `RoomCorrectionOption`, so unknown options collapsed into `unknown`. Use plain string names instead.",
+    "point": "Design options should use plain string keys and names instead of RoomCorrectionOption so new options survive on older clients.",
     "raised_by": [
      "pullreview-6387806798",
      "review-4959433661"
@@ -40,7 +40,7 @@
     "status": "addressed"
    },
    {
-    "point": "Speaker fields reuse the DSP `AudioChannel`, whose fallback is `ALL`, not `unknown`. Use plain `str` names or a room correction enum with an `unknown` member.",
+    "point": "Speaker fields reuse AudioChannel, which falls back to ALL rather than unknown; use plain str names or an enum with an unknown member.",
     "raised_by": [
      "pullreview-6388436157",
      "review-4959933328"
@@ -55,7 +55,7 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @maximmaxim345! This adds the typed models for the room correction API, `room_correction_name` on `AudioDSPDetails` and three new event types. The changes to shared code only add things, so they're safe. The design options now travel as plain names, and a test covers that.\n\n**Requested changes**\n\nNo new changes are requested on this commit. The earlier point is still open: the speaker fields use `AudioChannel`, which falls back to `ALL` instead of `unknown` (`music_assistant_models/room_correction.py:418`, `music_assistant_models/dsp.py:22`). It should be settled before the first release. After that, a maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This adds the typed models for the room correction API, `room_correction_name` on `AudioDSPDetails` and three new event types. The changes to shared code only add things, so they're safe. Design options now travel as plain names, and a test covers that.\n\nI found nothing new on this commit. The earlier point about the speaker fields reusing `AudioChannel`, which falls back to `ALL` instead of `unknown`, is still open. Please settle it before the first release, because changing it later would break clients.\n\n**Requested changes**\n\nNo new changes beyond the open point above.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,13 +69,13 @@
     "items": [
      483
     ],
-    "covers": "Adds the shared typed models, the new field and the events that the built-in room correction API in music-assistant/server#8356 uses.",
+    "covers": "Adds the shared models (room correction types, events, DSP profile name) that the server and client room correction PRs for #483 build on.",
     "draft": null
    }
   },
-  "summary": "The models are additive and safe. One earlier problem is still open: `AudioChannel` falls back to `ALL` instead of `unknown`."
+  "summary": "No new issues; the earlier point about AudioChannel falling back to ALL on the speaker fields is still open."
  },
- "request_id": "models-499-issue-7801266975",
- "seconds": 42.686024438000004,
- "credits": 24.46712
+ "request_id": "models-499-push-c496623e3cb9",
+ "seconds": 39.27819780200002,
+ "credits": 23.91398
 }
