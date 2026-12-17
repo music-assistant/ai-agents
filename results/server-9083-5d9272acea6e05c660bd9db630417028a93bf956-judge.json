@@ -6,33 +6,33 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The fixture's `provider_domain=\"library\"` mapping goes against the repo's standard, but over a dozen existing tests already use it and it doesn't touch the queue ids under test. Only test hygiene.",
+    "reason": "The `provider_domain=\"library\"` mapping is in a test fixture only. More than a dozen existing tests build library items the same way, and it changes nothing the test checks (which player id the playlog stores).",
     "file": "tests/controllers/music/test_playlog_queue_player.py",
     "line": 181
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "True that queue_id_for still returns its input, so the HTTP and websocket tests can't spot a transport that skips queue resolution. But all three transports call the same run_api_command, which resolves queue ids, and the helper's unit tests use distinct queue ids. Skipping it on one transport isn't a realistic risk.",
-    "file": "music_assistant/helpers/api.py",
-    "line": 294
+    "reason": "All three routes call the shared run_api_command (websocket_client.py:386, controller.py:1002, socket_server.py:195). That function is unit-tested with distinct queue ids. The transport tests also run with a legacy id, and that test fails if a route skips run_api_command. A separate transport check with distinct ids would be nice to have, not a gap.",
+    "file": "tests/controllers/webserver/test_queue_id_arguments.py",
+    "line": 77
    },
    {
     "ids": [
-     "B3",
-     "B4",
-     "B5"
+     "C3",
+     "C4",
+     "C5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private test helpers have multiline docstrings with parameter lists, which the team's docstring style flags as minor.",
+    "reason": "Several private test helpers have docstrings longer than one line, with :param: lists. The review guidelines count that as a minor style point.",
     "file": "tests/controllers/webserver/test_queue_id_arguments.py",
     "line": 239
    }
@@ -41,38 +41,39 @@
    {
     "requirement": "Server: random queue ids inside, the link to the player is stored",
     "status": "not-applicable",
-    "evidence": "The PR is part of backlog#668. queue_id_for still returns the player id (music_assistant/controllers/player_queues/controller.py:475)."
+    "evidence": "The PR is part of backlog#668. queue_id_for and player_id_for still return the id they are given (music_assistant/controllers/player_queues/controller.py:485)."
    },
    {
     "requirement": "Server: a saved queue and its settings move once to the queue's own id",
     "status": "not-applicable",
-    "evidence": "Not in this PR's part of backlog#668."
+    "evidence": "This PR covers only part of backlog#668 and does not migrate stored queues."
    },
    {
-    "requirement": "Server: a player's id is accepted wherever a queue is asked for",
+    "requirement": "Server: the player's id is accepted wherever a queue is asked for",
     "status": "met",
-    "evidence": "music_assistant/helpers/api.py:294 and :338. Covered by tests/controllers/webserver/test_queue_id_arguments.py and tests/helpers/test_resolve_player_ids.py."
+    "evidence": "music_assistant/helpers/api.py:294, where run_api_command resolves QUEUE_ID_ARGUMENTS on every route. Covered by tests/controllers/webserver/test_queue_id_arguments.py and tests/helpers/test_resolve_player_ids.py."
    },
    {
     "requirement": "Server: outside the server a queue shows the id of its player",
     "status": "not-applicable",
-    "evidence": "Only the playlog part is in this PR: it keeps the player id (tests/controllers/music/test_playlog_queue_player.py). The rest is outside this PR's part of the item."
+    "evidence": "Outbound ids are not part of this PR's slice of backlog#668."
    },
    {
     "requirement": "Server: a test that no internal id leaves the server",
     "status": "not-applicable",
-    "evidence": "Not in this PR's part of backlog#668."
+    "evidence": "Not part of this PR's slice of backlog#668."
    }
   ],
   "human_points": [
    {
-    "point": "Explain QUEUE_ID_ARGUMENTS next to PLAYER_ID_ARGUMENTS in step 5 of the webserver README's \"Adding New API Endpoints\".",
+    "point": "Document QUEUE_ID_ARGUMENTS in step 5 of 'Adding New API Endpoints' in the webserver README.",
     "raised_by": [
      "pullreview-6393598859",
      "review-4963971582"
     ],
     "settled_by": [
-     "review-4963982264"
+     "review-4963982264",
+     "issue-7809832144"
     ],
     "status": "addressed"
    }
@@ -95,13 +96,13 @@
    "board": {
     "fit": "no",
     "items": [],
-    "covers": "Part of backlog#668: a player's id is accepted wherever an API command asks for a queue, and the playlog keeps the player id.",
+    "covers": "Part of backlog#668: API commands accept a player's id wherever a queue is asked for, and the id is resolved to that player's queue.",
     "draft": null
    }
   },
-  "summary": "There are no requested changes: the two test-quality findings were downgraded to minor, and the earlier README point is fixed. Of backlog#668, the PR meets the part it covers."
+  "summary": "The API now resolves a player's id to its queue's id on every route. It is well tested and only minor test-style points remain. Nothing needs to change before merge."
  },
- "request_id": "server-9083-issue-7810116334",
- "seconds": 49.412226374000014,
- "credits": 30.20286
+ "request_id": "server-9083-refresh-5d9272acea6e-2612171515",
+ "seconds": 47.345081351000005,
+ "credits": 33.32316
 }
