@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c6f8fd953935697fc09d67f5aa6440617dfb5850",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4232,
+   "explanation": "Unlike registration, the deferred adoption path does not recheck the player-to-queue link after awaiting the config save. A concurrent merge can remove the link while that save waits, allowing the retry to move and write cache rows under an ID that is no longer stored on disk."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4215,
+   "explanation": "After a cache move fails, the controller restores from the destination and permits subsequent saves there while the original snapshot remains under the player ID. On the next restart that stale snapshot replaces the user's newer queue, losing playback changes made after the failure."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/queues.py",
+   "line": 57,
+   "explanation": "The filter checks whether an ID has a binding, not whether its player is known. A disconnected browser with saved queue settings retains its binding, so its settings remain listed until the server restarts; check player availability in the registry or stored player records as well."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4191,
+   "explanation": "The new private adoption helpers have multiline docstrings with parameter lists and implementation details. Keep private-method docstrings to one line and leave the migration rationale in the controller README."
+  }
+ ],
+ "request_id": "server-9087-issue-7820251180",
+ "seconds": 33.046980872000006,
+ "credits": 105.01364
+}
