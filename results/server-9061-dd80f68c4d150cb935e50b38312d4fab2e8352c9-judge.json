@@ -6,39 +6,39 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on the earlier head and waived by a maintainer as by design. The pool only runs on a dynamic queue (is_dynamic), and a dynamic source never retires (_reconcile_tracks only handles TRACKS sources), so a mix of only finite sources can't happen. The ungated fallback only runs when the dynamic source also has nothing left, so that playback doesn't stop.",
-    "file": "music_assistant/controllers/player_queues/managed_pool.py",
-    "line": 577
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Any finite source is kept as a source in an already-dynamic queue, single tracks included (queue_loader.py:1247), so a song added twice now comes back after every duplicate gap. That follows the 'added more than once' meaning but goes beyond the playlist, album and artist the description names.",
+    "reason": "This point was already raised on this head and the maintainer waived it. The pool only runs on a queue with a dynamic source, and that source never retires. So the fallback only runs when the station has nothing to give, and it is there so the music doesn't stop.",
     "file": "music_assistant/controllers/player_queues/managed_pool.py",
     "line": 440
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers _mix and _set_plays sit above the tests and have multiline docstrings with parameter lists, which the review guidelines flag as minor.",
+    "reason": "The module-level helpers `_mix` and `_set_plays` sit above the tests and have multi-line docstrings with parameter lists. That is a style nit only.",
     "file": "tests/controllers/player_queues/test_source_added_more_than_once.py",
     "line": 49
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The restart condition checks only multiplicity and dispatched, so a single track added twice also comes back after every duplicate gap. That fits the purpose of adding something more than once, but the README and the description only name playlists, albums and artists.",
+    "file": "music_assistant/controllers/player_queues/managed_pool.py",
+    "line": 440
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A restarted small playlist can loop with no gap through the ungated fallback when it is the only source with songs left.",
+    "point": "After a restart, the ungated fallback can re-queue a small playlist's songs inside the duplicate gap.",
     "raised_by": [
      "review-4955123849"
     ],
@@ -70,9 +70,9 @@
     "draft": null
    }
   },
-  "summary": "A small enhancement to the Endless Mix pool with good tests. The only earlier point was waived by a maintainer, and only minor points remain."
+  "summary": "No requested changes: the gap-fallback point was waived by the maintainer, and the two remaining findings are minor."
  },
- "request_id": "server-9061-issue-7790051902",
- "seconds": 68.52777259700002,
- "credits": 38.43206
+ "request_id": "server-9061-issue-7790224405",
+ "seconds": 31.504142192999993,
+ "credits": 26.4677
 }
