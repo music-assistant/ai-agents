@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "262968eadb05dd38df8ff1d524fa4b72197f11a8",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 191,
+   "explanation": "If a saved source playlist was later deleted or removed from the library, `loadSourcePlaylistDynamics` throws. The dialog then shows an error toast and closes, so the user can never open the smart playlist's editor again to remove the missing source. A missing source should be shown, for example by its stored name, and leave the dialog usable.",
+   "principle": "Guard UI actions against empty or missing state instead of failing the whole action.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 163,
+   "explanation": "Every time the dialog opens, it pages through the whole library playlist listing, 500 at a time, to find `is_dynamic` for a few source URIs. It also matches `mapping.item_id` against the URI by hand. Resolving each source URI directly, or having the server report or validate the dynamic state, avoids work that grows with the library and the fragile identity matching.",
+   "principle": "Avoid needless background work, and resolve library identity properly instead of matching provider mapping ids by hand.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2141#discussion_r3634158277"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
+   "line": 700,
+   "explanation": "The rule that dynamic playlists can't be sources when track order is preserved is enforced only in the frontend. The dialog has to fetch library data just to support that check. Every API client that saves smart playlist rules needs this rule, so the server should validate it.",
+   "principle": "Logic every API client needs belongs in the server, not in a frontend workaround.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4124730842"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 281,
+   "explanation": "The folder picker pagination fix, which adds 'Load more' and a page offset, is a separate bug fix that also affects the existing folder rule. It is bundled into this XL feature PR and should be its own PR.",
+   "principle": "Keep PRs small and single-purpose.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
+   "line": 452,
+   "explanation": "The media type is parsed from the URI by hand here, and `EditSmartPlaylistDialog.vue` (line 158) does it again with a different regex. A single shared helper in `src/helpers/` with a test would keep the two consistent.",
+   "principle": "Reuse or extract shared helpers instead of duplicating logic, and put pure functions in `src/helpers/`.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 266,
+   "explanation": "The comment 'drops the spinner of a folder still loading' now sits above the provider listing. The `isSearching` reset it described was moved higher up, so the comment no longer matches the code below it.",
+   "principle": "Comments must describe the current code.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "frontend-3369-push-262968eadb05",
+ "seconds": 162.056387614,
+ "credits": 97.88778
+}
