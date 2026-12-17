@@ -1,0 +1,136 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c1486f6ea36c96a878fd0b6dd3a6aab20b836584",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Putting unnamed files first in the nightly scan is the other backlog#616 item, which this PR leaves out. The test only checks that an unnamed no-match track is offered again, which it does.",
+    "file": "tests/providers/acoustid_lookup/test_provider.py",
+    "line": 2265
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "MAX_CANDIDATES (5) is the same cutoff the existing title-matching path uses. AcoustID rarely returns more than a few results above the 0.85 floor for one fingerprint, and a sixth one that disagrees is unlikely in normal use.",
+    "file": "music_assistant/providers/acoustid_lookup/provider.py",
+    "line": 1272
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only happens when a scan is incomplete. The result is that the file stays unnamed, as before the PR, until it is read again for another reason. No wrong data is written.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 968
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Identifications arrive one at a time, each after a fingerprint lookup that takes seconds. Rewriting a list of paths each time costs nothing noticeable next to that.",
+    "file": "music_assistant/providers/filesystem_local/identifications.py",
+    "line": 61
+   },
+   {
+    "ids": [
+     "A5",
+     "A6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The guidelines ask for one-line docstrings without parameter lists on private methods. These helpers have multi-line docstrings with :param lists.",
+    "file": "music_assistant/providers/acoustid_lookup/provider.py",
+    "line": 1259
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The identification is stored by path for 10 years and is only forgotten when a sync sees the file deleted. If the file is replaced between syncs, its changed checksum makes it get read again, _identification_of applies the old recording to the new untagged content, and track.mbid is then set, so AcoustID skips the track for good.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 3727
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: a recognised file gets its artist and title, not only its ids",
+    "status": "met",
+    "evidence": "music_assistant/providers/filesystem_local/__init__.py:3554 and :3612; music_assistant/providers/acoustid_lookup/provider.py:531"
+   },
+   {
+    "requirement": "Server: these files go first in the nightly analysis",
+    "status": "not-applicable",
+    "evidence": "The PR is marked as part of backlog#616 and covers only naming the files."
+   },
+   {
+    "requirement": "Keep the title guard: refuse a match when the recording title and the track title disagree (maintainer comment)",
+    "status": "met",
+    "evidence": "music_assistant/providers/acoustid_lookup/provider.py:397 (only files without a title tag are matched by sound); music_assistant/providers/filesystem_local/__init__.py:3730"
+   },
+   {
+    "requirement": "AcoustID stays something the user turns on",
+    "status": "met",
+    "evidence": "No change to how the AcoustID provider is enabled."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "A track with a real title tag but no artist tag must not be matched by sound alone.",
+    "raised_by": [
+     "pullreview-6400088416",
+     "review-4969065675"
+    ],
+    "settled_by": [
+     "pullreview-6400344569"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This lets AcoustID name Local files tracks that have no tags and no telling file name, by their sound alone and only when every recording backing the match agrees. Local files keeps each identification and uses it only to fill what the tags lack. The consensus checks and the title guard look solid. One gap can still put a wrong name on a file, which is the risk backlog#616 warns about.\n\n**Requested changes**\n\n1. [PROBLEM] Identifications are stored by file path and are only dropped when a sync sees the file deleted (`music_assistant/providers/filesystem_local/__init__.py:3727`). If an untagged file is replaced by a different song under the same name, the next read applies the old title, artists and recording id to it. Because the track now has an mbid, AcoustID skips it and never corrects it. Tie the identification to the file content it was made for, for example by keeping a content checksum that tag write-back doesn't change, or dropping it when the file's checksum changes for any reason other than tag write-back.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 3727,
+    "body": "[PROBLEM] This identification is looked up by path only. If the file is replaced by a different untagged song under the same name, the old title, artists and mbid get applied to it, and the mbid then stops AcoustID from ever correcting it. Check that the identification still belongs to this file's content before using it.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the backlog#616 item on giving AcoustID-recognised Local files their title and artist; putting these files first in the nightly analysis is not covered.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a stored identification can be applied to a different file later saved under the same path. The naming part of backlog#616 is met."
+ },
+ "request_id": "server-9105-issue-7822274475",
+ "seconds": 150.09061449400002,
+ "credits": 58.65744
+}
