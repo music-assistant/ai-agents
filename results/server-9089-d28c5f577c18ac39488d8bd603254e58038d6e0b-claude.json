@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d28c5f577c18ac39488d8bd603254e58038d6e0b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared `_output_format` change only applies when `reads_wav_header` is False. The base class returns True, so every other protocol still gets WAV with a header.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 405
+  },
+  {
+   "fact": "Only the Squeezelite player sets `reads_wav_header` to False, so only slimproto players get headerless PCM.",
+   "file": "music_assistant/providers/squeezelite/player.py",
+   "line": 151
+  },
+  {
+   "fact": "The Content-Type of the track, flow and live source responses comes from the same `output_format_str`, so it states the PCM rate, depth and channels that go out.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 461
+  },
+  {
+   "fact": "Squeezelite formats declare no deliveries and the player doesn't fetch files, so it only gets streams. The file path, which writes its own WAV header, is never used for it.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 507
+  },
+  {
+   "fact": "The wider live source passthrough still requires PCM input in the same rate, depth, channels and sample format, with no filters. That makes raw passthrough byte-identical to what ffmpeg would output.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 486
+  }
+ ],
+ "unread": [],
+ "summary": "Squeezelite and Squeezebox players now get WAV as headerless raw PCM, with the format in the Content-Type, and Squeezelite defaults to FLAC again. No issues found, and the earlier point about the URL-based mime type was settled with real-hardware tests.",
+ "request_id": "server-9089-push-d28c5f577c18",
+ "seconds": 107.02066357300001,
+ "credits": 62.90982
+}
