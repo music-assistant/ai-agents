@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d98830ebedfdf5d12195fa767854844372eafd0e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 158,
+   "explanation": "The wrap counts all track history without excluding the user's hidden tracks as required by #683. Apply the exclusion consistently before calculating eligibility, totals, rankings, discoveries and activity, and invalidate cached wraps when visibility changes."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 128,
+   "explanation": "Discoveries are unnecessarily gated on coverage of the entire previous season. A user whose history starts in October 2026 has pre-season history for identifying December\u2013February discoveries but cannot receive them; gate discoveries separately against the current season's start."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 301,
+   "explanation": "The unbounded artist result is converted into a set without yielding to the event loop, and the caller subsequently scans the season's artist rows synchronously. Calculate the discovery count and highest-ranked discovery in SQL or process the potentially large results cooperatively."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 89,
+   "explanation": "_get_top_items already refreshes track references, and get_seasonal_wrap refreshes them again immediately on a cache miss. Defer the first refresh to the public rankings command so the wrap performs only one batch lookup."
+  }
+ ],
+ "request_id": "server-9093-push-d98830ebedfd",
+ "seconds": 34.18819518800001,
+ "credits": 74.6406
+}
