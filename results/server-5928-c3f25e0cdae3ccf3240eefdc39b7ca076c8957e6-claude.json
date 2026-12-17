@@ -2,48 +2,38 @@
  "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "c3f25e0cdae3ccf3240eefdc39b7ca076c8957e6",
- "findings": [
-  {
-   "severity": "problem",
-   "file": "music_assistant/controllers/dashboard/controller.py",
-   "line": 296,
-   "explanation": "A maintainer has not settled whether dashboard settings should follow the casting user. The concern is that casts started from Home Assistant automations or media_player actions cannot carry any useful per-user preferences, and per-device settings were proposed instead. The author said he would wait for direction, and that thread is still open.",
-   "fix": "Get the maintainers' decision on per-user versus per-device dashboard settings before merging."
-  },
-  {
-   "severity": "minor",
-   "file": "music_assistant/controllers/dashboard/controller.py",
-   "line": 281,
-   "explanation": "The get_viewer_preferences docstring explains how it works inside: the shared viewer user, guests holding PROVIDERS_READ, and the key as the real authorization. The standards say a docstring should tell the caller what to pass and what comes back.",
-   "fix": "Keep the docstring to what a caller needs, and move the authorization reasoning to an inline comment."
-  }
- ],
+ "findings": [],
  "earlier": [],
  "blast_radius": [
   {
-   "fact": "resolve_dashboard_url only gains an optional keyword-only dashboard_id. All three in-tree callers (Chromecast, AirPlay, Fully Kiosk) pass it, and leaving it out still builds the old route.",
+   "fact": "resolve_dashboard_url only gains an optional keyword-only dashboard_id. Its three in-server callers (Chromecast, AirPlay, Fully Kiosk) all pass the id they register with, so the existing call shapes still work.",
    "file": "music_assistant/controllers/dashboard/controller.py",
-   "line": 468
+   "line": 442
   },
   {
-   "fact": "update_user_preferences still writes and returns the same way. The only callback added is the dashboard controller's notify_user_preferences_changed, which only compares dicts and can't raise during the write path.",
+   "fact": "_can_resolve_url_for_caller now returns a tuple. Its only caller, get_url_for_dashboard, unpacks it, and admins without a session of their own still get (True, None) and the old url.",
+   "file": "music_assistant/controllers/dashboard/controller.py",
+   "line": 320
+  },
+  {
+   "fact": "The new preference listeners run only after the database write and only when the preferences changed. The controller's listener does in-memory work and does not raise, so update_user_profile still returns the updated user.",
    "file": "music_assistant/controllers/webserver/auth.py",
    "line": 682
   },
   {
-   "fact": "_can_resolve_url_for_caller now checks the caller's own session before its scope. A USERS_INVITE caller is still allowed either way; the only difference is that its url also carries its own dashboard_id.",
-   "file": "music_assistant/controllers/dashboard/controller.py",
-   "line": 500
+   "fact": "DashboardController.__init__ now subscribes to webserver.auth. The webserver and its AuthenticationManager are built before the dashboard controller, so the attribute exists when the subscription runs.",
+   "file": "music_assistant/mass.py",
+   "line": 1602
   },
   {
-   "fact": "No API_SCHEMA_VERSION bump is needed: the new commands dashboard/viewer_preferences and milkdrop_visualizer/report_capability are only used by the bundled frontend viewer (https://github.com/music-assistant/server/pull/6816#discussion_r4235399158). No DB_SCHEMA_VERSION changes or migrations were added.",
+   "fact": "No *SCHEMA_VERSION changes are needed. Both DB_SCHEMA_VERSION values are unchanged and there is no migration. The new commands (dashboard/viewer_preferences and milkdrop_visualizer/report_capability) are used only by the bundled frontend's viewer, so per no-schema-bump-for-frontend-only-commands no API_SCHEMA_VERSION bump is needed.",
    "file": "music_assistant/constants.py",
    "line": 74
   }
  ],
  "unread": [],
- "summary": "The viewer-key handling and launch-race logic hold up, and no schema bump is needed for these frontend-only commands. The one real point is the open maintainer question about per-user versus per-device dashboard settings, which needs an answer before merge.",
- "request_id": "server-5928-push-c3f25e0cdae3",
- "seconds": 145.803429207,
- "credits": 91.75588
+ "summary": "The code holds up and there is nothing new to change: viewer keys rotate on each show, the previous cast's key and owner come back if a launch fails, and every caller of the changed shared code is updated. It still waits on the maintainers' open question (settings per casting user or per dashboard device) and on a test with a real Chromecast that has a display.",
+ "request_id": "server-5928-issue-7806030904",
+ "seconds": 89.634443975,
+ "credits": 72.00032
 }
