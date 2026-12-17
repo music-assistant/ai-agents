@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3a4de3e2cd3f5b8c1f9e06fe8f2102df4e177cc6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/settings_sections.ts",
+   "line": 342,
+   "explanation": "The new Profile \u2192 Dashboards entry hardcodes the English label \"Dashboards\" and the description \"What your casts show, on every display\". The comment there admits these have no translation keys yet, so the page stays English in every locale.",
+   "principle": "Add user-facing strings to src/translations/en.json (other locales are synced from Lokalise); never hardcode display text.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "src/App.vue",
+   "line": 455,
+   "explanation": "This XL PR does far more than add dashboard preferences. It also fixes re-cast path pinning, moves the canvas engine and relay lifecycle into a new composable, adds a TV quality profile with an FPS cap and aspect/pixel budgets, adds capability telemetry (replacing relay reportError) and adds GL context release on destroy. These are separate changes that should be reviewed and merged on their own.",
+   "principle": "Keep each PR small and single-purpose, with one functional change per PR.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 86,
+   "explanation": "visualizerPreference only forwards to dashboardPreference with the same arguments. It adds a second name for the same function that VisualizerCanvas, useVisualizerPalette and the tests all have to know about.",
+   "principle": "Don't add an abstraction for logic that has only one real consumer; avoid indirection that adds nothing.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2073#discussion_r3564091236"
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 556,
+   "explanation": "On a dashboard viewer, the visualizer's on/off state now follows the casting user's Party switch. The toggle button is still shown, though, and still writes the per-player preference, so pressing it on a cast or kiosk display does nothing visible.",
+   "principle": "Guard UI actions against state where they cannot act, and keep interaction patterns consistent.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  }
+ ],
+ "request_id": "frontend-2617-issue-7806030983",
+ "seconds": 133.356629431,
+ "credits": 92.99422
+}
