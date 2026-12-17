@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2228012ec8ed2b8ff455cfa42a00e3db1a838d50",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3267,
+   "explanation": "This fixes a bug users notice: a Sonos speaker without AirPlay went silent and was removed from the sync group. The PR is ticked as `maintenance`, so release notes won't list it as a bugfix.",
+   "fix": "Tick the `bugfix` box instead of `maintenance`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the Sonos provider. `_restore_airplay_group` is only started from `_start_airplay_group_restore`, which `prepare_play_media` calls. A deliberate member removal still reaches the restore, because the restore holds the same set object as `_airplay_rejoin_members`.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 922
+  },
+  {
+   "fact": "The new early return only applies to derived transports, where the active output is not the AirPlay protocol itself. Direct AirPlay leaders keep the old path. The watch still ends at AIRPLAY_GROUP_RESTORE_TIMEOUT, so a session that never plays can't keep it running forever.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3121
+  }
+ ],
+ "unread": [],
+ "summary": "The fix keeps watching dropped members until the AirPlay session behind a derived transport such as a Sendspin bridge plays, and re-reads the leader's groups on every change. A focused test and a hardware test back it. The only point is optional: tick `bugfix` instead of `maintenance`.",
+ "request_id": "server-9114-issue-7824620487",
+ "seconds": 88.974015734,
+ "credits": 36.38564
+}
