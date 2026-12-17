@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "036414087a22bab3e508e28d649684aa21e826fb",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "bass_db is serialized like any field, so a client could send it back and have it stored. But the same class must carry it in AudioDSPDetails.filters, so serialize=\"omit\" would also drop it from the playback details. The server is the one that clears it before saving, and a stale stored value does no harm because the server works out the live boost.",
+    "file": "music_assistant_models/dsp.py",
+    "line": 348
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This adds a `LoudnessFilter` to the DSP models. It has a stored `reference_volume` (1 to 100, checked in `validate()`) and a live `bass_db` that the server sets only in the playback details. `DSPConfig.validate()` now allows at most one loudness filter. Tests cover validation, a round trip of a config with the filter, and the rejection of a second loudness filter. The change only adds code and leaves existing configs alone.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     483
+    ],
+    "covers": "Adds the model for the loudness filter from #483's 'Loudness filter that adds bass as the volume goes down'. The server side is in music-assistant/server#8355.",
+    "draft": null
+   }
+  },
+  "summary": "This adds a well-tested LoudnessFilter model. The only point, that bass_db is serialized, is minor, so no changes are requested."
+ },
+ "request_id": "models-498-push-036414087a22",
+ "seconds": 49.07395344400001,
+ "credits": 29.63188
+}
