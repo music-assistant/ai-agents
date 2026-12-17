@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "16ac9af8696760f3fb973629c4230a9466dfa531",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`togglePlayerPower` is now async, but its only caller returns its result from the menu action. Failures still reach that caller as a rejected promise, as they did on the direct power-off path before.",
+   "file": "src/helpers/player_menu_items.ts",
+   "line": 94
+  },
+  {
+   "fact": "`requestGroupPlaybackConfirmation`, `selectRemainingGroupMember` (now private) and the `playerGroupPlaybackDialog` event have no callers left in src/ or tests/. `PlayerGroupMembers` uses the new `passSelectionToRemainingMembers` instead.",
+   "file": "src/components/PlayerGroupMembers.vue",
+   "line": 172
+  },
+  {
+   "fact": "Nothing in src/ uses the removed `player_group_playback.*` translation keys anymore. The copies left in other locales are synced from Lokalise and are not edited by hand.",
+   "file": "src/translations/en.json",
+   "line": null
+  },
+  {
+   "fact": "Member updates are queued in a module-level map keyed by the group's player id, and the entry is deleted only when it is still the latest. An update from a picker that was closed and opened again goes out after the earlier one, and the map doesn't keep growing.",
+   "file": "src/components/PlayerGroupMembers.vue",
+   "line": 247
+  }
+ ],
+ "unread": [],
+ "summary": "Clean. The dialog is removed for both removing and powering off a playing leader, as the updated backlog#674 asks. Member updates for a group are now sent one at a time, also across pickers that are reopened, and tests cover it.",
+ "request_id": "frontend-3666-issue-7791667440",
+ "seconds": 39.043564347,
+ "credits": 32.73954
+}
