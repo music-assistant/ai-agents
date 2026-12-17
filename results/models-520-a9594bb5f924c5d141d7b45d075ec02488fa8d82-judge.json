@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment above the resolver runs seven lines and lists every hook that uses it; the team's guidelines flag long comments where one or two lines would do. Minor only, and part of it was added on request to explain MassEvent.object_id.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The comment explains how the resolver works and why `MassEvent.object_id` is left to the server. The earlier review asked for that explanation. It is useful context, not noise.",
     "file": "music_assistant_models/queue_ids.py",
     "line": 8
    }
@@ -19,17 +19,16 @@
    {
     "requirement": "A hook that lets the server show a queue under the id of its player",
     "status": "met",
-    "evidence": "music_assistant_models/queue_ids.py:15 (CLIENT_QUEUE_ID_RESOLVER and client_queue_id), applied in player_queue.py:112, queue_item.py:70, config_entries.py:751, player.py:167 and player.py:573"
+    "evidence": "music_assistant_models/queue_ids.py:15 (CLIENT_QUEUE_ID_RESOLVER and client_queue_id), applied in player_queue.py:112, queue_item.py:70, config_entries.py:751, player.py:167 and player.py:573; covered by tests/test_queue_ids.py"
    }
   ],
   "human_points": [
    {
-    "point": "PlayerQueueConfig.queue_id should go through client_queue_id, or the module should say the server translates it; same for MassEvent.object_id on queue events.",
+    "point": "PlayerQueueConfig.queue_id should also go through client_queue_id, or queue_ids.py should say the server translates it (and the same for MassEvent.object_id).",
     "raised_by": [
      "pullreview-6383561143"
     ],
     "settled_by": [
-     "issue-7791946927",
      "issue-7792140051"
     ],
     "status": "addressed"
@@ -41,7 +40,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This adds `CLIENT_QUEUE_ID_RESOLVER`, a hook the server can set while it serializes for an API client. With it, `PlayerQueue`, `QueueItem`, `PlayerQueueConfig`, `PlayerMedia` and `Player` show a queue under the id clients know it by. Without a resolver the output is unchanged, and an id that names no queue is left as it is. `PlayerQueueConfig` still calls the base hook first, so password values are still dropped. The change does what backlog item #669 asks.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This adds `CLIENT_QUEUE_ID_RESOLVER`, a hook the server can set while it serializes for an API client. With it, `PlayerQueue`, `QueueItem`, `PlayerQueueConfig`, `PlayerMedia` and `Player` show a queue under the id clients know it by. Without a resolver, the output stays exactly as before, and an id that names no queue is left unchanged. The tests cover both cases, the config id and a queue carried in an event.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -53,13 +52,13 @@
    "board": {
     "fit": "no",
     "items": [],
-    "covers": "Covers backlog #669 in full: the models-side hook that lets the server show a queue under its player's id.",
+    "covers": "Adds the models hook from backlog#669 that lets the server show a queue under its player's id; the server side follows in a separate PR.",
     "draft": null
    }
   },
-  "summary": "Nothing needs changing: the only finding is a minor note about a long comment, and the requirement of backlog #669 is met."
+  "summary": "Nothing needs to change: the one finding, about a long code comment, was rejected, and the only spec item (the client queue id hook) is met. No test on real hardware is needed."
  },
- "request_id": "models-520-refresh-a9594bb5f924-2612170210",
- "seconds": 30.654191405000006,
- "credits": 21.84022
+ "request_id": "models-520-issue-7792301029",
+ "seconds": 19.266083011000006,
+ "credits": 15.4605
 }
