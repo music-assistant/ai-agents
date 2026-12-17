@@ -1,0 +1,21 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e861984193afcd912630bfbd6a9fae3ff1ca76c6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/linkplay_player.py",
+   "line": 352,
+   "explanation": "Legacy LinkPlay firmware usually returns every getPlayerStatus field as text, including mute as \"0\" or \"1\". If pywiim passes mute through unchanged, \"0\" is truthy: `not muted` is False and `_attr_volume_muted` becomes the string \"0\". The player would then look muted, and `volume_set` would hold the level instead of sending it. This can't be confirmed from the repository because pywiim is not in it.",
+   "fix": "Normalize mute the same way, for example `muted = str(muted) in (\"1\", \"True\", \"true\")` or `bool(int(muted))`, and add a test with `\"mute\": \"0\"`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [],
+ "unread": [],
+ "summary": "The fix is small and correct for a volume reported as whole-number text, and a test covers it. The only open point is minor: a legacy device's mute flag may also come as text, and that can't be checked here because pywiim's code is not in the repository.",
+ "request_id": "server-9110-issue-7824301228",
+ "seconds": 28.920466003,
+ "credits": 16.33676
+}
