@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "22b18010e8da9d7d7984a380d8eebf39d55e4cf4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 521,
+   "explanation": "A track counts as unnamed whenever its only artist is [unknown], even when it has a real title tag such as \"Intro\". When AcoustID names it by sound, post_analysis has already stored the recording id and ISRCs, and with write tags back on it writes them into the file. Local files then rejects the identification because the title disagrees, but the wrong recording id stays in the file tag and is read back as the track's mbid on every later sync. This is the wrong-match case the maintainer's spec comment warns about.",
+   "fix": "Don't write identifiers back to the file, or apply them at all, for a match made by sound alone. Let the source confirm the match first, or pass the source's tag title so AcoustID can skip naming by sound when the file has a title tag."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 295,
+   "explanation": "on_track_identified runs before the tag write. If it raises (for example a cache or library lookup error in Local files), the caller's broad except catches it and the identifier tags are silently not written.",
+   "fix": "Wrap the call in its own try/except, or make it the last step of post_analysis."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 1231,
+   "explanation": "The team guidelines ask for one-line docstrings without parameter lists on private functions. The new private helpers _pick_recording_by_sound, _confirms_track and _identification_of have multi-line docstrings with :param: lists.",
+   "fix": "Shorten them to one-line docstrings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only shared-code change adds MusicProvider.on_track_identified as a no-op by default, so every existing music provider keeps its old behavior. Local files is the only provider that overrides it.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1278
+  },
+  {
+   "fact": "The new dataclasses only add to models/audio_analysis.py and change nothing existing. _parse_response now returns the recording instead of the mbid, but it is private and its only callers are in this provider and its tests.",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 515
+  }
+ ],
+ "unread": [],
+ "summary": "The by-sound naming is guarded well, and no schema constants changed. One problem: a track that has a real title tag but no artist can be named by sound alone, and with write tags back on, the wrong recording id ends up permanently in the file.",
+ "request_id": "server-9105-issue-7820473550",
+ "seconds": 309.911911174,
+ "credits": 115.78818
+}
