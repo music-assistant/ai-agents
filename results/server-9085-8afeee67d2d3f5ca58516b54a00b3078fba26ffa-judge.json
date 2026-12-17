@@ -12,7 +12,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Only the replacement is matched against the current renderer; the unavailable output is never checked against it. In a multi-speaker room the player can hold another speaker's outputs (taken while it played through that one, see _take_back_outputs). When that speaker is off and the room's renderer switches, its output counts as stale and remove_protocol deletes it and its config for good. Checking the stale output against the renderer (it keeps the same IP when only the id changed) avoids it.",
+    "reason": "Already decided on this head: the stale output is never matched against the current renderer. So in a room with several speakers, the output of a speaker that is only switched off can be removed for good once the renderer switches. The code is unchanged, so the earlier decision stands.",
     "file": "music_assistant/providers/raumfeld/provider.py",
     "line": 1306
    },
@@ -20,21 +20,21 @@
     "ids": [
      "C2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The removed output is a dead, old id either way. Once it is gone, the holder only carries the renderer's fresh outputs, so a merge conflict is unlikely. If the merge does fail, the fresh output stays standalone, the same as before the PR, and the freed slot lets held protocols attach (remove_protocol schedules _schedule_held_protocols).",
-    "file": "music_assistant/controllers/players/lifecycle.py",
-    "line": 208
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "If merge_players fails, the duplicate player stays, which is how things were before this PR. The protocol removed is the renderer's own output under its old id, so there is no new harm. Merging may still succeed later through the generic linker or a held protocol once the slot is free.",
+    "file": "music_assistant/providers/raumfeld/provider.py",
+    "line": 1318
    },
    {
     "ids": [
      "C3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The same-domain replacement logic holds for any output domain. The real risk of deleting an unrelated output comes from the missing check on the stale output, which the confirmed problem already covers. Limiting it to cast/dlna is only a narrowing.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "_superseding_output only accepts a replacement of the same domain whose identifiers match the room's current renderer. An output it drops, whatever its domain, is that speaker's own output under an old id, never an unrelated protocol.",
     "file": "music_assistant/providers/raumfeld/provider.py",
-    "line": 1303
+    "line": 1345
    },
    {
     "ids": [
@@ -44,28 +44,31 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private-method docstrings explain internals over many lines and list parameters, which goes against the docstring style in CLAUDE.md.",
+    "reason": "The private-method docstrings run to several lines with parameter lists, and the team guidelines ask for one line.",
     "file": "music_assistant/providers/raumfeld/provider.py",
     "line": 1278
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Skip a stale output unless it matches the room's current renderer, so that an offline second speaker's output is never removed, and add a test for that case.",
+    "raised_by": [
+     "pullreview-6394594391",
+     "review-4964763595"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @Simanias! This adds a step at the end of a room sync that removes the unavailable cast/dlna output a Teufel speaker left behind under an old id. It then merges the player holding the speaker's new output back into the room, so the room stops showing a standalone duplicate. The approach is scoped to the provider and the tests cover both live cases, but one case can delete the wrong output.\n\n**Requested changes**\n\n1. [PROBLEM] `_drop_superseded_outputs` only checks that the replacement matches the room's current renderer, never that the unavailable output belonged to it (`music_assistant/providers/raumfeld/provider.py:1306`). In a room with several speakers, the room player can still hold the output of another speaker that is just switched off. When the renderer switches, that output counts as stale and `remove_protocol` deletes it and its config for good. Skip a stale output unless `identifiers_match(self._output_identity(output), speaker)` (a speaker that only changed its id keeps its IP), and add a test for that case.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/raumfeld/provider.py",
-    "line": 1306,
-    "body": "[PROBLEM] The stale output is never matched against the room's current renderer. In a room with several speakers, the output of another speaker that is only switched off would be removed for good, config included. Before looking for a replacement, skip it when `not identifiers_match(self._output_identity(output), speaker)`, and add a test with a second, offline speaker in the room.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @Simanias! This adds a step at the end of a room sync. It removes an unavailable cast/dlna output that a Teufel speaker left behind under an old id, then merges the player holding the speaker's new output back into the room. The fix stays inside the provider and the tests cover both cases from the live install. The commit hasn't changed since the last review, so the change requested there is still open.\n\n**Requested changes**\n\n1. [PROBLEM] `_drop_superseded_outputs` only checks that the replacement matches the room's current renderer. It never checks that the unavailable output belonged to that renderer (`music_assistant/providers/raumfeld/provider.py:1306`). In a room with several speakers, an output of a speaker that is only switched off can be deleted for good, config included. Skip it unless `identifiers_match(self._output_identity(output), speaker)`, and add a test with a second, offline speaker in the room.\n\nThis change also needs a test on a real Raumfeld/Teufel speaker before it can be merged.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -80,9 +83,9 @@
     "draft": null
    }
   },
-  "summary": "One confirmed problem: an offline speaker's output in a room with several speakers can be deleted for good. A real-hardware test is needed and has no evidence yet."
+  "summary": "The earlier problem is still open: in a room with several speakers, the cleanup can delete an offline speaker's output for good. The other findings are minor or rejected, there is no spec, and a test on real hardware is still needed."
  },
- "request_id": "server-9085-push-8afeee67d2d3",
- "seconds": 127.19965482200001,
- "credits": 60.86918
+ "request_id": "server-9085-refresh-8afeee67d2d3-2612171541",
+ "seconds": 62.689785326000006,
+ "credits": 28.71742
 }
