@@ -6,43 +6,34 @@
   "decisions": [
    {
     "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This PR doesn't change how refusals are handled: a refusal already used the plugin's text as the reason before. Every refusal message from the in-tree plugins (AirPlay Receiver, Sendspin, Yandex Ynison and the MediaNotFoundError texts) is one line, so a multi-line refusal reason isn't plausible in normal use.",
-    "file": "music_assistant/providers/airplay_receiver/provider.py",
-    "line": 352
-   },
-   {
-    "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The catch is at the HTTP boundary and turns any open failure into a 404 on purpose, as the description says. Live HLS already worked this way, and the plain route already caught get_stream_details broadly. The error is logged, not swallowed. Adding exc_info for errors nobody expects would only help debugging.",
+    "reason": "The broad catch is deliberate and the error is logged, not swallowed. Live HLS already used it, and the plain route already caught get_stream_details broadly. The only loss is the traceback for an unexpected plugin bug, so adding exc_info is optional.",
     "file": "music_assistant/controllers/streams/live_sources.py",
     "line": 755
    },
    {
     "ids": [
-     "C2"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The docstring with parameters was already there. The PR only documents the new keyword, which matches the style of every other private method in this file.",
+    "reason": "Both routes already used reason=str(err) for refusals before this PR. Every plugin refusal is a fixed single-line text, such as AirPlay's 'No AirPlay client is streaming to this receiver' and Sendspin's 'not connected'. A multiline refusal is not a plausible case in normal use.",
     "file": "music_assistant/controllers/streams/live_sources.py",
-    "line": 555
+    "line": 754
    },
    {
     "ids": [
-     "C3"
+     "B2",
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper has a multi-line docstring with a parameter list, which the guidelines flag. It matches the rest of the file, though.",
+    "reason": "Private-method docstrings with parameter lists are a minor style point under the review guidelines. They match the rest of this file.",
     "file": "music_assistant/controllers/streams/live_sources.py",
-    "line": 735
+    "line": 738
    }
   ],
   "spec": [],
@@ -55,7 +46,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This makes the plain source stream route open and release a live source through the same opener as live HLS and raw PCM. It also gives a failed open one log line and a 404 with a fixed reason on both HTTP routes, and publishes the source's processing context when the source opens. Releasing on failure and the owner/consumer ids passed to the plugin work as before. The new tests cover the multi-line error and the `selected_for` call. The description reports runs on real speakers and in the lab's streams gate.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR makes the plain source stream route open and release a live source through the same opener as live HLS and raw PCM. A failed open now logs one line and answers a 404 with a fixed reason on both HTTP routes. An unexpected plugin error while the source is selected is now a 404, not an unhandled 500. The source's processing context is published when the source opens. Release on failure and the owner and consumer ids passed to the plugin work as before. The new tests cover the multiline error and the `selected_for` call. The description reports runs on real speakers and in the lab's streams gate.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -71,9 +62,9 @@
     "draft": null
    }
   },
-  "summary": "A refactor that unifies how live sources are opened. Every finding was rejected or is minor, and the author reports tests on real speakers."
+  "summary": "This is a clean consolidation of how live sources are opened, with only minor findings: one minor point about losing the traceback and two about docstring style. It was tested on real speakers."
  },
- "request_id": "server-9074-push-83fd2d3124b8",
- "seconds": 97.63780476400001,
- "credits": 53.6241
+ "request_id": "server-9074-issue-7803664367",
+ "seconds": 46.78852102900001,
+ "credits": 32.41192
 }
