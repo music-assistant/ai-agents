@@ -1,10 +1,271 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "4ac4e7110c97a49bfbedbca9464dafaaaaa1e007",
- "error": "timeout",
- "answer": null,
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "`canAdd` only checks the tonie's cloud job, not `submitting`. Edits are blocked during a save or discard, but adding is not. `submit` only waits for the queue as it was when it started, so an add made during a discard can be thrown away, and one made during a save can race it. The answers can then arrive in either order. You have to click + during the short submit, so this is a problem, not a critical.",
+    "file": "src/views/CreativeTonieView.vue",
+    "line": 92
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The client-side queue keeps a promise chain, pending counters, update rounds, version maps, added-entry maps and answer counters, all to merge optimistic edits with server versions. Several of the remaining edge-case bugs come from this machinery. That goes against the team's KISS guideline.",
+    "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+    "line": 37
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`discardDraft` bumps the global `updateRound`, so queued edits of another tonie are dropped. This only happens if you switch tonies and discard while the first tonie's edits are still in flight. Draft updates are short server round trips, so that window is very small.",
+    "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+    "line": 294
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`addedEntries` is only cleared when the queue is empty, so a removed added track can be appended again. That needs the queue to stay busy from the add's answer through the removal and one more edit. The re-added track is visible and can be removed again.",
+    "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+    "line": 185
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs both the edit and the recovery fetch to fail, which in practice means the connection is down. A save would then fail as well, and the error is already shown.",
+    "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+    "line": 216
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`fittingTempo` ignores `chapters_max`, so the 'fits at +x %' button can show while Save stays disabled. The capacity text already turns red with the chapter count, so the user can see why.",
+    "file": "src/helpers/creative_tonie.ts",
+    "line": 72
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Old items stay in place only while a reload is pending, or after it fails, and library request failures are rare. The unhandled rejection from `void reload()` is real but only cosmetic.",
+    "file": "src/composables/creative-tonie/useTonieLibrary.ts",
+    "line": 129
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`not_saved` is indented with 6 spaces, while the keys around it use 16.",
+    "file": "src/translations/en.json",
+    "line": 2248
+   },
+   {
+    "ids": [
+     "A3",
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`fillPercent` is only used by its own test.",
+    "file": "src/helpers/creative_tonie.ts",
+    "line": 87
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new `beforeEnter` copies the connection-wait block that the ai-radio and visualizer routes already have.",
+    "file": "src/plugins/router.ts",
+    "line": 271
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "An earlier review on this PR already settled this: `followTonies` loads the tonies once and caches the promise, so only the very first menu waits.",
+    "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+    "line": 109
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`getMenuItems.ts` and `router.ts` hardcode \"creative_tonie\" even though the PR adds `CREATIVE_TONIE_DOMAIN`.",
+    "file": "src/components/navigation/utils/getMenuItems.ts",
+    "line": 225
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Rapid edits sent with the same version get rejected; serialize the updates.",
+    "raised_by": [
+     "pullreview-6369373024",
+     "review-4944410492"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Switching tonies shows the old draft under the new name.",
+    "raised_by": [
+     "pullreview-6369373024",
+     "review-4944410530"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The converting stripes in the capacity bar are invisible.",
+    "raised_by": [
+     "pullreview-6369373024",
+     "review-4944410539"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The context menu waits for a tonies round trip every time it opens.",
+    "raised_by": [
+     "pullreview-6369373024",
+     "review-4944410607"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "`loadMore` has no guard while a page is loading.",
+    "raised_by": [
+     "pullreview-6369373024",
+     "review-4944410656"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The new composables need tests.",
+    "raised_by": [
+     "pullreview-6369373024"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Save must wait for the edit queue and block edits.",
+    "raised_by": [
+     "pullreview-6373999893",
+     "review-4948106426"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Switching tonies drops queued edits.",
+    "raised_by": [
+     "pullreview-6373999893",
+     "review-4948106436"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Save and discard answers are applied after switching tonies.",
+    "raised_by": [
+     "pullreview-6373999893",
+     "review-4948106448"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "`addToDraft` skips the edit queue and doesn't record the version it gets back.",
+    "raised_by": [
+     "pullreview-6379868000",
+     "review-4952811622"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Child listings and playlists are not limited to the user's own files.",
+    "raised_by": [
+     "pullreview-6379868000",
+     "review-4952811635"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @redeye86! This adds the Creative Tonies view: tonie cards with capacity bars, a library limited to your own files, a chapter editor with reorder, rename, multi-select and tempo, and an \"Add to Creative Tonie\" context menu entry. All the points from the earlier reviews are fixed. Adds now go through the queue and record their version, and the library's child listings and playlists are filtered to your own files. Two things are left.\n\n**Requested changes**\n\n1. [PROBLEM] Adding tracks isn't blocked while a save or discard is running (`src/views/CreativeTonieView.vue:92`). `canAdd` only checks the cloud job. Edits are already blocked in that window, so an add can now race the save, or be thrown away by a discard. Also check `submitting` here.\n2. [PROBLEM] The edit queue in `src/composables/creative-tonie/useCreativeTonies.ts:37` has become hard to follow: a promise chain, pending counters, update rounds, version maps, added-entry maps and answer counters, all to merge optimistic edits with server versions. Several small edge cases still come out of it. For example, a discard on one tonie cancels queued edits of another, and a removed track can be re-appended while the queue is busy. Please simplify it, for example by sending one edit at a time, taking the server's draft from each answer, and letting the server's version check reject stale edits.",
+  "inline": [
+   {
+    "file": "src/views/CreativeTonieView.vue",
+    "line": 93,
+    "body": "[PROBLEM] Edits are blocked while a save or discard is running, but adding is not. An add made then can race the save, or be thrown away by the discard. Disable Add while this tonie is being submitted.",
+    "suggestion": "  () =>\n    !!activeTonie.value &&\n    !isSaving(activeTonie.value) &&\n    submitting.value !== activeKey.value,"
+   },
+   {
+    "file": "src/composables/creative-tonie/useCreativeTonies.ts",
+    "line": 37,
+    "body": "[PROBLEM] This queue state (rounds, pending counters, version and added-entry maps, answer counters) is hard to follow and still has edge cases. For example, a discard cancels other tonies' queued edits, and removed tracks can come back while the queue is busy. A simpler model would be easier to maintain: send one edit at a time, take the server's draft from each answer, and let the server's version check reject stale edits.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "Adds the frontend view and context menu entry for the Creative Tonie plugin, with server PR music-assistant/server#9047 as its companion.",
+    "draft": null
+   }
+  },
+  "summary": "All earlier points are fixed. Two problems are left: adds aren't blocked during a save or discard, and the edit queue is more complex than it needs to be."
+ },
  "request_id": "frontend-3661-push-4ac4e7110c97",
- "seconds": 300.071051022,
- "credits": null
+ "seconds": 276.895447472,
+ "credits": 93.79596
 }
