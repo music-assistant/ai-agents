@@ -6,86 +6,90 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The lookup does run again when the previous track started with the album value: the hold-back only applies when the previous track's loudness_album is None. The album value can only move after it already covers 90% of the run, when one of the last unmeasured tracks (at most 10% of the playing time) gets measured. That shifts the weighted mean by a fraction of a dB in practice, not the large mid-album jump the PR sets out to avoid.",
+    "reason": "Recomputing at each track start is by design (README: worked out at each track start, never stored). When a run starts with 90%+ coverage, measuring the remaining tracks can only nudge the weighted mean slightly. That is a small drift, not a broken balance.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 3855
+    "line": 3867
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This needs the album to cross 90% coverage while its first track is still playing, so other tracks of the album would have to be measured or scanned in those few minutes. A track is stored only once it ends cleanly or after 10 minutes, and the background scan runs nightly. That doesn't plausibly happen during a seek in normal use.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs coverage to cross 90% between the first track's start and a seek inside that same track, for example when the only missing value was that track's own measurement. It can happen but is rare, and the README already says the first track played again gets the value.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 3830
+    "line": 3837
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The docstring already had a parameter list before this PR. Adding the new parameter keeps it complete, and rewriting the docstring would be unrelated churn.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The added docstring on the private _prepare method has a parameter list. The guidelines flag this as minor.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 3716
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "An album where the user always skips a track worth more than 10% of the playing time, on a service the filesystem-only scan doesn't cover, never reaches the 90% coverage. Under Measured loudness its tracks then stay unadjusted. The README's known limits don't mention this. It follows from the coverage design the PR describes, so it is a documentation gap rather than a bug.",
+    "reason": "Tracks that are skipped are never stored, so an album that never reaches 90% coverage never gets its value. Under Measured loudness, tracks that used to play at their own value now play unadjusted. This edge case is not in the Known limits. It is a documentation gap.",
     "file": "music_assistant/controllers/streams/README.md",
-    "line": 578
+    "line": 577
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Build the album value from the tracks the queue actually plays, so the library-tracks-only setting is respected.",
+    "point": "Build the album value from the tracks the queue actually plays, respecting the library-tracks-only album setting.",
     "raised_by": [
-     "pullreview-6389859050",
-     "review-4961085983"
+     "pullreview-6389859050"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6392860474"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Keep the decision made at the start of an album run for the rest of that run, instead of switching to the album gain partway through.",
+    "point": "Keep the decision made at the start of an album run for the rest of that run, so the last tracks don't switch to the album gain.",
     "raised_by": [
-     "pullreview-6392860474",
-     "review-4963386664"
+     "pullreview-6392860474"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6393764410"
+    ],
     "status": "addressed"
    },
    {
-    "point": "The run check missed Measured loudness because it relied on volume_normalization_gain_correct, and the test set the gain by hand.",
+    "point": "The run check must also cover Measured loudness, where the gain correction stays None for an item without the album value.",
     "raised_by": [
      "pullreview-6393240069"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6393764410"
+    ],
     "status": "addressed"
    }
   ],
   "hardware": {
-   "needed": true,
+   "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When an album has no album tag or provider value, this works out its loudness from the stored values of the tracks the queue plays of it, once 90% of their playing time is covered. Every track played as part of the album then uses that value under Automatic, Measured loudness and Fallback fixed gain.\n\nThe earlier requests are fixed. The value comes from the album run in the queue, so the library-tracks-only setting is respected. Started items are now tracked by their stream details whatever the mode, so a run that started without the album value plays on that way, also under Measured loudness. The test covers all three methods without setting the gain by hand.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When an album has no ReplayGain album tag or provider value, this works out the album's loudness from the stored values of the tracks the queue plays of it. It does so once those values cover 90% of the album's playing time, using a mean weighted by duration and energy. Every track played as part of that album then uses this value under Automatic, Measured loudness and Fallback fixed gain. A run that starts without the album value plays to its end that way. The earlier requests stay fixed, and the batched lookup and the tests look solid.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker",
+   "device": "",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -96,9 +100,9 @@
     "draft": null
    }
   },
-  "summary": "All earlier requested changes are fixed, including the run check under Measured loudness. Only minor points remain, so it is almost ready."
+  "summary": "No problems found: two findings were downgraded to minor, two were confirmed as minor, and every earlier request is fixed. The PR is almost ready."
  },
- "request_id": "server-9078-issue-7809700487",
- "seconds": 138.947353614,
- "credits": 56.8572
+ "request_id": "server-9078-issue-7810054025",
+ "seconds": 71.09306828599999,
+ "credits": 34.89238
 }
