@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a6e86160c8a6df7cfe83d60480eea30541c627db",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 800,
+   "explanation": "The save errors are still hard-coded English, and they reach `job.error`, which the view shows. This covers lines 708, 772, 800, 819 and 861, plus the tempo error at 237 and `DraftConflictError` at 226. The project standard routes user-facing error text through `strings.json`, as the other errors in this file do.",
+   "fix": "Add keys under `errors` in `strings.json` and raise with `translation_key`/`translation_args`/`translation_owner=OWNER`."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/creative_tonie/test_provider.py",
+   "line": 162,
+   "explanation": "Every save test still replaces `_export_track`. So nothing checks that only filesystem mappings from allowed sources reach `get_stream_candidates`, which is the guard that keeps streamed audio off disk.",
+   "fix": "Add a test that calls `_export_track` with mocked `get_stream_candidates`, `get_stream_details` and `get_ffmpeg_stream`. It should assert that only filesystem mappings are passed and that a streaming-only track raises."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All the changed code is a new provider under music_assistant/providers/, plus its generated entries in translations/en.json. No shared code changes behavior.",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": null
+  },
+  {
+   "fact": "No *SCHEMA_VERSION changes and no migration is added. The new commands are only for the bundled frontend, so no API_SCHEMA_VERSION bump is needed (https://github.com/music-assistant/server/pull/6816#discussion_r4235399158).",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 147
+  }
+ ],
+ "unread": [],
+ "summary": "The save flow looks sound now, but both points from the last round are still open: hard-coded English save errors, and no test of the filesystem-only guard in `_export_track`.",
+ "request_id": "server-9047-push-a6e86160c8a6",
+ "seconds": 57.365917811,
+ "credits": 62.18758
+}
