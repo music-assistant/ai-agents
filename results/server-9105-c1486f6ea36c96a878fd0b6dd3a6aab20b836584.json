@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c1486f6ea36c96a878fd0b6dd3a6aab20b836584",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "tests/providers/acoustid_lookup/test_provider.py",
+   "line": 2265,
+   "explanation": "The nightly scan test checks eligibility with a single candidate, not the required priority. The background scanner still processes candidates in its existing order, so unnamed files can remain behind named tracks until the nightly time budget expires."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 1272,
+   "explanation": "Limiting consensus to the first five results ignores qualifying recordings beyond that cutoff. A sixth result contradicting the first five can therefore cause an ambiguous fingerprint to receive the wrong title and artist; check all above-threshold results for disagreement."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 968,
+   "explanation": "The sync clears every pending identification even when an incomplete scan skipped the folder containing an identified file. Its unchanged checksum then prevents subsequent syncs from applying the identification; remove only successfully reread paths from the queue."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/identifications.py",
+   "line": 61,
+   "explanation": "Each newly identified unnamed file loads, rebuilds, sorts and persists the entire pending-path collection. This creates quadratic work across a large batch of untagged files and increasingly expensive synchronous operations on the event loop; use individually keyed pending entries or a batched persistent queue."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 1259,
+   "explanation": "The private helper's docstring describes its implementation and lists parameters. Keep it to a single line describing the result, and explain any non-obvious consensus logic alongside the code."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3716,
+   "explanation": "The new private method has a multiline docstring with parameter documentation; use a single-line description of when it returns an identification."
+  }
+ ],
+ "request_id": "server-9105-issue-7822274475",
+ "seconds": 34.968064536000014,
+ "credits": 40.8512
+}
