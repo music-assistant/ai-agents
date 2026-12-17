@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cb63e946c3b42b7e14aa6074ef10e4e77f900108",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new unknown_artist column is only read by the ORDER BY in _find_candidates_missing_analysis. The count query selects only the keys, so the candidate set and its count are unchanged and only the order changes.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1923
+  },
+  {
+   "fact": "The key copy now reads track_artists and artists from library.db. Both tables are always created there by the music database setup, so the query cannot fail on a real install.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 598
+  },
+  {
+   "fact": "The only production caller, _run_background_scan, walks the candidate list once, in its given order, until the run budget is spent. Putting unknown-artist tracks first therefore only changes which tracks are handled first.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1624
+  },
+  {
+   "fact": "Every test that runs the key copy on a real database without a full server now creates the artists and track_artists tables. Tests that mock the copy are unaffected.",
+   "file": "tests/providers/acoustid_lookup/test_provider.py",
+   "line": 2232
+  }
+ ],
+ "unread": [],
+ "summary": "The nightly analysis now starts with local tracks whose only artist is [unknown], using a flag set when the filesystem keys are copied. The set of candidates stays the same, no schema bump is needed, and nothing needs fixing.",
+ "request_id": "server-9104-issue-7824386486",
+ "seconds": 36.488414766999995,
+ "credits": 25.08888
+}
