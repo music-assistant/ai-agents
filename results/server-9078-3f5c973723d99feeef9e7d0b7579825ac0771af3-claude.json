@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3f5c973723d99feeef9e7d0b7579825ac0771af3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3852,
+   "explanation": "The check that keeps an album run as it started relies on the previous item's `volume_normalization_gain_correct` being set. Under Measured loudness, a track that plays without the album's value resolves to Disabled, so `_prepare_volume_normalization` sets that field to None (line 3777) and the check never matches. On a first play of an unmeasured album, the tracks that start after coverage reaches 90% still switch to the album gain partway through the album.",
+   "fix": "Mark a started item in a way that also covers Disabled, for example `volume_normalization_mode is not None` or a gain of 0.0 under Disabled. Change `test_an_album_run_plays_on_as_it_started` so it no longer sets `gain_correct=0.0` by hand for Measured loudness."
+  }
+ ],
+ "earlier": [
+  {
+   "point": "The album value was built from the album's full listing, which ignores the library-tracks-only setting",
+   "status": "fixed",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3863
+  },
+  {
+   "point": "The album value is worked out again at every track start, so a first play switches to the album gain partway through",
+   "status": "still-open",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3852
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "`get_normalization_mode` changes only when `prefer_album_loudness` is set. Its only caller is `_resolve_normalization_mode`, so tracks that don't play as part of an album keep the old modes.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 894
+  },
+  {
+   "fact": "`get_tracks_audio_metadata` now goes through `_get_tracks_analysis` with the same query, order and fallback across copies. Its only caller, in playlists, gets the same results.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1949
+  },
+  {
+   "fact": "The normalization details already report `loudness_album` as the ALBUM source when `prefer_album_loudness` is set, so an album value worked out from its tracks is reported correctly.",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 702
+  }
+ ],
+ "unread": [],
+ "summary": "The library-tracks-only point is fixed. Keeping an album run as it started still fails under Measured loudness, because Disabled leaves the gain unset and the check misses it.",
+ "request_id": "server-9078-issue-7808948817",
+ "seconds": 70.08362872599999,
+ "credits": 48.60732
+}
