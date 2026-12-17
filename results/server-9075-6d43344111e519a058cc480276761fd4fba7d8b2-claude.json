@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6d43344111e519a058cc480276761fd4fba7d8b2",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "update_addon_release has a new keyword-only blog_url parameter that defaults to None, which keeps the full notes. Its only production caller is the update-addon command, which now passes a lookup that returns None for anything but a stable X.Y.0.",
+   "file": "scripts/release_workflow.py",
+   "line": 1262
+  },
+  {
+   "fact": "The update-addon subcommand now requires --channel. Its only invocation, in release.yml, passes it from inputs.channel.",
+   "file": ".github/workflows/release.yml",
+   "line": 1584
+  },
+  {
+   "fact": "The blog feed helpers and URL constants moved out of release_announcement.py. Its blog lookups now use the shared stable_blog_post_url and fetch_blog_post_url, and no other code imports the removed names.",
+   "file": "scripts/release_announcement.py",
+   "line": 368
+  },
+  {
+   "fact": "The feed timeout is still 15 seconds (BLOG_FEED_TIMEOUT), so the announcement tests' urlopen stub that asserts REQUEST_TIMEOUT still matches the moved feed fetch.",
+   "file": "scripts/release_workflow.py",
+   "line": 60
+  },
+  {
+   "fact": "PR links are added only to lines ending in ' in #N)'. Once a line is linked it ends in ')' after the URL, not after the number, so running the update again on the kept older entries leaves them as they are.",
+   "file": "scripts/release_workflow.py",
+   "line": 62
+  },
+  {
+   "fact": "The release notes generator writes '## \u26a0\ufe0f Important Notes' and '### <category>' headings, which the summary section patterns match.",
+   "file": ".github/actions/generate-release-notes/generate_notes.py",
+   "line": 355
+  }
+ ],
+ "unread": [],
+ "summary": "The add-on changelog now links server PR numbers, and a stable X.Y.0 with a release blog post shows only its important notes and breaking changes plus links. The blog lookup moved into shared code without breaking any caller, and no schema numbers change. No issues found.",
+ "request_id": "server-9075-issue-7801536072",
+ "seconds": 84.95140182,
+ "credits": 45.46712
+}
