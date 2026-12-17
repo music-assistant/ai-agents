@@ -1,0 +1,81 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cb63e946c3b42b7e14aa6074ef10e4e77f900108",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The two EXISTS lookups hit indexed columns (track_artists track_id index, artists primary key), and the full key copy already ran per coverage request before this change. The extra cost is small and coverage is requested on demand.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1985
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The README sentence reads as if a declined track is never decoded, but another analysis provider can still accept it. This is a wording nuance only.",
+    "file": "music_assistant/controllers/streams/README.md",
+    "line": 543
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The fixture docstring still says the table holds nothing but provider_mappings, although the fixture now also creates the artists and track_artists tables.",
+    "file": "tests/controllers/streams/test_audio_analysis_database.py",
+    "line": 58
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: a recognised file gets its artist and title, not only its ids",
+    "status": "not-applicable",
+    "evidence": "Covered by music-assistant/server#9105; this PR covers only the ordering item."
+   },
+   {
+    "requirement": "Server: these files go first in the nightly analysis",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio_analysis.py:1899 (ORDER BY unknown_artist DESC); tests/controllers/streams/test_audio_analysis_database.py test_candidates_without_a_known_artist_come_first"
+   },
+   {
+    "requirement": "AcoustID matches are refused when the recording title doesn't agree with the track title (maintainer comment)",
+    "status": "not-applicable",
+    "evidence": "This PR doesn't touch the AcoustID provider's matching; it only changes the scan order."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The nightly audio analysis now starts with local files whose only artist is `[unknown]`, so an AcoustID lookup can name them before the run's time budget is spent. The other tracks keep their previous order. While copying the filesystem keys into the temp table, the scan marks these tracks and sorts candidates on that mark. The candidate count doesn't change. The streams README describes the new order, and tests cover the ordering, the count and the scan getting past tracks a provider declines. This covers the \"go first\" part of backlog#616.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the 'these files go first in the nightly analysis' item of backlog#616; the artist/title item is handled in server#9105.",
+    "draft": null
+   }
+  },
+  "summary": "The scan-order change is correct and tested, and it meets its part of backlog#616. Only minor points remain, and no changes are requested."
+ },
+ "request_id": "server-9104-issue-7824386486",
+ "seconds": 30.993890031000007,
+ "credits": 24.63958
+}
