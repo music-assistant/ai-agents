@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c2b537d78b803f3e0f365ea95e2b2f539dc241bd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 968,
+   "explanation": "`mark_read(files_to_name)` also runs after an incomplete scan. A file in a folder that could not be read is still taken off the stored list of files to read again. Its track keeps the file-name title and `[unknown]` artist until the file changes or is read again for another reason.",
+   "fix": "Call `mark_read` only when `scan_errors.incomplete` is false. Otherwise, pass only the paths that were actually processed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`MusicProvider.on_track_identified` is a new no-op hook, so other music providers are not affected when AcoustID calls it. Only Local files overrides it.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1278
+  },
+  {
+   "fact": "The return value of `_parse_response` changes from a recording id to the recording dict. It is private to the AcoustID provider. Its only caller is `_finalize`, and the tests were updated to match.",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 524
+  },
+  {
+   "fact": "`TrackIdentification` and `IdentifiedArtist` are new dataclasses added to `models/audio_analysis.py`. No existing type was changed.",
+   "file": "music_assistant/models/audio_analysis.py",
+   "line": 246
+  },
+  {
+   "fact": "If `on_track_identified` raises, the base class catches and logs the error around `post_analysis`. Analysis cleanup still runs.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 273
+  }
+ ],
+ "unread": [],
+ "summary": "The title-tag gap from the earlier review is fixed: `_has_title_tag` now keeps the title filter for files that have a title tag, and a test covers it. The only remaining point is minor: pending re-reads are cleared even when the scan was incomplete.",
+ "request_id": "server-9105-issue-7820927211",
+ "seconds": 136.211534778,
+ "credits": 71.24194
+}
