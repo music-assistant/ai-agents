@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1f132c9b8cf535e54ec73207e0c4b9ca4326c301",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/dashboard/controller.py",
+   "line": 283,
+   "explanation": "The `get_viewer_preferences` docstring explains internals: the shared viewer user, why PROVIDERS_READ was chosen, and that guests hold it. The standards ask docstrings to say what a caller needs, and to leave internals to inline comments.",
+   "fix": "Keep a one-line summary plus the params and raises. Move the scope reasoning into a short inline comment."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/fully_kiosk/dashboard.py",
+   "line": 30,
+   "explanation": "The new private helper `_escape_for_fully` sits above the public class. The repository standard puts private code at the bottom of the file.",
+   "fix": "Move `_escape_for_fully` below `FullyKioskDashboards`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `dashboard_id` parameter on `resolve_dashboard_url` is keyword-only and defaults to None. All three in-server callers (Chromecast, AirPlay, Fully Kiosk) pass it explicitly, so no caller loses behavior.",
+   "file": "music_assistant/controllers/dashboard/controller.py",
+   "line": 447
+  },
+  {
+   "fact": "`_can_resolve_url_for_caller` now returns a tuple instead of a bool. Its only caller, `get_url_for_dashboard`, unpacks the tuple.",
+   "file": "music_assistant/controllers/dashboard/controller.py",
+   "line": 320
+  },
+  {
+   "fact": "The DashboardController subscribes to `mass.webserver.auth` in `__init__`. This is safe because the WebserverController, which creates `auth`, is constructed earlier in the same setup.",
+   "file": "music_assistant/mass.py",
+   "line": 1602
+  },
+  {
+   "fact": "The new preference callbacks fire only from `update_user_preferences`. The single API path to it (`update_user_profile`) goes through that method. The sidebar-shortcut migration writes the table directly but never touches dashboard keys.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1819
+  }
+ ],
+ "unread": [],
+ "summary": "The cast-session and viewer-key handling holds up, and per-user settings were confirmed by the maintainers. No DB schema bump is needed, and the new commands are frontend-only. Two optional style points remain. The test on a real Chromecast with a display is still outstanding.",
+ "request_id": "server-5928-push-1f132c9b8cf5",
+ "seconds": 124.17201290799999,
+ "credits": 85.2216
+}
