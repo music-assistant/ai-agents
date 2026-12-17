@@ -12,27 +12,27 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This one is real but minor. `stop()` works out the outcome only while `_stopped` is still unset, and it logs the warning after the whole teardown has finished. If the first teardown is cancelled part-way, the retry gets `outcome = None` and the warning is lost. The run is still added to `_finished_runs`, so the diagnostics keep it. Only the log line goes missing, and only when a second cancel cuts into the teardown. That is rare, and playback is not affected.",
+    "reason": "True in principle: `outcome` is worked out only on the first stop() call (line 989), and the warning is logged only after the whole teardown finishes (line 1032). So a teardown that is cancelled again part-way drops the warning on the retry. It needs a second cancellation during the teardown, though, which is rare. The run is still recorded in `_finished_runs` (line 992) for the diagnostics, so only one log line is lost.",
     "file": "music_assistant/providers/spotify/backends/soloist.py",
     "line": 989
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`_install_build` repeats `_install_fake_binary_manager` (line 366) and only adds the `diagnostics` mock. This is a small cleanup in the tests.",
+    "reason": "`_install_build` repeats `_install_fake_binary_manager` (line 366) and only adds `diagnostics` and a return value. Extending the existing helper would do. This only affects test tidiness.",
     "file": "tests/providers/spotify/test_soloist_backend.py",
     "line": 2018
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of the private helper `_run_that_got_to` has several lines and a `:param:` list. The guidelines flag this as minor style.",
+    "reason": "The private helper `_run_that_got_to` has a multi-line docstring with a `:param` list. The guidelines flag that as a minor style point.",
     "file": "tests/providers/spotify/test_soloist_backend.py",
     "line": 2035
    }
@@ -40,8 +40,9 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Delivery failures after `started` must count as failed so they get the no-audio warning.",
+    "point": "Delivery failures after `started` must count as failed so the no-audio warning is logged.",
     "raised_by": [
+     "pullreview-6399459508",
      "review-4968552364"
     ],
     "settled_by": [
@@ -50,8 +51,9 @@
     "status": "addressed"
    },
    {
-    "point": "The no-audio warning must name the expired build, not its replacement.",
+    "point": "The warning should name the expired build that failed, not its replacement.",
     "raised_by": [
+     "pullreview-6399459508",
      "review-4968552381"
     ],
     "settled_by": [
@@ -66,7 +68,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When a Spotify track gives no audio, the log now gets one warning saying how far Soloist got. It includes the exit code, the engine messages we recognise and the build. The diagnostics report keeps the last 5 runs. An engine that exits right at start now fails the track at once, and an expired build is replaced straight away. The two changes requested earlier are still fixed: delivery failures count as failed, and the warning names the expired build. The change stays inside the Spotify provider and is well tested.\n\nLooks good to me. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When a Spotify track gives no audio, the log now has one warning saying how far Soloist got, with its exit code, the engine messages it recognises and the build. The diagnostics keep the last 5 runs, an engine that exits right at start fails the track at once, and an expired build is replaced on the spot. Both earlier requested changes stay fixed: delivery failures count as failed, and the warning names the expired build. The change stays inside the Spotify provider and is well tested.\n\nLooks good to me. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -80,9 +82,9 @@
     "draft": null
    }
   },
-  "summary": "There are no requested changes. Both earlier points are fixed, and only minor findings remain."
+  "summary": "Only minor points remain: a no-audio warning can be lost when the teardown is cancelled twice, plus some test tidiness. Both earlier requested changes are fixed."
  },
- "request_id": "server-9101-push-d77b39d03cc9",
- "seconds": 53.07225689300002,
- "credits": 29.52102
+ "request_id": "server-9101-refresh-d77b39d03cc9-2612172232",
+ "seconds": 43.96091711999999,
+ "credits": 26.58456
 }
