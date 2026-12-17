@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f3edec8b3d6a266c1365165139520fad33b16485",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 1314,
+   "explanation": "The bridge reads `stream_pcm_formats` from the set's carrier. For a home theater set, the carrier is the Apple TV, and `renders_audio` is False for it, so the role only lists 44.1 kHz/16-bit. Its HomePods therefore stay at 16-bit in a Sendspin group, even though the stream session path gives each speaker its own 24-bit format.",
+   "fix": "For a set, build the bridge's format list from the endpoints that are heard, not from the carrier's own `renders_audio`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The squeezelite role keeps the same behaviour. The shared `SelectableFormatBridgeRole.set_preferred_format` runs the same selection and change notice as before, and `_played_format` still applies the bit-depth limit.",
+   "file": "music_assistant/providers/squeezelite/bridge_role.py",
+   "line": 50
+  },
+  {
+   "fact": "The AirPlay role is still a `BridgePlayerRole`, so the Sendspin code that checks for one still treats it as a bridge: it keeps the session's first format for later items, hides the quality entry and gets stop notices.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1869
+  },
+  {
+   "fact": "The Sendspin playback code reads the bridge's format from `role.preferred_format`, which `set_preferred_format(None)` sets right after registration. A group never falls back to the fixed 44.1/16 constants for an AirPlay bridge.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2419
+  },
+  {
+   "fact": "Every place in the AirPlay bridge that did byte and frame math with the old 16-bit constants now uses `self._bridge.pcm_format` and `cli_frame_size`, and grep finds no remaining uses of those constants in the AirPlay provider.",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 2340
+  }
+ ],
+ "unread": [],
+ "summary": "The change is consistent. Format selection is shared with squeezelite without changing its behaviour, and a kept process is reused only when its format matches. One minor point: home theater sets still get 16-bit through the bridge.",
+ "request_id": "server-9103-issue-7819758645",
+ "seconds": 145.05092989700003,
+ "credits": 92.03588
+}
