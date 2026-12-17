@@ -1,0 +1,126 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c2b537d78b803f3e0f365ea95e2b2f539dc241bd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The AcoustID provider imports a constant from the MusicBrainz provider package, which goes against the project's provider-isolation standard. It is only a shared constant, so it stays minor.",
+    "file": "music_assistant/providers/acoustid_lookup/provider.py",
+    "line": 42
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "mark_read(files_to_name) runs even when scan_errors.incomplete is set, so a file in a folder that failed to read loses its pending re-read. This only happens after a partly failed scan, and the identification itself stays stored.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 968
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR is declared as only part of backlog#616 and covers naming the files. Putting these files first in the nightly analysis is outside its scope, and the test only checks the retry eligibility the PR adds.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1822
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The five-result cap already existed in _parse_response. A contradicting recording also has to score above the minimum, match the length within 8 seconds and have at least two submissions, and AcoustID rarely returns more than five such results. The risk is real but small.",
+    "file": "music_assistant/providers/acoustid_lookup/provider.py",
+    "line": 1272
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The pending set only holds files identified since the last sync, and every sync clears it. Reloading and sorting a set of path strings that size is cheap, so the cost isn't a realistic problem.",
+    "file": "music_assistant/providers/filesystem_local/identifications.py",
+    "line": 60
+   },
+   {
+    "ids": [
+     "C4",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private methods have multi-line docstrings with parameter lists. The guidelines treat this as a minor style issue.",
+    "file": "music_assistant/providers/acoustid_lookup/provider.py",
+    "line": 592
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: a recognised file gets its artist and title, not only its ids",
+    "status": "met",
+    "evidence": "music_assistant/providers/acoustid_lookup/provider.py:296 (on_track_identified) and music_assistant/providers/filesystem_local/__init__.py:3538 (_identification_of fills the title and artists); tests/providers/filesystem_local/test_track_identifications.py"
+   },
+   {
+    "requirement": "Server: these files go first in the nightly analysis",
+    "status": "not-applicable",
+    "evidence": "The PR says it is part of backlog#616 and only covers naming the files; the candidate query has no new ordering (music_assistant/controllers/streams/audio_analysis.py:1822)."
+   },
+   {
+    "requirement": "Keep the protection against different tracks sharing one AcoustID: refuse a match when the title disagrees (maintainer comment)",
+    "status": "met",
+    "evidence": "music_assistant/providers/acoustid_lookup/provider.py:394 (a match by sound only for tracks with no artist and no title tag) and :1272-1290 (every recording that backs the match must agree on one title and one artist)"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "A track with a real title tag but no artist tag was treated as unnamed, matched by sound, and its identifiers stored and written into the file.",
+    "raised_by": [
+     "pullreview-6400088416",
+     "review-4969065675"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This lets AcoustID name Local files tracks that have no tags and no telling file name, by their sound alone, but only when every recording that backs the match agrees on one title and one artist. Local files keeps each identification and uses it only to fill what the file's own tags lack. A file that had no artist is read again on the next sync. The earlier point is fixed: a track with a real title tag but no artist tag is no longer matched by sound, because `_has_title_tag` now checks the file's tags first. The PR covers naming these files. Putting them first in the nightly analysis, the other item on backlog#616, is outside its scope.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     616
+    ],
+    "covers": "Covers the first item of #616: a file recognised by its sound gets its title and artist. Putting these files first in the nightly analysis is not part of this PR.",
+    "draft": null
+   }
+  },
+  "summary": "The earlier title-guard point is fixed, and only minor findings remain. The spec part this PR covers is met."
+ },
+ "request_id": "server-9105-issue-7820927211",
+ "seconds": 96.52109787199998,
+ "credits": 47.32754
+}
