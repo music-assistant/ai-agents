@@ -1,0 +1,91 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "953b7e38b38321f704a56c79e963d60720b21323",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Confirmed: when the engine starts the track and then ends without audio, _validate_delivery raises AudioError without setting _error. stop() is then called with no start_error. Within 10 s of spawn the run is recorded as 'stopped early' with no warning. That covers refused tracks and engines that exit with a non-zero code. The AudioError text still reaches the stream layer, so this misclassifies diagnostics rather than breaking playback: problem, not critical.",
+    "file": "music_assistant/providers/spotify/backends/soloist.py",
+    "line": 1764
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "On exit code 10, _handle_expired_build runs ensure_fresh(force=True) before raising. _start_run then calls stop(start_error), and _warn_no_audio reads SoloistBinaryManager.diagnostics(), which now holds the replacement's metadata. So the warning names the wrong build.",
+    "file": "music_assistant/providers/spotify/backends/soloist.py",
+    "line": 1816
+   },
+   {
+    "ids": [
+     "A1",
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is real: outcome is computed once and _stopped is set before the teardown awaits, so a cancel part-way loses the warning. It needs a second cancel to land during the teardown of a failed start, which is rare, and the run is still recorded in the diagnostics. Only one log line is lost.",
+    "file": "music_assistant/providers/spotify/backends/soloist.py",
+    "line": 1025
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment '# the status the engine reported last' only restates the attribute name.",
+    "file": "music_assistant/providers/spotify/backends/soloist.py",
+    "line": 727
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This makes a Spotify track that gives no audio log one warning about how far Soloist got: its exit code, the engine messages it recognises and the build. It also keeps the last 5 runs in the diagnostics, fails a start at once when the engine exits right away, and replaces an expired build on the spot. The approach is clean and well tested. Two cases still get the wrong diagnostic.\n\n**Requested changes**\n\n1. [PROBLEM] Sometimes the engine starts the track and then ends without audio within 10 s: a track Spotify refuses, or an engine that exits with a non-zero code after `started`. That run is recorded as \"stopped early\" and gets no warning. `_validate_delivery()` raises without setting `_error`, and only start errors reach `stop()`, so `_outcome()` (`music_assistant/providers/spotify/backends/soloist.py:1764`) never sees the failure. Record delivery failures too, for example by passing the error on or setting `_error`.\n2. [PROBLEM] When the build expired (exit code 10), `_handle_expired_build()` installs the replacement before `stop()` runs. So `_warn_no_audio()` (`music_assistant/providers/spotify/backends/soloist.py:1816`) names the new build instead of the one that failed. Capture the running build's version before refreshing it.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/spotify/backends/soloist.py",
+    "line": 1764,
+    "body": "[PROBLEM] `_validate_delivery()` raises AudioError without setting `_error`, and only start errors reach `stop()`. So a track that starts and then ends without audio within 10 s (refused, or the engine exits non-zero) is recorded as \"stopped early\" and gets no warning. Record delivery failures so they count as `failed`.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/spotify/backends/soloist.py",
+    "line": 1816,
+    "body": "[PROBLEM] After an exit with code 10, `_handle_expired_build()` has already installed the replacement, so this names the new build instead of the expired one that failed. Capture the running build's version before refreshing it, and use that here.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The Soloist no-audio diagnostics are solid, with two problems: delivery-time failures are recorded as 'stopped early', and an expired build's warning names its replacement."
+ },
+ "request_id": "server-9101-issue-7819288069",
+ "seconds": 104.41090182099998,
+ "credits": 56.55828
+}
