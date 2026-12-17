@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dd80f68c4d150cb935e50b38312d4fab2e8352c9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 440,
+   "explanation": "Any finite source restarts, single songs included. A song added to a mix twice, or added again while its first add is still to play (revived at queue_loader.py:1327), now comes back after every duplicate gap until the mix is replaced. Before, it played one more time. The PR description only promises this for playlists, albums and artists.",
+   "fix": "Leave track sources out of the restart (check `media_type != MediaType.TRACK`), or say in the README that a song added more than once repeats too."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A revived item adds a second entry with the same uri to `source_items`. The wire `sources` drop duplicate uris, so clients still see each source once.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3947
+  },
+  {
+   "fact": "`_reconcile_tracks` is only called from `fill` and `blend` in managed_pool.py. A restarted source is popped from `_materialized` and fetched again by `_collect_sources` on the next refill, so no other caller depends on it retiring.",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 351
+  },
+  {
+   "fact": "`_retire_sources` keeps at most one entry per uri in `retired_source_items`, so a re-add revives at most one extra entry.",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 489
+  }
+ ],
+ "unread": [],
+ "summary": "The restart and revive logic is correct, its tests cover the main cases and the README is updated. One minor point: a single song added twice now repeats for the rest of the mix.",
+ "request_id": "server-9061-issue-7790051902",
+ "seconds": 210.372793871,
+ "credits": 90.68728
+}
