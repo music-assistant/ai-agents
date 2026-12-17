@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "953b7e38b38321f704a56c79e963d60720b21323",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 1025,
+   "explanation": "The no-audio warning is only logged after every teardown await has finished. When the queue's budget runs out, its cancel lands in start(), and _start_run then awaits fresh.stop(). If a second abort cancels that stop part-way, which the comment at stream_spotify_uri says happens, the run is recorded for the diagnostics but the warning is never logged. A later stop() sees _stopped and returns None for the outcome, so it doesn't log it either. That loses the log line this PR adds for exactly the timeout case.",
+   "fix": "Log the warning before the teardown awaits, or in a try/finally around the teardown, so a cancelled teardown still logs it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the Spotify provider. stop() only gains an optional start_error parameter, so the existing callers that pass no argument behave as before: unload at line 341 and _end_run at line 498.",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 966
+  },
+  {
+   "fact": "_engine_messages replaces the _data_dir_busy flag. The busy-directory branch in _raise_startup_error now checks for the same marker in that list, so the error it raises is unchanged.",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 1233
+  },
+  {
+   "fact": "_stopped is only set in stop(), so the outcome is recorded once per run even when a failed start's stop is followed by discard_run's stop.",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 983
+  }
+ ],
+ "unread": [],
+ "summary": "The new diagnostics are consistent and tested, and they cover the issue's case. The README is updated, and no schema number needs a bump. One minor point: a teardown cancelled a second time loses the new warning.",
+ "request_id": "server-9101-issue-7819288069",
+ "seconds": 171.040886396,
+ "credits": 66.41146
+}
