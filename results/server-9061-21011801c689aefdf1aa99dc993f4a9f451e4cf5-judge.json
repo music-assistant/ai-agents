@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "21011801c689aefdf1aa99dc993f4a9f451e4cf5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "After a restart the source is fetched again in full. When every song is still queued or inside the duplicate gap and no other source has eligible songs, chosen_set is empty and _ungated_fallback (line 577) ignores the gap and re-queues the songs that just played. The source then restarts again, looping with no gap. Before, such a source retired. This is a wrong-behaviour problem, not a crash, so problem rather than critical.",
+    "file": "music_assistant/controllers/player_queues/managed_pool.py",
+    "line": 440
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helpers _mix and _set_plays sit above the public tests and have multi-line docstrings with parameter lists, which guidelines.md flags as minor.",
+    "file": "tests/controllers/player_queues/test_source_added_more_than_once.py",
+    "line": 48
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This keeps a playlist, album or artist added to an Endless Mix more than once in the mix: once it has played through, it starts over and fetches its current songs again, while a source added once still retires as before. The change is small, and the tests cover the restart, a changed playlist and an emptied or removed one. One case breaks the promised repeat gap.\n\n**Requested changes**\n\n1. [PROBLEM] When the restarted source is the only one with songs left (a mix of only finite sources, or after the other sources retired), a small playlist has every song still queued or inside the duplicate gap. The refill then picks nothing and `_ungated_fallback` (`music_assistant/controllers/player_queues/managed_pool.py:577`) puts back the songs that just played, ignoring the gap. Each pass restarts again, so the playlist loops with no gap (`managed_pool.py:440`). Before this change the mix ended there. Keep held-back songs of a restarted source out of the fallback, or skip the fallback for it. Please also add a test with a mix of only finite sources.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/managed_pool.py",
+    "line": 440,
+    "body": "[PROBLEM] After a restart, a small playlist that is the only source with songs left has every song inside the duplicate gap or still queued. `allocate_refill` then picks nothing, and `_ungated_fallback` (line 577) re-queues the songs that just played, so the playlist loops with no gap. Keep held-back songs of a restarted source out of the fallback, or skip the fallback for it, and add a test with a mix of only finite sources.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One confirmed problem: a restarted source can loop through the ungated fallback without the repeat gap. One minor style point on the test helpers."
+ },
+ "request_id": "server-9061-issue-7789741710",
+ "seconds": 79.358269301,
+ "credits": 38.20768
+}
