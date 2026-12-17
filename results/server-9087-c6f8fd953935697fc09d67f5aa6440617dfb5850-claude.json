@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c6f8fd953935697fc09d67f5aa6440617dfb5850",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/providers/yandex_ynison/test_provider.py",
+   "line": 101,
+   "explanation": "This fallback for a standalone provider repo copies only `queue_id_for` and `player_id_for` onto a MagicMock. Those methods now read `_queue_id_by_player` and `_retired_queue_id_by_player`. On a MagicMock, `.get()` returns a MagicMock instead of None, so every lookup returns a MagicMock instead of the id it was given.",
+   "fix": "Also set the four link maps to empty dicts in the fallback, or use a small class like `UnlinkedQueueIds`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4190,
+   "explanation": "Several new private methods (`_adopt_stored_queue`, `_adopt_saved_queue`, `_is_free_queue_id`, `_store_queue_id_link`, `_bind_queue_id`, `_retire_queue_id`) have docstrings of several lines with parameter lists that explain internals. The team guidelines ask for one-line docstrings on private methods.",
+   "fix": "Cut these to one line and keep the reasoning in inline comments or the README."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The switch is off by default and `ensure_queue_id` returns the player id while it is off, so no link is created and `queue_id_for`/`player_id_for` return the id they are given, as before.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 543
+  },
+  {
+   "fact": "Without a `player_queue_ids` tree, `_load_queue_ids` calls `config.remove` on a missing key. That returns early without saving, so `settings.json` is unchanged while the switch is off.",
+   "file": "music_assistant/controllers/config/controller.py",
+   "line": 214
+  },
+  {
+   "fact": "`purge_saved_queue_of_player` removes duplicate keys with `dict.fromkeys`. With equal ids it deletes exactly the rows the old `purge_saved_queue(queue_id_for(player_id))` call in lifecycle.py deleted.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2033
+  },
+  {
+   "fact": "`forget_queue_config` removes `player_queues/<queue id>`, which the old key lists in `_delete_player_config` and `_merge_player_config` also removed. With equal ids it removes nothing more.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2037
+  },
+  {
+   "fact": "The playback-method migrations and the local_audio cleanup that now call `queue_id_for` run after the core controllers' setup and post_setup, so the links are loaded by then.",
+   "file": "music_assistant/mass.py",
+   "line": 456
+  },
+  {
+   "fact": "`merging.py` retires the absorbed link before `_drop_player`. `on_player_remove` then still finds the queue id through the retired map and purges both keys.",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 179
+  }
+ ],
+ "unread": [],
+ "summary": "With the switch off, the PR changes no stored data or ids, and I found no bug in production code. Two minor points: a fallback in the yandex_ynison provider test still copies the old lookups onto a MagicMock, and several new private methods have long docstrings. No schema bump is needed.",
+ "request_id": "server-9087-issue-7820251180",
+ "seconds": 397.19955505199994,
+ "credits": 249.1278
+}
