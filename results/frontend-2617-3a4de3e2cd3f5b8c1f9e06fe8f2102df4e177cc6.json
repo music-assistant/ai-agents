@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3a4de3e2cd3f5b8c1f9e06fe8f2102df4e177cc6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 556,
+   "explanation": "The Party dashboard still displays its visualizer toggle to dashboard viewers, but the enabled state now follows the casting user's dashboard preference while the toggle writes the viewer's per-player preference. The button therefore cannot change the displayed visualizer; hide it for dashboard viewers."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/settings_sections.ts",
+   "line": 342,
+   "explanation": "The new dashboard page label and description are hardcoded in English rather than using translation keys in src/translations/en.json, contrary to the frontend translation guidelines."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useVisualizerEngine.ts",
+   "line": 275,
+   "explanation": "Multiplying the frame interval by 0.75 makes the advertised 30 FPS ceiling a 25 ms gate. A 120 Hz display can consequently render every third tick at 40 FPS, exceeding the intended GPU budget for constrained displays."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useVisualizerCanvasEngine.ts",
+   "line": 134,
+   "explanation": "If the canvas is covered or unmounted during asynchronous initialization, teardown invalidates the pending engine, but initialize still treats its cancellation as an engine failure. This can consume the once-per-page capability report with a false failure, or close a replacement relay if the canvas has already been uncovered."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/visualizer-relay.ts",
+   "line": 119,
+   "explanation": "The webgl2 capability field uses isVisualizerSupported(), which also requires WebAssembly. A display with WebGL2 but without WebAssembly will incorrectly report that it lacks WebGL2, reducing the diagnostic value of the new report."
+  }
+ ],
+ "request_id": "frontend-2617-issue-7806030983",
+ "seconds": 31.476283461999998,
+ "credits": 51.2828
+}
