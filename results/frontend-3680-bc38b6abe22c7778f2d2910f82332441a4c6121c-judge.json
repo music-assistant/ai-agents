@@ -1,0 +1,104 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bc38b6abe22c7778f2d2910f82332441a4c6121c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "`top` is `top_artists[0]` and the template reads `top.item` without a guard, so an empty ranking throws while rendering. Every slide is mounted, so the whole dialog would break. A wrap with 50 or more plays and no artist credits is rare, so this is not a likely crash. It still breaks the frontend standard to guard UI against empty state. `SeasonalWrapTracksSlide.vue:93` has the same pattern, but a wrap without top tracks can't happen. The fixture change from `top_artists: []` removed the only test of this case.",
+    "file": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue",
+    "line": 64
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`listening_seconds` is optional only because the type is shared with other commands. The wrap command reports listening time for its top artists (backlog #683), so the `?? 0` fallback never shows in normal use. Leaving the time out when it is missing would be cleaner.",
+    "file": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue",
+    "line": 30
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`wrapArtworkUrl` is a pure function exported from a stateful composable. CLAUDE.md puts pure functions in `src/helpers/`. It is a small wrapper around a shared size constant, so moving it is optional.",
+    "file": "src/composables/useSeasonalWrap.ts",
+    "line": 34
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Top artists: the number one with its picture, plays and listening time; ranks 2 to 5 below.",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue:11-41; tests/components/statistics/wrap/SeasonalWrapArtistsSlide.test.ts"
+   },
+   {
+    "requirement": "Top tracks: the most played track with its cover and a play button; ranks 2 to 5 below (play through handlePlayBtnClick).",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapTracksSlide.vue:22-31,96-98; tests/components/statistics/wrap/SeasonalWrapTracksSlide.test.ts"
+   },
+   {
+    "requirement": "Long names truncate; missing artwork gets the usual placeholder.",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapRankedList.vue:14; src/components/statistics/wrap/SeasonalWrapArtwork.vue:15-21"
+   },
+   {
+    "requirement": "Strings in en.json; tests; checked at 390 px.",
+    "status": "met",
+    "evidence": "src/translations/en.json:3431; new slide tests; phone screenshots in the PR description"
+   },
+   {
+    "requirement": "Parent #681: the remaining slides, the auto-open, the season rules and the server command.",
+    "status": "not-applicable",
+    "evidence": "The PR covers sub-issue #686 only; the rest is tracked in #683, #685, #687, #688 and #689."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @stvncode! This adds the top artists and top tracks slides to the seasonal wrap dialog. Each slide shows its number one, with ranks 2 to 5 below. The arrows and dots now always show, and focus stays in the dialog when a slide changes. It matches backlog #686, the tests are good, and the layout follows the mock-up. One thing to fix.\n\n**Requested changes**\n\n1. [PROBLEM] `SeasonalWrapArtistsSlide.vue:64` takes `top_artists[0]`, and the template reads `top.item` without a guard. If a wrap's plays have no artist credits, the ranking is empty and rendering throws. Every slide is mounted, so the whole dialog breaks, headline included. Leave a slide out of `wrapSlides` when its ranking is empty, or guard it with `v-if=\"top\"`. Then add a dialog test with `top_artists: []`. The fixture used to cover this case before this PR changed it.",
+  "inline": [
+   {
+    "file": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue",
+    "line": 64,
+    "body": "[PROBLEM] With an empty `top_artists`, `top` is `undefined`, and `top.item` in the template throws. Every slide is mounted, so the whole dialog breaks. Leave the slide out when its ranking is empty, or guard it, and add a dialog test with `top_artists: []`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     686
+    ],
+    "covers": "Covers all of #686: the top artists and top tracks slides of the seasonal wrap (part of #681).",
+    "draft": null
+   }
+  },
+  "summary": "The PR covers backlog #686 in full. One problem: an empty top-artists ranking would break the whole wrap dialog."
+ },
+ "request_id": "frontend-3680-issue-7819535760",
+ "seconds": 105.51613256600001,
+ "credits": 54.36166
+}
