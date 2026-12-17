@@ -6,11 +6,35 @@
   "decisions": [
    {
     "ids": [
-     "A3"
+     "A1",
+     "B2",
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is real: during the 10-minute wait the provider always raises invalid_credentials, even after a 429 lock-out. It only affects the wording of the error at runtime. Setup builds a new instance, so _login_failed_at starts empty there, and the provider itself stops after one failed sign-in.",
+    "file": "music_assistant/providers/teddycloud/provider.py",
+    "line": 396
+   },
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C5"
     ],
     "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The tested-locally box is unticked and the PR says the code was AI-generated; the 401 handling, ffmpeg bearer header and /api/auth/status check are covered only by mocked tests, never against a real TeddyCloud with web login on.",
+    "severity": "minor",
+    "reason": "The private helpers _request and _login have multi-line docstrings with :param: lists. That goes against the team's docstring style.",
+    "file": "music_assistant/providers/teddycloud/provider.py",
+    "line": 344
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This point was already raised in an earlier bot review on this same head commit. The description now ticks 'The code change is tested and works locally' and the AI-policy box. TeddyCloud is a local HTTP server, not a physical device.",
     "file": "music_assistant/providers/teddycloud/provider.py",
     "line": null
    },
@@ -18,19 +42,19 @@
     "ids": [
      "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "audioUrl comes from the user's own TeddyCloud tag index, which returns relative /content/download paths; the token only reaches the configured, trusted server. No plausible path to another host in normal use.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "TeddyCloud itself returns audioUrl in getTagIndex as a path on its own server, and live or stream tags are filtered out by _is_playable. The token only ever goes to URLs that the trusted, configured server hands out. Limiting it to base_url would be good hardening, but it isn't a realistic leak.",
     "file": "music_assistant/providers/teddycloud/provider.py",
-    "line": 235
+    "line": 189
    },
    {
     "ids": [
      "C2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "At worst a concurrent refresh causes one extra successful login; nothing breaks and no credentials are lost.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The race needs a refresh to finish while the status request is still pending. Even then, the only effect is one extra successful login that replaces a valid token. Nothing breaks.",
     "file": "music_assistant/providers/teddycloud/provider.py",
     "line": 380
    },
@@ -40,44 +64,29 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The window while the token is cleared is a single login round-trip; after a failed refresh playback fails anyway, just with a less clear error than LoginFailed.",
+    "reason": "The window where the token is None lasts only as long as one login POST. After a failed refresh, playback would fail anyway, just with a less clear 401 from ffmpeg. The tag cache expires after 60 seconds, and the next fetch then raises the proper login error.",
     "file": "music_assistant/providers/teddycloud/provider.py",
     "line": 391
-   },
-   {
-    "ids": [
-     "A2",
-     "B1",
-     "C4"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "True that the cooldown always reports invalid_credentials even after a 429, but it only affects the message inside one running instance; a reconfigure creates a fresh instance with no cooldown.",
-    "file": "music_assistant/providers/teddycloud/provider.py",
-    "line": 396
-   },
-   {
-    "ids": [
-     "A1",
-     "B2",
-     "C5"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Private _request and _login have multi-line docstrings with :param: lists, and _login explains internals; the team guidelines ask for one-line docstrings on private methods.",
-    "file": "music_assistant/providers/teddycloud/provider.py",
-    "line": 343
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Confirm that the sign-in flow works against a real TeddyCloud with the web login turned on (setup, sync, playback, and a TeddyCloud restart), as the AI policy asks.",
+    "raised_by": [
+     "pullreview-6387004380"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @meiser79! This adds optional username and password fields to the TeddyCloud provider. It signs in only after TeddyCloud answers 401, sends the session token to the tag index, the duration probe, images and ffmpeg, signs in again when the token is refused, and waits before retrying after a failed sign-in. The approach is clean and keeps setups without a login unchanged. One thing still needs doing before this can move on.\n\n**Requested changes**\n\n1. [PROBLEM] Nobody has confirmed that the new sign-in flow works against a real TeddyCloud server with the web login turned on. The \"tested and works locally\" box is unticked, and the tests use mocked responses (`music_assistant/providers/teddycloud/provider.py`). Please run setup, library sync and playback, including seeking, on a TeddyCloud with the login on, and restart TeddyCloud once to check the sign-in again. Then tick the box. Under the [AI policy](https://github.com/music-assistant/.github/blob/main/AI_POLICY.md), AI-assisted changes need a human to test them.",
+  "verdict": "almost-ready",
+  "review": "Thanks @meiser79! This adds optional username and password fields to the TeddyCloud provider. When TeddyCloud answers 401, the provider signs in and sends the session token as a bearer header to the tag index, the duration probe, TeddyCloud-hosted images and ffmpeg. It signs in again when the token is refused, waits 10 minutes after a failed sign-in, and gives each failure its own translatable error. Setups without the web login behave exactly as before, and the change stays inside the provider.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -93,9 +102,9 @@
     "draft": null
    }
   },
-  "summary": "The PR adds TeddyCloud web-login support. The code looks sound, but it hasn't been tested against a real TeddyCloud with the login turned on."
+  "summary": "A bug fix that adds TeddyCloud login support. It has only minor findings, no spec, and no test on real hardware is needed."
  },
- "request_id": "server-9069-push-7b91b2c10d91",
- "seconds": 179.553234531,
- "credits": 84.60130000000001
+ "request_id": "server-9069-refresh-7b91b2c10d91-2612170741",
+ "seconds": 83.765364431,
+ "credits": 34.01246
 }
