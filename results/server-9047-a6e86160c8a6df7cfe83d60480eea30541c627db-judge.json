@@ -6,86 +6,56 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "C2"
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Both catch-alls guard long-lived loops: the save worker would otherwise die and leave every later save queued forever. They log with a traceback, so nothing is lost silently. Narrowing them is optional.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 618
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "This was already raised in an earlier review and is still open. The save errors (708, 772, 800, 819, 861), the tempo error (237) and DraftConflictError (226) are still hard-coded English with no translation_key, and job.error shows them in the view.",
+    "reason": "Raised earlier on this same head and still open. Lines 226, 237, 708, 772, 800, 819 and 861 still have hard-coded English, and the save errors reach `job.error`.",
     "file": "music_assistant/providers/creative_tonie/provider.py",
     "line": 800
    },
    {
     "ids": [
-     "A2",
-     "B6"
+     "A3",
+     "C7"
     ],
     "decision": "confirmed",
-    "severity": "problem",
-    "reason": "This was already raised in an earlier review and is still open. Every save test still patches _export_track, so no test runs the filesystem-only selection passed to get_stream_candidates.",
-    "file": "tests/providers/creative_tonie/test_provider.py",
-    "line": 317
+    "severity": "minor",
+    "reason": "Several private methods (`_save`, `_take_in_appended`, `_record_appended`, `_current_tonie`, `_export_track`, `_own_file_mappings`) have multi-line docstrings or `:param:` lists, which the guidelines flag as minor.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 690
    },
    {
     "ids": [
-     "B3"
+     "A4"
     ],
     "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The last review raised this as a problem and the code has not changed. When the reload fails, _take_in_appended still adds the appended chapter IDs to known_ids, even though the cached tonie doesn't have those chapters.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 660
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "downgraded",
     "severity": "minor",
-    "reason": "discard_draft does pop the draft, so its version starts again from 0. But open views are signalled on discard and reload the draft. An overwrite needs a stale view whose old version happens to equal the new small number, which is unlikely in normal use.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 313
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A save queued during the reload captures known_ids from before the appended chapters were seen. _current_tonie then stops that save before any upload, because the tonie has chapters the draft never saw, so nothing is uploaded twice.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 797
-   },
-   {
-    "ids": [
-     "B4"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The comprehension only checks one attribute on a list get_tracks_for_playback has already built, so the per-item work is trivial. The heavier loop in add_to_draft already yields for every track.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 546
-   },
-   {
-    "ids": [
-     "B5"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Many built-in providers keep a small in-tree API client (for example tidal/api_client.py and musicbrainz/api_client.py), and the repository's standards don't require an external package for this.",
+    "reason": "Only the tests call `get_config`. `SaveJob.finished` is set at lines 590 and 612 but never read.",
     "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
-    "line": 102
+    "line": 134
    },
    {
     "ids": [
-     "B7",
-     "C3"
+     "B2",
+     "C6"
     ],
     "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private-method docstrings for _save, _take_in_appended, _record_appended, _current_tonie, _export_track and _own_file_mappings are multi-line and include :param: lists.",
-    "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 688
+    "severity": "problem",
+    "reason": "Raised earlier on this same head and still open. Every save test still patches `_export_track`, so the filesystem-only guard is not tested.",
+    "file": "tests/providers/creative_tonie/test_provider.py",
+    "line": 162
    },
    {
     "ids": [
@@ -93,25 +63,55 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "These are top-level guards in long-running background tasks and log the full traceback with logger.exception. Without them, an unexpected error would kill the save worker for good, so they don't hide bugs. Narrowing them is optional.",
+    "reason": "After a discard, a new Draft starts again at version 0 or 1. A stale view could match that only if it was still at that exact low version, and the discard signals every view to reload. Even then it changes only the draft the user reviews before saving, not the tonie.",
     "file": "music_assistant/providers/creative_tonie/provider.py",
-    "line": 618
+    "line": 313
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A save queued during the reload freezes `known_ids` without the appended chapters. The worker runs one job at a time, and `_save` starts with `_current_tonie`, which refuses unseen chapters. The retry fails with a conflict and uploads nothing twice.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 699
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Same point as the earlier review on this head (line 660), still open: `known_ids |= ids` runs even when the cached tonie is stale. It keeps the earlier decision and severity.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 660
    },
    {
     "ids": [
      "C4"
     ],
-    "decision": "confirmed",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The comprehension only reads an attribute on tracks that are already loaded, which costs next to nothing. The heavy per-track loop in `add_to_draft` already yields with `asyncio.sleep(0)`.",
+    "file": "music_assistant/providers/creative_tonie/provider.py",
+    "line": 546
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "TonieCloud.get_config is never called by the plugin, and SaveJob.finished is set but never read.",
+    "reason": "The demo template recommends a dedicated library, but providers in the server have in-tree clients and no recorded standard requires one. This client is small, and the placement question makes this moot for now.",
     "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
-    "line": 134
+    "line": 102
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Does this provider belong in the server repository, or should it go to the community catalog?",
+    "point": "Does this provider belong in the server repository? The maintainer thinks it belongs in the community catalog.",
     "raised_by": [
      "issue-7790547227"
     ],
@@ -125,7 +125,7 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @redeye86! This adds a Creative Tonie plugin. You edit a draft of a tonie's chapters in its own view, and saving exports your own files as MP3, uploads them to the Tonie Cloud and sets the chapters. This round found nothing new that needs changing. The three points from the earlier reviews are still open: the hard-coded error texts, a focused test of the real `_export_track`, and the `known_ids` gap after a failed append and reload. Before going further, @marcelveldt's question needs an answer: does this provider belong in the server, or in the community catalog?\n\n**Requested changes**\n\nNo new changes beyond the open points above. A maintainer will take it from here once the server-or-community-catalog question is settled.",
+  "review": "Thanks @redeye86! This adds a Creative Tonie plugin. You edit a draft of a tonie's chapters, and saving exports your own files as MP3, uploads them to the Tonie Cloud and sets the chapters. This round found nothing new to request. The three points from the last reviews are still open: hard-coded error texts in the save path, a focused test of the real `_export_track`, and `known_ids` taking in appended chapters the stale cached tonie doesn't have. A maintainer has also asked whether this provider belongs in the server or in the community catalog. That has to be settled first, and a maintainer will take it from here.\n\n**Requested changes**\n\nNo new changes beyond the open points from the earlier reviews.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -135,15 +135,25 @@
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "new",
-    "items": [],
     "covers": "",
     "draft": null
    }
   },
-  "summary": "No new problems this round. Three earlier points are still open, and a maintainer's question on whether this belongs in the server or the community catalog is unanswered."
+  "placement": {
+   "verdict": "community",
+   "signals": [
+    "A maintainer said on the PR that it belongs in the community catalog.",
+    "No demand from others: the only linked request is the author's own, opened minutes before the PR, with no replies.",
+    "Brittle by design: it uses the unofficial, reverse-engineered mytonies API.",
+    "Exports music to another device or service (Toniebox through the Tonie Cloud), outside what Music Assistant is for.",
+    "Narrow audience: owners of Creative Tonies with a mytonies account.",
+    "A large provider from an author with no merged server PRs."
+   ],
+   "comment": "Thanks @redeye86! A maintainer has said this plugin fits the [community catalog](https://github.com/music-assistant/.github/blob/main/COMMUNITY_CATALOG_RULES.md) better: no other users have asked for it yet, it relies on the unofficial Tonie Cloud API, and it exports music to another device rather than playing it. The team keeps a provider in the server for years, so it needs to see demand from other users first. A maintainer will decide whether it moves to the catalog or stays here, and the full review is on hold until then."
+  },
+  "summary": "Nothing new to request, but three problems from earlier reviews are still open (untranslated error texts, no test of the real export, and `known_ids` after a failed reload). A maintainer wants this in the community catalog."
  },
- "request_id": "server-9047-refresh-a6e86160c8a6-2612170732",
- "seconds": 233.23052520800002,
- "credits": 100.9411
+ "request_id": "server-9047-refresh-a6e86160c8a6-2612172332",
+ "seconds": 229.30269792599998,
+ "credits": 92.50584
 }
