@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7b91b2c10d91240d2012f3df5cf460595530b748",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 344,
+   "explanation": "The new private helpers `_request` (line 344) and `_login` (line 383) have multi-line docstrings with `:param:` lists. The `_login` docstring also explains how stale tokens are handled inside the method. A one-line docstring would be enough for each.",
+   "principle": "Private methods get one-line docstrings without parameter lists. Docstrings say what a method does for its caller, not how it works inside.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 396,
+   "explanation": "During the 10-minute wait, every new sign-in attempt raises `invalid_credentials`, even when the earlier failure was TeddyCloud's 429 lock-out. The user is told the password is wrong when the real problem is the lock-out. Remember why the last sign-in failed and raise that error again.",
+   "principle": "Typed errors shown to users must report the real failure.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": null,
+   "explanation": "The new login and token flow was not run against a real TeddyCloud server. The \"tested and works locally\" box is unticked, and the description says the code was generated with Claude Code. The unit tests use fake responses, so nothing has checked the 401 handling, the bearer header sent to ffmpeg or the `/api/auth/status` check against a real server.",
+   "principle": "A human who understands an AI-assisted change must review and test it. Unreviewed AI output is not accepted.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+  }
+ ],
+ "request_id": "server-9069-push-7b91b2c10d91",
+ "seconds": 156.489358658,
+ "credits": 82.14916
+}
