@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7207ca7f51cf232a7983bd8e6637082ad61cc033",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify_connect/provider.py",
+   "line": 362,
+   "explanation": "This report appears only when Soloist is configured, but every Soloist FATAL_ERROR is sent with provider_wide=True (backend.py lines 787 and 898). So `_give_up_daemon` never runs and `given_up_players` is always empty; the test fills `_failed_player_ids` by hand, which hides this. Remove the field, or fill it from a path Soloist actually uses.",
+   "principle": "Prefer the simplest solution that works; avoid speculative flexibility",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
+   "line": 573,
+   "explanation": "`logged_in` and `last_status` are reset when a daemon spawns, but `_device_active` is not. After a crash or respawn, the report can still show the previous daemon's `active_device` next to `running: false`, which describes a session that no longer exists.",
+   "principle": "Only raise a finding when it has a plausible way to go wrong; diagnostics must describe the running daemon accurately",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9102-push-7207ca7f51cf",
+ "seconds": 113.91328883199999,
+ "credits": 69.28996
+}
