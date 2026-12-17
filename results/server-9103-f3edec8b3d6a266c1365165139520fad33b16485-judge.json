@@ -12,31 +12,31 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A home theater set has no 24-bit toggle and plays 16-bit natively too, so 16-bit through the bridge matches native play. The maintainer waived this on the PR and will make sets follow their Apple TV's 24-bit support in a separate PR.",
+    "reason": "Already raised on this commit and waived by a maintainer: a home theater set has no 24-bit toggle and plays 16-bit natively too, so 16-bit through the bridge matches native play; set support is planned for a separate PR.",
     "file": "music_assistant/providers/airplay/player.py",
     "line": 1314
    },
    {
     "ids": [
      "A2",
-     "B2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The new sample-size table repeats the one already in stream_session.py and announce.py. This PR doesn't touch those paths and their result is the same, so reusing cli_frame_size there would be a nice cleanup but isn't needed.",
-    "file": "music_assistant/providers/airplay/helpers.py",
-    "line": 46
+    "reason": "The same sample-size table is inline in stream_session.py and announce.py, but all copies are identical today; reusing cli_frame_size there is an optional cleanup, not a defect.",
+    "file": "music_assistant/providers/airplay/stream_session.py",
+    "line": 140
    },
    {
     "ids": [
      "A3",
-     "B3",
-     "B4",
-     "B5"
+     "A4",
+     "A5",
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Private methods have multi-line docstrings with :param lists, which the review guidelines flag as minor style points.",
+    "reason": "The private _played_format (both), _supported_formats and _queue_silence docstrings are multi-line with :param lists; the team guidelines call this a minor style point.",
     "file": "music_assistant/providers/sendspin/bridge_role.py",
     "line": 434
    }
@@ -44,7 +44,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Home theater sets still get 16-bit in a Sendspin group; build the bridge formats from the set's audible speakers.",
+    "point": "Home theater sets still get 16-bit in a Sendspin group because the bridge reads formats from the set's Apple TV.",
     "raised_by": [
      "review-4968720187"
     ],
@@ -62,12 +62,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This lets the Sendspin bridge of an AirPlay speaker list the formats the speaker takes, then play the format Sendspin picks for each session. A speaker with 24-bit on now gets 24-bit in a Sendspin group too, not a fixed 44.1 kHz/16-bit. The squeezelite format selection moves into a shared role, and the bridge's frame and silence math now follows the chosen format. The change is clean and well tested, and the real-hardware run on an Apple TV 4K confirms 48 kHz/24-bit through the bridge.\n\nThe point about home theater sets was settled on the PR: sets play 16-bit natively as well, and that will be handled in a separate PR.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR lets the Sendspin bridge of an AirPlay player list the formats its speaker takes and play the format Sendspin picks for each session. That means a 24-bit speaker now gets 24-bit in a Sendspin group too, instead of a fixed 44.1 kHz/16-bit. The squeezelite format selection is now shared with the AirPlay bridge. The bridge's frame and silence math follows the chosen format, and new tests cover it. The home theater set point was settled earlier, and the real-hardware test on an Apple TV 4K covers the device check.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay speaker with 24-bit playback",
+   "device": "AirPlay 2 receiver with 24-bit playback",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -76,9 +76,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed. The home-theater-set point was waived by the maintainer, and only minor style points remain. A real-hardware test on an Apple TV 4K is confirmed."
+  "summary": "No requested changes remain: the home theater set point was waived by a maintainer, and the other findings are minor style and reuse points. A real-hardware test on an Apple TV 4K confirms the change."
  },
- "request_id": "server-9103-issue-7823997854",
- "seconds": 39.72516760500001,
- "credits": 27.01192
+ "request_id": "server-9103-refresh-f3edec8b3d6a-2612172304",
+ "seconds": 49.349787773,
+ "credits": 29.34242
 }
