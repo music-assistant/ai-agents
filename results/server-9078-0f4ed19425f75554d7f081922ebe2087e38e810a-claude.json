@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0f4ed19425f75554d7f081922ebe2087e38e810a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new branch in get_normalization_mode only runs when prefer_album_loudness is set. Only the queue loader sets it, for a track played from an album that no mix picked and that isn't repeated on its own. Radio, podcasts and single tracks get the same mode as before.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 528
+  },
+  {
+   "fact": "volume_normalization_applies has one caller, the loudness provider's start check. The wider condition only makes more album tracks get measured under Measured loudness, which is what the PR wants.",
+   "file": "music_assistant/providers/loudness_analysis/provider.py",
+   "line": 231
+  },
+  {
+   "fact": "get_tracks_audio_metadata now goes through the shared _get_tracks_analysis but gives the same result. It still tries each track's copies in playback order and takes the first that has metadata. Its one caller gets the same list it got before.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1949
+  },
+  {
+   "fact": "The album value now comes from the queue items next to the track that play as part of the same album. With the library-tracks-only setting, the queue holds only library tracks, so the 90% coverage is counted over what actually plays.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3849
+  },
+  {
+   "fact": "The new import from player_queues.helpers into streams/audio.py can't cause an import cycle: helpers imports only constants, players.constants and helpers.external_ids, and nothing from streams.",
+   "file": "music_assistant/controllers/player_queues/helpers.py",
+   "line": 23
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The album loudness is now worked out from the album tracks around the item in the queue, so the library-tracks-only coverage problem from the last review is gone, and the README and tests match the new behaviour.",
+ "request_id": "server-9078-issue-7808241797",
+ "seconds": 203.63250697299998,
+ "credits": 97.40914
+}
