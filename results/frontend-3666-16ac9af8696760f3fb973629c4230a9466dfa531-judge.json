@@ -1,0 +1,131 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "16ac9af8696760f3fb973629c4230a9466dfa531",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Sending its own set_members commands in order is the client's job, not a cross-client feature moved out of the server. The earlier review asked for exactly this ordering, and the maintainer added it.",
+    "file": "src/components/PlayerGroupMembers.vue",
+    "line": 244
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The shared state is a three-line map of in-flight promises used only by this component. Many components already use a second plain <script> block (e.g. Toolbar.vue, ListItem.vue). Moving it to a composable would be optional cleanup.",
+    "file": "src/components/PlayerGroupMembers.vue",
+    "line": 30
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs the leader powered off from the menu within the 500 ms window after a speaker was added in the picker. That isn't plausible in normal use, and power-off already went around the member updates before this PR.",
+    "file": "src/helpers/player_group_playback.ts",
+    "line": 22
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It only happens when both set_members and getPlayer fail, e.g. on a lost connection. The old `.catch(restorePlayer)` chain left the same rejection unhandled, so this is not a regression.",
+    "file": "src/components/PlayerGroupMembers.vue",
+    "line": 247
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Frontend: no \"Keep playing / Stop and ungroup\" question when the leader is unchecked",
+    "status": "met",
+    "evidence": "src/components/PlayerGroupMembers.vue:170"
+   },
+   {
+    "requirement": "No question when a playing leader is powered off; the music stays with the remaining speakers",
+    "status": "met",
+    "evidence": "src/helpers/player_group_playback.ts:14"
+   },
+   {
+    "requirement": "Unchecking the leader works like unchecking any other speaker, also when stopped",
+    "status": "met",
+    "evidence": "src/components/PlayerGroupMembers.vue:183"
+   },
+   {
+    "requirement": "Server: a stopped queue goes along when the leader is taken out on request",
+    "status": "not-applicable",
+    "evidence": "Server item of backlog#674; this PR covers only the frontend item."
+   },
+   {
+    "requirement": "Server: with an empty queue the other speakers stay grouped",
+    "status": "not-applicable",
+    "evidence": "Server item of backlog#674; this PR covers only the frontend item."
+   },
+   {
+    "requirement": "Server: power off, self-reported off and automations keep today's rule",
+    "status": "not-applicable",
+    "evidence": "Server behaviour; this PR does not change the server."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Power-off of a playing leader no longer asks Keep playing / Stop and ungroup.",
+    "raised_by": [
+     "review-4955597354"
+    ],
+    "settled_by": [
+     "review-4955645399"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Wait for the pending addition before sending the leader removal.",
+    "raised_by": [
+     "review-4955597361"
+    ],
+    "settled_by": [
+     "review-4955646009"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This removes the \"Keep playing / Stop and ungroup\" dialog. When a playing leader is unchecked or powered off, the music now stays with the speakers that remain, and the selection follows it. Member updates for a group are now sent one at a time, also across pickers that are closed and opened again, so a speaker added just before the leader leaves still joins. The dialog, its texts and its tests are removed. This covers the frontend item of backlog#674.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     674
+    ],
+    "covers": "Covers the frontend item of backlog#674 (no Keep playing / Stop and ungroup question, also on power-off); the two server items are left to the server.",
+    "draft": null
+   }
+  },
+  "summary": "No changes needed: two findings rejected and two downgraded to minor. The PR meets the frontend item of backlog#674."
+ },
+ "request_id": "frontend-3666-issue-7791667440",
+ "seconds": 89.216723229,
+ "credits": 44.23536
+}
