@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e5d7a232fe6501674ecdd81c6b19b0dd7290ab87",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 296,
+   "explanation": "In `update()`, any non-None `word_lyrics` replaces the current value. `lyrics` and `lrc_lyrics` instead keep the existing value and only fill a gap. If the server merges metadata from several providers by calling `update()` in priority order, a lower-priority provider's word lyrics would overwrite a higher-priority one, while its plain lyrics would not. The server code is not in this folder, so this can't be confirmed by reading.",
+   "fix": "Confirm the server's merge order relies on this. Otherwise, replace only when the incoming document comes from a refresh, or fill only when the field is empty, as the other lyrics fields do."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 323,
+   "explanation": "The new `__post_serialize__` hook drops `word_lyrics` from the output when it is None. Every other None field on this model is written as null, and `from_dict` already accepts a missing key. This one-off exception makes the wire shape inconsistent without a clear need.",
+   "fix": "Drop the hook and let `word_lyrics` serialize as null like the other optional fields. If payload size matters, omit None fields for the whole model instead."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new branch in `MediaItemMetadata.update()` returns early only for the `word_lyrics` field. Every existing field still goes through the same merge logic as before.",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 296
+  },
+  {
+   "fact": "The new `__post_serialize__` only removes the `word_lyrics` key, so the serialized output of existing fields is unchanged. Inherited by `MediaCollectionMetadata` and `MediaItemMetadataSummary`; the summary dialect already omits None values.",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 325
+  },
+  {
+   "fact": "`PlayerFeature` falls back to UNKNOWN for values it doesn't know. Older model versions that receive `accurate_time` will parse it as UNKNOWN instead of failing.",
+   "file": "music_assistant_models/enums.py",
+   "line": 685
+  }
+ ],
+ "unread": [],
+ "summary": "The PR only adds models and changes no existing behavior. There are two minor points: `word_lyrics` replaces existing values on update while the other lyrics fields fill gaps, and it has its own special-case serialization hook.",
+ "request_id": "models-522-push-e5d7a232fe65",
+ "seconds": 85.06165977900002,
+ "credits": 34.07388
+}
