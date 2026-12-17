@@ -1,0 +1,21 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ed76e6a7dae570a8c037e6afe31bbe2cc28dc901",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/siriusxm/streaming.py",
+   "line": 209,
+   "explanation": "`_resolve_track` calls `client.get_stream` on every playlist, key and segment request. A track has many segments. Elsewhere the provider treats `get_stream` as a re-tune (it keeps its own `_streams` cache, and `get_queue_track` says it re-tunes), so this could send one SiriusXM tune per segment. I couldn't confirm this because the aiosxm source isn't in `repo/`.",
+   "fix": "Reuse the stream already held in `self.provider._streams[queue_item_id(entity_type, entity_id)]`, and call `get_stream` only when it's missing."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [],
+ "unread": [],
+ "summary": "The fix serves Xtra track playlists, keys and segments from the provider's own track cache, and a test covers the second track after a refill. One minor point: each proxy request may re-tune the station through `get_stream`.",
+ "request_id": "server-9067-issue-7797755097",
+ "seconds": 60.395179582,
+ "credits": 31.667
+}
