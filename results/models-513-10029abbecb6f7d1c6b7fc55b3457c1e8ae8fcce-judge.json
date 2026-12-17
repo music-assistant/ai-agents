@@ -12,31 +12,40 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This is true: `parse_value` stores the value on line 403 before `check_offered` runs on line 627, so a rejected value stays on the entry. But `update` raises, and the save fails. A config object is normally rebuilt from storage with `Config.parse` for each save, so the rejected value only stays on an object that is thrown away. It is still a cheap thing to tidy, not a realistic bug.",
+    "reason": "parse_value stores the value before check_offered raises, so a rejected value stays on the entry. In normal use a failed update raises out of the save and the config object it was working on is thrown away. Nothing in this repo reuses it, so it is a cleanup, not a bug. Earlier keys in the same update were already stored before this PR.",
     "file": "music_assistant_models/config_entries.py",
     "line": 627
    },
    {
     "ids": [
      "A2",
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The description names three server flows that break under the new check. The checklist box for the linked server companion PR is not ticked, and no companion PR is linked. The project standard is to ship cross-repo changes models-first, with the paired consumer PR linked.",
+    "reason": "Same point as the earlier open request on this same head commit: the description lists three server flows that break, and no companion server PR is linked yet. The author said it will be linked after 2.11.0, so it is still open.",
     "file": "music_assistant_models/config_entries.py",
     "line": 626
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Open and link the companion server PR that fixes the SoundTouch preset, openai_compatible models and audio source toggle flows before the models bump.",
+    "raised_by": [
+     "pullreview-6242227630"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This makes `Config.update` reject a new value that is not one of the entry's enabled options, through the new `ConfigEntry.check_offered`. Stored values and resets to the default are still accepted, so a choice whose option has gone away keeps working. The check is small and well covered by tests, and reading stored values is untouched. One process point remains before this can go in.\n\n**Requested changes**\n\n1. [PROBLEM] The description lists three server flows that break under this check: SoundTouch `preset_search_result`, the openai_compatible `models` and `image_models`, and the audio source toggle. No companion server PR is linked, and that checklist item is not ticked. Please open and link the server PR that fixes those flows, so the models bump in server lands together with it. See the project's [models-first standard](https://github.com/music-assistant/models/pull/163#issuecomment-3867979673).",
+  "review": "Thanks @MarvinSchenkel! This makes `Config.update` reject a new value that is not one of the entry's enabled options, through the new `ConfigEntry.check_offered`. Stored values, unchanged resubmits and resets to the default are still accepted, and reading stored values is untouched. The tests cover the single-value, multi-value and no-options cases well. The code looks good, and this review finds nothing new to change.\n\nOne point from the earlier review is still open. The companion server PR for the three flows listed in the description still needs to be linked before the models bump. As agreed, it will come after the 2.11.0 release, and this PR waits for that release too. Once it is linked, a maintainer will take it from here.\n\n**Requested changes**\n\n1. [PROBLEM] Still open: link the companion `music-assistant/server` PR that fixes SoundTouch `preset_search_result`, the openai_compatible `models` / `image_models` and the audio source toggle, so the server's bump to this models version lands with those fixes.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -52,9 +61,9 @@
     "draft": null
    }
   },
-  "summary": "The code is sound and tested. The only requested change is to link the server companion PR that fixes the three flows this check breaks, before the models bump."
+  "summary": "The code is sound and well tested. The only open point is the earlier request to link the companion server PR, and the PR is on hold until after 2.11.0 by the author's own request."
  },
- "request_id": "models-513-issue-7519434644",
- "seconds": 42.336656997000006,
- "credits": 24.92606
+ "request_id": "models-513-refresh-10029abbecb6-2612171058",
+ "seconds": 47.17651755599999,
+ "credits": 22.98184
 }
