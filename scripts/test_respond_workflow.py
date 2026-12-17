@@ -236,7 +236,7 @@ def test_the_secrets_are_where_they_belong_and_nowhere_else():
         "write/Write the answer/env/COPILOT_GITHUB_TOKEN", "act/Post and save/env/BOT_TOKEN", "act/Post and save/env/ALARM_WEBHOOK_URL"}
     assert step("write", "Write the answer")["env"]["COPILOT_GITHUB_TOKEN"] == "${{ secrets.COPILOT_GITHUB_TOKEN }}"
     assert step("act", "Post and save")["env"]["BOT_TOKEN"] == "${{ secrets.BOT_GITHUB_TOKEN }}"
-    assert step("act", "Post and save")["env"]["ALARM_WEBHOOK_URL"] == "${{ secrets.ALARM_WEBHOOK_URL }}"
+    assert step("act", "Post and save")["env"]["ALARM_WEBHOOK_URL"] == "${{ vars.DISCORD_POSTS == 'on' && secrets.ALARM_WEBHOOK_URL || '' }}"
 
 
 def test_the_jobs_own_token_is_where_it_belongs_and_nowhere_else():
@@ -256,7 +256,7 @@ def test_every_steps_env_is_the_one_listed():
         # Without DRY_RUN, which is the poller's own
         "Post and save": {**GIVEN, "ONLY_DRAFT": "${{ inputs.dry_run }}", "GATHERED": there % "gathered.json", "RESULT": there % "result.json",
                           "BOT_TOKEN": "${{ secrets.BOT_GITHUB_TOKEN }}", "STATE_TOKEN": "${{ github.token }}",
-                          "ALARM_WEBHOOK_URL": "${{ secrets.ALARM_WEBHOOK_URL }}"},
+                          "ALARM_WEBHOOK_URL": "${{ vars.DISCORD_POSTS == 'on' && secrets.ALARM_WEBHOOK_URL || '' }}"},
     }
     assert {key(s): s.get("env", {}) for job in ORDER for s in steps(job)} == {name: envs.get(name, {}) for job in ORDER for name, _ in ORDER[job]}
 

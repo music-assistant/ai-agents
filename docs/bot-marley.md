@@ -304,6 +304,11 @@ match the PR number and current commit or issue number to its saved record.
 | Support status stale | [Support daily](../.github/workflows/support-daily.yml): dashboard hourly at :15, sweep daily at 07:00 | Issue status comment, labels and `SUPPORT.md` on `main` |
 | Support fix PR missing or not followed | [Support](../.github/workflows/support.yml) **Publish the fix**; [Support daily](../.github/workflows/support-daily.yml) **Follow fixes** hourly at :15 | `responses`: `publish` in `responses/support-{n}.json`; the status's `fix_pr` |
 
+Failures and give-ups go to the maintainers' Discord only while the repository
+variable `DISCORD_POSTS` is `on`. Any other value sends nothing, and what
+wasn't sent is not sent later; the Actions runs and saved records above still
+show it.
+
 ### Optional server review check
 
 `Bot-MArley / Review` is advisory, not approval or CI. Open the check for
