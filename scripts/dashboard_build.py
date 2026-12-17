@@ -212,16 +212,12 @@ def plan_fields(key, pull, run, comments, reviews, commits, current, answer):
     hardware = (current or {}).get("hardware") or {}
     timeline_read = hardware.get("needed") and not hardware.get("ok")
     timeline = list(pr.paged(f"{base}/issues/{pull['number']}/timeline", run.bot)) if timeline_read else []
-    linked, titles = {}, {}
+    linked = {}
     if triage:
         asked = poller.get("link_requests", {}).get(key) or {}
         for issue in dict.fromkeys([*backlog, *([asked["issue"]] if asked.get("by", "").lower() in team else [])]):
             thread = pr.paged(f"repos/{pr.ORG}/backlog/issues/{issue}/comments", run.bot)
             linked[issue] = any((c.get("user") or {}).get("id") == pr.BOT_ID and pull["html_url"] in (c.get("body") or "") for c in thread)
-        board = triage["board"]
-        if not backlog and board["fit"] == "existing" and len(board["items"]) == 1:
-            issue = board["items"][0]
-            titles[issue] = planned.clean_title((pr.api("GET", f"repos/{pr.ORG}/backlog/issues/{issue}", run.bot) or {}).get("title"))
     merge = (poller.get("merge_requests", {}).get(key) or {}).get("head_sha") == head
     bump = (current or {}).get("bump") or {}
     waits = not bump.get("approve") and bool(bump.get("why")) and set(bump["why"]) <= set(bump_check.CI)  # Ruling R7: CI is read again
@@ -231,7 +227,7 @@ def plan_fields(key, pull, run, comments, reviews, commits, current, answer):
         checks = pr.checks_of(runs) if merge else {}
         bump_green = bump_check.ci_green(runs) if waits else None
     facts = {"pull": pull, "comments": comments, "reviews": reviews, "timeline": timeline, "entry": current, "answer": answer, "poller": poller,
-             "team": team, "backlog": backlog, "linked_on_issue": linked, "checks": checks, "titles": titles,
+             "team": team, "backlog": backlog, "linked_on_issue": linked, "checks": checks,
              "done": action_ledger.of_key(run.ledger, key), "queue_runs": run.queue_runs, "board_runs": run.board_runs, "bump_green": bump_green}
     items = planned.plan(key, facts)
     if planned.judged(items):

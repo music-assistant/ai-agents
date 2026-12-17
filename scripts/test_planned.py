@@ -151,32 +151,10 @@ def test_link_request_plans_a_link():
     assert actions(facts(answer=answer, poller={"link_requests": {KEY: {**request, "by": "zed"}}})) == []
 
 
-def test_offer_existing_and_new_texts():
-    existing = {"fit": "existing", "items": [12], "covers": "x"}
-    answer = {"triage": triage(board=existing), "spec": []}
-    [item] = planned.plan(KEY, facts(answer=answer, titles={12: "Group volume"}))
-    assert item["action"] == "board offer"
-    assert item["text"] == ("@zed This looks like part of [backlog#12](https://github.com/music-assistant/backlog/issues/12) (Group volume). "
-                            "A maintainer can comment @Bot-MArley link backlog#12 and I'll link it here.")
-    [item] = planned.plan(KEY, facts(answer={"triage": triage(board={"fit": "new"}), "spec": []}))
-    assert item["text"] == ("@zed This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board "
-                            "and I'll write up the backlog item and link it here.")
-
-
-def test_unsure_plans_no_offer_but_says_so():
-    f = facts(answer={"triage": triage(board={"fit": "unsure", "items": [3, 4], "covers": "overlaps"}), "spec": []})
-    [item] = planned.plan(KEY, f)
-    assert item["action"] == "board offer" and item["detail"].startswith("question:") and "text" not in item
-
-
-def test_existing_offer_needs_a_title_and_unsure_is_gated_like_offers():
-    existing = {"triage": triage(board={"fit": "existing", "items": [12], "covers": "x"}), "spec": []}
-    [item] = planned.plan(KEY, facts(answer=existing))
-    assert item["detail"] == "question: backlog#12 has no title to quote" and "text" not in item and planned.is_note(item)
-    assert "(Group volume)" in planned.plan(KEY, facts(answer=existing, titles={"12": "Group volume"}))[0]["text"]
-    unsure = {"triage": triage(board={"fit": "unsure", "items": [3, 4], "covers": "x"}), "spec": []}
-    assert actions(facts(answer=unsure, backlog=[3])) == []
-    assert actions(facts(answer=unsure, comments=[say("Bot-MArley", "It belongs on the board.", 344840164)])) == []
+def test_no_pr_gets_a_board_offer_or_a_question_about_one():
+    for board in ({"fit": "new"}, {"fit": "existing", "items": [12], "covers": "x"}, {"fit": "unsure", "items": [3, 4], "covers": "x"}):
+        assert planned.plan(KEY, facts(answer={"triage": triage(board=board), "spec": []}, titles={12: "Group volume"})) == [], board
+        assert planned.plan(KEY, facts(answer={"triage": triage(board=board), "spec": []})) == [], board
 
 
 def test_notes_carry_the_field():
@@ -184,9 +162,7 @@ def test_notes_carry_the_field():
     unapproved = merging()
     failed = merging(reviews=[approval(BOT)], checks={"lint": "success", "test": "failure"})
     running = merging(reviews=[approval(BOT)], checks={"lint": "success", "test": None})
-    unsure = facts(answer={"triage": triage(board={"fit": "unsure", "items": [3, 4], "covers": "x"}), "spec": []})
-    untitled = facts(answer={"triage": triage(board={"fit": "existing", "items": [12], "covers": "x"}), "spec": []})
-    for f in (older, unapproved, failed, running, unsure, untitled):
+    for f in (older, unapproved, failed, running):
         [item] = planned.plan(KEY, f)
         assert item["note"] is True and planned.is_note(item), item
     [ready] = planned.plan(KEY, merging(reviews=[approval(BOT)]))
@@ -199,22 +175,12 @@ def test_a_detail_prefix_alone_is_no_note():
     assert not planned.is_note({"action": "board offer", "detail": "question: x"})
 
 
-EXISTING = {"triage": triage(board={"fit": "existing", "items": [12], "covers": "x"}), "spec": []}
-
-
-def test_offer_title_is_cleaned():
+def test_clean_title():
     title = planned.clean_title("Fix @someone <!-- x --> [y](https://evil.example)")
-    [item] = planned.plan(KEY, facts(answer=EXISTING, titles={12: title}))
-    assert "@someone" not in item["text"] and "<!--" not in item["text"] and "evil.example" not in item["text"]
-    assert "(Fix someone" in item["text"]
+    assert "@someone" not in title and "<!--" not in title and "evil.example" not in title and title.startswith("Fix someone")
     assert planned.clean_title("Group volume") == "Group volume"
-
-
-def test_unusable_title_is_a_question():
     for title in ("Group\nvolume", "Group\rvolume", "x" * 200, "", None, "Fix <!-- marley -->"):
         assert planned.clean_title(title) is None, title
-        [item] = planned.plan(KEY, facts(answer=EXISTING, titles={12: planned.clean_title(title)}))
-        assert item["detail"] == "question: backlog#12 has no title to quote" and "text" not in item and planned.is_note(item)
     assert planned.clean_title("x" * planned.TITLE_LIMIT) == "x" * planned.TITLE_LIMIT
 
 
@@ -262,7 +228,7 @@ def old(**over):
 def test_a_judgement_without_held_waits_for_the_next_one():
     # mobile-app#1459: judged before the hold check, so a maintainer's hold was unknown and the shadow planned an ask and an offer
     untested = facts(body="Not tested on a real BluOS device.", hardware=NEEDED, answer=old(author_says_untested=True))
-    for f in (facts(hardware=NEEDED, answer=old()), untested, facts(answer=old(board={"fit": "new"}))):
+    for f in (facts(hardware=NEEDED, answer=old()), untested):
         items = planned.plan(KEY, f)
         assert items and all(planned.is_note(i) and i["detail"] == planned.OLD_JUDGEMENT for i in items), items
     assert not planned.judged(planned.plan(KEY, untested))
@@ -276,14 +242,6 @@ def test_a_judgement_without_held_still_links_on_request():
     assert acts(facts(answer=old(board=new), poller={"link_requests": {KEY: link}})) == ["board link"]
     assert acts(facts(answer=old(board=new), poller={"board_requests": {KEY: {"by": "bob", "kind": "issue", "id": 2, "time": "t"}}})) == ["board create"]
     assert acts(facts(answer=old(board=new), backlog=[5], linked_on_issue={5: False})) == ["board link"]
-
-def test_offer_once():
-    answer = {"triage": triage(board={"fit": "new"}), "spec": []}
-    for marker in ("This looks like part of [backlog#3](x).", "It belongs on the board."):
-        assert actions(facts(answer=answer, comments=[say("Bot-MArley", marker, 344840164)])) == []
-        assert actions(facts(answer=answer, reviews=[say("Bot-MArley", marker, 344840164)])) == []
-    assert actions(facts(answer=answer, comments=[say("zed", "belongs on the board")])) == ["board offer"]
-
 
 def test_create_needs_request_and_draft():
     draft = {"title": "T", "body": "B", "labels": ["feature", "server"]}
@@ -452,7 +410,6 @@ SETTLED_CASES = [
     ("ask hardware", "", "posted", facts(hardware=NEEDED)),
     ("draft", "", "posted", facts(body="Not tested on a real BluOS device.", hardware=NEEDED, answer=UNTESTED)),
     ("board link", "5", "dispatched", facts(backlog=[5], linked_on_issue={5: False}, answer={"triage": triage(board={"covers": "c"}), "spec": []})),
-    ("board offer", "", "posted", facts(answer={"triage": triage(board={"fit": "new"}), "spec": []})),
     ("board create", "2", "dispatched", facts(answer={"triage": triage(board={"fit": "new", "draft": DRAFT}), "spec": []}, comments=OFFERED,
                                               poller={"board_requests": {KEY: {"by": "bob", "kind": "issue", "id": 2, "time": "t"}}})),
     ("approve bump", HEAD, "posted", facts(author="dependabot[bot]", entry={"bump": {"approve": True, "why": []}})),
@@ -546,7 +503,7 @@ def test_bump_text_without_kinds_reads_the_title():
 
 
 def test_board_create_settled_by_request_id():
-    action, target, outcome, f = SETTLED_CASES[4]
+    action, target, outcome, f = next(case for case in SETTLED_CASES if case[0] == "board create")
     done = ledger_of((action, target, outcome))
     assert actions({**f, "done": done}) == []
     again = {**f, "done": done, "poller": {"board_requests": {KEY: {"by": "bob", "kind": "issue", "id": 3, "time": "t"}}}}
@@ -680,11 +637,11 @@ def test_talk_after_the_review_read_the_conversation_holds_the_ask_though_the_en
     assert held_for(read_earlier) == [("ask hardware", planned.AFTER_TALK)]
 
 
-def test_a_maintainers_hold_after_the_entry_stops_the_ask_and_the_offer():
+def test_a_maintainers_hold_after_the_entry_stops_the_ask():
     f = talk(facts(hardware=NEEDED, answer={"triage": triage(board={"fit": "new"}), "spec": []},
                    comments=[at(say("alice", "Please hold this until the release."), AFTER)]))
-    assert actions(f) == ["ask hardware", "board offer"]
-    assert held_for(f) == [("ask hardware", planned.AFTER_TALK), ("board offer", planned.AFTER_TALK)]
+    assert actions(f) == ["ask hardware"]
+    assert held_for(f) == [("ask hardware", planned.AFTER_TALK)]
 
 
 def test_with_no_person_talking_since_the_entry_it_acts_as_before():
@@ -696,7 +653,7 @@ def test_with_no_person_talking_since_the_entry_it_acts_as_before():
                    timeline=[at({"event": "convert_to_draft", "actor": bot}, AFTER), at({"event": "labeled", "actor": {"login": "alice"}}, AFTER)]),
              review_comments=[at(say("zed", "Done."), BEFORE)])
     items = planned.plan(KEY, f)
-    assert planned.after_talk(items, f) == items and [i["action"] for i in items] == ["ask hardware", "board offer"]
+    assert planned.after_talk(items, f) == items and [i["action"] for i in items] == ["ask hardware"]
 
 
 def test_a_bot_user_without_the_bot_suffix_is_no_talk():
@@ -726,8 +683,7 @@ def test_only_what_rests_on_the_entry_waits():
     link = {"issue": 9, "by": "alice", "kind": "issue", "id": 1, "time": "t"}
     f = merging(reviews=[approval(BOT)], answer={"triage": triage(board={"fit": "new", "covers": "x"}), "spec": []}, comments=[at(say("alice", "hold"), AFTER)])
     f = talk({**f, "poller": {**f["poller"], "link_requests": {KEY: link}}})
-    assert held_for(f) == [("board link", "backlog#9, requested by alice"), ("board offer", planned.AFTER_TALK),
-                           ("queue merge", "approved, and lint and test are green")]
+    assert held_for(f) == [("board link", "backlog#9, requested by alice"), ("queue merge", "approved, and lint and test are green")]
 
 
 def test_the_judges_device_is_cleaned_before_it_is_posted():
