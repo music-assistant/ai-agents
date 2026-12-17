@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ed1b4e1608b4b9ac860fe8507705b9145fdb58ba",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/distinct_queue_ids.py",
+   "line": 343,
+   "explanation": "The private helpers (`_player_key_watchers`, `_lock_owner_check`, `_has_queue_binding`, `_lock_key_names_a_queue`, `_registry_hit`, `_calls_before`, `_caller_from_outside`, `_site`, `_then`, `_write_groups`) have multi-line docstrings with parameter lists. The team guidelines ask for one-line docstrings on private functions.",
+   "fix": "Cut each private helper's docstring to one line. Move anything that still needs explaining into an inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No server code changes. The mode's patches to PlayerQueuesController and PlayerController, the coroutine-origin tracking depth and the autouse detector fixture only apply when `--distinct-queue-ids` is passed. Without it the plugin is never registered, so a normal test run behaves as before.",
+   "file": "tests/conftest.py",
+   "line": 67
+  },
+  {
+   "fact": "The mode replaces the controller's `_queue_data` with a watched copy after `__init__`. This is safe because the helper services built in `__init__` keep only the controller (`queues`) and never the dict itself, so no stale reference to the original dict remains.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 313
+  }
+ ],
+ "unread": [],
+ "summary": "Test-only change that adds an opt-in `--distinct-queue-ids` mode, with its own tests and a README note. It completes the last item of backlog#667. Only one minor style point: the private helpers' docstrings are longer than the guidelines allow.",
+ "request_id": "server-9076-issue-7801882160",
+ "seconds": 170.689490101,
+ "credits": 66.05372
+}
