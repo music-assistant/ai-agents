@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3b2a8481a1cb8b5dcbdfbc6f1a47ddba819c77c7",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify_connect/provider.py",
+   "line": 362,
+   "explanation": "Soloist reports repeated startup failures with `provider_wide=True`, which unloads the provider without populating `_failed_player_ids`. Consequently, `given_up_players` cannot report the failures promised by this PR; the new test masks this by manually populating the set."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
+   "line": 740,
+   "explanation": "Respawning resets login and playback status but leaves `_device_active` from the previous process. A replacement that never reports its state can therefore incorrectly appear active in diagnostics; reset this flag alongside the other per-process state."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
+   "line": 752,
+   "explanation": "Intentional respawns for sink recovery or binary updates set `_respawn_requested`, not `_stop_called`, so their forced exit codes enter the diagnostic history and can displace genuine failures. Exclude intentional respawns from the exit-code history or distinguish them explicitly."
+  }
+ ],
+ "request_id": "server-9102-issue-7819993422",
+ "seconds": 28.438539145999982,
+ "credits": 123.04272
+}
