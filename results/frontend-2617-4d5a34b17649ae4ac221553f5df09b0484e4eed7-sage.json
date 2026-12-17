@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4d5a34b17649ae4ac221553f5df09b0484e4eed7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useVisualizerCanvasEngine.ts",
+   "line": null,
+   "explanation": "This XL PR does several separate things at once. Besides the Dashboards profile page and the cast visualizer, it moves the VisualizerCanvas engine and relay lifecycle into this new composable, adds a fleet capability report command, adds a TV render profile with a frame-rate cap, and adds a GL-context release fix in the engine. Each of these could be reviewed and merged on its own.",
+   "principle": "Keep PRs small and single-purpose, one functional change per PR.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 86,
+   "explanation": "`visualizerPreference` only forwards to `dashboardPreference` with the same arguments and repeats its docstring. VisualizerCanvas and useVisualizerPalette could call `dashboardPreference` directly, which removes a layer of indirection.",
+   "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2073#discussion_r3564091236"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/visualizer/useVisualizerEngine.ts",
+   "line": 115,
+   "explanation": "Most of the `visualizerRenderer` docstring explains internals: butterchurn's OffscreenCanvas and why the canvas isn't queried. A caller only needs to know what string it returns; that rationale belongs in an inline comment, if anywhere.",
+   "principle": "Write caller-facing docstrings that say what the method does, not its internals.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/views/DashboardNowPlayingView.test.ts",
+   "line": 154,
+   "explanation": "This test only passes if it runs as the file's first dashboard-viewer test. The viewer-preference sync is a module singleton that reads the route query once, so reordering tests or adding another viewer test above it breaks it. Resetting modules per test, as useVisualizer.test.ts does, would keep the tests independent of order.",
+   "principle": "Avoid cross-test pollution: restore stubbed or shared state after each test.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2059#discussion_r3560611542"
+  }
+ ],
+ "request_id": "frontend-2617-push-4d5a34b17649",
+ "seconds": 282.791176796,
+ "credits": 145.79114
+}
