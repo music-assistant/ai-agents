@@ -6,6 +6,9 @@ APP_ID = 6216649  # music-assistant's bot-marley-checks
 NAME = "Bot-MArley / Review"
 NOT_MERGED = "it doesn't merge cleanly onto the base branch yet"
 CHANGES = "a maintainer asked for changes"
+PLACEMENT_HELD = "a maintainer decides whether this new provider belongs in the server or the community catalog"
+PLACEMENT = ("Neutral", "Maintainer decision needed",
+             "A maintainer decides whether this new provider belongs in the server or the community catalog. Check the PR conversation.")
 SUPERSEDED = ("Cancelled", "Review superseded", "This review is no longer current. Check the PR for the latest review.")
 INCOMPLETE = ("Neutral", "Review incomplete", "Bot-MArley couldn't complete the review. Ask a maintainer to retry it.")
 
@@ -29,6 +32,9 @@ def result(request, entry, cancelled, earlier_open):
         if not request["last"]:
             return "In progress", "Review retrying", "Bot-MArley will retry automatically. No action needed."
         return INCOMPLETE
+    # The review is held, so its findings were never posted and nothing else applies yet
+    if PLACEMENT_HELD in entry.get("blocked", []):
+        return PLACEMENT
 
     # The first reason sets the title; the summary keeps every applicable action.
     reasons = []

@@ -329,6 +329,7 @@ the summary lists **all** applicable actions, not just the first.
 | Check title | GitHub result | What to do |
 | --- | --- | --- |
 | Review in progress / Review retrying | In progress | Wait for the review or automatic retry. |
+| Maintainer decision needed | Neutral | A maintainer decides whether a new provider belongs in the server or the community catalog. The review is held until then, and no other step applies. |
 | Changes required | Neutral | Address critical findings, unmet requirements or a maintainer's requested changes. |
 | Feedback to address | Neutral | Address problems in the review or feedback still open from an earlier review. |
 | Merge conflicts | Neutral | Resolve conflicts with the base branch. |
