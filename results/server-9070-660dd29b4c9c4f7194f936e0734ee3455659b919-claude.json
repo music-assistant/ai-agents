@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "660dd29b4c9c4f7194f936e0734ee3455659b919",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change is confined to the sync_group provider's private departure tracking; it removes no parameter, default or return value from shared code, and _left_member_ids is only read inside this file.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2490
+  },
+  {
+   "fact": "An unregistered protocol leaves the player in place but unavailable, and the players controller still forwards member updates to the group. on_group_member_updated therefore sees the member offline and drops its pending departure before the 2-second debounce judges it.",
+   "file": "music_assistant/controllers/players/state_updates.py",
+   "line": 460
+  },
+  {
+   "fact": "_drop_left_members already skipped offline members. Dropping the noted departure on disconnect only extends that existing rule to members that come back before the debounce runs.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2328
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. When a member goes offline, its pending departure is cleared, so a speaker that restarts quickly rejoins the playing fixed group instead of being kept out. The change stays inside the sync_group provider, and the new scenario test covers the restart case.",
+ "request_id": "server-9070-issue-7799403748",
+ "seconds": 84.39826317400001,
+ "credits": 36.37588
+}
