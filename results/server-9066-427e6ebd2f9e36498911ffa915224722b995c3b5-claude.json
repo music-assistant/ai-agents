@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "427e6ebd2f9e36498911ffa915224722b995c3b5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 457,
+   "explanation": "`active_source` already holds a queue id here: core compares `player.active_source == queue_id` (player_queues/controller.py:1734, 1751), and this PR's bluesound and universal_group changes treat it the same way. Passing it through `queue_id_for` treats it as a player id. This only works because an id that isn't a player comes back unchanged, and it confuses which kind of id the field holds.",
+   "fix": "Pass `active_source` straight to `player_queues.get`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 1046,
+   "explanation": "The same mix-up as in Sonos: this compares `queue.queue_id` with `queue_id_for(active_source)`, but `active_source` is already a queue id when the queue plays. Elsewhere in this PR it is compared as a queue id directly.",
+   "fix": "Compare `queue.queue_id != active_source` as before."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`queue_id_for` returns its argument unchanged, so the shared playback session's `queue_id` still equals its player id for every caller.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 485
+  },
+  {
+   "fact": "`player_id_for` also returns its argument unchanged, so every provider call site this PR rewrites behaves as before.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 496
+  },
+  {
+   "fact": "`subscribe` accepts a tuple `id_filter`, so the two-id filter in plex_connect/server.py works.",
+   "file": "music_assistant/mass.py",
+   "line": 989
+  }
+ ],
+ "unread": [],
+ "summary": "A behaviour-neutral refactor that sends 22 providers through the queue/player link. Two places in Sonos and WiiM wrap `active_source`, which already holds a queue id, in `queue_id_for`. Both still work but blur which kind of id the field holds; neither blocks the merge.",
+ "request_id": "server-9066-issue-7793173198",
+ "seconds": 62.96056894600001,
+ "credits": 53.64946
+}
