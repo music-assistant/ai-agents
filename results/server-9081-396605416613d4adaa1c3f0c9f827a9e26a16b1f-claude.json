@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "396605416613d4adaa1c3f0c9f827a9e26a16b1f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_fades/dbn_postprocessor.py",
+   "line": 8,
+   "explanation": "The module now imports numba directly, but numba is not declared in pyproject.toml, requirements_all.txt or the provider manifest. It is only installed because librosa depends on it, so a librosa change could drop it or move it to an incompatible version without any warning.",
+   "fix": "Declare numba with a pinned version, or note in the code that it comes in through librosa."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_fades/dbn_postprocessor.py",
+   "line": 296,
+   "explanation": "The kernels are compiled without nogil, so each decode holds the GIL for its whole run of about 14\u201324 ms per meter hypothesis. It runs in a worker thread, but that thread still blocks the event loop for that time on every analyzed track.",
+   "fix": "Add nogil=True to the @njit decorators. The kernels only touch arrays and scalars."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the smart_fades provider. DBNDownBeatTracker is built only in provider.py, with the same constructor arguments, and __call__ still returns the same (beats, num_beats) shape. The removed _build_transition_model, _csr_from_arrays and _viterbi had no other callers.",
+   "file": "music_assistant/providers/smart_fades/provider.py",
+   "line": 228
+  },
+  {
+   "fact": "The warm-up compile in __init__ runs inside _initialize_models. That function is offloaded with asyncio.to_thread, so compiling at model load does not block the event loop.",
+   "file": "music_assistant/providers/smart_fades/provider.py",
+   "line": 200
+  }
+ ],
+ "unread": [],
+ "summary": "The new beat-by-beat Viterbi decoder is sound. It uses about the same memory as the old backpointer table and is checked against a frame-by-frame reference decoder. Only two minor points: numba is used but not declared, and the kernels could release the GIL.",
+ "request_id": "server-9081-issue-7806313685",
+ "seconds": 53.110794011999985,
+ "credits": 34.45408
+}
