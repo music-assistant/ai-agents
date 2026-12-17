@@ -1,0 +1,99 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "714c2f7447eb73a8420f96bb0442286b63294d15",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Not reachable in normal use: _mint_queue_ids is False, so no queue id is ever minted or marked unsaved. Even with it on, this needs a failed config save, then a merge, then a crash before the purge.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 318
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "With the switch off, queue_id_for returns the player id, so both lookups hit the same snapshot. The case only arises after an upgrade, a downgrade and an upgrade again, with snapshots that disagree, in a one-time Bluesound migration.",
+    "file": "music_assistant/controllers/config/playback_method_migration.py",
+    "line": 195
+   },
+   {
+    "ids": [
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private helpers such as _adopt_stored_queue have docstrings of several lines with :param: lists; the guidelines ask for one line.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 4191
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The has_data docstring describes how the stored data is compared, which is internal detail.",
+    "file": "music_assistant/controllers/cache/controller.py",
+    "line": 287
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: random queue ids inside, the link to the player is stored",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/controller.py:543 (behind the switch that stays off, as the PR describes)"
+   },
+   {
+    "requirement": "Server: a saved queue and its settings move once to the queue's own id",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/controller.py:4190 (_adopt_stored_queue, _adopt_queue_settings, _adopt_saved_queue)"
+   },
+   {
+    "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for",
+    "status": "not-applicable",
+    "evidence": "The PR covers only part of backlog#668; ids stay the player ids while the switch is off (controller.py:543)."
+   },
+   {
+    "requirement": "Server: a test that no internal id leaves the server",
+    "status": "not-applicable",
+    "evidence": "Already ticked on the backlog item; the PR keeps --distinct-queue-ids running on the real switch (README.md:109)."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This lets a queue have an id of its own (`mq_` plus 16 hex characters). It stores the player-to-queue link in the config and moves stored queue settings and saved queues once to the new id. All of it sits behind a switch that stays off, so nothing changes for users yet. Removal and merging clean up the link, the cache gains an in-place move, and `--distinct-queue-ids` now runs on the real switch. The crash-safe ordering is careful and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "Covers the first two items of backlog#668 (queue ids with a stored link, and moving stored queue data once), behind a switch that stays off.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed: both possible bugs can't happen while the switch is off, and only small docstring style points remain. The PR covers the first two items of backlog#668 behind the switch."
+ },
+ "request_id": "server-9087-issue-7820745468",
+ "seconds": 52.442573693999975,
+ "credits": 30.52862
+}
