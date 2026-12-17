@@ -1,0 +1,79 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "83fd2d3124b8ccbce669cbadb9140b824f2bb817",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This PR doesn't change how refusals are handled: a refusal already used the plugin's text as the reason before. Every refusal message from the in-tree plugins (AirPlay Receiver, Sendspin, Yandex Ynison and the MediaNotFoundError texts) is one line, so a multi-line refusal reason isn't plausible in normal use.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 352
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The catch is at the HTTP boundary and turns any open failure into a 404 on purpose, as the description says. Live HLS already worked this way, and the plain route already caught get_stream_details broadly. The error is logged, not swallowed. Adding exc_info for errors nobody expects would only help debugging.",
+    "file": "music_assistant/controllers/streams/live_sources.py",
+    "line": 755
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The docstring with parameters was already there. The PR only documents the new keyword, which matches the style of every other private method in this file.",
+    "file": "music_assistant/controllers/streams/live_sources.py",
+    "line": 555
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helper has a multi-line docstring with a parameter list, which the guidelines flag. It matches the rest of the file, though.",
+    "file": "music_assistant/controllers/streams/live_sources.py",
+    "line": 735
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This makes the plain source stream route open and release a live source through the same opener as live HLS and raw PCM. It also gives a failed open one log line and a 404 with a fixed reason on both HTTP routes, and publishes the source's processing context when the source opens. Releasing on failure and the owner/consumer ids passed to the plugin work as before. The new tests cover the multi-line error and the `selected_for` call. The description reports runs on real speakers and in the lab's streams gate.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker playing a live source",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A refactor that unifies how live sources are opened. Every finding was rejected or is minor, and the author reports tests on real speakers."
+ },
+ "request_id": "server-9074-push-83fd2d3124b8",
+ "seconds": 97.63780476400001,
+ "credits": 53.6241
+}
