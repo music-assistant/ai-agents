@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c496623e3cb9679e501e7d78216fb294d5b5152a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant_models/room_correction.py",
+   "line": 418,
+   "explanation": "The imported DSP `AudioChannel` maps unfamiliar values to `ALL`, not `UNKNOWN`, contrary to the stated forward-compatibility contract. A future speaker channel would be misrepresented as all speakers, and multiple unfamiliar channels would overwrite one another in channel-keyed result dictionaries."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/test_room_correction.py",
+   "line": 53,
+   "explanation": "Filtering enums by their defining module excludes `AudioChannel`, even though several room correction fields deserialize into it. The assertion also compares two fallback results rather than checking that the resulting value is actually `\"unknown\"`, so it would miss an incorrect fallback such as `ALL`."
+  }
+ ],
+ "request_id": "models-499-issue-7801107628",
+ "seconds": 23.072351583,
+ "credits": 39.50244
+}
