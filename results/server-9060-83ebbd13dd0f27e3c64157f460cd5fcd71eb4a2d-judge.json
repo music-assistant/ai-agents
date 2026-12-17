@@ -7,31 +7,31 @@
    {
     "ids": [
      "A1",
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private `_remove` docstring runs over several lines with `:param:` and `:raises:` sections, which the review guidelines flag as minor for private methods.",
-    "file": "music_assistant/controllers/community_catalog/controller.py",
-    "line": 464
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private test helper `_start_shipping_it` has a multi-line docstring with a parameter list; this is a minor style point under the guidelines.",
-    "file": "tests/controllers/community_catalog/test_controller.py",
-    "line": 790
-   },
-   {
-    "ids": [
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A provider installed during the short startup window is already registered, so `_gate_installed` finds it in `taken` and sets NOT_FOR_THIS_VERSION. It keeps running, but until the next restart it is logged as not loading and listed as unavailable. This needs a rare race and only affects what is shown.",
+    "reason": "The team's guidelines flag private-method docstrings that run past one line or list parameters, and the new private `_remove` has a multi-line docstring with `:param:` and `:raises:` lists.",
+    "file": "music_assistant/controllers/community_catalog/controller.py",
+    "line": 465
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private test helper `_start_shipping_it` has a multi-line docstring with a parameter list, which the same guideline flags. It is style only.",
+    "file": "tests/controllers/community_catalog/test_controller.py",
+    "line": 787
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`_install` sets the decision to LOAD and `_load_installed` registers the community manifest. At start, `_gate_installed` finds the domain in `_taken_domains()` and replaces the decision with NOT_FOR_THIS_VERSION, so the running provider shows as unavailable and a warning is logged. This only happens for an install made during startup, it is cosmetic, and it clears on the next restart.",
     "file": "music_assistant/controllers/community_catalog/controller.py",
     "line": 500
    }
@@ -39,9 +39,8 @@
   "spec": [],
   "human_points": [
    {
-    "point": "`_remove_shipped` should handle an `OSError` from `save_state` without stopping the catalog start, and keep a copy that couldn't be removed from loading next to the built-in provider.",
+    "point": "Catch OSError from save_state in _remove_shipped, and stop a copy that couldn't be removed from loading next to the built-in provider.",
     "raised_by": [
-     "pullreview-6382244301",
      "review-4954802915"
     ],
     "settled_by": [
@@ -57,7 +56,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! At start, this removes a community catalog copy of any provider that Music Assistant now ships itself. Its settings entries stay and are used by the built-in provider. The Marketplace also stops listing catalog providers whose domain the server already has. The start path now handles a state file that can't be written, and a provider installed during startup isn't registered twice. Tests cover these paths, and only small style points are left.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When Music Assistant starts, this PR removes the community catalog copy of any provider the server now ships itself. The settings entries stay, and the built-in provider uses them. The Marketplace also stops listing catalog providers whose domain the server already has. The start path handles a state file that can't be written, and it handles a provider installed while the server is still starting. The tests cover these paths.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -73,9 +72,9 @@
     "draft": null
    }
   },
-  "summary": "Only minor style and edge-case points remain; nothing blocks the PR."
+  "summary": "The PR has only minor findings: docstring style, and a provider installed during startup that is listed as unavailable until the next restart. No changes are requested."
  },
- "request_id": "server-9060-push-83ebbd13dd0f",
- "seconds": 46.803946034000006,
- "credits": 30.30822
+ "request_id": "server-9060-issue-7789754525",
+ "seconds": 54.17866501100001,
+ "credits": 32.74004
 }
