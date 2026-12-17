@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "142f122f6a165b9c5597b098574d7818df867960",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 641,
+   "explanation": "The access filter still lists the four queue event types inline, next to the new QUEUE_EVENTS constant that holds the same set. The two lists can drift apart.",
+   "fix": "Use `event.event in PLAYER_EVENTS | QUEUE_EVENTS`, or similar, in the filter."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 469,
+   "explanation": "`queue_id_for(player.player_id)` is computed twice in the same block. The same happens in power.py (_stop_queue_on_external_power_off), playback.py (_stop_player_or_its_queue) and merging.py, which makes these lines longer than they need to be.",
+   "fix": "Store the own queue id in a local variable once per block."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "queue_id_for returns the player id unchanged, so every call routed through it gives the same id as before.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 485
+  },
+  {
+   "fact": "player_id_for returns the queue id unchanged, so the stream, websocket and DSP lookups by player still resolve the same player.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 496
+  },
+  {
+   "fact": "The new required PlayerView.own_queue_id field is set in grouping.py, the only place outside tests that builds a PlayerView. The test helper sets it too.",
+   "file": "music_assistant/controllers/players/grouping.py",
+   "line": 562
+  }
+ ],
+ "unread": [],
+ "summary": "A behavior-preserving refactor: both helpers still return their argument unchanged, and no schema number change is needed. Two minor cleanups: repeated queue_id_for calls and an event list duplicated in the websocket filter.",
+ "request_id": "server-9065-issue-7793130323",
+ "seconds": 48.93082158900002,
+ "credits": 32.77552
+}
