@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "503b1f081bb9edb9a726678be6cdcf6d56395c44",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every query that uses TRACK_HISTORY_CTE or TRACK_ARTISTS_CTE now binds end_timestamp. That includes play_count's album and artist branches, which share the params dict at this line. The rolling commands pass math.inf, so they return what they did before.",
+   "file": "music_assistant/controllers/statistics/rankings.py",
+   "line": 263
+  },
+  {
+   "fact": "listening_time binds end_timestamp in the one params dict its artist and genre CTE queries share.",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 258
+  },
+  {
+   "fact": "_iter_local_play_counts now takes the media types as a parameter. It defaults to the old PLAY_HISTORY_EVENT_TYPES and query_params expands the tuple, so the existing plays_over_time and listening_activity callers keep the same filter.",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 346
+  },
+  {
+   "fact": "Only the statistics package uses the shared CTEs and _iter_local_play_counts, so no provider or other controller sees the new end_timestamp binding.",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 47
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The [start, end) range is bound at every SQL site, the rolling commands keep an open end, and the wrap meets backlog#683: season rules, the 50-play threshold, a per-user cache and previous-season data only when the history covers it. No API_SCHEMA_VERSION bump is needed because only the bundled frontend calls the command.",
+ "request_id": "server-9093-issue-7814934002",
+ "seconds": 90.89663956199999,
+ "credits": 59.89758
+}
