@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "66c7c2be6051cf9dae6e237e88ad6ef8c8a41b44",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 296,
+   "explanation": "The PR description says a refreshed word document replaces the previous one as a whole. The code does something different: it fills `word_lyrics` only when the slot is empty and otherwise keeps the old value, and `test_metadata_update_keeps_existing_word_lyrics` locks that in. As a result, once a track has word lyrics, a later provider refresh can never correct or upgrade them. Either replace a non-empty incoming document or correct the description.",
+   "principle": "Fix the problem at its root and in the place that owns it: a stated behaviour must match what the code does.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 323,
+   "explanation": "This `__post_serialize__` override drops `word_lyrics` from the output only when it is None. No other optional field on `MediaItemMetadata` does this; `transcript_cues` and `chapters` are always serialized. That leaves one field with its own wire shape for no stated reason. Serialize it like its sibling fields.",
+   "principle": "Prefer the simplest solution that works, and follow existing conventions across the codebase.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant_models/enums.py",
+   "line": 669,
+   "explanation": "`PlayerFeature.ACCURATE_TIME` is a player capability. It is a separate contract surface from the lyrics media-item models, so it shouldn't ride along in this PR. Move it to its own models PR.",
+   "principle": "Split unrelated model changes into dedicated PRs: a models PR changes one contract surface at a time.",
+   "citation_url": "https://github.com/music-assistant/models/pull/148#discussion_r2718462145"
+  }
+ ],
+ "request_id": "models-522-push-66c7c2be6051",
+ "seconds": 104.684832024,
+ "credits": 46.84766
+}
