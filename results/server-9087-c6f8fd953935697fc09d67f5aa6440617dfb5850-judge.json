@@ -1,0 +1,130 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c6f8fd953935697fc09d67f5aa6440617dfb5850",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Ids for players without a stored config come from the SHA-256 of the player id (queue_ids.py:21), so not every own queue id is random as the comment says.",
+    "file": "music_assistant/controllers/player_queues/constants.py",
+    "line": 145
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring explains how the query compares stored text, which a caller doesn't need.",
+    "file": "music_assistant/controllers/cache/controller.py",
+    "line": 287
+   },
+   {
+    "ids": [
+     "A3",
+     "B4",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers (_adopt_stored_queue, _finish_adoption, _adopt_queue_settings, _adopt_saved_queue, _is_free_queue_id, _store_queue_id_link, _bind_queue_id, _retire_queue_id) have docstrings of several lines with :param: lists, against the one-line style for private methods.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 4190
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Unlike _adopt_stored_queue, the deferred path doesn't recheck the link after the save. It only matters if a merge lands during the first config save of a queue's save task, with the switch on (it is off by default, controller.py:318). Dropping the player then cancels that save task (on_player_remove cancels save_queue_cache_<id>, controller.py:1993-1994) and purges both keys.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 4232
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It needs move_entries to raise (a SQLite write failure) while the switch is on, and the switch is off by default. In that rare case the stale snapshot under the player id would replace the newer queue at the next start. It is worth a log or a cleanup later, but in normal use it isn't a realistic path.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 4215
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The binding stays only for the rest of the run after a non-permanent removal (on_player_remove doesn't retire it). Before this PR, settings of disconnected players were always listed, so this is no regression. Only the wording of the description overstates the filter.",
+    "file": "music_assistant/controllers/config/queues.py",
+    "line": 57
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The fallback runs only when tests.common can't be imported, which never happens in this repository. In a standalone provider repo, the MagicMock's maps would make queue_id_for return a MagicMock.",
+    "file": "tests/providers/yandex_ynison/test_provider.py",
+    "line": 101
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: random queue ids inside, the link to the player is stored",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/controller.py:534-559 (ensure_queue_id, _store_queue_id_link), behind the off switch"
+   },
+   {
+    "requirement": "Server: a saved queue and its settings move once to the queue's own id",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/controller.py:4190-4304 (_adopt_stored_queue, _adopt_queue_settings, _adopt_saved_queue); tests/controllers/player_queues/test_queue_ids.py"
+   },
+   {
+    "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for",
+    "status": "not-applicable",
+    "evidence": "The PR is part of backlog#668 and doesn't claim this point; the switch stays off."
+   },
+   {
+    "requirement": "Server: a test that no internal id leaves the server",
+    "status": "not-applicable",
+    "evidence": "Already ticked on the backlog item; not part of this PR."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This lets a queue have an id of its own (`mq_` plus 16 hex characters), stores the player-to-queue link in the config, and moves stored queue settings and saved queues once to the new id. All of it is behind a switch that stays off, so nothing changes for users yet. The cache gains `has_data` and an in-place `move_entries`, removal and merging clean up the link, and the `--distinct-queue-ids` test mode now runs on the real switch. The crash-safe ordering (link on disk before anything is saved under the queue id) reads well and is well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "Covers the first two server points of backlog#668 (own queue ids with a stored link, and the one-time move of saved queues and settings), behind a switch that stays off.",
+    "draft": null
+   }
+  },
+  "summary": "A switched-off refactor that gives queues their own ids; every finding is minor and the claimed part of backlog#668 is met."
+ },
+ "request_id": "server-9087-issue-7820251180",
+ "seconds": 173.38490969500003,
+ "credits": 70.00402
+}
