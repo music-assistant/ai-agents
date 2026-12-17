@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "21011801c689aefdf1aa99dc993f4a9f451e4cf5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 440,
+   "explanation": "Take a mix where the only source left is a small playlist added twice, for example after the album added once beside it has retired. When it starts over, every song is either still queued or played within the duplicate gap, so `allocate_refill` picks nothing and `_ungated_fallback` (line 577) puts back the songs that just played. The playlist then loops with no gap, which goes against the promise that its songs return only after the minimum repeat gap. Before this change the mix ended there instead.",
+   "fix": "Keep held-back tracks of a finite source added more than once out of `_ungated_fallback`, or skip the fallback for such a source. Add a test for a mix of only finite sources."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only changed behavior is that a finite source added more than once is no longer passed to `_retire_sources`. That method has one caller, this branch, and no other code or test expects such a source to retire. The e2e test that uses a source added twice runs a single fill only.",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 453
+  }
+ ],
+ "unread": [],
+ "summary": "The restart logic and its docs look right, but a playlist added twice that is the only source left can loop straight away through the ungated fallback, ignoring the duplicate gap.",
+ "request_id": "server-9061-issue-7789741710",
+ "seconds": 247.81823219499998,
+ "credits": 84.8101
+}
