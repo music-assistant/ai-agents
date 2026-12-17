@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bc38b6abe22c7778f2d2910f82332441a4c6121c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue",
+   "line": 64,
+   "explanation": "`top` is `wrap.top_artists[0]`, so a wrap with an empty `top_artists` list gives `undefined`, and `top.item` in the template throws during render. That breaks the whole wrap dialog, not only this slide. The base fixture had `top_artists: []`, and this PR changes it so the dialog tests pass, which hides this case. `SeasonalWrapTracksSlide.vue` line 95 does the same with `top_tracks[0]`.",
+   "fix": "Leave a slide out of `wrapSlides` when its ranking is empty, or guard the slide with `v-if=\"top\"`. Add a dialog test with `top_artists: []`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`wrapArtworkUrl` makes the same `getImageThumbForItem(item, ImageType.THUMB, ARTWORK_SIZE)` call that the `artwork` computed made inline before, so the headline mosaic gets the same URLs.",
+   "file": "src/composables/useSeasonalWrap.ts",
+   "line": 34
+  },
+  {
+   "fact": "The arrows and dots now always render, but `SeasonalWrapDialog` is the only user of `wrapSlides`, and `wrapSlides` now always returns three slides, so the old single-slide case can no longer happen.",
+   "file": "src/components/statistics/wrap/SeasonalWrapDialog.vue",
+   "line": 108
+  }
+ ],
+ "unread": [],
+ "summary": "The new slides follow the spec and the project standards, and come with tests. One problem: an empty top-artists or top-tracks list would crash the whole wrap dialog.",
+ "request_id": "frontend-3680-issue-7819535760",
+ "seconds": 79.54032784100002,
+ "credits": 47.55664
+}
