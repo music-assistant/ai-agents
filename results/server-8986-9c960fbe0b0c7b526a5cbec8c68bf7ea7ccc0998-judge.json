@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9c960fbe0b0c7b526a5cbec8c68bf7ea7ccc0998",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "GitHub keeps only one waiting run per concurrency group, so a waiting push run can be cancelled. That takes three overlapping runs (a running upload, a waiting push, then a manual run or re-run). Nothing gets deleted: a replacing run for the dev tip still uploads and removes keys, and otherwise the next push to dev or the weekly run catches up. A rare, harmless delay.",
+    "file": ".github/workflows/lokalise-upload.yml",
+    "line": 33
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Manual dispatch on a non-dev branch could delete newer keys; restrict cleanup to refs/heads/dev and explain the skip in the warning.",
+    "raised_by": [
+     "review-4906634687"
+    ],
+    "settled_by": [
+     "review-4906645656",
+     "review-4906659456"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Cleanup could run from an older dev commit (re-run or overlapping pushes); add a concurrency group and only clean up when GITHUB_SHA is the dev tip.",
+    "raised_by": [
+     "review-4906673038"
+    ],
+    "settled_by": [
+     "review-4937454637",
+     "review-4937489022"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This turns on Lokalise cleanup mode in the upload workflow. Keys that are no longer in `en.json` are removed with their translations, but only for a run on the latest `dev` commit and only when no more than 10% of the keys would go. Uploads now run one at a time, and a failed Lokalise request stops the job. Both earlier requested changes are fixed: only `dev` removes keys, and only a run for the current `dev` tip does.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A CI-only change that safely turns on Lokalise key cleanup. Both earlier points are fixed and only one minor edge case remains, so nothing needs to change."
+ },
+ "request_id": "server-8986-push-9c960fbe0b0c",
+ "seconds": 23.940972262000003,
+ "credits": 18.52994
+}
