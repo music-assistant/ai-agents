@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4d5a34b17649ae4ac221553f5df09b0484e4eed7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 86,
+   "explanation": "`visualizerPreference` only forwards to `dashboardPreference`, so the code has two names for the same lookup. `VisualizerCanvas.vue` and `useVisualizerPalette.ts` use one name while `useVisualizer` uses both.",
+   "fix": "Call `dashboardPreference` directly and drop the wrapper, or keep only the wrapper."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The `ignorePreference` option became `show`. `DashboardNowPlayingView` was its only user and now passes the new option. `MiniEqualizer`, `QueueListItem` and `PlayerFullscreen` pass no options, so they still follow the waveform setting.",
+   "file": "src/views/DashboardNowPlayingView.vue",
+   "line": 168
+  },
+  {
+   "fact": "`createVisualizerEngine` keeps its first three parameters and only gains an optional fourth. A string quality still resolves through `qualityProfile`, and its only caller is the new canvas-engine composable.",
+   "file": "src/composables/visualizer/useVisualizerCanvasEngine.ts",
+   "line": 106
+  },
+  {
+   "fact": "`localizeEntries` now falls back to `entry.category_label ?? entry.category`. Only the new Dashboards entries set `category_label` before localization, so every other page gets the same fallback as before.",
+   "file": "src/composables/useInterfaceSettings.ts",
+   "line": 427
+  },
+  {
+   "fact": "Nothing in `src/` still calls the removed `VisualizerRelayClient.reportError`. Capability reports now go through `reportVisualizerCapability` on the main API socket.",
+   "file": "src/plugins/visualizer-relay.ts",
+   "line": 107
+  },
+  {
+   "fact": "The Dashboards page and route require `USERS_INVITE`, the same scope `ShowDashboardButton` requires before anyone can cast a dashboard.",
+   "file": "src/components/ShowDashboardButton.vue",
+   "line": 141
+  }
+ ],
+ "unread": [],
+ "summary": "I found nothing that blocks merge. Both points from the last review are fixed: the Dashboards translation keys and hiding the Party toggle on cast displays. One optional point remains, a pass-through preference helper. The PR still has to land together with server#5928.",
+ "request_id": "frontend-2617-push-4d5a34b17649",
+ "seconds": 153.25099884899998,
+ "credits": 119.11504
+}
