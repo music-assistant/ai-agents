@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The touch comment still points at the removed #append slot; the play button now lives in ItemActions.",
+    "reason": "The touch comment still points to a removed #append slot. The play button now lives in ItemActions.",
     "file": "src/components/ListviewItem.vue",
     "line": 37
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A maintainer confirmed that on main only track and album subtitles are clamped and the rest wrap; the current code clamps exactly those two with ma-line-clamp-1, so this matches the old behaviour.",
+    "reason": "A maintainer checked main: only the track and album subtitles were clamped, through ma-line-clamp-1, and those classes are still there. Descriptions, authors and owners wrapped before too, and the maintainer asked for the extra truncation to be removed.",
     "file": "src/components/ListviewItem.vue",
     "line": 163
    },
@@ -30,57 +30,128 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The static inline style block on the icon wrapper could be Tailwind classes per CLAUDE.md, but it is carried over unchanged and only re-indented.",
+    "reason": "The static inline style block on the icon wrapper was moved but kept. The repository standards say to avoid static style=\"\" in favour of Tailwind, but this is cosmetic only.",
     "file": "src/components/genre/GenreExclusionManager.vue",
     "line": 25
    }
   ],
   "spec": [
    {
-    "requirement": "Container.vue replaced and deleted with useContainer.ts and its test (#3073).",
+    "requirement": "Replace Container.vue with a plain element and delete it with useContainer.ts and its test.",
     "status": "not-applicable",
-    "evidence": "Done in an earlier PR (#3073)."
+    "evidence": "Already done in #3073, as the backlog item ticks it."
    },
    {
-    "requirement": "ListItem.vue replaced with ui/item and deleted with useListItem.ts and its test.",
+    "requirement": "Replace ListItem.vue with ui/item and delete it with useListItem.ts and its test.",
     "status": "met",
-    "evidence": "pr.diff deletes src/components/ListItem.vue, src/composables/useListItem.ts and tests/composables/useListItem.test.ts; src/components/ListviewItem.vue:3 uses Item."
+    "evidence": "src/components/ListviewItem.vue:3 uses Item; there is no ListItem.vue or useListItem left in src/."
    },
    {
-    "requirement": "Button.vue replaced with ui/button and deleted with useButton.ts and its test.",
+    "requirement": "Replace Button.vue with ui/button and delete it with useButton.ts and its test.",
     "status": "met",
-    "evidence": "pr.diff deletes src/components/Button.vue, src/composables/useButton.ts and tests/composables/useButton.test.ts; src/components/ListviewItem.vue:330 uses ui/button."
+    "evidence": "src/components/genre/GenreExclusionManager.vue:41 uses ui/button; only src/components/ui/button/Button.vue remains."
    },
    {
-    "requirement": "Parents' CSS that targets the old .v-list-item classes is updated.",
+    "requirement": "Update the parents' CSS that targets the old classes (.v-list-item).",
     "status": "met",
-    "evidence": "No .v-list-item selectors that targeted the removed wrapper remain in src/."
+    "evidence": "No .v-list-item selectors for the removed wrapper remain; only unrelated ones in PlayerTrackDetails.vue:390 and MediaItemImages.vue:227."
    },
    {
-    "requirement": "Done when: the three components and their composables are deleted.",
+    "requirement": "Done when the three components and their composables are deleted.",
     "status": "met",
-    "evidence": "No src file imports ListItem.vue, Button.vue, useListItem or useButton."
+    "evidence": "No ListItem.vue, Button.vue (wrapper), useListItem or useButton remain in src/."
    }
   ],
   "human_points": [
    {
-    "point": "Keep the row clickable without role=button so the nested controls keep their semantics.",
+    "point": "Restore title truncation on list rows (ListviewItem.vue).",
+    "raised_by": [
+     "issue-7806866128"
+    ],
+    "settled_by": [
+     "issue-7814181455"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Restore the 48px menu button (size-12) and add relative so the play button no longer takes taps meant for the menu (ListviewItem.vue).",
+    "raised_by": [
+     "issue-7806866128"
+    ],
+    "settled_by": [
+     "issue-7814181455"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Remove the *:truncate subtitle clamp; only track and album subtitles were one line on main.",
+    "raised_by": [
+     "issue-7806866128"
+    ],
+    "settled_by": [
+     "issue-7814181455"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Restore the 32px gap after the icon in the genre sections (ms-8).",
+    "raised_by": [
+     "issue-7806866128"
+    ],
+    "settled_by": [
+     "issue-7814181455"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Restore the 48px menu button in genre exclusions (size-12).",
+    "raised_by": [
+     "issue-7806866128"
+    ],
+    "settled_by": [
+     "issue-7814181455"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Match main's genre name style: main uses 14px medium, but the PR now uses 16px regular in both genre files.",
+    "raised_by": [
+     "issue-7806866128",
+     "issue-7814181455"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Both genre lists have role=\"list\" with no list items, a regression from main.",
+    "raised_by": [
+     "issue-7814181455"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Remove role=\"button\" from the list row so its nested controls keep their semantics.",
     "raised_by": [
      "review-4952038356"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-4952368364"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Drop role=button from the alias rows that hold the promote and remove buttons.",
+    "point": "Remove role=\"button\" from promotable alias rows that hold the promote and remove buttons.",
     "raised_by": [
      "review-4952038374"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-4952368766"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Clamp the list-row subtitle to one line.",
+    "point": "Clamp the list row subtitle to one line.",
     "raised_by": [
      "review-4952038381"
     ],
@@ -88,62 +159,6 @@
      "issue-7806866128"
     ],
     "status": "waived"
-   },
-   {
-    "point": "Add truncate to the list-row ItemTitle so long titles don't run under the buttons or wrap.",
-    "raised_by": [
-     "issue-7806866128"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Restore the 48px list-row menu button (size-12) and add relative so the touch play button doesn't take taps meant for the menu.",
-    "raised_by": [
-     "issue-7806866128"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Remove *:truncate from the subtitle so descriptions, authors and owners wrap like on main.",
-    "raised_by": [
-     "issue-7806866128"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Restore the genre alias and exclusion name style (16px, truncated) on ItemTitle.",
-    "raised_by": [
-     "issue-7806866128"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Restore the 32px gap after the icon in the genre sections with ms-8 on ItemContent.",
-    "raised_by": [
-     "issue-7806866128"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Restore the 48px menu button (size-12) in the genre exclusions rows.",
-    "raised_by": [
-     "issue-7806866128"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Visual-parity points for the cards in PanelviewItem.vue.",
-    "raised_by": [
-     "issue-7806866128"
-    ],
-    "settled_by": [],
-    "status": "open"
    }
   ],
   "hardware": {
@@ -152,7 +167,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! This retires the last Vuetify `ListItem` and `Button` wrappers. Music lists, cards and the genre settings now use `ui/item` and `ui/button`, and the old components, composables and tests are deleted, which completes backlog#372. The current code appears to include the visual-parity fixes a maintainer asked for: title truncation, the 48px menu buttons, the subtitle clamp only on track and album rows, and the genre name style and spacing. That maintainer still needs to confirm them.\n\n**Requested changes**\n\nNone from this review. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @dmoo500! This retires the last Vuetify `ListItem` and `Button` wrappers. Music lists, cards and the genre settings now use `ui/item` and `ui/button`, and the old wrappers, composables and tests are deleted. That completes the remaining parts of backlog#372. The visual-parity fixes from the earlier feedback are in: the title is truncated, the menu buttons are 48px again, only the track and album subtitles are clamped, and the gap after the genre icon is back.\n\n**Requested changes**\n\nThis review adds no new changes. Two points that @stvncode raised are still open: the genre name style, and the `role=\"list\"` without list items in both genre lists. Once those are settled, this looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -164,13 +179,13 @@
    "board": {
     "fit": "no",
     "items": [],
-    "covers": "Completes backlog#372: replaces ListItem.vue and Button.vue with ui/item and ui/button and deletes them with their composables and tests.",
+    "covers": "Finishes backlog#372: it replaces and deletes the ListItem and Button wrappers with their composables and tests.",
     "draft": null
    }
   },
-  "summary": "Clean refactor that completes backlog#372, with only minor findings. The maintainer's visual-parity points appear to be done and are waiting for his confirmation."
+  "summary": "The wrapper migration is clean and meets backlog#372, with only minor findings. Two maintainer points are still open: the genre name style and the list semantics in the genre lists."
  },
- "request_id": "frontend-3665-refresh-edf3a53d5e2b-2612171442",
- "seconds": 66.70743180300002,
- "credits": 41.26108
+ "request_id": "frontend-3665-refresh-edf3a53d5e2b-2612171715",
+ "seconds": 78.07935367799999,
+ "credits": 38.85268
 }
