@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c694400107388c8b45c241cae9f2334b252c9e90",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/siriusxm/streaming.py",
+   "line": 126,
+   "explanation": "`_start_timestamp` parses `started_at` with `datetime.fromisoformat` outside the try block. A timestamp it can't parse would raise from `get_stream_details` and stop the channel from starting. Elsewhere this path is written so a metadata problem never breaks playback. A timestamp with no timezone would also be read as local time, which would shift every song by the server's UTC offset.",
+   "fix": "Catch ValueError in `_start_timestamp` and return None. Treat a timestamp with no timezone as UTC."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/siriusxm/streaming.py",
+   "line": 202,
+   "explanation": "`_listener_delay` is now the third near-copy of the same helper, after the ones in ARD Audiothek and BBC Sounds. Each provider also keeps its own `LIVE_EDGE_LATENCY`.",
+   "fix": "Optionally move the delay calculation into a shared helper next to `STREAMDETAILS_HLS_START_SECONDS_KEY`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the SiriusXM provider and its tests. It only reads the core's HLS start key, which audio.py sets before playback, and the code falls back to `HLS_RADIO_LIVE_START_SECONDS` while that key is missing.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5271
+  }
+ ],
+ "unread": [],
+ "summary": "The change holds each SiriusXM song back until the listener reaches it, as ARD Sounds and BBC Sounds already do, and it has tests. There are two minor points: the timestamp parsing could fail when the channel starts, and the delay helper is duplicated.",
+ "request_id": "server-9073-issue-7800408789",
+ "seconds": 67.70086169,
+ "credits": 34.56574
+}
