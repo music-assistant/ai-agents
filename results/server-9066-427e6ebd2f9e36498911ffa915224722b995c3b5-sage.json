@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "427e6ebd2f9e36498911ffa915224722b995c3b5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 2238,
+   "explanation": "This PR changes the `get_shared_stream` and `get_shared_stream_url` docstrings to say that `source_id` is the id of the group player's queue, and universal_group now sets it with `queue_id_for`. `_universal_group_protocol` in this same file still calls `get_player(media.source_id)` without `player_id_for`, so this group-stream lookup will break once a queue's id differs from its player's id.",
+   "principle": "Every place that treats a player's id and its queue's id as the same must go through the one queue\u2194player link (`queue_id_for` / `player_id_for`), consistently on both producer and consumer sides.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/667"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 765,
+   "explanation": "universal_group now sets the members' `source_id` to the group's queue id, but the streams controller looks it up here and at line 1259 with `get_player(media.source_id)` and no `player_id_for`. The producer and the consumers of the same field now follow different conventions.",
+   "principle": "Every place that treats a player's id and its queue's id as the same must go through the one queue\u2194player link (`queue_id_for` / `player_id_for`), consistently on both producer and consumer sides.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/667"
+  }
+ ],
+ "request_id": "server-9066-issue-7793173198",
+ "seconds": 167.170467427,
+ "credits": 103.92982
+}
