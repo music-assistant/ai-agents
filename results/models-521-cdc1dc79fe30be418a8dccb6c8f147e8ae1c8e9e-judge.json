@@ -1,0 +1,89 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cdc1dc79fe30be418a8dccb6c8f147e8ae1c8e9e",
+ "answer": {
+  "decisions": [],
+  "spec": [
+   {
+    "requirement": "SeasonalWrap record: totals, days listened, longest streak, busiest day, top artists, top tracks, genres, decades, listening activity, and the optional parts (previous season's totals, discoveries)",
+    "status": "met",
+    "evidence": "music_assistant_models/statistics.py:107"
+   },
+   {
+    "requirement": "Totals, this season's and the previous one's, are the existing ListeningSummary carrying the period with its start and end",
+    "status": "met",
+    "evidence": "music_assistant_models/statistics.py:115"
+   },
+   {
+    "requirement": "Lists reuse TopItemResult, DistributionItem and HeatmapPoint, and the busiest day a TimeSeriesPoint",
+    "status": "met",
+    "evidence": "music_assistant_models/statistics.py:118"
+   },
+   {
+    "requirement": "A top artist carries plays and listening time through TopItemResult.listening_seconds",
+    "status": "met",
+    "evidence": "music_assistant_models/statistics.py:27"
+   },
+   {
+    "requirement": "Tests: round trip, and a wrap without the optional parts",
+    "status": "met",
+    "evidence": "tests/test_statistics.py: test_seasonal_wrap_roundtrip, test_seasonal_wrap_without_optional_parts"
+   },
+   {
+    "requirement": "Release and version bump; the server pin bump follows",
+    "status": "not-applicable",
+    "evidence": "repo/pyproject.toml:18 (version is set by the release action, not the PR); server pin is backlog#683"
+   },
+   {
+    "requirement": "No season enum or name: the season is identified by the summary's period_start and period_end",
+    "status": "met",
+    "evidence": "music_assistant_models/statistics.py:109"
+   },
+   {
+    "requirement": "Docstrings say total_listening_seconds is an estimate from track lengths and unique counts only cover plays that resolve to a library item",
+    "status": "met",
+    "evidence": "music_assistant_models/statistics.py:58"
+   },
+   {
+    "requirement": "Discoveries: how many artists were first played this season, and the most played of them as a TopItemResult",
+    "status": "met",
+    "evidence": "music_assistant_models/statistics.py:127"
+   },
+   {
+    "requirement": "The Statistics page and its existing commands stay unchanged",
+    "status": "met",
+    "evidence": "music_assistant_models/statistics.py:27 (new TopItemResult fields default to None; tests/test_statistics.py test_top_item_result_from_older_payload)"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @stvncode! This adds the `SeasonalWrap` record for the seasonal recap. It reuses `ListeningSummary`, `TopItemResult`, `DistributionItem`, `HeatmapPoint` and `TimeSeriesPoint`. It also adds two optional fields to `TopItemResult` (`listening_seconds` and `artists`) and documents in the `ListeningSummary` docstring that listening time is an estimate. The new fields default to None, so older payloads still load, and the tests cover the round trip, a wrap without its optional parts and an older `TopItemResult` payload. The record matches backlog#682.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     682
+    ],
+    "covers": "Covers the models step of the seasonal wrap (backlog#682, part of #681): the SeasonalWrap record, the optional TopItemResult fields, the docstrings and the tests. The release and the server pin bump follow.",
+    "draft": null
+   }
+  },
+  "summary": "Adds the SeasonalWrap model and optional TopItemResult fields as backlog#682 specifies, with tests. No issues found."
+ },
+ "request_id": "models-521-issue-7809189365",
+ "seconds": 28.742272170999996,
+ "credits": 21.20684
+}
