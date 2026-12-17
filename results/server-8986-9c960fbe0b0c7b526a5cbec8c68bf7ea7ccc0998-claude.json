@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9c960fbe0b0c7b526a5cbec8c68bf7ea7ccc0998",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the Lokalise upload job changes. No code imports this workflow, and cleanup is on only for a run on refs/heads/dev whose GITHUB_SHA matches the current dev tip and that removes at most 10% of the keys. Every other run keeps --cleanup-mode=false, as uploads did before.",
+   "file": ".github/workflows/lokalise-upload.yml",
+   "line": 70
+  },
+  {
+   "fact": "The concurrency group runs uploads one at a time and leaves cancel-in-progress at its default, so a running upload is never cut off and an older en.json can't remove keys while a newer upload runs.",
+   "file": ".github/workflows/lokalise-upload.yml",
+   "line": 33
+  },
+  {
+   "fact": "en.json is a flat key-to-text map, so the key names that jq reads with keys[] match Lokalise's key_name.other for the comparison.",
+   "file": "music_assistant/translations/en.json",
+   "line": 2
+  }
+ ],
+ "unread": [],
+ "summary": "No new points. Both earlier points are fixed: only dev removes keys, and only in a run for the latest dev commit with uploads running one at a time. The 10% check and stopping on a failed Lokalise request keep the cleanup safe.",
+ "request_id": "server-8986-push-9c960fbe0b0c",
+ "seconds": 54.18565156400001,
+ "credits": 22.23216
+}
