@@ -8,51 +8,51 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The removal goes through the controller's own `remove_protocol` API, not into another provider's internals. The provider already unlinks and merges other providers' outputs the same way (`_release_output`, `_take_back_outputs`). The controller says the provider should remove stale protocols explicitly, and only Raumfeld knows the room's current renderer. Only an unavailable output whose speaker is reachable again under a new id is removed. Where this logic belongs is a design question, not a defect.",
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Raumfeld now calls `remove_protocol` on Chromecast and DLNA protocols. That deletes config records owned by those providers. Every other caller of `remove_protocol` removes its own protocols, and the controller says the owning provider should remove stale protocols (protocol_linking.py:350). This goes against the project's standards on provider isolation and fixing a problem where it starts.",
     "file": "music_assistant/providers/raumfeld/provider.py",
     "line": 1324
    },
    {
     "ids": [
      "A2",
-     "B1",
-     "C4"
+     "B4",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private-method docstrings of `_drop_superseded_outputs` and `_superseding_output` run over many lines, explain the internal heuristic and list parameters. That is against the docstring standard, but it is only a style point.",
+    "reason": "The docstrings of the two new private methods explain how they work inside and list parameters. The repo standards ask for docstrings written for the caller.",
     "file": "music_assistant/providers/raumfeld/provider.py",
     "line": 1278
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "For the failure, the room's own renderer output would have to be unavailable while a different DLNA renderer on the same host stays reachable. The DLNA provider ignores the host's virtual zone renderers (player.py:343), and a Teufel speaker exposes one renderer. Matching by IP across a UUID change is exactly what is needed to recognise the speaker under its new UDN, so there is no plausible path in normal use.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The UUID veto only applies within one domain, so a matching IP is enough. To go wrong, though, the room's own renderer output would have to be unavailable while a different, reachable renderer of the same domain answers on the same speaker IP. Zone renderers on the host are ignored by DLNA (dlna/player.py:189), so this has no plausible path in normal use. Requiring the renderer UUID for DLNA would still tighten it.",
     "file": "music_assistant/providers/raumfeld/provider.py",
     "line": 1359
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The removed output is unavailable and its speaker is reachable under a new id, so dropping it is right whatever happens to the merge. Once the domain slot is free, `remove_protocol` reschedules the held protocols (lifecycle.py:205), so the new output can still attach. The holder's outputs all match the same speaker and none is native, so a conflicting protocol is not realistic.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "If the merge is refused, the fresh output stays a standalone player, which is the same state as before this PR. The only thing lost is the config of an output that was already stale. The holder holds outputs of the same speaker only, so a conflicting domain is unlikely. Checking `merge_players` compatibility first would be nicer, but this is not a critical bug.",
     "file": "music_assistant/providers/raumfeld/provider.py",
     "line": 1324
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "`_room_outputs` is not limited to cast/dlna, although the docstring says so. Removal still needs an unavailable output that matches the current renderer and an available output of the same domain on another player that also matches it, which is the same 'returned under a new id' case for any domain. Harm in normal use is unlikely.",
+    "reason": "Another domain is only dropped under the same rule: the old output is unavailable, matches the speaker and has a reachable replacement of its domain. That is the same correct reconciliation. Only the docstring's 'cast/dlna' wording doesn't match the code.",
     "file": "music_assistant/providers/raumfeld/provider.py",
     "line": 1306
    }
@@ -60,12 +60,13 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Only drop an unavailable output that itself matches the room's current renderer, so a second speaker that is only switched off keeps its output, and add a test for that.",
+    "point": "Skip an unavailable output that doesn't match the room's current renderer, so a second speaker that is only switched off keeps its output, and add a test for it.",
     "raised_by": [
      "pullreview-6394594391",
      "review-4964763595"
     ],
     "settled_by": [
+     "issue-7811512831",
      "issue-7811617928"
     ],
     "status": "addressed"
@@ -73,12 +74,21 @@
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "body"
+   ]
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @Simanias! This adds a step at the end of a Raumfeld room sync. A room's unavailable cast/dlna output whose speaker came back under a new id is removed, and the player holding the new output is merged back into the room, so the room no longer shows a standalone duplicate. The earlier requested change is fixed: an unavailable output that doesn't match the room's current renderer is now left alone, and `test_the_output_of_another_switched_off_speaker_is_not_dropped` covers it. The change stays inside the provider, and the tests cover both live cases.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Because this is a player provider, it still needs a test on a real Raumfeld/Teufel speaker.",
-  "inline": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @Simanias! This adds a step at the end of a Raumfeld room sync. When a speaker comes back under a new DLNA UDN or cast id, the unavailable output left under its old id is removed, and the player holding the new output is merged back into the room. The earlier point about a second speaker that is only switched off is fixed, and the tests cover both live cases. One design point still needs attention: where this cleanup lives.\n\n**Requested changes**\n\n1. [PROBLEM] `_drop_superseded_outputs` calls `remove_protocol` on Chromecast and DLNA protocols (`music_assistant/providers/raumfeld/provider.py:1324`). That permanently deletes config records owned by those providers. Every other caller removes only its own protocols, and the controller expects the owning provider to remove its stale protocols (`controllers/players/protocol_linking.py:350`). The project's standards ask that [providers stay isolated](https://github.com/music-assistant/server/pull/2502#discussion_r2428668195) and that a problem is fixed in the code that owns it. Please handle the lost or regenerated device in the DLNA/Chromecast providers, or through a generic controller primitive, or agree this exception with a maintainer.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/raumfeld/provider.py",
+    "line": 1324,
+    "body": "[PROBLEM] This deletes protocols and config that the DLNA and Chromecast providers own. The controller expects the owning provider to remove its stale protocols (`protocol_linking.py:350`), and the project's standards keep providers isolated. Please move this cleanup to the owning providers or a generic controller primitive, or agree this exception with a maintainer.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -93,9 +103,9 @@
     "draft": null
    }
   },
-  "summary": "Provider-scoped fix for stale Raumfeld outputs; the earlier point is fixed and no problems remain, only minor docstring and scope notes. It still needs a test on a real speaker."
+  "summary": "One problem: Raumfeld deletes protocols owned by the DLNA and Chromecast providers. The earlier point is fixed, and the remaining findings are minor."
  },
- "request_id": "server-9085-push-398dec2270e2",
- "seconds": 208.22687444399998,
- "credits": 71.41048
+ "request_id": "server-9085-refresh-398dec2270e2-2612171739",
+ "seconds": 116.028633267,
+ "credits": 56.5823
 }
