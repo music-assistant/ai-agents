@@ -1,0 +1,166 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7a9d45b3b0602588d7541aca09789dc9fa4ea179",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is real but small. The wrap request starts from the globally mounted dialog when the connection comes up, so the placeholder only shows on a direct load or reload of /statistics, or on a reconnect while the page is open. Until there is a wrap, it then collapses. A maintainer asked for this trade-off and accepted it to meet #685's rule that the page must not jump when the banner appears. Showing it only on the first load would be a nice refinement.",
+    "file": "src/views/StatisticsView.vue",
+    "line": 50
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A maintainer waived the failed state on this PR because nothing would read it. A failed request shows no banner, just like having no wrap. The composable still keeps errors quiet, and a test covers a failed request.",
+    "file": "src/composables/useSeasonalWrap.ts",
+    "line": 68
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "#685: `getSeasonalWrap` in `StatisticsApi`; `StatisticsSeasonalWrap` in `interfaces.ts`",
+    "status": "met",
+    "evidence": "src/plugins/api/statistics.ts:100, src/plugins/api/interfaces.ts:1292, tests/plugins/api/statisticsSeasonalWrap.test.ts"
+   },
+   {
+    "requirement": "#685: `useSeasonalWrap` loads the wrap once per session, with loading and failed states, and holds whether the dialog is open",
+    "status": "met",
+    "evidence": "src/composables/useSeasonalWrap.ts:17-19,57-72. `loading` exists; the failed state was waived by a maintainer in review-4966887175. tests/composables/useSeasonalWrap.test.ts"
+   },
+   {
+    "requirement": "#685: `SeasonalWrapDialog` with swipe, arrow keys, the shared dots, previous / next buttons on desktop, close, no wrap-around and reduced motion",
+    "status": "met",
+    "evidence": "src/composables/useSlideNavigation.ts:21-39, src/components/statistics/wrap/SeasonalWrapDialog.vue:6,44-70, tests/components/statistics/wrap/SeasonalWrapDialogNavigation.test.ts"
+   },
+   {
+    "requirement": "#685: a `SlideDots` variant for dots on dark artwork",
+    "status": "met",
+    "evidence": "src/components/ui/slide-dots/index.ts:10-12, tests/components/ui/SlideDotsVariant.test.ts"
+   },
+   {
+    "requirement": "#685: icon-only buttons have aria labels, and a new slide is announced with `aria-live`",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapDialog.vue:57,72-74"
+   },
+   {
+    "requirement": "#685: full screen on phones like `OnboardingDialog`; 560 px wide on desktop, height capped to the window",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapDialog.vue:6"
+   },
+   {
+    "requirement": "#685: the wrap is named by its months in the user's language; no season names or icons",
+    "status": "met",
+    "evidence": "src/helpers/statistics_wrap.ts:13-18, src/helpers/statistics_wrap.test.ts"
+   },
+   {
+    "requirement": "#685: headline slide with \"About 94 hours\", days listened, plays, tracks and artists",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapHeadlineSlide.vue:42-63"
+   },
+   {
+    "requirement": "#685: banner between the page header and the hero card while the server has a wrap, whichever users are selected; the page does not jump when it appears",
+    "status": "met",
+    "evidence": "src/views/StatisticsView.vue:47-53, tests/views/StatisticsViewSeasonalWrap.test.ts:128-192"
+   },
+   {
+    "requirement": "#685: strings in `en.json`; tests; checked at 390 px",
+    "status": "met",
+    "evidence": "src/translations/en.json:3422-3437, tests under tests/components/statistics/wrap/; checked at 390 px per review-4966886281"
+   },
+   {
+    "requirement": "#685 technical notes: the dialog is mounted in `layouts/default/View.vue` and reads the module-level open state; no eventbus; no schema version change",
+    "status": "met",
+    "evidence": "src/layouts/default/View.vue:43, src/composables/useSeasonalWrap.ts:17-18"
+   },
+   {
+    "requirement": "#681: six slides, play or save the top tracks, auto-open once per season, comparison with the previous season",
+    "status": "not-applicable",
+    "evidence": "The PR covers only #685. These parts are #686\u2013#689."
+   },
+   {
+    "requirement": "#681: the server builds the wrap; the season rules, the 50-play minimum and listening time as an estimate",
+    "status": "not-applicable",
+    "evidence": "Server side (#683, server PR 9093)."
+   },
+   {
+    "requirement": "#681 what stays: the Statistics page and its commands",
+    "status": "met",
+    "evidence": "src/views/StatisticsView.vue keeps its cards. The new fields in src/plugins/api/interfaces.ts are optional."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Hold the banner's place so the Statistics page doesn't jump when the wrap loads.",
+    "raised_by": [
+     "pullreview-6396841639",
+     "review-4966500036"
+    ],
+    "settled_by": [
+     "review-4966886281"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Expose a loading state from useSeasonalWrap.",
+    "raised_by": [
+     "pullreview-6396841639",
+     "review-4966500051"
+    ],
+    "settled_by": [
+     "review-4966887175"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Expose a failed state from useSeasonalWrap.",
+    "raised_by": [
+     "pullreview-6396841639",
+     "review-4966500051"
+    ],
+    "settled_by": [
+     "review-4966887175"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @stvncode! This adds the first frontend step of the seasonal wrap: the `statistics/seasonal_wrap` API call and types, the `useSeasonalWrap` composable, the story-style dialog with its headline slide, a banner on the Statistics page and an `on-dark` variant of `SlideDots`. The earlier requested changes are now fixed. A banner-sized placeholder holds the banner's place while the wrap loads, and the composable exposes `loading`. The failed state was waived. Backlog#685 is met, with tests for the API, the composable, the dialog's navigation and the view.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     685
+    ],
+    "covers": "All of #685: the wrap API and types, useSeasonalWrap, the dialog with its headline slide, the Statistics banner and the on-dark SlideDots variant. The other slides and auto-open (#686\u2013#689) follow later.",
+    "draft": null
+   }
+  },
+  "summary": "The earlier requested changes are fixed or waived, and backlog#685 is met. Only a minor layout shift remains, from the loading placeholder on a direct load."
+ },
+ "request_id": "frontend-3678-push-7a9d45b3b060",
+ "seconds": 136.117821502,
+ "credits": 56.4331
+}
