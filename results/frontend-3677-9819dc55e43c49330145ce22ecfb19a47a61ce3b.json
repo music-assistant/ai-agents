@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "9819dc55e43c49330145ce22ecfb19a47a61ce3b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 340,
+   "explanation": "Using a word's start as its end creates an instrumental break at the start of the final word when no end is supplied and the next line is at least five seconds away. Since `isWordActive` uses that break as the next timestamp, the final word has a zero-length highlight and the countdown replaces it immediately."
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 368,
+   "explanation": "Without a precise clock, a track with both plain lyrics and timed word lyrics but no LRC falls back to unsynchronized plain text instead of the available line timings. In party karaoke mode this leaves the lyrics area blank because the viewer suppresses unsynchronized text when `anticipation` is set."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 222,
+   "explanation": "A nonempty words array does not establish that any word has a start timestamp. An untimed document can therefore override valid LRC lyrics, leaving every word dimmed or dropping every line when line starts are also absent."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 34,
+   "explanation": "Preferring the player clock unconditionally bypasses the queue's `announcement_in_progress` position hold. When an announcement interrupts a playing queue and the player continues reporting progress, word lyrics can advance or jump instead of staying at the music's resume position."
+  },
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 870,
+   "explanation": "Both fullscreen and the party dashboard switch clocks whenever the document array is nonempty, even when the selected document contains only line timings and `LyricsViewer` remains in line mode. Share the word-mode eligibility check through a composable so line-synced lyrics retain the queue clock and the two views cannot diverge."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 593,
+   "explanation": "Word mode removes the transition lead from line activation, but `noteProgressState` still subtracts that lead from the countdown duration. With the default highlight-ahead setting, all notes fill half a second before the next word starts."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 739,
+   "explanation": "The new scoped opacity and transition rules are expressible with Tailwind utilities. The frontend standards reserve scoped CSS for styling that utilities cannot express."
+  }
+ ],
+ "request_id": "frontend-3677-push-9819dc55e43c",
+ "seconds": 38.249915934000015,
+ "credits": 152.2082
+}
