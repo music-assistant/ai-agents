@@ -10,9 +10,9 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Room correction fields parse speakers into the existing DSP `AudioChannel`, whose `_missing_` returns `ALL`, not `unknown` (dsp.py:22-24). The description says every enum a field parses into has an `unknown` fallback, and this one doesn't. An older client would read a future speaker as `ALL`. In the channel-keyed dicts (`timing`, `early_sound`, `about_room.channels`), several unknown speakers would collapse into one key. That is the same failure the maintainer already fixed for the options.",
-    "file": "music_assistant_models/room_correction.py",
-    "line": 418
+    "reason": "`AudioChannel._missing_` returns `ALL`, so an older client reads a speaker it doesn't know as all speakers. Several unknown speakers then collapse into one key in `timing`, `early_sound` and `about_room.channels`. This was already raised on this head commit and is still open.",
+    "file": "music_assistant_models/dsp.py",
+    "line": 22
    },
    {
     "ids": [
@@ -20,23 +20,33 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "`enum(\"unknown\")` returns the real UNKNOWN member, so the assertion does check that the fallback is `unknown`; a wrong fallback would fail it. Leaving `AudioChannel` out of the test only follows from the channel point and isn't a separate problem.",
+    "reason": "Every room correction enum the test covers does fall back to `UNKNOWN`, so the code is right today. The assertion could be stricter (`== \"unknown\"`). Leaving `AudioChannel` out of the test is the same point as the speaker-channel fallback.",
     "file": "tests/test_room_correction.py",
-    "line": 53
+    "line": 59
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Carry the design options as plain string names (`dict[str, bool]`, `list[str]`) so options an older client doesn't know keep their names and values.",
+    "point": "Design options were keyed by `RoomCorrectionOption`, so unknown options collapsed into `unknown`. Use plain string names instead.",
     "raised_by": [
      "pullreview-6387806798",
      "review-4959433661"
     ],
     "settled_by": [
-     "review-4959785544"
+     "review-4959785544",
+     "review-4959897407"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Speaker fields reuse the DSP `AudioChannel`, whose fallback is `ALL`, not `unknown`. Use plain `str` names or a room correction enum with an `unknown` member.",
+    "raised_by": [
+     "pullreview-6388436157",
+     "review-4959933328"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -45,15 +55,8 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @maximmaxim345! This adds the typed models for the room correction API, `room_correction_name` on `AudioDSPDetails` and three new event types. The changes to shared code only add things, so they're safe. The design options now travel as plain names, which fixes the earlier point, and the new test covers it. One more change to the API contract should be settled before the first release.\n\n**Requested changes**\n\n1. [PROBLEM] The speaker fields reuse the DSP `AudioChannel` (`music_assistant_models/room_correction.py:418`, and also `:441`, `:488`, `:521`, `:553`, `:580`, `:588`, `:599`). Its fallback is `ALL`, not `unknown` (`music_assistant_models/dsp.py:22`). An older client would read a speaker it doesn't know, such as a centre or surround speaker, as all speakers. In the dicts keyed by speaker (`timing`, `early_sound`, `about_room.channels`), several such speakers would collapse into one entry. This goes against the description's statement that every enum has an `unknown` fallback. Use plain `str` speaker names here, as you did for the options, or use a room correction speaker enum with an `unknown` member.",
-  "inline": [
-   {
-    "file": "music_assistant_models/room_correction.py",
-    "line": 418,
-    "body": "[PROBLEM] `AudioChannel` falls back to `ALL`, not `unknown` (`dsp.py:22`). An older client would read a future speaker as all speakers, and several of them would collapse into one key in `timing`, `early_sound` and `about_room.channels`. Plain `str` names, as for the options, or an enum with an `unknown` member would keep them apart.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! This adds the typed models for the room correction API, `room_correction_name` on `AudioDSPDetails` and three new event types. The changes to shared code only add things, so they're safe. The design options now travel as plain names, and a test covers that.\n\n**Requested changes**\n\nNo new changes are requested on this commit. The earlier point is still open: the speaker fields use `AudioChannel`, which falls back to `ALL` instead of `unknown` (`music_assistant_models/room_correction.py:418`, `music_assistant_models/dsp.py:22`). It should be settled before the first release. After that, a maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -66,13 +69,13 @@
     "items": [
      483
     ],
-    "covers": "The models part of built-in room correction: typed session, result and profile models, the DSP room correction name and the events.",
+    "covers": "Adds the shared typed models, the new field and the events that the built-in room correction API in music-assistant/server#8356 uses.",
     "draft": null
    }
   },
-  "summary": "One problem: room correction speakers parse into `AudioChannel`, which falls back to `ALL` instead of `unknown`. The earlier point on the design options is fixed."
+  "summary": "The models are additive and safe. One earlier problem is still open: `AudioChannel` falls back to `ALL` instead of `unknown`."
  },
- "request_id": "models-499-issue-7801107628",
- "seconds": 80.42857980099998,
- "credits": 37.63786
+ "request_id": "models-499-issue-7801266975",
+ "seconds": 42.686024438000004,
+ "credits": 24.46712
 }
