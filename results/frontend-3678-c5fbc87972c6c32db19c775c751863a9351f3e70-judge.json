@@ -1,0 +1,185 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c5fbc87972c6c32db19c775c751863a9351f3e70",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The banner only renders once `wrap` is set (`v-if=\"wrap\"`), and no space is held for it while the request runs. The dialog starts loading when the app connects. When /statistics is opened or reloaded directly, the request can finish after the page has drawn, so the hero card and everything below it move down. That breaks the spec's 'the page does not jump when it appears' and the project's layout-stability standard. The view test also asserts that no place is held.",
+    "file": "src/views/StatisticsView.vue",
+    "line": 47
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The composable returns only wrap, open, months, hours, artwork and load. It has no loading or failed state, even though backlog#685 asks for both. Without them, a pending or failed request looks the same as having no wrap, and the view has nothing to reserve the banner's space with.",
+    "file": "src/composables/useSeasonalWrap.ts",
+    "line": 82
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Signing out reloads the page in the browser (auth.ts:329), and in the companion app the app itself navigates away, so the module state starts fresh. When the user changes without a reload, load() clears the old wrap before asking for the new one. A different user without library access taking over the same page lifetime isn't a realistic path.",
+    "file": "src/plugins/auth.ts",
+    "line": 329
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The one-line comment explains what the group-data position translate classes are for, which isn't obvious from the long class string. It's fine.",
+    "file": "src/components/statistics/wrap/SeasonalWrapScene.vue",
+    "line": 4
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "#685: `getSeasonalWrap` in `StatisticsApi`; `StatisticsSeasonalWrap` in `interfaces.ts`",
+    "status": "met",
+    "evidence": "src/plugins/api/statistics.ts:100, src/plugins/api/interfaces.ts:1292"
+   },
+   {
+    "requirement": "#685: `useSeasonalWrap` loads the wrap once per session, with loading and failed states, and holds whether the dialog is open",
+    "status": "partly-met",
+    "evidence": "src/composables/useSeasonalWrap.ts:56-82: loads the wrap and holds `open`, but has no loading or failed state"
+   },
+   {
+    "requirement": "#685: `SeasonalWrapDialog`: swipe, arrow keys, shared dots, previous/next on desktop, close; no wrap-around; reduced motion",
+    "status": "met",
+    "evidence": "src/composables/useSlideNavigation.ts:21-38 (clamped goTo, keys, useSwipe); src/components/statistics/wrap/SeasonalWrapDialog.vue:41-68, motion-reduce at line 6"
+   },
+   {
+    "requirement": "#685: `SlideDots` variant for dots on dark artwork",
+    "status": "met",
+    "evidence": "src/components/ui/slide-dots/index.ts:12"
+   },
+   {
+    "requirement": "#685: icon-only buttons have aria labels, and a new slide is announced with aria-live",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapDialog.vue:55,71"
+   },
+   {
+    "requirement": "#685: full screen on phones; 560 px wide on desktop, height capped to the window",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapDialog.vue:6"
+   },
+   {
+    "requirement": "#685: wrap named by its months in the user's language; no season names or icons",
+    "status": "met",
+    "evidence": "src/helpers/statistics_wrap.ts:13-18, src/composables/useSeasonalWrap.ts:31"
+   },
+   {
+    "requirement": "#685: headline slide: 'About 94 hours', days listened, plays, tracks, artists",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapHeadlineSlide.vue:44-66"
+   },
+   {
+    "requirement": "#685: banner between the page header and the hero card while the server has a wrap, whichever users are selected; the page does not jump when it appears",
+    "status": "partly-met",
+    "evidence": "src/views/StatisticsView.vue:47 puts it in the right place for every user selection (tests/views/StatisticsViewSeasonalWrap.test.ts:107), but holds no space while the wrap loads"
+   },
+   {
+    "requirement": "#685: strings in `en.json`; tests; checked at 390 px",
+    "status": "met",
+    "evidence": "src/translations/en.json:3422-3437; tests/views/StatisticsViewSeasonalWrap.test.ts; tests/components/statistics/wrap/SeasonalWrapDialogNavigation.test.ts; phone screenshot in the PR"
+   },
+   {
+    "requirement": "#681: story-style dialog with six slides, dots, artwork backdrop; full screen on phones, 560 px on desktop",
+    "status": "partly-met",
+    "evidence": "Dialog, dots and backdrop are in SeasonalWrapDialog.vue; this PR adds only the headline slide, and the other slides are later sub-issues"
+   },
+   {
+    "requirement": "#681: play the season's top tracks or save them as a playlist from the last slide",
+    "status": "not-applicable",
+    "evidence": "Covered by backlog#688"
+   },
+   {
+    "requirement": "#681: opens once after the season ends and stays reachable from the Statistics page",
+    "status": "partly-met",
+    "evidence": "The Statistics banner is in this PR (StatisticsView.vue:47); opening by itself is backlog#689"
+   },
+   {
+    "requirement": "#681: a wrap covers three whole months and is named by its months, never by a season name",
+    "status": "met",
+    "evidence": "src/helpers/statistics_wrap.ts:13"
+   },
+   {
+    "requirement": "#681: one wrap per user; fewer than 50 plays gets none; first wrap Dec 2026\u2013Feb 2027",
+    "status": "not-applicable",
+    "evidence": "Server rules in backlog#683"
+   },
+   {
+    "requirement": "#681: comparison with the previous season and discovered artists",
+    "status": "not-applicable",
+    "evidence": "Later sub-issues"
+   },
+   {
+    "requirement": "#681 What stays: the Statistics page and its commands; listening time stays an estimate ('About')",
+    "status": "met",
+    "evidence": "StatisticsView.vue only adds the banner; approximateHours in src/helpers/statistics_wrap.ts:35"
+   },
+   {
+    "requirement": "#683: server command, range queries, season helper, caching, models pin and server tests",
+    "status": "not-applicable",
+    "evidence": "Server PR, not in this frontend PR"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @stvncode! This adds the first frontend step of the seasonal wrap: the `statistics/seasonal_wrap` API call and types, the `useSeasonalWrap` composable, the story-style dialog with its headline slide, the Statistics page banner and an `on-dark` `SlideDots` variant. The dialog meets almost all of backlog#685: navigation, accessibility, phone and desktop sizing, month naming and the tests. Two parts of the spec still need work.\n\n**Requested changes**\n\n1. [CRITICAL] Backlog#685 says the page must not jump when the banner appears. `src/views/StatisticsView.vue:47` renders the banner only once the wrap has loaded and holds no space for it. If /statistics is opened or reloaded directly, the hero card and everything below it move down when the request finishes. This also goes against the project's standard to [keep layout stable while content loads](https://github.com/music-assistant/frontend/pull/415#issuecomment-1986989514). The view test that asserts no place is held should change with it.\n2. [CRITICAL] Backlog#685 asks `useSeasonalWrap` to have loading and failed states. `src/composables/useSeasonalWrap.ts:82` exposes neither, so the page can't tell a pending request from no wrap. Exposing a loading state would also let the banner keep its space while the wrap loads.",
+  "inline": [
+   {
+    "file": "src/views/StatisticsView.vue",
+    "line": 47,
+    "body": "[PROBLEM] The banner only appears once the wrap has loaded, and nothing holds its place. If Statistics is opened directly, the hero card and everything below it move down when the request finishes. Backlog#685 says the page must not jump. Reserve the banner's height while the wrap is loading.",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/useSeasonalWrap.ts",
+    "line": 82,
+    "body": "[PROBLEM] Backlog#685 asks for loading and failed states here. Without them, a pending or failed request looks the same as having no wrap, and the view can't hold the banner's space while it loads.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     685
+    ],
+    "covers": "First frontend step of #681: implements #685 (API call, composable, dialog with headline slide, Statistics banner, on-dark dots), apart from the loading/failed states and the no-jump banner.",
+    "draft": null
+   }
+  },
+  "summary": "The wrap dialog and banner mostly meet backlog#685. Two problems remain: the banner pushes the page down when it appears, and the composable has no loading or failed state."
+ },
+ "request_id": "frontend-3678-issue-7814658426",
+ "seconds": 126.04770513599999,
+ "credits": 61.1513
+}
