@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3699cb0d8cdd47cf5d170c757031cff07e7c8bb6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 1306,
+   "explanation": "The new private helper `_held_source_id` has a multi-line docstring with a parameter list. The team guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten it to one line, such as \"Return the id a player holds a source under as its active source.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`queue_id_for` and `player_id_for` still return the id they are given, so every new mapping between queue ids and player ids returns its input unchanged. Callers such as `_active_source`, `_plays_external_source`, `get_active_queue_or_source`, select_source and the Chromecast group fallback behave as before. The one change in behavior is the new resume of the own queue from media a client hands back.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 485
+  },
+  {
+   "fact": "The queue controller already treats a player as following a queue only when the player's active source is that queue's id. Holding the own queue as active source by the queue id is therefore what these checks expect once the two ids differ.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1734
+  },
+  {
+   "fact": "`get_source_list_entry` looks up the source id and the id of the queue's player. Other source ids come back from `player_id_for` unchanged, so inputs and apps still find their own entries in the source list.",
+   "file": "music_assistant/helpers/player.py",
+   "line": 192
+  },
+  {
+   "fact": "`_resolve_command_target` already maps both ids through `queue_id_for` before comparing them. Shuffle and repeat aimed at the own queue by the player id still match an active source that is held by the queue id.",
+   "file": "music_assistant/controllers/players/audio_sources.py",
+   "line": 482
+  }
+ ],
+ "unread": [],
+ "summary": "This is a careful preparatory refactor: while queue ids still equal player ids it changes nothing except the documented resume of the own queue from media a client hands back. The README and SCENARIOS files are updated, no schema bump is needed, and the only finding is a minor docstring style point.",
+ "request_id": "server-9091-issue-7814521526",
+ "seconds": 68.583176028,
+ "credits": 49.41648
+}
