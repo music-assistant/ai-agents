@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a12429df73e6c52399a836b4450d112e65072fe1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1882,
+   "explanation": "`on_player_detached` works out `queue_id = self.queue_id_for(player_id)` and then still passes the raw `player_id` to `audio_processing.clear`. That method is keyed by queue id (`clear(self, queue_id, ...)`, and `start_session(queue.queue_id, ...)` fills it). Once the ids differ, the queue's processing session will never be cleared. Pass `queue_id` instead.",
+   "principle": "A change must fully cover the linked issue: every place that goes from a player to its queue has to go through the binding, or part of the issue is left undone.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1895,
+   "explanation": "`on_player_remove` has the same problem: it works out `queue_id` but calls `audio_processing.clear(player_id)` on a store keyed by queue id. Every other per-queue cleanup in this method uses `queue_id`. This call should too.",
+   "principle": "A change must fully cover the linked issue: every place that goes from a player to its queue has to go through the binding, or part of the issue is left undone.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9063-issue-7790886431",
+ "seconds": 92.98573940900002,
+ "credits": 62.63308
+}
