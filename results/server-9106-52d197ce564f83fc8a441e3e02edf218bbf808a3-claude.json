@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "52d197ce564f83fc8a441e3e02edf218bbf808a3",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_translate_adds` has two callers. `translate` passes its lists straight on. `_regroup_for_start` only compares the chosen domain and the count of placed members. Moving native members to the protocol list keeps that count: for leaders that don't need their own stream, `_leaving_native` returns only members that have the protocol's output, so `_move_to_domain` drops none of them.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1784
+  },
+  {
+   "fact": "`_migrate_stranded` is called only from `protocol_leg`, which now passes `lists.native_remove`. A member removed in the same call is therefore left out of the move onto the group protocol, and `native_leg` still releases it from the own protocol.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 785
+  },
+  {
+   "fact": "Leaders whose native grouping needs their own stream keep the old behaviour: `_leaving_native` returns every native member, just as the removed `needs_own_stream` branches did.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1350
+  },
+  {
+   "fact": "A leader that already plays natively still takes native-capable members natively. The ordering only matters once a protocol member has set a domain, so a group playing natively is not pushed onto an audio protocol.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1036
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Members that have the group's audio protocol now join on it whatever their order, native members without it stay grouped, and the earlier issue (members removed in the same call were moved onto the protocol) is fixed and covered by a scenario test. The READMEs, scenarios and tests match the new behaviour, and the PR needs no schema bump.",
+ "request_id": "server-9106-issue-7822167454",
+ "seconds": 83.38071393099999,
+ "credits": 42.10484
+}
