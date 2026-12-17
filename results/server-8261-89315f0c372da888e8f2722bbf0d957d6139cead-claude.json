@@ -1,0 +1,87 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "89315f0c372da888e8f2722bbf0d957d6139cead",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 353,
+   "explanation": "The filter loop over the source pool never suspends. The pool can hold a whole folder tree or a very long playlist, so a large source can hold the event loop long enough to make playback stutter. The deduplication loop at line 370 has the same problem. The event-loop section of AGENTS.md makes this a standards deviation.",
+   "fix": "Add `await asyncio.sleep(0)` every few hundred tracks in these loops."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/evaluator.py",
+   "line": 63,
+   "explanation": "With preserve_source_order on, `_evaluate_rules` returns every matching track and skips `rules.limit`. So `smart_playlists/generate` quietly ignores its `count` argument and can create a static playlist with thousands of tracks.",
+   "fix": "Apply `rules.limit` in generate_playlist, or reject `count` when preserve_source_order is set."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1,
+   "explanation": "The PR moves about 1,500 lines of existing provider code and about 2,600 lines of tests into new modules while it adds the feature. That makes the XL diff hard to review, and it hides whether any test was dropped rather than moved.",
+   "fix": "Split the module and test refactor into its own PR ahead of the feature."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only importer outside the provider imports `SmartPlaylistProvider` from the package, which still re-exports it. Its `get_smart_playlist_rules` call catches MusicAssistantError, so the new InsufficientPermissions error is handled there.",
+   "file": "music_assistant/providers/playlist_metadata/ai.py",
+   "line": 704
+  },
+  {
+   "fact": "All changes are inside music_assistant/providers/smart_playlist and tests. No shared code changes, and both DB_SCHEMA_VERSION values are the same in base and merged.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/providers/smart_playlist/test_descriptions.py",
+   "why": "New test file; only skimmed, not read in full."
+  },
+  {
+   "file": "tests/providers/smart_playlist/test_evaluation.py",
+   "why": "New test file; only skimmed, not read in full."
+  },
+  {
+   "file": "tests/providers/smart_playlist/test_favorites.py",
+   "why": "New test file; not read in full."
+  },
+  {
+   "file": "tests/providers/smart_playlist/test_genres.py",
+   "why": "New test file; not read in full."
+  },
+  {
+   "file": "tests/providers/smart_playlist/test_playback.py",
+   "why": "New test file; not read in full."
+  },
+  {
+   "file": "tests/providers/smart_playlist/test_seeds.py",
+   "why": "New test file; not read in full."
+  },
+  {
+   "file": "tests/providers/smart_playlist/test_sources.py",
+   "why": "New test file; not read in full."
+  },
+  {
+   "file": "tests/providers/smart_playlist/helpers.py",
+   "why": "New test helper; not read in full."
+  },
+  {
+   "file": "tests/providers/smart_playlist/test_recommendations.py",
+   "why": "Small test change; not read."
+  },
+  {
+   "file": "tests/providers/smart_playlist/test_smart_playlist.py",
+   "why": "Only the first hunks were read; the large removed blocks (lines 8038-11348 of pr.diff) were not checked against the new test files."
+  }
+ ],
+ "summary": "The provider-only feature looks sound. One problem: the loops over large source pools never yield the event loop. Two minor points: generate ignores `count` in ordered mode, and the refactor is bundled into the same PR.",
+ "request_id": "server-8261-push-89315f0c372d",
+ "seconds": 166.02635759,
+ "credits": 88.6682
+}
