@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "11dc175c70872e4b3c1652615b3b941badb87e1f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 644,
+   "explanation": "`_is_unused` still reads the queue settings at `CONF_PLAYER_QUEUES/{player_id}`, but `config/queues.py:64` stores them by queue id. The line just below now uses `queue_id_for`. Once the two ids differ, a player whose queue has saved settings counts as unused. The same player-id keys remain in `_merge_player_config` (lines 278-291) and `_delete_player_config` (`lifecycle.py:988`), so a merge moves the wrong queue settings and a delete leaves them behind. Backlog #667 asks the players controller to go through the link.",
+   "fix": "Build these keys from `self.mass.player_queues.queue_id_for(...)` for the player, keep_id and absorb_id."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`queue_id_for` returns the player id unchanged, so every call the PR rewrites resolves to the same id as before.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 485
+  },
+  {
+   "fact": "`player_id_for` returns the queue id unchanged, so the streams lookups, the websocket filter and `retain_outputs` all keep their old keys.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 496
+  },
+  {
+   "fact": "The new required `PlayerView.own_queue_id` field is passed by its only production constructor and by the test helper.",
+   "file": "music_assistant/controllers/players/grouping.py",
+   "line": 560
+  }
+ ],
+ "unread": [],
+ "summary": "The refactor keeps behaviour the same today. A few queue-config keys in the players controller are still built from the player id, so the players part of backlog #667 isn't complete yet.",
+ "request_id": "server-9065-issue-7794880418",
+ "seconds": 66.37081105499999,
+ "credits": 46.88878
+}
