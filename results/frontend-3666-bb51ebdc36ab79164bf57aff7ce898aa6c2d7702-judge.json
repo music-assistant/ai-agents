@@ -8,68 +8,63 @@
     "ids": [
      "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The user still gets feedback. Server errors on player commands already get a global `toast.error` in `handleResultMessage`, and `playerCommandPower` doesn't opt out of it. The deleted dialog's toast would only have shown the same error twice. Without a transferable group, the base code also took this same path through the context menu.",
-    "file": "src/plugins/api/index.ts",
-    "line": 3966
-   },
-   {
-    "ids": [
-     "C1"
-    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This only happens when `restorePlayer`'s own `getPlayer` call also fails. The base code's bare `.catch(restorePlayer)` already left that rejection unhandled, and the `getPlayer` failure is itself shown by the global error toast. The only effect is a console warning.",
+    "reason": "Only reachable when restorePlayer itself fails after a failed set_members; the old code's `.catch(restorePlayer)` had the same unhandled case, and api.getPlayer failures already raise the global error toast.",
     "file": "src/components/PlayerGroupMembers.vue",
     "line": 244
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment repeats what the function name and its `find` predicate already say. It's cosmetic.",
+    "reason": "The one-line comment restates what the function body says; optional style nit.",
     "file": "src/helpers/player_group_playback.ts",
     "line": 42
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "playerCommandPower goes through playerCommand/sendCommand without suppressGlobalError, so a server error already shows the global toast.error; the deleted dialog's toast was a duplicate.",
+    "file": "src/plugins/api/index.ts",
+    "line": 3965
    }
   ],
   "spec": [
    {
-    "requirement": "Unchecking the leader works like unchecking any other speaker: it leaves and the others keep the music, with no question.",
+    "requirement": "Frontend: no \"Keep playing / Stop and ungroup\" question; unchecking the leader works like any other speaker and the others keep the music.",
     "status": "met",
-    "evidence": "src/components/PlayerGroupMembers.vue:165-170"
+    "evidence": "src/components/PlayerGroupMembers.vue:165"
    },
    {
-    "requirement": "No 'Keep playing / Stop and ungroup' question when the leader is powered off while it plays; the music stays with the remaining speakers.",
+    "requirement": "No question either when the leader is powered off while it plays; the music stays with the remaining speakers.",
     "status": "met",
-    "evidence": "src/helpers/player_group_playback.ts:14-27"
-   },
-   {
-    "requirement": "Frontend: no 'Keep playing / Stop and ungroup' question (music-assistant/frontend#3666)",
-    "status": "met",
-    "evidence": "src/components/PlayerGroupPlaybackDialog.vue deleted; src/helpers/player_group_playback.ts:14"
+    "evidence": "src/helpers/player_group_playback.ts:14"
    },
    {
     "requirement": "Server: a stopped queue goes along when the leader is taken out on request",
     "status": "not-applicable",
-    "evidence": "Server work; this PR covers only the frontend item of backlog#674."
+    "evidence": "Server item; this PR covers only the frontend item."
    },
    {
     "requirement": "Server: with an empty queue the other speakers stay grouped",
     "status": "not-applicable",
-    "evidence": "Server work; this PR covers only the frontend item of backlog#674."
+    "evidence": "Server item; this PR covers only the frontend item."
    },
    {
-    "requirement": "On the server, power off, a speaker that reports itself off and automations keep today's rule.",
+    "requirement": "On the server, power off, self-reported off and automations keep today's rule",
     "status": "not-applicable",
-    "evidence": "No server code in this PR."
+    "evidence": "Server behaviour; unchanged by this frontend PR."
    }
   ],
   "human_points": [
    {
-    "point": "Powering off a playing leader no longer asks, which removes 'Stop and ungroup' for power-off.",
+    "point": "Powering off a playing leader no longer asks, contrary to backlog#674 as it stood.",
     "raised_by": [
      "review-4955597354"
     ],
@@ -79,7 +74,7 @@
     "status": "waived"
    },
    {
-    "point": "The pending addition wasn't awaited before the leader removal, so the new speaker might not join.",
+    "point": "Wait for the pending addition before sending the leader removal.",
     "raised_by": [
      "review-4955597361"
     ],
@@ -95,7 +90,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This removes the \"Keep playing / Stop and ungroup\" dialog. Taking a playing leader out of its group, or powering it off, now leaves the music with the speakers that remain, and the selection follows the music. Member updates for a group are now sent one at a time, so a speaker added just before the leader leaves still joins. Both points from the last review are settled: the power-off change is intended and backlog#674 now says so, and the ordering of member updates is fixed and tested. This covers the frontend item of backlog#674.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This removes the \"Keep playing / Stop and ungroup\" dialog. Taking a playing leader out of its group, or powering it off, now leaves the music with the speakers that remain, and the selection follows the music. Member updates for a group are now sent one at a time, so a speaker added just before the leader leaves still joins. Power-off failures still get the global error toast, so dropping the dialog's own toast loses no feedback. This covers the frontend item of backlog#674.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -109,13 +104,13 @@
     "items": [
      674
     ],
-    "covers": "Covers the frontend item of #674: no 'Keep playing / Stop and ungroup' question on removal or power-off. The server items are left to other PRs.",
+    "covers": "Covers the frontend item of backlog#674: no \"Keep playing / Stop and ungroup\" question when removing or powering off a playing leader; the server items are left to other PRs.",
     "draft": null
    }
   },
-  "summary": "No blocking issues: the earlier points are waived or fixed, and the frontend part of backlog#674 is met. Only minor notes remain."
+  "summary": "No confirmed problems; two minor nits only. The frontend part of backlog#674 is met and both earlier points are settled."
  },
- "request_id": "frontend-3666-push-bb51ebdc36ab",
- "seconds": 96.88081184500004,
- "credits": 49.95764
+ "request_id": "frontend-3666-issue-7791284542",
+ "seconds": 96.95138066300001,
+ "credits": 44.315
 }
