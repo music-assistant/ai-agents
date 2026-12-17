@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b5f0ab2afb7575f10645488b2ebf86ce40725dce",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/setup_flow.py",
+   "line": 155,
+   "explanation": "`_account_servers` uses a bare `except Exception`, so every failure, including bugs and the step-deadline `StepExpiredError`, quietly falls back to the manual address form. Catch the errors you expect instead: `PlexServerAccessError` from `list_account_servers` and the step-expiry error.",
+   "principle": "MUST catch specific, expected exception types \u2014 no broad or bare `except`, which hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 2701,
+   "explanation": "Besides adding Plex Relay and account-server connections, this PR also changes how metadata loads: `_without_reload` in every parser, batched loading across many listings and `_reload_each`. That second change is a separate event-loop fix and should be its own PR.",
+   "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 360,
+   "explanation": "The new private helpers (`_connect_first_preferred`, `_account_server_resources`, `_is_relay_url`, `_music_sections`) sit above public functions such as `get_account_server_section_info` and `get_section_info`. Move them to the bottom of the module.",
+   "principle": "Private methods should be at the bottom of the file, public at the top.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 360,
+   "explanation": "This hand-rolled `ThreadPoolExecutor` race with a grace deadline is a lot of machinery for picking a connection. Something simpler would be easier to maintain, e.g. trying connections in preference order with a short timeout, or relying on plexapi's own `resource.connect()`.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 316,
+   "explanation": "The docstrings of `connect_account_server` and `_connect_first_preferred` explain internals (parallel attempts, grace period, preference order). They also have multi-line bodies and parameter lists on private functions. Keep them to what the caller needs.",
+   "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings stay one line.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 2731,
+   "explanation": "The new private helpers `_reload_each`, `_without_reload` and `_choose_account_server` (setup_flow.py) have multi-line docstrings with `:param:` lists, and some of them describe internals. A one-line docstring is enough for private functions.",
+   "principle": "Docstrings that explain internals, and private-method docstrings longer than one line or with parameter lists, are flagged.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9058-push-b5f0ab2afb75",
+ "seconds": 357.662627396,
+ "credits": 144.01884
+}
