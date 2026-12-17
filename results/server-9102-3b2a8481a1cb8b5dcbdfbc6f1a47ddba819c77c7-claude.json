@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3b2a8481a1cb8b5dcbdfbc6f1a47ddba819c77c7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
+   "line": 752,
+   "explanation": "Planned respawns are logged as failures. When the sink is replaced or a new build is installed, `_close_daemon_for_respawn` closes the daemon on purpose, and its exit code (for example -15) still goes into `last_exit_codes`. Only `_stop_called` is checked, so the report can show crashes that never happened.",
+   "fix": "Skip the exit code when `_respawn_requested` is set too, or record it separately."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The marker constants move to the shared runtime with the same values. The Spotify music provider, their only other user, now imports the new public names, and no file in `repo/` still uses the old private names.",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 67
+  },
+  {
+   "fact": "The new diagnostics state is only written, never read by playback logic, so the supervisor and event handling behave as before.",
+   "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
+   "line": 566
+  }
+ ],
+ "unread": [],
+ "summary": "The Soloist diagnostics are added cleanly and keep names, URIs and secrets out of the report. There is one minor point: planned daemon respawns are recorded as failure exit codes.",
+ "request_id": "server-9102-issue-7819993422",
+ "seconds": 57.374404631999994,
+ "credits": 32.69284
+}
