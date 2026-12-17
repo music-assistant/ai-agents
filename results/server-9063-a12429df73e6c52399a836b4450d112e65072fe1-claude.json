@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a12429df73e6c52399a836b4450d112e65072fe1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1882,
+   "explanation": "`on_player_detached` and `on_player_remove` (line 1895) now work out `queue_id` but still pass `player_id` to `audio_processing.clear`, which takes a queue id. Nothing changes today because the ids are the same, but once a queue gets its own id these two calls would clear the wrong session.",
+   "fix": "Pass `queue_id` to `self.mass.streams.audio_processing.clear` in both methods."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Both new binding methods return the id they are given, so every call site that now goes through them gets the same value as before. This keeps the change behaviour-neutral for callers in the players controller and providers.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 476
+  },
+  {
+   "fact": "Test stand-ins that run the real queue code through `_PlayActionHost` or mocks get the binding from `use_queue_id_binding` or class attributes, so they don't fall back to MagicMock return values.",
+   "file": "tests/common.py",
+   "line": 394
+  }
+ ],
+ "unread": [],
+ "summary": "A behaviour-neutral refactor that sends queue/player id lookups through one binding, with the README updated to match. One minor gap: two `audio_processing.clear` calls still pass the player id where a queue id is meant; no schema bump is needed.",
+ "request_id": "server-9063-issue-7790886431",
+ "seconds": 54.460828808,
+ "credits": 38.00274
+}
