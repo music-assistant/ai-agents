@@ -6,43 +6,43 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`_audio_source_title` repeats the \"Artist - Title\" formatting from `_icy_metadata_block`. That's harmless duplication, not a bug.",
+    "reason": "`_audio_source_title` repeats the \"Artist - Title\" formatting from `_icy_metadata_block`. This is duplication only and causes no bug.",
     "file": "music_assistant/controllers/streams/live_sources.py",
     "line": 837
    },
    {
     "ids": [
-     "B2",
-     "C2"
+     "A2",
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The `_icy_field` docstring explains how it works inside rather than giving a one-line summary. This is style only.",
+    "reason": "The docstring of `_icy_field` explains how it works inside, and the new private helpers have parameter lists. The team's guidelines ask for one-line private docstrings. This is style only.",
     "file": "music_assistant/controllers/streams/controller.py",
-    "line": 3743
+    "line": 3740
    },
    {
     "ids": [
-     "B3",
-     "C3"
+     "A3",
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The fixture comment says titles get framed in, but the next line sets `shows_stream_titles = False`. The comment is misleading, but the tests are unaffected.",
+    "reason": "The comment says titles are framed in, but the next line sets `shows_stream_titles = False`. The comment is wrong, but the tests still behave correctly.",
     "file": "tests/controllers/streams/test_audio_source_route.py",
     "line": 115
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring summary line still mentions only radio stations, although the body now covers live sources. This is documentation polish.",
+    "reason": "The summary line still mentions only radio stations, while the body of the docstring now covers live sources too. This is a small docstring mismatch.",
     "file": "music_assistant/models/player_protocol.py",
     "line": 399
    }
@@ -53,12 +53,13 @@
    "needed": true,
    "evidence": [
     "body",
-    "issue-7659200766"
+    "issue-7659200766",
+    "pullreview-6388863462"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @mtthwsar! This frames \"Artist - Title\" ICY metadata from a live source (AirPlay Receiver, Spotify Connect) into its stream for players that show stream titles. It also turns on `shows_stream_titles` for Sonos S1 and makes the ICY block safe to build from titles set by network senders, which includes the fix for the length byte. The `_IcyFraming` refactor leaves queue-item and flow streams unchanged, and the new tests cover the main paths.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. You tested S1 radio and live sources on real speakers. A live source on S2 still needs a check on a real speaker before merge.",
+  "review": "Thanks @mtthwsar! This adds ICY titles (\"Artist - Title\") to the stream of a live source such as the AirPlay Receiver or Spotify Connect, for players that show stream titles. It also turns on `shows_stream_titles` for Sonos S1, and it builds the ICY block safely from titles a network sender sets, which includes the fix for the length byte. The change to `_IcyFraming` leaves queue-item and flow streams as they were. You tested radio and AirPlay on S1 speakers, and the lab run covers a live source on a Sonos Port (S2).\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -68,15 +69,15 @@
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "no",
+    "fit": "new",
     "items": [],
     "covers": "",
     "draft": null
    }
   },
-  "summary": "Only minor findings (duplicated title formatting, docstrings, a misleading test comment). Tested on Sonos S1, but a live source on S2 still needs a check on a real speaker."
+  "summary": "Only minor findings on docstrings, one comment and duplicated title formatting. Both Sonos S1 and S2 were tested on real hardware."
  },
- "request_id": "server-8913-refresh-e2536032ae7d-2612151647",
- "seconds": 29.674613067999985,
- "credits": 20.9473
+ "request_id": "server-8913-refresh-e2536032ae7d-2612170954",
+ "seconds": 35.286837560999984,
+ "credits": 24.00522
 }
