@@ -6,33 +6,33 @@
   "decisions": [
    {
     "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The maintainer chose to keep the `maintenance` label: the case came out of their own testing, with no user report behind it.",
+    "file": "music_assistant/providers/sonos/player.py",
+    "line": 3267
+   },
+   {
+    "ids": [
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Members already in the group stay watched until the 30 s timeout, but that was already true before this PR for members Sonos never dropped (`if not returned: return`). Removals made through Music Assistant are taken out of the watched set at player.py:1525. Only a removal made in the Sonos app within 30 s of the start is affected, which is a narrow window.",
+    "reason": "Speakers that are already in the group hit `if not returned: return` and stay watched until the 30 s timeout. This also happened before for speakers that never left. Removals through Music Assistant take them off the watch list (line 1525), so only a removal from the Sonos app in the first 30 s is undone. That is narrow.",
     "file": "music_assistant/providers/sonos/player.py",
-    "line": 3248
-   },
-   {
-    "ids": [
-     "A1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "A short 0.25 s settle wait after each change event reuses the polling constant. It is bounded by the 30 s restore timeout and behaves as a small debounce, so it is minor.",
-    "file": "music_assistant/providers/sonos/player.py",
-    "line": 3208
+    "line": 3250
    },
    {
     "ids": [
      "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The maintainer chose to keep the `maintenance` label because there is no user report behind it (issue-7824751878).",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A short fixed 0.25 s pause after each change event, inside a loop that is still bounded by the 30 s timeout. It's a style point, not a defect.",
     "file": "music_assistant/providers/sonos/player.py",
-    "line": 3267
+    "line": 3208
    },
    {
     "ids": [
@@ -40,15 +40,15 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The parameter list was already there and only one line changed. `:param` docstrings are the style used across this file, for example set_members.",
+    "reason": "The `:param` docstring style matches the other methods in this file, such as `_rejoin_returned_members`, and the PR only updated one existing line.",
     "file": "music_assistant/providers/sonos/player.py",
-    "line": 3171
+    "line": 3175
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Tick `bugfix` instead of `maintenance` so the release notes list it as a fix.",
+    "point": "Tick `bugfix` instead of `maintenance` so the release notes list the fix.",
     "raised_by": [
      "pullreview-6402206022"
     ],
@@ -66,12 +66,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This keeps a Sonos speaker without AirPlay in a group that plays over a Sendspin bridge. Speakers that Sonos drops keep being put back until the leader's AirPlay session plays, and the leader's grouping is read again on every change. A regression test covers the Sendspin bridge case. The change stays inside the Sonos restore path. Direct AirPlay leaders keep the old behaviour, and the 30 s timeout still ends the watch. Your test on real speakers covers the case being fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This keeps a Sonos speaker without AirPlay in a group that plays over a Sendspin bridge. While the bridge's AirPlay session is still starting, the speaker is put back whenever Sonos drops it, and the leader's grouping is read again on every change. A regression test covers the Sendspin bridge case. The change stays inside the Sonos restore path, direct AirPlay leaders keep their old behaviour, and the 30 s timeout still ends the watch. Your test on real speakers covers the case being fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sonos speaker",
+   "device": "Sonos speaker group with a speaker without AirPlay",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -80,9 +80,9 @@
     "draft": null
    }
   },
-  "summary": "Sonos restore fix for speakers without AirPlay behind a Sendspin bridge, tested on real speakers. Only minor points remain and no changes are requested."
+  "summary": "A focused Sonos fix with no confirmed problems, only minor notes, and a passing test on real speakers; the label point was waived by the maintainer."
  },
- "request_id": "server-9114-push-2228012ec8ed",
- "seconds": 36.77887082699999,
- "credits": 22.59146
+ "request_id": "server-9114-issue-7824752236",
+ "seconds": 37.77636748300003,
+ "credits": 22.42
 }
