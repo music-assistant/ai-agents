@@ -6,76 +6,82 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Both resolvers return their input today, so no internal id can leak yet. An orphaned config would only pass the check once queues get their own ids, and the binding store that would prevent it comes in a later step of backlog#668. Worth a note for that step, not a blocker here.",
+    "reason": "Today `player_id_for` and `queue_id_for` both return their input unchanged, so no client sees anything different. Deleting a player also removes its queue settings (lifecycle.py:988), so orphaned settings are unlikely. The case matters only once queues get their own IDs, and the follow-up that adds the binding decides how unknown IDs resolve.",
     "file": "music_assistant/controllers/config/queues.py",
     "line": 52
    },
    {
     "ids": [
-     "B2"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private `_to_client_json` has a multiline docstring with a parameter list, which the private-method docstring guideline asks to avoid.",
+    "reason": "The `KeyError` heuristic sits in a shared output helper. It does no harm, because `player_id_for` returns IDs that aren't queues unchanged. A typed error raised by the queue lookup would be cleaner. This is a design preference, not a bug.",
+    "file": "music_assistant/controllers/webserver/helpers/api_output.py",
+    "line": 64
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring of the private `_to_client_json` runs over several lines and lists its parameters, which the guidelines flag as minor.",
     "file": "music_assistant/controllers/webserver/websocket_client.py",
     "line": 761
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private `_localized_json_response` docstring describes how the serialization context works inside instead of what the caller gets back.",
+    "reason": "The docstring of `_localized_json_response` explains how the serialization context works inside instead of what the caller gets back (repo standards: docstring format).",
     "file": "music_assistant/controllers/webserver/controller.py",
     "line": 1133
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "`client_error_text` treats any KeyError with one string argument as a queue lookup. It is harmless because `player_id_for` returns unknown ids unchanged, but a typed error from the queue lookup would be cleaner. Only websocket_client.py:414 calls it.",
-    "file": "music_assistant/controllers/webserver/helpers/api_output.py",
-    "line": 64
    }
   ],
   "spec": [
    {
     "requirement": "Server: random queue ids inside, the link to the player is stored",
     "status": "not-applicable",
-    "evidence": "The PR says it is only part of backlog#668. `player_id_for` and `queue_id_for` still return their input (music_assistant/controllers/player_queues/controller.py:475-496)."
+    "evidence": "The PR is 'Part of' backlog#668, and `queue_id_for` still returns its input (music_assistant/controllers/player_queues/controller.py:475)."
    },
    {
     "requirement": "Server: a saved queue and its settings move once to the queue's own id",
     "status": "not-applicable",
-    "evidence": "No migration is in scope for this PR, which only covers part of the item."
+    "evidence": "This PR doesn't cover it; it's left to a later part of backlog#668."
    },
    {
-    "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for",
+    "requirement": "Server: outside the server a queue shows the id of its player",
     "status": "met",
-    "evidence": "Results go through api_output_context (music_assistant/controllers/webserver/helpers/api_output.py:21). Party results are mapped (music_assistant/providers/party/__init__.py:592,724,825,945) and config/player_queues is filtered (music_assistant/controllers/config/queues.py:52). Accepting the player id on input is not in this PR's scope."
+    "evidence": "music_assistant/controllers/webserver/helpers/api_output.py:21 maps every queue to its player's ID during serialization for a client; the party results use player_id_for; tests/controllers/webserver/test_client_queue_ids.py:104-417"
+   },
+   {
+    "requirement": "Server: the player's id is accepted wherever a queue is asked for",
+    "status": "not-applicable",
+    "evidence": "Out of scope for this part. `get` already accepts a player's legacy ID (music_assistant/controllers/player_queues/controller.py:498)."
    },
    {
     "requirement": "Server: a test that no internal id leaves the server",
     "status": "met",
-    "evidence": "tests/controllers/webserver/test_client_queue_ids.py runs with --distinct-queue-ids and covers results, events, config, party and errors."
+    "evidence": "tests/controllers/webserver/test_client_queue_ids.py checks results, events, errors and party results, and still passes with --distinct-queue-ids."
    }
   ],
   "human_points": [
    {
-    "point": "Party command results (`party/player`, add, boost, skip, listen_in) returned the internal queue id as plain values that the serializer doesn't map.",
+    "point": "Party results (`party/player`, add, boost, skip, listen_in) returned the internal queue ID as plain values that skip the serialization mapping.",
     "raised_by": [
      "pullreview-6395600702",
      "review-4965541190"
     ],
     "settled_by": [
-     "review-4965629493"
+     "review-4965629493",
+     "issue-7813369100"
     ],
     "status": "addressed"
    }
@@ -88,25 +94,25 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR makes the websocket and HTTP API name each queue by its player's id wherever results, errors and events are serialized for a client, while queues keep their own id inside the server. `config/player_queues`, the party commands and the error texts give clients the player id too. The tests check all of this with distinct queue ids, and the lab gate passed. The party results raised earlier now go through `player_id_for`, so that point is fixed.\n\nNo further changes are requested. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR makes the websocket and HTTP API name each queue by its player's ID whenever results, errors and events are serialized for a client. Inside the server, queues keep their own IDs. `config/player_queues`, the error texts and the party commands also give clients the player's ID, and tests cover all of it with distinct queue IDs. The party results raised earlier are fixed. Since `player_id_for` still returns its input unchanged, clients see no change today.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker",
+   "device": "network speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
     "fit": "no",
     "items": [],
-    "covers": "Covers the backlog#668 point that a queue shows its player's id outside the server, plus a test that no internal id leaves it. Random ids and the migration are not part of this PR.",
+    "covers": "Covers the backlog#668 point that a queue shows its player's ID outside the server, plus a test that no internal ID leaves it. Random queue IDs and the settings move come later.",
     "draft": null
    }
   },
-  "summary": "A clean refactor that maps queue ids to player ids in everything sent to a client. Only minor points remain, the earlier party point is fixed, and the backlog#668 requirements in scope are met."
+  "summary": "A clean refactor that names queues by their player's ID in API output. The earlier party-result point is fixed, and only minor style points remain."
  },
- "request_id": "server-9086-push-9bf844e6cc97",
- "seconds": 58.61293421100004,
- "credits": 29.69974
+ "request_id": "server-9086-refresh-9bf844e6cc97-2612171725",
+ "seconds": 62.580417486,
+ "credits": 33.47606
 }
