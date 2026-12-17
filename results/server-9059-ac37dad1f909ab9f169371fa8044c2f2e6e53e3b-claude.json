@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ac37dad1f909ab9f169371fa8044c2f2e6e53e3b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_multi_file_stream` is the only production caller of `build_concat_filelist`. The new `inpoint` parameter defaults to 0, and the `ignore_chapters` option only affects how a part is demuxed, so the stream keeps working as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1224
+  },
+  {
+   "fact": "When a part has no duration, `get_parts_from_position` returns the full list and the position unchanged. The inpoint is then 0, so ffmpeg still gets `-ss` and reads up to the position, as it did before this PR.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 281
+  },
+  {
+   "fact": "`_remove_shipped` catches `InstallError` and `OSError`. If the state can't be saved, the copy stays installed, but `_gate_installed` sets it to not load because the server's own provider already registered that domain.",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 451
+  },
+  {
+   "fact": "`ARG BASE_IMAGE_VERSION=1.7.4` on stable replaces the release pin of 1.6.3, which the old guide called stale after X.Y.0 because stable patches failed the PyAV check. The 2.11 line needs the 1.7.4 image.",
+   "file": "Dockerfile",
+   "line": 4
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. This backports the 2.11.1 fixes to stable: CI now reads the base image version from the Dockerfile and builds use a BuildKit mirror, ListenBrainz URLs are reduced to the API root, multipart audiobooks start and resume faster, Spotify Connect no longer raises on a volume change after its session ended, and community providers the server now ships are removed. Each change is consistent with its callers and has tests.",
+ "request_id": "server-9059-push-ac37dad1f909",
+ "seconds": 127.604038143,
+ "credits": 88.67424
+}
