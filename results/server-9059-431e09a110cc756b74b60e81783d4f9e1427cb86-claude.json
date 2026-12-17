@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "431e09a110cc756b74b60e81783d4f9e1427cb86",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "build_concat_filelist gains an inpoint parameter that defaults to 0. Its only production caller is get_multi_file_stream, which passes it explicitly, so other uses keep the old file list apart from the added ignore_chapters line.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1224
+  },
+  {
+   "fact": "Seeking keeps its old -ss behavior whenever the first part's duration cannot place the position, because concat_args only appends -ss when seek_position is greater than inpoint.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1218
+  },
+  {
+   "fact": "remove_provider now delegates to _remove, which runs the same steps in the same order: save state, drop decisions and hashes, stop checks, stop loader, remove files, signal event. The API behavior is unchanged.",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 464
+  },
+  {
+   "fact": "_remove_shipped only targets installed domains whose registered manifest is not COMMUNITY tier. A failed removal is caught and logged, and the existing taken-domain gate still keeps the copy from loading.",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 451
+  },
+  {
+   "fact": "No DB_SCHEMA_VERSION changes and the PR adds no migration step. Both constants stay at their base numbers (cache 9, auth 6).",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "This stable backport for 2.11.1 bundles cherry-picks for CI base-image pinning, ListenBrainz URL handling, faster multipart audiobook start and resume, community provider cleanup, the Spotify Connect volume fix and the sync group rejoin fix. Each cherry-pick is consistent and comes with tests, and no problems were found.",
+ "request_id": "server-9059-push-431e09a110cc",
+ "seconds": 44.597838256,
+ "credits": 36.72488
+}
