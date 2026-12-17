@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bb877a80075fc03b0ff859916db9aabda69cb95f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 455,
+   "explanation": "None of the new behavior has tests: word-mode line building, `isWordActive`, the line fallback when `accurateTime` is false, the player-clock switch in `useLyricsElapsedTime` and `resolvePlayerClockElapsedTime`. Only the small registry has tests, so a regression in the word highlighting or the clock choice would go unnoticed.",
+   "fix": "Add LyricsViewer cases for word mode and its fallback, a `useLyricsElapsedTime` case with `usePlayerClock`, and `resolvePlayerClockElapsedTime` cases in tests/helpers/activeElapsedTime.test.ts."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 57,
+   "explanation": "Words are rendered as adjacent spans with only `<wbr>` between them, which adds no visible space. Unless every `MediaItemLyricsWord.text` carries its own trailing space (set by the models PR, not visible here), a line reads as one run of joined words.",
+   "fix": "Confirm the word format in the models PR, or put a space between words when the text has none."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 302,
+   "explanation": "The line fallback only uses `lrcLyrics` and `lyrics`. A track whose lyrics come only as `word_lyrics`, played on a player without `ACCURATE_TIME`, shows 'no lyrics available', while PlayerFullscreen's `hasLyrics` (line 791) says lyrics are available.",
+   "fix": "When `wordMode` is off and there is no LRC, build line-synced lines from the word document's line `start` times."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 463,
+   "explanation": "With `highlightAhead` (the default), the next line becomes active 0.5 s before it starts. `isWordActive` then returns false for the current line, so the last word of each line loses its highlight early. On short or closely joined lines that word may never highlight.",
+   "fix": "In word mode, skip the highlight lead or work out the active line from the real position."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 9,
+   "explanation": "The header docstring still says the position always comes from the active queue. With `usePlayerClock` it can now come from the player's own clock.",
+   "fix": "Mention the optional player clock in the header."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": null,
+   "explanation": "The PR changes the lyrics UI (word highlighting) but has no before and after screenshots or video, which CLAUDE.md requires for UI changes.",
+   "fix": "Add screenshots or a short video of word highlighting, including at phone width."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only other `getTrackLyrics` caller destructures just the first two items, so the added third tuple item doesn't affect it.",
+   "file": "src/components/track/trackData.ts",
+   "line": 52
+  },
+  {
+   "fact": "`usePlayerClock` is optional and only read when truthy, so existing callers keep the queue clock.",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 34
+  },
+  {
+   "fact": "`accurateTime` defaults to false and word mode needs it, so LyricsViewer users that don't pass it keep the old LRC/plain path.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 221
+  }
+ ],
+ "unread": [],
+ "summary": "Word-level lyrics are wired in cleanly and don't change existing behavior, but the new rendering and clock logic have no tests. There are smaller points on word spacing, the line fallback when only word lyrics exist, early un-highlighting at line ends, and missing screenshots.",
+ "request_id": "frontend-3677-push-bb877a80075f",
+ "seconds": 214.48872320400002,
+ "credits": 77.94954
+}
