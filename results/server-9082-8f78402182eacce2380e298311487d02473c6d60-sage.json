@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8f78402182eacce2380e298311487d02473c6d60",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/bookorbit/__init__.py",
+   "line": 610,
+   "explanation": "Any HTTP 403 under an API key disables progress sync for every book until the provider reloads, and the user is told the key is read-only. The `try` also covers read calls: `get_audiobook_manifest`, `get_playback_state` and the legacy `_get_book`. A 403 from one of those, for example on a book the key's user can't access, means something else, but it still turns off all writes and logs the wrong reason. Limit this to a rejected write (`put_playback_state` or `upsert_audio_progress`), ideally checking BookOrbit's read-only error code.",
+   "principle": "MUST catch specific, expected exception types; no broad handling that hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/bookorbit/__init__.py",
+   "line": 275,
+   "explanation": "The API key is trimmed and blank-checked here, then again in `BookOrbitClient.__init__`. Several client methods (`refresh`, `_reauthenticate`, and the 401 paths in `request` and `open_file`) also each repeat an `if self.api_key` guard for the same case. Normalising the key in one place and keeping one guard would make the API-key path simpler to maintain.",
+   "principle": "Prefer the simplest solution that works and keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-9082-push-8f78402182ea",
+ "seconds": 114.105487167,
+ "credits": 77.06888
+}
