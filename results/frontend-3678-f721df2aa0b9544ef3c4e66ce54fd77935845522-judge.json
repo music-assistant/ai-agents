@@ -1,0 +1,176 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f721df2aa0b9544ef3c4e66ce54fd77935845522",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The dialog calls `load` on every change of connection state, and `load` turns `loading` on whenever a wrap is requested. With no wrap held, the view then shows the 104\u2013112 px skeleton and removes it once the request returns null. No user has a wrap before March 2027, so for everyone on the Statistics page each reconnect pushes the hero card and the cards below it down and then back up.",
+    "file": "src/views/StatisticsView.vue",
+    "line": 50
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The maintainer waived the failed state in review-4966887175, because a failed request and having no wrap both show nothing and nothing would read the state. The bot recorded that waiver.",
+    "file": "src/composables/useSeasonalWrap.ts",
+    "line": 68
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The dialog content's zoom/fade and the slide transitions are already turned off under reduced motion. What remains is the overlay's 200 ms opacity fade and the width change of the dots. Neither moves anything across the screen, so they are only a nice-to-have.",
+    "file": "src/components/statistics/wrap/SeasonalWrapDialog.vue",
+    "line": 6
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The technical notes name `tests/plugins/api/statistics.test.ts`, but the API test went into a new one-test file. `SlideDotsVariant.test.ts` also sits next to the existing `SlideDots.test.ts`. This is about where tests live, not about behaviour.",
+    "file": "tests/plugins/api/statisticsSeasonalWrap.test.ts",
+    "line": null
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "`getSeasonalWrap` in `StatisticsApi`; `StatisticsSeasonalWrap` in `interfaces.ts`",
+    "status": "met",
+    "evidence": "src/plugins/api/statistics.ts:100, src/plugins/api/interfaces.ts:1292"
+   },
+   {
+    "requirement": "`useSeasonalWrap` composable: loads the wrap once per session, with loading and failed states, and holds whether the dialog is open",
+    "status": "met",
+    "evidence": "src/composables/useSeasonalWrap.ts:19 and :87 (`loading`, `open`). The failed state was waived by the maintainer in review-4966887175."
+   },
+   {
+    "requirement": "`SeasonalWrapDialog`: swipe, arrow keys, the shared dots, previous / next buttons on desktop, close; no wrap-around; reduced motion",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapDialog.vue:6-74; tests/composables/useSlideNavigation.test.ts; tests/components/statistics/wrap/SeasonalWrapDialogNavigation.test.ts"
+   },
+   {
+    "requirement": "a `SlideDots` variant for dots on dark artwork",
+    "status": "met",
+    "evidence": "src/components/ui/slide-dots/index.ts:12"
+   },
+   {
+    "requirement": "icon-only buttons have aria labels, and a new slide is announced (`aria-live`)",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapDialog.vue:58 and :70"
+   },
+   {
+    "requirement": "full screen on phones like `OnboardingDialog`; 560 px wide on desktop, height capped to the window",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapDialog.vue:6"
+   },
+   {
+    "requirement": "the wrap is named by its months, in the user's language; no season names or icons",
+    "status": "met",
+    "evidence": "src/helpers/statistics_wrap.ts:18"
+   },
+   {
+    "requirement": "headline slide: \"About 94 hours\", days listened, plays, tracks, artists",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapHeadlineSlide.vue:47-108"
+   },
+   {
+    "requirement": "banner between the page header and the hero card while the server has a wrap, whichever users are selected; the page does not jump when it appears",
+    "status": "met",
+    "evidence": "src/views/StatisticsView.vue:47-52; tests/views/StatisticsViewSeasonalWrap.test.ts:184"
+   },
+   {
+    "requirement": "strings in `en.json`; tests; checked at 390 px",
+    "status": "met",
+    "evidence": "src/translations/en.json (statistics_wrap_* keys); tests under tests/components/statistics/wrap/; 390 px check in review-4966886281"
+   },
+   {
+    "requirement": "Dialog mounted in `layouts/default/View.vue` with the other global dialogs, open state from the composable, no eventbus event",
+    "status": "met",
+    "evidence": "src/layouts/default/View.vue:43"
+   },
+   {
+    "requirement": "Parent #681: the other slides, play/save from the last slide, auto-open once per season, server command",
+    "status": "not-applicable",
+    "evidence": "The PR covers only #685. The rest is in #683 and #686\u2013#689."
+   },
+   {
+    "requirement": "Parent #681: the Statistics page and its commands stay",
+    "status": "met",
+    "evidence": "src/views/StatisticsView.vue: the existing cards are unchanged, and the banner is only added above them"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Reserve the banner's space so the page doesn't jump when it appears.",
+    "raised_by": [
+     "review-4966500036"
+    ],
+    "settled_by": [
+     "review-4966886281"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add loading and failed states to `useSeasonalWrap`.",
+    "raised_by": [
+     "review-4966500051"
+    ],
+    "settled_by": [
+     "review-4966887175",
+     "review-4966940369"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @stvncode! This adds the first frontend step of the seasonal wrap: the `statistics/seasonal_wrap` API call and types, the `useSeasonalWrap` composable, the story-style dialog with its headline slide, the Statistics page banner and an `on-dark` `SlideDots` variant. It meets backlog#685, and the earlier points (the banner's place and the loading state) are handled. One side effect of the new placeholder still needs work.\n\n**Requested changes**\n\n1. [PROBLEM] `src/views/StatisticsView.vue:50` shows the placeholder whenever a wrap request is running, and the dialog asks again on every reconnect. Until March 2027 nobody has a wrap. So each time the app reconnects (for example, when a phone app comes back from the background), a banner-sized skeleton appears above the loaded cards and then goes away, and the page jumps down and back up. Show the placeholder only while the first request is still pending, for example with a flag the composable sets once a load has finished, and not on later reconnects.",
+  "inline": [
+   {
+    "file": "src/views/StatisticsView.vue",
+    "line": 50,
+    "body": "[PROBLEM] `wrapLoading` is on again with every reconnect, because the dialog calls `load` on each connection-state change. With no wrap (everyone until March 2027), this skeleton appears above the loaded cards and then disappears, so the page jumps twice. Show it only until the first load has finished, for example with a `loaded` flag in `useSeasonalWrap`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     685
+    ],
+    "covers": "Covers backlog#685 of #681: API call, composable, wrap dialog with the headline slide, Statistics banner and on-dark dots. The other slides and the auto-open follow in #686\u2013#689.",
+    "draft": null
+   }
+  },
+  "summary": "The PR meets backlog#685. One problem is left: the placeholder makes the Statistics page jump on every reconnect while the user has no wrap."
+ },
+ "request_id": "frontend-3678-push-f721df2aa0b9",
+ "seconds": 207.02979532199998,
+ "credits": 80.77514
+}
