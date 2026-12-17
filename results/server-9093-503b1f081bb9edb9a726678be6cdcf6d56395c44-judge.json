@@ -1,0 +1,147 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "503b1f081bb9edb9a726678be6cdcf6d56395c44",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The hidden-tracks feature (#619) has not landed: no hidden list exists in the database or the statistics package, and no statistics command filters hidden tracks yet. The wrap uses the shared CTEs and matches every other statistics command. There is nothing to exclude today.",
+    "file": "music_assistant/controllers/statistics/queries.py",
+    "line": 47
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "_get_listening_activity filters on all PLAY_HISTORY_EVENT_TYPES in both its UTC and local branches, while the wrap's totals, days and busiest day count track plays only. The heatmap can therefore show radio, audiobook and podcast hours. Inconsistent, but not broken functionality.",
+    "file": "music_assistant/controllers/statistics/wrap.py",
+    "line": 116
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The set holds only the artists first played in one season, at most a few thousand rows. Building it takes well under a millisecond, once per user and season, and the result is cached. It is nowhere near the few-hundred-millisecond stall the event-loop standard targets.",
+    "file": "music_assistant/controllers/statistics/wrap.py",
+    "line": 295
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "WrapMixin already derives from RankingsMixin and TimeSeriesMixin, so listing them again is redundant. The MRO still resolves correctly.",
+    "file": "music_assistant/controllers/statistics/controller.py",
+    "line": 20
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Internal [start, end) range for the statistics queries (two shared CTEs and the four other SQL sites); public commands unchanged",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/queries.py:54,108; rankings.py:331; time_series.py:118,320,357; rolling commands pass OPEN_END_TIMESTAMP (rankings.py:66, time_series.py:98); test_rolling_commands_keep_plays_stamped_after_now"
+   },
+   {
+    "requirement": "Season helper: four three-month seasons and the last finished one in the client's timezone",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:322; test_last_finished_season, test_season_bounds_follow_local_midnight"
+   },
+   {
+    "requirement": "statistics/seasonal_wrap(timezone) for the current user; None under 50 completed track plays or before 1 December 2026",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:49-82; test_wrap_needs_fifty_completed_track_plays, test_wrap_starts_with_the_season_from_december_2026"
+   },
+   {
+    "requirement": "New queries: total listening time, distinct tracks, albums and artists, days listened, longest streak, busiest day",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:95-108,148"
+   },
+   {
+    "requirement": "Top 5 artists (plays and listening time), top 10 tracks, genres, decades and hour-by-weekday activity from the existing queries, with the range",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:84-119; test_wrap_recaps_the_season"
+   },
+   {
+    "requirement": "Previous season's totals and discoveries only when the user's history covers them",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:121-145; test_wrap_new_artists_are_library_artists_first_played_in_the_season"
+   },
+   {
+    "requirement": "Leaves out the user's hidden tracks (#619), like every statistics command",
+    "status": "not-applicable",
+    "evidence": "#619 has not landed: no hidden-track list exists in repo/music_assistant, and no statistics command filters one yet"
+   },
+   {
+    "requirement": "Cached per user, season and timezone",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:71; test_wrap_is_cached_per_user"
+   },
+   {
+    "requirement": "Bump the music-assistant-models pin; no API_SCHEMA_VERSION bump",
+    "status": "met",
+    "evidence": "pyproject.toml and requirements_all.txt pin 1.1.267"
+   },
+   {
+    "requirement": "Tests in tests/controllers/statistics/, command in test_statistics_api_registration_is_unchanged, EXPLAIN QUERY PLAN check on play_history_user_timestamp_cov_idx",
+    "status": "met",
+    "evidence": "tests/controllers/statistics/test_controller.py; test_wrap.py test_wrap_queries_range_scan_the_play_history_index"
+   },
+   {
+    "requirement": "What stays: the Statistics page and its commands keep their rolling periods; listening time is an estimate from track length; skip rate and radio time left out",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/rankings.py:263 (OPEN_END_TIMESTAMP); wrap.py:157-163"
+   },
+   {
+    "requirement": "Backlog #681 frontend parts (story dialog, slides, play/save mix, opens once, named by months)",
+    "status": "not-applicable",
+    "evidence": "Covered by the frontend sub-issues #685-#689 and frontend PR 3678"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @stvncode! This adds `statistics/seasonal_wrap`, a recap of the current user's last finished season. It brings season helpers, an end bound on the shared statistics queries, per-user caching and a solid set of tests, including the index check. The rolling commands keep their old behaviour through the open end, and the backlog item is covered. Hidden tracks wait on #619, which hasn't landed yet. One change is needed.\n\n**Requested changes**\n\n1. [PROBLEM] The wrap's heatmap counts radio, audiobook and podcast plays, because `_get_listening_activity` filters on all play-history event types in both branches. The totals, days listened and busiest day count tracks only (`music_assistant/controllers/statistics/wrap.py:116`). Pass a track-only media-type filter through to both the UTC and the local-timezone heatmap queries so the slides agree.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/statistics/wrap.py",
+    "line": 116,
+    "body": "[PROBLEM] The heatmap counts radio, audiobook and podcast plays. `_get_listening_activity` uses all play-history event types, but the totals, days listened and busiest day count tracks only. Let `_get_listening_activity` take the media types, as `_iter_local_play_counts` now does, apply them in the UTC query as well, and pass `(MediaType.TRACK.value,)` here.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     683
+    ],
+    "covers": "Server side of the seasonal wrap (#683, part of #681): range-bounded statistics queries, the season helper, the seasonal_wrap command, caching and tests. Hidden tracks wait on #619.",
+    "draft": null
+   }
+  },
+  "summary": "The server side of the seasonal wrap is complete against #683, except hidden tracks, which wait on #619. One problem remains: the heatmap counts non-track plays."
+ },
+ "request_id": "server-9093-issue-7814934002",
+ "seconds": 123.09517164700003,
+ "credits": 66.79212
+}
