@@ -1,0 +1,75 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ed76e6a7dae570a8c037e6afe31bbe2cc28dc901",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1",
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "`_resolve_track` calls `client.get_stream` on every playlist, key and segment request. The provider treats `get_stream` as a re-tune (see `get_queue_track` and `_pull_tracks`), and the PR's own test fakes it as a `/tuneSource` call. So each ~10 s segment sends a tune request to SiriusXM, even though the tuned stream is already kept in `_streams`. That re-tune may also move the station cursor, which is what this PR is trying to avoid.",
+    "file": "music_assistant/providers/siriusxm/streaming.py",
+    "line": 209
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The test covers the main regression: the second track plays after the refill. Only the secondary bitrate detail goes untested, and the segment call passes `preferred_bitrate` explicitly.",
+    "file": "tests/providers/siriusxm/test_provider.py",
+    "line": 283
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still says aiosxm's playback routes are mounted. Track routes are now the provider's own, and only aiosxm's live channel routes stay.",
+    "file": "music_assistant/providers/siriusxm/provider.py",
+    "line": 139
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @MarvinSchenkel! This fixes SiriusXM Xtra channels stopping after the first track. The provider now serves Xtra track playlists, keys and segments from its own track cache, instead of using aiosxm's cursor-based track routes. A regression test covers the refill case. The approach is sound, but the new proxy handlers re-tune the station on every request, which needs fixing before merge.\n\n**Requested changes**\n\n1. [CRITICAL] `_resolve_track` calls `client.get_stream(...)` for every playlist, key and segment request (`music_assistant/providers/siriusxm/streaming.py:209`). That is a SiriusXM tune for each ~10 s segment, which puts load on the service ([usage policy](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md)) and may move the station cursor again. Reuse the stream the provider already holds in `_streams[queue_item_id(entity_type, entity_id)]`, and tune only when it is missing.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/siriusxm/streaming.py",
+    "line": 209,
+    "body": "[CRITICAL] This tunes the station again on every playlist, key and segment request, so a track sends dozens of tune requests to SiriusXM and may move the cursor again. Reuse the stream in `self.provider._streams[queue_item_id(entity_type, entity_id)]`, and call `get_stream` (then store the result) only when there is none.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Sound fix for Xtra playback, but the new proxy handlers re-tune the SiriusXM station on every segment request, which is a critical load issue."
+ },
+ "request_id": "server-9067-issue-7797755097",
+ "seconds": 56.88896626499999,
+ "credits": 28.40752
+}
