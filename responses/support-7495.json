@@ -3,15 +3,20 @@
   "request_id": "support-7495-new-b1378ef9b2b0",
   "issue": 7495,
   "attempt": 1,
-  "time": "2026-12-17T08:24:12Z",
-  "outcome": "posting",
+  "time": "2026-12-17T08:24:17Z",
+  "outcome": "held",
   "verdict": "LIKELY_CAUSE",
   "posted": [],
   "labels": {
-   "added": [],
+   "added": [
+    "needs-attention"
+   ],
    "removed": []
   },
   "summary": "DLNA stutters on 2.11 (rolled back to 2.10.16). Named the 2.11.0 default change to lossless uncompressed and the track-by-track change. Suggested testing Continuous stream and asked for the player model.",
-  "credits": 70.06768
+  "credits": 70.06768,
+  "draft": "Thanks for the detailed report, and for testing the quality levels before rolling back. You're right that 2.11.0 changed the default: \"DLNA players default to lossless, uncompressed\" (music-assistant/server#8239). That explains the static on your player. Setting it back to **Lossless, compressed** didn't stop the stutter, though, so quality alone doesn't seem to be the cause.\n\nThe same release also changed how audio reaches DLNA speakers: \"Play DLNA speakers track by track when they support it\" (music-assistant/server#8303), and \"Replace the flow mode switch with a playback method setting\" (music-assistant/server#8416). Could your player be struggling with separate tracks after getting one continuous stream on 2.10.16?\n\nIf you try 2.11.0 again, here's a quick test that needs no logs. In that player's settings, set **Playback method** to **Continuous stream** and keep **Playback quality** on **Lossless, compressed**. The [DLNA notes](https://music-assistant.io/player-support/dlna/#known-issues-notes) say a continuous stream \"may solve other playback issues too\", but it can stop the player's own buttons or track display from working. If the stutter goes away, that would point to the track-by-track change, but it wouldn't prove it. Either way, please also tell us the player's make and model.",
+  "first_reply": "Thanks for the detailed report, and for already ruling out the playback quality setting by trying both FLAC and MP3. Another change in 2.11.0 hit DLNA too: \"Play DLNA speakers track by track when they support it\" (music-assistant/server#8303), and \"Replace the flow mode switch with a playback method setting\" (music-assistant/server#8416). Your player may have been getting one continuous stream on 2.10.16 and separate tracks on 2.11. Could that be what it struggles with?\n\nWhen you're ready to try 2.11 again, here's a quick test before collecting any logs. In that player's settings, set **Playback method** to **Continuous stream** and keep **Playback quality** on **Lossless, compressed**, the FLAC you had before. The [DLNA notes](https://music-assistant.io/player-support/dlna/#known-issues-notes) say a continuous stream \"may solve other playback issues too\", though it can stop the buttons or track info on the device itself from working. If the stutter goes away, that confirms the cause. If it doesn't, please tell us the make and model of the player and we'll take it from there.",
+  "check_reason": "The revision addresses the first check, but it now states that the changed default explains the static. The reporter observed static when manually trying uncompressed playback; neither the release notes nor the available evidence establish its cause. The reply and status present that explanation as"
  }
 ]
