@@ -1,0 +1,136 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "22b18010e8da9d7d7984a380d8eebf39d55e4cf4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_is_unnamed only checks for a lone [unknown] artist, so a file with a real title tag but no artist tag skips the title check and goes to _pick_recording_by_sound. post_analysis then writes the mbid, AcoustID and ISRCs to the library through set_identifiers, and to the file when write-back is on. This happens before Local files' own title check, which only governs title and artists, so a wrong match leaves wrong ids behind.",
+    "file": "music_assistant/providers/acoustid_lookup/provider.py",
+    "line": 1517
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "on_track_identified is awaited unguarded before the tag write, and the Local files override calls get_library_item_by_prov_id without catching MusicAssistantError. If it fails, the tag write is skipped. This is rare in practice.",
+    "file": "music_assistant/providers/acoustid_lookup/provider.py",
+    "line": 295
+   },
+   {
+    "ids": [
+     "A3",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers _pick_recording_by_sound and _confirms_track have multi-line docstrings with :param: lists, against the docstring guideline.",
+    "file": "music_assistant/providers/acoustid_lookup/provider.py",
+    "line": 1231
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR says it covers only part of backlog#616, and the nightly ordering is not part of what it describes. That spec item is not-applicable here, not a defect.",
+    "file": "music_assistant/providers/acoustid_lookup/provider.py",
+    "line": 390
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "MAX_CANDIDATES=5 is the cap the existing title path already uses. AcoustID results come sorted by score and must pass min_score, so a sixth result that disagrees is unlikely to matter in normal use.",
+    "file": "music_assistant/providers/acoustid_lookup/provider.py",
+    "line": 1248
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "mark_read runs after an incomplete scan too, so an unchanged file in a skipped folder isn't read again. The identification stays cached and is applied whenever the file is next parsed, and incomplete scans are uncommon. The effect is a delay, not lost data.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 968
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The pending set only holds unnamed files that were just identified, usually a small set. Each store is one cache read and one write under a lock. The quadratic cost isn't realistic at normal sizes.",
+    "file": "music_assistant/providers/filesystem_local/identifications.py",
+    "line": 61
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: a recognised file gets its artist and title, not only its ids",
+    "status": "met",
+    "evidence": "music_assistant/providers/filesystem_local/__init__.py:3722 (identification fills title/artists the tags lack); tests/providers/filesystem_local/test_track_identifications.py"
+   },
+   {
+    "requirement": "Server: these files go first in the nightly analysis",
+    "status": "not-applicable",
+    "evidence": "The PR is marked 'Part of' backlog#616 and doesn't take on the nightly ordering."
+   },
+   {
+    "requirement": "Maintainer comment: guard against tracks sharing one AcoustID by refusing a match when the recording title disagrees with the track title",
+    "status": "partly-met",
+    "evidence": "The guard holds for tracks with an artist (provider.py:1217). A file with a title tag but no artist bypasses it via _is_unnamed (provider.py:1517), and post_analysis stores the ids before Local files' title check."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt!\n\nThis lets AcoustID name Local files tracks that have no tags and no telling file name, by their sound alone, when every backing recording agrees on one title and artist. Local files keeps the identification and uses it to fill only what the file's tags lack. The consensus checks and the way the tags keep priority are careful, and the tests are thorough. One gap reopens the wrong-match risk raised on backlog#616.\n\n**Requested changes**\n\n1. [CRITICAL] The title guard from backlog#616 isn't kept for every track. `_is_unnamed` (`music_assistant/providers/acoustid_lookup/provider.py:1517`) treats any track whose only artist is `[unknown]` as named by its file name, including a file with a real title tag such as \"Intro\" and no artist tag. That track gets matched by sound, and `post_analysis` stores the mbid, AcoustID and ISRCs in the library through `set_identifiers`, and writes them into the file when write-back is on. Local files later rejects the identification because the title disagrees, but the wrong ids are already stored and are read back from the file on every sync. Only allow a match by sound when the title really comes from the file name, or don't store or write the identifiers for such a match until the source has confirmed it.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/acoustid_lookup/provider.py",
+    "line": 1517,
+    "body": "[PROBLEM] This also counts a track with a real title tag but no artist tag as unnamed. That track then skips the title check, gets matched by sound, and `post_analysis` stores (and may write into the file) an mbid, AcoustID and ISRCs that Local files' later title check can't undo. Only allow a match by sound when the title really comes from the file name.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     616
+    ],
+    "covers": "Covers the first item of #616: a file recognised by its sound gets its title and artist. Letting these files go first in the nightly analysis is left for later.",
+    "draft": null
+   }
+  },
+  "summary": "One confirmed problem: a file with a title tag but no artist can get wrong ids from a match by sound, which only partly meets the title-guard concern on backlog#616. Everything else is minor."
+ },
+ "request_id": "server-9105-issue-7820473550",
+ "seconds": 105.12083744699999,
+ "credits": 48.10948
+}
