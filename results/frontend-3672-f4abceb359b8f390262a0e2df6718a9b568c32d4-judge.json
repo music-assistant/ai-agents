@@ -6,55 +6,66 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The PR changes the UI in the list, the card and the player menu. The project's standards require before and after screenshots for any UI change. The description says they will follow in a comment, but the conversation has none.",
-    "file": "src/components/settings/players/PlayerHiddenIcon.vue",
-    "line": null
-   },
-   {
-    "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A disabled player has no live state in normal use: the api layer drops a player from api.players as soon as an update arrives with enabled false, and the server no longer holds it. So canHidePlayer already returns false for a disabled player.",
+    "reason": "A disabled player doesn't keep live state in the frontend. A PLAYER_UPDATED with enabled false drops it from api.players, so canHidePlayer gets undefined and returns false. The existing comment at player_settings_actions.ts:141 notes that a disabled player has no live state.",
     "file": "src/plugins/api/index.ts",
     "line": 3858
    },
    {
     "ids": [
-     "B2"
+     "B1",
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The earlier review already asked for screenshots. The author has since added them to the description: before and after, desktop and phone width, for the list, the cards and the menu.",
+    "file": "src/components/settings/players/PlayerHiddenIcon.vue",
+    "line": null
+   },
+   {
+    "ids": [
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment above CONF_HIDE_IN_UI only repeats what the name already says.",
+    "reason": "The comment on CONF_HIDE_IN_UI only restates the constant's name.",
     "file": "src/helpers/player_settings_actions.ts",
     "line": 67
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private setPlayerHidden sits between the exported setPlayerEnabled and renamePlayer, while the other private helpers come after the exports.",
+    "reason": "The private helper setPlayerHidden sits between public exports. This is only about where code is placed.",
     "file": "src/helpers/player_settings_actions.ts",
     "line": 541
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Add before and after screenshots of the list, the card (also at phone width) and the menu.",
+    "raised_by": [
+     "pullreview-6388984638"
+    ],
+    "settled_by": [
+     "issue-7803097847"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This marks players that are hidden in the user interface with a crossed-out eye in Settings \u2192 Players, in both the list and the card view. It also adds Hide/Show in the user interface to the player's \u22ee menu, and leaves both out for audio inputs. The code is small and fits the existing patterns, and the menu action, the icon and canHidePlayer all have tests. One thing is still missing before a maintainer takes it from here.\n\n**Requested changes**\n\n1. [PROBLEM] Please add before and after screenshots of the list, the card (including at phone width, about 390px, with both the hidden and status icons) and the \u22ee menu. The description says they will follow in a comment, but none are on the PR yet, and the [project's standard](https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327) requires them for any UI change.",
+  "review": "Thanks @marcelveldt! This marks players that are hidden in the user interface with a crossed-out eye in Settings \u2192 Players, in both the list and the card view. It also adds Hide/Show in the user interface to the player's \u22ee menu. Audio inputs get neither, and disabled players get neither because they have no live state. The change is small and follows the existing patterns. The menu action, the icon and canHidePlayer all have tests. The screenshots requested earlier are now in the description, so that point is fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -70,9 +81,9 @@
     "draft": null
    }
   },
-  "summary": "A small UI enhancement that is clean and tested. It only needs the screenshots that the project's standard requires for UI changes."
+  "summary": "A small enhancement to the frontend settings with good tests. The screenshot request is now met, and only minor style points remain."
  },
- "request_id": "frontend-3672-issue-7802102248",
- "seconds": 49.61370566800002,
- "credits": 31.57838
+ "request_id": "frontend-3672-issue-7803097847",
+ "seconds": 28.105930576999995,
+ "credits": 22.3991
 }
