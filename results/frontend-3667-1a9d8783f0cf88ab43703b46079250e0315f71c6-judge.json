@@ -6,60 +6,50 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The overflow-menu icon test mounts an audiobook with `metadata: {}`. With no chapters, `chapterQueueItem` is empty, so the chapter-progress entry and its new BookOpen icon are never built or rendered.",
-    "file": "tests/layouts/PlayerFullscreen.test.ts",
-    "line": 952
+    "reason": "The overflow-menu test mounts an audiobook with no chapters, so chapterQueueItem is empty and the chapter-progress entry with its new BookOpen icon never appears in the rendered set.",
+    "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+    "line": 1414
    }
   ],
   "spec": [
    {
-    "requirement": "Menus: move `queue_item_menu_items.ts` to lucide icons.",
+    "requirement": "Menus: move queue_item_menu_items.ts, player_settings_actions.ts and player_menu_items.ts from mdi icons to lucide.",
     "status": "met",
-    "evidence": "src/helpers/queue_item_menu_items.ts:43-105; tests/helpers/queue_item_menu_items.test.ts renders every icon as SVG"
+    "evidence": "src/helpers/queue_item_menu_items.ts:15, src/helpers/player_settings_actions.ts:367, src/helpers/player_menu_items.ts:32; no 'mdi-' left in these files; tests/helpers/queue_item_menu_items.test.ts renders them as SVG"
    },
    {
-    "requirement": "Menus: move `player_settings_actions.ts` to lucide icons.",
+    "requirement": "Use the nearest lucide icon; don't draw a custom SVG.",
     "status": "met",
-    "evidence": "src/helpers/player_settings_actions.ts:379 (no `mdi-` strings left in the file)"
+    "evidence": "src/helpers/player_menu_items.ts:32 reuses the existing ShuffleOffIcon; all other entries use lucide icons"
    },
    {
-    "requirement": "Menus: move `player_menu_items.ts` to lucide icons.",
-    "status": "met",
-    "evidence": "src/helpers/player_menu_items.ts:79-456 (no `mdi-` strings left)"
-   },
-   {
-    "requirement": "Use the nearest lucide icon and don't draw custom SVGs.",
-    "status": "met",
-    "evidence": "src/helpers/player_menu_items.ts:172 reuses the existing ShuffleOffIcon; all other icons come from @lucide/vue"
-   },
-   {
-    "requirement": "Genre: move helpers/genre.ts, GenreDataTable.vue and LibraryGenres.vue to lucide.",
+    "requirement": "Genre: helpers/genre.ts, GenreDataTable.vue, LibraryGenres.vue; delete unused genreMediaTypeIconMap.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the Menus part of backlog#242."
+    "evidence": "PR covers only the Menus part of backlog#242"
    },
    {
-    "requirement": "Small components: move their icons to lucide.",
+    "requirement": "Small components: DSPPipeline, PartyPlayerBadge, EditorialMediaCard, ShowDashboardButton, ListviewItemTitle, DynamicItemSample, GenreDetails.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the Menus part of backlog#242."
+    "evidence": "PR covers only the Menus part of backlog#242"
    },
    {
-    "requirement": "Settings icons: About.vue, SystemConfig.vue and BackgroundTasks.vue.",
+    "requirement": "Settings icons: About.vue, SystemConfig.vue, BackgroundTasks.vue.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the Menus part of backlog#242."
+    "evidence": "PR covers only the Menus part of backlog#242"
    },
    {
-    "requirement": "Done when `grep -rn 'mdi-' src` only finds files owned by a page track.",
+    "requirement": "Done when grep -rn 'mdi-' src only finds files owned by a page track.",
     "status": "not-applicable",
-    "evidence": "This is the whole item's exit criterion; this PR covers only the Menus part."
+    "evidence": "Whole-item completion; this PR covers only the Menus part"
    }
   ],
   "human_points": [
    {
-    "point": "Use RefreshCw instead of Settings for the setup item, so it doesn't look like \"Open settings\".",
+    "point": "Use RefreshCw for the setup item so it no longer looks like \"Open settings\".",
     "raised_by": [
      "review-4962326094"
     ],
@@ -67,7 +57,7 @@
     "status": "open"
    },
    {
-    "point": "The audio overlay and waveform entries use the same icon; consider changing the audio overlay one.",
+    "point": "The audio overlay entry and the waveform toggle share the same icon; change the audio overlay icon (agreed: lucide audio-lines).",
     "raised_by": [
      "issue-7806948888"
     ],
@@ -81,7 +71,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! This swaps the remaining mdi icons in the player menu, the queue item menu, the setup-required player menu and the fullscreen overflow menu for lucide icons. It reuses the existing shuffle-off icon, and new tests check that the icons render as SVG without Vuetify. Menu actions stay the same, and this finishes the Menus part of backlog#242. The setup item now uses `RefreshCw`, as requested. The question about the audio overlay and waveform entries sharing one icon is still open with the maintainer.\n\n**Requested changes**\n\nNone from this review. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @dmoo500! This replaces the remaining mdi icons in the player menu, the queue item menu, the setup-required player menu and the fullscreen overflow menu with lucide icons. It reuses the existing shuffle-off icon and adds tests that check the icons render as SVG. Menu actions stay unchanged, and this finishes the Menus part of backlog#242. The audio overlay entry still uses `AudioWaveform` (`src/helpers/player_menu_items.ts:215`), so the switch to `AudioLines` agreed in the thread is still to come.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -93,13 +83,13 @@
    "board": {
     "fit": "no",
     "items": [],
-    "covers": "Finishes the Menus part of backlog#242: queue item, player settings and player menu icons now use lucide.",
+    "covers": "Covers the Menus part of backlog#242: player, queue item, setup-required player and fullscreen overflow menus move to lucide icons.",
     "draft": null
    }
   },
-  "summary": "This refactor finishes the Menus part of backlog#242 and has no requested changes. One maintainer question about the duplicate waveform icon is still open."
+  "summary": "Icon-only refactor that completes the Menus part of backlog#242, with no confirmed problems; the agreed audio overlay icon swap is still pending."
  },
- "request_id": "frontend-3667-refresh-1a9d8783f0cf-2612171319",
- "seconds": 69.90758511300001,
- "credits": 37.35152
+ "request_id": "frontend-3667-refresh-1a9d8783f0cf-2612171334",
+ "seconds": 58.45187500899999,
+ "credits": 36.48752
 }
