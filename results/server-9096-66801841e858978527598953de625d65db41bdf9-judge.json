@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "66801841e858978527598953de625d65db41bdf9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper's docstring has several lines and a :param: list. The guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/siriusxm/provider.py",
+    "line": 646
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method's docstring has several lines and describes internals. The guidelines ask for one line.",
+    "file": "music_assistant/providers/siriusxm/provider.py",
+    "line": 586
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Each page of the generator is a DB query that suspends. The body of the loop only runs a cheap filter, and this provider's library radios are capped by the SiriusXM channel list, which has a few hundred entries. So the loop can't grow large enough to stall playback. Adding a sleep(0) would still be tidier.",
+    "file": "music_assistant/providers/siriusxm/provider.py",
+    "line": 594
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Both broad catches are marked as deliberate. The warning logs the error text, and the per-radio catch keeps one failed radio from stopping the rest. That follows the repo rule that a migration must never raise. Narrowing the outer catch would be nicer, but the bug it would hide still shows up in the log.",
+    "file": "music_assistant/providers/siriusxm/provider.py",
+    "line": 604
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The description proposes `backport-to-stable`. The change rewrites and merges stored provider mappings and marks them unavailable, which makes it a data migration. The project standard says it won't backport those to stable.",
+    "file": "music_assistant/providers/siriusxm/provider.py",
+    "line": 585
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MizterB! This PR adds a one-time pass when the SiriusXM provider loads. It moves library radios saved before the aiosxm swap onto current channel ids, matching by normalized name. A matching library item that already exists is merged in, and radios with no match are marked unavailable and logged. It also gives a clearer message when an old id still reaches playback. The approach is careful: the new mapping is added before the old one is removed, ambiguous and Xtra matches are skipped, and one failed radio doesn't stop the rest. The code looks good. The open point is about how this is released.\n\n**Requested changes**\n\n1. [PROBLEM] Please don't add `backport-to-stable` (`music_assistant/providers/siriusxm/provider.py:585`). This rewrites and merges stored provider mappings, so it is a data migration. The project [doesn't backport data migrations to stable](https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110); they wait for the next release.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/siriusxm/provider.py",
+    "line": 585,
+    "body": "[PROBLEM] This migration rewrites and merges stored provider mappings, so please leave off `backport-to-stable`. The project doesn't backport data migrations to stable; they ship in the next release.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The SiriusXM legacy-favorites migration looks sound. The one problem: it is a data migration, so it shouldn't be backported to stable."
+ },
+ "request_id": "server-9096-push-66801841e858",
+ "seconds": 46.672757175000015,
+ "credits": 30.24772
+}
