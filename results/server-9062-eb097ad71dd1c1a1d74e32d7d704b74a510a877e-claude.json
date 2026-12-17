@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "eb097ad71dd1c1a1d74e32d7d704b74a510a877e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1209,
+   "explanation": "The description says MP3 parts still read up to the position, because the concat inpoint fast-seek lands seconds off on VBR MP3. The code has no MP3 check, so a VBR MP3 audiobook (common on Audiobookshelf and local files) now resumes seconds away from where the listener stopped. The updated test even asserts an inpoint for an `.mp3` part.",
+   "fix": "Set inpoint to 0 when streamdetails.audio_format.content_type (or codec_type) is MP3/MPEG, so those parts keep using `-ss` after the concat input. Add a test for both the MP3 and the non-MP3 path."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `inpoint` parameter of build_concat_filelist defaults to 0, which writes the same file list as before. Its only production caller is get_multi_file_stream.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1224
+  },
+  {
+   "fact": "get_multi_file_stream has one production caller. It passes the seek position and returns 0 as the outer seek, so the outer ffmpeg never seeks again whether the inner one uses inpoint or -ss.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5292
+  }
+ ],
+ "unread": [],
+ "summary": "The fast inpoint resume is wired up correctly, but the MP3 exclusion the description promises is missing. VBR MP3 audiobooks will resume seconds off.",
+ "request_id": "server-9062-issue-7790719399",
+ "seconds": 51.92774600200002,
+ "credits": 22.84044
+}
