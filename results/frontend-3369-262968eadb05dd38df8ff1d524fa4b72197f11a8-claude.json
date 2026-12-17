@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "262968eadb05dd38df8ff1d524fa4b72197f11a8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 192,
+   "explanation": "If a saved source playlist is later removed from the library, `loadSourcePlaylistDynamics` throws. The watcher at line 276 then shows an error toast and closes the dialog. The user can never open the editor again to remove the broken source, so the smart playlist's rules can't be edited any more.",
+   "fix": "Don't throw for unresolved URIs. Leave `isDynamic` unset (or mark the source as unavailable) and let the form load so the user can remove it."
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 154,
+   "explanation": "To learn `is_dynamic` for a few source playlists, the dialog pages through the whole library playlist list each time it opens, matching by hand-parsed URIs. This is more complex than needed, and it is untested URI parsing inside a layout.",
+   "fix": "Resolve each source playlist directly with `api.getItemByUri`, or have the server return the dynamic flag with the rules. Move any URI parsing to a tested helper in `src/helpers/`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 53,
+   "explanation": "While \"Load more\" fetches the next page, `isSearching` swaps the whole folder list for the spinner. The user loses their scroll position and the folders already loaded.",
+   "fix": "Show a spinner in the Load more button and keep the list on screen while the next page loads."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistItemsSection.vue",
+   "line": 21,
+   "explanation": "The item count and the folder-aware invalid checks are inline template expressions, repeated twice. The project standards ask for complex template expressions to be computed properties.",
+   "fix": "Add computed `itemCount` and `isInvalid` properties."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`useSmartPlaylistSeedItems` keeps `similarOnly = true` as its default, so the existing seed-mode caller keeps its old URI building, seed limit and provider gating.",
+   "file": "src/composables/smart-playlist/useSmartPlaylistSeedItems.ts",
+   "line": 80
+  },
+  {
+   "fact": "`api.browse` already accepts `limit` and `offset`, so the paginated folder browse is also valid for the existing folder rule picker in library mode.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2134
+  },
+  {
+   "fact": "Every consumer of `SmartPlaylistMode` (track count display, type selector, rules list, mode label keys) handles the new 'sources' value. The rules getter only splits on 'seed', so library and sources modes share one rule list.",
+   "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
+   "line": 124
+  }
+ ],
+ "unread": [],
+ "summary": "The sources mode is clean overall, but if a source playlist is later removed from the library, the edit dialog can no longer be opened. There are also a few minor simplicity and UX points.",
+ "request_id": "frontend-3369-push-262968eadb05",
+ "seconds": 170.825495654,
+ "credits": 85.356
+}
