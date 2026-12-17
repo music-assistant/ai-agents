@@ -6,54 +6,64 @@
   "decisions": [],
   "spec": [
    {
-    "requirement": "SeasonalWrap record: totals, days listened, longest streak, busiest day, top artists, top tracks, genres, decades, listening activity, and the optional parts (previous season's totals, discoveries)",
+    "requirement": "backlog#682: `SeasonalWrap` record with totals, days listened, longest streak, busiest day, top artists, top tracks, genres, decades, listening activity, and the optional previous season's totals and discoveries.",
     "status": "met",
     "evidence": "music_assistant_models/statistics.py:107"
    },
    {
-    "requirement": "Totals, this season's and the previous one's, are the existing ListeningSummary carrying the period with its start and end",
+    "requirement": "backlog#682: this season's and the previous season's totals use the existing `ListeningSummary`, which carries the period with its start and end.",
     "status": "met",
     "evidence": "music_assistant_models/statistics.py:115"
    },
    {
-    "requirement": "Lists reuse TopItemResult, DistributionItem and HeatmapPoint, and the busiest day a TimeSeriesPoint",
+    "requirement": "backlog#682: lists reuse `TopItemResult`, `DistributionItem` and `HeatmapPoint`, and the busiest day is a `TimeSeriesPoint`.",
     "status": "met",
     "evidence": "music_assistant_models/statistics.py:118"
    },
    {
-    "requirement": "A top artist carries plays and listening time through TopItemResult.listening_seconds",
+    "requirement": "backlog#682: a top artist carries plays and listening time through `TopItemResult.listening_seconds`.",
     "status": "met",
     "evidence": "music_assistant_models/statistics.py:27"
    },
    {
-    "requirement": "Tests: round trip, and a wrap without the optional parts",
+    "requirement": "backlog#682: tests for the round trip and for a wrap without the optional parts.",
     "status": "met",
     "evidence": "tests/test_statistics.py: test_seasonal_wrap_roundtrip, test_seasonal_wrap_without_optional_parts"
    },
    {
-    "requirement": "Release and version bump; the server pin bump follows",
+    "requirement": "backlog#682: release and version bump; the server pin bump follows.",
     "status": "not-applicable",
-    "evidence": "repo/pyproject.toml:18 (version is set by the release action, not the PR); server pin is backlog#683"
+    "evidence": "The release sets the version (pyproject.toml:18), and the PR doesn't do this."
    },
    {
-    "requirement": "No season enum or name: the season is identified by the summary's period_start and period_end",
+    "requirement": "backlog#682 technical notes: no season enum or name; the summary's period_start and period_end identify the three months.",
     "status": "met",
     "evidence": "music_assistant_models/statistics.py:109"
    },
    {
-    "requirement": "Docstrings say total_listening_seconds is an estimate from track lengths and unique counts only cover plays that resolve to a library item",
+    "requirement": "backlog#682 technical notes: the `ListeningSummary` docstring says listening time is an estimate and the unique counts only cover library items.",
     "status": "met",
-    "evidence": "music_assistant_models/statistics.py:58"
+    "evidence": "music_assistant_models/statistics.py:56"
    },
    {
-    "requirement": "Discoveries: how many artists were first played this season, and the most played of them as a TopItemResult",
+    "requirement": "backlog#682 technical notes: discoveries hold how many artists were first played this season and the most played of them as a `TopItemResult`.",
     "status": "met",
     "evidence": "music_assistant_models/statistics.py:127"
    },
    {
-    "requirement": "The Statistics page and its existing commands stay unchanged",
+    "requirement": "backlog#681: the story-style dialog, play or save the top tracks, opening once per season and the Statistics page entry point (frontend).",
+    "status": "not-applicable",
+    "evidence": "This PR covers only the models step, backlog#682."
+   },
+   {
+    "requirement": "backlog#681: the server builds the wrap in one command, applies the season rules, the 50-play minimum and the first-wrap date, and leaves out hidden tracks.",
+    "status": "not-applicable",
+    "evidence": "Server step, backlog#683."
+   },
+   {
+    "requirement": "backlog#681 What stays: the Statistics page and its commands are unchanged, and listening time stays an estimate.",
     "status": "met",
-    "evidence": "music_assistant_models/statistics.py:27 (new TopItemResult fields default to None; tests/test_statistics.py test_top_item_result_from_older_payload)"
+    "evidence": "music_assistant_models/statistics.py:27 (the new fields are optional and default to None; test_top_item_result_from_older_payload)"
    }
   ],
   "human_points": [],
@@ -63,7 +73,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This adds the `SeasonalWrap` record for the seasonal recap. It reuses `ListeningSummary`, `TopItemResult`, `DistributionItem`, `HeatmapPoint` and `TimeSeriesPoint`. It also adds two optional fields to `TopItemResult` (`listening_seconds` and `artists`) and documents in the `ListeningSummary` docstring that listening time is an estimate. The new fields default to None, so older payloads still load, and the tests cover the round trip, a wrap without its optional parts and an older `TopItemResult` payload. The record matches backlog#682.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @stvncode! This adds the `SeasonalWrap` record for the seasonal recap. It reuses `ListeningSummary`, `TopItemResult`, `DistributionItem`, `HeatmapPoint` and `TimeSeriesPoint`. It also adds two optional fields to `TopItemResult` and documents in the `ListeningSummary` docstring that listening time is an estimate. The new fields default to None, so older payloads still load. The tests cover the round trip, a wrap without its optional parts and an older `TopItemResult` payload. The record matches backlog#682.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -77,13 +87,13 @@
     "items": [
      682
     ],
-    "covers": "Covers the models step of the seasonal wrap (backlog#682, part of #681): the SeasonalWrap record, the optional TopItemResult fields, the docstrings and the tests. The release and the server pin bump follow.",
+    "covers": "Adds the SeasonalWrap model, the optional TopItemResult fields, the ListeningSummary docstring and tests for backlog#682. The release and version bump come later.",
     "draft": null
    }
   },
-  "summary": "Adds the SeasonalWrap model and optional TopItemResult fields as backlog#682 specifies, with tests. No issues found."
+  "summary": "There are no findings, and the models step of backlog#682 is met. This only changes models, so it needs no test on real hardware."
  },
- "request_id": "models-521-issue-7809189365",
- "seconds": 28.742272170999996,
- "credits": 21.20684
+ "request_id": "models-521-push-cdc1dc79fe30",
+ "seconds": 27.872841076000014,
+ "credits": 20.16396
 }
