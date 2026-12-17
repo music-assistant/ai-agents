@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "bb877a80075fc03b0ff859916db9aabda69cb95f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 304,
+   "explanation": "Filtering out every line without words drops entire verses from partially word-timed documents, even when those lines have valid text and line timestamps. Preserve them and use the existing line-level rendering fallback."
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 463,
+   "explanation": "The active line advances 500 ms early by default to accommodate the scroll transition. Requiring the word to belong to that line cuts off the previous line's final word early, or prevents it from highlighting at all if it starts within that interval."
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 302,
+   "explanation": "When only word_lyrics is available and the player lacks ACCURATE_TIME, the viewer ignores the document entirely and displays no lyrics. Both parent views accept word-only metadata as sufficient to skip fetching lyrics, so the viewer needs to derive line-synced lyrics from that document."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 222,
+   "explanation": "A nonempty words array does not establish that word timestamps exist: start is optional. A document containing untimed words overrides valid LRC lyrics, but none of its words can ever become active."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 34,
+   "explanation": "When a player advertises ACCURATE_TIME but has no clock registered in this browser, such as a Sendspin player running on another device, this falls back to the queue clock while the viewer still enables word highlighting. Expose actual clock availability to the viewer so it falls back to line synchronization too."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 68,
+   "explanation": "A wbr provides a wrapping opportunity but no visible whitespace. Word tokens such as \"Hello\" and \"world\" render as \"Helloworld\" unless the provider embeds whitespace in the tokens; preserve the original line's spacing."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/helpers/playerClock.test.ts",
+   "line": 4,
+   "explanation": "The new tests exercise only registry operations, leaving word rendering, timing boundaries, clock selection and line fallback untested. Add component and composable coverage for those behaviors, including mixed-timing documents and unavailable player clocks."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 679,
+   "explanation": "The new opacity and transition styles are directly expressible with Tailwind utilities. The frontend standards reserve scoped CSS for styling utilities cannot express."
+  }
+ ],
+ "request_id": "frontend-3677-push-bb877a80075f",
+ "seconds": 32.24017669,
+ "credits": 34.22608
+}
