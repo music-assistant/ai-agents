@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "89315f0c372da888e8f2722bbf0d957d6139cead",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 809,
+   "explanation": "Source validation checks playlists and folders but never verifies the visibility of submitted tracks or albums. A caller can therefore enable ordered playback while adding an inaccessible track or album, contrary to the requirement that all sources be visible."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 862,
+   "explanation": "If a previously saved provider playlist is removed from the library, `_source_library_playlist` raises `UnsupportedFeaturedException`, which this handler does not catch. That single stale source can break the entire smart playlist listing and prevent editing the affected rules to remove it."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 480,
+   "explanation": "Deleted library tracks, albums and playlists are classified as hidden sources and automatically restored on every save. Unlike genuinely private sources, these cannot become visible again, leaving users unable to remove stale references or enable ordered playback."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/evaluator.py",
+   "line": 64,
+   "explanation": "Ordered evaluation ignores the limit even when `generate_playlist` supplies an explicit count override. Generating a static playlist with count 10 can consequently add thousands of tracks; apply the requested count at the generation boundary without limiting ordered playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 353,
+   "explanation": "The filtering loop processes the entire uncapped selected-source pool without yielding to the event loop, and performs multiple metadata and identity checks for every track. Add a cooperative suspension per item as required by the server's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/folder_sources.py",
+   "line": 24,
+   "explanation": "Grouping and sorting every track in a recursively selected folder runs synchronously on the audio event loop, including a scan of the selected paths for each mapping. Offload this potentially large CPU-bound operation with `asyncio.to_thread`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 394,
+   "explanation": "The private `_folder_tracks` method has a multiline docstring with a parameter list. Keep it to a single-line summary in accordance with the review guidelines."
+  }
+ ],
+ "request_id": "server-8261-push-89315f0c372d",
+ "seconds": 36.86455310399998,
+ "credits": 152.63944
+}
