@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9bf844e6cc97781e9cf19d9c619d5f1a48d4d67b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`ProviderStreamHeldError` now needs `holder_player_id`. Its only production caller passes it, and the four tests that build it were updated.",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 545
+  },
+  {
+   "fact": "`get_player_queue_configs` has no callers inside the server, so the new filter only changes what the `config/player_queues` API returns.",
+   "file": "music_assistant/controllers/config/queues.py",
+   "line": 44
+  },
+  {
+   "fact": "`player_id_for` still returns its input, so the new error texts, event ids, party results and config filter all give clients the same values as before.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 487
+  },
+  {
+   "fact": "The websocket changes `object_id` only on a copy of the event made for that one client. Listeners inside the server, such as the Snapcast control socket, still get the queue's own id.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 615
+  },
+  {
+   "fact": "On the HTTP `/api` route, an unexpected error returns the fixed text 'Internal server error', so it can't leak a queue id. Its other results and errors go through `_localized_json_response`, which now uses `api_output_context`.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1015
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The earlier point about party results leaking the queue's own id is fixed in 9bf844e: `party/player` and the guest commands now return the player id, and a test covers them. Clients see no change while queue and player ids are equal, and every caller of the changed `ProviderStreamHeldError` signature passes the new argument.",
+ "request_id": "server-9086-issue-7814231800",
+ "seconds": 89.356744812,
+ "credits": 62.55518
+}
