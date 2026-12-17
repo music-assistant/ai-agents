@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "bc9a1181a3cd945bb8c0e4db8b0a4bd39807d965",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "tests/providers/acoustid_lookup/test_provider.py",
+   "line": 2222,
+   "explanation": "The nightly scan test verifies only that an earlier no-match is eligible again, not that unnamed files go first as required by backlog#616. The scan still processes candidates in their existing order, so its time budget can expire before reaching these files; implement prioritization and test with both named and unnamed candidates."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 968,
+   "explanation": "This clears every pending identification even when an incomplete scan skipped its folder or `_process_item_async` failed to read it. Only acknowledge successfully processed files and confirmed deletions, otherwise an unchanged file can permanently retain its placeholder title and artist."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 1272,
+   "explanation": "Limiting the consensus check to five results ignores any qualifying recording beyond that cutoff that contradicts the selected title or artist. Check every qualifying result in the returned payload before naming an unidentified file."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/identifications.py",
+   "line": 158,
+   "explanation": "Each newly identified unnamed file rebuilds, sorts and persists the entire pending-file list, making a large batch at least quadratic in total work and repeatedly sorting on the event loop. Store pending paths individually or batch their persistence instead."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3623,
+   "explanation": "When one credited artist lacks an MBID, the all-or-nothing check discards the known MBIDs of every other artist. Preserve each identification's name and optional MBID as a pair instead of flattening them into separate lists."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 1258,
+   "explanation": "The new private helper's multiline docstring describes implementation details and lists parameters, contrary to the review guidelines. Use a single-line description of its result and leave the matching rules in the README."
+  }
+ ],
+ "request_id": "server-9105-issue-7822831391",
+ "seconds": 44.83308800200001,
+ "credits": 173.65824
+}
