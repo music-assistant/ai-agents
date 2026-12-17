@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "eb097ad71dd1c1a1d74e32d7d704b74a510a877e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The inpoint is set for any part with a known duration, whatever its content type. MP3 parts get the fast demuxer seek, which can land seconds off on VBR files, even though the description says they keep reading up to the position. The updated test asserts `inpoint 200` for an `.mp3` part, which locks in that behaviour. This makes resume less accurate, but nothing crashes, so it counts as a problem rather than a critical.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1209
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The unit tests mock ffmpeg on purpose and the suite never runs real ffmpeg. The missing MP3 branch is already covered by the confirmed problem, so a real-ffmpeg regression test is optional.",
+    "file": "tests/controllers/streams/test_get_media_stream.py",
+    "line": 860
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! When a multipart audiobook resumes, this opens the part that holds the resume position at that position, using a concat `inpoint`, instead of decoding the part from its start. Parts without a known duration keep the old `-ss` path. The approach is sound and the speed-up is large, but the code doesn't yet keep MP3 on the accurate path the description promises.\n\n**Requested changes**\n\n1. [PROBLEM] In `music_assistant/controllers/streams/audio.py:1209` every part with a known duration gets an `inpoint`, MP3 included. VBR MP3 audiobooks can therefore resume seconds away from the saved position, even though the description says MP3 parts keep reading up to the position. Skip the inpoint (keep `-ss`) when the content type or codec is MP3, and update the test in `tests/controllers/streams/test_get_media_stream.py:859`, which now asserts `inpoint 200` for an `.mp3` part. Add a test for a non-MP3 part (such as M4B) that takes the inpoint path.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1209,
+    "body": "[PROBLEM] There's no MP3 check here, so MP3 parts also get the fast concat `inpoint` seek, which can land seconds off on VBR files. The description says MP3 parts keep reading up to the position. Set the inpoint to 0 for MP3 content so those parts use `-ss` after the concat input.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/controllers/streams/test_get_media_stream.py",
+    "line": 859,
+    "body": "[PROBLEM] This test now expects `inpoint 200` for an `.mp3` part, which locks in the inexact MP3 seek. It should expect `-ss 200` for MP3, with a separate case for a non-MP3 part that uses the inpoint.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: MP3 parts aren't excluded from the fast inpoint seek, unlike what the description says, and the test locks that in. The PR links no spec."
+ },
+ "request_id": "server-9062-issue-7790719399",
+ "seconds": 28.268182428999978,
+ "credits": 17.61704
+}
