@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "30f1d9b329c51c72e09bd3d55b376c1326a379aa",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerEndpoints.kt",
+   "line": 152,
+   "explanation": "The team's guidelines ask that a private method's docstring be one line. The PR makes the docstring of the private `openFreshChannel` longer: it now explains the rebuild policy across seven lines, which repeats `.claude/architecture.md` and `webrtc-completion-summary.md`.",
+   "fix": "Cut the docstring to one line and leave the rebuild rationale in the architecture docs."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`openDataChannel` only adds a fire-and-forget stats log on the manager scope. The channel it returns and its timeout are unchanged, so the other caller, the live announcement channel, behaves as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/announcement/AnnouncementRepository.kt",
+   "line": 171
+  },
+  {
+   "fact": "The stats call added to teardown runs inside `NonCancellable`. It is bounded by a 1 s `withTimeoutOrNull` and catches every non-cancellation exception, so it can't stop the cleanup that follows from running.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/webrtc/PeerConnectionWrapper.kt",
+   "line": 215
+  },
+  {
+   "fact": "The `LocalPlayerEndpoints` constructor is unchanged. `onPlayerConnected` is a new method and the only production code that calls it is `LocalPlayerAdapter`, so the DI wiring needs no change.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 189
+  },
+  {
+   "fact": "`PlayerState.Connected` is published only for `ConnectionState.Active`, which is set in `onReady` after the transport connects. So `onPlayerConnected` fires only once the player has connected on the channel in use.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 496
+  }
+ ],
+ "unread": [],
+ "summary": "The rebuild-once logic, the change that stops reusing a spent negotiated channel, and the path statistics line all match the description and the tests. The only finding is a minor one about docstring length.",
+ "request_id": "mobile-app-1587-push-30f1d9b329c5",
+ "seconds": 148.19714623599998,
+ "credits": 61.83542
+}
