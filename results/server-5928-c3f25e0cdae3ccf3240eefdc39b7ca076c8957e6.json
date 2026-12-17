@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c3f25e0cdae3ccf3240eefdc39b7ca076c8957e6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/dashboard/controller.py",
+   "line": 524,
+   "explanation": "A websocket client can register multiple displays, but URL resolution returns the first matching dashboard ID. If two displays show Party or Now Playing for the same player, both receive the first display's viewer key and follow its caster's preferences. Accept and validate the endpoint ID from the show event to disambiguate them."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/dashboard/controller.py",
+   "line": 226,
+   "explanation": "A second show overwrites an in-flight launch, and if the second launch fails, its cleanup removes the pending entry entirely. The first launch can then succeed on the device but be discarded by the controller, leaving the displayed dashboard without a valid viewer key or matching session. Serialize launches per endpoint or preserve the still-running launch on failure."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/dashboard/controller.py",
+   "line": 239,
+   "explanation": "A preference or plugin change during a replacement launch signals the previous viewer while its key is suspended. If the replacement fails, the key becomes valid again without another refresh event, leaving that display stale. Signal the restored session after rollback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 684,
+   "explanation": "Preference listeners run synchronously without isolation, so a failing subscriber makes an already-persisted profile update appear to fail and prevents subsequent listeners from running. Follow the existing access-revocation subscription pattern and dispatch callbacks independently."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/dashboard/controller.py",
+   "line": 507,
+   "explanation": "The expanded private helper docstring includes parameter and return documentation contrary to the project's one-line private-method convention. Condense it to a single sentence describing the authorization result and matching endpoint ID."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/dashboard/controller.py",
+   "line": 552,
+   "explanation": "The private route helper's expanded docstring documents individual parameters and implementation details. Use a one-line description of the route it returns."
+  }
+ ],
+ "request_id": "server-5928-push-c3f25e0cdae3",
+ "seconds": 43.601740815,
+ "credits": 154.71132
+}
