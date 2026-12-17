@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "11dc175c70872e4b3c1652615b3b941badb87e1f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 644,
+   "explanation": "The `_is_unused` check now passes `queue_id_for(player_id)` to `items()`, but the line above it still reads the queue settings with `CONF_PLAYER_QUEUES/{player_id}`. Once a queue has its own id, this check will look up the wrong key. That goes against the aim of PR #9063 to send every player-to-queue lookup through one link.",
+   "principle": "Fix a problem at its root and in the place that owns it. A refactor that routes lookups through one helper should cover every use of the same id in the expression it changes.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 72,
+   "explanation": "The new `QUEUE_EVENTS` constant lists the four queue events, but the access filter further down in `handle_event` still lists the same four events by hand. The two lists can drift apart, so the filter should use `QUEUE_EVENTS` (for example by joining it with the player events).",
+   "principle": "Prefer the simplest solution that works, and reuse shared logic instead of repeating it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-9065-issue-7794880418",
+ "seconds": 63.41549658000001,
+ "credits": 47.59758
+}
