@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "83fd2d3124b8ccbce669cbadb9140b824f2bb817",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_prepare_audio_source_stream` lost its `provider` parameter. Its only production caller is the source route, which no longer passes it, and every test call was updated to match.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 218
+  },
+  {
+   "fact": "`_open_audio_source_stream` gained only an optional keyword, `selected_for`. The raw PCM callers (`open_audio_source_stream`, `get_audio_source_session_stream`) still pass only the consumer, so the plugin is still told that consumer, as before.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 574
+  },
+  {
+   "fact": "The source context is now published before the output plan. That order is safe because `update_source_context` and `update_output` both create the source session on demand (`create=True`), and live HLS and raw PCM already published in this order.",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 220
+  },
+  {
+   "fact": "A failed open is still released once with served=False. The `finally` in `_open_audio_source_stream` does it, which replaces the route's old outer `finally`, so `_release_unstarted_audio_source` still runs.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 590
+  }
+ ],
+ "unread": [],
+ "summary": "I found no issues. The plain stream route now opens and releases a live source through the same opener as live HLS and raw PCM, so a failure to open gives a 404 with a fixed reason. Plugin ids, release-on-failure and schema numbers are unchanged.",
+ "request_id": "server-9074-push-83fd2d3124b8",
+ "seconds": 29.687475898000002,
+ "credits": 27.98724
+}
