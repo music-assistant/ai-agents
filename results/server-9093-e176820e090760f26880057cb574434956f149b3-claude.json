@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e176820e090760f26880057cb574434956f149b3",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "TRACK_HISTORY_CTE and TRACK_ARTISTS_CTE now need :end_timestamp. Every query that uses them binds it: get_play_count's album and artist branches, _get_top_items, both distribution helpers, get_listening_time and the wrap queries. A missing bind would fail the query.",
+   "file": "music_assistant/controllers/statistics/rankings.py",
+   "line": 263
+  },
+  {
+   "fact": "_iter_local_play_counts gained a required end_timestamp before timezone. Its only callers are get_plays_over_time, _get_listening_activity and the wrap, and all three pass it in that position. No test calls it directly.",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 98
+  },
+  {
+   "fact": "The rolling commands pass OPEN_END_TIMESTAMP (math.inf), so `timestamp < :end_timestamp` is always true. They count the same plays as before, including plays stamped after now, and a new test covers this.",
+   "file": "music_assistant/controllers/statistics/base.py",
+   "line": 34
+  },
+  {
+   "fact": "The public get_top_items, get_genre_distribution, get_decade_distribution and get_listening_activity now delegate to private helpers that hold the same SQL with an end bound. Their API signatures stay the same, and test_statistics_api_registration_is_unchanged only adds the new command.",
+   "file": "music_assistant/controllers/statistics/rankings.py",
+   "line": 65
+  }
+ ],
+ "unread": [],
+ "summary": "The seasonal wrap command meets the backlog #683 checklist except hidden tracks, which waits on #619. Every caller binds the new end bound, the rolling commands behave as before, and there are no findings. The models pin is already 1.1.267, and no schema bump is needed: only the bundled frontend uses the command and the database is unchanged.",
+ "request_id": "server-9093-push-e176820e0907",
+ "seconds": 197.938404781,
+ "credits": 89.66518
+}
