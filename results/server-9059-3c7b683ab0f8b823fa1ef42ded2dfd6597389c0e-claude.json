@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3c7b683ab0f8b823fa1ef42ded2dfd6597389c0e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_remove_shipped` stops the provider through `ProviderLoader.stop`, which only touches a provider of the COMMUNITY tier. The server's own provider with the same domain keeps running while the community copy is removed.",
+   "file": "music_assistant/controllers/community_catalog/loader.py",
+   "line": 132
+  },
+  {
+   "fact": "`build_concat_filelist` gains `inpoint` with a default of 0. Its only caller is `get_multi_file_stream`, which passes it explicitly. Without part durations the old `-ss` output seek is kept.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1224
+  },
+  {
+   "fact": "`_migrate_stranded` gets a new required `native_remove` parameter. Its only caller passes `lists.native_remove`, so no other path depends on the old signature.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 783
+  },
+  {
+   "fact": "Dropping the `needs_own_stream` gate in `_translate_adds` and `_migrate_stranded` changes how every leader groups. `_leaving_native` keeps the old behaviour for leaders whose native grouping needs their own stream. The changed behaviour is written up in the players README, SCENARIOS (GROUP-51, GROUP-82) and the WiiM README, and covered by new scenario tests.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1336
+  },
+  {
+   "fact": "Tests now read the base image version from `ARG BASE_IMAGE_VERSION=1.7.4` in the Dockerfile instead of the old pins in release.yml. test.yml reads it and stops when it is not a version number.",
+   "file": "Dockerfile",
+   "line": 4
+  }
+ ],
+ "unread": [],
+ "summary": "This backport of the 2.11.1 fixes matches its upstream commits. The shared grouping, streaming and comparison changes keep every caller working, and both DB schema numbers are unchanged with no migration added. There are no findings.",
+ "request_id": "server-9059-push-3c7b683ab0f8",
+ "seconds": 85.23125338,
+ "credits": 76.58156
+}
