@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "66801841e858978527598953de625d65db41bdf9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/siriusxm/provider.py",
+   "line": 604,
+   "explanation": "The migration uses a blanket `except Exception` here and again at line 632. That hides real bugs, such as a `TypeError` or an `AttributeError` in the remap code, behind a warning. The task already runs through `mass.create_task`, which logs any exception, so neither handler is needed to stop a crash. Catch only the errors you expect, such as `SxmError`, `MusicAssistantError` and `MediaNotFoundError`.",
+   "principle": "MUST catch specific, expected exception types \u2014 no broad or bare `except`, which hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/siriusxm/provider.py",
+   "line": 585,
+   "explanation": "The PR description suggests the `backport-to-stable` label. This change is a data migration: it rewrites and merges stored provider mappings and marks rows unavailable. The project does not backport data migrations to `stable`; they wait for the next release.",
+   "principle": "Won't support backporting a data migration to `stable`; it waits for the next release.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+  }
+ ],
+ "request_id": "server-9096-push-66801841e858",
+ "seconds": 94.64277898099999,
+ "credits": 54.3737
+}
