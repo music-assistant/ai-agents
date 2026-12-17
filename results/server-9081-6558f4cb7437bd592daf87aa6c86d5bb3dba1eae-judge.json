@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The README says results match except for rounding on exact ties. But observation scores come from float64 prefix-sum differences in fastmath kernels, so close but unequal path scores can also swap order. This only affects wording in the docs.",
+    "reason": "The README says results match frame-by-frame Viterbi up to rounding on exact ties. Float64 prefix sums over float32 log densities, compiled with fastmath, can also change the order of close but unequal path scores, so the wording is slightly too strong. This is a documentation nit only.",
     "file": "music_assistant/providers/smart_fades/README.md",
     "line": 67
    }
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel!\n\nThis replaces the frame-by-frame Python Viterbi in the Smart Fades DBN beat postprocessor with a beat-by-beat semi-Markov Numba kernel. The kernel uses float64 prefix sums for whole-beat observation scores and is compiled once, off the event loop, while the models load. The kernels now use `nogil=True`, and the `numba` import says it comes in through `librosa`. Parity and edge-case tests check it against a frame-by-frame reference, and the change stays inside the smart_fades provider.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel!\n\nThis replaces the frame-by-frame Python Viterbi in the Smart Fades DBN beat postprocessor with a beat-by-beat semi-Markov Numba kernel. Float64 prefix sums score each whole beat in constant time. The kernels use `nogil=True` and are compiled once, off the event loop, while the models load. Parity and edge-case tests check the new decoder against a frame-by-frame reference. The decoder's interface is unchanged, and the change stays inside the smart_fades provider.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -39,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "Speeds up the Smart Fades DBN decoder with a Numba semi-Markov kernel and parity tests. The only finding is a minor wording point in the README, and no changes are requested."
+  "summary": "This is a contained speed-up of Smart Fades beat decoding, with parity tests. Only a minor documentation nit came up, and no changes are requested."
  },
- "request_id": "server-9081-push-6558f4cb7437",
- "seconds": 22.804010110000036,
- "credits": 17.62542
+ "request_id": "server-9081-issue-7808474268",
+ "seconds": 33.22527968499999,
+ "credits": 27.5519
 }
