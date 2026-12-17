@@ -6,14 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The second docstring paragraph explains how other fields store version names rather than what the enum is; the models standard prefers short one-line docstrings. Style only.",
+    "file": "music_assistant_models/room_correction.py",
+    "line": 12
+   },
+   {
+    "ids": [
      "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The second paragraph of both enum docstrings explains how other fields store names, not what the enum is. The team's style guide treats that as a minor docstring point.",
+    "reason": "Same style point: the second paragraph describes how other fields store option names; one line would do. Style only.",
     "file": "music_assistant_models/room_correction.py",
-    "line": 12
+    "line": 168
    }
   ],
   "spec": [],
@@ -31,13 +40,14 @@
     "status": "addressed"
    },
    {
-    "point": "Speaker fields used AudioChannel, whose fallback is ALL, so speakers an older client doesn't know would collapse into one entry; use plain str names or an enum with unknown.",
+    "point": "Speaker fields reused AudioChannel, whose fallback is ALL, so speakers an older client doesn't know would collapse into one entry; use plain str names.",
     "raised_by": [
      "pullreview-6388436157",
      "review-4959933328"
     ],
     "settled_by": [
-     "review-4960333939"
+     "review-4960333939",
+     "review-4960422831"
     ],
     "status": "addressed"
    }
@@ -48,7 +58,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This PR adds the typed models for the room correction API in `room_correction.py`, `room_correction_name` on `AudioDSPDetails` and three new event types. The changes to shared code only add things: the new field defaults to None, and `EventType` already handles values it doesn't know. Both earlier requested changes are fixed. Design options are now plain names (`dict[str, bool]` / `list[str]`). Speakers and the maps keyed by version (`variants`, `quieter_db`, `after_ms`) now also use plain string names, so a client on an older models version keeps entries it doesn't know apart.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This PR adds the typed models for the room correction API in `room_correction.py`, `room_correction_name` on `AudioDSPDetails` and three new event types. The changes to shared code only add things: the new field defaults to None, and `EventType` already decodes values it doesn't know. Design options, speakers and the maps keyed by version all travel as plain string names, so a client on an older models version keeps entries it doesn't know apart. The round-trip tests cover this.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -62,13 +72,13 @@
     "items": [
      483
     ],
-    "covers": "Adds the shared typed models and events for the built-in room correction API (measuring sessions, results, saved corrections) that the server work for #483 builds on.",
+    "covers": "Adds the shared API models and events for built-in room correction (measuring sessions, results, design options and saved corrections) that the server PRs build on.",
     "draft": null
    }
   },
-  "summary": "Both earlier points (option and speaker keys) are fixed with plain string names. Only minor docstring remarks remain, so nothing more is requested."
+  "summary": "Additive models for the room correction API; both earlier requested changes are fixed and only minor docstring-style points remain, so no changes are requested."
  },
- "request_id": "models-499-issue-7802237341",
- "seconds": 26.726709010999997,
- "credits": 20.62648
+ "request_id": "models-499-push-c3784031abd1",
+ "seconds": 32.16707056600001,
+ "credits": 25.47002
 }
