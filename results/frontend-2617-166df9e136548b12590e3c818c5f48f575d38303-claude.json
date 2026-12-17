@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "166df9e136548b12590e3c818c5f48f575d38303",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/settings_sections.ts",
+   "line": 342,
+   "explanation": "The new Dashboards page has hardcoded English for its label and description ('Dashboards', 'What your casts show, on every display'). Every other page here uses a translation key, and CLAUDE.md says user-facing strings go in en.json, so these will never be translated.",
+   "fix": "Add auth.profile_pages.dashboards and auth.profile_pages.dashboards_description to src/translations/en.json, use them here, and update the UserProfile test."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 90,
+   "explanation": "On a cast dashboard, the visualizer state now follows the casting user's Party switch, but the Droplet toggle still writes the viewer's own per-player preference. On a touch kiosk, tapping it changes nothing on screen.",
+   "fix": "Hide the toggle on a dashboard viewer, for example v-if=\"visualizerAvailable && !authManager.isDashboardViewer()\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The `ignorePreference` option of useActiveTrackWaveform was replaced by `show`. Its only caller that passed the old option, DashboardNowPlayingView, was updated. MiniEqualizer, QueueListItem and PlayerFullscreen pass no options, so they still follow the setting.",
+   "file": "src/views/DashboardNowPlayingView.vue",
+   "line": 168
+  },
+  {
+   "fact": "VisualizerRelayClient.reportError was removed. Nothing in src/ still calls it; the `reportError` that remains in useMusicQuizPlayerHeartbeat is an unrelated local function.",
+   "file": "src/composables/music-quiz/useMusicQuizPlayerHeartbeat.ts",
+   "line": 99
+  },
+  {
+   "fact": "createVisualizerEngine only gained optional parameters, and its only caller is the new canvas engine composable.",
+   "file": "src/composables/visualizer/useVisualizerCanvasEngine.ts",
+   "line": 106
+  }
+ ],
+ "unread": [],
+ "summary": "The PR is in good shape. One problem: the new Dashboards settings page has hardcoded English for its label and description instead of translation keys. One minor point: the Party visualizer toggle does nothing on a cast dashboard.",
+ "request_id": "frontend-2617-push-166df9e13654",
+ "seconds": 120.47147315,
+ "credits": 82.9196
+}
