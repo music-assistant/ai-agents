@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "92a8ff38f94fb374fdad8c1643847bb583dc5516",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".github/workflows/build-base-image.yml",
+   "line": 117,
+   "explanation": "The comment and the new `workflow_call` trigger refer to a refresh workflow, but no workflow on `stable` calls this one. The backport brings in a trigger that nothing uses yet.",
+   "fix": "Leave as is if the refresh workflow is meant to come to stable later. Otherwise make the comment fit what is on stable."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`build_concat_filelist` has one caller in production code, `get_multi_file_stream`. The new `inpoint` parameter defaults to 0, so a call without it builds the same file list as before plus `ignore_chapters`.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1224
+  },
+  {
+   "fact": "`get_parts_from_position` always returns a position inside the first part it returns when the parts have durations. So `inpoint` only replaces `-ss` when the position falls in that part. Without durations, `-ss` is kept.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 280
+  },
+  {
+   "fact": "`_builtin_domains` leaves out providers with the `COMMUNITY` tier. Development-folder providers are registered with that tier, so the start never removes an installed provider because of them.",
+   "file": "music_assistant/controllers/community_catalog/loader.py",
+   "line": 102
+  },
+  {
+   "fact": "When `_remove` cannot save the state, the provider stays installed. `_gate_installed` still refuses to load it because its domain is taken, so the server's own provider keeps running.",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 500
+  },
+  {
+   "fact": "The test workflow now reads the base image from `ARG BASE_IMAGE_VERSION` in the Dockerfile. Nothing in the repository still reads the removed `BASE_IMAGE_VERSION_*` pins or the `base_image_version` inputs.",
+   "file": ".github/workflows/test.yml",
+   "line": 86
+  }
+ ],
+ "unread": [],
+ "summary": "This backport of the seven 2.11.1 fixes looks correct and comes with tests. No schema number changes and no caller relies on the removed behavior. The only point is a minor comment about a refresh workflow that isn't on stable.",
+ "request_id": "server-9059-push-92a8ff38f94f",
+ "seconds": 128.21814544699998,
+ "credits": 65.22142
+}
