@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "503b1f081bb9edb9a726678be6cdcf6d56395c44",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 153,
+   "explanation": "The wrap queries do not exclude the user's hidden tracks as required by #683. Apply the per-user exclusion consistently before calculating eligibility, totals, rankings, activity and discoveries, and add a regression test where hiding a track drops the season below 50 plays."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 116,
+   "explanation": "The wrap heatmap includes radio, audiobooks and podcast episodes because `_get_listening_activity` uses all `PLAY_HISTORY_EVENT_TYPES`, while the wrap's daily counts and total use tracks only. Pass a track-only filter for both UTC and local heatmaps so non-track plays cannot distort the recap."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 295,
+   "explanation": "The unbounded discovery query builds a set of every discovered artist synchronously on the event loop. Return the discovery count and highest-ranked discovery from SQL instead, or process the results cooperatively as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/controller.py",
+   "line": 20,
+   "explanation": "WrapMixin already inherits RankingsMixin and TimeSeriesMixin, so declaring both again on StatisticsController is redundant and unnecessarily complicates the inheritance order. Inherit from WrapMixin and HistoryMixin alone."
+  }
+ ],
+ "request_id": "server-9093-issue-7814934002",
+ "seconds": 34.646523839,
+ "credits": 80.46604
+}
