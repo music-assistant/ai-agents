@@ -8,87 +8,67 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This only happens when one websocket client registers several displays that show the same dashboard for the same player. In-server endpoints (Chromecast, AirPlay, Fully Kiosk) pass their own dashboard_id, so normal use doesn't reach this path.",
-    "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 524
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Translations are built from each provider's strings.json, and strings.json still has the old description. Users of the localized UI won't see the new WebGL2/WebAssembly requirement.",
+    "file": "music_assistant/providers/milkdrop_visualizer/strings.json",
+    "line": 3
    },
    {
     "ids": [
      "A2"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "This needs two overlapping show calls on the same endpoint, where the second fails and the first succeeds on the device. That's a narrow race, not normal use. The rollback still falls back to the on-screen cast through _current_cast.",
+    "reason": "The docstring explains the internal authorization reasoning rather than what a caller needs.",
     "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 237
+    "line": 285
    },
    {
     "ids": [
-     "A3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This needs a preference or plugin change inside the launch window and then a failed launch. The next sessions-updated event refreshes the display. It's a very narrow timing window.",
-    "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 239
-   },
-   {
-    "ids": [
-     "A4"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The only subscriber is notify_user_preferences_changed. It only compares dicts and signals an event, so in practice it can't raise.",
-    "file": "music_assistant/controllers/webserver/auth.py",
-    "line": 683
-   },
-   {
-    "ids": [
-     "A5",
-     "A6"
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers _can_resolve_url_for_caller and _dashboard_route have multi-line docstrings with parameter lists, against the one-line private-docstring style.",
+    "reason": "The private method's docstring runs several lines and lists its parameters and return value.",
     "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 507
-   },
-   {
-    "ids": [
-     "B2",
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The get_viewer_preferences docstring explains authorization internals: the shared viewer user, guests holding PROVIDERS_READ and the key check. A caller doesn't need any of that.",
-    "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 281
+    "line": 503
    },
    {
     "ids": [
      "B1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "A maintainer asked whether settings should be per device instead of per caster, because Home Assistant automations can't carry user preferences. The author is waiting for direction and nobody has settled it.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only happens when one websocket client registers several displays that show the same dashboard. A browser or app normally registers one display, and the in-server endpoints pass their own dashboard_id. Even then, any mix-up stays inside that one client.",
     "file": "music_assistant/controllers/dashboard/controller.py",
-    "line": 296
+    "line": 524
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs the previous caster to change a dashboard setting inside the few seconds a replacement launch takes, and that launch then has to fail. That isn't a plausible path in normal use, and the next sessions update fixes the display.",
+    "file": "music_assistant/controllers/dashboard/controller.py",
+    "line": 240
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs a new show to start on the same endpoint while a hide is still waiting on the device. The code deliberately lets a hide during a launch take the slot, and the result is just an untracked session until the next cast, which is a narrow edge case.",
+    "file": "music_assistant/controllers/dashboard/controller.py",
+    "line": 271
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Should _last_report be cleared in unload()? (That code has since been removed.)",
-    "raised_by": [
-     "review-3921625958"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Per-user dashboard preferences break for casts started from Home Assistant automations or actions. Consider per-dashboard-device settings instead, and get marcelveldt's view.",
+    "point": "Should dashboard settings follow the casting user, or be configured per dashboard device? Casts started from Home Assistant automations can't carry a user's preferences. Marcel's input was also asked for.",
     "raised_by": [
      "issue-7190926713"
     ],
@@ -96,7 +76,15 @@
     "status": "open"
    },
    {
-    "point": "Test this change on a real Chromecast with a display before merge.",
+    "point": "Clear `_last_report` in the MilkDrop provider's `unload()`.",
+    "raised_by": [
+     "review-3921625958"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Test this on a real Chromecast with a display and say what was tested.",
     "raised_by": [
      "issue-7657369475"
     ],
@@ -109,16 +97,23 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @jozefKruszynski! This lets cast dashboards (Chromecast, Apple TV, Fully Kiosk) follow the casting user's Profile \u2192 Dashboards settings. It adds a waveform progress bar for Now Playing and separate MilkDrop switches for Now Playing and Party. A per-show secret viewer key keeps the caster's settings private.\n\nThe code itself holds up, and I found nothing new to change. Before this can move on, though, the open design question needs an answer: should dashboard settings follow the casting user, or be configured per dashboard device? Casts started from Home Assistant automations can't carry any user's preferences. That answer may reshape how settings are resolved, so this waits on the maintainers' decision.\n\n**Requested changes**\n\nNothing beyond the open per-user vs per-device question already raised on this PR. It also still needs a test on a real Chromecast with a display. Once both are settled, a maintainer will take it from here.",
-  "inline": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @jozefKruszynski! This lets cast dashboards (Chromecast, Apple TV, Fully Kiosk) follow the casting user's Profile \u2192 Dashboards settings. It adds a waveform progress bar for Now Playing and separate MilkDrop switches for Now Playing and Party. A per-show secret viewer key keeps the caster's settings private.\n\nThe dashboard controller holds up. One small change is needed in the MilkDrop provider's texts. The open per-user vs per-device question and the real-hardware test, both already raised on this PR, are still open.\n\n**Requested changes**\n\n1. [PROBLEM] The new MilkDrop description (Butterchurn, WebGL2/WebAssembly requirement) was only added to `manifest.json`. `music_assistant/providers/milkdrop_visualizer/strings.json:3` still has the old text, and that is what translations, and so the UI, are built from. Update `strings.json` to match.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/milkdrop_visualizer/manifest.json",
+    "line": 6,
+    "body": "[PROBLEM] This new description also needs to go into `strings.json` (line 3), which still has the old text. Translations are built from `strings.json`, so without that the UI won't show the WebGL2/WebAssembly requirement.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "Chromecast with a display",
    "bugfix": false,
    "breaking": false,
-   "held": true,
+   "held": false,
    "board": {
     "fit": "new",
     "items": [],
@@ -126,9 +121,9 @@
     "draft": null
    }
   },
-  "summary": "Nothing new to change in the code, but a maintainer's per-user vs per-device settings question is still open and no real-hardware test is confirmed."
+  "summary": "One problem: the new MilkDrop description wasn't copied into strings.json. The per-user vs per-device design question and the real-hardware test are still open."
  },
- "request_id": "server-5928-push-c3f25e0cdae3",
- "seconds": 111.51048303799996,
- "credits": 59.37116
+ "request_id": "server-5928-issue-7806030904",
+ "seconds": 115.550510057,
+ "credits": 63.83768
 }
