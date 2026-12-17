@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "714c2f7447eb73a8420f96bb0442286b63294d15",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4392,
+   "explanation": "Retiring a link clears the unsaved guard while the absorbed queue can still be live: a merge removes the link before awaiting the config save and dropping the player. If the initial link save failed, a pending queue save can now write rows under an ID that was never persisted, leaving orphaned rows if the server crashes before the purge."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/playback_method_migration.py",
+   "line": 195,
+   "explanation": "The playback-method migration always prefers the queue-ID snapshot, whereas registration replaces it with a nonempty snapshot saved under the player ID after a downgrade. When the snapshots disagree about crossfade or overlay, the one-time migration can select the wrong playback method for the queue that actually gets restored; use the same precedence as queue adoption."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4191,
+   "explanation": "The new private adoption helpers have multiline docstrings with parameter lists and implementation details. Keep these to one-line descriptions and leave the migration rationale in the controller README."
+  }
+ ],
+ "request_id": "server-9087-issue-7820745468",
+ "seconds": 28.297525294000025,
+ "credits": 106.22528
+}
