@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "9c75f845195b7188123a1b862d9048d5ff03c36e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/api.py",
+   "line": 61,
+   "explanation": "The webserver README still tells command authors to use any name in `PLAYER_ID_ARGUMENTS` for queue arguments, but only names in `QUEUE_ID_ARGUMENTS` now receive the internal queue ID. Update the command-registration guidance to distinguish these two sets."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/webserver/test_queue_id_arguments.py",
+   "line": 76,
+   "explanation": "The HTTP and WebSocket tests use the real `queue_id_for`, which currently returns the player ID unchanged, so both transports could skip queue resolution entirely and these tests would still pass. Exercise each transport with distinct player and queue IDs and assert that the handler receives the latter."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_playlog_queue_player.py",
+   "line": 180,
+   "explanation": "The fixture creates provider mappings with `provider_domain=\"library\"`, which the repository's data model explicitly rules out. Use a synthetic music provider mapping and let the library controller assign the library identity."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/webserver/test_queue_id_arguments.py",
+   "line": 237,
+   "explanation": "The new private test helpers have multiline docstrings with parameter lists. Reduce them to single-line descriptions in accordance with the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/music/test_playlog_queue_player.py",
+   "line": 143,
+   "explanation": "The private helpers `_logged_queue_ids`, `_library_track` and `_track` use multiline docstrings with parameter lists; single-line descriptions are sufficient."
+  }
+ ],
+ "request_id": "server-9083-issue-7809563460",
+ "seconds": 28.665909172000013,
+ "credits": 89.41244
+}
