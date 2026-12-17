@@ -12,7 +12,7 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "loadSourcePlaylistDynamics throws whenever any saved source playlist can't be matched in the library, whatever the preserve-order setting. The watcher then shows a toast and closes the dialog, so a smart playlist whose source playlist was deleted can never be edited again. The new test at tests/layouts/EditSmartPlaylistDialog.test.ts:106 asserts this behaviour.",
+    "reason": "loadSourcePlaylistDynamics throws when any source playlist can't be found in the library. The watcher then shows a toast and closes the dialog, so a smart playlist whose source was deleted can't be edited again. The test at tests/layouts/EditSmartPlaylistDialog.test.ts:106 asserts this. This was already raised on this head and is still open.",
     "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
     "line": 191
    },
@@ -22,7 +22,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Dynamic playlists are filtered from a 20-item library search after it returns. This only hides results when most hits are dynamic, and the user can narrow the query. It's an edge case.",
+    "reason": "Dynamic playlists are filtered out after a 20-item library search. Results only come up empty if the top 20 matches are almost all dynamic playlists, which is unlikely, and a narrower query works around it.",
     "file": "src/composables/smart-playlist/useSmartPlaylistSeedItems.ts",
     "line": 147
    },
@@ -33,7 +33,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "It pages the user's own library, not a music service, and stops once every source is found. Resolving each URI with api.getItemByUri (src/plugins/api/index.ts:1978) would be simpler, but this is a nice-to-have.",
+    "reason": "The dialog pages only through the user's own library, and only when there are playlist sources. That is allowed. Resolving each URI directly would be simpler, but nothing breaks as written.",
     "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
     "line": 163
    },
@@ -43,9 +43,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The frontend check is form validation for user feedback. The server side is in the linked backend PR, which isn't in this repository, so it can't be shown that the server lacks the check.",
+    "reason": "The server side is in a companion PR that can't be checked here. Server-side validation would be good to have, but the frontend check works for this client.",
     "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
-    "line": 704
+    "line": 700
    },
    {
     "ids": [
@@ -53,7 +53,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Folders are one of the new source kinds, so folder picker pagination is closely tied to this feature and is shown in the PR's screenshots. Splitting it out now would be churn.",
+    "reason": "The folder paging is small, the description states it openly with screenshots, and the new sources mode uses it. Splitting it out is optional.",
     "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
     "line": 281
    },
@@ -63,7 +63,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Media-type parsing from the URI is duplicated with a different approach in the form and in the dialog's regex.",
+    "reason": "URI parsing is duplicated with different regexes. The standards ask for pure helpers in src/helpers/.",
     "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
     "line": 452
    },
@@ -73,7 +73,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The spinner comment now sits above the provider listing, while the isSearching reset moved higher up.",
+    "reason": "The isSearching reset now happens earlier in openFolder, so this comment above the provider listing no longer describes the code below it.",
     "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
     "line": 266
    },
@@ -83,7 +83,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "isSearching swaps the whole folder list for the spinner while the next page loads.",
+    "reason": "While isSearching is true, the spinner replaces the whole list during Load more. This is a UX nicety.",
     "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
     "line": 53
    },
@@ -93,28 +93,32 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The count and invalid-state expressions are inline in the template. They would read better as computed properties.",
+    "reason": "Repeated inline template expressions. The standards ask for computed properties.",
     "file": "src/components/smart_playlist/SmartPlaylistItemsSection.vue",
     "line": 21
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The editor closes and can't be reopened when a source playlist can't be found in the library. Let the form load so the user can remove the missing source.",
+    "raised_by": [
+     "pullreview-6400538781",
+     "review-4969433340",
+     "review-4969433346"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @dmoo500! This adds a \"From selected sources\" mode to the smart playlist editor. Users can combine tracks, albums, saved playlists and folders, apply library filters, and optionally keep the order of the sources. It also adds paging to the folder picker. The feature is well put together and comes with good tests and screenshots, but one bug needs fixing before it can go in.\n\n**Requested changes**\n\n1. [CRITICAL] When the editor opens, `loadSourcePlaylistDynamics` throws if any saved source playlist can't be found in the library (`src/layouts/default/EditSmartPlaylistDialog.vue:191-193`). The dialog then shows an error and closes. So once a user deletes a playlist that a smart playlist uses as a source, they can never open the editor again to remove it. Treat an unresolved source as unknown or unavailable instead of failing the whole load, and let the form open so the user can remove it. Validation can still block saving with preserve order on. The test at `tests/layouts/EditSmartPlaylistDialog.test.ts:106` currently asserts the closing behaviour and needs updating too.",
-  "inline": [
-   {
-    "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
-    "line": 192,
-    "body": "[CRITICAL] If a source playlist has since been deleted, this throws and the dialog closes. The user then can't open the editor to remove the missing source. Leave its dynamic state unset, or mark the source unavailable, and let the form load.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @dmoo500! This adds a \"From selected sources\" mode to the smart playlist editor. Users can combine tracks, albums, saved playlists and folders, apply library filters, and optionally keep the order of the sources. It also adds paging to the folder picker. The feature is well built, with good tests and screenshots. The one blocking bug from the earlier review on this commit is still open, so it isn't ready yet.\n\n**Requested changes**\n\n1. [CRITICAL] Still open from the earlier review: `loadSourcePlaylistDynamics` throws when a saved source playlist can't be found in the library (`src/layouts/default/EditSmartPlaylistDialog.vue:191`). The dialog then closes, so the user can't open the editor to remove the missing source. Let the form load with that source marked unknown or unavailable, and update the test at `tests/layouts/EditSmartPlaylistDialog.test.ts:106`.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -129,9 +133,9 @@
     "draft": null
    }
   },
-  "summary": "Adds selected-source smart playlists. One confirmed critical bug: a deleted source playlist makes the editor close on open, so the smart playlist can no longer be edited."
+  "summary": "A solid, XL smart playlist feature. One critical bug, raised earlier, is still open: a deleted source playlist makes the editor impossible to open."
  },
- "request_id": "frontend-3369-push-262968eadb05",
- "seconds": 80.30383038000002,
- "credits": 42.76292
+ "request_id": "frontend-3369-refresh-262968eadb05-2612172128",
+ "seconds": 67.74292653699999,
+ "credits": 35.09142
 }
