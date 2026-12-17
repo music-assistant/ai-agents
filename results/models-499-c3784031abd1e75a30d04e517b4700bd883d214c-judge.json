@@ -6,25 +6,59 @@
   "decisions": [
    {
     "ids": [
-     "C1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The RoomCorrectionVariant docstring spends its second paragraph on why other fields key their maps by string. That doesn't match the project's preference for compact one-line docstrings. It's a style point only.",
+    "file": "music_assistant_models/room_correction.py",
+    "line": 12
+   },
+   {
+    "ids": [
      "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The second paragraphs of the RoomCorrectionVariant and RoomCorrectionOption docstrings explain how other fields store names, not what the enum is. That is a docstring-style nit and optional.",
+    "reason": "The RoomCorrectionOption docstring also explains how other fields store option names, which is more than the one-line style the project prefers. It's a style point only.",
     "file": "music_assistant_models/room_correction.py",
-    "line": 12
+    "line": 168
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Design options were keyed by the RoomCorrectionOption enum, so options an older client doesn't know would collapse into one unknown key.",
+    "raised_by": [
+     "pullreview-6387806798",
+     "review-4959433661"
+    ],
+    "settled_by": [
+     "review-4959785544",
+     "review-4959897407"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Speaker fields used AudioChannel, whose fallback is ALL, so speakers an older client doesn't know would collapse into one entry.",
+    "raised_by": [
+     "pullreview-6388436157",
+     "review-4959933328"
+    ],
+    "settled_by": [
+     "review-4960333939",
+     "review-4960422831"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This PR adds the typed models for the room correction API in `room_correction.py`, `room_correction_name` on `AudioDSPDetails` and three new event types. The changes to shared code only add things: the new field defaults to None, and `EventType` already decodes values it doesn't know. Design options, speakers and the maps keyed by version all use plain string names now. So a client on an older models version keeps the names and values it doesn't know apart, and the round-trip tests cover this.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This PR adds the typed models for the room correction API in `room_correction.py`, `room_correction_name` on `AudioDSPDetails` and three new event types. The changes to shared models only add things: the new field defaults to None, and `EventType` already decodes values it doesn't know. Both earlier requested changes are still fixed. Design options, speakers and the maps keyed by version all use plain string names now. A client on an older models version therefore keeps names it doesn't know apart.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -38,13 +72,13 @@
     "items": [
      483
     ],
-    "covers": "Adds the shared typed models (sessions, results, saved corrections, events) that the built-in room correction API uses.",
+    "covers": "Adds the models side of built-in room correction (backlog#483): typed API models, the DSP details field and events, which the server PR uses.",
     "draft": null
    }
   },
-  "summary": "No confirmed critical or problem findings; the earlier points on option, speaker and version keys are fixed. Only two optional docstring nits remain."
+  "summary": "No problems found; the earlier points on option and speaker names are fixed, and only two minor docstring style points remain."
  },
- "request_id": "models-499-refresh-c3784031abd1-2612171055",
- "seconds": 30.387962320000014,
- "credits": 23.8616
+ "request_id": "models-499-issue-7803623642",
+ "seconds": 25.020329673000006,
+ "credits": 22.28904
 }
