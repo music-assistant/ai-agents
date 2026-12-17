@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "07ee5cb026cf96f1f0044245c52965f3debabf4c",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`queue_id_for` returns the player id unchanged, so every rerouted lookup, key and comparison resolves to the same id as before.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 485
+  },
+  {
+   "fact": "`player_id_for` returns the queue id unchanged, so the streams controller, the player protocol and the websocket filter still look up the same player.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 496
+  },
+  {
+   "fact": "`PlayerView` has a new required field, `own_queue_id`. Its only production constructor, `_player_view`, sets it, and so does the test helper.",
+   "file": "music_assistant/controllers/players/grouping.py",
+   "line": 560
+  },
+  {
+   "fact": "`queue_id_for_source` keeps the old `active_source or player_id` result: no source, or the player's own id, maps to the player's queue id, which is currently the player id.",
+   "file": "music_assistant/controllers/players/base.py",
+   "line": 532
+  }
+ ],
+ "unread": [],
+ "summary": "This refactor sends the players and streams controllers, the player models and the websocket filter through `queue_id_for` and `player_id_for`. Both still return the id unchanged, so behaviour stays the same. The queue-settings keys in `merging.py` and `lifecycle.py` from the last review now go through `queue_id_for` too, and no schema bump is needed.",
+ "request_id": "server-9065-push-07ee5cb026cf",
+ "seconds": 43.93848559600001,
+ "credits": 38.00216
+}
