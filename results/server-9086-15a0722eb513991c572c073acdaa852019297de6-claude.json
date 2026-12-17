@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "15a0722eb513991c572c073acdaa852019297de6",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "ProviderStreamHeldError gains a required holder_player_id argument. Its only caller outside tests passes it, and every test that builds one was updated.",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 545
+  },
+  {
+   "fact": "player_id_for and queue_id_for still return their input unchanged. So the new config/player_queues filter, the renamed queue events and the new error texts give clients exactly what they got before.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 487
+  },
+  {
+   "fact": "The websocket filter already checked a queue event's object_id against player_id_for before this PR. The event is now rewritten to that id before the same check, so the player filter and private-player check see the same value as before.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 615
+  },
+  {
+   "fact": "Both websocket send paths and every HTTP API result and error now serialize through api_output_context. The image proxy and translation resolvers they set before are still bound there, so proxy_id and localization are unchanged.",
+   "file": "music_assistant/controllers/webserver/helpers/api_output.py",
+   "line": 43
+  },
+  {
+   "fact": "Neither DB_SCHEMA_VERSION changes and there's no migration. No new command, parameter or model field reaches clients, so API_SCHEMA_VERSION needs no bump.",
+   "file": "music_assistant/constants.py",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The queue id mapping sits in one serialization context that clients go through. Today queue and player ids are the same, so clients see no change. Both READMEs are updated and tests cover the websocket, HTTP and event paths.",
+ "request_id": "server-9086-issue-7812824354",
+ "seconds": 108.957435395,
+ "credits": 69.5504
+}
