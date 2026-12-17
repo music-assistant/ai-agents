@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a6e86160c8a6df7cfe83d60480eea30541c627db",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 618,
+   "explanation": "After catching MusicAssistantError, the reload in the save worker also catches every other Exception. The same catch-all is in `_follow_converting` at line 682. `_refresh_tonies` already turns every cloud failure into LoginFailed or ProviderUnavailableError, so these extra handlers only hide real bugs behind a log line.",
+   "principle": "MUST catch specific, expected exception types: no broad or bare `except`, which hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 226,
+   "explanation": "Most errors in this plugin use a `translation_key` from strings.json, but some messages the app shows are hardcoded English: the draft conflict here, the tempo range at line 237, and the save errors that reach the view through `job.error` (lines 708, 772, 800, 851).",
+   "principle": "MUST route all user-facing labels, descriptions, and typed error messages through `strings.json` / a `translation_key`.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/provider.py",
+   "line": 690,
+   "explanation": "Several private-method docstrings are long and describe internals. `_save` lists its internal steps, and `_take_in_appended`, `_record_appended`, `_current_tonie`, `_export_track` and `_own_file_mappings` carry multi-line explanations and `:param:` lists.",
+   "principle": "Docstrings tell the caller what a method does, not how it works; private-method docstrings stay at one line, without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/creative_tonie/tonie_cloud.py",
+   "line": 134,
+   "explanation": "Only the tests call `get_config`; the plugin never does. `SaveJob.finished` (provider.py line 92) is also set but never read. Both are unused code a reader has to work through.",
+   "principle": "Prefer the simplest solution that works, and keep AI-assisted code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-9047-push-a6e86160c8a6",
+ "seconds": 302.282669994,
+ "credits": 122.50868
+}
