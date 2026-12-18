@@ -1,0 +1,85 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2035df96d82c240f33ea975754cfd97b3c3b7b80",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "A2",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "MainNavRoot.kt:374 passes allPlayerData (now split into available and unavailable players) as fullOrder to mergeReorderedPlayers (PlayerOrder.kt:13), so any drag saves the current split as the order. Offline players lose their saved place, and a drag of a player into the other group is undone once the list is rebuilt. This loses a user preference but does not break playback, so it counts as a problem, not a critical.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 1932
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The split uses isAvailable while the sheet uses isSelectable (Player.kt:95). It only matters for a player that is both unavailable and waiting for setup, which is rare, and then only for its position.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 1932
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "When the set of players stays the same, PlayerSelection keeps its own order (SelectPlayerSheet.kt:383-389), so a player whose availability changes only moves to its new group after the sheet is reopened. This is cosmetic.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/SelectPlayerSheet.kt",
+    "line": 383
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "sortedIds matches the server input order, so the test can't tell the saved order apart from the server order.",
+    "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/data/MergePlayerDataListTest.kt",
+    "line": 106
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @MF1DD! This sorts the player list so the local device stays first, then available players, then unavailable ones, each group in the saved order (or name order). The change is small and the tests are a good start. One problem needs fixing first: the new order also feeds the order a drag saves.\n\n**Requested changes**\n\n1. [PROBLEM] The Players sheet gets `playerOrder` from `allPlayerData` (`MainNavRoot.kt:374`), which is now split into available and unavailable players (`MainDataSource.kt:1932`). `mergeReorderedPlayers` saves that list as the full order, so any drag writes the current split into the saved order. An offline player loses its place for good and stays below the others when it comes back. Dragging a player into the other group also gets undone when the list is rebuilt. Build `playerOrder` from the saved order (not the split list), and keep drags inside a group (or don't let unavailable rows be dragged).",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 1932,
+    "body": "[PROBLEM] This split list also becomes `allPlayerData`, which `MainNavRoot.kt:374` passes as `playerOrder` to `mergeReorderedPlayers`. Any drag then saves the split as the user's order: offline players lose their saved place, and a drag into the other group gets undone. Pass the saved order to the sheet instead, and keep drags inside a group.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a drag in the Players sheet saves the available/unavailable split as the user's order, so offline players lose their saved place. Everything else is minor."
+ },
+ "request_id": "mobile-app-1594-push-2035df96d82c",
+ "seconds": 66.52301748299999,
+ "credits": 41.13602
+}
