@@ -6,73 +6,73 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B5",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private `_request` and `_login` methods have multi-line docstrings with `:param:` lists. The review guidelines count this as a minor style point.",
-    "file": "music_assistant/providers/teddycloud/provider.py",
-    "line": 344
-   },
-   {
-    "ids": [
-     "A2",
-     "B4",
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "During the cooldown the error always says `invalid_credentials`, even after a 429. It only lasts for 10 minutes and only for requests made at runtime. Reconfiguring reloads the provider and resets `_login_failed_at` in `handle_async_init`, so the impact is a misleading message only.",
-    "file": "music_assistant/providers/teddycloud/provider.py",
-    "line": 396
-   },
-   {
-    "ids": [
-     "A3"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This was already raised in the earlier review. The author has since run setup, sync, playback with seeking and a TeddyCloud restart against a real server with the login on, and ticked the box.",
+    "reason": "Track URLs come from the user's own TeddyCloud tag index, where audioUrl and source are relative paths under /content/download. In normal use there is no route by which the token reaches another host.",
     "file": "music_assistant/providers/teddycloud/provider.py",
-    "line": null
+    "line": 216
    },
    {
     "ids": [
-     "B1"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "TeddyCloud's tag index gives relative `audioUrl` paths (`/content/download/...`), and the user controls the index. Sending the token to another host would need an absolute foreign URL in the user's own server data, which is not a normal case. Limiting the token to the TeddyCloud host, as images already do, would still be better hardening.",
-    "file": "music_assistant/providers/teddycloud/provider.py",
-    "line": 235
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This needs a refresh to finish while the status request is still pending. Even then the only effect is one extra login, which replaces a valid token with another valid one. Nothing breaks.",
+    "reason": "It needs a concurrent refresh between the status request and the login call. The worst result is one extra successful sign-in with valid credentials; nothing breaks.",
     "file": "music_assistant/providers/teddycloud/provider.py",
     "line": 380
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The token is None only during the short login window or after a failed login. In both cases playback would fail anyway, so the only result is a less clear ffmpeg error instead of a login error. Concurrent refreshes after a restart are handled by the stale-token check under the lock.",
+    "reason": "The token is empty only while one login POST is in flight, or after a failed login in which playback fails anyway. A second concurrent playback start in that short window is unlikely, and the worst result is one failed start.",
     "file": "music_assistant/providers/teddycloud/provider.py",
     "line": 391
+   },
+   {
+    "ids": [
+     "A4",
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The message during the cooldown is wrong after a 429, but only inside a running instance. A new setup creates a fresh provider with _login_failed_at None, so the user isn't misled during setup, and lockouts are rare.",
+    "file": "music_assistant/providers/teddycloud/provider.py",
+    "line": 396
+   },
+   {
+    "ids": [
+     "A5",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private _request and _login methods have multi-line docstrings with :param: lists, which the team's docstring style asks to avoid.",
+    "file": "music_assistant/providers/teddycloud/provider.py",
+    "line": 344
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Raised in the earlier review on this same commit and settled: the author reported a full test against a real TeddyCloud with the login on (setup, sync, playback with seeking, restart) and ticked the box.",
+    "file": "music_assistant/providers/teddycloud/provider.py",
+    "line": null
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Confirm the new sign-in flow on a real TeddyCloud server with the web login on (setup, sync, playback with seeking, restart), then tick the tested box.",
+    "point": "Confirm the new sign-in flow works against a real TeddyCloud server with the web login on, including seeking and a TeddyCloud restart.",
     "raised_by": [
      "pullreview-6387004380"
     ],
@@ -88,7 +88,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @meiser79! This lets the TeddyCloud provider sign in when the TeddyCloud web login is turned on. It adds optional username and password fields and signs in only after a 401. It then sends the session token to the tag index, the duration probe, TeddyCloud-hosted images and ffmpeg, signs in again after a TeddyCloud restart, and waits before retrying after a failed sign-in. Setups without a login keep working as before. Thanks also for testing it against a real TeddyCloud with the login on, which settles the earlier request.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @meiser79! This lets the TeddyCloud provider sign in when the TeddyCloud web login is turned on. It adds optional username and password fields, signs in only after a 401, sends the session token to the tag index, the duration probe, images and ffmpeg, and signs in again after a TeddyCloud restart. After a failed sign-in it waits before trying again, and each failure has its own translatable error. Setups without a login keep working as before, and you've tested it against a real server.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -98,15 +98,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "no",
-    "items": [],
     "covers": "",
     "draft": null
    }
   },
-  "summary": "A TeddyCloud bug fix that adds sign-in support. All remaining findings are minor, and the earlier request for a real-server test is now addressed."
+  "summary": "No changes are needed before merge: the open findings are all minor, the earlier testing request was settled by the author's real-server test, and there is no spec."
  },
- "request_id": "server-9069-refresh-7b91b2c10d91-2612170849",
- "seconds": 65.12461843000001,
- "credits": 35.08988
+ "request_id": "server-9069-refresh-7b91b2c10d91-2612181442",
+ "seconds": 39.63660001699999,
+ "credits": 33.163
 }
