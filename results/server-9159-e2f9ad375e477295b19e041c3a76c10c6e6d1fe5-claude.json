@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e2f9ad375e477295b19e041c3a76c10c6e6d1fe5",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production caller of on_player_register runs ensure_queue_id first, and nothing between the two calls awaits. Every registered player is linked to an mq_ queue id before _adopt_stored_queue runs, and that method expects a queue id that differs from the player id.",
+   "file": "music_assistant/controllers/players/lifecycle.py",
+   "line": 827
+  },
+  {
+   "fact": "Removing the _mint_queue_ids early return means ensure_queue_id always binds a derived or new mq_ id. No production code read _mint_queue_ids, and the server code found by searching maps player ids to queues through queue_id_for rather than using the player id as the queue id.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 538
+  },
+  {
+   "fact": "Lookups by a player id or a legacy id still resolve through queue_data_or_none to the linked queue id. API callers that still send a player id therefore find the queue.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 608
+  },
+  {
+   "fact": "The queue config listing hides settings still stored under a player id whose queue has its own id, so settings that have not moved yet are not shown twice.",
+   "file": "music_assistant/controllers/config/queues.py",
+   "line": 55
+  },
+  {
+   "fact": "Startup migrations that look up saved queue state try the queue id first and fall back to the player id. They still find state that an older version stored under the player id.",
+   "file": "music_assistant/controllers/config/playback_method_migration.py",
+   "line": 196
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The PR turns on per-queue ids, and every production registration gives the player its queue id before the saved queue and settings move to it. No DB or API schema bump is needed because the moved data is in the config and cache, not a database migration, and clients still see player ids.",
+ "request_id": "server-9159-issue-7854112215",
+ "seconds": 90.269869442,
+ "credits": 69.9291
+}
