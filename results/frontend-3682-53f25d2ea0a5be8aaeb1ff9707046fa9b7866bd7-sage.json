@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "53f25d2ea0a5be8aaeb1ff9707046fa9b7866bd7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/plugins/visualizer-relay.ts",
+   "line": 36,
+   "explanation": "This adds a new remote-access channel label, `ws:milkdrop_visualizer:<id>`, but does not raise `MIN_SERVER_SCHEMA_VERSION`. The public web app also serves this frontend to the previous stable server, which does not route the label. Per the project standard, an older server takes an unknown label for the API channel, so opening the visualizer remotely could break the whole session instead of simply being refused.",
+   "principle": "When a change would break the previous stable server outright, the frontend raises `MIN_SERVER_SCHEMA_VERSION` in `src/plugins/api/index.ts` rather than adding a `schema_version` gate. A new remote-access gateway channel label counts as such a change, because an older server mistakes an unknown label for the API channel and breaks the session.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2078#discussion_r3564947194"
+  }
+ ],
+ "request_id": "frontend-3682-issue-7837246965",
+ "seconds": 93.40739763799999,
+ "credits": 59.6939
+}
