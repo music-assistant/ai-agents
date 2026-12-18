@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "084fb9c7e4bdb13bcd6b9b9b6aeac69a47ff8991",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/siriusxm/provider.py",
+   "line": 585,
+   "explanation": "This cherry-pick adds a data migration to stable: `_migrate_legacy_radios` rewrites SiriusXM provider mappings in the library database, either moving them to new channel ids or marking them unavailable. It runs from the provider instead of the music migrations module. Data migrations are not backported to `stable`; they wait for the next release, and a one-off step belongs in `controllers/music/migrations.py`.",
+   "principle": "Won't support backporting a data migration to `stable`; prefer a one-off step in the existing migrations module over legacy-format handling inside provider code.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/setup_flow.py",
+   "line": 23,
+   "explanation": "This backport adds new behaviour to stable: a new setup flow with a player picker for AirPlay Receiver and Spotify Connect, plus new user-facing strings. It is not a fix for a bug that already exists in stable, so it should ship with the next minor release, not a 2.11.x patch.",
+   "principle": "MUST reserve the `bugfix` + `backport-to-stable` labels for bugs that also exist in `stable`.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9059-push-084fb9c7e4bd",
+ "seconds": 591.018118561,
+ "credits": 346.3787
+}
