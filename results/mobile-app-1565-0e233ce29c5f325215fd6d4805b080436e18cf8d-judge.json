@@ -1,0 +1,142 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0e233ce29c5f325215fd6d4805b080436e18cf8d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "A2",
+     "B5",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The MA_NO_SIRI compile switch and the FreeTeam.entitlements gitignore entry are a local free-team signing workaround unrelated to the :client extraction, while the description says there are no unrelated changes; the project standard asks for single-purpose PRs.",
+    "file": "iosApp/iosApp/iOSApp.swift",
+    "line": 322
+   },
+   {
+    "ids": [
+     "A3",
+     "A4",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "SortConfig.kt:9, MediaTypeStringResource.kt:14, ArtworkRequest.kt:11 and Request.kt:1047 only say where declarations moved, which is change history rather than a description of current code.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/SortConfig.kt",
+    "line": 9
+   },
+   {
+    "ids": [
+     "A5",
+     "B4",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The KDoc example at line 57 still calls WebRTCConnectionManager(signalingClient, scope), but the constructor at line 78 now takes webRtcClient first.",
+    "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/WebRTCConnectionManager.kt",
+    "line": 57
+   },
+   {
+    "ids": [
+     "B1",
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Exposing WireVersion and serialization types through implementation dependencies only affects hypothetical future consumers; the only consumer, composeApp, already has these dependencies, so nothing breaks today.",
+    "file": "client/build.gradle.kts",
+    "line": 55
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "ServiceClient is resolved by createdAtStart singletons, so WebRtcClient is now built at startup instead of on first WebRTC use. That is a startup-cost change, not broken behavior, and the author has run it on an Android phone.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+    "line": 124
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Export :client from the ComposeApp iOS framework so Swift resolves the moved types.",
+    "raised_by": [
+     "pullreview-6334885859",
+     "review-4916416976"
+    ],
+    "settled_by": [
+     "issue-7711223029"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move KeychainClientIdentityTest into client/src/iosTest since inspect() is internal to :client.",
+    "raised_by": [
+     "pullreview-6334885859",
+     "review-4916416998",
+     "pullreview-6338370190"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Add WebRTC.xcframework linkerOpts and copyWebRtcFor*Tests to :client for its iOS tests.",
+    "raised_by": [
+     "pullreview-6334885859",
+     "review-4916417007",
+     "pullreview-6338370190"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Test the change on a real iPhone and Android phone and report what was tested.",
+    "raised_by": [
+     "issue-7707669122"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7709896801"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MrSnowflake! This moves the API, WebRTC, server DTO and wire-enum layers into a new UI-free `:client` module, as groundwork for the WearOS and watchOS apps, and injects the service client's dependencies instead of pulling them from Koin. The earlier iOS points are now fixed: `:client` is exported from the iOS framework, `KeychainClientIdentityTest` moved to `client/src/iosTest`, and `client/build.gradle.kts` has the WebRTC test linker setup. The split itself looks careful. One unrelated change slipped in, and a test on a real iPhone is still to be done (Android and WearOS are tested). The branch also has conflicts with `main` that need resolving.\n\n**Requested changes**\n\n1. [PROBLEM] The `MA_NO_SIRI` compile switch in `iosApp/iosApp/iOSApp.swift:322` and the `iosApp/iosApp/FreeTeam.entitlements` entry in `.gitignore:83` are a local free-team signing workaround that has nothing to do with the `:client` extraction. Please move them into their own PR, per the project's [single-purpose PR standard](https://github.com/music-assistant/server/pull/2911#discussion_r2751214136).",
+  "inline": [
+   {
+    "file": "iosApp/iosApp/iOSApp.swift",
+    "line": 322,
+    "body": "[PROBLEM] This free-team Siri workaround (and the matching `FreeTeam.entitlements` line in `.gitignore`) isn't related to extracting `:client`. Please move it into a separate PR so this refactor stays focused.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "iPhone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Earlier iOS build and test points are fixed; one problem remains: an unrelated Siri signing workaround should move to its own PR. An iPhone test is still pending."
+ },
+ "request_id": "mobile-app-1565-push-0e233ce29c5f",
+ "seconds": 96.68617881600005,
+ "credits": 58.55666
+}
