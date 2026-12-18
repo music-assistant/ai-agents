@@ -79,3 +79,18 @@ def test_the_judge_runs_on_model_txt_with_effort_txt(sandbox, monkeypatch, effor
     assert sandbox_run.main(["judge"]) == 0
     (args, kwargs), = calls
     assert args[3] == "gpt-6.3-astra" and kwargs == {"name": "judge", "effort": passed}
+
+
+def test_write_runs_the_writer_on_judged_json(sandbox, monkeypatch):
+    folder, _ = sandbox
+    (folder / "opt/writer.md").write_text("WRITER", encoding="utf-8")
+    (folder / "box/judged.json").write_text(json.dumps({"review": "r", "inline": [], "placement": None}))
+    (folder / "box/writer-model.txt").write_text("gpt-6.3-astra")
+    (folder / "box/writer-effort.txt").write_text("medium")
+    calls = []
+    monkeypatch.setattr(sandbox_run, "run", lambda *a, **k: calls.append((a, k)) or {"status": "ok"})
+    assert sandbox_run.main(["write"]) == 0
+    (args, kwargs), = calls
+    assert args[0] == "WRITER" and args[2] == folder / "out/writer" and args[3] == "gpt-6.3-astra" and args[4] == 240
+    assert kwargs == {"name": "writer", "effort": "medium"}
+    assert args[5]({"review": "r", "inline": [], "placement_comment": ""}) == [] and args[5]({})

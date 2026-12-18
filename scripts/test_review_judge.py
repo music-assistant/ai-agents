@@ -621,7 +621,7 @@ def test_a_missing_prompt_is_a_crash(judge_box, monkeypatch):
 def test_another_judge_command_is_refused(judge_box, monkeypatch, args, capsys):
     monkeypatch.setattr(sandbox_run, "run", lambda *args, **more: pytest.fail("ran"))
     assert sandbox_run.main(args) == 2 and not list((judge_box / "out").iterdir())
-    assert capsys.readouterr().err == "usage: sandbox_run.py respond|legs|judge|summarise|support\n"
+    assert capsys.readouterr().err == "usage: sandbox_run.py respond|legs|judge|write|summarise|support\n"
 
 
 # ---- judge.md ----
@@ -700,6 +700,24 @@ def test_judge_prompt_asks_for_the_placement_placement_errors_checks():
         assert f'"{key}"' in doc or f"`{key}`" in doc, key
     assert f"at most {review_answer.MAX_SIGNALS} lines of at most {review_answer.SIGNAL_LIMIT}" in doc
     assert "placement.md" in doc and "community catalog" in doc
+
+
+def test_judge_prompt_has_a_facts_mode_for_the_writer():
+    doc = prompt()
+    assert "writer.txt" in doc and "plain facts" in doc
+
+
+def test_writer_prompt_names_its_keys_and_files():
+    doc = (PROMPT.parent / "writer.md").read_text(encoding="utf-8")
+    for word in ("judged.json", "pr.md", "conversation.md", "bot-feedback.md", "mode.md", "guidelines.md", "review", "inline", "placement_comment",
+                 "Thanks @", "**Requested changes**", "COMMUNITY_CATALOG_RULES.md"):
+        assert word in doc
+
+
+def test_the_writer_example_passes_writer_errors_on_the_judge_example():
+    def example(name):
+        return json.loads(re.search(r"```json\n(.*?)\n```", (PROMPT.parent / name).read_text(encoding="utf-8"), re.S).group(1))
+    assert review_answer.writer_errors(example("writer.md"), example("judge.md")) == []
 
 
 def test_the_example_object_passes_judge_errors():

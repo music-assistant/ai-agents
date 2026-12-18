@@ -45,7 +45,7 @@ def test_grok_and_sage_are_the_old_prompts_with_three_edits():
         assert "grep -rn" not in text(name)
 
 
-@pytest.mark.parametrize("name", ["grok.md", "sage.md", "review.md", "summarise.md", "support.md", "support-check.md"])
+@pytest.mark.parametrize("name", ["grok.md", "sage.md", "review.md", "writer.md", "summarise.md", "support.md", "support-check.md"])
 def test_files_are_data_and_lf(name):
     doc = text(name)
     assert "\r" not in doc
@@ -58,7 +58,7 @@ def names_in(doc, word):
 
 @pytest.mark.parametrize("word", ["Grok", "Sage", "OHF-Sage", "GPT", "Claude", "Copilot", "Opus", "Sonnet"])
 def test_no_model_or_leg_named(word):
-    for name in ("review.md", "support.md", "support-check.md"):
+    for name in ("review.md", "writer.md", "support.md", "support-check.md"):
         assert not names_in(text(name), word), name
     assert names_in(f"Ask {word} about it.", word)
     assert not names_in("Post messages and usage notes.", "Sage")
