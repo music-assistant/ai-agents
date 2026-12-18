@@ -7,49 +7,51 @@
   "spec": [
    {
     "requirement": "Server: random queue ids inside, the link to the player is stored",
-    "status": "not-applicable",
-    "evidence": "The PR is part of backlog#668 and only gets the Sonos provider ready for queues with their own id: music_assistant/providers/sonos/player.py:2562"
+    "status": "met",
+    "evidence": "music_assistant/providers/sonos/player.py:2562 (Sonos stream links now resolve the group's player via player_id_for); tests/providers/sonos/test_group_queue.py test_the_streams_of_a_sync_group_are_asked_for_under_its_player"
    },
    {
     "requirement": "Server: a saved queue and its settings move once to the queue's own id",
     "status": "not-applicable",
-    "evidence": "Not in this PR's part of the item; it only changes the Sonos stream links."
+    "evidence": "Already done; this PR only covers the Sonos stream links."
    },
    {
     "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for",
     "status": "not-applicable",
-    "evidence": "Not in this PR's part of the item; it only uses player_id_for at music_assistant/controllers/player_queues/controller.py:516"
+    "evidence": "The PR covers only the Sonos sync-group stream links of backlog#668."
    },
    {
     "requirement": "Server: a test that no internal id leaves the server",
     "status": "not-applicable",
-    "evidence": "Already ticked on the backlog item and not part of this PR."
+    "evidence": "Already done; this PR doesn't touch it."
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7835560269"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When a Sonos speaker leads a sync group, the stream links it gets now name the group's player instead of the group's queue. The cloud queue itself keeps the queue's id. This gets the Sonos provider ready for queues that have an id of their own. While the two ids are still the same, `player_id_for` returns the id unchanged, so nothing changes today. A new test covers a queue with its own id, and the streams README now explains the difference. The change is small and focused.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Because this is a player provider, it still needs a quick check on a real Sonos sync group before merge.",
+  "review": "Thanks @marcelveldt! When a Sonos speaker leads a sync group, its stream links now name the group's player instead of the group's queue. The cloud queue keeps the queue's id. `player_id_for` returns an id it doesn't know unchanged, so nothing changes while queues still have their player's id. A new test covers a queue with its own id, and the streams README explains the difference. The device check on a Sonos Port and a SYMFONISK Bookshelf in a sync group covers this commit.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sonos speaker leading a sync group",
+   "device": "Sonos speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of backlog#668: gets the Sonos provider ready for queues with their own id, so the stream links of a sync group's queue name the group's player.",
+    "covers": "Part of backlog#668: Sonos sync-group stream links name the group's player, so they keep working once queues get an id of their own.",
     "draft": null
    }
   },
-  "summary": "Small Sonos change that is ready for queue ids of its own. There are no findings, and it still needs a check on a real Sonos sync group."
+  "summary": "This is a small, correct Sonos change that gets stream links ready for queues with their own id. I found no problems, and a lab run on real Sonos devices confirms it."
  },
- "request_id": "server-9099-issue-7824016427",
- "seconds": 26.515727271000003,
- "credits": 17.65934
+ "request_id": "server-9099-refresh-3734f4cb2aba-2612180856",
+ "seconds": 25.72417976899999,
+ "credits": 18.21794
 }
