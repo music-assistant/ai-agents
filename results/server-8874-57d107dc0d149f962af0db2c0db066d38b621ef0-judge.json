@@ -1,0 +1,304 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "57d107dc0d149f962af0db2c0db066d38b621ef0",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B4",
+     "C8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Neither caller of `_localized_search_fallback` (base.py:755, genres.py:388) passes `artist_ids`, so the new filter never does anything and isn't needed for this feature.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3253
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The extra passes run only when a search comes back short, and every candidate query is filtered and capped. Several of them were added in answer to earlier review points, and the earlier reviews accepted this structure. The added complexity is a design preference, not a defect.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 939
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The alternate-grouping pass serves only rare phrases such as \"two forty thousand\". It is optional simplification.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 268
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The albums.py and tracks.py \" - \" blocks are restructured without changing behaviour, and the existing comment is dropped. This is unneeded churn.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 295
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The public `fuzzy_search_items`, `fuzzy_search_clause` and `search_library_items` have one-line docstrings with no `:param:` entries. Docstring style counts as minor.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 233
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`TracksController.library_items` can append up to `limit` artist matches (tracks.py:541). Library search already returned these extra items before this PR, so the only change is a few extra items in filesystem search results. Nothing breaks.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 988
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs more than `limit` library artists that substring-match the artist part, sort before the wanted one, and also have a fuzzy title match. That is an edge case, not a broken function.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 963
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "For genre misses the fuzzy pass adds one capped query that finds nothing. The exact path and the localized fallback still work, so this costs a little efficiency and nothing else.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 998
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "An earlier review asked for number normalization of the title in the artist-scoped path (\"Adele - twenty one\"), and this code isn't in the delta. It runs only when the exact related search leaves room (base.py:5076).",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 5086
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The general parser adds every number word together. \"nineteen eighty four\" becomes \"103\" (the first branch needs a word worth 1\u20139 first), and \"one two three\" becomes \"6\". So spoken years such as an album named \"1984\" can't be found, which is the feature's main use case.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 305
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Matching the name for an artist already pinned by ID is redundant, but the result is still correct and the query is small. This is an optimisation only.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 5043
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The README says the related-artist search runs when a search \"leaves room\", but the code runs it only when there are no results at all (`if not results`, base.py:1056). The repository standard treats a README the change makes wrong as a problem.",
+    "file": "music_assistant/controllers/music/README.md",
+    "line": 20
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Skip the fuzzy pass when the exact search already filled the limit.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277522"
+    ],
+    "settled_by": [
+     "pullreview-6278223996"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Rank and cap the fuzzy candidate query instead of taking unsorted or uncapped rows.",
+    "raised_by": [
+     "review-4870277574",
+     "review-4872080778"
+    ],
+    "settled_by": [
+     "issue-7586997854"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move fuzzy and number matching from the filesystem provider into the library search in controllers/music.",
+    "raised_by": [
+     "review-4870277587"
+    ],
+    "settled_by": [
+     "pullreview-6279520402"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't add provider-only dependencies to core pyproject.toml.",
+    "raised_by": [
+     "review-4870277606"
+    ],
+    "settled_by": [
+     "pullreview-6279520402"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "KeyError in normalize_number_words for phrases like \"two forty thousand\".",
+    "raised_by": [
+     "review-4873465924"
+    ],
+    "settled_by": [
+     "issue-7592136811"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "\"artist - title\" queries for tracks and albums must not fuzzy-match the title alone.",
+    "raised_by": [
+     "review-4873465949",
+     "review-4875440359"
+    ],
+    "settled_by": [
+     "issue-7612864741"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Replace the copied helper file with real tests.",
+    "raised_by": [
+     "review-4875440346"
+    ],
+    "settled_by": [
+     "issue-7612864741"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Document the new library search in the controller README.",
+    "raised_by": [
+     "pullreview-6294206976"
+    ],
+    "settled_by": [
+     "issue-7612864741"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Load fuzzy matches with one IN query instead of one query per item.",
+    "raised_by": [
+     "pullreview-6314028134"
+    ],
+    "settled_by": [
+     "issue-7694385051"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Short numeric titles (\"21\") must be findable by their spoken form, including in the artist-scoped path.",
+    "raised_by": [
+     "review-4909791912"
+    ],
+    "settled_by": [
+     "issue-7696286600"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Apply provider, library and artist filters before the candidate LIMIT.",
+    "raised_by": [
+     "review-4911111579"
+    ],
+    "settled_by": [
+     "issue-7696286600"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Cap the short numeric LIKE branch.",
+    "raised_by": [
+     "review-4911969064"
+    ],
+    "settled_by": [
+     "issue-7702984092"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The fuzzy artist pass must not fill album or track results with loosely matching artists' catalogues.",
+    "raised_by": [
+     "review-4915395555"
+    ],
+    "settled_by": [
+     "review-4937143167"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization to the shared library search. It also resolves \"artist - title\" queries by artist first, and local file search now uses the same path. The earlier points stay fixed: candidates are ranked, filtered and capped, short numeric variants are bounded, and the helpers have real tests. Two things still need attention. One affects spoken numbers, the main voice use case. The other is a README sentence that no longer matches the code.\n\n**Requested changes**\n\n1. [PROBLEM] `normalize_number_words` adds every number word in a row together (`music_assistant/controllers/music/helpers.py:305`). So \"nineteen eighty four\" becomes `103` and \"one two three\" becomes `6`. A voice request for an album like \"1984\" or \"1989\" never matches. Handle year-style pairs (a teen or tens word followed by a two-digit number) as a concatenation, and add tests for them.\n2. [PROBLEM] The README says the related-artist search runs when an album or track search \"leaves room\", but `search_library_items` runs it only when the search found nothing (`music_assistant/controllers/music/README.md:20`, code at `base.py:1056`). Please describe the actual condition.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 305,
+    "body": "[PROBLEM] This loop adds every number word together, so \"nineteen eighty four\" becomes `103` and \"one two three\" becomes `6`. Spoken years like \"1984\" can't be found. Treat year-style pairs (a teen or tens word followed by a two-digit number) as a concatenation, and add tests for them.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/README.md",
+    "line": 20,
+    "body": "[PROBLEM] The related-artist search only runs when an album or track search finds nothing (`base.py:1056`), not whenever it leaves room.",
+    "suggestion": "Library searches try literal matches first. If that leaves room, the shared media controller retrieves candidates from the trigram FTS index, ranked by trigram overlap and capped per query, then uses RapidFuzz (80% cutoff) to fill the remaining results. Artist and album searches additionally normalize number words only when the literal search has no matches; ambiguous spoken-number phrases can get a second, alternate grouping pass after the primary fuzzy pass misses. Album and track searches resolve matching library artists and search related items by artist ID and canonical name. When an album or track search finds nothing, a bounded artist search can add related items for close whole-name artist matches, including misspellings and number-word variants. For spaced-dash queries, each possible boundary is tried; a boundary is accepted only when fuzzy or literal title matching finds an item related to its resolved artist, preventing title-only matches from another artist while allowing dashes in artist names."
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems are left: spoken years such as \"nineteen eighty four\" are normalized wrongly, and a README sentence doesn't match the code. All earlier points stay fixed."
+ },
+ "request_id": "server-8874-push-57d107dc0d14",
+ "seconds": 233.962529787,
+ "credits": 106.36826
+}
