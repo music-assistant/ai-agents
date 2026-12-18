@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "53f25d2ea0a5be8aaeb1ff9707046fa9b7866bd7",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/plugins/remote/webrtc-transport.ts",
+   "line": 924,
+   "explanation": "The opening error handler remains installed after the channel opens, and now calls `stopWaiting()`, which clears the caller's `onclose` handler. The HTTP proxy installs its own `onclose` but not `onerror`, so an error followed by closure skips its cleanup and leaves pending image and preview requests hanging until their 30-second timeout."
+  },
+  {
+   "severity": "problem",
+   "file": "src/plugins/visualizer-relay.ts",
+   "line": 261,
+   "explanation": "`api.openDataChannel()` returns null not only for server refusals but also for transient connection failures and opening timeouts. Treating every null as a refusal disables MilkDrop for all players until the next API session, even when the WebRTC connection recovers without reconnecting."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/components/VisualizerCanvasConstrained.test.ts",
+   "line": 225,
+   "explanation": "The remote dashboard test mounts the canvas directly and mocks the relay, bypassing the dashboard preference that controls whether the canvas mounts. The required remote dashboard cases with MilkDrop enabled and disabled are therefore not verified."
+  }
+ ],
+ "request_id": "frontend-3682-issue-7837246965",
+ "seconds": 34.086299873,
+ "credits": 58.0362
+}
