@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0e233ce29c5f325215fd6d4805b080436e18cf8d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "iosApp/iosApp/iOSApp.swift",
+   "line": 322,
+   "explanation": "The `MA_NO_SIRI` compile flag and the `FreeTeam.entitlements` line in `.gitignore` are for local iOS signing and don't relate to the `:client` extraction. The description says the PR has no unrelated changes, yet it adds this undocumented build switch.",
+   "fix": "Move the Siri flag and the .gitignore entry into a separate PR, and document `MA_NO_SIRI` in Config.xcconfig."
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/WebRTCConnectionManager.kt",
+   "line": 57,
+   "explanation": "The usage example in the KDoc still shows `WebRTCConnectionManager(signalingClient, scope)`. The constructor now takes `webRtcClient` first.",
+   "fix": "Add `webRtcClient` to the example."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/imageloader/ArtworkRequest.kt",
+   "line": 11,
+   "explanation": "This comment, and the ones at `MediaTypeStringResource.kt:14` and `SortConfig.kt:9`, only say where a declaration moved to. That documents the change rather than the current code, and the note becomes noise once the PR is merged.",
+   "fix": "Drop these move-notes."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `Scope.(SettingsRepository, ErrorMessageBus)` lambda type of `sharedModule` has two callers. `initKoin` uses the default, and `KoinTestRule` was updated to the new type, so no caller still passes a constructor reference.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/initKoin.kt",
+   "line": 30
+  },
+  {
+   "fact": "`KtorServiceClient` is built in only one place, the default lambda in `SharedModule`. It passes the four dependencies that used to be injected through Koin, so their behavior is unchanged.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 119
+  },
+  {
+   "fact": "`savedTokenForServer` delegates to `savedLogin(serverId)?.token`, the same expression the client used before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 160
+  },
+  {
+   "fact": "The four request factories removed from `Request` (`Playlist.create`, `Metadata.getTrackLyrics`, `Library.markPlayed`, `Library.markUnplayed`) are called only from files that now import the new extensions.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/RequestClientExtensions.kt",
+   "line": 23
+  },
+  {
+   "fact": "No code in composeApp, androidApp or iosApp uses a declaration that is still `internal` in `:client`. `KeychainClientIdentityTest`, which calls the internal `inspect()`, moved into `client/src/iosTest`.",
+   "file": "client/src/iosMain/kotlin/io/music_assistant/client/utils/KeychainClientIdentity.kt",
+   "line": 94
+  }
+ ],
+ "unread": [],
+ "summary": "Earlier iOS points are addressed: the test moved and the WebRTC test linkage is in place. The refactor looks safe, with only minor points left, but the PR conflicts with main and still needs testing on a real iPhone.",
+ "request_id": "mobile-app-1565-push-0e233ce29c5f",
+ "seconds": 96.63862684200001,
+ "credits": 79.83834
+}
