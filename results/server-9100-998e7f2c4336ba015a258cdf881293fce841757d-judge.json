@@ -11,7 +11,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method's docstring runs to several lines and includes a :param: list. The team's style asks for one line on private methods.",
+    "reason": "The private method _move_queue_djs_to_queue_ids has a multi-paragraph docstring with a :param: list, while the team guidelines want one-line docstrings for private methods. It is style only.",
     "file": "music_assistant/providers/ai_radio/queue_dj.py",
     "line": 255
    },
@@ -21,7 +21,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both test files define _store_queue_djs and _stored_queue_djs, each with a different signature. Sharing one pair would be tidier, but this is optional.",
+    "reason": "_store_queue_djs and _stored_queue_djs are written twice, with different signatures, in two ai_radio test files. This is test-only duplication.",
     "file": "tests/providers/ai_radio/test_queue_dj_player_lifecycle.py",
     "line": 234
    }
@@ -30,48 +30,55 @@
    {
     "requirement": "Server: random queue ids inside, the link to the player is stored",
     "status": "not-applicable",
-    "evidence": "The PR is part of backlog#668 and only adapts the Plex Connect, Snapcast and AI Radio providers."
+    "evidence": "Already ticked on backlog#668 and done outside this PR."
    },
    {
     "requirement": "Server: a saved queue and its settings move once to the queue's own id",
     "status": "not-applicable",
-    "evidence": "Out of this PR's scope. For AI Radio's own stored DJs, the move is done in music_assistant/providers/ai_radio/queue_dj.py:254."
+    "evidence": "Already ticked on backlog#668. This PR adds the same one-time move for stored AI Radio DJs at music_assistant/providers/ai_radio/queue_dj.py:254."
    },
    {
-    "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for",
+    "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for (the part for Plex Connect, Snapcast and AI Radio)",
+    "status": "met",
+    "evidence": "music_assistant/providers/snapcast/socket_server.py:191 maps the queue id to its player. music_assistant/providers/ai_radio/queue_dj.py:88 and :106 name each queue by its player. Plex Connect follows the queue through its player (music_assistant/providers/plex_connect/queue_sync.py:462). Covered by tests/providers/snapcast/test_socket_server.py and tests/providers/plex_connect/test_mass_events.py."
+   },
+   {
+    "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for (other parts)",
     "status": "not-applicable",
-    "evidence": "Out of scope for the core. For the providers this PR touches, it is handled in music_assistant/providers/ai_radio/queue_dj.py:108 (DJ status by player) and music_assistant/providers/snapcast/socket_server.py:192."
+    "evidence": "The PR says it is only part of backlog#668."
    },
    {
     "requirement": "Server: a test that no internal id leaves the server",
     "status": "not-applicable",
-    "evidence": "Already ticked in backlog#668 and not part of this PR."
+    "evidence": "Already ticked on backlog#668."
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7825933118"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR makes Plex Connect, Snapcast and AI Radio work with queues that have an id of their own:\n\n- Plex Connect drops its id filter and matches each event to its player.\n- Commands from the Snapcast control script are mapped to the player of the queue.\n- AI Radio moves DJs stored under a player id to the queue's id, and reports DJ status by player.\n\nWhile the two ids are still the same, nothing changes. Tests cover the new paths.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Snapcast is a player provider, so a quick check of the control script on a real Snapcast setup would still be good.",
+  "review": "Thanks @marcelveldt! This PR lets Plex Connect, Snapcast and AI Radio work with queues that have an id of their own. Plex Connect follows the queue through its player. Commands from the Snapcast control script now reach the player of the queue they control. AI Radio moves a DJ stored under a player's id to the queue's own id, and names each queue by its player in the DJ status. Nothing changes while the two ids are still the same. New tests cover these paths, and the Snapcast control script was checked on a real Snapcast setup.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Snapcast server with a Snapcast client",
+   "device": "Snapcast client",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of backlog#668: Plex Connect, Snapcast and AI Radio accept a queue's own id, and AI Radio moves stored DJs to the queue's id.",
+    "covers": "Part of backlog#668: Plex Connect, Snapcast and AI Radio accept a queue's own id and still show the queue by its player's id outside the server.",
     "draft": null
    }
   },
-  "summary": "Only minor style findings remain and the PR's part of backlog#668 is done. It needs a test on real Snapcast hardware."
+  "summary": "There are only two minor style points (a long private docstring and duplicated test helpers). The PR's part of backlog#668 is met, and a maintainer confirmed the Snapcast change on a real setup."
  },
- "request_id": "server-9100-issue-7823363426",
- "seconds": 38.413649374000045,
- "credits": 22.19622
+ "request_id": "server-9100-issue-7825933924",
+ "seconds": 45.38835047399999,
+ "credits": 27.44698
 }
