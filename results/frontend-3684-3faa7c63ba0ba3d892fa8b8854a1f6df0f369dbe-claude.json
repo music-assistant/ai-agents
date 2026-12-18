@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3faa7c63ba0ba3d892fa8b8854a1f6df0f369dbe",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/AddToPlaylistDialog.vue",
+   "line": 434,
+   "explanation": "`fetchAllLibraryPlaylists` repeats the paging loop that `loadPlaylists` in `src/composables/ai-radio/useShows.ts` already has, so the two copies can drift apart.",
+   "fix": "Optionally move one shared 'fetch all library playlists' helper into `src/helpers/` and use it from both places."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the dialog's own local `fetchPlaylists` uses the new helper. `getLibraryPlaylists` keeps its signature, and its `limit` and `offset` arguments are already passed the same way in `useShows.ts`, so no other caller is affected.",
+   "file": "src/plugins/api/index.ts",
+   "line": 1179
+  },
+  {
+   "fact": "The loop stops on the first short page. If the server returns fewer rows than asked for, it falls back to the old one-page behavior and doesn't loop forever.",
+   "file": "src/layouts/default/AddToPlaylistDialog.vue",
+   "line": 445
+  }
+ ],
+ "unread": [],
+ "summary": "The dialog now pages through all library playlists in pages of 500, and a test covers a playlist on the second page. There's only one optional point: the paging loop duplicates the one in useShows.ts.",
+ "request_id": "frontend-3684-issue-7842529954",
+ "seconds": 33.037896536000005,
+ "credits": 22.65808
+}
