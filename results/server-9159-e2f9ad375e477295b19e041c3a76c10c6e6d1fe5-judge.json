@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e2f9ad375e477295b19e041c3a76c10c6e6d1fe5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The stream URL is an opaque path that only the server reads back: the stream handlers resolve the queue id from the URL through player_queues.get, which knows the mq_ id. No player provider parses the queue id from the URL; they only check for '/flow/'. The id is not shown to API clients, and the Snapcast control socket already maps it back with player_id_for.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 3968
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The only production caller runs ensure_queue_id right before on_player_register, with no await in between. That call now always binds an mq_ id that differs from the player id, so the misuse it describes can't happen in normal use.",
+    "file": "music_assistant/controllers/players/lifecycle.py",
+    "line": 827
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_adopt_stored_queue now acts as the upgrade migration for every install and runs at every registration. Unlike the settings migration, it has no TODO marker saying when it can be removed.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 4187
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper _write_stored has a multi-line docstring with a parameter list, which the team's docstring guidance flags as minor.",
+    "file": "tests/controllers/player_queues/test_queue_ids.py",
+    "line": 1324
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: random queue ids inside, the link to the player is stored",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/controller.py:538 (the _mint_queue_ids gate is removed); tests/controllers/player_queues/test_queue_ids.py::test_a_player_that_registers_gets_a_queue_id_that_is_stored_at_once"
+   },
+   {
+    "requirement": "Server: a saved queue and its settings move once to the queue's own id",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/controller.py:1748; tests/controllers/player_queues/test_queue_ids.py::test_after_an_upgrade_each_player_finds_its_own_saved_queue_and_settings"
+   },
+   {
+    "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for",
+    "status": "met",
+    "evidence": "tests/controllers/webserver/test_client_queue_ids.py:103; music_assistant/controllers/player_queues/controller.py:608 (queue_data_or_none resolves player ids)"
+   },
+   {
+    "requirement": "Server: a test that no internal id leaves the server",
+    "status": "met",
+    "evidence": "tests/controllers/webserver/test_client_queue_ids.py:243; tests/distinct_queue_ids.py (detectors now on in every test)"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good and meets all four server requirements in backlog #668. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "network speaker playing a queue",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers all four server items of backlog#668: own queue ids with a stored link, a one-time move of saved queues and settings, player ids kept on the API, and tests that no internal id leaves the server.",
+    "draft": null
+   }
+  },
+  "summary": "All four items of backlog#668 are met. The only findings are minor, so nothing blocks the PR, but it still needs a test on real hardware."
+ },
+ "request_id": "server-9159-issue-7854112215",
+ "seconds": 103.34101686100001,
+ "credits": 71.9305
+}
