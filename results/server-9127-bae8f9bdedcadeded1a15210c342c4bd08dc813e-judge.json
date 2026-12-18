@@ -6,42 +6,51 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "MusicBrainz is a built-in provider that can't be disabled (manifest allow_disable false), so it is missing only during startup or after a failed load. When it is missing, the recordings without names stay as they are, and the result is the same as before this PR: an expected title still refuses the match, and the naming by sound alone skips recordings without names. It is a real but rare gap against the description's 'nothing is stored' claim.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "MusicBrainz is a builtin provider that can't be disabled (`allow_disable: false`), so it's missing only briefly while it reloads. In that case the response stays as AcoustID sent it, which is exactly how this path worked before the PR. Recordings without names also can't be witnesses in `_confirms_track`, so the PR doesn't add a way to pick a wrong match.",
     "file": "music_assistant/providers/acoustid_lookup/provider.py",
     "line": 812
    },
    {
     "ids": [
-     "B2",
-     "B3",
-     "C1"
+     "A2",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers _complete_nameless_recordings, _nameless_recording_ids, _acoustid_recording_names and _with_recording_names have multi-line docstrings with parameter lists. The guidelines flag this as minor; the rest of the file uses the same style.",
+    "reason": "The private `_complete_nameless_recordings` has a multi-line docstring with a parameter list and a pointer to internals. The guidelines treat this as a minor style point.",
     "file": "music_assistant/providers/acoustid_lookup/provider.py",
     "line": 800
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private module helpers have multi-line docstrings with parameter lists. This is a minor style point under the guidelines.",
+    "file": "music_assistant/providers/acoustid_lookup/provider.py",
+    "line": 1355
    }
   ],
   "spec": [
    {
-    "requirement": "Server: a recognised file gets its artist and title, not only its ids (#9105); this PR extends it to AcoustID matches that come back without names.",
-    "status": "met",
-    "evidence": "music_assistant/providers/acoustid_lookup/provider.py:531"
-   },
-   {
-    "requirement": "Server: these files go first in the nightly analysis (#9104).",
+    "requirement": "Server: a recognised file gets its artist and title, not only its ids (server#9105).",
     "status": "not-applicable",
-    "evidence": "Delivered in #9104; this PR doesn't touch it."
+    "evidence": "Delivered by server#9105. This PR is a follow-up that also names recordings AcoustID returns without names (music_assistant/providers/acoustid_lookup/provider.py:531)."
    },
    {
-    "requirement": "The provider refuses a match when the recording title disagrees with the track's title (maintainer comment), which stays unchanged.",
+    "requirement": "Server: these files go first in the nightly analysis (server#9104).",
+    "status": "not-applicable",
+    "evidence": "Delivered by server#9104. This PR doesn't touch it."
+   },
+   {
+    "requirement": "Don't accept a match when recordings for the same AcoustID disagree on title or artist (maintainer comment).",
     "status": "met",
-    "evidence": "music_assistant/providers/acoustid_lookup/provider.py:1294"
+    "evidence": "music_assistant/providers/acoustid_lookup/provider.py:1337: names filled in from MusicBrainz still go through the check that all recordings agree on one title and one artist credit."
    }
   ],
   "human_points": [],
@@ -51,7 +60,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! Sometimes AcoustID recognises a file but sends back only the recording's ID, with no title or artist. For a local file without a known artist, this PR now gets those recordings' title, artists and length from MusicBrainz, at most five per file, and then applies the existing naming rules. If MusicBrainz can't answer for the moment, the file is tried again on the next nightly run, and files that have an artist go the same way as before. The tests cover the new paths well.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! Sometimes AcoustID recognises a file but sends back only the recording's ID, with no title or artist. For a local file without a known artist, this PR now gets the title, artists and length of those recordings from MusicBrainz, at most five per file. It then applies the existing naming rules, so all recordings must still agree. If MusicBrainz can't answer for the moment, nothing is stored and the next nightly run tries again. Files that have an artist work as before, and the tests cover the new paths.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -61,13 +70,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "A follow-up of backlog#616: AcoustID matches that come back without a title or artist get their names from MusicBrainz, so local files without tags still get named.",
+    "covers": "Follow-up of backlog#616: local files that AcoustID matches to recordings without names now get their title and artists from MusicBrainz.",
     "draft": null
    }
   },
-  "summary": "No problems found: the only real points are minor (a rare case when MusicBrainz isn't loaded, and multi-line docstrings on private helpers). The spec is met."
+  "summary": "No problems found. The one critical claim is rejected because MusicBrainz is builtin and can't be disabled, and the docstring points are minor. It looks good for a maintainer to take over."
  },
- "request_id": "server-9127-issue-7835280846",
- "seconds": 62.11149592500004,
- "credits": 36.65888
+ "request_id": "server-9127-issue-7835492429",
+ "seconds": 48.19852211,
+ "credits": 34.63388
 }
