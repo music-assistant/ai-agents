@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5c22579c23d17dafa788bad15950492f1d0bfd75",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 463,
+   "explanation": "The signal path places the loudness stage before the first Safety Limiter or Compressor. The editor lets users move filters, so a loudness filter moved elsewhere, for example after the limiter, appears in the wrong spot in the stream details.",
+   "fix": "Have the server report where loudness sits in the chain, or say in the comment that the position shown is only approximate."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "formatNumber moved to helpers with the same signature, and useAudioProcessingDetails, its only earlier caller, now imports it from there.",
+   "file": "src/helpers/audioProcessing.ts",
+   "line": 410
+  },
+  {
+   "fact": "Adding LoudnessFilter to the DSPFilter union doesn't break other code. addFilter has a default branch, areDspFilterEqual gains a loudness case, and DSPPipeline gets its label from settings.dsp.types.loudness and its icon from the filterIcons map, both added here.",
+   "file": "src/helpers/audioProcessing.ts",
+   "line": 274
+  },
+  {
+   "fact": "hasDSPConfiguration and hasActiveDSPTransform only become true more often, when loudness plays. Their only callers are shouldShowDSPState and the bit-perfect check, and that is correct for both because loudness changes the audio.",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 1048
+  }
+ ],
+ "unread": [],
+ "summary": "The Loudness filter is added cleanly: at most one per list, inserted before the limiter or compressor, and the server-filled reference volume is matched with the pending save. One minor point: the signal path guesses where loudness sits, so a moved filter can show in the wrong spot.",
+ "request_id": "frontend-3670-issue-7844248839",
+ "seconds": 82.647326061,
+ "credits": 50.9589
+}
