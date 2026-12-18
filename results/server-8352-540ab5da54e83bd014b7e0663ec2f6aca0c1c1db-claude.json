@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "540ab5da54e83bd014b7e0663ec2f6aca0c1c1db",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new realtime_pcm_pacer parameters (pace, start_time, catchup) have defaults that keep the old behaviour. The existing caller passes none of them, and the added `expected_elapsed > 0` guard skips only waits that could never happen, because elapsed time is never negative.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5616
+  },
+  {
+   "fact": "dsp_stage defaults to False in select_flow_pcm_format and _pick_pcm_bit_depth. The AirPlay and Sendspin providers call without it, so their PCM format choice does not change.",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 2022
+  },
+  {
+   "fact": "on_player_dsp_change skips the handover when after_group_change is set, so the group-change caller still restarts as before.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 298
+  },
+  {
+   "fact": "Nothing in the server subscribes to PLAYER_DSP_CONFIG_UPDATED, so sending it before the change is applied affects only clients, which now get the stored config last.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 315
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The README gap from the earlier review is fixed at README line 188, and the shared-code changes keep their old defaults for existing callers. No schema bump is needed: no API commands or DB migrations were added. As before, test on a real player that fetches its stream over HTTP before merge.",
+ "request_id": "server-8352-issue-7841270598",
+ "seconds": 131.154157384,
+ "credits": 94.6661
+}
