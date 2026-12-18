@@ -1,0 +1,114 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0996e401fee76576c3621a6b6ff9eee3bf85fa37",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B5",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers `_preset_config` and `_prepare_loudness` have multi-line docstrings with parameter lists, which the review guidelines count as a minor style point.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 319
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private `_read_pipeline_config` docstring grew a parameter list. This is a minor style point.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2401
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A volume that becomes None calls `_forget`, but `bass_db` adds the player back to `_followed` the next time an output plan is read, at the next stream start. Loudness only stops following until then, and a playing player rarely reports no volume. Nothing breaks.",
+    "file": "music_assistant/controllers/streams/dsp_loudness.py",
+    "line": 101
+   },
+   {
+    "ids": [
+     "B2",
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Re-reading the plan after the handover can only show a newer plan if a second change arrives during the await and that later handover then fails. A failed save restarts the stream, and a failed loudness step clears `_bass`. The effect is a rare, temporary mismatch in the displayed playback details, not in playback.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5873
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The Sendspin README still says a session that started with the long buffer restarts for a DSP change. `_hand_over_dsp` now hands over with `heard_late` even with the long buffer, and `_create_member_ffmpeg` gives members that play loudness a FilterHandover. The repo standards count a README that a change makes wrong or incomplete as a problem.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2297
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Clients on released models cannot parse a `loudness` filter in the playback details, which would break the Home Assistant client. Report the boost outside `filters`, or make the models filter union tolerant.",
+    "raised_by": [
+     "issue-7801570358"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Is it intended that switching loudness on makes everything 8 dB quieter with no boost at the switch-on volume?",
+    "raised_by": [
+     "issue-7801574940"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7820731965"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This adds a DSP Loudness filter. It boosts the bass as the player's volume drops below a reference volume and hands each new boost over to playing streams without a restart, including on Sendspin members with the long buffer. The boost is reported in `loudness_bass_db`, outside the filter list, so older clients keep working. The design is careful and well tested. One documentation gap remains.\n\n**Requested changes**\n\n1. [PROBLEM] The Sendspin README (`music_assistant/providers/sendspin/README.md`, around line 232) still says a session that started with the long buffer restarts for a DSP change. With this PR, `_hand_over_dsp` (`music_assistant/providers/sendspin/playback.py:2297`) hands loudness volume steps over even with the long buffer, and members that play loudness get a switchable filter process. Please document this exception next to the existing buffer rules.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2297,
+    "body": "[PROBLEM] With the long buffer, loudness steps are now handed over instead of restarting. The Sendspin README (around line 232) still says a session that started with the long buffer restarts for a DSP change. Please add the loudness exception there.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The loudness filter looks solid. One problem remains: the Sendspin README doesn't describe the new loudness handover with the long buffer."
+ },
+ "request_id": "server-8355-issue-7838648288",
+ "seconds": 148.05699364899993,
+ "credits": 65.99184
+}
