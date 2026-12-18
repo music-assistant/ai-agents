@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "57d107dc0d149f962af0db2c0db066d38b621ef0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3253,
+   "explanation": "`_localized_search_fallback` now strips an `artist_ids` kwarg, but neither caller (base.py:755, genres.py:388) passes one and no `library_items` takes it. This filter is unrelated churn with no effect.",
+   "fix": "Drop the `fallback_kwargs` filter and forward `call_kwargs` as before."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Library `search()` no longer passes `collapse_collections=False` explicitly, but `library_items` already defaults to False, so library search results are unchanged.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 695
+  },
+  {
+   "fact": "Removing `artist_ids` in the localized fallback is safe: neither caller of `_localized_search_fallback` passes it.",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 388
+  },
+  {
+   "fact": "Filesystem search now goes through `library_items`/`in_library_only=True` instead of an unfiltered query. This is safe because the provider always writes its mappings with `in_library=True`, so no local items get dropped.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1140
+  },
+  {
+   "fact": "The albums/tracks \" - \" refactor no longer sets the join flag after adding the artist join. That flag is only read again in the artist-append branch, which is guarded by `search`, and `search` is set to None after the split.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 341
+  },
+  {
+   "fact": "Global library search now routes every media type through `search_library_items`. Genres have no provider mappings, so their fuzzy pass finds nothing, while their exact path and localized fallback still run through `genres.library_items` as before.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1052
+  },
+  {
+   "fact": "The `IN :search_item_ids` list binding is supported because the database helper expands list and tuple parameters.",
+   "file": "music_assistant/helpers/database.py",
+   "line": 146
+  }
+ ],
+ "unread": [],
+ "summary": "The fuzzy and number-word library search holds up: candidates are ranked, filtered and capped, scoring runs off the event loop, \"artist - title\" queries resolve the artist first, and the earlier points stay fixed. The only finding is a small optional cleanup of an unneeded `artist_ids` filter in the localized fallback.",
+ "request_id": "server-8874-push-57d107dc0d14",
+ "seconds": 283.04148657100006,
+ "credits": 136.03378
+}
