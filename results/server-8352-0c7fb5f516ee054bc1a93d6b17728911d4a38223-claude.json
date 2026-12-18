@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0c7fb5f516ee054bc1a93d6b17728911d4a38223",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `realtime_pcm_pacer` parameters have defaults that keep the old behaviour. The only existing caller passes just `initial_burst_s`, so `pace` is 1.0 and the start time is still now. The added `expected_elapsed > 0` check changes nothing for it, because `actual_elapsed` is never negative when the start time is now.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5642
+  },
+  {
+   "fact": "A group change calls `on_player_dsp_change` with `after_group_change=True`, which skips the new handover and restarts playback as before.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 300
+  },
+  {
+   "fact": "The follow-up after a restart checks `dsp_read_since` before it calls `on_player_dsp_change`. A stream that already read the change is not handed over again or restarted.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 334
+  },
+  {
+   "fact": "`hand_over_dsp` returns False when no stream handler answers or when any handler fails. The caller then falls back to the old restart path, so a player without a stage stream restarts as before.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 158
+  },
+  {
+   "fact": "Radio stations are marked realtime, so a radio stream passes `stage_pacing=None` and keeps ffmpeg's readrate pacing. This matches the README and the author's answer in the conversation.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4372
+  },
+  {
+   "fact": "`dsp_param_count` is taken right after the user's DSP filters, before the channel pan and the crossover are added. Splitting `filter_params` at it leaves those output filters in the final process. Providers that build their own plans never read the field, which defaults to 0.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1498
+  },
+  {
+   "fact": "The crossfade path calls `select_pcm_format` without `dsp_stage`. It passes `crossfade_enabled=True`, which already selects float, so the new default makes no difference there.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2495
+  }
+ ],
+ "unread": [],
+ "summary": "No new problems found. The README gap raised in the first review is fixed, and the radio pacing question has a correct answer in the conversation: a radio stream is realtime and keeps ffmpeg's readrate. A test on a real HTTP player is still advised before merge.",
+ "request_id": "server-8352-issue-7843909270",
+ "seconds": 210.42257291599998,
+ "credits": 131.6937
+}
