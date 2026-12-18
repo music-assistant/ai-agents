@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b90527742fadefdee0934453d046d2b805025f10",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1154,
+   "explanation": "If a member joins while its DSP is mid-change, `_hand_over_dsp` has already returned True before the promotion's background handover runs. If that later handover fails, the member keeps playing the old chain with no restart, and the user's save looks applied when it isn't. This needs a new chain that can't catch up, so it is rare.",
+   "fix": "When the join handover returns False, restart the member's pipeline with its current config instead of only logging it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only change to shared code is the new `FilterHandover.readexactly` method, built on the existing `read`. No existing signature, default or branch changes, so no other caller is affected.",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 173
+  },
+  {
+   "fact": "The Sendspin handler matches the existing `add_live_dsp_handler` contract: None when no member plays the config, otherwise whether every member took it. `hand_over_dsp` drops the None results before it combines them.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1103
+  }
+ ],
+ "unread": [],
+ "summary": "Sendspin now switches one member's DSP chain live without restarting the group, and I read the whole diff and the touched code paths. One minor point: if a member joins during a DSP change and the follow-up switch fails, that member silently keeps its old chain. No schema numbers change and none need to.",
+ "request_id": "server-8353-issue-7838647501",
+ "seconds": 89.986570792,
+ "credits": 58.9915
+}
