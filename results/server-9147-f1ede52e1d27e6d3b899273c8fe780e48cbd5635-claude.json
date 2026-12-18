@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f1ede52e1d27e6d3b899273c8fe780e48cbd5635",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1970,
+   "explanation": "The private helper `_without_album_folder_playlists` has a multi-line docstring with a parameter list. The team's review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to one line, e.g. \"Drop playlists that sit next to tracks in a non-top folder.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change sits entirely under music_assistant/providers/filesystem_local plus strings and translations, so no shared code changes. The new filter only runs for music when both playlist sync and the ignore option are on.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 804
+  },
+  {
+   "fact": "Playlists that Music Assistant creates go to the top folder as `<name>.m3u`, which the new filter always keeps.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1461
+  },
+  {
+   "fact": "Track files still land in cur_filenames when track sync is off, because `_is_imported_file` returns False and the classifier records them as present. Album folders are therefore still detected in that case.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1791
+  }
+ ],
+ "unread": [],
+ "summary": "The album-folder playlist filter is correct, now runs in a thread, and is covered by focused tests. One optional docstring-style point remains; no schema bump is needed.",
+ "request_id": "server-9147-issue-7847423358",
+ "seconds": 41.56394459500001,
+ "credits": 26.63758
+}
