@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "596295b9cf9add85e335e1573581e0f9eab43119",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Tests and the release image now read the base image version from the Dockerfile, which pins 1.7.4. That matches the RC pin that 2.11.0 shipped on, so the stable line keeps its base image even though the stale 1.6.3 stable pin is gone.",
+   "file": "Dockerfile",
+   "line": 4
+  },
+  {
+   "fact": "Nothing in the repository still refers to the removed BASE_IMAGE_VERSION_* pins or the base_image_version workflow inputs. test.yml now sets the output from the Dockerfile.",
+   "file": ".github/workflows/test.yml",
+   "line": 86
+  },
+  {
+   "fact": "build_concat_filelist has one caller. The new inpoint parameter defaults to 0, so the old output only gains an ignore_chapters line per part. A part with no duration still falls back to -ss over the whole stream.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1224
+  },
+  {
+   "fact": "The default PlayerProtocol.refresh_volume does nothing. Only the AirPlay native start path calls it, inside a 1-second timeout, so protocols that don't override it behave as before.",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 1423
+  },
+  {
+   "fact": "_leaving_native returns every native member when the leader's own protocol needs its own stream. Leaders like HEOS therefore still move all of them, and only leaders whose native grouping works beside the protocol (such as Sonos) change behavior. The changed tests document that intended change.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1335
+  },
+  {
+   "fact": "track_versions_conflict wraps the existing private _track_versions_conflict check that compare_track already uses. Track merging now applies the same version rule as matching does.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 806
+  }
+ ],
+ "unread": [],
+ "summary": "This backport of the 2.11.1 fixes to stable is consistent and comes with tests. Both DB_SCHEMA_VERSION constants are unchanged and no migration is added, so no bump is needed; I found nothing that needs fixing.",
+ "request_id": "server-9059-push-596295b9cf9a",
+ "seconds": 147.106407117,
+ "credits": 129.07684
+}
