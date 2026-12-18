@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "db8d3e92d6b3d94e0e96acfc5ad5eb73326889f9",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 88,
+   "explanation": "For a sync group, `Player.resolve_output_protocol()` returns the group's own protocol, whereas the stream path also calls `protocol.resolve_output_protocol()` to obtain the leader. The follow-up therefore checks the group's DSP read timestamp instead of the leader's and restarts playback unnecessarily."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1385,
+   "explanation": "Snapcast builds its output plans without queue or session IDs, and live audio sources use a playback session separate from the queue session. Neither path records its DSP read here, so a second save during startup triggers another restart even when the new stream already applied it."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 320,
+   "explanation": "A pending follow-up is tied only to the player, not the playback it was scheduled for. If the user stops the queue and switches to a TV input or Connect session during the wait, the follow-up calls `on_player_dsp_change` on that unrelated source and stops and starts it; discard pending changes when the original playback is replaced."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 310,
+   "explanation": "Every deferred save gets a fresh full retry budget, regardless of how long the restart has already been waiting. A save 29 seconds after a restart can therefore keep retrying until 59 seconds after it; use an absolute deadline based on the original restart."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 299,
+   "explanation": "The new private method has a multiline docstring with a parameter list; shorten it to a single line following the review guidelines."
+  }
+ ],
+ "request_id": "server-8351-issue-7838646387",
+ "seconds": 36.06592751000001,
+ "credits": 178.14016
+}
