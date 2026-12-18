@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "67baf27dd37c461fd8f3e189e0c34d7f4a645d84",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/README.md",
+   "line": 20,
+   "explanation": "The new Library Search section says that ambiguous spoken-number phrases get a second, alternate grouping pass after the first fuzzy pass misses. No such pass exists: `search_library_items` builds candidate terms once from `number_search_variants` and scores them once. The README describes behaviour the code doesn't have.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR; the README describes the design as it is now.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 332,
+   "explanation": "Scale words pad the group with zeros and then append the next group's digits, so \"one thousand two hundred three\" becomes \"1000203\" and \"two thousand seventeen\" becomes \"200017\". A spoken title like that can never match its digit form (\"2017\"), and the test at tests/controllers/music/test_search_matching.py:200 asserts the wrong value instead of catching it.",
+   "principle": "Fix the problem at its root and don't hide wrong behaviour behind tests written to pass against it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3222,
+   "explanation": "`_localized_search_fallback` now strips an `artist_ids` kwarg, but no caller passes one. This is dead code and unrelated to fuzzy search.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated changes to their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 295,
+   "explanation": "The \"artist - title\" branch of `library_items` is restructured here and in tracks.py (which also gains a stray blank line), but the behaviour doesn't change. The new search path doesn't need this.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated refactors to their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "server-8874-push-67baf27dd37c",
+ "seconds": 426.59921845900004,
+ "credits": 188.43248
+}
