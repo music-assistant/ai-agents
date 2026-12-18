@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bdfa60ba73d427ae366c4aaabd2e384aad6fed99",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 126,
+   "explanation": "The WebRtcClient used to be pulled from Koin only when a peer connection was created, so it was built on the first WebRTC connection. Now it is built along with the ServiceClient, so the native WebRTC engine (AndroidModule.kt:50, IosModule.kt:54) starts at app launch even for direct connections. Reading the code can't tell whether that adds real startup cost.",
+   "fix": "Pass a provider such as `() -> WebRtcClient`, or a `Lazy<WebRtcClient>`, so the engine is still built only on the first WebRTC connection."
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/WebRTCConnectionManager.kt",
+   "line": 57,
+   "explanation": "The usage example in the KDoc still shows the old two-argument constructor `WebRTCConnectionManager(signalingClient, scope)`.",
+   "fix": "Update it to `WebRTCConnectionManager(webRtcClient, signalingClient, scope)`."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/SortConfig.kt",
+   "line": 9,
+   "explanation": "These comments describe the move rather than the current code. The same goes for the ones in MediaTypeStringResource.kt and ArtworkRequest.kt, and the comment left on `Request.Metadata`.",
+   "fix": "Drop them, or cut each to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The default `sharedModule` constructor gets every new KtorServiceClient dependency from Koin. The platform modules bind WebRtcClient and HttpClientFactory, and webrtcModule binds the `webrtcHttpClient`; initKoin loads all of them.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/initKoin.kt",
+   "line": 30
+  },
+  {
+   "fact": "`Request.Playlist.create`, `Metadata.getTrackLyrics`, `Library.markPlayed` and `markUnplayed` are now extensions with the same call shape. Every caller imports them: ActionsViewModel, LibraryListViewModel, MediaItemRepository and PlaylistTargetTest.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/RequestClientExtensions.kt",
+   "line": 23
+  },
+  {
+   "fact": "The test harnesses that override the service client pass a lambda matching the new `Scope.(\u2026)` receiver type, so they still compile.",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/imageloader/ArtworkAndroidTestSupport.kt",
+   "line": 72
+  },
+  {
+   "fact": "`savedTokenForServer` returns the same token that `savedLogin(it)?.token` returned before, so the client's token lookup is unchanged.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 160
+  }
+ ],
+ "unread": [],
+ "summary": "The move into `:client` is clean: callers, dependency wiring, the iOS framework export and the moved iOS tests all line up, and the unrelated free-team Siri change has been removed. Only small points remain, and testing on a real iPhone is still to be done.",
+ "request_id": "mobile-app-1565-push-bdfa60ba73d4",
+ "seconds": 96.428638136,
+ "credits": 82.40062
+}
