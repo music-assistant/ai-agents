@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This is a module-level test helper, and it follows the file's own pattern: `_queues` and `_players` also sit above the tests with multi-line `:param:` docstrings. Nothing goes wrong in use.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helper `_detectors` has a multi-line docstring with a parameter list and sits above the public tests. The team guidelines flag this as minor. The file's other helpers (`_queues`, `_players`) follow the same pattern, so it matches local style and doesn't need a requested change.",
     "file": "tests/controllers/player_queues/test_distinct_queue_ids.py",
     "line": 67
    }
@@ -19,22 +19,22 @@
    {
     "requirement": "Server: random queue ids inside, the link to the player is stored",
     "status": "not-applicable",
-    "evidence": "Already ticked in backlog#668; this PR only changes the opt-in test mode and docs."
+    "evidence": "Already ticked on backlog#668; this PR changes only the test mode, tests/distinct_queue_ids.py"
    },
    {
     "requirement": "Server: a saved queue and its settings move once to the queue's own id",
     "status": "not-applicable",
-    "evidence": "Already ticked in backlog#668; no server code changes here."
+    "evidence": "Already ticked on backlog#668; this PR doesn't touch migration"
    },
    {
     "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for",
     "status": "not-applicable",
-    "evidence": "The PR is part of the series and covers only the test tooling that finds missed translations (tests/distinct_queue_ids.py:215); the server changes are in #9091 and #9100."
+    "evidence": "The PR is only part of #668. It makes the test mode fail when server code looks up a queue by a player id (tests/distinct_queue_ids.py:215-221) and leaves server code unchanged; #9091 and #9100 carry the server side"
    },
    {
     "requirement": "Server: a test that no internal id leaves the server",
     "status": "not-applicable",
-    "evidence": "Already ticked; this PR makes the related check stricter (tests/distinct_queue_ids.py:215-221) and tests it (tests/controllers/player_queues/test_distinct_queue_ids.py:292-339)."
+    "evidence": "Already ticked on backlog#668; this PR tightens the opt-in --distinct-queue-ids mode, covered by tests/controllers/player_queues/test_distinct_queue_ids.py:292-339"
    }
   ],
   "human_points": [],
@@ -44,7 +44,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! Until now, the `--distinct-queue-ids` test mode only listed queue lookups by a player id in its end-of-run summary. With this PR, a test fails when server code makes such a lookup. A lookup for a call made by a test is still only counted, and the summary stays. The README and option help text describe the new behaviour. Only tests and docs change, the mode is opt-in, and new tests cover the failing, counted and clean cases.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! In the opt-in `--distinct-queue-ids` test mode, a queue lookup by a player id from server code now fails its test. Before, it was only listed in the summary at the end of the run. A lookup for a call made by a test is still only counted, and the summary stays. The README and the option help text describe the new behaviour. New tests cover the failing case, the counted case and the clean case. Server code doesn't change, and CI doesn't run this mode.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -54,13 +54,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of backlog#668 (queues get their own id): makes the distinct-queue-ids test mode fail on a queue lookup by a player id from server code, so missed id translations are caught.",
+    "covers": "Part of backlog#668: the --distinct-queue-ids test mode now fails a test when server code looks up a queue by a player id. This helps catch places that skip the queue id translation.",
     "draft": null
    }
   },
-  "summary": "This PR changes only tests and docs. It makes the opt-in distinct-queue-ids mode fail a test on a queue lookup by a player id from server code. The single finding was a style nit, and I rejected it."
+  "summary": "A tests-and-docs-only change that makes the distinct queue id test mode fail on server-code lookups by a player id. The only finding is a minor docstring and ordering point, so no changes are requested."
  },
- "request_id": "server-9119-issue-7826642188",
- "seconds": 34.545727072000005,
- "credits": 22.87744
+ "request_id": "server-9119-issue-7827623837",
+ "seconds": 25.383308315999997,
+ "credits": 21.68744
 }
