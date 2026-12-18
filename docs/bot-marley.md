@@ -144,7 +144,8 @@ sequenceDiagram
   demand from users other than the author, overlap with what Music Assistant
   already has, a narrow audience (one country or region included), a brittle
   integration, and fit with what Music Assistant is for. When the signals
-  point to the catalog, the bot posts one comment instead of its review and
+  point to the catalog, the bot posts one comment instead of its review,
+  saying the team doesn't take new providers without clear demand, and
   holds the review. The dashboard shows `placement: community catalog?`. A
   maintainer's `@Bot-MArley review` after that comment lifts the hold for
   good. The rules are in the [judge's prompt](../.github/prompts/judge.md#placement).
