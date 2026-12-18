@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8e7ddbaa902076049038fbd7e19b29b8c487abd2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2143,
+   "explanation": "A ranged request or probe for the running play falls back to another start only when no file matches the exact key. Once the repeat's GET from byte 0 creates its file (start 0), a later Range request for the play from 30 s (for example a reconnect after a dropped connection) gets the repeat's file at the wrong byte offset. A HEAD probe sent ahead for the repeat gets the running play's shorter length, then its GET gets the full length. Whether players send these requests in that order can't be settled by reading the code.",
+   "fix": "Put the start in the file URL, as the HLS parts now do with `?start=`, so each request names its own file."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 3604,
+   "explanation": "Outside flow mode, Sendspin still bases its track progress on `streamdetails.seek_position`. With repeat one after a seek or resume, it drops to the repeat's 0 while the earlier play is still running, which is the bug this PR fixes for the queue and Sonos. This is not a regression.",
+   "fix": "Use `mass.player_queues.current_play_start(queue_id)` here as Sonos now does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`any_start` defaults to False, so every other `KeptStreams.get` caller (HLS, live HLS, the source-length wait) keeps the old lookup. Only `_serve_file` passes it.",
+   "file": "music_assistant/controllers/streams/kept_streams.py",
+   "line": 60
+  },
+  {
+   "fact": "`declared_frames` still falls back to `streamdetails.seek_position` when no start is passed, so the delivery caller that passes none keeps its old behavior.",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 454
+  },
+  {
+   "fact": "`keep_play_start` does nothing unless the item being loaded is the queue's current item and its start changes, so loading any other next item behaves as before.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 152
+  },
+  {
+   "fact": "`current_play_start` returns `streamdetails.seek_position` when no running play is kept for this session and item, which matches the old offset everywhere it replaced it.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 137
+  },
+  {
+   "fact": "A play without a start query gets start 0 for its HLS parts. Every stream that starts past 0 adds `?start=` to its parts in its own playlist, so those parts find their stream by that key.",
+   "file": "music_assistant/controllers/streams/hls_stream.py",
+   "line": 345
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is sound, well tested and documented in both READMEs, and it needs no schema bump. Two minor points: a file of the running play can be mixed up with the repeat's once the repeat's file exists, and Sendspin still reads the start from the shared stream details.",
+ "request_id": "server-9118-issue-7826302844",
+ "seconds": 156.160081498,
+ "credits": 68.46274
+}
