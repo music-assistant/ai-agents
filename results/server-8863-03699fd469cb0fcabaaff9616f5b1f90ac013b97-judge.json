@@ -6,34 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Nothing uses the client yet, and the repo already has many module-local exceptions converted at the boundary (e.g. auth_providers.py converts to AuthenticationFailed at line 135). The future provider can do the same, so nothing goes wrong in practice.",
+    "reason": "OIDCError is a low-level helper error, the same pattern as SupervisorError and OAuthProtocolError elsewhere. Nothing uses it yet, and the coming oidc provider can convert it to AuthenticationFailed in one place. The setup flow will also use it for discovery checks, where a sign-in error type wouldn't fit.",
     "file": "music_assistant/helpers/oidc.py",
     "line": 47
-   },
-   {
-    "ids": [
-     "A2",
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helpers _check_metadata, _select_signing_key and _token_hash_matches have multi-line docstrings with :param: lists, which the team's docstring style flags as minor.",
-    "file": "music_assistant/helpers/oidc.py",
-    "line": 375
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "backlog#189 puts the client in the provider's client.py, but here it is a shared helper with one future consumer. It is a placement choice that can move when the provider lands.",
-    "file": "music_assistant/helpers/oidc.py",
-    "line": 1
    },
    {
     "ids": [
@@ -41,46 +20,67 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "UserInfo is only read when preferred_username is missing (line 185), so the docstring overstates the fallback. The effect is limited to missing optional profile claims.",
+    "reason": "The authenticate docstring says profile claims the ID token leaves out come from UserInfo, but UserInfo is only read when preferred_username is missing. The PR description states that behaviour, so only the docstring is off.",
     "file": "music_assistant/helpers/oidc.py",
     "line": 185
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_check_metadata, _select_signing_key and _token_hash_matches have multi-line docstrings with :param: lists, and _select_signing_key's docstring describes internals. The guidelines treat this as minor.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 375
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The backlog plan puts the client in the provider's client.py, and only that provider will use it. Where it lives is a small choice that a maintainer can settle when the provider PR lands.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 1
    }
   ],
   "spec": [
    {
     "requirement": "Provider files: __init__.py, client.py, setup_flow.py, presets.py, constants.py, strings.json, icon.svg",
     "status": "not-applicable",
-    "evidence": "The PR covers only the protocol client. The provider comes in a later PR."
+    "evidence": "The PR description says this is the first piece of the split; the provider comes in a later PR."
    },
    {
-    "requirement": "Setup flow: presets, issuer discovery checks, client, claims, provisioning, Google https External URL, reconfigure keeps secret",
+    "requirement": "Setup flow: preset, issuer with discovery checks, client, claims, provisioning; Google preset needs https External URL; reconfigure keeps stored secret",
     "status": "not-applicable",
-    "evidence": "Out of scope per the PR description (no provider or setup flow yet)."
+    "evidence": "The setup flow belongs to the later provider PR. The discovery checks it will use are in music_assistant/helpers/oidc.py:375"
    },
    {
     "requirement": "Login: PKCE, nonce and state, token endpoint auth methods, every ID token check, JWKS cache with key rotation, userinfo fallback",
     "status": "met",
-    "evidence": "music_assistant/helpers/oidc.py:129-185, 197-215, 238-334; tests/helpers/test_oidc.py:229-478"
+    "evidence": "music_assistant/helpers/oidc.py:130-185, 201-219, 242-330; tests/helpers/test_oidc.py:229-500"
    },
    {
-    "requirement": "Login: RFC 9207 iss check on the callback",
+    "requirement": "Login: RFC 9207 iss check on the authorization response",
     "status": "not-applicable",
-    "evidence": "Callback handling belongs to the provider, which this PR leaves for later."
+    "evidence": "The authorization response is read by the provider's callback, which comes in a later PR."
    },
    {
-    "requirement": "Test sign-in step with link to my account (SetupFlowContext.owner_user_id)",
+    "requirement": "Test sign-in step with 'link to my account' (SetupFlowContext.owner_user_id)",
     "status": "not-applicable",
-    "evidence": "Part of the provider's setup flow, which is not in this PR."
+    "evidence": "Part of the later provider PR."
    },
    {
     "requirement": "Tests against a fake identity provider on a pytest-aiohttp test server",
     "status": "met",
-    "evidence": "tests/helpers/test_oidc.py:159"
+    "evidence": "tests/helpers/test_oidc.py:41 (IdentityProvider served with AiohttpServer)"
    },
    {
     "requirement": "DEVELOPMENT.md notes for auth providers",
     "status": "not-applicable",
-    "evidence": "The provider is not in this PR."
+    "evidence": "Part of the later provider PR."
    }
   ],
   "human_points": [],
@@ -90,7 +90,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @ashtonian! This adds a standalone OpenID Connect client for the authorization code flow in `music_assistant/helpers/oidc.py`. It covers discovery checks, PKCE, nonce and state, confidential and public client authentication, full ID token verification with a rate-limited JWKS refresh, and a UserInfo fallback, along with tests against a fake HTTPS identity provider. It's a well-scoped first piece of backlog#189. Nothing uses it yet, so no existing behaviour changes.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @ashtonian! This looks good. The OpenID Connect client is a well-tested first step towards backlog#189, and keeping it separate from the sign-in provider makes this PR easy to review.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -100,17 +100,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "existing",
-    "items": [
-     189
-    ],
-    "covers": "The OIDC protocol client for backlog#189: discovery checks, PKCE, nonce and state, token auth methods, ID token checks, JWKS rotation, UserInfo fallback, and tests. The provider, setup flow and docs come later.",
+    "covers": "Adds the OIDC client for backlog#189 (PKCE, nonce and state, ID token verification, JWKS cache, UserInfo fallback) with fake-IdP tests; the provider, setup flow and docs follow later.",
     "draft": null
    }
   },
-  "summary": "A well-scoped OIDC protocol client for backlog#189 with good tests. All findings are minor or downgraded, and no changes are requested."
+  "summary": "No changes are requested: four findings stay as minor points. The PR meets the parts of backlog#189 it covers, and later PRs will deliver the rest."
  },
- "request_id": "server-8863-push-03699fd469cb",
- "seconds": 51.38759101300002,
- "credits": 28.2676
+ "request_id": "server-8863-refresh-03699fd469cb-2612182044",
+ "seconds": 83.076726776,
+ "credits": 41.48706
 }
