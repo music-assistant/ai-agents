@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1267d0bb509e668493d86137c64fe245b3cb08e9",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "build_concat_filelist has a single production caller, get_multi_file_stream, and the new inpoint parameter defaults to 0. The ignore_chapters option it now adds is ignored by demuxers other than MP4.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1224
+  },
+  {
+   "fact": "When the first part has no duration, get_parts_from_position returns all parts with the full position. inpoint stays 0 and the -ss fallback still applies, so seeking without part durations keeps working.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 281
+  },
+  {
+   "fact": "The new PlayerProtocol.refresh_volume is a no-op by default. Only the LinkPlay shell overrides it, so the AirPlay session start for any other protocol behaves as before.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1473
+  },
+  {
+   "fact": "Every built-in provider manifest is registered with ProviderTier.CORE before the catalog starts. _remove_shipped therefore only removes installed community copies whose domain the server now ships. loader.stop leaves a non-community manifest alone.",
+   "file": "music_assistant/mass.py",
+   "line": 1889
+  },
+  {
+   "fact": "_translate_adds and _migrate_stranded are private to the grouping planner and only called from inside it. Their changed behavior is covered by the updated plan, translation and scenario tests.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 988
+  },
+  {
+   "fact": "track_versions_conflict is a new public wrapper around the existing private helper and adds only one extra skip condition, in merge_recording_duplicates.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 983
+  },
+  {
+   "fact": "ATTR_VOLUME_TARGET is always written as a (level, monotonic time) tuple, which commanded_start_volume unpacks.",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 404
+  }
+ ],
+ "unread": [],
+ "summary": "This backport of the 2.11.1 fixes to stable matches the listed upstream commits and comes with tests. I found no new problems. Both schema versions stay at 9 and 6, and no migration is added, so no bump is needed. Stable's tests now use the 1.7.4 base image that the Dockerfile pins.",
+ "request_id": "server-9059-push-1267d0bb509e",
+ "seconds": 215.78763206399998,
+ "credits": 163.65276
+}
