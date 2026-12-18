@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "aa0f6a67e657f3a9e37e11682f64ff56a370ec97",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 1737,
+   "explanation": "The new category `image` goes into a 7-day cache entry that keeps the old `global_session_v1` checksum. Existing installs will keep serving the cached folders without artwork, in both the new Genres & Moods row and Browse, until that entry expires. Bump the checksum (for example `global_session_v2`) so the folders with artwork are fetched right away.",
+   "principle": "Route external-API lookups through MA's cache with a correct per-method cache key and TTL, so cached results match what the code now returns.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072695809"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/spotify/test_recommendations.py",
+   "line": 23,
+   "explanation": "This new file copies the whole `get_data`/`provider` fixture setup from `test_browse.py` and imports that module's private `_make_*` helpers. Its first test also repeats the row-list check that this PR already adds to `test_get_recommendations_and_items` in `test_browse.py`. Put the few new cases (row dispatch, category artwork) in the existing `test_browse.py` instead of keeping a second copy.",
+   "principle": "Add tests to the existing test file once rather than duplicating fixtures and cases in a parallel file; keep PRs minimal.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5585#discussion_r3891197342"
+  }
+ ],
+ "request_id": "server-9124-push-aa0f6a67e657",
+ "seconds": 78.28181248,
+ "credits": 66.43738
+}
