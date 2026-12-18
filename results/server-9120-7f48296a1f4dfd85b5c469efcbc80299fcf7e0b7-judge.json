@@ -6,53 +6,57 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only affects Balanced on tracks of 52 to 59 seconds, which are rare. In that range the single window (45\u201352 s) still ends at least 6 s before the end, which is the same placement Fast already uses. The new test at 58 s pins it on purpose as the single-window fallback.",
+    "file": "music_assistant/providers/sonic_analysis/__init__.py",
+    "line": 164
+   },
+   {
+    "ids": [
+     "B1",
      "C1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Setting analysis_version to 2 makes every stored row stale. The background candidate query (audio_analysis.py:1828-1836) and the start_analysis gate (audio_analysis_provider.py:171) then rerun CLAP on whole libraries. Fast is the default preset (line 335) and its placement is unchanged (the effective_n == 1 path returns the 45 s start as before), so most installs redo heavy work and get the same results.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It's true that the version bump makes every stored row stale. A maintainer already waived this on the PR: the full rerun is intended because more changes that need a full re-scan are coming.",
     "file": "music_assistant/providers/sonic_analysis/__init__.py",
     "line": 300
    },
    {
     "ids": [
-     "B1"
+     "C2"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "Balanced on a 52\u201359 s track does fall back to a single window at 45 s, which matches the old behaviour and is pinned by the new test. Tracks that length are rare, and the window still ends before the track does, so this is not a regression worth blocking on.",
+    "reason": "The docstring doesn't mention the per-preset margins (Balanced uses the middle 70%, Thorough keeps the last 15 s clear). This is a documentation gap only.",
     "file": "music_assistant/providers/sonic_analysis/__init__.py",
-    "line": 162
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The docstring never claims even spacing. It only says it plans deterministic 7 s window starts and gives the effective count, which is still true.",
-    "file": "music_assistant/providers/sonic_analysis/__init__.py",
-    "line": 142
+    "line": 137
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The analysis_version bump forces a full CLAP rerun on every library, including Fast results that don't change; limit it or confirm it is intended.",
+    "raised_by": [
+     "review-4971698520"
+    ],
+    "settled_by": [
+     "review-4971712270"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @chrisuthe! This changes where Sonic Analysis places its CLAP windows. Balanced now samples the middle 70% of the track, and Thorough keeps up to 15 s clear at the end without dropping windows. Fast is unchanged. The placement maths checks out, and the updated tests pin the new offsets and short-track fallbacks. One point is about how much rework the version bump causes.\n\n**Requested changes**\n\n1. [PROBLEM] Raising `analysis_version` to 2 (`music_assistant/providers/sonic_analysis/__init__.py:300`) marks every stored Sonic Analysis row as stale, so every install reruns on-device CLAP across its whole library. Fast is the default preset and its output doesn't change, so most users would pay that cost for identical results. Please either limit the rerun to results from Balanced and Thorough, for example by storing the preset with the result, or confirm the full rerun is intended and mention it in the release notes.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/sonic_analysis/__init__.py",
-    "line": 300,
-    "body": "[PROBLEM] This bump makes every stored row stale for every install, including the default Fast preset, whose window placement this PR doesn't change. That means a full CLAP rerun of every library for identical Fast results. Please limit the rerun to Balanced and Thorough results, or confirm the full rerun is intended and call it out in the release notes.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @chrisuthe! This PR moves where Sonic Analysis places its CLAP windows so they stay out of fade-outs. Balanced now samples the middle 70% of the track, and Thorough keeps up to 15 s clear at the end without dropping any windows. Fast is unchanged. The placement maths checks out, and the updated tests pin the new offsets and the short-track fallbacks. You've already confirmed the full rerun from the version bump is intended.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -61,13 +65,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Adjusts Sonic Analysis CLAP window placement so Balanced and Thorough avoid track fade-outs (#9108).",
+    "covers": "",
     "draft": null
    }
   },
-  "summary": "The window placement change is sound. One problem remains: the analysis_version bump forces a full-library CLAP rerun even for the default Fast preset, whose results don't change."
+  "summary": "The window-placement change is sound, and only minor points remain. The full-rerun concern from the version bump was waived by a maintainer."
  },
- "request_id": "server-9120-issue-7826923016",
- "seconds": 51.025528171000005,
- "credits": 28.62176
+ "request_id": "server-9120-push-7f48296a1f4d",
+ "seconds": 34.71126240599999,
+ "credits": 22.33822
 }
