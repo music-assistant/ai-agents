@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This was settled on an earlier head: the row's button role was removed on purpose so the checkbox, play and menu controls inside it keep their own semantics. The row stays focusable and opens on Enter and Space, and the test checks for that choice.",
+    "reason": "Row semantics were already settled on this PR: the button role was removed on purpose so the nested checkbox, favourite, play and menu controls keep their own semantics. Each of those controls has its own label.",
     "file": "src/components/ListviewItem.vue",
     "line": 5
    },
@@ -18,54 +18,81 @@
     "ids": [
      "A2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The inline style block is carried over from main, only re-indented. It could be Tailwind utilities, but it's optional cleanup.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The inline style block is carried over unchanged from the old markup; it is not new in this refactor. ms-8 sits on ItemContent and the 10px margins sit on the icon wrapper, so the two set different gaps.",
     "file": "src/components/genre/GenreExclusionManager.vue",
     "line": 26
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This matches main: only the track and album subtitles were limited to one line (ma-line-clamp-1). A maintainer asked for descriptions, owners and authors to wrap again, and the current code does that.",
+    "reason": "A maintainer asked for the blanket *:truncate to be removed. Matching main, only the track and album subtitles clamp with ma-line-clamp-1, and descriptions, authors and owners wrap.",
     "file": "src/components/ListviewItem.vue",
     "line": 163
    }
   ],
   "spec": [
    {
-    "requirement": "Container.vue replaced with plain elements and deleted with useContainer.ts and its test.",
+    "requirement": "ListItem.vue: replace it with ui/item and delete it with useListItem.ts and its test.",
+    "status": "met",
+    "evidence": "pr.diff deletes src/components/ListItem.vue, src/composables/useListItem.ts, tests/components/ListItem.test.ts and tests/composables/useListItem.test.ts; no imports remain in src/"
+   },
+   {
+    "requirement": "Button.vue: replace it with ui/button and delete it with useButton.ts and its test.",
+    "status": "met",
+    "evidence": "pr.diff deletes src/components/Button.vue, src/composables/useButton.ts and tests/composables/useButton.test.ts; PanelviewItem.vue now uses ui/button"
+   },
+   {
+    "requirement": "Container.vue replaced and deleted with useContainer.ts and its test.",
     "status": "not-applicable",
-    "evidence": "Done in an earlier PR (#3073); Container.vue no longer exists in repo/src."
+    "evidence": "Done earlier in #3073; not part of this PR."
    },
    {
-    "requirement": "ListItem.vue replaced with ui/item and deleted with useListItem.ts and its test.",
+    "requirement": "Each PR updates the parents' CSS that targets the old classes.",
     "status": "met",
-    "evidence": "src/components/ListviewItem.vue:3 uses Item; pr.diff deletes src/components/ListItem.vue, src/composables/useListItem.ts, tests/components/ListItem.test.ts and tests/composables/useListItem.test.ts"
-   },
-   {
-    "requirement": "Button.vue replaced with ui/button and deleted with useButton.ts and its test.",
-    "status": "met",
-    "evidence": "src/components/PanelviewItem.vue imports Button from @/components/ui/button; pr.diff deletes src/components/Button.vue, src/composables/useButton.ts and tests/composables/useButton.test.ts"
-   },
-   {
-    "requirement": "Each PR updates the parents' CSS that targets the old classes (.v-list-item, .v-container).",
-    "status": "met",
-    "evidence": "src/components/ListviewItem.vue:6 moves the old .list-item-main styling to utilities. The .v-list-item selectors still in repo/src belong to components that use v-list-item directly, not the wrappers."
+    "evidence": "src/components/ListviewItem.vue:6 and src/components/genre/GenreExclusionManager.vue:20 use Tailwind classes on Item; the remaining .v-list-item rules target real v-list-item uses elsewhere"
    },
    {
     "requirement": "Done when the three components and their composables are deleted.",
     "status": "met",
-    "evidence": "No Container.vue, ListItem.vue, Button.vue (outside ui/button), useListItem.ts or useButton.ts remains in repo/src."
+    "evidence": "No ListItem.vue, Button.vue, useListItem.ts or useButton.ts left under src/components or src/composables"
    }
   ],
   "human_points": [
    {
-    "point": "The list row should not be role=\"button\" while it holds the checkbox, favourite, play and menu controls.",
+    "point": "Restore visual parity with main: title truncation, 48px menu buttons, subtitle clamp only on track and album rows, genre name style and icon spacing.",
     "raised_by": [
+     "issue-7806866128"
+    ],
+    "settled_by": [
+     "issue-7814181455"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Genre names should use main's 14px medium style in both genre files.",
+    "raised_by": [
+     "issue-7814181455"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Both genre lists have role=list with no list items, a regression from main.",
+    "raised_by": [
+     "issue-7814181455"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The list row's role=button hides its nested controls from assistive technology.",
+    "raised_by": [
+     "pullreview-6378860001",
      "review-4952038356"
     ],
     "settled_by": [
@@ -74,8 +101,9 @@
     "status": "addressed"
    },
    {
-    "point": "Alias rows that can be promoted should not be role=\"button\" around the promote and remove buttons.",
+    "point": "The genre alias row's role=button wraps the promote and remove buttons.",
     "raised_by": [
+     "pullreview-6378860001",
      "review-4952038374"
     ],
     "settled_by": [
@@ -84,40 +112,15 @@
     "status": "addressed"
    },
    {
-    "point": "Keep the subtitle on one line, as Vuetify's subtitle wrapper did.",
+    "point": "The subtitle container no longer clamps to one line.",
     "raised_by": [
+     "pullreview-6378860001",
      "review-4952038381"
     ],
     "settled_by": [
      "issue-7806866128"
     ],
     "status": "waived"
-   },
-   {
-    "point": "Make the list rows look and behave like main: truncate the title, size-12 and relative on the menu button, only the track and album subtitles on one line, genre name style, ms-8 gap after the genre icon, size-12 exclusion menu button, card fixes.",
-    "raised_by": [
-     "issue-7806866128"
-    ],
-    "settled_by": [
-     "issue-7814181455"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Genre names should be 14px medium like main, not 16px regular, in both genre files.",
-    "raised_by": [
-     "issue-7814181455"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Both genre lists have role=\"list\" with no list items, a regression from main.",
-    "raised_by": [
-     "issue-7814181455"
-    ],
-    "settled_by": [],
-    "status": "open"
    }
   ],
   "hardware": {
@@ -126,7 +129,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! This retires the last Vuetify `ListItem` and `Button` wrappers. Music lists, cards and the genre settings now use `ui/item` and `ui/button`, and the old components, composables and tests are deleted. That finishes backlog#372. With the recent fixes, the rows match `main` in layout, and long-press, keyboard and menu handling still work and are covered by the new tests.\n\nThe genre names now use the default 14px medium title style, and each genre row has a list-item role. Please confirm both with the maintainer who asked for them.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @dmoo500! This retires the last Vuetify `ListItem` and `Button` wrappers. Music lists, cards and the genre settings now use `ui/item` and `ui/button`, and the old components, composables and tests are deleted. That finishes backlog#372. The rows now match `main` in layout, and long-press, keyboard and menu handling are kept and covered by the new tests.\n\nThe genre names use the 14px medium title style, and each genre row has a list-item role. Please confirm both with the maintainer who asked for them.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -136,13 +139,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Finishes backlog#372: replaces and deletes the ListItem and Button wrappers with their composables and tests. Container was done earlier.",
+    "covers": "Completes backlog#372: replaces ListItem.vue and Button.vue with ui/item and ui/button and deletes them with their composables and tests.",
     "draft": null
    }
   },
-  "summary": "A clean refactor that finishes backlog#372. No changes are requested; the two remaining maintainer points look fixed in the code but still need that maintainer to confirm."
+  "summary": "Clean refactor that finishes backlog#372. All three findings are rejected; two genre-list points from a maintainer look fixed in the code but await that maintainer's confirmation."
  },
- "request_id": "frontend-3665-push-d5fa2c9d460d",
- "seconds": 148.63990057899997,
- "credits": 63.71198
+ "request_id": "frontend-3665-issue-7847151542",
+ "seconds": 86.21350443399999,
+ "credits": 41.18368
 }
