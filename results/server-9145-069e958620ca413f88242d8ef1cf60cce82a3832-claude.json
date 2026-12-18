@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "069e958620ca413f88242d8ef1cf60cce82a3832",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/musicme/provider.py",
+   "line": 78,
+   "explanation": "The throttler now sits on the class, so every MusicMe instance (one per account) shares the same 1 request/second limit and the same cooldown. With two accounts, each one gets half the throughput, and a rate limit on one account blocks the other.",
+   "fix": "If keeping a wait after a reload is the only goal, keep one throttler per instance_id in a module-level dict instead of one per class."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/musicme/provider.py",
+   "line": 758,
+   "explanation": "The private helpers _is_streamable and _parse_track (line 612) now have multi-line docstrings with parameter lists. The team guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No shared code changes: the diff only touches the musicme provider and its tests. get_album_tracks now raises MediaNotFoundError instead of returning [], and the album-matching caller already catches that through PROVIDER_FETCH_ERRORS.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1952
+  }
+ ],
+ "unread": [],
+ "summary": "The move to sign-in through the API is careful: credentials stay out of logs and errors, the session is closed when setup fails, and the tests cover it well. Two minor points: the throttler on the class is shared across all accounts, and two private helpers have long docstrings.",
+ "request_id": "server-9145-push-069e958620ca",
+ "seconds": 90.58916766000002,
+ "credits": 57.47404
+}
