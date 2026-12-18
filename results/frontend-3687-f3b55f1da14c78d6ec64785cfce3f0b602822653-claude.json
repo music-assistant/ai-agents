@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f3b55f1da14c78d6ec64785cfce3f0b602822653",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/statistics/wrap/SeasonalWrapListenSlide.vue",
+   "line": 107,
+   "explanation": "The heading names the sliding peak window, such as 17:00 to 20:00, but the chart highlights the fixed block with the most plays, such as 15:00. Users can see two different busiest times on the same slide. The test at SeasonalWrapListenSlide.test.ts line 71 confirms this happens.",
+   "fix": "Start the blocks at the peak window, or note under the heading that the chart counts fixed three-hour blocks."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/statistics/wrap/SeasonalWrapBarChart.vue",
+   "line": 30,
+   "explanation": "`WRAP_HIGHLIGHT_CLASS` is exported from a second `<script>` block in the SFC so the taste slide can use it. A shared constant is easier to find and reuse in a plain module.",
+   "fix": "Move it to a small shared module, such as a wrap styles file next to wrapSlides.ts."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The backdrop's `variant` defaults to `default`, which keeps the old blur and scrim. SeasonalWrapBanner passes only `image`, so it looks the same as before.",
+   "file": "src/components/statistics/wrap/SeasonalWrapBanner.vue",
+   "line": 7
+  },
+  {
+   "fact": "`shareList` works out each share from the sum of the values it gets. For the genre card those values are the segments, which add up to the same total `shareSegments` used, so the accessible labels are unchanged.",
+   "file": "src/helpers/statistics_rankings.ts",
+   "line": 69
+  },
+  {
+   "fact": "`segmentKey` returns the same `__other__` key the genre card used before. The `OTHER_KEY` constant it replaced was only used inside that card.",
+   "file": "src/helpers/statistics_rankings.ts",
+   "line": 59
+  }
+ ],
+ "unread": [],
+ "summary": "The two new slides, the comparison chip and the shared helpers look correct, with no regressions in the Statistics cards or the banner. Two minor points: the peak-time chart can highlight a different block than the heading names, and a shared class constant is exported from an SFC.",
+ "request_id": "frontend-3687-issue-7850069457",
+ "seconds": 116.6525576,
+ "credits": 59.44534
+}
