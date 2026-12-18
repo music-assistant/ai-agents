@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "93bed45d23979ae6a48b673c812b591bfbc6ac47",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+   "line": 140,
+   "explanation": "Once playback has been paused long enough to finish winding down, the render loop stops permanently. Nothing watches for playback resuming to call start(), so the bars remain invisible until the player changes or the component remounts."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+   "line": 94,
+   "explanation": "BandScheduler.pickAt() retains the last due frame, so currentLevels() keeps returning it even when no new frames arrive. Updating lastFrameAt on every draw prevents starvation detection from ever expiring that frame, leaving the bars frozen during a stalled stream."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 210,
+   "explanation": "This exposes the Party dashboard's visualizer button when only EQ bars is installed, but that button still calls toggleVisualizer and reads visualizerEnabledPref, both specific to MilkDrop. It cannot enable EQ bars and can instead disable them while enabling an unavailable provider."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 202,
+   "explanation": "Cast dashboards require dashboardSwitch to be enabled, but useInterfaceSettings.ts still hides both dashboard switches unless MilkDrop is installed, and their default is false. Users with only the EQ bars provider therefore cannot enable it on a cast dashboard."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 131,
+   "explanation": "Both visualizers default to enabled for expert-mode users, and EQ bars takes precedence even over an existing explicit MilkDrop player preference. Installing the EQ provider can therefore silently replace MilkDrop while both switches still appear enabled."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 142,
+   "explanation": "Enabling a visualizer and disabling its counterpart are separate preference requests, so a failed write can leave both enabled or both disabled. Use the existing setUserPreferences helper to persist both keys together, including in the settings-page handlers."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+   "line": 134,
+   "explanation": "A covered dashboard continues scheduling animation frames and receiving and buffering WebSocket data while the fullscreen player opens another relay connection. Suspend the underlying loop and relay while covered rather than skipping only the drawing step."
+  },
+  {
+   "severity": "problem",
+   "file": "src/plugins/eqbars-relay.ts",
+   "line": 257,
+   "explanation": "stream/end clears the scheduler without leaving the streaming state. The canvas consequently retains its dark scrim after the relay finishes the stream, even when there are no bars to display."
+  },
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/PlayerOSD/EqBarsMenuControl.vue",
+   "line": 15,
+   "explanation": "The switch has no accessible name: the adjacent span is not an associated label. Bind the translated label through aria-label or associate it with the switch."
+  },
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/PlayerOSD/EqBarsMenuControl.vue",
+   "line": 68,
+   "explanation": "The new scoped stylesheet consists entirely of layout, spacing, sizing and typography rules expressible with Tailwind utilities. This conflicts with the repository's requirement to reserve scoped styles for cases Tailwind cannot express."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/EqBarsCanvas.vue",
+   "line": 73,
+   "explanation": "The pause-debounce comment repeats the explanation already given above PAUSE_SETTLE_MS. Keep the rationale in one place."
+  }
+ ],
+ "request_id": "frontend-3685-push-93bed45d2397",
+ "seconds": 36.56792003000001,
+ "credits": 42.00644
+}
