@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2960fde3ad8118de4044654cc6d90d984e87a0ae",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 74,
+   "explanation": "`DSPConfig` still has `input_gain` and `output_gain`, and `config/players/dsp/save` accepts and stores them, but playback now ignores them. An API client outside the bundled frontend that sets one gets no error and no change in level.",
+   "fix": "Turn a non-zero gain into a Gain filter on save, or reject it, and deprecate both fields in the models package."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 2839,
+   "explanation": "The private helpers `_migrate_dsp_gains` and `_move_dsp_gains_to_filters` have multi-line docstrings that explain how they work inside. The team style wants a one-line docstring for private helpers.",
+   "fix": "Cut each to one line and move the details into inline comments if needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No server code outside the changed files reads `input_gain` or `output_gain` from the DSP config or the output details anymore. The only remaining uses are in the migration and in tests, so dropping them from the output plan breaks no caller.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 2851
+  },
+  {
+   "fact": "A Gain filter at 0 dB produces no ffmpeg parameters. It is left out of the effective filters, so the new default 0 dB filter keeps playback bit-perfect.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 191
+  },
+  {
+   "fact": "The gains migration runs last in `migrate()`, after the player split and the other migrations have rewritten the `player_dsp` keys. New installs get the marker in `_load`, so they never get a second 0 dB Gain filter.",
+   "file": "music_assistant/controllers/config/controller.py",
+   "line": 362
+  }
+ ],
+ "unread": [],
+ "summary": "The migration and the playback changes look correct. Two minor points: gains sent through the API are now ignored without an error, and two private helpers have long docstrings.",
+ "request_id": "server-8349-issue-7838489954",
+ "seconds": 102.087830691,
+ "credits": 52.63886
+}
