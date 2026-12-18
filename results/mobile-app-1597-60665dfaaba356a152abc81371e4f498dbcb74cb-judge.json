@@ -6,38 +6,38 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Both iOS jobs now use `runs-on: xcode-27`. GitHub-hosted macOS runners use labels like `macos-26`, and nothing in the repo defines a runner with this label. sendspin-release.yml still uses `macos-26`. If the label doesn't resolve, the iOS PR check and the iOS release stay queued and never build.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A maintainer (the author) confirmed that `xcode-27` is GitHub's hosted Xcode 27 image. They linked a passing iOS check run on this PR that used the label and the Xcode_27.2 DEVELOPER_DIR pin. The release workflow uses the same label and pin.",
     "file": ".github/workflows/check-pr-ios.yml",
     "line": 29
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Confirm the `xcode-27` runner label exists, or the iOS PR check and release stay queued.",
+    "raised_by": [
+     "pullreview-6417091531",
+     "review-4982478402",
+     "review-4982478413"
+    ],
+    "settled_by": [
+     "issue-7853545466"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @formatBCE! Pinning Xcode 27.2 is a good way to keep the SDK consistent, but we need to confirm that the selected runner is available.\n\n**Requested changes**\n\n1. [PROBLEM] Both the iOS PR check and the release build could stay queued indefinitely (see the comments on `check-pr-ios.yml` and `ios-release.yml`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": ".github/workflows/check-pr-ios.yml",
-    "line": 29,
-    "body": "[PROBLEM] GitHub doesn't offer a hosted runner labelled `xcode-27`, and the repository doesn't define one either. Unless the organization has a runner with that exact label, the iOS PR check will stay queued indefinitely. Please confirm that runner exists or use a hosted macOS image that includes Xcode 27.2 and keep the `DEVELOPER_DIR` pin.",
-    "suggestion": null
-   },
-   {
-    "file": ".github/workflows/ios-release.yml",
-    "line": 16,
-    "body": "[PROBLEM] The same runner label could leave the iOS release queued indefinitely, so the app never gets built for release. Please confirm that `xcode-27` is available to this workflow or use the same hosted macOS image as the PR check, keeping Xcode 27.2 pinned.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! This looks good. Your confirmation that `xcode-27` is GitHub\u2019s hosted image and the passing iOS check with Xcode 27.2 pinned settle our earlier concern about both workflows.\n\nNo changes needed. A maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -46,13 +46,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "",
+    "covers": "Builds the iOS PR check and the iOS release with the Xcode 27.2 / iOS 27 SDK, which the App Store needs (closes #1517).",
     "draft": null
    }
   },
-  "summary": "This CI-only change pins Xcode 27.2 for the iOS builds. One problem is confirmed: the `xcode-27` runner label probably doesn't exist, so both iOS jobs could stay queued and never run."
+  "summary": "CI-only change that moves iOS builds to Xcode 27.2. The one finding, about the runner label, is rejected because a maintainer showed a passing run on that runner."
  },
- "request_id": "mobile-app-1597-push-60665dfaaba3",
- "seconds": 38.876371589,
- "credits": 20.84204
+ "request_id": "mobile-app-1597-refresh-60665dfaaba3-2612182114",
+ "seconds": 25.643823818000016,
+ "credits": 17.35712
 }
