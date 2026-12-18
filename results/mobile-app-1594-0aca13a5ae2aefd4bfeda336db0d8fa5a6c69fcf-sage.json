@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0aca13a5ae2aefd4bfeda336db0d8fa5a6c69fcf",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/SelectPlayerSheet.kt",
+   "line": 373,
+   "explanation": "The sheet now shows players grouped by availability, but the drag still saves through `mergeReorderedPlayers`, which places the moved player right after the row above it. When a player is dragged to the top of the unavailable group, the row above it is the last available player. Example: with no saved order and players Attic (unavailable), Bath, Cellar (unavailable) and Den, dragging Cellar above Attic saves [Attic, Bath, Den, Cellar], so Cellar falls back below Attic and the drag is undone. The new tests do not cover this case.",
+   "principle": "Fix a problem at its root cause and in the place that owns it. The order that is saved must match the grouped order the user dragged in.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayerOrder.kt",
+   "line": 11,
+   "explanation": "`sheetPlayerOrder` repeats the sort that `mergePlayerDataList` already does: saved order, unknown players last, name order until an order is saved. The two can drift apart. For example, unknown players already land in a different order: server order in one, the availability-grouped list order in the other.",
+   "principle": "Prefer reusing existing helpers and extracting duplicated logic over reimplementing it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  }
+ ],
+ "request_id": "mobile-app-1594-push-0aca13a5ae2a",
+ "seconds": 71.880167887,
+ "credits": 40.68648
+}
