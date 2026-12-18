@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8e6b0449c5e82fd590bce7d10b1d5512adf4349f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/planner/selection.py",
+   "line": 39,
+   "explanation": "`policies.py` and `selection.py` now import the underscore-prefixed helpers `_both_decks_kick`, `_covered_seconds`, `_quiet_over` and `_choose_fadeout_curve` from `candidates.py`. These helpers are now shared across the planner, so the leading underscore no longer says they are private to one module.",
+   "fix": "Drop the underscore from the helpers that other modules now use, or move them into a shared helpers module."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`TransitionRenderer.render` can now raise `SmartFadeNotApplicable` instead of clamping to zero samples. Its only caller is `SmartCrossFade.build`, and the mixer's only call to `build` catches that exception and falls back to a standard crossfade.",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 257
+  },
+  {
+   "fact": "The DBN tracker now returns an empty (0, 2) array when nothing reaches the threshold. Its only caller slices columns of that array, which works on an empty array, and the provider then raises `no rhythmic beat detected` because it gets fewer than two beats.",
+   "file": "music_assistant/providers/smart_fades/provider.py",
+   "line": 574
+  },
+  {
+   "fact": "`_both_decks_kick` moved from `planner.py` to `candidates.py` unchanged. `planner.py` imports it from there, and the tests were updated to the new location.",
+   "file": "music_assistant/controllers/streams/smart_fades/planner/planner.py",
+   "line": 41
+  },
+  {
+   "fact": "`camelot_affinity` returns the same values as before. The new `CLASH_AFFINITY` constant keeps the old 0.1.",
+   "file": "music_assistant/controllers/streams/smart_fades/helpers.py",
+   "line": 29
+  }
+ ],
+ "unread": [],
+ "summary": "The selector now prefers a clearer overlap within the winning style, and playback falls back safely when no overlap is left. Callers of the changed renderer and beat tracker handle the new results, and the README is updated. One minor naming point: private helpers are now shared between modules.",
+ "request_id": "server-9126-issue-7834431607",
+ "seconds": 108.34145824799998,
+ "credits": 79.487
+}
