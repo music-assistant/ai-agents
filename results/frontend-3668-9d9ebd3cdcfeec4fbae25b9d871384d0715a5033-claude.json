@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9d9ebd3cdcfeec4fbae25b9d871384d0715a5033",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/index.ts",
+   "line": 129,
+   "explanation": "The page no longer shows or edits `input_gain` and `output_gain`, but `MIN_SERVER_SCHEMA_VERSION` stays at 113. If this merges without the server migration (server PRs 8349/8350) or the stacked frontend PR, a server that still applies stored gains will keep applying them, and users can't see or change them from this page.",
+   "fix": "Merge this together with the stacked PR that raises `MIN_SERVER_SCHEMA_VERSION`, or raise it here."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`parseDSPStage` no longer accepts \"input\" or \"output\". Its only caller is `selectStageFromQuery`, which keeps the default stage when the value is unknown, and the only code that builds stage links now passes numeric positions.",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 895
+  },
+  {
+   "fact": "`areDSPSettingsEqual` no longer compares the gains. It is used only for the preset-identity check and inside `areDSPConfigsEqual`. Both only compare configs whose gains are no longer applied.",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 870
+  },
+  {
+   "fact": "`DSPPipeline` is used only by `EditPlayerDsp.vue`, so narrowing `selected` and `onSelect` to number affects no other caller.",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 116
+  },
+  {
+   "fact": "`dspSettingsRoute` now takes only a numeric stage. Its only stage-passing caller is `dspFilterLink`, which passes a filter position.",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 577
+  }
+ ],
+ "unread": [],
+ "summary": "A clean removal of the gain stages: new-filter placement, nearest-filter selection after removal and the panel guard all hold up. The one minor point is the server-version floor, which the stacked PR is meant to raise.",
+ "request_id": "frontend-3668-issue-7844247689",
+ "seconds": 118.318820299,
+ "credits": 64.27728
+}
