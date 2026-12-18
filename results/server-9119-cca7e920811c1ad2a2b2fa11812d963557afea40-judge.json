@@ -1,0 +1,86 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cca7e920811c1ad2a2b2fa11812d963557afea40",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only callbacks or timers scheduled straight on the loop come out as 'not known'. Tests seldom schedule queue lookups by player id that way, and server timers can't be traced either, so failing on them is the safer choice. The mode is opt-in, not run in CI, and its README already says to read a failure before taking it for a miss.",
+    "file": "tests/distinct_queue_ids.py",
+    "line": 200
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "on_queue_key records the key before the dict access. A player id is not a key of _queue_data, so that access itself misses, and 'found a queue' is loose wording. This only affects a diagnostic message.",
+    "file": "tests/distinct_queue_ids.py",
+    "line": 216
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The test module already keeps its private module-level helpers (_players, _queues) above the tests, with :param: docstrings. The new helper follows that local layout, and the ordering check applies to classes.",
+    "file": "tests/controllers/player_queues/test_distinct_queue_ids.py",
+    "line": 67
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: random queue ids inside, the link to the player is stored",
+    "status": "not-applicable",
+    "evidence": "Already ticked on backlog#668; this PR changes only tests and a README."
+   },
+   {
+    "requirement": "Server: a saved queue and its settings move once to the queue's own id",
+    "status": "not-applicable",
+    "evidence": "Already ticked on backlog#668; this PR does not touch it."
+   },
+   {
+    "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for",
+    "status": "not-applicable",
+    "evidence": "The PR description leaves this to other PRs in the series (#9091, #9100)."
+   },
+   {
+    "requirement": "Server: a test that no internal id leaves the server",
+    "status": "met",
+    "evidence": "tests/distinct_queue_ids.py:200-221 now fails a test on a server-code lookup by player id; covered by tests/controllers/player_queues/test_distinct_queue_ids.py:292-339"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! Until now, the `--distinct-queue-ids` test mode only listed server-code queue lookups by a player id in its end-of-run summary. With this PR, such a lookup now fails its test, while a lookup for a call made by a test is still only counted. The summary stays, and the README and option help text describe the new behaviour. Only tests and docs change, the mode is opt-in, and new tests cover the failing, counted and clean cases.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of backlog#668: makes the distinct-queue-ids test mode fail a test when server code looks up a queue by a player id, which strengthens the check that no internal id leaves the server.",
+    "draft": null
+   }
+  },
+  "summary": "A tests-only change that makes the opt-in queue id mode fail on server-code lookups by a player id; no requested changes, only minor notes."
+ },
+ "request_id": "server-9119-issue-7826540056",
+ "seconds": 38.21085843899999,
+ "credits": 26.57996
+}
