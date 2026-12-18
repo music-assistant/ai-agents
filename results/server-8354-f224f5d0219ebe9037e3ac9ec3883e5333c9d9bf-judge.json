@@ -1,0 +1,109 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f224f5d0219ebe9037e3ac9ec3883e5333c9d9bf",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "True: removing a preset republishes the config and signals 0 at once, so the earlier pending heard time is dropped. It only happens when the preset is removed within ~10 s of applying it, the result is a UI hint shown early, and the 15 s deadline bounds it. Not a broken feature.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 401
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A disabled-to-disabled save signals 0 immediately and replaces the owed config. That only matters when the disabled config is edited within the buffer window after disabling, and it only makes the pending indicator clear early.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 331
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Merging still removes the DSP key directly, so a pending dsp_applied timer can send one stray event for the absorbed id. That is harmless to clients.",
+    "file": "music_assistant/controllers/players/merging.py",
+    "line": 290
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The Sendspin provider imports the private _HANDOVER_LAND_TIMEOUT_SECONDS from the helper module.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 27
+   },
+   {
+    "ids": [
+     "A3",
+     "B3",
+     "B4",
+     "B5",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods _apply_dsp_config, _signal_dsp_applied, _apply_dsp_change and _heard_at have multi-line docstrings with parameter lists.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 343
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "In the test fake, the private _call_later sits above the public get/set/remove methods.",
+    "file": "tests/controllers/config/test_dsp.py",
+    "line": 97
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Bump API_SCHEMA_VERSION only once per release window: this PR takes 134 and the other bumps go.",
+    "raised_by": [
+     "issue-7801576799"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This adds a `PLAYER_DSP_APPLIED` event that tells clients how many seconds remain until a saved DSP config is heard. It covers live handovers (including Sendspin), restarts, removed presets and impulse responses, and a 15-second deadline. Only the newest config of each player gets the event. The flow is well structured and well tested. Clients can see the change as heard a little early in a few timing cases, but that doesn't block this PR.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here. Because this changes the Sendspin player provider, it still needs a test on a real Sendspin player.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No blocking issues: the timing gaps in when clients are told a change is heard were downgraded to minor, and the rest are minor style points. A test on a real Sendspin player is still needed."
+ },
+ "request_id": "server-8354-issue-7838647892",
+ "seconds": 86.18652241200004,
+ "credits": 41.31432
+}
