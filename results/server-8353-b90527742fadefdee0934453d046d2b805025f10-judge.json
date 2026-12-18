@@ -1,0 +1,102 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b90527742fadefdee0934453d046d2b805025f10",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The switching limit uses max(min buffer, required lead) + 1 s, but the push stream schedules at _scheduled_lead_us(), which adds output delay (static delay up to 5000 ms). With an output delay above about 1 s the limit falls below the lead and timeline moves follow. This only happens with large output delays during the 5-minute window, so it is a problem, not critical.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 3269
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A member that had DSP off and no live save keeps MAIN_CHANNEL. A later save on it makes _hand_over_member return False, so the group restarts once, which is the behaviour from before this PR. The next session then gives that member a stage. This is a gap in the feature, not broken playback.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2335
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The join handover is a background task whose False result is only logged. A failed chain start after a promotion leaves the member on the old chain until the next change. This is rare.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 1154
+   },
+   {
+    "ids": [
+     "B1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "New private methods have multi-line docstrings with parameter lists and internal detail, and _has_dsp_stage also records the config id as a side effect.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 3231
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The alignment harness now sets is_dsp_live to False, and the new test_switching_buffer.py asserts the long limit for sessions without live DSP, including one that keeps the long buffer after a later save.",
+    "file": "tests/providers/sendspin/test_switching_buffer.py",
+    "line": 100
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Update the Sendspin README, which still says a session always sends 30 s ahead.",
+    "raised_by": [
+     "issue-7801579242"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This brings live DSP changes to Sendspin. A session that starts within 5 minutes of a DSP save gives each member a filter process that can switch its chain, so only the changed player switches. The session also buffers about 2 s ahead instead of 30 s. The handover, the join catch-up and the return to the long buffer are well covered by the new tests. One thing needs a look.\n\n**Requested changes**\n\n1. [PROBLEM] `_switching_buffer_limit_us` (`music_assistant/providers/sendspin/playback.py:3269`) leaves out the players' output delay, but `_scheduled_lead_us()` adds it to the lead the push stream schedules at. A member with a static delay above about 1 s then needs more lead than the short buffer allows, so the play timeline keeps moving and the whole group hears gaps. Build the limit on `_scheduled_lead_us()`.\n\nThis is a player provider, so a test on a real Sendspin device is still needed.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 3269,
+    "body": "[PROBLEM] This lead leaves out the output delay, but the push stream schedules at `_scheduled_lead_us()`, which includes it. With a static delay above about 1 s, the short buffer is smaller than the lead, so the timeline keeps moving and the group gets gaps. Consider `max(_SWITCHING_BUFFER_LIMIT_US, self._scheduled_lead_us() + _SWITCHING_BUFFER_MARGIN_US)`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Live DSP handover for Sendspin is solid and well tested. One problem remains: the short buffer ignores output delay. A real-device test is still needed."
+ },
+ "request_id": "server-8353-issue-7838647501",
+ "seconds": 178.67284895699999,
+ "credits": 87.92344
+}
