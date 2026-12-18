@@ -1,0 +1,75 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "23a7a6be51ae38fbf9385d63172881fe72bb5f9c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Normalization now scales every CLAP window to -26 LUFS before inference. That shifts the logit margins that score_scalars maps through fixed Platt coefficients, which were fitted on audio at its original level. The coefficients weren't re-fitted, and no check shows they still hold.",
+    "file": "music_assistant/providers/sonic_analysis/clap_prompts.py",
+    "line": 119
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Base is at version 1 and #9120 isn't merged. Stale version-2 rows only appear if #9120 ships in a build before this PR, and the author already noted that risk in the description.",
+    "file": "music_assistant/providers/sonic_analysis/__init__.py",
+    "line": 294
+   },
+   {
+    "ids": [
+     "A1",
+     "B3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring summary now describes the internal normalization instead of what the caller gets back, against the repo's docstring standard.",
+    "file": "music_assistant/providers/sonic_analysis/__init__.py",
+    "line": 742
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @chrisuthe! This PR scales each measurable mono window to -26 LUFS before the single CLAP pass. Changing only a track's gain then no longer changes its embeddings. The DSP path keeps the original levels, and silent or too-short windows pass through unchanged. The tests cover these cases well. One point still needs attention: the attribute calibration.\n\n**Requested changes**\n\n1. [PROBLEM] Normalizing the window also changes the similarity logits that the fixed Platt coefficients in `CALIBRATION` (`music_assistant/providers/sonic_analysis/clap_prompts.py:119`) map to danceability, valence, arousal, instrumentalness and acousticness. Those coefficients were fitted on audio at its original level. Most commercial music sits well above -26 LUFS, so most windows are now turned down a lot, and the calibrated scores may drift. Please re-fit the coefficients on normalized input, or show on the calibration set that the scores still hold (`music_assistant/providers/sonic_analysis/__init__.py:760`).",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sonic_analysis/__init__.py",
+    "line": 760,
+    "body": "[PROBLEM] This scaling also feeds the attribute logits that `CALIBRATION` in `clap_prompts.py` maps to 0-1 scores. Those coefficients were fitted on audio at its original level. Please re-fit them on normalized windows, or show that the calibrated scalars still hold.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of the #9108 planning: makes the CLAP embeddings and attributes independent of track gain by normalizing input windows to -26 LUFS.",
+    "draft": null
+   }
+  },
+  "summary": "Gain-invariant CLAP input is well built and tested, but the attribute calibration wasn't re-fitted or checked for the normalized input. The shared version and docstring points are minor."
+ },
+ "request_id": "server-9142-push-23a7a6be51ae",
+ "seconds": 63.74737250199999,
+ "credits": 33.34586
+}
