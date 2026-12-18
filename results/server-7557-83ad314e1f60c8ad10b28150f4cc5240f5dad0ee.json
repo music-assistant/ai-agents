@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "83ad314e1f60c8ad10b28150f4cc5240f5dad0ee",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 481,
+   "explanation": "The specification says episodes follow their podcast, but this rejects an explicitly flagged episode even when its parent podcast is clean. Remove the episode-level check here and in the mapped-podcast branch, and adjust the tests that currently assert the opposite behavior."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 551,
+   "explanation": "Filtering a large playlist or podcast listing can run entirely without suspending because explicit_allowed returns synchronously for tracks and cached podcast decisions. Use a cooperative loop with await asyncio.sleep(0) per item to avoid blocking playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 998,
+   "explanation": "The new comprehension scans every resolved container item without yielding for ordinary tracks, including for unrestricted users. Return the original list immediately for unrestricted users and yield cooperatively while filtering restricted users' lists."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3326,
+   "explanation": "The new private helper has a multiline docstring with parameter documentation, contrary to the project's private-method style. Reduce it to a single sentence."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 1659,
+   "explanation": "The four new private cache helpers use multiline parameter docstrings explaining cache-key internals. Use single-line docstrings and put the cache-key rationale in a short inline comment instead."
+  }
+ ],
+ "request_id": "server-7557-push-83ad314e1f60",
+ "seconds": 33.61164771299998,
+ "credits": 58.83696
+}
