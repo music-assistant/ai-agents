@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "586ce2e895fb246e98132f837ff302d24a908244",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 759,
+   "explanation": "`np.isfinite` only skips windows that fall entirely below the \u221270 LUFS absolute gate. A near-silent window, such as a fade-out or hiss flushed at the end of a track, measuring around \u221265 LUFS is boosted by roughly 40 dB to \u221226 LUFS. That feeds amplified noise floor into the CLAP embedding and the attribute scores. The project already sets `LOUDNESS_MEASUREMENT_MIN_LUFS` (\u221250 LUFS) in `constants.py` as the point below which a loudness measurement is unreliable; skip normalization below that floor too.",
+   "principle": "Prefer reusing existing shared helpers and constants over reimplementing the same thing per provider.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 742,
+   "explanation": "The new summary line describes an internal step (normalizing to \u221226 LUFS) instead of what the method does for its caller, which is running CLAP inference on one window and returning the embedding and similarity row. Keep the caller-facing summary and leave the normalization detail to the inline comment.",
+   "principle": "MUST write caller-facing docstrings (what the method does, not its internals).",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-9142-push-586ce2e895fb",
+ "seconds": 81.595286214,
+ "credits": 51.62404
+}
