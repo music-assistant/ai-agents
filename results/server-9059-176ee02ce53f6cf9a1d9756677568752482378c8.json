@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "176ee02ce53f6cf9a1d9756677568752482378c8",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/musicme/provider.py",
+   "line": 359,
+   "explanation": "The broader availability check now includes library-only albums in the per-album requests used to synthesize artist top tracks. This expands catalogue fan-out for library accounts; remove the ARTIST_TOPTRACKS feature unless MusicMe provides a dedicated endpoint."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 380,
+   "explanation": "The status request checks one token but passes the current token to `_login` after awaiting the response. Concurrent checks can therefore invalidate a newly refreshed session and sign in again; capture the token before the request and pass that same value as `stale_token`."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 391,
+   "explanation": "Clearing `_token` before the login request completes lets concurrent playback requests skip `_ensure_session` and receive stream details without authentication. Keep the previous token until replacement succeeds or make playback wait for the pending login."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/siriusxm/provider.py",
+   "line": 593,
+   "explanation": "The migration consumes the entire library radio listing without suspending per item. Add `await asyncio.sleep(0)` inside the loop to meet the repository's cooperative iteration requirement."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/raumfeld/provider.py",
+   "line": 1278,
+   "explanation": "The new private method's lengthy docstring explains implementation details rather than its contract. Reduce it to one line and move the architectural explanation to the provider README."
+  }
+ ],
+ "request_id": "server-9059-push-176ee02ce53f",
+ "seconds": 22.63181362399999,
+ "credits": 140.80524
+}
