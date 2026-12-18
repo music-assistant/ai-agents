@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4f0f2b608f698e382bf2e19e3ee4833d363c213e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 742,
+   "explanation": "The method's one-line summary was rewritten to describe its internal normalization step. It no longer says what the method does for a caller, which is run CLAP on one window and return the embedding and similarities.",
+   "fix": "Keep \"Run CLAP inference on a single 7-second window.\" as the summary. The inline comment already explains the normalization."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 294,
+   "explanation": "The description says this PR shares analysis_version 2 with #9120. If #9120 merges first, tracks it already stored at version 2 are never re-analyzed with the normalized CLAP input. Their embeddings then stay inconsistent with newly analyzed tracks.",
+   "fix": "Whichever PR merges second should raise analysis_version to 3."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only touches the sonic_analysis provider. Normalization rebinds window_audio to a scaled copy inside _single_window_inference_sync, so the session buffers, the librosa features and the true peak keep their original levels. The only shared-file change adds a line to requirements_all.txt.",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 760
+  },
+  {
+   "fact": "Raising analysis_version from 1 to 2 makes existing rows re-analyze, because start_analysis skips a track only when its stored version is at least the provider's version.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 171
+  }
+ ],
+ "unread": [],
+ "summary": "The CLAP input loudness normalization is small, works on a copy, handles silence and short windows, and comes with tests. The DB schema numbers are unchanged and none is needed. Only two minor points: a docstring now describes internals, and analysis_version may collide with #9120.",
+ "request_id": "server-9142-issue-7845760868",
+ "seconds": 72.138124576,
+ "credits": 32.84052
+}
