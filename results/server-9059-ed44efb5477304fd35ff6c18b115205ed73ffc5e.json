@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ed44efb5477304fd35ff6c18b115205ed73ffc5e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/musicme/provider.py",
+   "line": 359,
+   "explanation": "Expanding the top-tracks lookup to library-only albums also expands the per-album API requests used to fabricate an artist's top tracks, bypassing the cached album listings. The usage policy prohibits synthesizing this feature through album requests; remove ARTIST_TOPTRACKS support unless MusicMe provides a dedicated endpoint."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 380,
+   "explanation": "The status request checks one token but passes the current token to `_login` after awaiting the response. If another request refreshed the session meanwhile, this defeats the stale-token guard and unnecessarily replaces the fresh session; capture the token before sending the status request."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/siriusxm/provider.py",
+   "line": 592,
+   "explanation": "The migration consumes the entire library radio listing without explicitly yielding per item. Add `await asyncio.sleep(0)` inside the loop to follow the repository's cooperative iteration requirement and keep playback responsive."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/raumfeld/provider.py",
+   "line": 1278,
+   "explanation": "The private method's lengthy docstring describes implementation details and device behavior rather than its contract. Reduce it to one line and move the necessary background into the provider README."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1338,
+   "explanation": "The new private `_leaving_native` method has a multiline docstring with parameter documentation. A single sentence describing which members leave native grouping would follow the review guidelines."
+  }
+ ],
+ "request_id": "server-9059-push-ed44efb54773",
+ "seconds": 26.764718682999984,
+ "credits": 138.82396
+}
