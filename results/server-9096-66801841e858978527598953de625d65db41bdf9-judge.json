@@ -6,14 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B3"
+     "A1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "The private helper's docstring has several lines and a :param: list. The guidelines ask for one line on private methods.",
+    "reason": "The loop only walks this provider's library radios, which can't grow much past SiriusXM's channel catalog. Each item does a cheap list extend, and every page of 500 already awaits a database query, so the loop never blocks long enough to cause stutter.",
     "file": "music_assistant/providers/siriusxm/provider.py",
-    "line": 646
+    "line": 594
    },
    {
     "ids": [
@@ -22,29 +21,30 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method's docstring has several lines and describes internals. The guidelines ask for one line.",
+    "reason": "The private method's docstring runs to several lines and describes internals.",
     "file": "music_assistant/providers/siriusxm/provider.py",
     "line": 586
    },
    {
     "ids": [
+     "A3",
      "B1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "Each page of the generator is a DB query that suspends. The body of the loop only runs a cheap filter, and this provider's library radios are capped by the SiriusXM channel list, which has a few hundred entries. So the loop can't grow large enough to stall playback. Adding a sleep(0) would still be tidier.",
+    "reason": "The private helper's docstring has a parameter list; one line is enough.",
     "file": "music_assistant/providers/siriusxm/provider.py",
-    "line": 594
+    "line": 646
    },
    {
     "ids": [
      "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Both broad catches are marked as deliberate. The warning logs the error text, and the per-radio catch keeps one failed radio from stopping the rest. That follows the repo rule that a migration must never raise. Narrowing the outer catch would be nicer, but the bug it would hide still shows up in the log.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The project's migration standard requires a step that tolerates bad data and never raises. Isolating each radio is deliberate and documented with a noqa reason, and every failure is logged with the radio's name, so nothing is swallowed silently.",
     "file": "music_assistant/providers/siriusxm/provider.py",
-    "line": 604
+    "line": 632
    },
    {
     "ids": [
@@ -52,28 +52,31 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The description proposes `backport-to-stable`. The change rewrites and merges stored provider mappings and marks them unavailable, which makes it a data migration. The project standard says it won't backport those to stable.",
+    "reason": "This rewrites and merges stored provider mappings, so it is a data migration, and the project won't backport those to stable. The PR still carries the backport-to-stable label. The bot already raised this on the same head commit.",
     "file": "music_assistant/providers/siriusxm/provider.py",
     "line": 585
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Leave off backport-to-stable: this is a data migration and should wait for the next release.",
+    "raised_by": [
+     "pullreview-6397159851",
+     "review-4966751396"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MizterB! This PR adds a one-time pass when the SiriusXM provider loads. It moves library radios saved before the aiosxm swap onto current channel ids, matching by normalized name. A matching library item that already exists is merged in, and radios with no match are marked unavailable and logged. It also gives a clearer message when an old id still reaches playback. The approach is careful: the new mapping is added before the old one is removed, ambiguous and Xtra matches are skipped, and one failed radio doesn't stop the rest. The code looks good. The open point is about how this is released.\n\n**Requested changes**\n\n1. [PROBLEM] Please don't add `backport-to-stable` (`music_assistant/providers/siriusxm/provider.py:585`). This rewrites and merges stored provider mappings, so it is a data migration. The project [doesn't backport data migrations to stable](https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110); they wait for the next release.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/siriusxm/provider.py",
-    "line": 585,
-    "body": "[PROBLEM] This migration rewrites and merges stored provider mappings, so please leave off `backport-to-stable`. The project doesn't backport data migrations to stable; they ship in the next release.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @MizterB! This PR moves SiriusXM library radios saved before the aiosxm swap onto current channel ids when the provider loads. It matches them by normalized name, merges a library item that already exists, and marks radios it can't match as unavailable, with a warning that names each one. It also gives a clearer error when an old id still reaches playback. The migration is careful: it adds the new mapping before it removes the old one, and it skips ambiguous and Xtra matches.\n\n**Requested changes**\n\nThis review found nothing new in the code. One point from the earlier review is still open: the PR still carries `backport-to-stable`, but this is a data migration and should wait for the next release instead. Once that's settled, a maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -82,15 +85,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "no",
-    "items": [],
     "covers": "",
     "draft": null
    }
   },
-  "summary": "The SiriusXM legacy-favorites migration looks sound. The one problem: it is a data migration, so it shouldn't be backported to stable."
+  "summary": "The code looks good. The only open point is the earlier request to drop the backport-to-stable label, since this is a data migration."
  },
- "request_id": "server-9096-push-66801841e858",
- "seconds": 46.672757175000015,
- "credits": 30.24772
+ "request_id": "server-9096-refresh-66801841e858-2612181742",
+ "seconds": 61.315644830999986,
+ "credits": 31.36342
 }
