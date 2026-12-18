@@ -6,12 +6,12 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "WebRtcClient used to be injected lazily (`by inject()` in PeerConnectionWrapper) and is now resolved when ServiceClient is built, so the engine starts at launch. Reading the code can't show that this costs anything noticeable, and it works correctly either way.",
+    "reason": "WebRtcClient used to come from Koin through a lazy `by inject()` in PeerConnectionWrapper. Now KtorServiceClient gets it through `get()` when it is built. This only builds the engine object earlier. Nothing in the code shows a real startup or memory cost, so this is a nice-to-have.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
     "line": 126
    },
@@ -23,20 +23,20 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The KDoc usage example still shows `WebRTCConnectionManager(signalingClient, scope)`, but the constructor now takes webRtcClient first.",
+    "reason": "The KDoc usage example still shows `WebRTCConnectionManager(signalingClient, scope)`, but the constructor now also takes webRtcClient.",
     "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/WebRTCConnectionManager.kt",
     "line": 57
    },
    {
     "ids": [
-     "A1",
+     "A3",
      "B4",
      "B5",
-     "C3"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "These comments describe where the code moved and why no import is needed, not what the current code does.",
+    "reason": "These comments only record where types moved and that no import is needed. A maintainer already raised this as a nit.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/SortConfig.kt",
     "line": 9
    },
@@ -46,7 +46,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The KDoc mostly explains why the code was moved for the module split. One or two lines would do.",
+    "reason": "The KDoc mostly explains why the code was extracted, not how to use the factories. One line would do.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/RequestClientExtensions.kt",
     "line": 15
    }
@@ -54,7 +54,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Export :client from the iOS framework so Swift resolves the moved types.",
+    "point": "Export `:client` from the iOS framework so Swift can resolve its types.",
     "raised_by": [
      "pullreview-6334885859",
      "review-4916416976"
@@ -63,31 +63,65 @@
     "status": "addressed"
    },
    {
-    "point": "Move KeychainClientIdentityTest into client/src/iosTest, since inspect() is internal to :client.",
+    "point": "Move KeychainClientIdentityTest into client/src/iosTest, because inspect() is internal.",
     "raised_by": [
      "pullreview-6334885859",
-     "review-4916416998"
+     "review-4916416998",
+     "pullreview-6338370190"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Add the WebRTC.xcframework linkerOpts and copyWebRtcFor*Tests setup to client/build.gradle.kts.",
+    "point": "Add the WebRTC.xcframework test linkerOpts and the copyWebRtcFor*Tests task to `:client`.",
     "raised_by": [
      "pullreview-6334885859",
-     "review-4916417007"
+     "review-4916417007",
+     "pullreview-6338370190"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Move the unrelated MA_NO_SIRI / FreeTeam.entitlements signing workaround into its own PR.",
+    "point": "Move the unrelated MA_NO_SIRI / FreeTeam.entitlements free-team workaround into its own PR.",
     "raised_by": [
      "pullreview-6408882616",
      "review-4976212293"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "Remove the `:client` \u2192 `:sendspin-kmp` dependency: keep sendspinWireFor and its test in composeApp, and use SystemClock.elapsedRealtimeNanos() directly in PlatformTime. Also fix the build.gradle.kts comment.",
+    "raised_by": [
+     "issue-7853476706"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The DataChannelWrapper primary constructor and Scope.ALL became public only for tests, which widens the module's API (not a blocker).",
+    "raised_by": [
+     "issue-7853476706"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add `:client` to the module table in .claude/project-structure.md and its test task to the Quick Commands in .claude/project.md.",
+    "raised_by": [
+     "issue-7853476706"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Remove the comments that only say where something moved.",
+    "raised_by": [
+     "issue-7853476706"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -98,7 +132,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MrSnowflake! This moves the API, WebRTC, server DTO and wire-enum layers into a new UI-free `:client` module, as groundwork for the WearOS and watchOS apps. It also injects the service client's dependencies instead of pulling them from Koin. The earlier points are all fixed now. `:client` is exported from the iOS framework, `KeychainClientIdentityTest` lives in `client/src/iosTest`, `client/build.gradle.kts` has the WebRTC test linker setup, and the unrelated free-team Siri workaround is gone. The split looks careful and well wired.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. One thing is still to do: a test on a real iPhone. So far it's tested on Android and WearOS. Please say here what you tested once that's done.",
+  "review": "Thanks @MrSnowflake! The `:client` split looks good, and all our earlier requested changes are fixed. The iOS framework now exports `:client`, the keychain test is in `client/src/iosTest`, the WebRTC tests have the linker setup they need, and the unrelated Siri workaround is gone.\n\nWe have no new changes to request. A maintainer will take it from here. The points in @formatBCE's latest comment are still open, as is testing on a real iPhone. Android and WearOS have already been tested.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -108,13 +142,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Prepares for the wearable apps in #1459 by extracting a UI-free :client module that derived clients can reuse.",
+    "covers": "",
     "draft": null
    }
   },
-  "summary": "All earlier points are fixed and only minor findings remain. A test on a real iPhone is still pending."
+  "summary": "Only minor findings remain, and all earlier requested changes are fixed. The maintainer's latest points (sendspin-kmp dependency, test-only public API, docs, move comments) and an iPhone test are still open."
  },
- "request_id": "mobile-app-1565-push-bdfa60ba73d4",
- "seconds": 68.867839438,
- "credits": 37.99006
+ "request_id": "mobile-app-1565-refresh-bdfa60ba73d4-2612182113",
+ "seconds": 66.95306091399999,
+ "credits": 40.10456
 }
