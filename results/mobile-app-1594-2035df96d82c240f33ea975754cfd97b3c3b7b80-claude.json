@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2035df96d82c240f33ea975754cfd97b3c3b7b80",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1932,
+   "explanation": "Unavailable rows can still be dragged in the Players sheet, and the drag saves an order that puts an unavailable player above an available one. The new availability split then undoes it: the player jumps back below the available group the next time the list is rebuilt, so the drag seems to do nothing. Also, `playerOrder` now comes from this split list (MainNavRoot.kt:374), so any drag writes the current availability grouping into the saved order. A player that was unavailable during a drag loses its old place once it comes back.",
+   "fix": "In `PlayerSelection`, stop moves across the available/unavailable boundary (or turn off dragging for unavailable rows). Build `playerOrder` from the saved order instead of the split list."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/SelectPlayerSheet.kt",
+   "line": 383,
+   "explanation": "When the set of players stays the same, the open sheet keeps its own row order and only refreshes the row contents. So a player whose availability changes does not move to its new group while the sheet is open, which the PR description says it does.",
+   "fix": "Re-adopt the upstream order when any player's availability changes, or narrow the claim in the description."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the relative order of available and unavailable listed players changes. Available players keep their saved order. The media session needs an available player (`isSessionEligible`), so its choice among eligible players doesn't change.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1891
+  },
+  {
+   "fact": "The pager index is looked up by player id, not by position, so reordering does not change which player is selected.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/HomeScreenViewModel.kt",
+   "line": 615
+  },
+  {
+   "fact": "Group candidates and parent lookups use `others` and lookups by id, not the new order, so grouping is unaffected.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1936
+  }
+ ],
+ "unread": [],
+ "summary": "The sorting change is small and has tests. It clashes with drag-reordering: drags across the available/unavailable boundary are undone, and saving the full order writes the current availability grouping into the saved order.",
+ "request_id": "mobile-app-1594-push-2035df96d82c",
+ "seconds": 93.66461528600001,
+ "credits": 38.78534
+}
