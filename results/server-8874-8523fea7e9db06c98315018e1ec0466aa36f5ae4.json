@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "8523fea7e9db06c98315018e1ec0466aa36f5ae4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 987,
+   "explanation": "TracksController.library_items can append another full page of artist matches to its title matches, so returning exact_items unchanged can exceed the requested per-type limit. This newly affects filesystem searches; return exact_items[:limit] and cover mixed title and artist matches in a test."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 964,
+   "explanation": "Compound searches accept every fuzzy artist candidate, including partial matches from WRatio, even when the requested artist matches literally. This can return another artist's recording of the same title; prioritize literal artist matches and require whole-name similarity for fuzzy artist resolution."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 971,
+   "explanation": "The original combined artist/title lookup now runs only when the fuzzy path returns nothing. A saved track whose artist is not independently in the library can therefore disappear behind a fuzzy match from another artist, even though the original join would find it; run the literal combined lookup first."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 988,
+   "explanation": "The PR description explicitly restricts number normalization to artists and albums, but this also enables it for tracks, including the compound-title path. Restrict normalization to the specified media types and adjust the new track tests accordingly."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5013,
+   "explanation": "Each already-resolved artist ID is checked again through a separate name lookup, generating potentially hundreds of redundant FTS subqueries repeated across candidate selection and hydration. Filter the relationship table directly with a parameterized IN list of resolved artist IDs."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3222,
+   "explanation": "Neither caller of the localized fallback passes artist_ids, and removing it contradicts the method's documented forwarding of controller-specific filters. Remove this unrelated change."
+  }
+ ],
+ "request_id": "server-8874-push-8523fea7e9db",
+ "seconds": 35.89038178700001,
+ "credits": 201.00852
+}
