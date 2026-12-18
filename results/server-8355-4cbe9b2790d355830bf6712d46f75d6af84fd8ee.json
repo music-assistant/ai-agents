@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4cbe9b2790d355830bf6712d46f75d6af84fd8ee",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/dsp_loudness.py",
+   "line": 98,
+   "explanation": "A transient unknown volume causes `_forget` to remove the player from `_followed`, so subsequent valid volume updates are ignored until another output plan is built. Keep following an active loudness filter when its volume is temporarily unavailable."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5916,
+   "explanation": "Rebuilding the output plan after awaiting the handover can publish a newer DSP configuration or boost than the stream actually accepted. Publish the captured plan instead, so a subsequent failed handover cannot leave playback details reporting an unapplied chain."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2373,
+   "explanation": "The configuration can change while `processor.hand_over` awaits completion, so rereading it here can report a different chain from the one just stored in `pipeline.config`. Publish the output plan associated with the successful handover instead."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 325,
+   "explanation": "The new `_preset_config` and `_prepare_loudness` private methods have multiline docstrings with parameter lists; keep each to a single line per the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2402,
+   "explanation": "The expanded `_read_pipeline_config` private-method docstring should remain a single line without a parameter list."
+  }
+ ],
+ "request_id": "server-8355-issue-7843910721",
+ "seconds": 32.445392455000004,
+ "credits": 63.8684
+}
