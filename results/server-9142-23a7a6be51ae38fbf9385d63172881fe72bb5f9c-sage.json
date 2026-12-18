@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "23a7a6be51ae38fbf9385d63172881fe72bb5f9c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 294,
+   "explanation": "This PR changes what the stored CLAP embeddings and attributes contain, yet the description says it shares version 2 with #9120 and that rows already at version 2 will not refresh. Whichever PR merges second leaves the earlier version-2 rows unnormalized, and those rows end up in the same similarity index as normalized ones. That undoes the consistency this PR is meant to deliver.",
+   "principle": "Raise analysis_version when the algorithm changes significantly, so that stored results are analysed again.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4070#issuecomment-4617084042"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 760,
+   "explanation": "Normalizing the window changes the similarity logits that feed the per-attribute CALIBRATION in clap_prompts.py. That calibration was fitted on audio at its original level, and the PR does not re-fit it or show that the calibrated attributes (danceability, valence and others) are still accurate.",
+   "principle": "Fix a problem at its root and in the place that owns it. Changing the model input without updating the calibration fitted on that input leaves dependent outputs wrong.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 742,
+   "explanation": "The docstring now describes how the method normalizes its input instead of what a caller gets back, which is one CLAP inference result for the window. The earlier caller-facing summary was replaced without a good reason.",
+   "principle": "Write docstrings for the caller, not about internals, and don't rewrite existing comments without a reason.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9142-push-23a7a6be51ae",
+ "seconds": 57.55501424900001,
+ "credits": 35.23664
+}
