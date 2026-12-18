@@ -62,3 +62,20 @@ def test_a_summarise_crash_keeps_only_the_errors_name(sandbox):
     (folder / "box/replies.json").write_text("not json")
     assert sandbox_run.main(["summarise"]) == 1 and not calls
     assert json.loads((folder / "out/result.json").read_text()) == {"status": "crash", "error": "JSONDecodeError"}
+
+
+@pytest.mark.parametrize("effort, passed", [(None, None), ("", None), ("medium", "medium"), ("high x", None)])
+def test_the_judge_runs_on_model_txt_with_effort_txt(sandbox, monkeypatch, effort, passed):
+    folder, _ = sandbox
+    (folder / "opt/judge.md").write_text("JUDGE", encoding="utf-8")
+    (folder / "box/legs.json").write_text(json.dumps({"findings": []}))
+    (folder / "box/comments.json").write_text("[]")
+    (folder / "box/memory-index.md").write_text("")
+    (folder / "box/model.txt").write_text("gpt-6.3-astra")
+    if effort is not None:
+        (folder / "box/effort.txt").write_text(effort)
+    calls = []
+    monkeypatch.setattr(sandbox_run, "run", lambda *args, **kwargs: calls.append((args, kwargs)) or {"status": "ok"})
+    assert sandbox_run.main(["judge"]) == 0
+    (args, kwargs), = calls
+    assert args[3] == "gpt-6.3-astra" and kwargs == {"name": "judge", "effort": passed}

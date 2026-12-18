@@ -101,7 +101,11 @@ sequenceDiagram
    can produce new feedback but not an approval on that path.
 2. **Review.** [Review](../.github/workflows/review.yml) runs three review
    passes, including a standards review, then a separate judge reconciles
-   findings. The model jobs cannot post to GitHub. A non-model
+   findings. Repo variables pick the models: `GPT_MODEL`, `SAGE_MODEL` and
+   `REVIEW_MODEL` for the passes, `JUDGE_MODEL` for the judge, with efforts
+   in `GPT_EFFORT`, `SAGE_EFFORT` and `JUDGE_EFFORT`. An empty `JUDGE_MODEL`
+   means `WRITER_MODEL`, which replies, the dashboard and support also use.
+   The model jobs cannot post to GitHub. A non-model
    [posting job](../scripts/review_act.py) checks the result against live
    GitHub data, cleans the text and places feedback inline or in the summary.
    Request and commit markers help avoid duplicate posts during retries.

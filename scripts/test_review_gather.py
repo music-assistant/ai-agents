@@ -29,7 +29,7 @@ KEY = "server#1"
 OLD, OTHER = "c" * 40, "d" * 40
 BOT = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
 MODELS = {"GPT_MODEL": "gpt-sol-6.1", "GPT_EFFORT": "high", "SAGE_MODEL": "sage-1", "SAGE_EFFORT": "", "REVIEW_MODEL": "claude-opus-5.5",
-          "WRITER_MODEL": "claude-opus-5.5"}
+          "WRITER_MODEL": "claude-opus-5.5", "JUDGE_MODEL": "", "JUDGE_EFFORT": ""}
 
 
 def token():
@@ -890,15 +890,21 @@ def test_the_command_writes_legs_json_model_txt_gathered_and_the_limits(command,
         {"leg": "sage", "model": "sage-1", "effort": None, "prompt_file": "sage.md", "seconds": 1200},
         {"leg": "claude", "model": "claude-opus-5.5", "effort": None, "prompt_file": "review.md", "seconds": 1200}]}
     assert sandbox_run.legs_of(legs) == legs["run"]
-    assert read(box, "model.txt") == "claude-opus-5.5"
+    assert read(box, "model.txt") == "claude-opus-5.5" and read(box, "effort.txt") == ""
     assert json.loads((tmp_path / "gathered.json").read_text())["limits"]["leg_credits"] == 2000
     assert (tmp_path / "output").read_text() == "leg_minutes=20\nleg_credits=2000\nlegs=3\n"
 
 
 @pytest.mark.parametrize("more", [{"GPT_MODEL": "a b"}, {"SAGE_MODEL": ""}, {"REVIEW_MODEL": "-x"}, {"GPT_EFFORT": "high;x"}, {"WRITER_MODEL": "x\n"},
-                                  {"SAGE_EFFORT": "é"}])
+                                  {"SAGE_EFFORT": "é"}, {"JUDGE_MODEL": "-x"}, {"JUDGE_EFFORT": "high x"}])
 def test_a_model_or_effort_that_isnt_a_name_is_refused(command, more, capsys):
     assert command(**more) == 1 and capsys.readouterr().out == "gathering failed: RuntimeError\n"
+
+
+def test_judge_model_and_effort_come_from_their_own_variables(command, box):
+    assert command(JUDGE_MODEL="gpt-6.3-astra", JUDGE_EFFORT="medium") == 0
+    assert read(box, "model.txt") == "gpt-6.3-astra" and read(box, "effort.txt") == "medium"
+    assert all(leg["model"] != "gpt-6.3-astra" for leg in json.loads(read(box, "legs.json"))["run"])
 
 
 @pytest.mark.parametrize("action", ["reply", "recheck", "push"])
