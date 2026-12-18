@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Stable already runs the aiosxm-based provider, so radios saved in the old format are broken there today and this fixes that stable bug. It changes no schema, is idempotent and never raises. The cited principle is not a recorded memory rule, and the repository standards only restrict backporting schema changes.",
+    "reason": "Stable already runs the SiriusXM provider on aiosxm (the unchanged base imports it), so stable users already have broken legacy favorites. This step fixes a bug that exists in stable rather than waiting on a new release. It changes no schema, can safely run again and never raises. It was also already merged to dev as a provider-side step, so where it lives is out of scope for an automated backport.",
     "file": "music_assistant/providers/siriusxm/provider.py",
     "line": 585
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This cherry-pick (#9117) was already reviewed on an earlier head of this PR with no requested change, and the code has not changed since. It was labelled for backport upstream.",
+    "reason": "The AGENTS.md labelling rule applies to the upstream dev PR (#9117), which maintainers merged and picked for 2.11.1. This automated backport only cherry-picks it. The flow is small and self-contained, and its tests are in tests/providers/airplay_receiver/test_setup_flow.py.",
     "file": "music_assistant/providers/airplay_receiver/setup_flow.py",
     "line": 23
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The race only happens when a second status check returns after the first re-login has fully finished. The cost is one redundant successful login: nothing fails and no data is lost, so this is not critical.",
+    "reason": "_login clears self._token while it holds the lock, so a check that runs during a sign-in passes None and returns early. Only a check that finishes after a whole sign-in adds one extra login. Nothing breaks.",
     "file": "music_assistant/providers/teddycloud/provider.py",
     "line": 380
    },
@@ -40,7 +40,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A reload normally follows a config change, so resetting the cooldown lets corrected credentials work right away. A LoginFailed at setup is not retried in a loop.",
+    "reason": "Only a reload or setup started by the user creates a new instance. That is a deliberate retry, often with fixed credentials, and init signs in at most once. Inside one instance the cooldown still guards repeated requests.",
     "file": "music_assistant/providers/teddycloud/provider.py",
     "line": 149
    },
@@ -48,22 +48,31 @@
     "ids": [
      "B3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The loop only covers the SiriusXM radios in the library, which is bounded by the channel catalogue (a few hundred), and every remapped radio already awaits real database writes. It cannot hold the loop for long in normal use.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The first loop runs over the user's SiriusXM library radios, which the channel catalog caps at a few hundred, and each round is a cheap list extend. The second loop awaits database writes for each radio. It runs once in a background task.",
     "file": "music_assistant/providers/siriusxm/provider.py",
     "line": 593
    },
    {
     "ids": [
-     "B4",
-     "B5"
+     "B4"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Docstring style only, on Raumfeld and LinkPlay cherry-picks that earlier reviews of this PR already accepted; the code has not changed since.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring of the private method _drop_superseded_outputs runs to a long paragraph about internals.",
     "file": "music_assistant/providers/raumfeld/provider.py",
     "line": 1278
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private _refresh_volume docstring is longer than one line and explains the locking.",
+    "file": "music_assistant/providers/wiim/linkplay_player.py",
+    "line": 339
    }
   ],
   "spec": [],
@@ -74,12 +83,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @github-actions[bot]! The latest backports match their upstream commits and include tests. We have no changes to request so far.\n\nThe review isn't finished yet, and more feedback may follow.",
+  "review": "Thanks @github-actions[bot]! We've finished reviewing the current 2.11.1 backport. The changes match their upstream commits, include tests and leave the schema versions unchanged.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. The changes for Sonos, Sonos S1, AirPlay, LinkPlay, Bluesound, DLNA, Squeezelite, Snapcast, Raumfeld and sync groups still need a check on real speakers.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sonos, AirPlay, LinkPlay, DLNA and Squeezelite speaker",
+   "device": "Sonos, AirPlay, LinkPlay, Bluesound, DLNA or Squeezelite speaker",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -88,9 +97,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the newly added cherry-picks look sound and one TeddyCloud race is only minor. The review is not finished yet, and the player changes still need a test on real speakers."
+  "summary": "Automated 2.11.1 backport with no changes requested. The remaining findings are minor or rejected, and the player changes still need a check on real speakers."
  },
  "request_id": "server-9059-push-084fb9c7e4bd",
- "seconds": 76.08869844100013,
- "credits": 51.25706
+ "seconds": 97.52779140800004,
+ "credits": 57.94398
 }
