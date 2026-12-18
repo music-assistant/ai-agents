@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "42ee8191f15d44aa59eba4026f08440c420eb7d0",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 310,
+   "explanation": "The retry budget starts afresh on every save instead of expiring 30 seconds after the restart. A save at 29 seconds can therefore trigger a restart almost a minute after the original restart, potentially interrupting unrelated playback that the user started meanwhile; use an absolute deadline based on the restart timestamp."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1385,
+   "explanation": "Requiring a current queue session excludes live audio sources and Snapcast output plans, which respectively use a separate playback session and omit the queue/session arguments. Their restarted streams can read the latest DSP settings and still receive an unnecessary second restart; track reads for those playback paths too."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 299,
+   "explanation": "The new private method has a multiline docstring with a parameter list; keep it to a single sentence describing when the follow-up applies the change."
+  }
+ ],
+ "request_id": "server-8351-issue-7841270197",
+ "seconds": 24.557158168,
+ "credits": 33.3714
+}
