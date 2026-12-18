@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d045f8458b4439c39fb88eb3ec2b3eddcc792ada",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only one test file changes, and nothing else imports it. The fixture patches `MusicBrainzAPIClient._request`, the single place a MusicBrainz HTTP call is made. The provider proxy is off by default (`PROXY_BASE_URL` is empty), so every request in these tests reaches the patched method and none goes out.",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 284
+  },
+  {
+   "fact": "The patched method returns None before the throttler can see a 429. So no cooldown is set on the class-level throttler that other MusicBrainz tests on the same worker share.",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 280
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The autouse fixture keeps every MusicBrainz request in this test file off the network, so a rate limit from the mirror can no longer fail these tests or leave a cooldown for the next test on the same worker.",
+ "request_id": "server-9158-issue-7853373718",
+ "seconds": 81.993721771,
+ "credits": 50.2249
+}
