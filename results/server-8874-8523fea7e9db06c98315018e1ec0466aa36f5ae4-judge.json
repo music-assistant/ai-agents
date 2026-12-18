@@ -1,10 +1,220 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "8523fea7e9db06c98315018e1ec0466aa36f5ae4",
- "error": "timeout",
- "answer": null,
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "For 'artist - title' queries the artist step calls the artist `search_library_items`. When the literal match fills fewer than `limit` slots, that call adds fuzzy matches scored with partial matching (`WRatio`). Titles from every matched artist are then pooled, and the literal combined lookup only runs when that pool is empty. A similar artist with the same title, such as 'Cold' for 'Coldplay', can therefore be returned or put first instead of the right track. This needs a similar artist name and the same title, so it is a problem, not a critical.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 961
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Track `library_items` can add a second page of artist matches, but library search already returned `library_items` unchanged before this PR. Only the local file search now returns a few more results than `limit`, and the global search merges and sorts them anyway.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 985
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The README says artist, album and track searches all normalize number words, and the tests cover tracks. Only the PR description is out of date.",
+    "file": "music_assistant/controllers/music/README.md",
+    "line": 20
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Each artist adds its own name subquery, but the number of artists is bounded by the search limit (at least 25), so this is a small performance cost, not a defect.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 5012
+   },
+   {
+    "ids": [
+     "A6",
+     "B2",
+     "C1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No caller passes `artist_ids` to `_localized_search_fallback`, and the rewrite of the 'artist - title' clause in albums.py and tracks.py doesn't change behaviour. This is churn this PR doesn't need.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3222
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Genres have no provider mappings, so the fuzzy pass with `in_library_only` can't return anything for them. It costs one wasted query on short genre searches.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 364
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new public `search_library_items` and the fuzzy helpers have one-line docstrings with no `:param:` entries.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 944
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Run the fuzzy pass only when the exact search leaves room.",
+    "raised_by": [
+     "pullreview-6277277070"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Rank and cap the fuzzy candidate query and apply the filters before the limit.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "pullreview-6279520402",
+     "pullreview-6328206444",
+     "pullreview-6329307521"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Move fuzzy and number matching into the library search in controllers/music.",
+    "raised_by": [
+     "pullreview-6277277070"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't add provider-only dependencies to the core dependencies.",
+    "raised_by": [
+     "review-4870277606"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "KeyError in normalize_number_words on phrases like 'two forty thousand'.",
+    "raised_by": [
+     "pullreview-6281248817"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "'artist - title' queries for tracks and albums must not fuzzy-match another artist's title.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "pullreview-6283708670"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Replace the copied test file with real helper tests.",
+    "raised_by": [
+     "pullreview-6283708670"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Document the library search in the controller README and keep it accurate.",
+    "raised_by": [
+     "pullreview-6294206976",
+     "pullreview-6406550611",
+     "pullreview-6409671015"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Load fuzzy matches with one query instead of one query per item.",
+    "raised_by": [
+     "pullreview-6314028134"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Short numeric titles and number words in 'artist - title' queries must be found.",
+    "raised_by": [
+     "pullreview-6326536096"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Limit the related-artist pass to close whole-name artist matches.",
+    "raised_by": [
+     "pullreview-6333612016"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Spoken years and scale words must give the right number ('nineteen eighty four', 'two thousand seventeen').",
+    "raised_by": [
+     "pullreview-6406550611",
+     "pullreview-6409671015"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization to the shared library search. It resolves \"artist - title\" queries by artist first, and local file search now uses the same path. The fixes from the last review are in: scale words like \"two thousand seventeen\" now give `2017`, and the README describes the search as it works. One thing is left in the \"artist - title\" path.\n\n**Requested changes**\n\n1. [PROBLEM] For \"artist - title\" queries, the artist step uses the full artist search (`music_assistant/controllers/music/media/base.py:961`). When the literal match is fewer than `limit`, that search adds loose partial matches: \"Coldplay\" can also match an artist like \"Cold\". Titles from all of these artists are pooled, and the literal combined lookup only runs when nothing is found. So another artist's track with the same title can come back, or come first, and a voice request can play it. Use only the literal artist matches when there are any, or score the fuzzy artist step on the whole name (`whole_name_match=True`).",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 961,
+    "body": "[PROBLEM] This artist search adds loose partial matches (for example \"Cold\" for \"Coldplay\") whenever the literal match leaves room. Their tracks or albums with the same title are pooled with the right ones and can come first. Use only the literal artist matches when there are any, or require a whole-name match for the fuzzy artists.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem left: fuzzy artist matches in \"artist - title\" queries can return another artist's track with the same title. All earlier requested changes are fixed and the other findings are minor."
+ },
  "request_id": "server-8874-push-8523fea7e9db",
- "seconds": 300.07680887699996,
- "credits": null
+ "seconds": 249.147907464,
+ "credits": 111.4714
 }
