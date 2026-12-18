@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cc92b335cdc35ba3b7101da0172f4fb1a175929a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/SettingsNavRoot.kt",
+   "line": 35,
+   "explanation": "Onboarding is controlled twice: by `startAtSendspin` and by `onSendspinOnboardingDone`. The only caller sets both from `key.sendspinOnboarding`, so `startAtSendspin && onSendspinOnboardingDone != null` adds a combination that can't happen. The `key(startAtSendspin)` wrapper also does nothing, because that value never changes inside one settings entry. A single nullable callback would be enough.",
+   "principle": "Prefer the simplest solution that works and avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 287,
+   "explanation": "The KDoc of `opensSendspinSettingsAfterSignIn` says \"The server keeps that this happened\". This pure function records nothing, and the server keeps nothing either: the app keeps a per-server marker in `SettingsRepository`. The docstring should only say what the function decides.",
+   "principle": "Write caller-facing docstrings that describe what the code does, accurately and without internals.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "mobile-app-1592-push-cc92b335cdc3",
+ "seconds": 237.08042152699997,
+ "credits": 94.19922
+}
