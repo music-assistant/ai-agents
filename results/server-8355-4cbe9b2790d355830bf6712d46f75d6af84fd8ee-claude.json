@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4cbe9b2790d355830bf6712d46f75d6af84fd8ee",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The stream path passes a partial of get_player_output_plan as get_output_plan, so it accepts the new publish=False keyword that _follow_plan now passes.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3369
+  },
+  {
+   "fact": "The live source path also passes a partial of get_player_output_plan, so publish=False works there too.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 478
+  },
+  {
+   "fact": "The only other live DSP handler, Sendspin's _hand_over_dsp, now takes the heard_late argument that hand_over_dsp passes to every handler.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2271
+  },
+  {
+   "fact": "heard_late defaults to False, so a DSP save through config_changes keeps its old rules: restart for a next item fetched early or a change heard beyond the bound.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 180
+  },
+  {
+   "fact": "The new publish parameter defaults to True, so every existing caller of get_player_output_plan still reports its plan to the playback details.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1470
+  },
+  {
+   "fact": "Both callers of _create_member_ffmpeg now pass the whole _PipelineConfig.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 993
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The loudness boost stays out of the filter list as the maintainers asked, the Sendspin README now covers the long-buffer exception, and all callers of the changed signatures are updated. No schema bump is needed.",
+ "request_id": "server-8355-issue-7843910721",
+ "seconds": 85.43996361500001,
+ "credits": 66.06466
+}
