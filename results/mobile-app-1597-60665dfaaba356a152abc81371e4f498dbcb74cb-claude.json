@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "60665dfaaba356a152abc81371e4f498dbcb74cb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": ".github/workflows/check-pr-ios.yml",
+   "line": 29,
+   "explanation": "GitHub-hosted macOS runners use labels like `macos-26`, and nothing in the repo defines a runner labeled `xcode-27`. Unless the org has a larger or self-hosted runner with that exact label, both the iOS PR check and the iOS release (ios-release.yml line 16) will sit queued until they time out and never build. Reading the repo can't confirm the label exists.",
+   "fix": "Check that the org has a runner labeled `xcode-27`. If not, use the hosted macOS image that ships Xcode 27.2 and keep the DEVELOPER_DIR pin."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The XCTest step picks the newest available iPhone simulator at run time and has no fixed OS version, so a newer Xcode/SDK on the runner doesn't break it.",
+   "file": "scripts/test-ios.sh",
+   "line": 42
+  },
+  {
+   "fact": "The docs already require the iOS 27.1 SDK or later, so pinning Xcode 27.2 matches the documented toolchain.",
+   "file": "docs/IOS-BUILD-INSTRUCTIONS.md",
+   "line": 13
+  }
+ ],
+ "unread": [],
+ "summary": "Pinning Xcode 27.2 with DEVELOPER_DIR is sound. The one problem is that the new `xcode-27` runner label is not a standard GitHub-hosted label and nothing in the repo defines it, so both iOS jobs may never start.",
+ "request_id": "mobile-app-1597-push-60665dfaaba3",
+ "seconds": 48.602189041,
+ "credits": 24.98194
+}
