@@ -11,7 +11,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper `_held_source_id` has a docstring of several lines with a `:param:` list. The team's guidelines list this as a minor style point.",
+    "reason": "The private helper `_held_source_id` has a docstring of several lines with a `:param:` list. The team's guidelines ask for one line on private methods, which makes this only a style point.",
     "file": "music_assistant/controllers/players/playback.py",
     "line": 1306
    },
@@ -21,59 +21,65 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`cmd_resume` now turns media from the player's own queue that has no playback session into a resume of that queue, so behaviour changes. The `refactor` label means the release notes leave it out. The description already explains the change, so this is only a labelling point.",
+    "reason": "The `refactor` box is ticked, but `cmd_resume` now resumes the player's own queue when it gets media of that queue with no session. The description states this openly, so the only effect is on how the release notes sort the change.",
     "file": "music_assistant/controllers/players/playback.py",
-    "line": 208
+    "line": 206
    }
   ],
   "spec": [
    {
     "requirement": "Server: random queue ids inside, the link to the player is stored",
     "status": "not-applicable",
-    "evidence": "The PR is only part of backlog#668. `queue_id_for` still returns the player id (music_assistant/controllers/player_queues/controller.py:485)."
+    "evidence": "Already ticked on backlog#668 and not part of this PR."
    },
    {
     "requirement": "Server: a saved queue and its settings move once to the queue's own id",
     "status": "not-applicable",
-    "evidence": "This PR doesn't touch queue storage. It only prepares source handling."
+    "evidence": "Already ticked on backlog#668 and not part of this PR."
    },
    {
-    "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for",
-    "status": "partly-met",
-    "evidence": "This PR covers the active-source part, as it says. Source selection and resume accept the player id (music_assistant/controllers/players/audio_sources.py:724, music_assistant/controllers/players/playback.py:199). The source-list lookup finds either id (music_assistant/helpers/player.py:180). Tests: tests/scenarios/test_own_queue_source.py. The rest of the item is not-applicable to this PR."
+    "requirement": "Server: a queue named by its player's id is accepted (the part this PR covers: source selection and players/cmd/resume)",
+    "status": "met",
+    "evidence": "music_assistant/controllers/players/playback.py:198 and 1306; tests/controllers/players/test_resume_arguments.py"
+   },
+   {
+    "requirement": "Server: outside the server a queue shows its player's id, and that id is accepted everywhere else",
+    "status": "not-applicable",
+    "evidence": "The PR says it is only part of backlog#668."
    },
    {
     "requirement": "Server: a test that no internal id leaves the server",
     "status": "not-applicable",
-    "evidence": "Already ticked on the backlog item. This PR doesn't change it."
+    "evidence": "Already ticked on backlog#668."
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7819767667",
+    "issue-7836174115"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR prepares the server for queues that get their own id (backlog#668). A player now holds its own queue as its active source under the queue's id. Source selection and `players/cmd/resume` accept the queue under its player's id. The source-list lookup for seek, shuffle, repeat, next, previous, play and pause now sits in one place. A Cast group member falls back to the group's queue. While the two ids are the same, behaviour stays the same, apart from the resume-with-media case the description explains. The new paths have tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. The Chromecast provider changed, so this still needs a test on a real Cast group.",
+  "review": "Thanks @marcelveldt! This PR prepares the server for queues that get their own id (part of backlog#668). A player now holds its own queue as its active source under the queue's id. Source selection and `players/cmd/resume` accept the queue under its player's id. The source-list lookup sits in one place, and a Cast group member falls back to the group's queue. While the two ids are the same, behaviour stays the same, apart from the resume-with-media case the description explains. The new paths have tests, and the Cast group check on real devices passed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Google Cast speaker group",
+   "device": "Cast group of Chromecast devices",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "no",
-    "items": [],
-    "covers": "Part of backlog#668: the active source of a player holds its own queue's id, and source selection and resume accept the queue under its player's id.",
+    "covers": "Part of backlog#668: source selection and players/cmd/resume accept a queue under its player's id, and a player holds its own queue under the queue's id.",
     "draft": null
    }
   },
-  "summary": "No changes needed. There are only minor docstring and labelling points, and part of backlog#668 is covered as the PR says. It still needs a test on a real Cast group, because the Chromecast provider changed."
+  "summary": "No requested changes. The only points are minor: a private-method docstring that runs longer than one line, and the refactor label, even though resume with media now behaves differently. The real-device test is confirmed."
  },
- "request_id": "server-9091-issue-7818171708",
- "seconds": 49.537742897999976,
- "credits": 28.0445
+ "request_id": "server-9091-issue-7836175048",
+ "seconds": 31.16634909299998,
+ "credits": 25.4578
 }
