@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a74d2a4ce9aa4289e50ed9851c643ab754bd2ace",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1009,
+   "explanation": "TracksController.library_items can append up to another full page of artist matches after finding title matches. Returning exact_items unchanged therefore lets filesystem_local searches exceed the requested per-type limit; slice the results to limit."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1002,
+   "explanation": "The album and track library_items implementations already append substring artist matches, so searching for \u201cYellow\u201d can return Yellowcard's unrelated tracks and albums before the whole-name artist check runs. Use a title-only query for this pass and reserve artist expansion for the validated fallback."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 968,
+   "explanation": "Any literal artist substring match suppresses fuzzy artist resolution, even when that artist has no matching title. For example, an artist named \u201c21 Pilots Tribute\u201d prevents \u201c21 Pilots - Blurryface\u201d from resolving Twenty One Pilots; retry fuzzy artist resolution when the literal artists yield no related items."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5077,
+   "explanation": "Compound title searches always expand number variants and normalize fuzzy scores, even when literal title matches exist. Apply the same no-literal-results condition as the ordinary search path so number variants do not introduce unwanted matches."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3244,
+   "explanation": "No caller supplies artist_ids to the localized search fallback, and the new artist search does not use that argument. Remove this unrelated filtering and forward call_kwargs unchanged."
+  }
+ ],
+ "request_id": "server-8874-push-a74d2a4ce9aa",
+ "seconds": 184.89635554900002,
+ "credits": 55.77728
+}
