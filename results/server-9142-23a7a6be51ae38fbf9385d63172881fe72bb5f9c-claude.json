@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "23a7a6be51ae38fbf9385d63172881fe72bb5f9c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 294,
+   "explanation": "This shares analysis_version 2 with #9120. If #9120 reaches users in an earlier build, tracks already stored at version 2 keep embeddings that were not normalized. They then sit next to normalized ones in the similarity space, which undoes the gain-invariance this PR is for.",
+   "fix": "If #9120 ships first or in a separate release, bump analysis_version to 3 here."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 742,
+   "explanation": "The existing docstring was rewritten to describe an internal step (normalizing to -26 LUFS). It no longer says that the method runs CLAP inference on one window, which is what a caller needs to know.",
+   "fix": "Keep \"Run CLAP inference on a single 7-second window.\" and leave the normalization detail to the inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Production changes are limited to the sonic_analysis provider. The only shared-path edit is a test regex that still catches FFmpeg's loudnorm filter but not the pyloudnorm import.",
+   "file": "tests/helpers/test_audio.py",
+   "line": 194
+  }
+ ],
+ "unread": [],
+ "summary": "Each measurable CLAP window is now normalized to -26 LUFS, while the original samples stay unchanged. No blocking issues; one minor point is that the shared analysis_version 2 with #9120 depends on release timing, and the other is a rewritten docstring.",
+ "request_id": "server-9142-push-23a7a6be51ae",
+ "seconds": 42.257246933000005,
+ "credits": 24.86696
+}
