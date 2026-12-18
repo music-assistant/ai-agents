@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "8f3f0f19a4f6326a253277806d6bf24dcb9183d6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/dsp_loudness.py",
+   "line": 101,
+   "explanation": "A temporarily unknown volume removes the player from `_followed`, so subsequent volume updates are ignored even after the volume becomes available again. Keep following the player while loudness is enabled so a running stream can recover without restarting."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/dsp_loudness.py",
+   "line": 110,
+   "explanation": "Floating-point subtraction can suppress a change of exactly 0.5 dB. For example, with reference 40, moving from volume 27 to 29 changes the rounded boost from 2.3 to 1.8 dB, but their difference compares less than 0.5; compare integer tenths of a dB instead."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5873,
+   "explanation": "Rebuilding the output plan after awaiting the handover can publish a newer DSP configuration than the one actually accepted. If another save arrives during the handover and its own handover fails, playback details will incorrectly show the failed configuration; publish the accepted plan directly instead."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2373,
+   "explanation": "Reading the pipeline configuration again after the asynchronous handover can publish a subsequent save or volume change that the member has not accepted. Publish the output plan associated with the successfully installed configuration instead."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 325,
+   "explanation": "The new `_preset_config` and `_prepare_loudness` private methods have multiline docstrings with parameter lists; use single-line summaries for private methods."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2402,
+   "explanation": "The expanded `_read_pipeline_config` private-method docstring adds a parameter list where a single-line summary would suffice."
+  }
+ ],
+ "request_id": "server-8355-issue-7841271995",
+ "seconds": 29.790073158000013,
+ "credits": 46.55104
+}
