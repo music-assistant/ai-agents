@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e052d702b7866127ceee589527fb6021dbeb3006",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 182,
+   "explanation": "`pauses_in_place` used to return False for every item that is not a track, episode or audiobook. It now returns False only for radio, so a live source (AUDIO_SOURCE) or flow item that goes out as live HLS counts as resuming in place, and the Sonos provider's `stops_on_pause` and `_awaits_flow_resume` act on that. The streams README (line 514) still says a live source's HLS playlist is a sliding window and a pause there is a stop. Reading the code doesn't settle whether pausing a live source on a Sonos S2 group now leaves it stuck instead of stopping it.",
+   "fix": "Exclude AUDIO_SOURCE together with RADIO, or update the README if live sources are meant to pause in place."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of `pauses_in_place` is the Sonos provider, through `_item_pauses_in_place`. Its own radio and live-source paths check `media_type` separately, so the changed answer only affects the stop-on-pause and flow-resume decisions.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 2377
+  },
+  {
+   "fact": "`build_concat_filelist` has a single caller, `get_multi_file_stream`, which passes the new `inpoint`. The added `option ignore_chapters` lines reach no other code.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1225
+  },
+  {
+   "fact": "`reads_wav_header` defaults to True, and only Squeezelite overrides it. Every other player keeps getting WAV with its header.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 397
+  },
+  {
+   "fact": "The new `refresh_volume` is a no-op by default, and only the generic LinkPlay protocol implements it. The AirPlay start waits at most 1 s for it.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1484
+  },
+  {
+   "fact": "The grouping plan now moves native members onto an audio protocol even when the leader doesn't need its own stream, but only members that have that protocol, and never ones removed in the same call. The scenario tests and SCENARIOS.md GROUP-82/GROUP-51 cover this.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1335
+  },
+  {
+   "fact": "Both DB_SCHEMA_VERSION constants are unchanged (9 and 6), and the PR adds no migration step or API command that would need a bump.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "This backport of the 2.11.1 fixes to stable is consistent, comes with tests and leaves the schema versions unchanged. One minor point: the `pauses_in_place` change now also treats live sources as pausing in place, which contradicts the streams README.",
+ "request_id": "server-9059-push-e052d702b786",
+ "seconds": 189.37090789500002,
+ "credits": 212.31424
+}
