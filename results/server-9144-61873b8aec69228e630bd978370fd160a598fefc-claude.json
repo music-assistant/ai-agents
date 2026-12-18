@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "61873b8aec69228e630bd978370fd160a598fefc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2480,
+   "explanation": "Queue items saved before the update still hold the old duration of 30 (or the probed length of a custom sound). Because `streamdetails.duration` is now None, `player_media_from_queue_item` falls back to that value, so a restored queue still tells Cast the sound is 30 seconds long. The sound-effect enqueue default is REPLACE, so most users get fresh items with no duration; this only affects queues kept across the upgrade.",
+   "fix": "Give sound-effect queue items no duration when their stream details have none, or note that ambient sounds already in a queue need to be re-added."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`served_duration` now returns None for a duration of 0 instead of 0. Every caller already handles None: upnp falls back to 0, Samsung sends \"0\", Roku sends \"\", hass_players leaves the key out, Bluesound sets no track length and Chromecast treats the stream as live. No caller gave 0 a meaning of its own.",
+   "file": "music_assistant/helpers/player.py",
+   "line": 113
+  },
+  {
+   "fact": "`_loops_input` only reads the main input's `extra_input_args`. The overlay mixer puts its own `-stream_loop` in the `ComplexFilterInput` args, so the main stream's duration parsing is unchanged when an overlay is on.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1051
+  },
+  {
+   "fact": "HLS radio also loops with `-stream_loop` and now gets no parsed duration. It is RADIO with no duration of its own, so `take_source_length` no longer gives it the length of one pass of the live window. That is the intended behavior, not a regression.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5419
+  },
+  {
+   "fact": "An endless sound effect has no duration and cannot seek, so its buffer is ROLLING with backpressure. The endless decode is capped at `RADIO_BUFFER_SIZE` instead of filling memory.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1063
+  },
+  {
+   "fact": "Pre-buffering of the next item needs `streamdetails.duration`, so it never fires for an endless sound effect. That is correct, because the item never ends on its own.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1977
+  }
+ ],
+ "unread": [],
+ "summary": "The change is sound. The new None for a duration of 0 suits every caller of `served_duration`, and no schema bump is needed. One minor point: queue items saved before the update keep their old 30-second duration.",
+ "request_id": "server-9144-issue-7844814850",
+ "seconds": 128.09715566,
+ "credits": 65.66162
+}
