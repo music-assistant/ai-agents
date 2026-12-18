@@ -107,6 +107,7 @@ def gh(monkeypatch):
     monkeypatch.setenv("GITHUB_REPOSITORY", TRIAGE)
     for name, model in (("GPT_MODEL", "grok-x"), ("SAGE_MODEL", "sage-x"), ("REVIEW_MODEL", "opus-x"), ("WRITER_MODEL", "opus-w")):
         monkeypatch.setenv(name, model)
+    monkeypatch.delenv("JUDGE_MODEL", raising=False)
     monkeypatch.setattr(respond_gather, "WAITS", (0, 0))
     gh = Fake()
     gh.prs[KEY].update(number=1, title="A title", body="A fix.", user={"login": "carol", "id": 7, "type": "User"}, draft=False,
@@ -470,6 +471,12 @@ def test_the_results_are_saved_with_their_models_and_the_request(gh):
     assert saved[f"results/server-1-{H}.json"]["model"] == "grok-x" and saved[f"results/server-1-{H}-sage.json"]["model"] == "sage-x"
     assert saved[f"results/server-1-{H}-claude.json"]["model"] == "opus-x" and saved[f"results/server-1-{H}-judge.json"]["model"] == "opus-w"
     assert {value["request_id"] for value in saved.values() if "model" in value} == {RID}
+
+
+def test_the_judge_result_names_judge_model_when_it_is_set(gh, monkeypatch):
+    monkeypatch.setenv("JUDGE_MODEL", "astra-j")
+    assert act(gh) == "done"
+    assert gh.results[f"results/server-1-{H}-judge.json"]["model"] == "astra-j" and gh.results[f"results/server-1-{H}-claude.json"]["model"] == "opus-x"
 
 
 def test_a_reused_or_forced_out_leg_isnt_saved_again(gh):

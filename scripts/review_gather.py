@@ -10,7 +10,9 @@ Environment:
   READ_TOKEN          a token that can read the public repos and this one
   GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
   GPT_MODEL, SAGE_MODEL, REVIEW_MODEL   the legs' models; GPT_EFFORT and SAGE_EFFORT their efforts, empty for the model's own
-  WRITER_MODEL        the judge's model, for the box's model.txt
+  JUDGE_MODEL         the judge's model, for the box's model.txt; empty for WRITER_MODEL's
+  JUDGE_EFFORT        the judge's effort, for the box's effort.txt; empty for the model's own
+  WRITER_MODEL        the judge's model when JUDGE_MODEL is empty
   BOT_BOX             the box, an empty folder
   GATHERED            the file for what the save job needs; not in the box
   LEG_FORCE_OUT       legs to leave out of a PR, as leg:repo#pr separated by commas or spaces (grok:server#8130); may be empty
@@ -45,7 +47,7 @@ ACTIONS = ("review", "review_again")
 # What a request may ask for: an approval gets the same gathering, and counts in no review log
 REQUEST_ACTIONS = ACTIONS + ("approve", "push", "refresh")
 TEXTS = rg.TEXTS + ("comments.json", "spec.md", "standards.md", "review-corpus.jsonl", "repo.txt", "mode.md", "delta.diff", "schema.json", "legs.json",
-                    "model.txt", "backlog.md", "board-request.md", "placement.md")
+                    "model.txt", "effort.txt", "backlog.md", "board-request.md", "placement.md")
 NAME = re.compile(r"[A-Za-z0-9][\w.-]*", re.A)
 # (leg, its model's variable, its effort's variable, its prompt)
 LEGS = (("grok", "GPT_MODEL", "GPT_EFFORT", "grok.md"), ("sage", "SAGE_MODEL", "SAGE_EFFORT", "sage.md"), ("claude", "REVIEW_MODEL", None, "review.md"))
@@ -590,13 +592,20 @@ def legs_run(env, seconds, skip=frozenset()):
     return run
 
 
+def judge_settings(env):
+    """The judge's model, JUDGE_MODEL or else WRITER_MODEL, and its effort, "" for the model's own. Raises RuntimeError when one isn't a name."""
+    model, effort = env.get("JUDGE_MODEL") or env["WRITER_MODEL"], env.get("JUDGE_EFFORT") or ""
+    if not NAME.fullmatch(model) or effort and not NAME.fullmatch(effort):
+        raise RuntimeError("JUDGE_MODEL, WRITER_MODEL or JUDGE_EFFORT isn't a name")
+    return model, effort
+
+
 def main():
     try:
         env, box = os.environ, Path(os.environ["BOT_BOX"])
         request = rg.load_request(env, actions=REQUEST_ACTIONS, last=False)
         legs_run(env, 1)  # before anything is read
-        if not NAME.fullmatch(env["WRITER_MODEL"]):
-            raise RuntimeError("WRITER_MODEL isn't a model's name")
+        judge_model, judge_effort = judge_settings(env)
         forced = forced_out(env.get("LEG_FORCE_OUT"), request["repo"], request["pr"])
         gathered = gather(request, box, env["READ_TOKEN"], env.get("SHADOW") == "true", forced)
         limits = gathered["limits"]
@@ -604,7 +613,8 @@ def main():
         skip = {leg for leg, *_ in LEGS} if request["action"] == "refresh" else forced | gathered["reused"].keys()
         run = legs_run(env, limits["leg_seconds"], skip)
         put(box, "legs.json", json.dumps({"run": run}, indent=1))
-        put(box, "model.txt", env["WRITER_MODEL"])
+        put(box, "model.txt", judge_model)
+        put(box, "effort.txt", judge_effort)
         Path(env["GATHERED"]).write_text(json.dumps(gathered))
         with open(env["GITHUB_OUTPUT"], "a") as output:
             output.write(f"leg_minutes={limits['leg_seconds'] // 60}\nleg_credits={limits['leg_credits']}\nlegs={len(run)}\n")

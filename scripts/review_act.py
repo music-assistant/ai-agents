@@ -15,7 +15,7 @@ Environment:
   SERVER_REVIEW_CHECKS  "dry-run" previews in the Actions summary; "live" marks eligible results for the separate publisher
   TRIAGE_BY           "shadow" adds what the hourly routine would decide on bumps and backports to the entry; it posts nothing more.
                       "github" adds them too, and lets a push or a refresh approve a head reviewed elsewhere or before every leg was ok
-  GPT_MODEL, SAGE_MODEL, REVIEW_MODEL, WRITER_MODEL   the models the saved results name
+  GPT_MODEL, SAGE_MODEL, REVIEW_MODEL, WRITER_MODEL   the models the saved results name; JUDGE_MODEL the judge's, when set
   ALARM_WEBHOOK_URL   Discord webhook (optional)
 """
 import base64
@@ -201,7 +201,8 @@ def act(request, files, tokens):
             path = review_results.result_path(repo, number, head, part)
             if refreshed and part == "judge" and not judge_ok and (review_results.read(triage, path, state) or {}).get("status") == "ok":
                 continue  # a refresh whose judge failed leaves the head's saved ok judge result as it is
-            saved = review_results.to_saved(part, result, head, os.environ.get(MODELS[part], ""), rid)
+            model = (part == "judge" and os.environ.get("JUDGE_MODEL")) or os.environ.get(MODELS[part], "")
+            saved = review_results.to_saved(part, result, head, model, rid)
             review_results.save(triage, path, saved, state)
 
     # 5. What the judge's answer comes to, by the rules, in the entry

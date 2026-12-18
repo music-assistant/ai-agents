@@ -341,7 +341,8 @@ def test_no_step_with_a_model_has_a_write_token():
 def test_every_steps_env_is_the_one_listed():
     outcomes = " ".join(f"{s['id']}=${{{{ steps.{s['id']}.outcome }}}}" for s in steps("review") if "id" in s)
     token = {"IMAGE_TAG": "${{ steps.sandbox.outputs.image-tag }}", "COPILOT_GITHUB_TOKEN": "${{ secrets.COPILOT_GITHUB_TOKEN }}"}
-    models = {name: "${{ vars.%s }}" % name for name in ("GPT_MODEL", "GPT_EFFORT", "SAGE_MODEL", "SAGE_EFFORT", "REVIEW_MODEL", "WRITER_MODEL")}
+    models = {name: "${{ vars.%s }}" % name for name in ("GPT_MODEL", "GPT_EFFORT", "SAGE_MODEL", "SAGE_EFFORT", "REVIEW_MODEL", "WRITER_MODEL",
+                                                             "JUDGE_MODEL", "JUDGE_EFFORT")}
     times = {name: f"${{{{ steps.{at}.outputs.at }}}}" for name, at in TIMES.items()}
     envs = {
         "check": {**ACT_GIVEN, "SHADOW": "${{ inputs.shadow }}"},
@@ -358,7 +359,7 @@ def test_every_steps_env_is_the_one_listed():
                             "STATE_TOKEN": "${{ github.token }}", "ALARM_WEBHOOK_URL": "${{ vars.DISCORD_POSTS == 'on' && secrets.ALARM_WEBHOOK_URL || '' }}", "REVIEWS_BY": "${{ vars.REVIEWS_BY }}",
                             "TRIAGE_BY": "${{ vars.TRIAGE_BY }}", "SERVER_REVIEW_CHECKS": "${{ vars.SERVER_REVIEW_CHECKS }}",
                             "SERVER_REVIEW_CHECK_PRS": "${{ vars.SERVER_REVIEW_CHECK_PRS }}",
-                            **{name: "${{ vars.%s }}" % name for name in ("GPT_MODEL", "SAGE_MODEL", "REVIEW_MODEL", "WRITER_MODEL")}},
+                            **{name: "${{ vars.%s }}" % name for name in ("GPT_MODEL", "SAGE_MODEL", "REVIEW_MODEL", "WRITER_MODEL", "JUDGE_MODEL")}},
     }
     assert {key(s): s.get("env", {}) for job in ORDER for s in steps(job)} == {name: envs.get(name, {}) for job in ORDER for name, _ in ORDER[job]}
 

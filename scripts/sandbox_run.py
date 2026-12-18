@@ -164,8 +164,9 @@ def judge():
     comments = roles_of(json.loads((box / "comments.json").read_text(encoding="utf-8")))
     names = memory_names((box / "memory-index.md").read_text(encoding="utf-8"))
     model = (box / "model.txt").read_text(encoding="utf-8")
+    effort = (box / "effort.txt").read_text(encoding="utf-8") if (box / "effort.txt").exists() else ""
     result = run(prompt, box, Path(os.environ["BOT_OUT"]) / "judge", model, JUDGE_SECONDS, lambda answer: judge_errors(answer, ids, comments, names),
-                 name="judge")
+                 name="judge", effort=effort if NAME.fullmatch(effort) else None)
     return 0 if result["status"] == "ok" else 1
 
 

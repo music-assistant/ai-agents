@@ -570,7 +570,8 @@ def judge_result(folder):
 def test_the_judge_is_asked_with_its_prompt_limit_and_check(judge_box, monkeypatch):
     calls = []
 
-    def run(prompt, box, out, model, seconds, check, name):
+    def run(prompt, box, out, model, seconds, check, name, effort):
+        assert effort is None
         there = [path.name for path in out.iterdir()], json.loads((out / "result.json").read_text())
         calls.append((prompt, box.resolve(), out, model, seconds, name, there, check))
         return {"status": "ok"}
