@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a74d2a4ce9aa4289e50ed9851c643ab754bd2ace",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3244,
+   "explanation": "The new `fallback_kwargs` filter drops an `artist_ids` kwarg, but no caller of `_localized_search_fallback` passes `artist_ids` (only `library_items` in base.py and genres.py call it). This is unrelated dead code in a search-matching PR.",
+   "principle": "Keep pull requests small and single-purpose. Move unrelated fixes or refactors into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 295,
+   "explanation": "This rewrite of the `artist - title` branch in `library_items` gives the same results as before (the later artist-append block never runs because `search` is set to None). It is churn unrelated to fuzzy search, and the identical rewrite in tracks.py has the same problem.",
+   "principle": "Keep pull requests small and single-purpose. Move unrelated refactors into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 272,
+   "explanation": "`normalize_number_words` is a hand-written number parser of about 80 lines, with nested closures and handling for scales up to trillions. It produces outputs like 'one million six eight seven two' \u2192 '10000006872', and the PR also adds `num2words` for the reverse direction. That is far more than the reported '21' \u2194 'twenty one' case needs; reduce it to a simple word\u2194digit mapping, or rely on one library for both directions.",
+   "principle": "Prefer the simplest solution that works. Reject overengineered code and keep AI-assisted code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5036,
+   "explanation": "Each related-artist clause matches the artist ID and also runs an FTS name match of that same artist's own name, which is always true for the resolved ID. The extra subquery only adds SQL and bound parameters (later copied again into `fuzzy_params`); the artist ID alone is enough.",
+   "principle": "Prefer the simplest solution that works and avoid unnecessary complexity.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1017,
+   "explanation": "`search_library_items` now runs the fuzzy candidate query for every library media type, including genres. Genres have no provider mappings, yet `_fuzzy_search_filter_parts` and `in_library_only=True` require an in-library mapping, so the genre fuzzy query can never return anything and is a wasted query on every library search.",
+   "principle": "Prefer the simplest solution that works. Limit the fuzzy path to the media types it can serve.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The title and description say this improves local media search, with a number retry for ARTIST and ALBUM only and an expanded `test_search.py`. The code changes every library search (`music/search`, radio metadata lookups), also normalizes numbers for TRACK, and adds a new `test_search_matching.py`.",
+   "principle": "Keep the PR description short, specific and accurate about what actually changed.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+  }
+ ],
+ "request_id": "server-8874-push-a74d2a4ce9aa",
+ "seconds": 642.865626794,
+ "credits": 182.73614
+}
