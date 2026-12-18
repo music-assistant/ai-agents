@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "176ee02ce53f6cf9a1d9756677568752482378c8",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "served_duration now returns None for a duration of 0. Every caller already handles None: upnp, Roku and Bluesound fall back on it, and Chromecast and the HA player pass it through as no length.",
+   "file": "music_assistant/helpers/upnp.py",
+   "line": 240
+  },
+  {
+   "fact": "build_concat_filelist gains an inpoint parameter that defaults to 0, so callers that don't pass it keep the old file list apart from the added ignore_chapters option. The only production caller is get_multi_file_stream.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1225
+  },
+  {
+   "fact": "restart_lost_flow_stream gains a queue_item_id keyword that defaults to None, so the existing flow-stream callers behave as before.",
+   "file": "music_assistant/controllers/player_queues/stream_end.py",
+   "line": 154
+  },
+  {
+   "fact": "pauses_in_place now also returns True for a non-radio item sent as a live HLS stream, such as a sound effect. Its only caller is the Sonos provider, which is the player this change fixes (#9116).",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 2377
+  },
+  {
+   "fact": "The new PlayerProtocol members reads_wav_header (default True) and refresh_volume (default does nothing) leave every protocol that doesn't override them unchanged. Only Squeezelite and the generic LinkPlay player override them.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 397
+  },
+  {
+   "fact": "Stable now builds and tests on the base image pinned in the Dockerfile (1.7.4) instead of the stale 1.6.3 stable pin in release.yml. 2.11.0 already shipped on the RC pin 1.7.4, so stable patches match the released line.",
+   "file": "Dockerfile",
+   "line": 4
+  },
+  {
+   "fact": "TeddyCloud passes its bearer token to ffmpeg through -headers, and the ffmpeg helper redacts -headers when it logs the arguments.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 43
+  }
+ ],
+ "unread": [],
+ "summary": "The 2.11.1 backport is consistent with its upstream fixes and comes with tests. Callers of the changed shared code don't rely on the old behavior, and neither schema version changes. The SiriusXM migration was already allowed by a maintainer as an exception.",
+ "request_id": "server-9059-push-176ee02ce53f",
+ "seconds": 211.48678097999996,
+ "credits": 285.90974
+}
