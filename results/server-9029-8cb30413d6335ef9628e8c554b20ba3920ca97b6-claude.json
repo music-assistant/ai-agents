@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8cb30413d6335ef9628e8c554b20ba3920ca97b6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4969,
+   "explanation": "The docstring of the private `_is_chapter_of_earlier_file` runs over several lines and explains how it works inside: only the first earlier file is read, then the full chapter order decides. The standards want private-method docstrings that fit on one line and speak to the caller. `_list_audiobook_files` has the same multi-line form.",
+   "fix": "Cut both to a one-line docstring, and move the note about how it works into an inline comment if it is still needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All changed code is inside the filesystem_local provider. `get_audiobook_folder` and the new helpers are used only in that provider. The WebDAV and cloud subclasses only override `_scandir`, which `_list_audiobook_files` calls for each disc folder's own path, so they get the new folder walk without other changes.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4957
+  },
+  {
+   "fact": "Books stored per disc folder before this change carry their old folder signature. That no longer matches the signature of the folder above the discs, so the first sync reads them again. Each later disc's first file then raises IsChapterFile and drops out of the library.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1955
+  }
+ ],
+ "unread": [],
+ "summary": "Disc folders now merge into one audiobook, with matching change detection, artwork, naming, a README section and tests. Both earlier points are fixed. No schema bump is needed, and only one minor docstring point remains.",
+ "request_id": "server-9029-issue-7825066646",
+ "seconds": 166.321953646,
+ "credits": 65.8448
+}
