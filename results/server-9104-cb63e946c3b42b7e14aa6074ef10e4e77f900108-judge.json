@@ -6,50 +6,55 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The two EXISTS lookups hit indexed columns (track_artists track_id index, artists primary key), and the full key copy already ran per coverage request before this change. The extra cost is small and coverage is requested on demand.",
+    "reason": "The two correlated lookups use the existing track_artists(track_id) index, and get_coverage is an admin API call, not a hot path. The extra cost is small next to the per-track key copy that was already there.",
+    "file": "music_assistant/controllers/music/database.py",
+    "line": 721
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The scan skips decoding only when no provider accepts (if not accepted). The README sentence says 'a provider declines', which is slightly loose.",
     "file": "music_assistant/controllers/streams/audio_analysis.py",
-    "line": 1985
+    "line": 1793
    },
    {
     "ids": [
-     "C2"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The README sentence reads as if a declined track is never decoded, but another analysis provider can still accept it. This is a wording nuance only.",
-    "file": "music_assistant/controllers/streams/README.md",
-    "line": 543
-   },
-   {
-    "ids": [
-     "C3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The fixture docstring still says the table holds nothing but provider_mappings, although the fixture now also creates the artists and track_artists tables.",
+    "reason": "The fixture docstring still says 'nothing but a provider_mappings table', but it now also creates artists and track_artists.",
     "file": "tests/controllers/streams/test_audio_analysis_database.py",
     "line": 58
    }
   ],
   "spec": [
    {
-    "requirement": "Server: a recognised file gets its artist and title, not only its ids",
+    "requirement": "Server: a recognised file gets its artist and title, not only its ids.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/server#9105; this PR covers only the ordering item."
+    "evidence": "Covered by music-assistant/server#9105; this PR says it covers only the 'go first' part."
    },
    {
-    "requirement": "Server: these files go first in the nightly analysis",
+    "requirement": "Server: files without a usable name go first in the nightly analysis.",
     "status": "met",
-    "evidence": "music_assistant/controllers/streams/audio_analysis.py:1899 (ORDER BY unknown_artist DESC); tests/controllers/streams/test_audio_analysis_database.py test_candidates_without_a_known_artist_come_first"
+    "evidence": "music_assistant/controllers/streams/audio_analysis.py:1899 (ORDER BY pm.unknown_artist DESC); test_candidates_without_a_known_artist_come_first"
    },
    {
-    "requirement": "AcoustID matches are refused when the recording title doesn't agree with the track title (maintainer comment)",
+    "requirement": "AcoustID stays something the user turns on, with their own account.",
     "status": "not-applicable",
-    "evidence": "This PR doesn't touch the AcoustID provider's matching; it only changes the scan order."
+    "evidence": "The PR only changes candidate order in audio_analysis.py and leaves the acoustid_lookup provider and its config unchanged."
+   },
+   {
+    "requirement": "A match is refused when the recording title doesn't agree with the track's title (maintainer comment).",
+    "status": "not-applicable",
+    "evidence": "The acoustid_lookup provider's matching logic is not touched by this PR."
    }
   ],
   "human_points": [],
@@ -59,7 +64,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The nightly audio analysis now starts with local files whose only artist is `[unknown]`, so an AcoustID lookup can name them before the run's time budget is spent. The other tracks keep their previous order. While copying the filesystem keys into the temp table, the scan marks these tracks and sorts candidates on that mark. The candidate count doesn't change. The streams README describes the new order, and tests cover the ordering, the count and the scan getting past tracks a provider declines. This covers the \"go first\" part of backlog#616.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The nightly audio analysis now starts with local files whose only artist is `[unknown]`, so an AcoustID lookup can name them before the run's time budget is spent. The rest keep their previous order. The scan marks these tracks while copying the filesystem keys into the temp table and sorts candidates on that mark. The candidate count stays the same. The streams README describes the new order. Tests cover the ordering, the count, and the scan getting past tracks a provider declines. This covers the \"go first\" part of backlog#616.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,13 +74,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the 'these files go first in the nightly analysis' item of backlog#616; the artist/title item is handled in server#9105.",
+    "covers": "Covers the 'files without a usable name go first in the nightly analysis' item of backlog#616; the artist/title item is in server#9105.",
     "draft": null
    }
   },
-  "summary": "The scan-order change is correct and tested, and it meets its part of backlog#616. Only minor points remain, and no changes are requested."
+  "summary": "Local files with only an unknown artist now go first in the nightly analysis, which meets the remaining backlog#616 item. Only minor points remain, so there are no requested changes."
  },
- "request_id": "server-9104-issue-7824386486",
- "seconds": 30.993890031000007,
- "credits": 24.63958
+ "request_id": "server-9104-issue-7826621519",
+ "seconds": 37.66069509499998,
+ "credits": 33.75774
 }
