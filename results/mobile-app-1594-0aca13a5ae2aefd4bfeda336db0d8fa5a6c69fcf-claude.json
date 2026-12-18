@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0aca13a5ae2aefd4bfeda336db0d8fa5a6c69fcf",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/SelectPlayerSheet.kt",
+   "line": 384,
+   "explanation": "While the sheet is open, a refresh with the same set of players keeps the old row order. If a player's availability changes then, it stays in its old group until the sheet reopens, against the PR's claim that it moves automatically. In the meantime, `canReorderPlayer` blocks drags past that row.",
+   "fix": "Re-take `players` when any row's availability differs from `internalPlayers`, not only when the set of players changes."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`mergePlayerDataList` is only called by `buildPlayerDataList`. The local player stays pinned first, so selection fallback (first visible player) and the pager, which already drops players it can't use, keep their behavior. The order a drag saves now comes from `sheetPlayerOrder`, not the availability-split list.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 997
+  },
+  {
+   "fact": "Saving a new order rebuilds `playersData`, because it combines `settings.playersSorting`. The view model then reads the new saved order when it computes `playerOrder`.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 604
+  }
+ ],
+ "unread": [],
+ "summary": "The new order is sound. A drag now saves the order without the availability split and stays inside its availability group. One minor point: rows don't change group while the sheet is open.",
+ "request_id": "mobile-app-1594-push-0aca13a5ae2a",
+ "seconds": 117.924442136,
+ "credits": 49.53356
+}
