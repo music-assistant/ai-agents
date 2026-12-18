@@ -1,0 +1,191 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "67baf27dd37c461fd8f3e189e0c34d7f4a645d84",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B4",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The README promises a second alternate-grouping pass, but search_library_items builds candidate terms once from number_search_variants and runs a single fuzzy pass; normalize_number_words returns one grouping.",
+    "file": "music_assistant/controllers/music/README.md",
+    "line": 20
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Each scale word appends its zeros and the next group is concatenated after them, so 'two thousand seventeen' becomes 200017 and 'one thousand two hundred three' becomes 1000203. The test at test_search_matching.py:200 asserts that wrong value. This affects spoken years from 2000 on, a normal voice case, but it gives wrong matches rather than a crash.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 332
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "library_items can return more than limit when it appends artist matches, and filesystem search now goes through that path. Before this PR, library search had the same behaviour. The only effect is a few extra results; nothing breaks.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 980
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Number-normalizing the title in the artist-scoped 'artist - title' path was requested on an earlier head so that 'Adele - twenty one' finds '21'. It is deliberate, and it is restricted to that artist's items.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 5055
+   },
+   {
+    "ids": [
+     "A3",
+     "B5",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "No caller of _localized_search_fallback passes artist_ids (base.py:754, genres.py:388), so the filter has no effect. It is unrelated dead code.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3222
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The restructure of the dash branch in albums.py and tracks.py does not change behaviour; it is churn the PR doesn't need.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 295
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Run the fuzzy pass only when the exact search left room.",
+    "raised_by": [
+     "pullreview-6277277070"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Rank and cap the fuzzy candidate query instead of taking an unsorted, uncapped set.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "pullreview-6279520402"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Move fuzzy and number matching into the library search in controllers/music, and justify the new core dependencies.",
+    "raised_by": [
+     "pullreview-6277277070"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "KeyError in normalize_number_words on a scale word in third position.",
+    "raised_by": [
+     "pullreview-6281248817"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep 'artist - title' queries from fuzzy-matching another artist's title, for tracks and albums.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "pullreview-6283708670"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Replace the copied helpers file with real tests, and add a Library Search section to the README.",
+    "raised_by": [
+     "pullreview-6283708670",
+     "pullreview-6294206976"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Make short numeric variants and number-normalized titles in the artist path findable, filter before the candidate LIMIT, and bound the short-term branch.",
+    "raised_by": [
+     "pullreview-6326536096",
+     "pullreview-6328206444",
+     "pullreview-6329307521"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Limit the artist fallback to close whole-name matches.",
+    "raised_by": [
+     "pullreview-6333612016"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Concatenate year-style number pairs ('nineteen eighty four' gives 1984), and make the README describe when the related-artist search runs.",
+    "raised_by": [
+     "pullreview-6406550611"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @WeZyBugFix! This adds typo-tolerant matching (RapidFuzz) and number-word normalization to the shared library search. It resolves \"artist - title\" queries by artist first, and local file search now uses the same path. The last review's points are fixed: year-style phrases like \"nineteen eighty four\" now give `1984`, and the README describes when the related-artist search runs. Two things still need attention, and both concern spoken numbers.\n\n**Requested changes**\n\n1. [PROBLEM] Scale words produce the wrong number (`music_assistant/controllers/music/helpers.py:332`). Each scale appends its full set of zeros and the next group is then concatenated after it. So \"two thousand seventeen\" becomes `200017` and \"one thousand two hundred three\" becomes `1000203`, and a spoken title like \"2017\" can't be found. Add up the scaled groups instead of joining strings, and fix the tests that assert the current values (`tests/controllers/music/test_search_matching.py:200` and the lines around it).\n2. [PROBLEM] The Library Search section of the README says ambiguous spoken-number phrases \"can get a second, alternate grouping pass\" (`music_assistant/controllers/music/README.md:20`). No such pass exists: `search_library_items` builds its candidate terms once and runs one fuzzy pass. Please remove that clause, or add the pass ([project standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md)).",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 332,
+    "body": "[PROBLEM] This appends the scale's zeros and then concatenates the next group, so \"two thousand seventeen\" becomes `200017` instead of `2017`. Accumulate the value arithmetically (group \u00d7 scale, summed), and fix the tests that assert the current output, such as `test_search_matching.py:200`.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/README.md",
+    "line": 20,
+    "body": "[PROBLEM] There is no second, alternate grouping pass. `search_library_items` runs a single fuzzy pass over the number variants. Please drop that clause.",
+    "suggestion": "Library searches try literal matches first. If that leaves room, the shared media controller retrieves candidates from the trigram FTS index, ranked by trigram overlap and capped per query, then uses RapidFuzz (80% cutoff) to fill the remaining results. Artist and album searches additionally normalize number words only when the literal search has no matches. Album and track searches resolve matching library artists and search related items by artist ID and canonical name. When an album or track search finds nothing, a bounded artist search can add related items for close whole-name artist matches, including misspellings and number-word variants. For spaced-dash queries, each possible boundary is tried; a boundary is accepted only when fuzzy or literal title matching finds an item related to its resolved artist, preventing title-only matches from another artist while allowing dashes in artist names."
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain: scale words like 'thousand' turn into wrong digits, and the README describes an alternate grouping pass the code doesn't have. The earlier points are fixed."
+ },
+ "request_id": "server-8874-push-67baf27dd37c",
+ "seconds": 134.60577611200006,
+ "credits": 80.65354
+}
