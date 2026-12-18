@@ -7,21 +7,21 @@
    {
     "ids": [
      "A1",
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper `_held_source_id` has a multi-line docstring with a `:param:` list. The guidelines want private-method docstrings to be one line, which makes this a minor style point.",
+    "reason": "The private helper's docstring has several paragraphs and a :param: list; the team guidelines want private-method docstrings on one line. Style only.",
     "file": "music_assistant/controllers/players/playback.py",
     "line": 1306
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The PR is labelled refactor, but `cmd_resume` now resumes the own queue for a handed-back item that has no session. The description says so openly. Only the release-notes label is affected, so this stays minor.",
+    "reason": "cmd_resume now turns an own-queue item without a playback session into a resume of the queue, which is a small behaviour change under a refactor label. The description already says so; only the release-notes slot is affected.",
     "file": "music_assistant/controllers/players/playback.py",
     "line": 208
    }
@@ -30,22 +30,27 @@
    {
     "requirement": "Server: random queue ids inside, the link to the player is stored",
     "status": "not-applicable",
-    "evidence": "Already ticked on backlog#668. This PR covers only part of the third item."
+    "evidence": "Ticked in backlog#668 and done elsewhere; this PR is only part of the item."
    },
    {
     "requirement": "Server: a saved queue and its settings move once to the queue's own id",
     "status": "not-applicable",
-    "evidence": "Already ticked on backlog#668 and not in this PR."
+    "evidence": "Ticked in backlog#668 and done elsewhere; this PR is only part of the item."
    },
    {
-    "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for (part this PR covers: active source, source selection and resume accept the player's id)",
+    "requirement": "Server: the player's id is accepted where a queue is asked for, for source selection and players/cmd/resume (the part this PR covers)",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/playback.py:198 and 1306 (`_held_source_id`), with tests for both paths"
+    "evidence": "music_assistant/controllers/players/playback.py:197-217, music_assistant/models/player.py:2193-2200"
+   },
+   {
+    "requirement": "Server: outside the server a queue shows the id of its player everywhere else (the rest of the item)",
+    "status": "not-applicable",
+    "evidence": "The PR says it is part of backlog#668 and does not cover this."
    },
    {
     "requirement": "Server: a test that no internal id leaves the server",
     "status": "not-applicable",
-    "evidence": "Already ticked on backlog#668 and not in this PR."
+    "evidence": "Ticked in backlog#668 and done elsewhere."
    }
   ],
   "human_points": [],
@@ -58,23 +63,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR prepares the server for queues that get their own id (part of backlog#668). A player now holds its own queue as its active source under the queue's id. Source selection and `players/cmd/resume` also accept the queue under its player's id. The source-list lookup sits in one place, and a Cast group member falls back to the group's queue. While the two ids are the same, behaviour stays the same, apart from the resume-with-media case the description explains. The new paths have tests, and the Cast group check on real devices passed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR gets the server ready for queues that have their own id (part of backlog#668). A player now holds its own queue as its active source under the queue's id. Source selection and `players/cmd/resume` accept the queue under its player's id, and the lookup of the active source's entry in the source list is now in one place. A Cast group member falls back to the group's queue. While the two ids are still the same, behaviour stays the same, apart from the resume-with-media case the description explains. The new paths have tests, and the lab and Cast group runs on real devices passed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Chromecast group of Cast devices",
+   "device": "Cast group",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of backlog#668: the player's own queue is held under the queue id, and the player's id is accepted for source selection and resume.",
+    "covers": "Part of backlog#668: source selection and players/cmd/resume accept a queue under its player's id, and a player holds its own queue under the queue's id.",
     "draft": null
    }
   },
-  "summary": "Only minor points: a private docstring that is too long and a refactor label on a small behaviour change. The covered spec part is met, and the real Cast group test is confirmed."
+  "summary": "Only minor findings: a private-method docstring that is too long, and a refactor label on a small behaviour change. The part of backlog#668 this PR covers is met, and the Cast group test on real devices passed."
  },
- "request_id": "server-9091-refresh-a4294ab173aa-2612180924",
- "seconds": 31.293649302999995,
- "credits": 20.48402
+ "request_id": "server-9091-refresh-a4294ab173aa-2612180932",
+ "seconds": 32.584421714,
+ "credits": 26.66822
 }
