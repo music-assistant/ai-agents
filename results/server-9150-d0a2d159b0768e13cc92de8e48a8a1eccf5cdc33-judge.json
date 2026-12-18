@@ -6,35 +6,47 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "aiohttp's http_range does raise ValueError on a multi-range or malformed header, but the new radio path only reaches it when the same player asks again for the same radio path with a Range header after earlier bytes were recorded. Audio players don't send multi-range requests in normal use. The flow path already parsed the range more broadly before this PR.",
+    "reason": "aiohttp's `http_range` does raise ValueError on a multi-range or malformed Range header. But that check only runs after the same player asks again for the exact path it was already sent, with a Range header. Audio players don't send multi-range or malformed ranges on a live radio stream, so this is unlikely in normal use. The flow stream already used the same `http_range` pattern before this PR.",
     "file": "music_assistant/controllers/streams/controller.py",
     "line": 1898
    },
    {
     "ids": [
-     "A2",
-     "A3"
+     "C2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The repository standards ask for Sphinx-style multiline docstrings with :param: lists, so these docstrings follow the project style.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method `_refuse_lost_stream_continuation` has a multi-line docstring with :param/:raises lists. The guidelines list that as a minor style point.",
     "file": "music_assistant/controllers/streams/controller.py",
     "line": 1880
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper `_reconnect` has a docstring with a parameter list. The guidelines treat that as a minor style point.",
+    "file": "tests/controllers/streams/test_radio_reconnect.py",
+    "line": 40
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A suffix range (bytes=-N) has a negative start and must not count as a continuation that restarts the radio station.",
+    "point": "A suffix range (bytes=-N) has a negative start, which was treated as a continuation and would restart a playing radio station. Only a positive start should count.",
     "raised_by": [
      "pullreview-6414737848",
      "review-4980712411"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "issue-7849950393",
+     "pullreview-6416195202"
+    ],
     "status": "addressed"
    }
   ],
@@ -46,12 +58,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR fixes radio stopping after about 10 minutes on Fully Kiosk and other Android players. When a player asks to continue the radio stream it got, after the bytes it already holds, it now gets a 416 and the queue restarts the station, the same way the flow stream already works. Bytes sent are now kept per player for both flow and radio streams, and new tests cover the reconnect cases. The earlier point about suffix ranges is fixed: only a positive range start counts as a continuation now.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR fixes radio stopping after about 10 minutes on Fully Kiosk and other Android-based players. When a player asks to continue the radio stream it got, after the bytes it already holds, it now gets a 416 and the queue restarts the station. The flow stream already works this way. Bytes sent are now tracked per player for both flow and radio streams, and new tests cover the reconnect cases, including suffix ranges. The earlier suffix-range point stays fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Android device running Fully Kiosk",
+   "device": "Android tablet running Fully Kiosk",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -60,9 +72,9 @@
     "draft": null
    }
   },
-  "summary": "Radio reconnect fix for Android players; the earlier suffix-range point is fixed and no changes are requested. Only a minor edge case about malformed Range headers remains."
+  "summary": "This bugfix lets Android players such as Fully Kiosk restart a radio station they lost instead of the stream stopping. Only minor style points and one unlikely edge case remain, the earlier suffix-range point is fixed, and the maintainer reports tests on real devices."
  },
- "request_id": "server-9150-push-d0a2d159b076",
- "seconds": 62.856647627,
- "credits": 40.20774
+ "request_id": "server-9150-issue-7849874358",
+ "seconds": 42.887204854000004,
+ "credits": 30.45242
 }
