@@ -388,6 +388,52 @@ def _is_short(value):
     return isinstance(value, str) and len(value) <= MAX_TEXT
 
 
+WRITER_KEYS = {"review", "inline", "placement_comment"}
+TAGS = ("[CRITICAL]", "[PROBLEM]")
+WRITER_ERRORS = (
+    "it must be one object with the keys review, inline and placement_comment, and no others",
+    f"review must be a text of at most {MAX_REVIEW:,} characters that isn't empty, with as many [CRITICAL] and as many [PROBLEM] "
+    "as the judge's review",
+    f"inline must be a list with one text for each of the judge's inline comments, in order, each of at most {JUDGE_TEXT:,} characters "
+    "that isn't empty and starts with its comment's tag, [CRITICAL] or [PROBLEM], when the judge's comment has one",
+    f"placement_comment must be a text of at most {JUDGE_TEXT:,} characters that isn't empty exactly when the judge's placement is community, "
+    "else an empty text",
+    "no text may name one of the review legs",
+)
+
+
+def writer_errors(answer, judged):
+    """What's wrong with the writer's answer, in WRITER_ERRORS' words; empty when it's right. Never raises."""
+    if not (isinstance(answer, dict) and set(answer) == WRITER_KEYS):
+        return [WRITER_ERRORS[0]]
+    wrong = set()
+    review = answer["review"]
+    if not (_said(review, MAX_REVIEW) and all(review.count(tag) == judged["review"].count(tag) for tag in TAGS)):
+        wrong.add(1)
+    texts, comments = answer["inline"], judged["inline"]
+    if not (isinstance(texts, list) and len(texts) == len(comments) and all(
+            _said(text, JUDGE_TEXT) and all(text.startswith(tag) for tag in TAGS if comment["body"].startswith(tag))
+            for text, comment in zip(texts, comments))):
+        wrong.add(2)
+    placement = judged.get("placement")
+    community = isinstance(placement, dict) and placement.get("verdict") == "community"
+    comment = answer["placement_comment"]
+    if not (_said(comment, JUDGE_TEXT) if community else comment == ""):
+        wrong.add(3)
+    if not wrong and any(LEG_NAMES.search(text) for text in (review, comment, *texts)):
+        wrong.add(4)
+    return [WRITER_ERRORS[number] for number in sorted(wrong)]
+
+
+def merged(judged, written):
+    """The judge's answer with the writer's review, inline texts and placement comment in place of its own; judged is left as it was."""
+    out = {**judged, "review": written["review"],
+           "inline": [{**comment, "body": text} for comment, text in zip(judged["inline"], written["inline"])]}
+    if isinstance(judged.get("placement"), dict):
+        out["placement"] = {**judged["placement"], "comment": written["placement_comment"]}
+    return out
+
+
 def _within(value, limit):
     return isinstance(value, str) and len(value) <= limit
 

@@ -29,8 +29,10 @@ UPLOAD = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
 DOWNLOAD = "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333"
 ARTIFACT = "review-${{ inputs.request_id }}-${{ inputs.attempt }}"
 DIRS = {"BOT_BOX": "${{ github.workspace }}/box", "BOT_HOME": "/home/runner/bot-home", "BOT_OUT": "/home/runner/bot-out",
-        "BOT_LOGS": "/home/runner/bot-logs", "BOT_JUDGE_HOME": "/home/runner/bot-judge-home", "BOT_JUDGE_OUT": "/home/runner/bot-judge-out"}
-FILES = {"GATHERED": "/home/runner/bot-gathered.json", "LETTERS": "/home/runner/bot-letters.json", "BOT_ANSWER": "/home/runner/bot-answer"}
+        "BOT_LOGS": "/home/runner/bot-logs", "BOT_JUDGE_HOME": "/home/runner/bot-judge-home", "BOT_JUDGE_OUT": "/home/runner/bot-judge-out",
+        "BOT_WRITER_HOME": "/home/runner/bot-writer-home", "BOT_WRITER_OUT": "/home/runner/bot-writer-out"}
+FILES = {"GATHERED": "/home/runner/bot-gathered.json", "LETTERS": "/home/runner/bot-letters.json", "BOT_ANSWER": "/home/runner/bot-answer",
+         "MERGED": "/home/runner/bot-merged.json"}
 INPUTS = {"REPO": "repo", "PR": "pr", "REQUEST_ID": "request_id", "ATTEMPT": "attempt", "REQUEST": "request"}
 ACT_INPUTS = {**INPUTS, "ACTION": "action", "HEAD_SHA": "head_sha", "LAST": "last"}
 GIVEN = {name: "${{ inputs.%s }}" % value for name, value in INPUTS.items()}
@@ -66,7 +68,7 @@ case "$REPO" in REPOS) ;; *) refuse "unknown repo" ;; esac
 [[ $REQUEST =~ ^[A-Za-z0-9+/]+={0,2}$ ]] || refuse "request must be base64"
 echo "checked=true" >> "$GITHUB_OUTPUT"
 """.replace("REPOS)", "|".join(pr.REPOS) + ")")
-FOLDERS_RUN = """mkdir -m 700 "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT"
+FOLDERS_RUN = """mkdir -m 700 "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$BOT_WRITER_HOME" "$BOT_WRITER_OUT"
 echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
 """
 LIMITS_RUN = r"""[[ $LEG_MINUTES =~ ^(20|30)$ ]] || { echo "::error::the legs' minutes aren't one of the limits"; exit 1; }
@@ -98,7 +100,9 @@ if there "$LETTERS"; then copy "$LETTERS" letters.json; fi
 for leg in claude grok sage; do
   if there "$BOT_OUT/$leg/result.json"; then copy "$BOT_OUT/$leg/result.json" "$leg.json"; fi
 done
-if there "$BOT_JUDGE_OUT/judge/result.json"; then copy "$BOT_JUDGE_OUT/judge/result.json" judge.json; fi
+if there "$MERGED"; then copy "$MERGED" judge.json
+elif there "$BOT_JUDGE_OUT/judge/result.json"; then copy "$BOT_JUDGE_OUT/judge/result.json" judge.json; fi
+if there "$BOT_WRITER_OUT/writer/result.json"; then copy "$BOT_WRITER_OUT/writer/result.json" writer.json; fi
 """
 TOKEN_CHECK = r"""[[ $COPILOT_GITHUB_TOKEN =~ ^github_pat_[A-Za-z0-9_]{36,}$ ]] || { echo '::error::the token is missing or not a fine-grained one'; exit 1; }
 export GITHUB_WORKSPACE=$BOT_BOX
@@ -113,6 +117,19 @@ JUDGE_RUN = TOKEN_CHECK + r"""exec awf --allow-domains api.githubcopilot.com --i
   --session-state-dir "$BOT_LOGS/judge-session" --mount "$BOT_JUDGE_OUT:$BOT_JUDGE_OUT:rw" --env "BOT_OUT=$BOT_JUDGE_OUT" \
   -- python3 -I /opt/bot/sandbox_run.py judge > "$BOT_LOGS/judge-stdout" 2> "$BOT_LOGS/judge-stderr"
 """
+WRITER_INPUT_RUN = """python3 -I /opt/bot/sandbox_check.py search "$BOT_JUDGE_OUT"
+python3 -I scripts/review_write.py input
+"""
+AFTER_WRITER_RUN = "BOT_OUT=$BOT_WRITER_OUT BOT_HOME=$BOT_WRITER_HOME bash /opt/bot/sandbox_after.sh"
+MERGE_RUN = """python3 -I /opt/bot/sandbox_check.py search "$BOT_WRITER_OUT"
+python3 -I scripts/review_write.py merge
+"""
+WRITER_RUN = TOKEN_CHECK + r"""exec awf --allow-domains api.githubcopilot.com --image-tag "$IMAGE_TAG" --home "$BOT_WRITER_HOME" --container-workdir "$BOT_BOX" \
+  --agent-timeout 5 --max-ai-credits 100 --no-steering-budget --proxy-logs-dir "$BOT_LOGS/writer-proxy" --audit-dir "$BOT_LOGS/writer-audit" \
+  --session-state-dir "$BOT_LOGS/writer-session" --mount "$BOT_WRITER_OUT:$BOT_WRITER_OUT:rw" --env "BOT_OUT=$BOT_WRITER_OUT" \
+  -- python3 -I /opt/bot/sandbox_run.py write > "$BOT_LOGS/writer-stdout" 2> "$BOT_LOGS/writer-stderr"
+"""
+WRITER_STEPS = ["writer-input", "writer", "after-writer", "merge"]
 LEGS_LIMIT = "${{ fromJSON(steps.limits.outputs.step_minutes) }}"
 TIMES = {"STARTED": "check", "FOLDERS": "folders", "REMOVED": "remove", "LEGS_DONE": "after-legs", "JUDGE_START": "judge-input", "JUDGE_DONE": "after-judge"}
 
@@ -216,7 +233,7 @@ def test_the_jobs_have_nothing_unknown():
     assert set(review) == {"name", "runs-on", "timeout-minutes", "permissions", "env", "outputs", "steps"}
     assert set(save) == {"name", "needs", "if", "runs-on", "timeout-minutes", "permissions", "steps"}
     assert review["runs-on"] == save["runs-on"] == "ubuntu-latest"
-    assert (review["timeout-minutes"], save["timeout-minutes"], save["needs"]) == (95, 5, "review")
+    assert (review["timeout-minutes"], save["timeout-minutes"], save["needs"]) == (105, 5, "review")
     assert review["env"] == {**DIRS, **FILES}
     # When each part began or ended, which the save job keeps
     assert review["outputs"] == {**{name.lower(): f"${{{{ steps.{at}.outputs.at }}}}" for name, at in TIMES.items()},
@@ -225,7 +242,8 @@ def test_the_jobs_have_nothing_unknown():
 
 ORDER = {
     "review": [("check", None), ("checkout", CHECKOUT), ("sandbox", "./.github/actions/sandbox"), ("folders", None), ("gather", None), ("limits", None),
-               ("remove", None), ("legs", None), ("after-legs", None), ("judge-input", None), ("judge", None), ("after-judge", None), ("wipe", None),
+               ("remove", None), ("legs", None), ("after-legs", None), ("judge-input", None), ("judge", None), ("after-judge", None),
+               ("writer-input", None), ("writer", None), ("after-writer", None), ("merge", None), ("wipe", None),
                ("deep", None), ("search", None), ("copy", None), ("answer", None), ("upload", UPLOAD), ("Say what happened", None),
                ("Remove what the sandbox wrote", None)],
     "save": [("download", DOWNLOAD), ("Check out the scripts", CHECKOUT), ("Save the shadow review", None)],
@@ -298,7 +316,7 @@ def test_the_legs_seconds_are_the_minutes_the_limits_step_checks():
 
 def test_only_the_token_steps_and_the_download_may_fail():
     assert {key(s): s["continue-on-error"] for job in ORDER for s in steps(job) if "continue-on-error" in s} == {
-        "legs": True, "judge": True, "download": "${{ needs.review.result != 'success' }}"}
+        "legs": True, "judge": True, "writer": True, "download": "${{ needs.review.result != 'success' }}"}
     assert step("act", "download")["continue-on-error"] == step("save", "download")["continue-on-error"]
 
 
@@ -306,8 +324,10 @@ def test_only_the_token_steps_and_the_download_may_fail():
 
 def test_the_secrets_are_where_they_belong_and_nowhere_else():
     assert places(r"(?i)secrets") == {"review/Run the legs/env/COPILOT_GITHUB_TOKEN", "review/Run the judge/env/COPILOT_GITHUB_TOKEN",
-                                      "act/Post the review/env/BOT_TOKEN", "act/Post the review/env/ALARM_WEBHOOK_URL"}
-    assert all(s["env"]["COPILOT_GITHUB_TOKEN"] == "${{ secrets.COPILOT_GITHUB_TOKEN }}" for s in (step("review", "legs"), step("review", "judge")))
+                                      "review/Run the writer/env/COPILOT_GITHUB_TOKEN", "act/Post the review/env/BOT_TOKEN",
+                                      "act/Post the review/env/ALARM_WEBHOOK_URL"}
+    assert all(s["env"]["COPILOT_GITHUB_TOKEN"] == "${{ secrets.COPILOT_GITHUB_TOKEN }}"
+               for s in (step("review", "legs"), step("review", "judge"), step("review", "writer")))
 
 
 def test_the_save_job_has_no_copilot_token_and_no_secret():
@@ -329,7 +349,7 @@ def test_act_holds_the_bot_token_and_review_never_does():
 def test_no_step_with_a_model_has_a_write_token():
     """A step that runs a model: the sandbox's. Its job may not write, and it has neither the job's token nor the bot's."""
     modelled = [(job, s) for job in ("review", "save", "act") for s in steps(job) if "COPILOT_GITHUB_TOKEN" in s.get("env", {}) or "awf" in s.get("run", "")]
-    assert {(job, key(s)) for job, s in modelled} == {("review", "legs"), ("review", "judge")}
+    assert {(job, key(s)) for job, s in modelled} == {("review", "legs"), ("review", "judge"), ("review", "writer")}
     assert flow()["jobs"]["review"]["permissions"] == {"contents": "read"}
     for _, s in modelled:
         assert not [text for path, text in strings(s) if re.search(r"(?i)github\.token|BOT_GITHUB_TOKEN|BOT_TOKEN|STATE_TOKEN", text)]
@@ -342,7 +362,7 @@ def test_every_steps_env_is_the_one_listed():
     outcomes = " ".join(f"{s['id']}=${{{{ steps.{s['id']}.outcome }}}}" for s in steps("review") if "id" in s)
     token = {"IMAGE_TAG": "${{ steps.sandbox.outputs.image-tag }}", "COPILOT_GITHUB_TOKEN": "${{ secrets.COPILOT_GITHUB_TOKEN }}"}
     models = {name: "${{ vars.%s }}" % name for name in ("GPT_MODEL", "GPT_EFFORT", "SAGE_MODEL", "SAGE_EFFORT", "REVIEW_MODEL", "WRITER_MODEL",
-                                                             "JUDGE_MODEL", "JUDGE_EFFORT")}
+                                                             "JUDGE_MODEL", "JUDGE_EFFORT", "REVIEW_WRITER")}
     times = {name: f"${{{{ steps.{at}.outputs.at }}}}" for name, at in TIMES.items()}
     envs = {
         "check": {**ACT_GIVEN, "SHADOW": "${{ inputs.shadow }}"},
@@ -351,6 +371,7 @@ def test_every_steps_env_is_the_one_listed():
         "legs": {**token, "AGENT_MINUTES": "${{ steps.limits.outputs.agent_minutes }}", "LEG_CREDITS": "${{ steps.limits.outputs.leg_credits }}"},
         "judge-input": {"REQUEST_ID": "${{ inputs.request_id }}"},
         "judge": token,
+        "writer": token,
         "Say what happened": {"OUTCOMES": outcomes, **times},
         "Save the shadow review": {**GIVEN, "ANSWER": "${{ steps.download.outcome == 'success' && '/home/runner/bot-answer' || '' }}",
                                    "STATE_TOKEN": "${{ github.token }}", **{name: f"${{{{ needs.review.outputs.{name.lower()} }}}}" for name in TIMES}},
@@ -368,7 +389,7 @@ def test_no_run_changes_what_later_steps_get_or_tells_the_summary():
     for path, text in strings(flow()):
         if path and path[-1] == "run":
             # Only the token steps name them, to close them
-            assert not re.search(r"(?i)GITHUB_(ENV|PATH|STATE|STEP_SUMMARY)|BASH_ENV", text.replace(CLOSED, "") if path[-2] in ("Run the legs", "Run the judge") else text)
+            assert not re.search(r"(?i)GITHUB_(ENV|PATH|STATE|STEP_SUMMARY)|BASH_ENV", text.replace(CLOSED, "") if path[-2] in ("Run the legs", "Run the judge", "Run the writer") else text)
             assert set(re.findall(r"::([\w-]+)(?: [^:]*)?::|(##\[)", text)) <= {("error", "")}
 
 
@@ -402,7 +423,8 @@ def test_the_checkouts(job, paths):
 
 
 @pytest.mark.parametrize("name, run", [("check", CHECK_RUN), ("folders", FOLDERS_RUN), ("limits", LIMITS_RUN), ("judge-input", JUDGE_INPUT_RUN),
-                                       ("after-legs", AFTER_LEGS_RUN), ("after-judge", AFTER_JUDGE_RUN), ("copy", COPY_RUN)])
+                                       ("after-legs", AFTER_LEGS_RUN), ("after-judge", AFTER_JUDGE_RUN), ("copy", COPY_RUN),
+                                       ("writer-input", WRITER_INPUT_RUN), ("after-writer", AFTER_WRITER_RUN), ("merge", MERGE_RUN)])
 def test_the_scripts_are_these(name, run):
     assert step("review", name)["run"] == run
 
@@ -451,7 +473,7 @@ def test_the_judge_sees_neither_the_legs_output_nor_their_home():
 
 
 @linux
-@pytest.mark.parametrize("name", ["legs", "judge"])
+@pytest.mark.parametrize("name", ["legs", "judge", "writer"])
 def test_awf_has_no_way_to_what_later_steps_get(tmp_path, name):
     (tmp_path / "bin").mkdir()
     (tmp_path / "logs").mkdir()
@@ -459,19 +481,21 @@ def test_awf_has_no_way_to_what_later_steps_get(tmp_path, name):
     (tmp_path / "bin/awf").chmod(0o755)
     channels = {n: str(tmp_path / n) for n in CHANNELS}
     done = bash(step("review", name)["run"], tmp_path, **channels, PATH=f"{tmp_path / 'bin'}:{os.environ['PATH']}", COPILOT_GITHUB_TOKEN="github_pat_" + "a" * 40,
-                BOT_BOX=str(tmp_path), BOT_HOME="h", BOT_OUT="o", BOT_JUDGE_HOME="jh", BOT_JUDGE_OUT="jo", BOT_LOGS=str(tmp_path / "logs"), IMAGE_TAG="t",
-                AGENT_MINUTES="22", LEG_CREDITS="2000")
-    lines = (tmp_path / "logs" / ("stdout" if name == "legs" else "judge-stdout")).read_text().splitlines()
+                BOT_BOX=str(tmp_path), BOT_HOME="h", BOT_OUT="o", BOT_JUDGE_HOME="jh", BOT_JUDGE_OUT="jo", BOT_WRITER_HOME="wh", BOT_WRITER_OUT="wo",
+                BOT_LOGS=str(tmp_path / "logs"), IMAGE_TAG="t", AGENT_MINUTES="22", LEG_CREDITS="2000")
+    lines = (tmp_path / "logs" / {"legs": "stdout", "judge": "judge-stdout", "writer": "writer-stdout"}[name]).read_text().splitlines()
     seen = dict(line.split("=", 1) for line in lines if "=" in line)
     assert done.returncode == 0 and {n: seen[n] for n in CHANNELS} == dict.fromkeys(CHANNELS, "/dev/null")
-    assert ("--agent-timeout 22 --max-ai-credits 2000 " if name == "legs" else "--agent-timeout 7 --max-ai-credits 150 ") in seen["ARGS"]
+    limits = {"legs": "--agent-timeout 22 --max-ai-credits 2000 ", "judge": "--agent-timeout 7 --max-ai-credits 150 ",
+              "writer": "--agent-timeout 5 --max-ai-credits 100 "}
+    assert limits[name] in seen["ARGS"]
 
 
 @pytest.mark.parametrize("name, run", [
     ("wipe", 'sudo "GITHUB_ACTIONS=$GITHUB_ACTIONS" "RUNNER_ENVIRONMENT=$RUNNER_ENVIRONMENT" bash /opt/bot/wipe.sh'),
     ("deep", "sudo python3 -I /opt/bot/sandbox_check.py deep-after"),
     ("search", 'sudo python3 -I /opt/bot/sandbox_check.py search /tmp /var/lib/docker/containers "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_BOX" '
-               '"$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT"')])
+               '"$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$BOT_WRITER_HOME" "$BOT_WRITER_OUT"')])
 def test_the_cleaning_is_the_reviewed_one(name, run):
     s = step("review", name)
     assert s["run"].strip() == run and s["if"] == CLEANING and "env" not in s
@@ -552,7 +576,7 @@ def test_the_save_job():
 def test_only_this_is_removed_at_the_end():
     s = steps("review")[-1]
     assert s["if"] == "always()" and "env" not in s
-    assert s["run"].strip() == ('sudo rm -rf "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$GATHERED" "$LETTERS" '
+    assert s["run"].strip() == ('sudo rm -rf "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$BOT_WRITER_HOME" "$BOT_WRITER_OUT" "$MERGED" "$GATHERED" "$LETTERS" '
                                 '"$BOT_ANSWER" /tmp/gh-aw "$RUNNER_TEMP/copilot.tgz"')
 
 
@@ -570,9 +594,10 @@ def test_the_summary_can_only_read_its_files_and_print():
 
 # ---- the conditions ----
 
-def play(job, broken=(), cancelled=None, judge="true", result="success", legs="3"):
-    """Run a job's conditions: which step ended how, and whether the job is green. A step that's cancelled cancels the job."""
-    values, ended, ok, stopped = {"needs.review.result": result, "steps.gather.outputs.legs": legs}, {}, True, False
+def play(job, broken=(), cancelled=None, judge="true", result="success", legs="3", writer="", write="true"):
+    """Run a job's conditions: which step ended how, and whether the job is green. A step that's cancelled cancels the job.
+    writer is REVIEW_WRITER's value, and write the word the writer's input step leaves."""
+    values, ended, ok, stopped = {"needs.review.result": result, "steps.gather.outputs.legs": legs, "vars.REVIEW_WRITER": writer}, {}, True, False
     for s in steps(job):
         name = key(s)
         if not evaluate(s.get("if", ""), values, ok, stopped):
@@ -587,6 +612,8 @@ def play(job, broken=(), cancelled=None, judge="true", result="success", legs="3
             outcome = "success"
             if name == "judge-input":
                 values["steps.judge-input.outputs.judge"] = judge
+            if name == "writer-input":
+                values["steps.writer-input.outputs.write"] = write
         values[f"steps.{name}.outcome"] = ended[name] = outcome
     return ended, ok and not stopped
 
@@ -603,12 +630,13 @@ def ran(ended, name):
 
 def test_nothing_fails():
     ended, green = play("review")
-    assert green and set(ended.values()) == {"success"}
+    assert green and {n for n, outcome in ended.items() if outcome != "success"} == set(WRITER_STEPS)
+    assert all(ended[n] == "skipped" for n in WRITER_STEPS)
 
 
 def test_with_no_leg_ok_there_is_no_judge_and_the_legs_are_handed_over():
     ended, green = play("review", judge="false")
-    assert green and [n for n, outcome in ended.items() if outcome == "skipped"] == ["judge"] and ended["upload"] == "success"
+    assert green and [n for n, outcome in ended.items() if outcome == "skipped"] == ["judge", *WRITER_STEPS] and ended["upload"] == "success"
 
 
 def test_the_legs_step_is_skipped_when_no_leg_runs():
@@ -703,6 +731,94 @@ def test_the_upload_wants_the_last_search_by_name(outcome):
     assert not evaluate(condition, {**good, "steps.answer.outcome": outcome}, True, False)
 
 
+# ---- the writer ----
+
+def test_the_writer_steps_run_only_when_review_writer_is_on():
+    for name in WRITER_STEPS:
+        assert "vars.REVIEW_WRITER == 'on'" in step("review", name)["if"]
+
+
+def test_the_writer_runs_in_its_own_sandbox_with_its_limits():
+    run = step("review", "writer")["run"]
+    assert "--agent-timeout 5 --max-ai-credits 100" in run and '--home "$BOT_WRITER_HOME"' in run and "sandbox_run.py write" in run
+    assert step("review", "writer") == {
+        "name": "Run the writer", "id": "writer", "if": "vars.REVIEW_WRITER == 'on' && steps.writer-input.outputs.write == 'true'",
+        "continue-on-error": True, "timeout-minutes": 9,
+        "env": {"IMAGE_TAG": "${{ steps.sandbox.outputs.image-tag }}", "COPILOT_GITHUB_TOKEN": "${{ secrets.COPILOT_GITHUB_TOKEN }}"},
+        "run": WRITER_RUN}
+    # The step's limit above AWF's, and AWF's above the CLI's own seconds
+    assert sandbox_run.WRITER_SECONDS < 5 * 60 < 9 * 60
+
+
+def test_the_writer_sees_neither_the_legs_nor_the_judges_output_or_home():
+    run = step("review", "writer")["run"]
+    assert re.findall(r"\$BOT_(?:OUT|HOME|JUDGE_\w+)\b", run) == [] and re.findall(r"--mount \S+", run) == ['--mount "$BOT_WRITER_OUT:$BOT_WRITER_OUT:rw"']
+    legs, judge, writer = (set(re.findall(r'"\$BOT_LOGS/[\w-]+"', step("review", name)["run"])) for name in ("legs", "judge", "writer"))
+    assert writer and not writer & (legs | judge)
+
+
+def test_every_search_covers_the_writers_folders():
+    assert '"$BOT_WRITER_HOME" "$BOT_WRITER_OUT"' in step("review", "search")["run"]
+
+
+def test_the_writer_comes_after_the_judge_is_searched_and_before_docker_is_wiped():
+    names = [key(s) for s in steps("review")]
+    assert names[names.index("after-judge"):names.index("wipe") + 1] == ["after-judge", *WRITER_STEPS, "wipe"]
+    assert step("review", "after-writer")["if"] == "${{ always() && vars.REVIEW_WRITER == 'on' && steps.sandbox.outcome == 'success' }}"
+
+
+def test_with_the_writer_on_nothing_fails():
+    ended, green = play("review", writer="on")
+    assert green and set(ended.values()) == {"success"}
+
+
+# GitHub's == ignores case: On is on, as gather has it too
+@pytest.mark.parametrize("writer", ["", "off", "on ", "true"])
+def test_the_writer_runs_only_for_on(writer):
+    ended, green = play("review", writer=writer)
+    assert green and not any(ran(ended, n) for n in WRITER_STEPS) and ended["upload"] == "success"
+
+
+@pytest.mark.parametrize("judge", ["true", "false"])
+def test_a_judge_that_isnt_ok_isnt_written_and_is_handed_over_as_it_is(judge):
+    ended, green = play("review", writer="on", judge=judge, write="false")
+    assert green and not ran(ended, "writer") and not ran(ended, "merge") and ended["after-writer"] == ended["upload"] == "success"
+
+
+def test_a_failed_writer_is_merged_and_handed_over():
+    ended, green = play("review", writer="on", broken=["writer"])
+    assert green and ended["after-writer"] == ended["merge"] == ended["upload"] == "success"
+
+
+@pytest.mark.parametrize("name, how", [(name, how) for name in WRITER_STEPS for how in ("broken", "cancelled") if (name, how) != ("writer", "broken")])
+def test_a_writer_step_that_fails_or_is_cancelled_hands_nothing_over(name, how):
+    ended, green = play("review", writer="on", **{how: name if how == "cancelled" else [name]})
+    assert not green and not any(ran(ended, n) for n in HANDED) and all(ran(ended, n) for n in [*CLEAN, "after-writer"])
+    assert name == "merge" or not ran(ended, "merge")
+
+
+@pytest.mark.parametrize("name", ["writer-input", "after-writer", "merge"])
+def test_with_the_writer_on_the_copy_wants_its_checks_by_name(name):
+    good = {f"steps.{n}.outcome": "success" for n in NAMES} | {"vars.REVIEW_WRITER": "on", "steps.writer-input.outputs.write": "true"}
+    condition = step("review", "copy")["if"]
+    assert evaluate(condition, good, True, False)
+    for outcome in ("skipped", "failure", "cancelled", ""):
+        assert not evaluate(condition, {**good, f"steps.{name}.outcome": outcome}, True, False)
+
+
+@pytest.mark.parametrize("write, copied", [("false", True), ("true", False), ("", False), ("yes", False)])
+def test_without_a_merge_only_a_judge_the_writer_never_had_is_copied(write, copied):
+    """The judge's own ok answer is facts for the writer: never handed over unmerged."""
+    values = {f"steps.{n}.outcome": "success" for n in NAMES} | {"vars.REVIEW_WRITER": "on", "steps.writer-input.outputs.write": write,
+                                                                 "steps.writer.outcome": "skipped", "steps.merge.outcome": "skipped"}
+    assert evaluate(step("review", "copy")["if"], values, True, False) == copied
+
+
+def test_with_the_writer_off_the_copy_wants_none_of_its_steps():
+    good = {f"steps.{n}.outcome": "success" for n in NAMES if n not in WRITER_STEPS}
+    assert evaluate(step("review", "copy")["if"], good, True, False)
+
+
 # The save job looks at the actor, the ref, the run's attempt and the shadow itself: of a review job that was lost there may be no word at all
 @pytest.mark.parametrize("result", ["success", "failure", "cancelled", "skipped"])
 @pytest.mark.parametrize("ref", ["refs/heads/main", "refs/heads/other", ""])
@@ -760,7 +876,7 @@ RUNS = [(job, s["name"]) for job in ORDER for s in steps(job) if "run" in s] if 
 
 
 def test_there_are_scripts():
-    assert len(RUNS) == 19
+    assert len(RUNS) == 23
 
 
 @linux
@@ -979,6 +1095,26 @@ def test_a_result_in_a_linked_folder_isnt_copied(copying, tmp_path, leg):
 def test_what_gather_wrote_must_be_there(copying):
     Path(copying.home["GATHERED"]).unlink()
     assert copying.run()[0].returncode == 1
+
+
+@linux
+def test_the_merged_result_is_handed_over_as_the_judges_with_the_writers(copying):
+    Path(copying.home["MERGED"]).write_text('{"status": "merged"}')
+    (Path(copying.home["BOT_WRITER_OUT"]) / "writer").mkdir(parents=True)
+    (Path(copying.home["BOT_WRITER_OUT"]) / "writer" / "result.json").write_text('{"status": "writer"}')
+    done, files = copying.run()
+    assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
+    assert files["judge.json"] == '{"status": "merged"}' and files["writer.json"] == '{"status": "writer"}'
+
+
+@linux
+@pytest.mark.parametrize("which", ["judge", "writer"])
+def test_the_writers_files_must_be_plain_too(copying, which):
+    path = Path(copying.home["MERGED"]) if which == "judge" else Path(copying.home["BOT_WRITER_OUT"]) / "writer" / "result.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.symlink_to("/etc/hostname")
+    done, _ = copying.run()
+    assert done.returncode == 1 and done.stdout == f"::error::not a plain file under 1 MB: {which}.json\n"
 
 
 def test_nothing_is_copied_from_the_box():

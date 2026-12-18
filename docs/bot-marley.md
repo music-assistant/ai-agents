@@ -105,10 +105,20 @@ sequenceDiagram
    `REVIEW_MODEL` for the passes, `JUDGE_MODEL` for the judge, with efforts
    in `GPT_EFFORT`, `SAGE_EFFORT` and `JUDGE_EFFORT`. An empty `JUDGE_MODEL`
    means `WRITER_MODEL`, which replies, the dashboard and support also use.
+   With `REVIEW_WRITER=on` the judge writes only plain facts and a writer on
+   `WRITER_MODEL` words the review, the inline comments and the placement
+   comment. A failed writer fails the judge. Unset, the judge words everything.
    The model jobs cannot post to GitHub. A non-model
    [posting job](../scripts/review_act.py) checks the result against live
    GitHub data, cleans the text and places feedback inline or in the summary.
    Request and commit markers help avoid duplicate posts during retries.
+
+   **Bench.** [Bench](../.github/workflows/bench.yml) is dispatch-only. It
+   replays logged reviews as they stood when asked, with the judge and writer
+   models you choose, and uploads the results as artifacts. It never posts
+   or saves anything. `python scripts/bench_report.py pick` lists eligible
+   PRs and prints the `entries:` line to dispatch with; `bench_report.py page
+   FOLDER --out FILE` builds a comparison page from the downloaded artifacts.
 3. **Resolve.** [Verdict rules](../scripts/review_decide.py) make critical
    findings or unmet requirements **not ready yet**. Problems, incomplete
    review coverage, missing hardware confirmation, conflicts or unresolved

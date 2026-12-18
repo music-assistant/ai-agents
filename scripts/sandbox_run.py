@@ -4,6 +4,7 @@
 Usage: sandbox_run.py respond    in the box, with BOT_OUT: answer a reply or recheck
        sandbox_run.py legs       in the box, with BOT_OUT: run the review legs of legs.json side by side
        sandbox_run.py judge      in the box, with BOT_OUT: check the legs' findings and write the review
+       sandbox_run.py write      in the box, with BOT_OUT: word the judge's review, inline comments and placement comment
        sandbox_run.py summarise  in the box, with BOT_OUT: write a line on each reporter's reply
        sandbox_run.py support    in the box, with BOT_OUT: answer a support issue, and check the answer
 """
@@ -42,6 +43,7 @@ LIMITS = ["--no-custom-instructions", READ_ONLY, DENY]
 AGAIN = "\n\nAn earlier answer to this couldn't be used: {errors}. Keep to what is asked for above.\n"
 SECONDS = 480  # for both runs
 JUDGE_SECONDS = 300
+WRITER_SECONDS = 240
 SUMMARISE_SECONDS = 240
 SUPPORT_SECONDS = 480  # for both runs of the writer, each time it writes
 CHECK_SECONDS = 600
@@ -167,6 +169,19 @@ def judge():
     effort = (box / "effort.txt").read_text(encoding="utf-8") if (box / "effort.txt").exists() else ""
     result = run(prompt, box, Path(os.environ["BOT_OUT"]) / "judge", model, JUDGE_SECONDS, lambda answer: judge_errors(answer, ids, comments, names),
                  name="judge", effort=effort if NAME.fullmatch(effort) else None)
+    return 0 if result["status"] == "ok" else 1
+
+
+def write():
+    """Ask the writer to word the judge's answer in judged.json. Returns the exit code."""
+    from review_answer import writer_errors
+    box = Path.cwd()
+    prompt = (Path(__file__).resolve().parent / "writer.md").read_text(encoding="utf-8")
+    judged = json.loads((box / "judged.json").read_text(encoding="utf-8"))
+    model = (box / "writer-model.txt").read_text(encoding="utf-8")
+    effort = (box / "writer-effort.txt").read_text(encoding="utf-8") if (box / "writer-effort.txt").exists() else ""
+    result = run(prompt, box, Path(os.environ["BOT_OUT"]) / "writer", model, WRITER_SECONDS, lambda answer: writer_errors(answer, judged),
+                 name="writer", effort=effort if NAME.fullmatch(effort) else None)
     return 0 if result["status"] == "ok" else 1
 
 
@@ -409,6 +424,16 @@ def main(args):
         except Exception as err:
             save(result, {"status": "crash", "error": type(err).__name__})
             return 1
+    if args == ["write"]:
+        # As for respond
+        result = Path(os.environ["BOT_OUT"]) / "writer" / "result.json"
+        result.parent.mkdir(exist_ok=True)
+        save(result, {"status": "crash", "error": None})
+        try:
+            return write()
+        except Exception as err:
+            save(result, {"status": "crash", "error": type(err).__name__})
+            return 1
     if args == ["summarise"]:
         # As for respond
         result = Path(os.environ["BOT_OUT"]) / "result.json"
@@ -427,7 +452,7 @@ def main(args):
         except Exception as err:
             save(result, {"status": "crash", "error": type(err).__name__})
             return 1
-    print("usage: sandbox_run.py respond|legs|judge|summarise|support", file=sys.stderr)
+    print("usage: sandbox_run.py respond|legs|judge|write|summarise|support", file=sys.stderr)
     return 2
 
 
