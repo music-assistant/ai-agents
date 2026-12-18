@@ -793,7 +793,8 @@ def test_a_good_writing_has_no_errors():
 @pytest.mark.parametrize("bad", [{**WWRITTEN, "extra": 1}, {**WWRITTEN, "inline": []}, {**WWRITTEN, "inline": ["Slow."]},
     {**WWRITTEN, "review": ""}, {**WWRITTEN, "review": WWRITTEN["review"].replace("[CRITICAL]", "")},
     {**WWRITTEN, "review": WWRITTEN["review"] + "\n3. [PROBLEM] New."}, {**WWRITTEN, "placement_comment": "Go to the catalog."},
-    {**WWRITTEN, "inline": ["[PROBLEM] " + "x" * 5000]}, [], None])
+    {**WWRITTEN, "inline": ["[PROBLEM] " + "x" * 5000]}, [], None,
+    {**WWRITTEN, "review": WWRITTEN["review"] + " Grok says so."}, {**WWRITTEN, "inline": ["[PROBLEM] Sage says it is slow."]}])
 def test_a_bad_writing_is_refused(bad):
     assert review_answer.writer_errors(bad, WJUDGED)
 
@@ -816,3 +817,18 @@ def test_merged_takes_only_the_texts():
     assert out["placement"] == {"verdict": "community", "signals": ["s"], "comment": "Thanks @carol!"} and out["verdict"] == "not-ready-yet"
     assert judged["review"] == WJUDGED["review"]  # not mutated
     assert review_answer.merged({**WJUDGED}, WWRITTEN)["placement"] is None
+
+
+def test_a_writing_naming_a_leg_in_the_placement_comment_is_refused():
+    judged = {**WJUDGED, "placement": {"verdict": "community", "signals": ["s"], "comment": "facts"}}
+    assert review_answer.writer_errors({**WWRITTEN, "placement_comment": "Thanks! Claude thinks so."}, judged)
+
+
+def test_merged_with_a_non_community_placement_blanks_the_comment():
+    judged = {**WJUDGED, "placement": {"verdict": "server", "signals": ["s"], "comment": "facts"}}
+    assert review_answer.merged(judged, WWRITTEN)["placement"] == {"verdict": "server", "signals": ["s"], "comment": ""}
+
+
+def test_an_untagged_judge_inline_body_accepts_any_writer_start():
+    judged = {**WJUDGED, "inline": [{**WJUDGED["inline"][0], "body": "Slow."}]}
+    assert review_answer.writer_errors({**WWRITTEN, "inline": ["This loop is slow."]}, judged) == []

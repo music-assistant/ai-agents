@@ -398,6 +398,7 @@ WRITER_ERRORS = (
     "that isn't empty and starts with its comment's tag, [CRITICAL] or [PROBLEM], when the judge's comment has one",
     f"placement_comment must be a text of at most {JUDGE_TEXT:,} characters that isn't empty exactly when the judge's placement is community, "
     "else an empty text",
+    "no text may name one of the review legs",
 )
 
 
@@ -419,6 +420,8 @@ def writer_errors(answer, judged):
     comment = answer["placement_comment"]
     if not (_said(comment, JUDGE_TEXT) if community else comment == ""):
         wrong.add(3)
+    if not wrong and any(LEG_NAMES.search(text) for text in (review, comment, *texts)):
+        wrong.add(4)
     return [WRITER_ERRORS[number] for number in sorted(wrong)]
 
 
