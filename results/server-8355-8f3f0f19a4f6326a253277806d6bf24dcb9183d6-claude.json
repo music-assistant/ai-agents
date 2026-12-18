@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8f3f0f19a4f6326a253277806d6bf24dcb9183d6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 322,
+   "explanation": "The private helpers `_preset_config` and `_prepare_loudness` have multi-line docstrings with parameter lists. The team's review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The live DSP handlers now take a second `heard_late` argument. Both handlers in the code accept it: the stream stage's `_hand_over` and Sendspin's `_hand_over_dsp`, which defaults it to False. The existing caller in config_changes.py leaves `heard_late` at False, so DSP saves behave as before.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 180
+  },
+  {
+   "fact": "`_live_dsp_stream` now calls `get_output_plan(publish=False)`. Both production callers pass a `partial` of `get_player_output_plan`, which now takes `publish`, so the call works.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3294
+  },
+  {
+   "fact": "The live-source stream also builds its `get_output_plan` as a `partial` of `get_player_output_plan`, so it accepts `publish` too.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 478
+  },
+  {
+   "fact": "`_create_member_ffmpeg` now takes a `_PipelineConfig`. Both of its callers in playback.py were updated to pass the config.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2240
+  },
+  {
+   "fact": "A long-buffer Sendspin session still restarts for a DSP save, because a save never sets `heard_late`. Only loudness volume steps set it.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2297
+  }
+ ],
+ "unread": [],
+ "summary": "The design is careful and well tested, and the earlier Sendspin README gap is now documented. One optional docstring-style point remains.",
+ "request_id": "server-8355-issue-7841271995",
+ "seconds": 103.272941533,
+ "credits": 76.01804
+}
