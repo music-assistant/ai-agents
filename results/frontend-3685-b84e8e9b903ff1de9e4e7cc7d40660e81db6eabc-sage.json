@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b84e8e9b903ff1de9e4e7cc7d40660e81db6eabc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/navigation/utils/getMenuItems.ts",
+   "line": 226,
+   "explanation": "This PR adds core UI to the shipped frontend for a community-catalog plugin: a sidebar entry, a route, a settings page, player-menu entries and dashboard rendering. The PR says no feature request exists, so there is no demonstrated user demand, and the project would carry the upkeep of a protocol it does not own.",
+   "principle": "Won't support adding features or settings without a demonstrated use case and real user demand; every feature adds maintenance burden.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1335#issuecomment-3705122613"
+  },
+  {
+   "severity": "problem",
+   "file": "src/plugins/eqbars-relay.ts",
+   "line": 78,
+   "explanation": "`EqBarsRelayClient` and `relayUrl` copy almost all of `visualizer-relay.ts`: the same constants, URL building, auth handshake, close-code handling, time-sync burst and reconnect timers. Only the route name and the message handlers differ. A shared base relay client or helper would avoid two copies that will drift apart.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/eqbars/bandScheduler.ts",
+   "line": 13,
+   "explanation": "`BandScheduler` copies `helpers/visualizer/frameScheduler.ts` line for line, apart from the payload type and how `pickAt` consumes frames. A generic scheduler, with a consume option, would avoid a second copy.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+   "line": 141,
+   "explanation": "While the layer is covered, for example a dashboard behind the fullscreen player, `tick` returns early but still schedules a new requestAnimationFrame every frame. The loop never suspends while the element is hidden. Only the paused wind-down stops it.",
+   "principle": "Avoid needless background work: timers and canvas redraws stop while playback is paused or the element is hidden.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2147#issuecomment-5004643808"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+   "line": 114,
+   "explanation": "The peak fall rate `PEAK_FALL_PER_SEC / 60` assumes 60 fps, and ATTACK/DECAY apply per tick. On 120 Hz or throttled displays the bars move at a different speed. Inline literals such as `0.008` and `0.2 * progress` are also unnamed magic numbers.",
+   "principle": "No magic numbers or strings.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/main/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/EqBarsCanvas.vue",
+   "line": 84,
+   "explanation": "This comment repeats, almost word for word, the comment on `PAUSE_SETTLE_MS` at lines 46-47.",
+   "principle": "Prefer comments that explain rationale; verbose or redundant comments are noise.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+  }
+ ],
+ "request_id": "frontend-3685-push-b84e8e9b903f",
+ "seconds": 280.813481304,
+ "credits": 137.24524
+}
