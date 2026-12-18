@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6ccbe691e2fc9b94e3b5b39be2fb31b17900be02",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "pauses_in_place now counts every media type except radio, not only tracks, episodes and audiobooks. Live sources are never queue items: the resolver skips them and restored ones are marked unavailable. Sonos also leaves them out before it calls this, so the only new cases are sound effects and similar items sent as live HLS, which is the intended fix.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 1148
+  },
+  {
+   "fact": "build_concat_filelist has one production caller, get_multi_file_stream. The new inpoint defaults to 0, so other output only gains the ignore_chapters line, and the tests were updated for it.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1224
+  },
+  {
+   "fact": "_remove_shipped goes through loader.stop. That only unregisters a COMMUNITY-tier manifest, so the server's own provider with the same domain keeps running.",
+   "file": "music_assistant/controllers/community_catalog/loader.py",
+   "line": 131
+  },
+  {
+   "fact": "The new PlayerProtocol.refresh_volume does nothing by default, so every protocol except the LinkPlay one, which overrides it, behaves as before when an AirPlay session starts.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1473
+  },
+  {
+   "fact": "_migrate_stranded gained a native_remove parameter, and its only caller, protocol_leg, passes it.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 783
+  },
+  {
+   "fact": "Stable now takes its base image from the Dockerfile pin (1.7.4), the same as the old RC pin that 2.11.0 was built on. The preflight PyAV check still catches a mismatch.",
+   "file": ".github/workflows/test.yml",
+   "line": 86
+  },
+  {
+   "fact": "Both DB_SCHEMA_VERSION constants match base (9 and 6), and the PR adds no migration step or API command, so no schema bump is needed.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "This backport of the 2.11.1 fixes to stable looks consistent and comes with tests. Shared-code changes (grouping, multi-part streaming, pauses_in_place, community catalog) have no callers that relied on the old behavior, and no schema bump is needed.",
+ "request_id": "server-9059-push-6ccbe691e2fc",
+ "seconds": 260.609831171,
+ "credits": 209.58536
+}
