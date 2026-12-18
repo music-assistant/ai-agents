@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "eac1b2ca6b6851d22cf8145bf754f30b6147a34d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/navigation/utils/getMenuItems.ts",
+   "line": 227,
+   "explanation": "This PR adds a sidebar entry, a route, a settings page, player-menu items and a renderer to the core frontend for a community plugin that is not in the catalog yet. The description says no feature request exists, so the PR shows no use case or user demand to justify the ongoing maintenance.",
+   "principle": "Won't support adding features or settings without a demonstrated use case and real user demand, because every feature adds maintenance burden.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1335#issuecomment-3705122613"
+  },
+  {
+   "severity": "problem",
+   "file": "src/plugins/eqbars-relay.ts",
+   "line": 78,
+   "explanation": "EqBarsRelayClient copies VisualizerRelayClient's URL building, auth handshake, time-sync burst, reconnect and close/clear logic almost line for line. Only the endpoint and the message payloads differ, so this should be a shared base or helper rather than a second copy to maintain.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/router.ts",
+   "line": 296,
+   "explanation": "The /eq-bars beforeEnter guard repeats the /visualizer guard in full, including the wait for the connection state. Only the plugin domain differs, so a small shared guard factory would avoid the copy.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+   "line": 114,
+   "explanation": "The peak decay assumes 60 frames per second (PEAK_FALL_PER_SEC / 60) but runs once per requestAnimationFrame tick. On a 120 Hz display the peaks fall twice as fast as the constant's name says, so the decay should use the real elapsed time between frames.",
+   "principle": "No magic numbers or strings.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/EqBarsCanvas.vue",
+   "line": 84,
+   "explanation": "This comment repeats, nearly word for word, the comment above PAUSE_SETTLE_MS at lines 46-47. One copy is enough.",
+   "principle": "Prefer comments that explain rationale or non-obvious decisions; verbose comments restating what the code does are noise.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+  }
+ ],
+ "request_id": "frontend-3685-push-eac1b2ca6b68",
+ "seconds": 239.08180289400002,
+ "credits": 175.57134000000002
+}
