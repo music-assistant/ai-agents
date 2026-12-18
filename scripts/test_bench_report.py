@@ -215,6 +215,16 @@ def test_load_shows_the_judges_own_answer_when_there_was_no_writer(tmp_path):
     assert found["judges"][0]["combos"] == [{"writer": "no writer", "status": "ok", "answer": answer("judge's own")}]
 
 
+def test_load_names_each_judge_by_its_run_when_runs_share_models(tmp_path):
+    ok = {"status": "ok", "answer": answer("facts")}
+    writers = [("gpt-6.3-astra", "")]
+    artifact(tmp_path, "bench-old-server-12-1", "claude-opus-5.5", writers, ok, [{"status": "ok", "answer": answer("old words")}])
+    artifact(tmp_path, "bench-new-server-12-1", "claude-opus-5.5", writers, ok, [{"status": "ok", "answer": answer("new words")}])
+    (found,) = bench_report.load(tmp_path)
+    assert [(j["label"], j["combos"][0]["answer"]["review"]) for j in found["judges"]] == [
+        ("new: claude-opus-5.5", "new words"), ("old: claude-opus-5.5", "old words")]
+
+
 @pytest.mark.parametrize("args", [[], ["pick", "--days", "x"], ["page"], ["other"]])
 def test_main_refuses_bad_arguments(args):
     with pytest.raises(SystemExit) as raised:
