@@ -1,0 +1,143 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "99a65c59b984d56a76bb4635741c3e682c4fc3ac",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The picture row is minmax(0,232px) and is meant to give way first, as the template comment says. Inside the scene's padding, the name block, the ranked list and the gaps need about 400 px, so on a 375x667 phone the picture still gets about 130 px. It only disappears on screens shorter than about 530 px at phone width, which is rare. The rest of the slide stays readable and the scene scrolls.",
+    "file": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue",
+    "line": 9
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A one-line comment that says why the watcher resets `failed`: a failed image comes back when the URL changes. That intent isn't obvious from the code alone, so it isn't the kind of redundant comment the guidelines rule out.",
+    "file": "src/components/statistics/wrap/SeasonalWrapArtwork.vue",
+    "line": 38
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`wrapArtworkUrl` is a pure function exported from the stateful composable, and the repo's standards put pure functions in `src/helpers/`. Users won't notice: the dialog already loads that module, so the artwork components import nothing new at runtime.",
+    "file": "src/composables/useSeasonalWrap.ts",
+    "line": 34
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#686: top artists slide shows the number one with its picture, plays and listening time, and ranks 2 to 5 below",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue:11; tests/components/statistics/wrap/SeasonalWrapArtistsSlide.test.ts:37"
+   },
+   {
+    "requirement": "backlog#686: top tracks slide shows the most played track with its cover and a play button, and ranks 2 to 5 below",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapTracksSlide.vue:21; tests/components/statistics/wrap/SeasonalWrapTracksSlide.test.ts:55"
+   },
+   {
+    "requirement": "backlog#686: long names truncate; missing artwork gets the usual placeholder",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapRankedList.vue:15 (truncate), SeasonalWrapArtistsSlide.vue:22 (line-clamp-2), SeasonalWrapArtwork.vue:16 (getMediaTypeIcon)"
+   },
+   {
+    "requirement": "backlog#686: strings in en.json; tests; checked at 390 px",
+    "status": "met",
+    "evidence": "src/translations/en.json:3434; tests/components/statistics/wrap/*.test.ts; phone screenshots in the PR description"
+   },
+   {
+    "requirement": "backlog#686 technical note: the play button goes through handlePlayBtnClick",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapTracksSlide.vue:99"
+   },
+   {
+    "requirement": "backlog#686 technical note: at 560 px the number one sits beside its name with the list below; on phones everything stacks",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue:9 (sm:grid-cols-[auto_minmax(0,1fr)], single column on phones)"
+   },
+   {
+    "requirement": "backlog#681: other slides, last-slide actions, opening once, season rules, server command and comparison with the previous season",
+    "status": "not-applicable",
+    "evidence": "The PR covers only sub-issue #686 of #681."
+   },
+   {
+    "requirement": "backlog#681 What stays: the Statistics page and its commands are unchanged",
+    "status": "met",
+    "evidence": "Changes stay under src/components/statistics/wrap/ plus new helpers; no Statistics page or command changes."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "An empty top_artists ranking broke the whole dialog; leave the slide out or guard it, and add a test.",
+    "raised_by": [
+     "pullreview-6399655499",
+     "review-4968715424"
+    ],
+    "settled_by": [
+     "review-4980965369",
+     "issue-7848439354"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Missing listening_seconds showed as \"0 min\"; leave the time out when it is absent.",
+    "raised_by": [
+     "pullreview-6416308755",
+     "review-4981883078"
+    ],
+    "settled_by": [
+     "review-4981939492",
+     "issue-7850418372"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Missing artwork should use the standard media-type icon via getMediaTypeIcon.",
+    "raised_by": [
+     "pullreview-6417209099",
+     "review-4982571814"
+    ],
+    "settled_by": [
+     "review-4982635095",
+     "issue-7852141860"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @stvncode! Both slides meet all the requirements in [backlog #686](https://github.com/music-assistant/backlog/issues/686), with tests and a layout for phones.\n\nAll three earlier requests are fixed: an empty artist ranking no longer breaks the dialog, missing listening time no longer shows as \"0 min\", and missing artwork now gets the same icons as in Statistics.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Adds the top artists and top tracks slides (backlog #686), the second and third slides of the seasonal wrap in #681.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: two minor points stand, one finding is rejected, and backlog #686 is fully met. All earlier bot points are fixed."
+ },
+ "request_id": "frontend-3680-push-99a65c59b984",
+ "seconds": 86.79226797899997,
+ "credits": 49.11874
+}
