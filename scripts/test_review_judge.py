@@ -778,3 +778,41 @@ def test_a_wrong_placement_is_dropped_and_the_answer_kept(placement):
 def test_a_placement_names_no_leg():
     placement = {**PLACED, "comment": "Thanks @carol! Grok thinks this fits the catalog."}
     assert review_answer.placement_errors(placement) == [error("no text may name")]
+
+
+WJUDGED = {"review": "1. [PROBLEM] Slow (`a.py:3`).\n2. [CRITICAL] Crash (`b.py:9`).", "inline": [
+    {"file": "a.py", "line": 3, "body": "[PROBLEM] Slow.", "suggestion": "x = 1"}], "placement": None}
+WWRITTEN = {"review": "Thanks @carol! Two things.\n\n1. [CRITICAL] It crashes.\n2. [PROBLEM] It's slow.",
+            "inline": ["[PROBLEM] This loop is slow."], "placement_comment": ""}
+
+
+def test_a_good_writing_has_no_errors():
+    assert review_answer.writer_errors(WWRITTEN, WJUDGED) == []
+
+
+@pytest.mark.parametrize("bad", [{**WWRITTEN, "extra": 1}, {**WWRITTEN, "inline": []}, {**WWRITTEN, "inline": ["Slow."]},
+    {**WWRITTEN, "review": ""}, {**WWRITTEN, "review": WWRITTEN["review"].replace("[CRITICAL]", "")},
+    {**WWRITTEN, "review": WWRITTEN["review"] + "\n3. [PROBLEM] New."}, {**WWRITTEN, "placement_comment": "Go to the catalog."},
+    {**WWRITTEN, "inline": ["[PROBLEM] " + "x" * 5000]}, [], None])
+def test_a_bad_writing_is_refused(bad):
+    assert review_answer.writer_errors(bad, WJUDGED)
+
+
+def test_no_inline_and_no_requested_changes_is_fine():
+    judged = {"review": "Looks good.", "inline": [], "placement": None}
+    assert review_answer.writer_errors({"review": "Thanks @carol! Looks good.", "inline": [], "placement_comment": ""}, judged) == []
+
+
+def test_a_community_placement_needs_a_comment():
+    judged = {**WJUDGED, "placement": {"verdict": "community", "signals": ["no demand"], "comment": "facts"}}
+    assert review_answer.writer_errors(WWRITTEN, judged)
+    assert review_answer.writer_errors({**WWRITTEN, "placement_comment": "Thanks @carol! ..."}, judged) == []
+
+
+def test_merged_takes_only_the_texts():
+    judged = {**WJUDGED, "verdict": "not-ready-yet", "placement": {"verdict": "community", "signals": ["s"], "comment": "facts"}}
+    out = review_answer.merged(judged, {**WWRITTEN, "placement_comment": "Thanks @carol!"})
+    assert out["review"] == WWRITTEN["review"] and out["inline"] == [{"file": "a.py", "line": 3, "body": "[PROBLEM] This loop is slow.", "suggestion": "x = 1"}]
+    assert out["placement"] == {"verdict": "community", "signals": ["s"], "comment": "Thanks @carol!"} and out["verdict"] == "not-ready-yet"
+    assert judged["review"] == WJUDGED["review"]  # not mutated
+    assert review_answer.merged({**WJUDGED}, WWRITTEN)["placement"] is None
