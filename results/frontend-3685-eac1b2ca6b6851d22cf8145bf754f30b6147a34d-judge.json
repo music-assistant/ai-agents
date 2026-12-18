@@ -1,0 +1,285 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "eac1b2ca6b6851d22cf8145bf754f30b6147a34d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR adds core sidebar, route, menu and settings UI for a community plugin, and it links no request that shows demand. The earlier review already raised this, and it is still open because no maintainer has decided.",
+    "file": "src/components/navigation/utils/getMenuItems.ts",
+    "line": 227
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The URL building, auth, time sync and reconnect code is copied from VisualizerRelayClient. The message protocols differ, though, and pulling out a shared base means refactoring the existing relay, so this is a nice-to-have.",
+    "file": "src/plugins/eqbars-relay.ts",
+    "line": 78
+   },
+   {
+    "ids": [
+     "A3",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The /eq-bars guard repeats the /visualizer wait-for-initialized guard; only the plugin domain differs.",
+    "file": "src/plugins/router.ts",
+    "line": 302
+   },
+   {
+    "ids": [
+     "A4",
+     "B9"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Peak fall uses PEAK_FALL_PER_SEC / 60 on every rAF tick, so the decay speed depends on the display's refresh rate.",
+    "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+    "line": 114
+   },
+   {
+    "ids": [
+     "A5",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment at lines 82-83 repeats the PAUSE_SETTLE_MS comment at lines 46-47.",
+    "file": "src/components/EqBarsCanvas.vue",
+    "line": 84
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "On a dashboard viewer, eqBarsEnabledPref needs the casting user's global eq_bars_enabled as well as the dashboard switch. On a server with only EQ bars, a user who enabled it per player only (or never globally) gets an empty cast dashboard. This is a real gap but limited to cast dashboards, so it is not a critical.",
+    "file": "src/composables/visualizer/useVisualizer.ts",
+    "line": 205
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Writes go through the preference write queue and rarely fail. Even if both prefs end up true, EQ bars wins at read time, so nothing breaks visibly. setUserPreferences would still be the cleaner way to write both.",
+    "file": "src/composables/visualizer/useVisualizer.ts",
+    "line": 144
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "With only EQ bars installed and switched off, activeVisualizerType is milkdrop. activeTypeEnabled then follows expertModeSetting('visualizer_enabled'), so for expert users the Party button icon stays filled whether EQ bars is on or off.",
+    "file": "src/composables/visualizer/useVisualizer.ts",
+    "line": 219
+   },
+   {
+    "ids": [
+     "B4",
+     "B5",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The dashboard switches still use settings.visualizer_enabled.label ('MilkDrop visualizer'), and the Party button aria-label still says 'Toggle the MilkDrop visualizer'. Both now control EQ bars too, which is wrong on servers that only have EQ bars.",
+    "file": "src/views/PartyDashboardView.vue",
+    "line": 101
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "While covered, the loop only reschedules an empty rAF and the socket keeps receiving small JSON frames. This is wasteful but cheap, and it only happens when the fullscreen player covers a local dashboard.",
+    "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+    "line": 141
+   },
+   {
+    "ids": [
+     "B7"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The double loop needs playback to resume within the single frame between the end of the wind-down and the already scheduled callback, which is unlikely in normal use. Cancelling rafId when the wind-down ends would close it.",
+    "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+    "line": 146
+   },
+   {
+    "ids": [
+     "B8"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "stream/end usually comes with playback stopping, and then the layer fades to opacity 0. The scrim only lingers if the player stays 'playing' with no stream.",
+    "file": "src/plugins/eqbars-relay.ts",
+    "line": 258
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Cast dashboards depend on the server's viewer_preferences filter passing eq_bars_enabled. That can't be checked from the frontend.",
+    "file": "src/composables/visualizer/useVisualizer.ts",
+    "line": 197
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Turning EQ bars on globally clears only the global MilkDrop key. A per-player MilkDrop override stays, EQ bars still wins and both switches show as on. This needs a specific sequence of toggles.",
+    "file": "src/composables/visualizer/useVisualizer.ts",
+    "line": 223
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The bars never restart after a pause longer than the wind-down.",
+    "raised_by": [
+     "pullreview-6414354535",
+     "review-4980422230"
+    ],
+    "settled_by": [
+     "issue-7847618326"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "pickAt keeps returning the last frame, so the starvation check never fires.",
+    "raised_by": [
+     "pullreview-6414354535",
+     "review-4980422247"
+    ],
+    "settled_by": [
+     "issue-7847618326"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The Party dashboard button toggles MilkDrop even on servers that only have EQ bars.",
+    "raised_by": [
+     "pullreview-6414354535",
+     "review-4980422259"
+    ],
+    "settled_by": [
+     "issue-7847618326"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The per-dashboard visualizer switches are hidden without MilkDrop.",
+    "raised_by": [
+     "pullreview-6414354535"
+    ],
+    "settled_by": [
+     "issue-7847618326"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "eq_bars_enabled should default to off rather than follow expert mode.",
+    "raised_by": [
+     "pullreview-6414354535",
+     "review-4980422272"
+    ],
+    "settled_by": [
+     "issue-7847618326"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move the scoped layout CSS to Tailwind utilities.",
+    "raised_by": [
+     "pullreview-6414354535",
+     "review-4980422280"
+    ],
+    "settled_by": [
+     "issue-7847618326"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add tests for the renderer, the relay and the type selection/toggles.",
+    "raised_by": [
+     "pullreview-6414354535"
+    ],
+    "settled_by": [
+     "issue-7847618326"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A maintainer needs to decide whether the core frontend should carry UI for a community plugin with no linked demand.",
+    "raised_by": [
+     "pullreview-6414354535",
+     "issue-7847782792"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @erikvaliquette! Thanks too for the quick round of fixes: the resume restart, starvation, Party button, dashboard switches, default and styles points from the last review are all fixed, and the new tests are good to see. This adds an EQ bars visualizer fed by the `ma_eq_bars` community plugin, as a standalone alternative to MilkDrop. A few gaps remain on servers that only have the EQ bars plugin. Whether the core frontend should carry UI for this plugin is still waiting on a maintainer.\n\n**Requested changes**\n\n1. [PROBLEM] With only EQ bars installed and switched off, `activeVisualizerType` resolves to MilkDrop. `activeTypeEnabled` then follows the MilkDrop preference, which defaults to on for expert users, so the Party button shows as filled whether EQ bars is on or off (`src/composables/visualizer/useVisualizer.ts:219`). When MilkDrop isn't available, resolve to EQ bars.\n2. [PROBLEM] On a cast dashboard, EQ bars only shows if the casting user also turned on the global `eq_bars_enabled`. On a server with only EQ bars, a user who enabled it per player (or never globally) gets an empty dashboard even with the dashboard switch on (`src/composables/visualizer/useVisualizer.ts:205`). When MilkDrop isn't available, let the dashboard switch alone turn on EQ bars.\n3. [PROBLEM] The labels still name MilkDrop for controls that now also drive EQ bars: the Party button's aria-label says \"Toggle the MilkDrop visualizer\" (`src/views/PartyDashboardView.vue:101`), and the per-dashboard switches use `settings.visualizer_enabled.label` (\"MilkDrop visualizer\") (`src/composables/useInterfaceSettings.ts:314`). Use a neutral \"Visualizer\" label.",
+  "inline": [
+   {
+    "file": "src/composables/visualizer/useVisualizer.ts",
+    "line": 219,
+    "body": "[PROBLEM] With only EQ bars installed and switched off, this resolves to MilkDrop. `activeTypeEnabled` then follows the MilkDrop preference (on by default for expert users), so the Party button stays filled whether EQ bars is on or off. Pick EQ bars when MilkDrop isn't available.",
+    "suggestion": "    (eqBarsEnabledPref.value || !milkdropAvailable.value) && eqBarsAvailable.value ? \"eq_bars\" : \"milkdrop\","
+   },
+   {
+    "file": "src/composables/visualizer/useVisualizer.ts",
+    "line": 205,
+    "body": "[PROBLEM] On a server with only EQ bars, a cast dashboard still needs the casting user's global `eq_bars_enabled` on top of the dashboard switch. A user who enabled it per player gets nothing. When MilkDrop isn't available, let the dashboard switch alone turn on EQ bars.",
+    "suggestion": null
+   },
+   {
+    "file": "src/views/PartyDashboardView.vue",
+    "line": 101,
+    "body": "[PROBLEM] This button now toggles EQ bars too, but the label still says \"Toggle the MilkDrop visualizer\". Use a neutral label here, and for the per-dashboard switches in `useInterfaceSettings.ts`, which still read \"MilkDrop visualizer\".",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The earlier requested changes are fixed. Three problems remain on servers that only have EQ bars: the active-type fallback, cast dashboard activation and MilkDrop-specific labels. Whether the core frontend should carry UI for this community plugin still needs a maintainer's decision."
+ },
+ "request_id": "frontend-3685-push-eac1b2ca6b68",
+ "seconds": 269.800646802,
+ "credits": 98.88992
+}
