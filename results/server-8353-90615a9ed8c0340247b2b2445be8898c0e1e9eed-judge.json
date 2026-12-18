@@ -1,0 +1,109 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "90615a9ed8c0340247b2b2445be8898c0e1e9eed",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Real gap: in a switching session a member whose DSP is off and not live gets requires_transform False, so enabling its DSP fails the requires_transform check in _hand_over_member and restarts the group once. It falls back to the old restart behaviour rather than breaking playback, and it is not listed as a limitation.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2335
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "When the active filter process dies, write() still appends to _history before raising (filter_handover.py:122), reads return b\"\" via _finish so _trim_history never runs, and _feed_member_pipelines only logs the error and keeps pushing. Memory grows for the rest of the stream, but only after a filter process crashes mid-stream, which is uncommon.",
+    "file": "music_assistant/helpers/filter_handover.py",
+    "line": 122
+   },
+   {
+    "ids": [
+     "A3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods have multi-line docstrings with parameter lists, contrary to the docstring guideline.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 3231
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_has_dsp_stage adds to self._live_dsp_ids as a side effect, which the name does not suggest.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 3244
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Update the Sendspin README, which still says a session always sends 30 s ahead.",
+    "raised_by": [
+     "issue-7801579242"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The short switching buffer limit leaves out the players' output delay.",
+    "raised_by": [
+     "pullreview-6409561041",
+     "review-4976679731"
+    ],
+    "settled_by": [
+     "review-4977775954"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! This brings live DSP changes to Sendspin groups. A session that starts within 5 minutes of a DSP save runs member filters in processes that can switch chains, and it buffers about 2 s ahead. That way, only the changed player switches. The reply on the output delay plus the new 3 s delay test settle the earlier buffer-limit point. Two things still need a look.\n\n**Requested changes**\n\n1. [PROBLEM] In a session that follows DSP changes, a member whose DSP is off and not live gets no filter process (`music_assistant/providers/sendspin/playback.py:2335`). If the user then enables its DSP, `_hand_over_member` sees `requires_transform` flip from False to True, returns False and the whole group restarts. This is a common flow: tune one speaker, then the next one in the group. Either give every member a filter process while the session switches, or list this as a limitation.\n2. [PROBLEM] If a member's filter process dies mid-stream, `FilterHandover.write` still appends each chunk to its replay history before raising (`music_assistant/helpers/filter_handover.py:122`). Sendspin only logs the push error and keeps feeding it, and nothing trims the history while the process is dead. Memory then grows for as long as the stream plays. Retire or stop feeding a processor that failed, or don't add to the history once the active process has stopped taking input.\n\nThis is a player provider, so a test on a real Sendspin device is still needed.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2335,
+    "body": "[PROBLEM] A member with DSP off and no filters gets no filter process here, even in a session that switches. If the user enables its DSP afterwards, `_hand_over_member` returns False and the whole group restarts.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2583,
+    "body": "[PROBLEM] If this filter process dies, `FilterHandover.write` keeps adding each pushed chunk to its replay history before raising. `_feed_member_pipelines` only logs that and keeps pushing, so memory grows for the rest of the stream. Retire the processor or stop feeding it once it fails.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "group of Sendspin speakers",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: enabling DSP on a member with no filter process still restarts the group, and a dead filter process lets its replay history grow without bound. The earlier buffer-limit point is settled."
+ },
+ "request_id": "server-8353-issue-7841271083",
+ "seconds": 241.292936393,
+ "credits": 110.45776
+}
