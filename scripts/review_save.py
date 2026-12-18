@@ -37,7 +37,7 @@ from sandbox_run import roles_of  # noqa: E402
 BRANCH = "gpt-results"
 TRIES = 5
 MAX_FILE = 1_000_000  # bytes; the review job copies nothing larger
-FILES = ("gathered.json", "letters.json", "claude.json", "grok.json", "sage.json", "judge.json")
+FILES = ("gathered.json", "letters.json", "claude.json", "grok.json", "sage.json", "judge.json", "writer.json")
 TIMES = ("STARTED", "FOLDERS", "REMOVED", "LEGS_DONE", "JUDGE_START", "JUDGE_DONE")
 HEAD = re.compile(r"[0-9a-f]{40}")
 AT = re.compile(r"[1-9][0-9]{0,11}")

@@ -479,6 +479,34 @@ def test_the_judge_result_names_judge_model_when_it_is_set(gh, monkeypatch):
     assert gh.results[f"results/server-1-{H}-judge.json"]["model"] == "astra-j" and gh.results[f"results/server-1-{H}-claude.json"]["model"] == "opus-x"
 
 
+def test_the_writer_result_is_saved_with_writer_model(gh, monkeypatch):
+    monkeypatch.setenv("JUDGE_MODEL", "astra-j")
+    files = artifact()
+    files["writer.json"] = {"status": "ok", "answer": {"review": "Words.", "inline": [], "placement_comment": ""}, "seconds": 5.0, "credits": 1.0}
+    assert act(gh, files) == "done"
+    # Its texts are the judge's answer's now: the writer's file says who wrote them
+    assert gh.results[f"results/server-1-{H}-writer.json"] == {"status": "ok", "model": "opus-w", "head_sha": H, "request_id": RID,
+                                                                "seconds": 5.0, "credits": 1.0}
+    assert gh.results[f"results/server-1-{H}-judge.json"]["model"] == "astra-j"
+
+
+@pytest.mark.parametrize("raw, error", [({"status": "timeout", "seconds": 240.0}, "timeout"), ({"status": "forced-out"}, "crash"),
+                                        ({"status": "nonsense"}, "crash"), ([], "crash")])
+def test_a_failed_writer_is_saved_as_failed(gh, raw, error):
+    files = artifact()
+    files["judge.json"], files["writer.json"] = {"status": "crash"}, raw
+    act(gh, files)
+    saved = gh.results[f"results/server-1-{H}-writer.json"]
+    assert (saved["status"], saved["error"], saved["model"]) == ("failed", error, "opus-w") and "answer" not in saved and "findings" not in saved
+
+
+def test_without_a_writer_result_no_writer_result_is_saved(gh, tmp_path):
+    act(gh)
+    assert f"results/server-1-{H}-writer.json" not in gh.result_puts
+    (tmp_path / "writer.json").write_text('{"status": "ok"}')
+    assert review_save.files_of(tmp_path) == {"writer.json": {"status": "ok"}}
+
+
 def test_a_reused_or_forced_out_leg_isnt_saved_again(gh):
     reused = {"status": "ok", "seconds": 0, "credits": 0, "answer": [GROK], "reused": True}
     files = artifact(results={"grok": None, "sage": None, "claude": RESULTS["claude"]}, reused={"grok": reused}, forced_out=["sage"])
@@ -1730,6 +1758,16 @@ def test_a_refresh_with_a_failed_judge_keeps_the_saved_ok_judge(gh):
     gh.results[JUDGE_PATH] = dict(SAVED_JUDGE)
     assert act(gh, failed_judge(REFRESH_RID), refreshed()) == "incomplete"
     assert gh.results[JUDGE_PATH] == SAVED_JUDGE
+
+
+def test_a_refresh_with_a_failed_judge_keeps_the_saved_ok_writer_with_it(gh):
+    writer_path = f"results/server-1-{H}-writer.json"
+    saved = {"status": "ok", "model": "w", "head_sha": H}
+    gh.results[JUDGE_PATH], gh.results[writer_path] = dict(SAVED_JUDGE), dict(saved)
+    files = failed_judge(REFRESH_RID)
+    files["writer.json"] = {"status": "timeout"}
+    assert act(gh, files, refreshed()) == "incomplete"
+    assert gh.results[JUDGE_PATH] == SAVED_JUDGE and gh.results[writer_path] == saved
 
 
 def test_a_refresh_without_a_legs_result_saves_nothing_of_it(gh):

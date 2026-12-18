@@ -46,7 +46,7 @@ from respond_answer import comment_id  # noqa: E402
 from review_answer import MAX_REVIEW  # noqa: E402
 
 NOTE = pr.WRITER_NOTE
-MODELS = {"grok": "GPT_MODEL", "sage": "SAGE_MODEL", "claude": "REVIEW_MODEL", "judge": "WRITER_MODEL"}
+MODELS = {"grok": "GPT_MODEL", "sage": "SAGE_MODEL", "claude": "REVIEW_MODEL", "judge": "WRITER_MODEL", "writer": "WRITER_MODEL"}
 LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
 MARKED = re.compile(r"<!-- marley (\S+) ([0-9a-f]{40}) (\S+) -->")
 LOCKFILES = {"package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "poetry.lock", "uv.lock", "pdm.lock",
@@ -196,11 +196,12 @@ def act(request, files, tokens):
 
     # 4. The results of what ran in this run's sandbox, for the head reviewed
     handed = review_judge.handed_over(gathered)
-    for part, result in [*legs.items(), ("judge", judge)]:
+    written = [("writer", writer_result(files["writer.json"]))] if "writer.json" in files else []
+    for part, result in [*legs.items(), ("judge", judge), *written]:
         if part not in handed and result["status"] != "no-run":
             path = review_results.result_path(repo, number, head, part)
-            if refreshed and part == "judge" and not judge_ok and (review_results.read(triage, path, state) or {}).get("status") == "ok":
-                continue  # a refresh whose judge failed leaves the head's saved ok judge result as it is
+            if refreshed and part in ("judge", "writer") and not judge_ok and (review_results.read(triage, path, state) or {}).get("status") == "ok":
+                continue  # a refresh whose judge failed leaves the head's saved ok judge result, and its writer's, as they are
             model = (part == "judge" and os.environ.get("JUDGE_MODEL")) or os.environ.get(MODELS[part], "")
             saved = review_results.to_saved(part, result, head, model, rid)
             review_results.save(triage, path, saved, state)
@@ -639,6 +640,13 @@ def named(why, findings, answer):
     own = [line for line in map(short, own) if line]
     at = why.index(NOT_READY)
     return [*why[:at], *(own or [NOT_READY]), *why[at + 1:]]
+
+
+def writer_result(raw):
+    """The writer's result as it is saved: its status and numbers. Its texts, and whether they passed, are in the judge's result."""
+    raw = raw if isinstance(raw, dict) else {}
+    status = raw.get("status") if raw.get("status") in review_judge.STATUSES and raw.get("status") != "forced-out" else "crash"
+    return {"status": status, "seconds": review_save.number(raw.get("seconds")), "credits": review_save.number(raw.get("credits"))}
 
 
 def read_all(claude):

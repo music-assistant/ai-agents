@@ -65,7 +65,7 @@ jobs:
   review:
     name: Review
     runs-on: ubuntu-latest
-    timeout-minutes: 95
+    timeout-minutes: 105
     permissions:
       contents: read
     env:
@@ -77,6 +77,10 @@ jobs:
       # The judge's own, so that it sees nothing the legs left
       BOT_JUDGE_HOME: /home/runner/bot-judge-home
       BOT_JUDGE_OUT: /home/runner/bot-judge-out
+      # The writer's own, when REVIEW_WRITER is on. It words the judge's answer, which MERGED gets with the writer's texts in it.
+      BOT_WRITER_HOME: /home/runner/bot-writer-home
+      BOT_WRITER_OUT: /home/runner/bot-writer-out
+      MERGED: /home/runner/bot-merged.json
       GATHERED: /home/runner/bot-gathered.json
       LETTERS: /home/runner/bot-letters.json
       BOT_ANSWER: /home/runner/bot-answer
@@ -150,7 +154,7 @@ jobs:
         id: folders
         timeout-minutes: 1
         run: |
-          mkdir -m 700 "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT"
+          mkdir -m 700 "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$BOT_WRITER_HOME" "$BOT_WRITER_OUT"
           echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
 
       - name: Gather what the reviewers read
@@ -171,6 +175,7 @@ jobs:
           WRITER_MODEL: ${{ vars.WRITER_MODEL }}
           JUDGE_MODEL: ${{ vars.JUDGE_MODEL }}
           JUDGE_EFFORT: ${{ vars.JUDGE_EFFORT }}
+          REVIEW_WRITER: ${{ vars.REVIEW_WRITER }}
           LEG_FORCE_OUT: ${{ vars.LEG_FORCE_OUT }}
           SHADOW: ${{ inputs.shadow }}
         run: python3 -I scripts/review_gather.py
@@ -264,6 +269,46 @@ jobs:
           echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
           BOT_OUT=$BOT_JUDGE_OUT BOT_HOME=$BOT_JUDGE_HOME bash /opt/bot/sandbox_after.sh
 
+      # With REVIEW_WRITER on, an ok judge's answer is facts for the writer, never posted as it is. A failed writer is a failed judge.
+      - name: Give the writer the judge's answer
+        id: writer-input
+        if: vars.REVIEW_WRITER == 'on' && steps.after-judge.outcome == 'success'
+        timeout-minutes: 2
+        run: |
+          python3 -I /opt/bot/sandbox_check.py search "$BOT_JUDGE_OUT"
+          python3 -I scripts/review_write.py input
+
+      - name: Run the writer
+        id: writer
+        if: vars.REVIEW_WRITER == 'on' && steps.writer-input.outputs.write == 'true'
+        continue-on-error: true
+        timeout-minutes: 9
+        env:
+          IMAGE_TAG: ${{ steps.sandbox.outputs.image-tag }}
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          [[ $COPILOT_GITHUB_TOKEN =~ ^github_pat_[A-Za-z0-9_]{36,}$ ]] || { echo '::error::the token is missing or not a fine-grained one'; exit 1; }
+          export GITHUB_WORKSPACE=$BOT_BOX
+          export GITHUB_ENV=/dev/null GITHUB_OUTPUT=/dev/null GITHUB_STEP_SUMMARY=/dev/null GITHUB_PATH=/dev/null GITHUB_STATE=/dev/null
+          exec awf --allow-domains api.githubcopilot.com --image-tag "$IMAGE_TAG" --home "$BOT_WRITER_HOME" --container-workdir "$BOT_BOX" \
+            --agent-timeout 5 --max-ai-credits 100 --no-steering-budget --proxy-logs-dir "$BOT_LOGS/writer-proxy" --audit-dir "$BOT_LOGS/writer-audit" \
+            --session-state-dir "$BOT_LOGS/writer-session" --mount "$BOT_WRITER_OUT:$BOT_WRITER_OUT:rw" --env "BOT_OUT=$BOT_WRITER_OUT" \
+            -- python3 -I /opt/bot/sandbox_run.py write > "$BOT_LOGS/writer-stdout" 2> "$BOT_LOGS/writer-stderr"
+
+      - name: Search what the writer left
+        id: after-writer
+        if: ${{ always() && vars.REVIEW_WRITER == 'on' && steps.sandbox.outcome == 'success' }}
+        timeout-minutes: 3
+        run: BOT_OUT=$BOT_WRITER_OUT BOT_HOME=$BOT_WRITER_HOME bash /opt/bot/sandbox_after.sh
+
+      - name: Put the writer's texts in the judge's answer
+        id: merge
+        if: vars.REVIEW_WRITER == 'on' && steps.writer-input.outputs.write == 'true' && steps.after-writer.outcome == 'success'
+        timeout-minutes: 1
+        run: |
+          python3 -I /opt/bot/sandbox_check.py search "$BOT_WRITER_OUT"
+          python3 -I scripts/review_write.py merge
+
       # The token may be in containerd's storage until here. After this, nothing may need Docker.
       - name: Wipe Docker's storage
         id: wipe
@@ -281,7 +326,7 @@ jobs:
         id: search
         if: ${{ always() && steps.sandbox.outcome == 'success' }}
         timeout-minutes: 3
-        run: sudo python3 -I /opt/bot/sandbox_check.py search /tmp /var/lib/docker/containers "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_BOX" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT"
+        run: sudo python3 -I /opt/bot/sandbox_check.py search /tmp /var/lib/docker/containers "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_BOX" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$BOT_WRITER_HOME" "$BOT_WRITER_OUT"
 
       # Each check by name: one that was skipped is no check. A result that isn't there is a part that never ran, which save keeps as no-run.
       - name: Copy the files
@@ -290,6 +335,8 @@ jobs:
           steps.gather.outcome == 'success' && steps.limits.outcome == 'success' && steps.remove.outcome == 'success'
           && steps.after-legs.outcome == 'success' && steps.judge-input.outcome == 'success' && steps.after-judge.outcome == 'success'
           && steps.wipe.outcome == 'success' && steps.deep.outcome == 'success' && steps.search.outcome == 'success'
+          && (vars.REVIEW_WRITER != 'on' || steps.writer-input.outcome == 'success' && steps.after-writer.outcome == 'success'
+          && (steps.writer-input.outputs.write == 'false' || steps.merge.outcome == 'success'))
         timeout-minutes: 1
         run: |
           copy() {
@@ -303,7 +350,9 @@ jobs:
           for leg in claude grok sage; do
             if there "$BOT_OUT/$leg/result.json"; then copy "$BOT_OUT/$leg/result.json" "$leg.json"; fi
           done
-          if there "$BOT_JUDGE_OUT/judge/result.json"; then copy "$BOT_JUDGE_OUT/judge/result.json" judge.json; fi
+          if there "$MERGED"; then copy "$MERGED" judge.json
+          elif there "$BOT_JUDGE_OUT/judge/result.json"; then copy "$BOT_JUDGE_OUT/judge/result.json" judge.json; fi
+          if there "$BOT_WRITER_OUT/writer/result.json"; then copy "$BOT_WRITER_OUT/writer/result.json" writer.json; fi
 
       - name: Search what is handed over
         id: answer
@@ -332,6 +381,8 @@ jobs:
             folders=${{ steps.folders.outcome }} gather=${{ steps.gather.outcome }} limits=${{ steps.limits.outcome }}
             remove=${{ steps.remove.outcome }} legs=${{ steps.legs.outcome }} after-legs=${{ steps.after-legs.outcome }}
             judge-input=${{ steps.judge-input.outcome }} judge=${{ steps.judge.outcome }} after-judge=${{ steps.after-judge.outcome }}
+            writer-input=${{ steps.writer-input.outcome }} writer=${{ steps.writer.outcome }} after-writer=${{ steps.after-writer.outcome }}
+            merge=${{ steps.merge.outcome }}
             wipe=${{ steps.wipe.outcome }} deep=${{ steps.deep.outcome }} search=${{ steps.search.outcome }} copy=${{ steps.copy.outcome }}
             answer=${{ steps.answer.outcome }} upload=${{ steps.upload.outcome }}
           STARTED: ${{ steps.check.outputs.at }}
@@ -376,7 +427,7 @@ jobs:
       - name: Remove what the sandbox wrote
         if: always()
         timeout-minutes: 2
-        run: sudo rm -rf "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$GATHERED" "$LETTERS" "$BOT_ANSWER" /tmp/gh-aw "$RUNNER_TEMP/copilot.tgz"
+        run: sudo rm -rf "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$BOT_WRITER_HOME" "$BOT_WRITER_OUT" "$MERGED" "$GATHERED" "$LETTERS" "$BOT_ANSWER" /tmp/gh-aw "$RUNNER_TEMP/copilot.tgz"
 
   # Looks at the actor, the ref, the run's attempt and the shadow itself, so that a refused run saves nothing although
   # review's end doesn't matter here. Without the artifact every leg and the judge are saved as no-run.

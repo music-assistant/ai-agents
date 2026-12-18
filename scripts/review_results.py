@@ -18,7 +18,7 @@ from review_answer import claude_errors, leg_errors  # noqa: E402
 
 BRANCH = "gpt-results"
 TRIES = 5
-LEGS_SUFFIX = {"grok": "", "sage": "-sage", "claude": "-claude", "judge": "-judge", "posted": "-posted"}
+LEGS_SUFFIX = {"grok": "", "sage": "-sage", "claude": "-claude", "judge": "-judge", "writer": "-writer", "posted": "-posted"}
 CLAUDE_KEYS = ("findings", "earlier", "blast_radius", "unread", "summary")
 
 
@@ -37,7 +37,7 @@ def to_saved(part, result, head, model, request_id):
         saved["answer"] = answer
     elif part == "claude":
         saved.update({key: answer[key] for key in CLAUDE_KEYS if key in answer} if ok else {"findings": []})
-    else:
+    elif part != "writer":  # the writer's texts are in the judge's answer
         saved["findings"] = answer if ok else []
     saved.update(request_id=request_id, seconds=result.get("seconds"), credits=result.get("credits"))
     return saved

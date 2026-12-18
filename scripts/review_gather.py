@@ -52,7 +52,7 @@ ACTIONS = ("review", "review_again")
 REQUEST_ACTIONS = ACTIONS + ("approve", "push", "refresh")
 TEXTS = rg.TEXTS + ("comments.json", "spec.md", "standards.md", "review-corpus.jsonl", "repo.txt", "mode.md", "delta.diff", "schema.json", "legs.json",
                     "model.txt", "effort.txt", "backlog.md", "board-request.md", "placement.md", "writer.txt", "writer-model.txt",
-                    "writer-effort.txt")
+                    "writer-effort.txt", "judged.json")
 NAME = re.compile(r"[A-Za-z0-9][\w.-]*", re.A)
 # (leg, its model's variable, its effort's variable, its prompt)
 LEGS = (("grok", "GPT_MODEL", "GPT_EFFORT", "grok.md"), ("sage", "SAGE_MODEL", "SAGE_EFFORT", "sage.md"), ("claude", "REVIEW_MODEL", None, "review.md"))
@@ -635,7 +635,7 @@ def judge_settings(env):
 
 def writer_settings(env):
     """The writer's model, WRITER_MODEL, and its effort, "" for the model's own; None unless REVIEW_WRITER is on. Raises RuntimeError when one isn't a name."""
-    if env.get("REVIEW_WRITER") != "on":
+    if (env.get("REVIEW_WRITER") or "").lower() != "on":  # as review.yml's ==, which ignores case
         return None
     model, effort = env["WRITER_MODEL"], env.get("WRITER_EFFORT") or ""
     if not NAME.fullmatch(model) or effort and not NAME.fullmatch(effort):

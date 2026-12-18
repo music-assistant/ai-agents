@@ -922,6 +922,13 @@ def test_the_writers_effort_is_written_when_set(command, box):
     assert read(box, "writer-model.txt") == "claude-opus-5.5" and read(box, "writer-effort.txt") == "medium"
 
 
+@pytest.mark.parametrize("value, on", [("on", True), ("On", True), ("ON", True), ("on ", False), ("off", False), ("", False), (None, False)])
+def test_review_writer_is_on_as_review_yml_compares_it(value, on):
+    """GitHub's == ignores case, so review.yml's writer steps run for On as for on: gather must agree."""
+    env = {"WRITER_MODEL": "m"} | ({} if value is None else {"REVIEW_WRITER": value})
+    assert review_gather.writer_settings(env) == (("m", "") if on else None)
+
+
 @pytest.mark.parametrize("more", [{"WRITER_EFFORT": "high x"}, {"WRITER_MODEL": "-x", "JUDGE_MODEL": "claude-opus-5.5"}])
 def test_a_writer_model_or_effort_that_isnt_a_name_is_refused(command, box, more, capsys):
     assert command(REVIEW_WRITER="on", **more) == 1 and capsys.readouterr().out == "gathering failed: RuntimeError\n"
