@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fe86ab0feec540f83352d02be8094cfd0c9c1405",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 1735,
+   "explanation": "`_get_categories` keeps its cache checksum, so category lists cached before the upgrade (without `image`) are served for up to 7 days. Until then, the new Genres & Moods row and Browse show the category cards without Spotify's artwork.",
+   "fix": "Give `_get_categories` its own new `cache_checksum` (e.g. `global_session_v1_icons`) so old entries without images are refetched once."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Outside the Spotify provider, the only change is two new keys in the shared translations file. No existing key is renamed or removed, so nothing that uses translations is affected.",
+   "file": "music_assistant/translations/en.json",
+   "line": 2977
+  },
+  {
+   "fact": "The new `icons` parameter of the test helper `_make_category_obj` defaults to None. Existing calls with two arguments keep working.",
+   "file": "tests/providers/spotify/test_browse.py",
+   "line": 54
+  }
+ ],
+ "unread": [],
+ "summary": "Adds New Releases and Genres & Moods Discover rows (off by default) by reusing the cached Browse helpers, so Spotify gets no new requests. One minor point: category lists cached before the upgrade show no artwork for up to 7 days.",
+ "request_id": "server-9124-push-fe86ab0feec5",
+ "seconds": 46.984532094000016,
+ "credits": 28.4706
+}
