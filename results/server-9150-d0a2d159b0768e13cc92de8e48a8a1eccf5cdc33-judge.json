@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d0a2d159b0768e13cc92de8e48a8a1eccf5cdc33",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "aiohttp's http_range does raise ValueError on a multi-range or malformed header, but the new radio path only reaches it when the same player asks again for the same radio path with a Range header after earlier bytes were recorded. Audio players don't send multi-range requests in normal use. The flow path already parsed the range more broadly before this PR.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 1898
+   },
+   {
+    "ids": [
+     "A2",
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The repository standards ask for Sphinx-style multiline docstrings with :param: lists, so these docstrings follow the project style.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 1880
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A suffix range (bytes=-N) has a negative start and must not count as a continuation that restarts the radio station.",
+    "raised_by": [
+     "pullreview-6414737848",
+     "review-4980712411"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7849869201"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This PR fixes radio stopping after about 10 minutes on Fully Kiosk and other Android players. When a player asks to continue the radio stream it got, after the bytes it already holds, it now gets a 416 and the queue restarts the station, the same way the flow stream already works. Bytes sent are now kept per player for both flow and radio streams, and new tests cover the reconnect cases. The earlier point about suffix ranges is fixed: only a positive range start counts as a continuation now.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android device running Fully Kiosk",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Radio reconnect fix for Android players; the earlier suffix-range point is fixed and no changes are requested. Only a minor edge case about malformed Range headers remains."
+ },
+ "request_id": "server-9150-push-d0a2d159b076",
+ "seconds": 62.856647627,
+ "credits": 40.20774
+}
