@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ba59e9710b1f6f3a474d51b0ae0a53836cec990f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3231,
+   "explanation": "`_has_dsp_stage` reads like a check, but it also adds the config to `_live_dsp_ids`. It is called from `_read_pipeline_config`, so a config read quietly gives a member a filter process for the rest of the session. That makes it easy to break later.",
+   "fix": "Record live DSP ids where the session refreshes its state, such as the commit loop or `_hand_over_dsp`, and keep `_has_dsp_stage` a read-only check."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`FilterHandover.write` now raises the same `AudioError` before it stores input, instead of after. Its only other caller, `_feed` behind `iter_stream` in the live DSP stage, already ends the stream on that error, so only the stored history changes.",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 117
+  },
+  {
+   "fact": "The session PCM format is always float32 stereo. `FilterHandover` outputs float32 at the input's rate and channels, so `_BufferedFfmpegProcessor` reads the same frame size it did with `FFMpeg`.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3342
+  },
+  {
+   "fact": "`hand_over_dsp` restarts playback unless every handler took the change. A session with the long buffer returns False, so it restarts as it did before this PR.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1123
+  }
+ ],
+ "unread": [],
+ "summary": "Live DSP handovers for Sendspin look correct and are well tested. The earlier history-growth point is fixed, and the off-DSP member case is now a documented limitation. One optional point remains: a side effect inside a check method.",
+ "request_id": "server-8353-issue-7843909762",
+ "seconds": 115.132445066,
+ "credits": 75.32754
+}
