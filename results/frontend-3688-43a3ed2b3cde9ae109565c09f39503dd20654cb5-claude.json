@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "43a3ed2b3cde9ae109565c09f39503dd20654cb5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/useSeasonalWrapMix.ts",
+   "line": 64,
+   "explanation": "If `createPlaylist` succeeds but `addPlaylistTracks` then fails, `playlist` stays unset. The user is left with an empty playlist, and a retry creates a second playlist with the same name.",
+   "fix": "Set `playlist.value = created` right after it is created, so a failure while adding tracks still offers the playlist that already exists instead of creating a duplicate."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`handlePlayBtnClick` only widens its `item` type. The new `Array.isArray` check skips the album and playlist track branch only for arrays, so callers passing a single item work as before.",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 65
+  },
+  {
+   "fact": "Both paths that receive an array already accept one: `api.playMedia` takes `MediaItemTypeOrItemMapping[]`, and `showPlayMenuForMediaItem` normalizes arrays.",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 591
+  },
+  {
+   "fact": "The saved playlist is cleared when another user signs in even if both wraps cover the same period. `load` sets the wrap to null on a user change, which fires the sync watch on `summary.period`.",
+   "file": "src/composables/useSeasonalWrap.ts",
+   "line": 70
+  }
+ ],
+ "unread": [],
+ "summary": "The wrap-up slide and its mix composable are sound and well tested, and widening `handlePlayBtnClick` to accept several items is safe for existing callers. One minor point: a failed track add after the playlist is created can leave an empty duplicate playlist on retry.",
+ "request_id": "frontend-3688-issue-7851993429",
+ "seconds": 71.85218109399999,
+ "credits": 41.37164
+}
