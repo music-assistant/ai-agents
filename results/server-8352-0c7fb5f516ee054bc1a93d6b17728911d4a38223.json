@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0c7fb5f516ee054bc1a93d6b17728911d4a38223",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 501,
+   "explanation": "The live DSP stage is only installed in the encoding branch. A stereo float source passed through unchanged while DSP is disabled or neutral therefore has no handover handler, so enabling a filter during the five-minute tuning window still restarts playback."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5845,
+   "explanation": "Calling get_output_plan() immediately publishes the new DSP as the effective audio processing before the handover succeeds. If a paused stream's pending chain is subsequently dropped because it cannot catch up, the processing snapshot continues to report filters that are not playing; publish the effective plan when the chain actually lands."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 220,
+   "explanation": "A shielded startup task can outlive its cancelled caller, but its completion callback only discards it. If startup then raises, nobody retrieves the exception or reports the failed handover, leaving the saved DSP unapplied and producing an unhandled task exception."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5770,
+   "explanation": "The new private methods _note_stream_stage and _live_dsp_stream have multiline docstrings with parameter lists, contrary to the project's private-method documentation convention. Keep their docstrings to a single line."
+  }
+ ],
+ "request_id": "server-8352-issue-7843909270",
+ "seconds": 33.83318737499998,
+ "credits": 75.7236
+}
