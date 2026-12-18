@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7989f86f8542f211a33e9f709d92e88ac5868eed",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_station/manifest.json",
+   "line": 10,
+   "explanation": "This PR moves ya-passport-auth to 2.3.0 for yandex_music and yandex_ynison, but yandex_station still pins 2.2.1. The three providers share one environment, so their pins now conflict. Installing yandex_station's requirements can downgrade the library under the other two, or the reverse.",
+   "fix": "Pin ya-passport-auth==2.3.0 in yandex_station's manifest too, or leave the bump out of this PR."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_music/provider.py",
+   "line": 1507,
+   "explanation": "The title and description cover only the Yandex Station intercept fix. The PR also adds two public rotor-session methods to yandex_music, bumps the yandex_music and yandex_ynison versions, and changes a dependency pin. Nothing in the repository calls get_rotor_session_tracks or send_rotor_session_feedback; the Ynison plugin's protocol doesn't declare them.",
+   "fix": "Move the yandex_music, yandex_ynison and dependency changes to their own PR, together with the Ynison code that uses the new methods, or list them in the description."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Outside the providers and tests, the PR only changes translation strings and the ya-passport-auth pin in requirements_all.txt. No shared code changes behavior.",
+   "file": "requirements_all.txt",
+   "line": 109
+  }
+ ],
+ "unread": [],
+ "summary": "The Station intercept mute option looks correct, including turning muting on mid-session. The PR also bumps ya-passport-auth for two other Yandex providers and adds yandex_music methods that nothing calls, which leaves conflicting pins with yandex_station.",
+ "request_id": "server-9141-push-21f49b3d0904",
+ "seconds": 62.473988719000005,
+ "credits": 40.16398
+}
