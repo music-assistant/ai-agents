@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "951ccd5821ee535cd402802203bbff5090c9c3e6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".claude/architecture.md",
+   "line": 897,
+   "explanation": "The PR changes the cited helper from `NoiseSession.checkRange` to `NoiseSession.checkRc2Rule`, but no `checkRc2Rule` exists. The range checks are still `checkRange`, at NoiseSession.kt:282, so the doc now names a function that isn't there.",
+   "fix": "Keep `NoiseSession.checkRange` in the doc, or rename the function to match."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/composeResources/values/strings.xml",
+   "line": 576,
+   "explanation": "`sendspin_format_not_offered` always shows the bit depth. Opus formats are matched without it, so for a refused Opus stream the toast shows a bit depth that played no part in the refusal and may confuse users.",
+   "fix": "Leave the bit depth out for codecs that are not matched on it, or use a string without it for Opus."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`ActivationPolicy.Input` gains a required `listedRoles` argument. Its only caller in main code, NoiseSession, passes `config.roles`, the same list sent as `supported_roles` in `client/hello`.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/session/NoiseSession.kt",
+   "line": 424
+  },
+  {
+   "fact": "The new role check only runs when the wire is SPEC_1_0_RC2, so activation on LEGACY_9 and SPEC_1_0 is unchanged.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/session/ActivationPolicy.kt",
+   "line": 51
+  },
+  {
+   "fact": "`supportedFormats` now comes from `listedFormats`. That field is set from the same `key.formats(...)` expression just before `sessionConfig(key)` is built, so `client/hello` is unchanged and matches what the format check compares against.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 246
+  },
+  {
+   "fact": "A `ProtocolException` thrown from `onMessage` is rethrown by `NoiseSession.run`. The supervisor maps it to `DropReason.Protocol` and goes through the normal reconnect and backoff, so it never ends in a terminal Failed state.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/connection/ConnectionSupervisor.kt",
+   "line": 200
+  },
+  {
+   "fact": "No code switches exhaustively over `WarningCode`. The adapter only logs warnings and casts for the new subtype, so adding `StreamFormatRejected` breaks no caller.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 375
+  }
+ ],
+ "unread": [],
+ "summary": "The rc3 receiver rules are cleanly limited to the rc2 wire and are tested, and the STREAMINFO bit parsing is correct. Only two minor points: the architecture doc names a function that doesn't exist, and the Opus toast shows an irrelevant bit depth.",
+ "request_id": "mobile-app-1590-push-951ccd5821ee",
+ "seconds": 170.35330393399997,
+ "credits": 79.98122
+}
