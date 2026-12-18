@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7989f86f8542f211a33e9f709d92e88ac5868eed",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_music/manifest.json",
+   "line": 11,
+   "explanation": "Yandex Music and Ynison now pin ya-passport-auth==2.3.0, while Yandex Station still requires ==2.2.1. These exact requirements cannot coexist in the shared Python environment, and intercept requires both Station and Music; align all three pins or revert the unrelated upgrade."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/yandex_station/player.py",
+   "line": 1059,
+   "explanation": "Turning muting off during an already-muted session skips future mute commands but never restores the saved volume, leaving the Station silent even across subsequent track handoffs until the session ends or Alice intervenes. Restore the volume and clear the self-mute state when the setting transitions off, and add a regression test for that direction."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_music/provider.py",
+   "line": 1507,
+   "explanation": "The two new rotor-session methods are unrelated to Station intercept and have no production callers; Ynison still uses get_rotor_station_tracks. Move these methods, their tests and the unrelated Ynison changes into a separate PR."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_station/player.py",
+   "line": 1040,
+   "explanation": "The rewritten nine-line comment can be reduced to explaining that stopping the Station would prevent subsequent track notifications and that volume is saved before the first mute."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_station/player.py",
+   "line": 1155,
+   "explanation": "The expanded private-method docstring explains internal mute bookkeeping rather than the caller-facing behavior. Reduce it to one line and keep any necessary implementation rationale beside the relevant condition."
+  }
+ ],
+ "request_id": "server-9141-push-21f49b3d0904",
+ "seconds": 37.46957274999998,
+ "credits": 264.81368
+}
