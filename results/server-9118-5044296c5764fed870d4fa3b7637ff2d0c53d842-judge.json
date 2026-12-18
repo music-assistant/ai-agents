@@ -6,33 +6,33 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The seek-arrival check only keeps a stale report from ending the running play, which is what the description promises. The shown position briefly following a pre-seek report is how any seek behaves on dev, and the next report after arrival corrects it.",
+    "reason": "The wait after a seek is only there to stop a report from before the seek from ending the kept play, as the README describes. While the seek is in flight, showing the old play's position (70 s, which is still correct for that play) is how any seek looks, on dev too. Nothing realistic goes wrong.",
     "file": "music_assistant/controllers/player_queues/playback_tracker.py",
-    "line": 286
+    "line": 293
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Only a resume within the last ~2 s of a repeat-one track hits this. The past-end fallback at line 281 clears the kept start once start+elapsed passes duration+2, so the repeat shows a wrong time for about 3 s, display only.",
+    "reason": "This only happens on a resume within the last 2 s of a track. Even then the past-end check clears the kept start about 3 s into the repeat (start + elapsed > duration + 2), so the only effect is a few seconds of wrong position on screen. The audio is not affected.",
     "file": "music_assistant/controllers/player_queues/playback_tracker.py",
-    "line": 299
+    "line": 280
    },
    {
     "ids": [
-     "B3",
-     "B4",
-     "C1"
+     "A1",
+     "C3",
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers in the tracker and the streams controller have multi-line docstrings with parameter lists. The team guidelines count that as minor.",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists, which the team's style guide marks as a minor point.",
     "file": "music_assistant/controllers/player_queues/playback_tracker.py",
     "line": 232
    }
@@ -40,7 +40,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A `?start=` in an HLS part request could build a new stream with a fresh pacing allowance, getting around the readrate guard.",
+    "point": "A `?start=` value in an HLS part request could build a new stream with a fresh pacing allowance, which would get around the readrate guard.",
     "raised_by": [
      "pullreview-6403021753",
      "review-4971491829"
@@ -52,7 +52,7 @@
     "status": "addressed"
    },
    {
-    "point": "A file Range request from the running play could get the repeat's start-0 file after the repeat's GET from byte 0.",
+    "point": "A Range request from the running play could get the repeat's start-0 file because the exact key won.",
     "raised_by": [
      "review-4971491839"
     ],
@@ -63,7 +63,7 @@
     "status": "addressed"
    },
    {
-    "point": "While the running play is kept, a file range for the repeat itself goes to the running play's file.",
+    "point": "While the running play is kept, a file range past byte 0 for the repeat itself goes to the running play's file.",
     "raised_by": [
      "pullreview-6403200414",
      "review-4971646215"
@@ -75,7 +75,7 @@
     "status": "waived"
    },
    {
-    "point": "Sendspin's timeline still read the stream details' seek_position for the running play.",
+    "point": "Sendspin's timeline still read the stream details' seek_position for the play that runs.",
     "raised_by": [
      "pullreview-6403354125"
     ],
@@ -86,12 +86,13 @@
     "status": "addressed"
    },
    {
-    "point": "Test the change on a real Sonos speaker.",
+    "point": "Test the change on a real Sonos speaker before merging.",
     "raised_by": [
      "issue-7827986073"
     ],
     "settled_by": [
-     "issue-7830651804"
+     "issue-7830651804",
+     "issue-7830713515"
     ],
     "status": "addressed"
    }
@@ -99,13 +100,13 @@
   "hardware": {
    "needed": true,
    "evidence": [
-    "issue-7830651804",
-    "body"
+    "body",
+    "issue-7830651804"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! Under repeat one, this keeps the start of the running play after a seek or resume, so the repeat that loads behind it no longer moves anything back to 0. The shown position, seeks within the file, the Sonos resume, the HLS and file streams and the Sendspin timeline all follow the play the player is actually in. The earlier points are fixed or settled. The queue, route and provider tests cover the new behaviour well, and the real Sonos run and the lab gates are in the description.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! Under repeat one, this keeps the start of the running play after a seek or resume, so loading the repeat behind it no longer resets anything to 0. The shown position, seeks within the file, the Sonos resume, the HLS and file streams and the Sendspin timeline now all follow the play the player is actually in. The earlier streaming and Sendspin points are fixed or settled. The queue, route and provider tests cover the new behaviour well, and the description has the real Sonos run and the green lab gates.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -119,9 +120,9 @@
     "draft": null
    }
   },
-  "summary": "No critical or problem findings remain, and earlier points are fixed or waived. It was tested on a real Sonos, so it is almost ready."
+  "summary": "Nothing blocks this PR. Of the two critical findings, one was rejected and the other downgraded to minor, and the docstring style points are minor. The real Sonos test is confirmed."
  },
- "request_id": "server-9118-issue-7830652180",
- "seconds": 58.420718703999995,
- "credits": 44.2453
+ "request_id": "server-9118-refresh-5044296c5764-2612180455",
+ "seconds": 61.32112689700003,
+ "credits": 41.84498
 }
