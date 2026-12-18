@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b90527742fadefdee0934453d046d2b805025f10",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3231,
+   "explanation": "`_has_dsp_stage` sounds like a read-only check, but it also adds the config id to `self._live_dsp_ids`, which every later pipeline config read depends on. Its multi-line private docstring also describes internals (\"so that DSP on and off are a chain handover\") rather than what a caller needs to know.",
+   "principle": "Give functions names that say what they do. Docstrings should help the caller, not explain internals, and private-method docstrings should be a single line.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/sendspin/test_dsp_channel_alignment.py",
+   "line": 280,
+   "explanation": "The harness used to assert that every `sleep_to_limit_buffer` call used `_PRODUCER_BUFFER_LIMIT_US`. Now it only records the limit, so none of the existing alignment tests would catch a session that wrongly stays on the short buffer. Keep the assertion when the harness's DSP is not live.",
+   "principle": "Changed tests are a warning sign: an existing test loosened to fit new behaviour can hide a regression.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-8353-issue-7838647501",
+ "seconds": 151.52393170599998,
+ "credits": 93.3686
+}
