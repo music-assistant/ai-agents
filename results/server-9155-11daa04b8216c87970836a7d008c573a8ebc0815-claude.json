@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "11daa04b8216c87970836a7d008c573a8ebc0815",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/integration/test_dynamic_mode_e2e.py",
+   "line": 57,
+   "explanation": "In these tests (and in test_dynamic_radio_e2e.py line 119 and test_smart_shuffle_e2e.py line 44) a variable named `queue_id` holds a player id and is then passed to `queue_id_for(queue_id)`. Under --distinct-queue-ids that name is misleading, and the repo's naming rule asks for names that say what they hold.",
+   "fix": "Rename it to `player_id` and keep `queue_id` for the result of `queue_id_for(player_id)`, as test_managed_pool_e2e.py now does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The harness now maps queue event ids back with `player_id_for`. That returns an id with no binding unchanged, so in the default mode `events()` gives the same object ids as before and existing callers are unaffected.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 516
+  },
+  {
+   "fact": "The harness `queue()` still calls `player_queues.get`, which accepts a queue id, a player id or a legacy player id. Callers that pass either kind of id keep working.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 603
+  },
+  {
+   "fact": "`saved_queue()` resolves the id through `queue_id_for`, which returns a queue id unchanged and keeps a removed player's queue id until the server stops. Callers that take the id before a player goes still get the right cache key.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 500
+  }
+ ],
+ "unread": [],
+ "summary": "A test- and docs-only change that makes the tests use a queue's own id inside the server and the player's id where a client would; no server code or schema numbers change. One optional naming point.",
+ "request_id": "server-9155-issue-7851267078",
+ "seconds": 78.932081356,
+ "credits": 64.54774
+}
