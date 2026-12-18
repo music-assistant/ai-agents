@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d0a2d159b0768e13cc92de8e48a8a1eccf5cdc33",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The renamed `flow_bytes_sent`/`record_flow_bytes_sent` have no remaining callers under the old names. The only callers are in the streams controller and the tests, and all were updated.",
+   "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+   "line": 302
+  },
+  {
+   "fact": "`restart_lost_flow_stream` already accepted `queue_item_id` on base and restarts a single item only while it is still the current item, so passing it for radio needs no change in the player queues controller.",
+   "file": "music_assistant/controllers/player_queues/stream_end.py",
+   "line": 154
+  },
+  {
+   "fact": "For the flow stream, the only change in behavior is that a suffix range (negative start) no longer counts as a continuation. Previously it could trigger a restart and return an invalid Content-Range header, so this narrows the check and removes no behavior a caller relied on.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1896
+  },
+  {
+   "fact": "In `_write_item_stream`, `bytes_sent` now counts the ICY-framed bytes instead of the raw chunk. Outside the new record, that counter is only used in a log message.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1802
+  }
+ ],
+ "unread": [],
+ "summary": "Clean. The earlier suffix-range point is fixed: only a positive range start up to the bytes sent counts as a continuation. The rename is complete, the README is updated and the new radio tests cover the main cases.",
+ "request_id": "server-9150-push-d0a2d159b076",
+ "seconds": 59.756794469,
+ "credits": 31.53944
+}
