@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "2d576d1eec2362eef3c8b41a81e2608a3cc1a0a2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 433,
+   "explanation": "Ungrouping a sync group during the two-second re-form window still leaves its queue streaming: the group already reports IDLE, so this branch is skipped and `_handle_cmd_stop` cancels the re-form without ending the queue session. Cover this case with the existing between-leaders scenario using a second track and checking that it is not prepared."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2618,
+   "explanation": "The stuck-member path stops the queue before acquiring the group's playback lock, allowing it to cancel pending playback or interfere with a concurrent play command. Move this stop under the same lock and state recheck as the no-eligible-leader path."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/scenarios/test_group_stop.py",
+   "line": 230,
+   "explanation": "The new private helpers `_playing_group` and `_prepares_next_track` have multiline docstrings with parameter lists. Keep these to one line, moving any necessary explanation of the simulated buffering into the implementation."
+  }
+ ],
+ "request_id": "server-9133-issue-7840342277",
+ "seconds": 36.13402233699999,
+ "credits": 212.08392
+}
