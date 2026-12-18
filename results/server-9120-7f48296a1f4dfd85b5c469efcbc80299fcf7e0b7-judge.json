@@ -1,0 +1,73 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7f48296a1f4dfd85b5c469efcbc80299fcf7e0b7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Fast is the default preset (line 335) and still returns only the 45s start, which is unchanged. But the version bump makes every row stale, both in start_analysis and in the background scan's candidate query, so every library reruns CLAP inference and gets identical results for most users.",
+    "file": "music_assistant/providers/sonic_analysis/__init__.py",
+    "line": 300
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring doesn't describe the per-preset margins added for Balanced and Thorough.",
+    "file": "music_assistant/providers/sonic_analysis/__init__.py",
+    "line": 137
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "For 52\u201359s tracks, effective_n is 1 both before and after this PR, so the 45s window is unchanged behaviour. Tracks that short are uncommon, and the window still ends 6s or more before the end.",
+    "file": "music_assistant/providers/sonic_analysis/__init__.py",
+    "line": 164
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @chrisuthe! This moves the CLAP sampling windows away from track fade-outs: Balanced now samples the middle 70% of the track, and Thorough leaves up to 15 seconds at the end without losing windows. Fast is unchanged. The window maths and the updated tests look right. One point needs attention before merge.\n\n**Requested changes**\n\n1. [PROBLEM] Bumping `analysis_version` to 2 (`music_assistant/providers/sonic_analysis/__init__.py:300`) marks every stored Sonic Analysis row as stale, so every install reruns on-device CLAP over its whole library. That includes Fast, the default preset, whose windows this PR doesn't change, so most users pay for a full re-scan and get identical results. Please limit the rerun to results whose sampling actually changed (for example, by storing the preset with the result), or state why the full rerun is worth it. Earlier decisions held that a library-wide bump isn't proportionate when only some results change.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sonic_analysis/__init__.py",
+    "line": 300,
+    "body": "[PROBLEM] This bump re-runs CLAP over every library, including installs on the default Fast preset, whose windows haven't changed. Please limit the rerun to Balanced and Thorough results, or state why the full re-scan is worth it.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The sampling changes are correct, but the analysis_version bump re-runs CLAP for every library, including Fast users whose results don't change."
+ },
+ "request_id": "server-9120-push-47838877da87",
+ "seconds": 49.711902786999985,
+ "credits": 28.78248
+}
