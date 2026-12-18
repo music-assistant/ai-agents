@@ -6,33 +6,33 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The description's 'ignored until the player reaches the seek target' refers to ending the kept running play, and `_follow_running_play` does that. Showing the player's own report for a moment during a seek is how every seek behaves on dev. It corrects itself on the next report and breaks nothing.",
+    "reason": "The seek-arrival check only keeps a stale report from ending the running play, which is what the description promises. The shown position briefly following a pre-seek report is how any seek behaves on dev, and the next report after arrival corrects it.",
     "file": "music_assistant/controllers/player_queues/playback_tracker.py",
-    "line": 293
+    "line": 286
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This only happens when a play resumes within the last ~2 s of a track under repeat one. Then the past-end check (`start + elapsed > duration + ELAPSED_MARGIN`) clears the kept start within about 3 s of the repeat, so the shown position is wrong for a few seconds in a rare case.",
+    "reason": "Only a resume within the last ~2 s of a repeat-one track hits this. The past-end fallback at line 281 clears the kept start once start+elapsed passes duration+2, so the repeat shows a wrong time for about 3 s, display only.",
     "file": "music_assistant/controllers/player_queues/playback_tracker.py",
-    "line": 282
+    "line": 299
    },
    {
     "ids": [
-     "B1",
-     "C3",
-     "C4"
+     "B3",
+     "B4",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers (`_running_play`, `_seek_running_play`, `_follow_running_play`, and the streams helpers `_play_start` and `_kept_hls_stream`) have multi-line docstrings with parameter lists, which the team's docstring style flags as minor.",
+    "reason": "The new private helpers in the tracker and the streams controller have multi-line docstrings with parameter lists. The team guidelines count that as minor.",
     "file": "music_assistant/controllers/player_queues/playback_tracker.py",
     "line": 232
    }
@@ -40,8 +40,9 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A `?start=` value in an HLS request could build a new stream with a fresh pacing allowance, getting around the readrate guard.",
+    "point": "A `?start=` in an HLS part request could build a new stream with a fresh pacing allowance, getting around the readrate guard.",
     "raised_by": [
+     "pullreview-6403021753",
      "review-4971491829"
     ],
     "settled_by": [
@@ -51,7 +52,7 @@
     "status": "addressed"
    },
    {
-    "point": "A file Range request for the running play could get the repeat's start-0 file once the repeat's file existed.",
+    "point": "A file Range request from the running play could get the repeat's start-0 file after the repeat's GET from byte 0.",
     "raised_by": [
      "review-4971491839"
     ],
@@ -62,8 +63,9 @@
     "status": "addressed"
    },
    {
-    "point": "Range requests for the repeat itself, made while the running play is kept, go to the running play's file.",
+    "point": "While the running play is kept, a file range for the repeat itself goes to the running play's file.",
     "raised_by": [
+     "pullreview-6403200414",
      "review-4971646215"
     ],
     "settled_by": [
@@ -73,23 +75,37 @@
     "status": "waived"
    },
    {
-    "point": "Sendspin's timeline read `streamdetails.seek_position` and not `current_play_start()` for the play that runs.",
+    "point": "Sendspin's timeline still read the stream details' seek_position for the running play.",
     "raised_by": [
      "pullreview-6403354125"
     ],
     "settled_by": [
-     "issue-7827353664"
+     "issue-7827353664",
+     "issue-7827420599"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Test the change on a real Sonos speaker.",
+    "raised_by": [
+     "issue-7827986073"
+    ],
+    "settled_by": [
+     "issue-7830651804"
     ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7830651804",
+    "body"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! Under repeat one, this keeps the start of the running play after a seek or resume. The shown position, seeks within the file, the Sonos resume, the HLS and file streams and the Sendspin timeline now follow the play the player is actually in, not the repeat that loaded behind it. The earlier streaming points are fixed or settled. Sendspin's queue-mode timeline now uses `current_play_start()`. The queue, route and provider tests cover the new behaviour well.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. A lab run on a real Sonos is still to follow, as the description says.",
+  "review": "Thanks @marcelveldt! Under repeat one, this keeps the start of the running play after a seek or resume, so the repeat that loads behind it no longer moves anything back to 0. The shown position, seeks within the file, the Sonos resume, the HLS and file streams and the Sendspin timeline all follow the play the player is actually in. The earlier points are fixed or settled. The queue, route and provider tests cover the new behaviour well, and the real Sonos run and the lab gates are in the description.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -103,9 +119,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes remain: one finding is rejected and the rest are minor. A test on a real Sonos is still needed and hasn't been confirmed yet."
+  "summary": "No critical or problem findings remain, and earlier points are fixed or waived. It was tested on a real Sonos, so it is almost ready."
  },
- "request_id": "server-9118-issue-7827354088",
- "seconds": 67.52982187200007,
- "credits": 40.68178
+ "request_id": "server-9118-issue-7830652180",
+ "seconds": 58.420718703999995,
+ "credits": 44.2453
 }
