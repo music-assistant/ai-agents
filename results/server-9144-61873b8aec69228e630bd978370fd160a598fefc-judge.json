@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "This only affects sound-effect queue items saved before the upgrade. They keep their old length because the code falls back to `queue_item.duration` when the stream details have none. New items carry 0, and the default enqueue for a sound effect replaces the queue.",
+    "reason": "Queue items kept across the upgrade still hold the old length; with streamdetails.duration now None the queue falls back to it. Only restored queues are affected, as the default enqueue is REPLACE.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 2480
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This is not a regression. Before the PR, a URL with no probed length was already treated as endless: it had no length, could not seek and depended on repeat. It still plays once with repeat available. A finite file served without any length information is a rare edge case.",
+    "reason": "A finite custom sound with no probed length was already played without a length before this PR and relied on repeat; it still does, so this is no regression, and an HTTP MP3 with no length the probe can read is rare.",
     "file": "music_assistant/providers/ambient_sounds/__init__.py",
     "line": 243
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "To loop, ffmpeg's HTTP input only seeks back to offset 0, which reopens the URL from the start. That works even when the server ignores byte ranges. A maintainer also confirmed that a custom URL sound loops correctly on real hardware.",
+    "reason": "Looping only rewinds to offset 0, which ffmpeg's http protocol does by opening the URL again, without byte-range support; the author tested a custom URL looping on a real Cast speaker (issue-7852192145).",
     "file": "music_assistant/providers/ambient_sounds/__init__.py",
     "line": 255
    }
@@ -45,12 +45,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The fix is focused and well covered by tests. Your test on a Chromecast Audio confirms that the gap every 30 seconds is gone, even with repeat off.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This is a focused fix with good test coverage. Your Chromecast Audio test confirms that ambient sounds play without gaps both with and without repeat.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Cast speaker",
+   "device": "Google Cast speaker",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -59,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "No blocking issues remain. A maintainer confirmed the endless ambient sound on real Cast hardware, and only minor edge cases are left: restored old queue items, and URLs with no probed length."
+  "summary": "No confirmed problems: the only issues are a minor stale length in queues restored after the upgrade and a minor edge case for custom sounds with no probed length. The author tested it on a real Chromecast Audio and the Cast lab."
  },
- "request_id": "server-9144-issue-7852194243",
- "seconds": 43.88085977600001,
- "credits": 26.0794
+ "request_id": "server-9144-refresh-61873b8aec69-2612182017",
+ "seconds": 39.312557266,
+ "credits": 25.59684
 }
