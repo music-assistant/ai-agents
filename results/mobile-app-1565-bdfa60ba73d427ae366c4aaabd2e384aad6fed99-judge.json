@@ -1,0 +1,120 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bdfa60ba73d427ae366c4aaabd2e384aad6fed99",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "WebRtcClient used to be injected lazily (`by inject()` in PeerConnectionWrapper) and is now resolved when ServiceClient is built, so the engine starts at launch. Reading the code can't show that this costs anything noticeable, and it works correctly either way.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+    "line": 126
+   },
+   {
+    "ids": [
+     "A2",
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The KDoc usage example still shows `WebRTCConnectionManager(signalingClient, scope)`, but the constructor now takes webRtcClient first.",
+    "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/WebRTCConnectionManager.kt",
+    "line": 57
+   },
+   {
+    "ids": [
+     "A1",
+     "B4",
+     "B5",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "These comments describe where the code moved and why no import is needed, not what the current code does.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/SortConfig.kt",
+    "line": 9
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The KDoc mostly explains why the code was moved for the module split. One or two lines would do.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/RequestClientExtensions.kt",
+    "line": 15
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Export :client from the iOS framework so Swift resolves the moved types.",
+    "raised_by": [
+     "pullreview-6334885859",
+     "review-4916416976"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Move KeychainClientIdentityTest into client/src/iosTest, since inspect() is internal to :client.",
+    "raised_by": [
+     "pullreview-6334885859",
+     "review-4916416998"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Add the WebRTC.xcframework linkerOpts and copyWebRtcFor*Tests setup to client/build.gradle.kts.",
+    "raised_by": [
+     "pullreview-6334885859",
+     "review-4916417007"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Move the unrelated MA_NO_SIRI / FreeTeam.entitlements signing workaround into its own PR.",
+    "raised_by": [
+     "pullreview-6408882616",
+     "review-4976212293"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7709896801"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MrSnowflake! This moves the API, WebRTC, server DTO and wire-enum layers into a new UI-free `:client` module, as groundwork for the WearOS and watchOS apps. It also injects the service client's dependencies instead of pulling them from Koin. The earlier points are all fixed now. `:client` is exported from the iOS framework, `KeychainClientIdentityTest` lives in `client/src/iosTest`, `client/build.gradle.kts` has the WebRTC test linker setup, and the unrelated free-team Siri workaround is gone. The split looks careful and well wired.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. One thing is still to do: a test on a real iPhone. So far it's tested on Android and WearOS. Please say here what you tested once that's done.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "iPhone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Prepares for the wearable apps in #1459 by extracting a UI-free :client module that derived clients can reuse.",
+    "draft": null
+   }
+  },
+  "summary": "All earlier points are fixed and only minor findings remain. A test on a real iPhone is still pending."
+ },
+ "request_id": "mobile-app-1565-push-bdfa60ba73d4",
+ "seconds": 68.867839438,
+ "credits": 37.99006
+}
