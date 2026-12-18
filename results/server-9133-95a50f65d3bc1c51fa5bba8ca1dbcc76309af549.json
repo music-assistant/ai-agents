@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "95a50f65d3bc1c51fa5bba8ca1dbcc76309af549",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1700,
+   "explanation": "Removing the leader first on a protocol without handoff schedules a re-form. If the last member leaves during that debounce window, the leaderless branch of `set_members` only cancels the timer, leaving the queue streaming; call `_stop_queue()` there as well."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1700,
+   "explanation": "A nonempty member list does not guarantee another speaker can lead. On protocols without handoff, if only offline or non-playback members remain, `_reform_runner` returns when leader selection fails without stopping the queue, contrary to the updated README."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 433,
+   "explanation": "A sync group awaiting a debounced re-form already reports IDLE even though its queue session is still open. Ungrouping it during that window takes the device-only stop branch, cancelling the restart but leaving the queue free to preload another track."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/scenarios/test_group_stop.py",
+   "line": 226,
+   "explanation": "The new private helpers `_playing_group` and `_prepares_next_track` have multiline docstrings with parameter lists; use one-line descriptions and move the explanation of how buffering is simulated into an inline comment."
+  }
+ ],
+ "request_id": "server-9133-issue-7836491238",
+ "seconds": 30.801534893000024,
+ "credits": 190.27096
+}
