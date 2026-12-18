@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ba59e9710b1f6f3a474d51b0ae0a53836cec990f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1155,
+   "explanation": "A member can join while a DSP change is in progress. Its handover then runs as a background task, and nothing reads the task's result. By then `_hand_over_dsp` has already told the controller the change was applied, so no restart follows if the handover fails or times out. The member keeps playing its old chain, which can differ from its sibling speakers on a multi-channel player, and only a warning is logged.",
+   "principle": "Never silently swallow errors. Don't collapse a failure into a default outcome; let it reach the code that can act on it, which here means restarting the session.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3231,
+   "explanation": "`_has_dsp_stage` reads like a pure check, but it also adds the config to `_live_dsp_ids`, and it is called from `_read_pipeline_config`. Its docstring also explains internals. Either give it a name that says it records something, or move the recording out of the check, and keep the private docstring to one line.",
+   "principle": "Names say what a function does. Docstrings tell the caller what it needs and don't explain internals; private-method docstrings stay to one line.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8353-issue-7843909762",
+ "seconds": 154.27789766400002,
+ "credits": 80.11628
+}
