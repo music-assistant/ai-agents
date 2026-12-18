@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5310c0266adb38d5693c622ae91771665fb63d57",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/useDSPApplying.ts",
+   "line": 17,
+   "explanation": "Every `player_dsp_config_updated` event turns on \"Applying\", and only a `player_dsp_applied` event or the 20 s timeout turns it off. If the server sends no applied event while the player is idle, each edit made with nothing playing shows \"Applying\" for 20 s. That is common when setting up DSP. This depends on server PR #8354, which I couldn't check from here.",
+   "fix": "Confirm that the server sends `player_dsp_applied` (with 0) when nothing is playing. If it doesn't, skip `markChanged` while the player isn't playing."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`MIN_SERVER_SCHEMA_VERSION` is read only by the `serverOutdated` getter. Raising it to 135 only changes when the public web app reports that a server is too old, and that is the sanctioned way to handle a server that sends a save twice a second and would restart playback each time.",
+   "file": "src/plugins/api/index.ts",
+   "line": 4047
+  },
+  {
+   "fact": "The `PLAYER_DSP_APPLIED` enum value is an addition, and only the new composable uses it. No existing event handling changes.",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 564
+  }
+ ],
+ "unread": [],
+ "summary": "The throttled save and the \"Applying\" indicator look correct, and the listeners are cleaned up. One minor point: if the server sends no applied event while nothing is playing, every edit shows \"Applying\" for 20 s.",
+ "request_id": "frontend-3669-issue-7844248237",
+ "seconds": 90.521900752,
+ "credits": 39.49888
+}
