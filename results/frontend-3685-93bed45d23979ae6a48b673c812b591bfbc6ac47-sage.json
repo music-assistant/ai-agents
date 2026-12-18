@@ -1,0 +1,90 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "93bed45d23979ae6a48b673c812b591bfbc6ac47",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+   "line": 140,
+   "explanation": "After the wind-down finishes, the loop stops (`running = false`) and `faded` stays true. Only `connect()` calls `start()` again. When playback resumes, the bars stay hidden at opacity 0 until the player id changes or the view remounts.",
+   "principle": "MUST stop timers and canvas redraws while playback is paused, and restart them correctly when playback resumes; broken functionality is critical.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2147#issuecomment-5004643808"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+   "line": 94,
+   "explanation": "`BandScheduler.pickAt` keeps the newest due frame, so `currentLevels()` keeps returning the same old frame. `levels` therefore stays non-null, `lastFrameAt` keeps updating and `starved` is never true. When frames stop without a stream/clear, the bars freeze on stale levels.",
+   "principle": "MUST guard UI against disconnected, empty or missing state instead of showing stale data.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 98,
+   "explanation": "`visualizerAvailable` is now true when only `ma_eq_bars` is loaded. The button still calls `toggleVisualizer` (MilkDrop), so on such a server it shows a toggle that can never render anything and turns EQ bars off.",
+   "principle": "MUST guard UI actions against missing state, and keep interaction patterns consistent with what is available.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+   "line": null,
+   "explanation": "The new composable, the `EqBarsRelayClient` message handling and the new mutual-exclusion toggles and type selection in `useVisualizer` have no Vitest coverage. Only `BandScheduler` is tested.",
+   "principle": "MUST ship Vitest unit tests with new composables and helpers, covering edge cases.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "problem",
+   "file": "src/plugins/eqbars-relay.ts",
+   "line": 78,
+   "explanation": "`EqBarsRelayClient` copies most of `VisualizerRelayClient`: the URL builder, auth handshake, time-sync burst, reconnect and timers. Two copies of this logic will need parallel fixes; a shared base or helper should handle it.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/router.ts",
+   "line": 302,
+   "explanation": "The wait-for-INITIALIZED `beforeEnter` body is a third verbatim copy of the guard used by the other plugin routes. A shared helper would avoid that.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/EqBarsCanvas.vue",
+   "line": 121,
+   "explanation": "Layout styling (absolute, inset-0, z-index, overflow-hidden, pointer-events-none, scrim background) is in a scoped `<style>` block although Tailwind utilities can express it.",
+   "principle": "MUST style with Tailwind utility classes first; a scoped `<style>` block is only for what utilities cannot express.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/main/README.md"
+  },
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/PlayerOSD/EqBarsMenuControl.vue",
+   "line": 68,
+   "explanation": "Plain flex, gap, padding and min-width rules are written as scoped CSS instead of Tailwind utilities.",
+   "principle": "MUST style with Tailwind utility classes first; a scoped `<style>` block is only for what utilities cannot express.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/main/README.md"
+  },
+  {
+   "severity": "problem",
+   "file": "src/plugins/eqbars-relay.ts",
+   "line": null,
+   "explanation": "This XL PR adds a core-frontend UI (routes, sidebar entry, player-menu entry, settings page) tied to one external community provider. The related issue is left as a placeholder, so no use case or user demand is shown.",
+   "principle": "Won't support adding features or settings without a demonstrated use case and real user demand.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1335#issuecomment-3705122613"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/EqBarsCanvas.vue",
+   "line": 74,
+   "explanation": "This comment repeats the rationale already given above `PAUSE_SETTLE_MS` at line 36, almost word for word.",
+   "principle": "Prefer comments that explain rationale once; verbose or redundant comments are noise.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+  }
+ ],
+ "request_id": "frontend-3685-push-93bed45d2397",
+ "seconds": 256.242352074,
+ "credits": 121.84674
+}
