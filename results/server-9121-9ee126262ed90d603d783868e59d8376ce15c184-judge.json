@@ -6,29 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The description describes two broken behaviours being fixed, but only the Maintenance / chore box is ticked. CI derives the release-notes label from that box, so this fix won't be listed as a bugfix. It's a labelling issue only and the code is fine.",
-    "file": "pr.md",
-    "line": null
+    "reason": "The PR fixes broken behaviour: repeat set from Snapcast made player_queues/get fail, and tracks without artwork broke the controls. It is still ticked as `maintenance`, so the change is mislabelled in the release notes. This only affects the label, not the code.",
+    "file": "music_assistant/providers/snapcast/socket_server.py",
+    "line": 191
    }
   ],
   "spec": [],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7827925227"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This fixes two problems with the controls of a Snapcast client. Commands from the Snapcast control script now go through `parse_arguments`, so their arguments get the right types and a repeat mode sent as plain text is stored as a `RepeatMode`. The control script also handles a queue item whose `image` is `None`. Both fixes are small and each has a test that targets it (repeat round-trip through `player_queues/get`, and artwork present, missing or `None`).\n\n**Requested changes**\n\nNone: this looks good, and a maintainer will take it from here. Snapcast is a player provider, so please also check it on a real Snapcast client before merging.",
+  "review": "Thanks @marcelveldt! This fixes two problems with Snapcast client controls. Commands from the control script now go through `parse_arguments`, so a repeat mode sent as plain text is stored as a `RepeatMode` and the queue keeps loading. The control script also handles a queue item whose `image` is `None`. Both fixes are small, and each has a test that targets it. The lab run and the check on a real Snapcast setup cover the change.\n\n**Requested changes**\n\nNone: this looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Snapcast client such as Snapweb",
+   "device": "Snapcast client",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -37,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "Small, tested fixes for Snapcast repeat handling and tracks without artwork, with no blocking issues. The only point is minor: the PR is ticked as maintenance, not bugfix. It still needs a test on real hardware."
+  "summary": "Two small, tested Snapcast control fixes, also checked on a real Snapcast setup. The only finding is a minor one: the PR is labelled `maintenance` instead of `bugfix`."
  },
- "request_id": "server-9121-issue-7827574880",
- "seconds": 32.204223979999995,
- "credits": 21.3517
+ "request_id": "server-9121-push-9ee126262ed9",
+ "seconds": 28.337078200999997,
+ "credits": 25.46792
 }
