@@ -6,22 +6,22 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "B1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper's docstring has several paragraphs and a :param: list; the team guidelines want private-method docstrings on one line. Style only.",
+    "reason": "The private helper `_held_source_id` has a multi-paragraph docstring with a `:param:` list. The review guidelines want one-line docstrings for private methods. This is style only.",
     "file": "music_assistant/controllers/players/playback.py",
-    "line": 1306
+    "line": 1307
    },
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "cmd_resume now turns an own-queue item without a playback session into a resume of the queue, which is a small behaviour change under a refactor label. The description already says so; only the release-notes slot is affected.",
+    "reason": "Resume with an own-queue item that has no playback session now resumes the queue. That is a behaviour change, and the PR description says so, but the `refactor` label means release notes leave it out. Only the label is affected, not the code.",
     "file": "music_assistant/controllers/players/playback.py",
     "line": 208
    }
@@ -30,30 +30,42 @@
    {
     "requirement": "Server: random queue ids inside, the link to the player is stored",
     "status": "not-applicable",
-    "evidence": "Ticked in backlog#668 and done elsewhere; this PR is only part of the item."
+    "evidence": "Already ticked on backlog#668. This PR is only part of it."
    },
    {
     "requirement": "Server: a saved queue and its settings move once to the queue's own id",
     "status": "not-applicable",
-    "evidence": "Ticked in backlog#668 and done elsewhere; this PR is only part of the item."
+    "evidence": "Already ticked on backlog#668. This PR doesn't touch it."
    },
    {
-    "requirement": "Server: the player's id is accepted where a queue is asked for, for source selection and players/cmd/resume (the part this PR covers)",
+    "requirement": "Server: the player's id is accepted wherever a queue is asked for (the part this PR covers: source selection and players/cmd/resume)",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/playback.py:197-217, music_assistant/models/player.py:2193-2200"
+    "evidence": "music_assistant/controllers/players/playback.py:198 and :1306; tests/controllers/players/test_resume_arguments.py, tests/scenarios/test_own_queue_source.py"
    },
    {
-    "requirement": "Server: outside the server a queue shows the id of its player everywhere else (the rest of the item)",
+    "requirement": "Server: outside the server a queue shows the id of its player, and the rest of that item",
     "status": "not-applicable",
-    "evidence": "The PR says it is part of backlog#668 and does not cover this."
+    "evidence": "The PR says it is 'Part of' backlog#668. The rest of the item is left for later PRs."
    },
    {
     "requirement": "Server: a test that no internal id leaves the server",
     "status": "not-applicable",
-    "evidence": "Ticked in backlog#668 and done elsewhere."
+    "evidence": "Already ticked on backlog#668."
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The Chromecast provider changed, so this needs a test on a real Cast group.",
+    "raised_by": [
+     "pullreview-6396607202",
+     "pullreview-6398789103"
+    ],
+    "settled_by": [
+     "issue-7836174115"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": [
@@ -63,7 +75,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR gets the server ready for queues that have their own id (part of backlog#668). A player now holds its own queue as its active source under the queue's id. Source selection and `players/cmd/resume` accept the queue under its player's id, and the lookup of the active source's entry in the source list is now in one place. A Cast group member falls back to the group's queue. While the two ids are still the same, behaviour stays the same, apart from the resume-with-media case the description explains. The new paths have tests, and the lab and Cast group runs on real devices passed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR prepares the server for queues that get their own id (part of backlog#668). A player now holds its own queue as its active source under the queue's id. Source selection and `players/cmd/resume` accept the queue under its player's id. The source-list lookup sits in one place, and a member of a Cast group falls back to the group's queue. While the two ids are the same, behaviour doesn't change, except for the resume-with-media case the description explains. The new paths have tests, and the Cast group test on real devices passed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -73,13 +85,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of backlog#668: source selection and players/cmd/resume accept a queue under its player's id, and a player holds its own queue under the queue's id.",
+    "covers": "Part of backlog#668: a player holds its own queue under the queue's id, and source selection and resume accept the queue by its player's id.",
     "draft": null
    }
   },
-  "summary": "Only minor findings: a private-method docstring that is too long, and a refactor label on a small behaviour change. The part of backlog#668 this PR covers is met, and the Cast group test on real devices passed."
+  "summary": "All three findings are minor: a multi-line docstring on a private helper and a `refactor` label on a small, documented behaviour change. The covered part of backlog#668 is met, and the Cast group test on real devices passed."
  },
- "request_id": "server-9091-refresh-a4294ab173aa-2612180932",
- "seconds": 32.584421714,
- "credits": 26.66822
+ "request_id": "server-9091-refresh-a4294ab173aa-2612181036",
+ "seconds": 42.51907840300001,
+ "credits": 30.65702
 }
