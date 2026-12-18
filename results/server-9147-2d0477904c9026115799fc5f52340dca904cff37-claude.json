@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2d0477904c9026115799fc5f52340dca904cff37",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1981,
+   "explanation": "The setting is on by default, so a share with one top-level folder holding both the tracks and the user's own playlists (for example `Music/*.mp3` with `Music/Favourites.m3u`) now loses those playlists from the library on the next sync. Until now they were kept because they are only one folder deep.",
+   "fix": "Mention this in the release notes or the setting description, so users with that layout know to turn the option off."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1970,
+   "explanation": "The team guidelines ask for one-line docstrings without parameter lists on private methods, and this docstring partly describes internal behavior (the deletion pass).",
+   "fix": "Use a one-line docstring and move the note that cur_filenames is changed to an inline comment at the call site."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new filter runs only inside the local filesystem provider's music sync, and only when playlist sync and the ignore option are both on. Nothing outside the provider calls it, and the shared strings change only description text.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 804
+  },
+  {
+   "fact": "Removing the dropped playlists from cur_filenames matches how deeper playlists already behave: the scan never adds those to cur_filenames, so the deletion pass removes both kinds the same way.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1795
+  }
+ ],
+ "unread": [],
+ "summary": "The change is correct and well tested, and no schema bump is needed. There are two minor points: users who keep their own playlists next to tracks in a single top-level folder will see those playlists removed, and the private method's docstring is longer than the guidelines allow.",
+ "request_id": "server-9147-issue-7847049758",
+ "seconds": 44.698005209000016,
+ "credits": 27.49162
+}
