@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6bf7ffe17b17fd065001a35e395f5fa5cebede95",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/controllers/music/test_concurrent_library_adds.py",
+   "line": 45,
+   "explanation": "The private helper `_intro` has a docstring of several lines with a parameter list. The review guidelines ask for a one-line docstring on private methods.",
+   "fix": "Use a one-line docstring, such as \"Return the Intro track on the given disc of a two-disc album.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the lookup before the lock changed. An item with no row of its own now takes the add lock, and inside it `_get_library_item_by_match` still runs the same ordered checks: own mappings, then external ids, then names. Any item the old early check matched by external id or name is still found and updated, just while holding the lock.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 472
+  },
+  {
+   "fact": "`_get_library_item_by_match` keeps its signature and behavior, because the moved code is called first. The other callers (`tracks.get_library_match`, the artists add path and the matching tests) see no change.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2502
+  },
+  {
+   "fact": "Every update now runs `match_provider_instances` before it takes the lock. It only adds sibling-instance copies of the item's own mappings, and the old in-lock update path already did that, so the update data is the same.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2982
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is sound: outside the add lock, an item only matches a row through its own mappings, so a half-stored track can't be matched by recording id, ISRC or name. The new and updated tests cover the race. There is one optional docstring style point, and no schema or README change is needed.",
+ "request_id": "server-9156-issue-7852480511",
+ "seconds": 66.03672363899999,
+ "credits": 32.38392
+}
