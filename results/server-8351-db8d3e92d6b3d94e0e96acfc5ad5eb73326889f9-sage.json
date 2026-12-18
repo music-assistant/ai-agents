@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "db8d3e92d6b3d94e0e96acfc5ad5eb73326889f9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 85,
+   "explanation": "`get_player_dsp_config_id` stops at `player.resolve_output_protocol()` and never calls `PlayerProtocol.resolve_output_protocol()`. That second step is what `get_output_protocol` and `get_player_output_plan` use, and a sync group overrides it to return its leader. A group's read is therefore stored under the leader's id but looked up under the group's id, so `dsp_read_since` is never true and the follow-up restarts playback again, which is the extra restart this PR is meant to remove. The new tests mock `resolve_output_protocol`, so they do not catch this. Use `self.mass.players.get_output_protocol(player_id)` to find the protocol, as the stream path does.",
+   "principle": "Fix a problem at its root cause and in the place that owns it, reusing the existing resolution rather than a partial copy of it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 309,
+   "explanation": "The follow-up checks `playback_state` again every 3 seconds, up to 10 times, until the restarted player reports playing. That is a hand-rolled polling loop where the player controller's wait helper (`wait_for_player_update`), or reacting to the player's state update, would wait for the event itself.",
+   "principle": "Prefer the built-in scheduler and the player controller's wait helpers over hand-rolled timers or sleep loops, and stay event-driven rather than polling.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2758#discussion_r2594785911"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/README.md",
+   "line": 1024,
+   "explanation": "The README says only the queue resume that applies a DSP change takes `get_group_and_player_lock`, but the stop-and-play restart of a player without a queue now takes it too. The README also says nothing about the new behaviour of holding back DSP changes during a restart and following up once.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8351-issue-7838646387",
+ "seconds": 354.674893624,
+ "credits": 146.94796
+}
