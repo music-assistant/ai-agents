@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "57d107dc0d149f962af0db2c0db066d38b621ef0",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 988,
+   "explanation": "Returning `exact_items` unchanged can exceed the requested per-type limit because `TracksController.library_items` appends up to another `limit` artist matches after title matches. This regresses filesystem search, which previously applied the limit directly in SQL; return `exact_items[:limit]`."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 963,
+   "explanation": "Limiting artist candidates before matching the title can discard an exact compound match. For example, with limit 1, a substring-matching artist sorted before the requested artist can supply a fuzzy title match and prevent the original exact query from ever running; perform the literal compound search first."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 998,
+   "explanation": "The shared fuzzy path requires an in-library provider mapping even for genres, which deliberately have no provider mappings. Genre searches therefore perform an additional query that can never return a fuzzy match; skip this path for genres or use their own listing filters throughout candidate selection and hydration."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5086,
+   "explanation": "Compound searches unconditionally expand and normalize title numbers, including track titles and albums that already have literal matches. Apply the same artist/album-only, no-literal-results rule as the ordinary search path and cover compound queries in the tests."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 313,
+   "explanation": "Adding every consecutive number word together misinterprets common spoken sequences: `one two three` becomes `6`, and `nineteen eighty four` becomes `103`. Preserve plausible digit and year groupings as bounded alternatives rather than treating every sequence as an additive cardinal."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5043,
+   "explanation": "Each resolved artist already has a unique library ID, yet the relation query joins artists again and builds a separate name lookup for every ID. A single parameterized artist-ID membership condition would preserve the relationship constraint without repeatedly searching the FTS index for names just read from those same rows."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/README.md",
+   "line": 20,
+   "explanation": "The README says fuzzy artist expansion runs when an album or track search leaves room, but `search_library_items` only runs it when there are no results, and the new tests explicitly enforce that behavior. Document the actual fallback condition."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3253,
+   "explanation": "Neither caller of the localized genre/playlist fallback passes `artist_ids`, and the new search implementation does not introduce that argument. Remove this unrelated special case and retain the existing forwarding of all caller filters."
+  }
+ ],
+ "request_id": "server-8874-push-57d107dc0d14",
+ "seconds": 52.30374155300001,
+ "credits": 221.85616
+}
