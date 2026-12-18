@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b84e8e9b903ff1de9e4e7cc7d40660e81db6eabc",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 226,
+   "explanation": "An existing per-player MilkDrop override can coexist with a newly enabled global EQ bars preference. Both menu switches then show as enabled, but EQ bars silently overrides the player's explicit MilkDrop selection; resolve explicit player preferences before global defaults across both visualizer types."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 145,
+   "explanation": "Enabling a visualizer and disabling its counterpart are separate server writes, so a failed second write can leave both enabled, or a failed first write can leave both disabled. Use the existing atomic `setUserPreferences` helper for both player toggles and both settings-page switches."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+   "line": 140,
+   "explanation": "The loop schedules another animation frame before checking whether wind-down has finished. If playback resumes before that pending callback runs, `start()` schedules a second loop, and both callbacks keep rescheduling themselves; the new test masks this by explicitly draining the extra callback before resuming."
+  },
+  {
+   "severity": "problem",
+   "file": "src/plugins/eqbars-relay.ts",
+   "line": 258,
+   "explanation": "`stream/end` clears buffered frames but leaves the relay in `streaming` state with stale stream information. If playback continues without a replacement stream, the canvas keeps its dark scrim over the background indefinitely despite receiving no bands."
+  },
+  {
+   "severity": "problem",
+   "file": "src/plugins/eqbars-relay.ts",
+   "line": 69,
+   "explanation": "Checking that `getContext` exists does not establish that a 2D context is available; it can return null. In that case the renderer draws nothing while the host still applies visualizer styling and removes the normal album-art background."
+  },
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/PlayerOSD/EqBarsMenuControl.vue",
+   "line": 19,
+   "explanation": "The switch has no accessible name because its adjacent text is neither an associated label nor referenced by `aria-labelledby`. Add a translated `aria-label` or associate the visible label with the switch."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/router.ts",
+   "line": 302,
+   "explanation": "The new route duplicates the existing plugin initialization wait, timeout and watcher cleanup logic. Extract a shared plugin-availability guard so the two routes cannot drift."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/EqBarsCanvas.vue",
+   "line": 1,
+   "explanation": "The introductory comment explains implementation details already evident from the component and renderer, and the pause-settling rationale is repeated below. Keep a short description of the layer's contract and document the debounce rationale once."
+  }
+ ],
+ "request_id": "frontend-3685-push-b84e8e9b903f",
+ "seconds": 41.058924493999996,
+ "credits": 55.7008
+}
