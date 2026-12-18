@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "89690f0060e175a875af6c8d9b9ec8a2a9172f46",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "build_concat_filelist gains an optional inpoint defaulting to 0; its only caller is get_multi_file_stream, which passes it, so other output only gains the ignore_chapters option line.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1225
+  },
+  {
+   "fact": "PlayerProtocol.reads_wav_header defaults to True and only the squeezelite player overrides it, so WAV output stays unchanged for every other provider.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 397
+  },
+  {
+   "fact": "pauses_in_place now only excludes radio, but for non-file media types item_delivery still returns Delivery.STREAM, so the result changes only where the item streams as HLS; its only caller is the Sonos provider.",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 98
+  },
+  {
+   "fact": "The setup flows call session.finish(values, options), which the merged SetupSession.finish accepts with options as an optional second argument.",
+   "file": "music_assistant/models/setup_flow.py",
+   "line": 368
+  },
+  {
+   "fact": "Native members move onto the group protocol only when the leader's own protocol needs its own stream or the member has an output on that protocol, so members without one stay natively grouped as before.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1335
+  },
+  {
+   "fact": "The new refresh_volume hook on PlayerProtocol does nothing by default; only the generic LinkPlay player overrides it, and AirPlay calls it under a 1 s timeout.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1484
+  }
+ ],
+ "unread": [],
+ "summary": "A consistent backport of the 2.11.1 fixes with tests for each; the schema versions are unchanged and no caller of the changed shared code relies on the old behavior. No findings.",
+ "request_id": "server-9059-push-89690f0060e1",
+ "seconds": 158.91750885800002,
+ "credits": 187.68666
+}
