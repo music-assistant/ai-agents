@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "95a50f65d3bc1c51fa5bba8ca1dbcc76309af549",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "_release_group_session has one caller, the ReleaseSession step of an ungroup. Groups with power control already stopped their queue there through the power off, so stopping the queue of a playing group without power control matches what callers already handle.",
+   "file": "music_assistant/controllers/players/power.py",
+   "line": 488
+  },
+  {
+   "fact": "transfer_queue checks whether the source was playing before it ungroups the target, and _handle_stop saves resume_pos. A transfer from a group to one of its members still plays on from the right position after the release has stopped the group's queue.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1708
+  },
+  {
+   "fact": "_stop_player_or_its_queue takes no lock and only stops the queue's own player, so calling it from set_members under the leader's lock cannot deadlock. The group's stop finds no sync leader after the dissolve.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 742
+  }
+ ],
+ "unread": [],
+ "summary": "The PR stops the group's queue wherever a playing sync group ends without members, and on the ungroup of a playing group without power control. Callers, locks and the queue-transfer path stay safe, and docs and tests are updated; no findings.",
+ "request_id": "server-9133-issue-7836491238",
+ "seconds": 215.03870657099998,
+ "credits": 84.81842
+}
