@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f08844def5933739b8d1656cb6da591912e1bdb0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/WebRTCConnectionManager.kt",
+   "line": 57,
+   "explanation": "The KDoc usage example still shows the old two-argument constructor `WebRTCConnectionManager(signalingClient, scope)`, but the class now needs the `WebRtcClient` first.",
+   "fix": "Update the example to `WebRTCConnectionManager(webRtcClient, signalingClient, scope)`."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/SortConfig.kt",
+   "line": 9,
+   "explanation": "Comments that only record where code moved are still present here and in ArtworkRequest.kt:11, MediaTypeStringResource.kt:14 and Request.kt:1071 (the empty `Metadata` object). The maintainer asked for them to go, since the commit history already records the move.",
+   "fix": "Delete these comments."
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/GrantedScopes.kt",
+   "line": 51,
+   "explanation": "`GrantedScopes.FULL_ACCESS` is new public API that only TapSettingsTest uses, and the `DataChannelWrapper` constructor is still public only for LocalPlayerEndpointsTest. Both widen `:client`'s public API just for tests, as the maintainer noted (not a blocker).",
+   "fix": "Keep these internal, or move the tests that need them into :client."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every caller of `sharedModule` either uses the new default, which builds KtorServiceClient from Koin, or passes a `{ _, _ -> FakeServiceClient() }` lambda, which works with the new `Scope.` receiver type.",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/imageloader/ArtworkAndroidTestSupport.kt",
+   "line": 72
+  },
+  {
+   "fact": "The request factories removed from Request (create, getTrackLyrics, markPlayed, markUnplayed) now live in RequestClientExtensions.kt with the same signatures, and every caller imports them; no Swift code calls them.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/RequestClientExtensions.kt",
+   "line": 23
+  },
+  {
+   "fact": "monotonicMicros on Android still uses SystemClock.elapsedRealtimeNanos()/1000, the same computation ElapsedRealtimeClock.nowMicros did, so clock behavior is unchanged.",
+   "file": "client/src/androidMain/kotlin/io/music_assistant/client/utils/PlatformTime.kt",
+   "line": 27
+  },
+  {
+   "fact": "SessionSettings.savedTokenForServer delegates to savedLogin(serverId)?.token, exactly what KtorServiceClient read before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 160
+  }
+ ],
+ "unread": [],
+ "summary": "The :client extraction is clean. The maintainer's sendspin-dependency and docs requests are done, but a stale KDoc example, comments that only say where code moved, and test-only public API remain as minor points. A test on a real iPhone is still outstanding.",
+ "request_id": "mobile-app-1565-push-f08844def593",
+ "seconds": 115.21207409100003,
+ "credits": 102.59736
+}
