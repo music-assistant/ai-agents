@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0996e401fee76576c3621a6b6ff9eee3bf85fa37",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/dsp_loudness.py",
+   "line": 101,
+   "explanation": "A temporarily unknown volume removes the player from `_followed`, so subsequent volume updates are ignored even when the volume becomes available again. Keep following an active loudness stream through unknown-volume updates so it can resume adjusting without a restart."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5873,
+   "explanation": "Rebuilding the output plan after awaiting the handover can publish a newer volume or DSP configuration than the chain actually accepted. Publish the original accepted plan instead, otherwise a concurrent change that subsequently fails leaves incorrect playback details."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2373,
+   "explanation": "Reading the configuration again after the asynchronous handover can report a newer chain than the one installed in the member pipeline. Retain and publish the accepted output plan rather than resolving the current settings again."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2297,
+   "explanation": "The Sendspin README still states that a long-buffer session restarts for a DSP change. Document the new loudness exception and its delayed handover behavior alongside the existing buffer rules."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 322,
+   "explanation": "The new `_preset_config` and `_prepare_loudness` private methods have multiline docstrings with parameter lists; use single-line docstrings for these private helpers."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2402,
+   "explanation": "The expanded `_read_pipeline_config` docstring adds a parameter list to a private method. Keep its docstring to one line and explain the publication constraint at the relevant call site if needed."
+  }
+ ],
+ "request_id": "server-8355-issue-7838648288",
+ "seconds": 32.387011220999995,
+ "credits": 51.36732
+}
