@@ -6,25 +6,25 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B2",
+     "A2",
+     "B1",
      "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstrings of _drop_superseded_outputs and _superseding_output explain the matching heuristic, not what a caller needs, against the repository's docstring standard. Style only.",
+    "reason": "The docstrings of the private helpers `_drop_superseded_outputs` and `_superseding_output` explain the matching internals and carry parameter lists, against the docstring standard; a style point only.",
     "file": "music_assistant/providers/raumfeld/provider.py",
     "line": 1277
    },
    {
     "ids": [
-     "B1"
+     "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The removal goes through the players controller API (remove_protocol), which the provider-isolation standard allows. The provider already moves other providers' outputs through unlink_protocol in _release_output. The DLNA and Chromecast providers can't tell a dead id from an offline speaker; only the Raumfeld provider knows the room's current renderer.",
-    "file": "music_assistant/providers/raumfeld/provider.py",
-    "line": 1324
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The provider already handles foreign cast/dlna outputs through the players controller (unlink_protocol, merge_players in _release_output/_take_back_outputs). remove_protocol is the public controller API for this, and the controller says stale protocols must be removed explicitly. The DLNA and Chromecast providers can't tell a changed id from a second renderer. A design preference for maintainers, not a defect.",
+    "file": "music_assistant/controllers/players/protocol_linking.py",
+    "line": 357
    },
    {
     "ids": [
@@ -32,9 +32,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "An IP-only match is needed: in the Fitnessruimte case the new DLNA UUID differs from the room UDN. DLNA already ignores Raumfeld zone renderers (dlna/player.py:189). A removal also needs an unavailable output and an available one on the same IP, both matching the current renderer, and merge_players still vetoes identifiers that tell the players apart. That combination isn't plausible in normal use.",
-    "file": "music_assistant/providers/raumfeld/provider.py",
-    "line": 1359
+    "reason": "The only other DLNA renderers on a Raumfeld speaker's IP are the host's virtual zone renderers, which the DLNA provider ignores and never registers. The candidate must also be available, of the same domain and at the room's current renderer IP. So there's no plausible second renderer to misattribute in normal use.",
+    "file": "music_assistant/providers/dlna/player.py",
+    "line": 189
    },
    {
     "ids": [
@@ -42,7 +42,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Only an unavailable output under an id its speaker no longer uses is removed, and only when an available replacement exists. If the merge fails, the room ends up no worse than before, and a dead protocol's config is lost, which isn't a real loss. Not a critical bug.",
+    "reason": "Only an unavailable output whose speaker is reachable under a new id is removed. If the merge then fails, the room is left with the same standalone duplicate as before the fix, and only a dead record is lost. Checking the merge before removing would be nicer but it isn't a regression.",
     "file": "music_assistant/providers/raumfeld/provider.py",
     "line": 1324
    },
@@ -50,9 +50,9 @@
     "ids": [
      "C3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A removal needs an unavailable output that matches the room's current renderer and an available output of the same domain that matches it on another player. That is the same case, an id that changed, in any domain, so limiting it to cast/dlna prevents no real mistake.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Removal needs an unavailable output plus an available output of the same domain at the room renderer's IP on another player. For any domain that means the device returned under a new id, so the only gap is that the docstring says cast/dlna. Restricting the domains is optional hardening.",
     "file": "music_assistant/providers/raumfeld/provider.py",
     "line": 1306
    }
@@ -60,7 +60,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Skip an unavailable output that doesn't match the room's current renderer, so a second speaker that is only switched off keeps its output, and add a test.",
+    "point": "Skip an unavailable output that doesn't match the room's current renderer, so a second, switched-off speaker's output isn't removed; add a test.",
     "raised_by": [
      "pullreview-6394594391",
      "review-4964763595"
@@ -70,18 +70,28 @@
      "issue-7811617928"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Has this been tested on a real Teufel Raumfeld speaker?",
+    "raised_by": [
+     "issue-7814352996"
+    ],
+    "settled_by": [
+     "issue-7816544123"
+    ],
+    "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
    "evidence": [
-    "issue-7816544123",
-    "body"
+    "body",
+    "issue-7816544123"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @Simanias! This PR adds a step at the end of a Raumfeld room sync. When a speaker's Chromecast or DLNA renderer comes back under a new id, the step removes the stale, unavailable output the room still holds and merges the player with the new output back into the room. That stops the standalone duplicate player. The change stays inside the provider, uses the controller APIs, and the tests cover both live cases and a second speaker that is only switched off.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Because this is a player provider, a maintainer will also decide whether the live run on real Teufel speakers is enough, since it didn't reach the new code path.",
+  "review": "Thanks @Simanias! This adds a step at the end of a Raumfeld room sync. When a speaker comes back under a new UPnP UDN or cast id, the room's old unavailable cast/dlna output is removed, and the player holding the new output is merged back into the room. The room then stops showing a standalone duplicate. The change stays inside the provider. It only touches an output that still matches the room's current renderer and has a reachable replacement, and the tests cover both cases from the live install and the switched-off-speaker case.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. This is a player provider, so the maintainer will also weigh the real-speaker test: the live run didn't trigger the new step itself.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -95,9 +105,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested: only docstring style and an unlikely edge case remain, both minor, and the earlier requested change is fixed. A test on real hardware is still needed."
+  "summary": "Provider-scoped fix that absorbs a Raumfeld renderer that came back under a new id; there are only minor points and no requested changes. A real-speaker test is still needed."
  },
- "request_id": "server-9085-refresh-398dec2270e2-2612181007",
- "seconds": 127.33078557699999,
- "credits": 54.55862
+ "request_id": "server-9085-refresh-398dec2270e2-2612181012",
+ "seconds": 156.64645840300003,
+ "credits": 67.47358
 }
