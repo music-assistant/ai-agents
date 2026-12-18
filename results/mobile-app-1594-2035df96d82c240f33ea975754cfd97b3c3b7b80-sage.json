@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2035df96d82c240f33ea975754cfd97b3c3b7b80",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1932,
+   "explanation": "The Players sheet gets `playerOrder` from `allPlayerData`, which is now split into available and unavailable players, and `mergeReorderedPlayers` saves it as the full order. Any drag therefore saves the current split as the user's order. An offline player loses its saved place for good and stays below every available player after it comes back online.",
+   "principle": "Respect the user's saved player order instead of overwriting it with a temporary state (prior project decision on keeping player ordering); fix behaviour at the owning location without side effects on shared data",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2688#issuecomment-5521329206"
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1932,
+   "explanation": "While unavailable players are shown, the user can drag an available player below an unavailable one. That order is saved, but the list then moves the player back above all unavailable players, so the drag looks like it did nothing. Either stop drops across the two groups or reorder only inside a group.",
+   "principle": "MUST fix a problem at its root cause and correct owning location, not with a change to a broadly-shared helper with wide blast radius",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  }
+ ],
+ "request_id": "mobile-app-1594-push-2035df96d82c",
+ "seconds": 73.170733456,
+ "credits": 34.17018
+}
