@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a74d2a4ce9aa4289e50ed9851c643ab754bd2ace",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3244,
+   "explanation": "`_localized_search_fallback` now drops an `artist_ids` kwarg, but neither caller (base.py:754, genres.py:388) ever passes one. This is unrelated churn that a reader could mistake for a needed fix.",
+   "fix": "Revert to forwarding `call_kwargs` unchanged."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Library `search()` now goes through `search_library_items` for every media type. The radio metadata lookups that use it re-check each result's name and artist with `compare_strings`, so extra fuzzy matches are dropped.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 594
+  },
+  {
+   "fact": "Global search only skips searching a provider when a library result is a near-exact name match (`compare_strings`), so fuzzy library results can't stop a provider search.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3761
+  },
+  {
+   "fact": "Leaving out `collapse_collections=False` is safe: the base `library_items` (and the artists and audiobooks overrides) default it to False.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 694
+  },
+  {
+   "fact": "Local file search now requires `in_library` mappings. Every mapping the local file provider creates sets `in_library=True`, so no items are lost.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1140
+  }
+ ],
+ "unread": [],
+ "summary": "The fuzzy and number-word library search holds up, and the last review's point about loose artist matches in \"artist - title\" searches is fixed. Only one minor point is left: an unrelated change to the localized search fallback.",
+ "request_id": "server-8874-push-a74d2a4ce9aa",
+ "seconds": 257.41347595400003,
+ "credits": 138.05104
+}
