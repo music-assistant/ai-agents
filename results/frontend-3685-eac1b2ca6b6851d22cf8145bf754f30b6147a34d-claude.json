@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "eac1b2ca6b6851d22cf8145bf754f30b6147a34d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/navigation/utils/getMenuItems.ts",
+   "line": 226,
+   "explanation": "The PR adds core frontend UI (a route, a sidebar entry, a player-menu entry and a settings page) for a plugin that lives outside Music Assistant, and no maintainer has yet decided whether the frontend should carry it.",
+   "fix": "Wait for a maintainer to decide before merging."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 197,
+   "explanation": "On a cast dashboard, EQ bars only show if the server's `dashboard/viewer_preferences` reply includes `eq_bars_enabled`. That reply is filtered on the server, and the frontend can't show whether the key passes the filter. If it doesn't, cast dashboards always fall back to MilkDrop.",
+   "fix": "Confirm the server passes `eq_bars_enabled` to the viewer, and add a cast-viewer test for it."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 223,
+   "explanation": "EQ bars wins whenever it is enabled, even when MilkDrop has a per-player override. If a user turned MilkDrop on for one player and later turns EQ bars on globally from the settings page, that player switches to EQ bars, and both menu switches show as on.",
+   "fix": "Let the more specific per-player preference win, or clear the per-player overrides of the other type when a global switch turns on."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/useInterfaceSettings.ts",
+   "line": 316,
+   "explanation": "The per-dashboard switches now also cover EQ bars, but they are still labeled `settings.visualizer_enabled.label` (\"MilkDrop visualizer\"). On a server with only EQ bars, that label is wrong.",
+   "fix": "Use a generic \"Visualizer\" label for the dashboard switches."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/router.ts",
+   "line": 302,
+   "explanation": "The `/eq-bars` guard is a line-for-line copy of the `/visualizer` guard's wait-for-initialized logic.",
+   "fix": "Pull the wait-and-check-plugin guard into a shared helper that takes the plugin domain."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/EqBarsCanvas.vue",
+   "line": 84,
+   "explanation": "This comment repeats the comment on `PAUSE_SETTLE_MS` a few lines above it, word for word.",
+   "fix": "Drop one of the two comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`visualizerAvailable` now also covers EQ bars. Its only other user is the Party toggle button, which now calls `toggleActiveVisualizer` and shows `activeTypeEnabled`.",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 98
+  },
+  {
+   "fact": "`visualizerActive` now follows the active type. Each host view mounts `VisualizerCanvas` only for MilkDrop and `EqBarsCanvas` otherwise, so the dark-palette styling still matches a canvas that actually renders.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 1514
+  },
+  {
+   "fact": "`toggleVisualizerForPlayer` now also clears `eq_bars_enabled` when it turns MilkDrop on. Its only caller, the `toggleVisualizer` closure that `VisualizerMenuControl` uses, still gets the same MilkDrop toggle.",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 140
+  }
+ ],
+ "unread": [],
+ "summary": "The EQ bars visualizer is well built and the earlier review points are resolved. Still open: a maintainer's decision on carrying UI for a community plugin, plus a few minor points: cast-dashboard key passthrough, which preference wins, a dashboard-switch label, a duplicated route guard and a duplicated comment.",
+ "request_id": "frontend-3685-push-eac1b2ca6b68",
+ "seconds": 177.98179980700002,
+ "credits": 91.54258
+}
