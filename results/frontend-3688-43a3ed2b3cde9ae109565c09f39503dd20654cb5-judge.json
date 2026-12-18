@@ -6,12 +6,12 @@
   "decisions": [
    {
     "ids": [
-     "B1",
+     "A1",
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Real but unlikely: `addPlaylistTracks` only starts a background task on the same server right after `createPlaylist` succeeded, so a failure in between needs a dropped connection or a refused command. The existing `AddToPlaylistDialog` flow has the same gap, and keeping the playlist would offer an empty one instead. Worth a small follow-up, not a requested change.",
+    "reason": "This only happens if the connection drops between the create and add-tracks commands. The add command only queues a background task, and the existing playlist dialog does the same create-then-add. The author, a maintainer, chose to leave it and suggested a single server command as the clean fix.",
     "file": "src/composables/useSeasonalWrapMix.ts",
     "line": 73
    },
@@ -19,9 +19,9 @@
     "ids": [
      "C2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment describes the layout that the responsive Tailwind classes right below it already express; style only.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The comment explains how the grid lays out across breakpoints, which the classes alone don't show clearly: the link's col-span sits on another element. It's a short, helpful note, not a restatement.",
     "file": "src/components/statistics/wrap/SeasonalWrapOutroSlide.vue",
     "line": 48
    }
@@ -30,37 +30,42 @@
    {
     "requirement": "backlog#688: the season in short: listening time, plays, top artist, top track",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapOutroSlide.vue: `stats` computed (listening, plays, top artist when present, top track)"
+    "evidence": "src/components/statistics/wrap/SeasonalWrapOutroSlide.vue:136"
    },
    {
-    "requirement": "backlog#688: \"Play my mix\" plays the top tracks through the same path as every play button (active player, else play menu; play_failed toast on failure)",
+    "requirement": "backlog#688: \"Play my mix\" plays the top tracks through handlePlayBtnClick (active player or play menu), with a play_failed toast on failure",
     "status": "met",
-    "evidence": "src/composables/useSeasonalWrapMix.ts `play` -> src/helpers/media_item_actions.ts:40-111 (`onPlayError` shows play_failed)"
+    "evidence": "src/composables/useSeasonalWrapMix.ts:58; src/helpers/media_item_actions.ts:59"
    },
    {
-    "requirement": "backlog#688: \"Save as playlist\" creates a playlist named after the wrap's months, with a success toast offering \"Open playlist\" and a toast on failure",
+    "requirement": "backlog#688: \"Save as playlist\" creates a playlist named after the wrap's months, with a success toast and \"Open playlist\", and a toast on failure",
     "status": "met",
-    "evidence": "src/composables/useSeasonalWrapMix.ts:62-84; the slide shows an \"Open playlist\" button instead of a toast action because a toast cannot be clicked while the dialog is open (SeasonalWrapOutroSlide.vue)"
+    "evidence": "src/composables/useSeasonalWrapMix.ts:62-82. The PR puts \"Open playlist\" on the slide because a toast can't be clicked while the dialog is open. Tests: SeasonalWrapOutroSlide.test.ts:148,212"
    },
    {
     "requirement": "backlog#688: \"All statistics\" closes the dialog and opens the Statistics page",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapOutroSlide.vue `showStatistics`"
+    "evidence": "src/components/statistics/wrap/SeasonalWrapOutroSlide.vue:160; tests/components/statistics/wrap/SeasonalWrapOutroSlide.test.ts:246"
    },
    {
     "requirement": "backlog#688: strings in en.json; tests; checked at 390 px",
     "status": "met",
-    "evidence": "src/translations/en.json; tests/components/statistics/wrap/SeasonalWrapOutroSlide.test.ts; phone screenshot in the PR description"
+    "evidence": "src/translations/en.json:3456-3463; tests/components/statistics/wrap/SeasonalWrapOutroSlide.test.ts. Phone screenshots are in the PR description."
    },
    {
     "requirement": "backlog#681: from the last slide you play the season's top tracks or save them as a playlist",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapOutroSlide.vue play and save buttons"
+    "evidence": "src/components/statistics/wrap/SeasonalWrapOutroSlide.vue:50-80"
    },
    {
-    "requirement": "backlog#681: the other parts of the epic (other slides, server command, scheduling, comparisons)",
+    "requirement": "backlog#681: the other slides, server command, scheduling and season rules",
     "status": "not-applicable",
-    "evidence": "PR covers only sub-issue backlog#688"
+    "evidence": "This PR covers only backlog#688, the last slide."
+   },
+   {
+    "requirement": "backlog#681: the Statistics page and its commands stay",
+    "status": "met",
+    "evidence": "Neither is changed. showStatistics only navigates to the page (SeasonalWrapOutroSlide.vue:160)."
    }
   ],
   "human_points": [],
@@ -70,7 +75,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This looks good. It covers everything in [backlog#688](https://github.com/music-assistant/backlog/issues/688) and includes tests for the new slide.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @stvncode! This looks good. It meets the requirements in [backlog#688](https://github.com/music-assistant/backlog/issues/688) and is well tested.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -80,13 +85,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers backlog#688 (the wrap-up slide with the season mix), part of the seasonal wrap epic backlog#681.",
+    "covers": "Covers backlog#688: the sixth and last seasonal wrap slide (season summary, play mix, save as playlist, open statistics), part of backlog#681.",
     "draft": null
    }
   },
-  "summary": "The new last slide meets backlog#688. Only minor findings remain: an empty playlist can be left behind when saving fails partway, and one comment repeats its layout classes. Nothing is requested."
+  "summary": "The wrap-up slide meets backlog#688 and has good tests. The only remaining concern, an empty playlist left behind if the connection drops, is minor, and the maintainer has accepted it."
  },
- "request_id": "frontend-3688-push-43a3ed2b3cde",
- "seconds": 49.71354258599999,
- "credits": 30.43582
+ "request_id": "frontend-3688-refresh-43a3ed2b3cde-2612182049",
+ "seconds": 64.389446098,
+ "credits": 33.29356
 }
