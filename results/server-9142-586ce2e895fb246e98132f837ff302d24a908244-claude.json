@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "586ce2e895fb246e98132f837ff302d24a908244",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 760,
+   "explanation": "The Platt coefficients in `CALIBRATION` (clap_prompts.py) were fit on similarity logits from audio at its original level. This PR assumes CLAP output depends on input level, and it now moves most windows to \u221226 LUFS, often 10\u201315 dB below typical masters, so the calibrated danceability, valence, arousal and similar scores are likely to shift once tracks are re-analysed. Reading the code can't tell how large the shift is.",
+   "fix": "Re-fit `CALIBRATION` on normalized windows, or show on the validation set that accuracy still holds after normalization."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 742,
+   "explanation": "The existing summary line, \"Run CLAP inference on a single 7-second window\", was replaced with one about the internal normalization step. That says less to a caller about what the method does.",
+   "fix": "Keep the original summary line; the inline comment already explains the normalization."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only touches the sonic_analysis provider. Raising `analysis_version` to 2 makes older rows count as stale here, so already-analysed tracks get the new embeddings.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 171
+  }
+ ],
+ "unread": [],
+ "summary": "Normalization is limited to the CLAP input and is tested. The one problem is that the scalar calibration was fit on unnormalized audio and probably needs re-fitting; there is also a small docstring point.",
+ "request_id": "server-9142-push-586ce2e895fb",
+ "seconds": 79.39457302,
+ "credits": 35.88922
+}
