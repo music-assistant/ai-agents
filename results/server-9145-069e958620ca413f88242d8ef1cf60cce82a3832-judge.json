@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The per-album fetch for top tracks predates this PR and stays capped at the artist's 5 latest albums (maxResults:5). The PR only changes which albums pass the filter, so the request count doesn't grow with the catalogue.",
+    "reason": "The top-tracks fan-out was already there before this PR and stays capped at 5 albums (maxResults:5). The PR only swaps the streamable check for _is_streamable, so library accounts never fetch more than those 5 albums. Request count does not grow with the catalogue.",
     "file": "music_assistant/providers/musicme/provider.py",
-    "line": 351
+    "line": 354
    },
    {
     "ids": [
@@ -20,31 +20,31 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The cache is kept per instance, and changing an album from full to sample-only within 14 days is rare. Before this PR playback had no availability check at all, so the new check is a net gain. Switching one instance from a library account to a public one is an unlikely edge case.",
+    "reason": "Before this PR, playback did no entitlement check at all. Now a 14-day album listing that stays usable after expiry can let a track that recently became sample-only play in full once, then the listing refreshes. MusicMe itself serves the stream either way. Cache entries are already keyed by instance_id, and changing an instance's credentials is unusual.",
     "file": "music_assistant/providers/musicme/provider.py",
-    "line": 411
+    "line": 334
    },
    {
     "ids": [
      "A3",
      "A4",
+     "B1",
      "B2",
-     "C1",
      "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_parse_track and _is_streamable are private and now have multi-line docstrings with :param: lists. Private methods keep a one-line docstring.",
+    "reason": "The private helpers _parse_track and _is_streamable have multi-line docstrings with :param: lists. The team guidelines ask for one-line docstrings on private methods.",
     "file": "music_assistant/providers/musicme/provider.py",
     "line": 758
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The class-level throttler makes all MusicMe instances share one 1 request/s limit and one cooldown. That is conservative toward the service and only matters with several accounts.",
+    "reason": "The throttler is now a class attribute, so every MusicMe instance shares one 1 request/second limit and its backoff. This only matters with several accounts, and they reach the same service from the same IP anyway.",
     "file": "music_assistant/providers/musicme/provider.py",
     "line": 78
    }
@@ -57,7 +57,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @JulienDeveaux! This moves MusicMe sign-in from the website, which Cloudflare now blocks, to the dataservice API. Search returns tracks again, and playback checks that a track can be played in full. Library accounts can now play the part of the catalogue they are entitled to. The web search fallback is gone. Errors and logs never include the credentials in the request URL. The new tests cover sign-in, refusals and the playback check well.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @JulienDeveaux! This moves MusicMe sign-in from the website, which Cloudflare now blocks, to the dataservice API. Search returns tracks again, and playback refuses tracks MusicMe only offers as a sample. Library accounts can play the part of the catalogue they are entitled to, and the web search fallback is gone. Errors and logs leave out the request URL, so credentials don't leak. The new tests cover sign-in, refusals and the playback check well.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -71,9 +71,9 @@
     "draft": null
    }
   },
-  "summary": "This fixes MusicMe sign-in through the dataservice API and adds full playback for library accounts. Only minor points remain, so no changes are requested."
+  "summary": "This fixes MusicMe sign-in through the dataservice API and checks before playback that a track can play in full. Only minor points remain, and none blocks the PR."
  },
- "request_id": "server-9145-push-069e958620ca",
- "seconds": 102.958046661,
- "credits": 59.41784
+ "request_id": "server-9145-refresh-069e958620ca-2612181731",
+ "seconds": 57.204894240000016,
+ "credits": 39.18574
 }
