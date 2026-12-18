@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8523fea7e9db06c98315018e1ec0466aa36f5ae4",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 988,
+   "explanation": "Genre searches now go through `search_library_items` too. Its fuzzy pass only keeps rows with an in-library provider mapping, but genres have no provider mappings (see genres.py:366). So every genre search that comes back short runs a capped FTS candidate query that can never return anything.",
+   "fix": "Skip the fuzzy pass for `MediaType.GENRE`, or for any media type that has no provider mappings."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 296,
+   "explanation": "The 'artist - title' clause in `library_items` here and in tracks.py:498 is restructured without changing behavior. The new `artist_ids` filter in `_localized_search_fallback` (base.py:3222) has no caller that passes `artist_ids`. Both are churn this PR doesn't need.",
+   "fix": "Revert these unrelated edits so the diff only holds the search change."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Library search through `search(..., \"library\")` used to call `library_items` and now calls `search_library_items`. Its main caller is the global library search. There, fuzzy matches only fill the slots left after the literal results, and the literal results stay first.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1052
+  },
+  {
+   "fact": "The radio metadata lookups that search the library check every result with `compare_strings` against the track and artist names, so extra fuzzy matches can't be picked by mistake.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 596
+  },
+  {
+   "fact": "`find_track_by_name` also checks each search result with `compare_strings` before using it, so extra fuzzy results are dropped there.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2430
+  },
+  {
+   "fact": "Every filesystem mapping is written with `in_library=True`. So the provider search can switch from `get_library_items_by_query` without `in_library_only` to `library_items` without losing items.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3568
+  },
+  {
+   "fact": "No caller passes `artist_ids` to `_localized_search_fallback`: genres.py calls it without that key. So filtering it out changes nothing.",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 388
+  }
+ ],
+ "unread": [],
+ "summary": "Shared library search now has a capped fuzzy pass and number-word normalization. Earlier points (scale-word arithmetic, README accuracy) are resolved, and only two minor points remain: a fuzzy pass for genres that can never return anything, and unrelated churn.",
+ "request_id": "server-8874-push-8523fea7e9db",
+ "seconds": 867.963794368,
+ "credits": 298.60102
+}
