@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "753a4c9b9ff4639d7feec7460d9e4f742e470f5b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The default config from get_player_dsp_config now also holds an enabled Safety Limiter, but it still comes back with enabled=False. The stream code only builds filter parameters when dsp.enabled is true, so a player with no stored DSP config plays exactly as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1348
+  },
+  {
+   "fact": "The other callers of the default config (Sendspin playback and the player config-change checks) only read its enabled flag, which did not change.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2190
+  },
+  {
+   "fact": "The limiter migration runs after the gains migration. That migration puts the output gain ahead of a last Safety Limiter, so the appended limiter ends up behind the migrated output Gain filter, and a test covers this order.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 935
+  },
+  {
+   "fact": "A new install sets CONF_DSP_LIMITER_MIGRATED when it starts, so the migration never adds a limiter to configs a new install saved itself, or puts back one the user removed.",
+   "file": "music_assistant/controllers/config/controller.py",
+   "line": 366
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The new default and the one-time migration are guarded, never raise on malformed data, and change nothing for players whose DSP is off. With DSP on, the limiter now always runs and those players are no longer bit perfect, which the description states is intended. No schema bump is needed.",
+ "request_id": "server-8350-issue-7838490421",
+ "seconds": 55.78364652699997,
+ "credits": 42.7808
+}
