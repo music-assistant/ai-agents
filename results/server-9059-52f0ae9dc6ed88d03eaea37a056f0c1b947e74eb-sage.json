@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "52f0ae9dc6ed88d03eaea37a056f0c1b947e74eb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/siriusxm/provider.py",
+   "line": 585,
+   "explanation": "This backport to `stable` adds a startup data migration. It rewrites and removes provider mappings on stored library radios, and marks the radios it can't match as unavailable. A data migration is not backported to `stable`; it waits for the next release.",
+   "principle": "Won't support backporting a data migration to `stable`; it waits for the next release.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/siriusxm/provider.py",
+   "line": 157,
+   "explanation": "The legacy-id migration lives in the provider and runs as a background task on every load, instead of as a one-off step in the core music migrations module. This keeps knowledge of the old format inside the new code.",
+   "principle": "Prefer a one-off step in the existing migrations module over a separate migration module or legacy-format handling inside the new code.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6377#discussion_r4187349427"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/setup_flow.py",
+   "line": 23,
+   "explanation": "The backport adds a whole new setup flow, with a players-picking step, to AirPlay Receiver. Spotify Connect gets the same step at `setup_flow.py:80`. Both are new features, not fixes for bugs in `stable`, and they belong in the next minor release.",
+   "principle": "Reserve the `bugfix` + `backport-to-stable` path for bugs that also exist in `stable`; features are not backported.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4167#issuecomment-4754729283"
+  }
+ ],
+ "request_id": "server-9059-push-52f0ae9dc6ed",
+ "seconds": 273.14329309000004,
+ "credits": 191.04368
+}
