@@ -1,0 +1,107 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "231eca6c8a741524ab1fb2f8118e99cf49571a7a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "README line 188 lists crossfade, overlay, volume normalization and active DSP as the only reasons for float PCM. `_pick_pcm_bit_depth` now also picks float while the player's DSP is live and the stream can get the stage, even with DSP disabled. The repo standards treat a README made incomplete as a problem.",
+    "file": "music_assistant/controllers/streams/README.md",
+    "line": 188
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Passthrough only applies when the live source's PCM matches the output exactly and no filters apply, so it only happens with a float stereo source sent to a player that takes raw float. Even then, the only cost is one extra restart, which is the old behavior and nothing breaks.",
+    "file": "music_assistant/controllers/streams/live_sources.py",
+    "line": 474
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "`hand_over` returns without landing only when the input has ended or the stream closed. In that case the current chain plays out the end of the track, as documented. The next stream reads the current output plan at start and calls `_follow_plan`, so no change is lost and no restart is needed.",
+    "file": "music_assistant/helpers/filter_handover.py",
+    "line": 238
+   },
+   {
+    "ids": [
+     "A1",
+     "C3",
+     "C4",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods use multi-line docstrings with parameter lists. Under the review guidelines this is a minor style point.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5741
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The expected pipe errors are caught first. The broad catch in this cleanup path only logs the exception and doesn't hide it, so this is minor at most.",
+    "file": "music_assistant/helpers/filter_handover.py",
+    "line": 581
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR uses the template, and the Limitations section gives reviewers what they need to know about where restarts still happen. This isn't a code issue.",
+    "file": "pr.md",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The streams README's pacing note on radio streams with the live stage may be wrong: is the server pacer doing it rather than the encode?",
+    "raised_by": [
+     "issue-7801579880"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This PR lets a DSP change play without restarting the stream while a player's DSP is being tuned. Streams that start within 5 minutes of a DSP save run the DSP in their own filter process. `FilterHandover` then crossfades from the old chain to the new one at an exact sample. The design is careful and the README covers it well. One small documentation gap is left.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/controllers/streams/README.md:188` says a single item uses 32-bit float only when crossfade, the overlay, volume normalization or DSP is active. `_pick_pcm_bit_depth` now also picks float while the player's DSP is live and the stream can get the live stage, even with DSP disabled. Please add that case to the sentence.\n\nThis also needs a test on a real player before merge, ideally one that fetches its stream over HTTP.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Chromecast or DLNA speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One README gap to fix and no confirmed bugs. A real-hardware test is still needed, and the maintainer's question about the README's radio pacing note is still open."
+ },
+ "request_id": "server-8352-issue-7838646976",
+ "seconds": 247.80029579899997,
+ "credits": 110.14814000000001
+}
