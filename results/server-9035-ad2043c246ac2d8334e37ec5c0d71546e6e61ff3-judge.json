@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Moving ValueError into get_thumbnail's normalising except would be cleaner, but the PR's behaviour is correct. In this repo, get_thumbnail is called only by the two Sendspin call sites that now catch ValueError, plus get_image_data_for_item, which has no callers. The imageproxy path already catches every exception in _serve_thumbnail. Nothing realistic goes wrong today.",
+    "reason": "Handling ValueError inside get_thumbnail would be tidier, but nothing goes wrong in practice. The Sendspin player is the only direct caller of get_thumbnail. get_image_data_for_item has no callers, and the image proxy handler catches every exception. The main case (raw PNG passed through undecoded) only fails in _decode_artwork, which the PR handles. The citation is a PR comment, not a rule in memory-index.md, so it carries no weight as a standard.",
     "file": "music_assistant/controllers/metadata/images.py",
     "line": 405
    }
@@ -20,12 +20,13 @@
   "hardware": {
    "needed": true,
    "evidence": [
-    "issue-7838737088"
+    "issue-7838737088",
+    "pullreview-6418628165"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! When Pillow can't decode the next item's image (for example a PNG with an oversized ICC profile), the Sendspin player now clears its album and artist cover. Before, the `ValueError` ended the metadata send and the old cover stayed. Both `get_thumbnail` calls and `_decode_artwork` now treat it as unreadable artwork, and tests cover both paths. The change is small and focused. You relayed the reporter's run of this branch on their Squeezebox Radio: the old cover is cleared and the warning is gone.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! This is a focused fix, with tests covering both ways Sendspin can encounter unreadable artwork. The reporter also confirmed on their Squeezebox Radio that the old cover clears and the warning is gone.\n\nThis looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -39,9 +40,9 @@
     "draft": null
    }
   },
-  "summary": "A small, well-tested Sendspin fix that clears stale artwork when an image can't be decoded. The only finding was downgraded to minor, and a maintainer relayed the reporter's test on a real device."
+  "summary": "A focused Sendspin artwork bugfix with tests. The only finding is a minor design point about where to catch the error, and a maintainer reported the reporter's test on a real device."
  },
- "request_id": "server-9035-refresh-ad2043c246ac-2612181751",
- "seconds": 104.08197384200001,
- "credits": 47.49406
+ "request_id": "server-9035-refresh-ad2043c246ac-2612182154",
+ "seconds": 97.389187612,
+ "credits": 47.16794
 }
