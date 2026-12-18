@@ -7,80 +7,59 @@
    {
     "ids": [
      "A1",
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`queue_id` holds a player id (`demo_players(...)[0].player_id`) and is then passed to `queue_id_for`. The names are misleading, but the tests are correct.",
+    "reason": "`queue_id` holds a player id and is passed to `queue_id_for(queue_id)`, which reads oddly under distinct queue ids; naming only, behaviour is correct.",
     "file": "tests/integration/test_dynamic_mode_e2e.py",
     "line": 57
    },
    {
     "ids": [
-     "B1"
+     "C1",
+     "C2",
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The PR made the private `_media` helper's one-line docstring multi-line and added a parameter list, which goes against the docstring style for private helpers.",
+    "reason": "Private test helpers got multi-line docstrings with parameter lists, which the review guidelines flag as minor.",
     "file": "tests/controllers/streams/test_shared_stream_url.py",
     "line": 37
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The PR made the private `_queue_item` helper's one-line docstring multi-line and added a parameter list.",
-    "file": "tests/models/test_player_state.py",
-    "line": 160
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The multi-line docstring with a parameter list was already there. The PR only renamed the parameter it documents, so the docstring is not new.",
-    "file": "tests/scenarios/test_queue_paused_by_a_stop.py",
-    "line": 49
    }
   ],
   "spec": [
    {
     "requirement": "Server: random queue ids inside, the link to the player is stored",
     "status": "not-applicable",
-    "evidence": "pr.md: tests and docs only; the PR is part of backlog#668 and does not change the server"
+    "evidence": "PR is tests and docs only and is part of backlog#668; the item is already ticked"
    },
    {
     "requirement": "Server: a saved queue and its settings move once to the queue's own id",
     "status": "not-applicable",
-    "evidence": "pr.md: tests and docs only; the server does not change"
+    "evidence": "PR is tests and docs only; the item is already ticked"
    },
    {
     "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for",
     "status": "not-applicable",
-    "evidence": "pr.md: tests and docs only; the new checks are in tests/scenarios/harness.py and tests/scenarios/test_own_queue_source.py"
+    "evidence": "No server change; the harness and tests now use the player id where a client would (tests/scenarios/harness.py)"
    },
    {
     "requirement": "Server: a test that no internal id leaves the server",
     "status": "not-applicable",
-    "evidence": "pr.md: this PR only prepares the existing tests for --distinct-queue-ids"
-   },
-   {
-    "requirement": "Every player still has one queue, and apps keep seeing a queue under the id of its player (unchanged)",
-    "status": "not-applicable",
-    "evidence": "No server code changes; tests/scenarios/harness.py maps queue event ids back with player_id_for"
+    "evidence": "The item is already ticked; this PR adds related checks such as tests/scenarios/test_own_queue_source.py"
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-7851888600"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests now pass with `--distinct-queue-ids` without changing server behavior. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover queues with their own IDs without changing server behavior. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -90,13 +69,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Gets the tests and the scenario harness ready for backlog#668 (queues with an id of their own), so they pass with --distinct-queue-ids. The server itself doesn't change.",
+    "covers": "Prepares the tests and scenario harness for backlog#668 (queues get their own id), so the suite passes with --distinct-queue-ids; the server is unchanged.",
     "draft": null
    }
   },
-  "summary": "This PR changes only tests and docs, and the only confirmed findings are minor naming and docstring nits. Nothing blocks it."
+  "summary": "Tests-only PR that makes the suite work with distinct queue ids; only minor naming and docstring nits, no requested changes."
  },
- "request_id": "server-9155-issue-7851267078",
- "seconds": 40.344756520999994,
- "credits": 25.2455
+ "request_id": "server-9155-issue-7852116855",
+ "seconds": 38.212127099,
+ "credits": 28.7452
 }
