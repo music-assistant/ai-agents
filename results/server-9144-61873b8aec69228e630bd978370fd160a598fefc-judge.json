@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "61873b8aec69228e630bd978370fd160a598fefc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The duration falls back to queue_item.duration when streamdetails.duration is None, so a queue item saved before the update still sends a 30 second length. This only affects queues kept across the upgrade, because the default enqueue replaces the queue.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 2480
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A finished sound file whose length can't be probed is an unusual case: ffprobe estimates an MP3's length from its bitrate when the server sends a Content-Length. Such a sound already played once without repeat before this change, so nothing gets worse.",
+    "file": "music_assistant/providers/ambient_sounds/__init__.py",
+    "line": 243
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs a file host that doesn't support byte ranges for a static sound file, which is rare. Custom sounds were already treated as seekable before this change. It's worth knowing about, but it doesn't break normal use.",
+    "file": "music_assistant/providers/ambient_sounds/__init__.py",
+    "line": 257
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This makes ambient sounds play as one endless item through ffmpeg's `-stream_loop`, instead of a 30 second clip that relies on repeat. A source that ffmpeg loops no longer takes the length of one pass as its own length. A player is now told that an item with a length of 0 has no length, so a Cast speaker plays the sound as a live stream. The change is small and focused, and the tests cover the new behavior.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here. Because this changes what players are told about an item's length, it still needs a test on a real Cast speaker.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Google Cast speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Ambient sounds now loop endlessly through ffmpeg. There are no blocking issues, only minor edge cases, but the change still needs a test on a real Cast speaker."
+ },
+ "request_id": "server-9144-issue-7844814850",
+ "seconds": 31.434295593,
+ "credits": 22.34512
+}
