@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2d576d1eec2362eef3c8b41a81e2608a3cc1a0a2",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "_release_group_session has a single caller, the ReleaseSession step of the grouping runner, and the new branch only applies to a group that is PLAYING or PAUSED; idle groups still take the plain _handle_cmd_stop path, so the between-items play-on (GROUP-31) is unchanged.",
+   "file": "music_assistant/controllers/players/grouping.py",
+   "line": 441
+  },
+  {
+   "fact": "_stop_player_or_its_queue falls back to _handle_cmd_stop when the group's own queue is not active, and the queue's _handle_stop takes no player lock, so calling it under the group's PLAYBACK lock cannot deadlock.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 742
+  }
+ ],
+ "unread": [],
+ "summary": "A sync group now stops its queue when it ends with no speaker left to play on, and a playing group without power control stops its queue when ungrouped. The fixes are covered by scenario and unit tests, and nothing needs to change.",
+ "request_id": "server-9133-issue-7840342277",
+ "seconds": 66.658509887,
+ "credits": 39.65078
+}
