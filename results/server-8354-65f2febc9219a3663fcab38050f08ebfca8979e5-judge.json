@@ -1,0 +1,108 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "65f2febc9219a3663fcab38050f08ebfca8979e5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The base branch already has API_SCHEMA_VERSION at 134, and this PR raises it to 135. The maintainer asked for one bump per release window, and 134 is that bump. The memory rule on frontend-only commands doesn't apply, because the mobile app ships separately.",
+    "file": "music_assistant/constants.py",
+    "line": 74
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The Sendspin provider imports the private _HANDOVER_LAND_TIMEOUT_SECONDS from helpers/filter_handover.py and uses it at line 2363.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 27
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The description adds a Limitations section that isn't in the template. This only affects the description, not the code.",
+    "file": "pr.md",
+    "line": null
+   },
+   {
+    "ids": [
+     "C1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When a save or preset removal leaves the effective DSP unchanged, a newer config does replace the owed event and signals 0 (dsp.py:298-303, 404-405). The only effect is that a client shows the change as heard a few seconds early. Audio is unaffected. Earlier reviews of this PR already decided these rare early events don't block it.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 303
+   },
+   {
+    "ids": [
+     "C3",
+     "C4",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists, which the team's docstring guidance flags as minor.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 347
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "In the test fake, the private _call_later helper sits above the public get/set/remove methods, which breaks the method-ordering convention.",
+    "file": "tests/controllers/config/test_dsp.py",
+    "line": 98
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Bump API_SCHEMA_VERSION only once per release window: 2.11.0 shipped 133, so only one PR takes 134.",
+    "raised_by": [
+     "issue-7801576799"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! This adds a `PLAYER_DSP_APPLIED` event that tells clients how many seconds remain until a stored DSP config is heard. It covers live handovers (including Sendspin), restarts, removed presets and impulse responses, with a 15-second deadline. The flow is clear and well tested. In a few rare sequences clients still see a change as heard a bit early, but that doesn't block this PR.\n\nThis review raises no new requested changes. The earlier note on `API_SCHEMA_VERSION` is still open, though: `music_assistant/constants.py:74` now goes from 134 to 135, but the base branch already carries this window's bump to 134, so this PR should leave the value at 134.\n\nThis changes the Sendspin player provider, so it still needs a test on a real Sendspin player.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The PR raises API_SCHEMA_VERSION to 135 although the base branch already has 134, which goes against the maintainer's one-bump-per-release note. Every other finding is minor, and it still needs a test on a real Sendspin player."
+ },
+ "request_id": "server-8354-issue-7843910249",
+ "seconds": 201.23550733900004,
+ "credits": 90.7142
+}
