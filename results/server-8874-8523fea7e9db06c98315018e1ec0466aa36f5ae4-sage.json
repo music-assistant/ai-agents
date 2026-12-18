@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8523fea7e9db06c98315018e1ec0466aa36f5ae4",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 295,
+   "explanation": "The combined artist-and-title block in `library_items` was rewritten even though it behaves the same as before, and its existing comment `# handle combined artist + title search` was deleted. Nothing else in the PR depends on this change. The same refactor was made in `tracks.py` at line 498.",
+   "principle": "Keep pull requests single-purpose and avoid unrelated refactors. Keep existing comments unless there is a reason to remove them.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3222,
+   "explanation": "`_localized_search_fallback` now removes an `artist_ids` key from `call_kwargs`, but none of its callers pass `artist_ids`. This is dead code that has nothing to do with fuzzy search.",
+   "principle": "Keep pull requests single-purpose and avoid unrelated changes.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 944,
+   "explanation": "`search_library_items` is a new public method that the filesystem provider calls. It takes `search_query`, `limit` and `provider_filter`, but its docstring is one line with no `:param:` entries. The new public helpers `fuzzy_search_clause` and `fuzzy_search_items` in `helpers.py` have the same gap, and `fuzzy_search_items` also has the behaviour-changing keywords `whole_name_match`, `normalize_numbers` and `score_cutoff`.",
+   "principle": "Write multi-line Sphinx-style docstrings with `:param:` entries for public functions that callers need to understand.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8874-push-8523fea7e9db",
+ "seconds": 624.515721428,
+ "credits": 243.03324
+}
