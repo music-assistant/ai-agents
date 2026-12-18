@@ -6,99 +6,102 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "`listening_seconds` is optional on `StatisticsTopItemResult` (interfaces.ts:1271). The slide turns a missing value into \"0 min\", both beside the number one artist and on each ranked row (line 38). That is a silent fallback, which the frontend standard rules out. `StatisticsTopArtistCard` leaves the time out when there is none.",
+    "reason": "Already requested on this same head commit and the code is unchanged: `listening_seconds` is optional and `?? 0` shows \"0 min\" when it is missing, on the number one and on each ranked row.",
     "file": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue",
     "line": 30
    },
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The comment on the slide says the picture is meant to give way first. The scene scrolls (`SeasonalWrapScene.vue` has overflow-y-auto). On a 390 px phone the picture keeps about 130 px, so it only collapses on unusually short portrait screens. This is a layout nicety, not a bug.",
+    "reason": "The row `minmax(0,232px)` can shrink, unlike the tracks slide's `minmax(96px,232px)`. But the comment says the picture is meant to give way first, and on a common short phone (about 667 px tall) there is still well over 100 px for it. Zero height needs an unusually short screen.",
     "file": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue",
     "line": 9
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A wrap covers a past season that has already closed. A reconnect while the dialog is open returns the same wrap, so a wrap that had top artists can't come back without them in normal use. `goTo` also clamps the index on every navigation (`useSlideNavigation.ts:22`).",
-    "file": "src/composables/useSlideNavigation.ts",
-    "line": 22
+    "reason": "This needs a reload of the same season's wrap to lose all its top artists while the dialog is open on slide 3. The ranking comes from the same season's plays, so a reconnect doesn't plausibly empty it.",
+    "file": "src/composables/useSeasonalWrap.ts",
+    "line": 74
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`wrapArtworkUrl` is a one-line pure wrapper exported from the composable, with no colocated test. This is minor: its behaviour is covered by the artwork and slide tests.",
+    "reason": "`wrapArtworkUrl` is a pure one-line wrapper exported from the composable with no test of its own. Its URLs are the same as before, so this is a placement nit.",
     "file": "src/composables/useSeasonalWrap.ts",
     "line": 34
    }
   ],
   "spec": [
    {
-    "requirement": "#686: top artists slide shows the number one with its picture, plays and listening time, and ranks 2 to 5 below",
+    "requirement": "Top artists slide: the number one with its picture, plays and listening time; ranks 2 to 5 below (#686).",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue:11-41"
+    "evidence": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue:11-41; tests/components/statistics/wrap/SeasonalWrapArtistsSlide.test.ts"
    },
    {
-    "requirement": "#686: top tracks slide shows the most played track with its cover and a play button, and ranks 2 to 5 below",
+    "requirement": "Top tracks slide: the most played track with its cover and a play button; ranks 2 to 5 below (#686).",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapTracksSlide.vue:13-59"
+    "evidence": "src/components/statistics/wrap/SeasonalWrapTracksSlide.vue:13-65; tests/components/statistics/wrap/SeasonalWrapTracksSlide.test.ts"
    },
    {
-    "requirement": "#686: long names truncate; missing artwork gets the placeholder",
+    "requirement": "Long names truncate; missing artwork gets the usual placeholder (#686).",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapRankedList.vue:14; src/components/statistics/wrap/SeasonalWrapArtwork.vue:15-21"
+    "evidence": "line-clamp-2 in SeasonalWrapArtistsSlide.vue:22 and truncate in SeasonalWrapRankedList.vue:14; placeholder tests in SeasonalWrapArtistsSlide.test.ts:52-91"
    },
    {
-    "requirement": "#686: strings in en.json; tests; checked at 390 px",
+    "requirement": "Strings in en.json; tests; checked at 390 px (#686).",
     "status": "met",
-    "evidence": "src/translations/en.json; tests/components/statistics/wrap/SeasonalWrapArtistsSlide.test.ts, SeasonalWrapTracksSlide.test.ts; phone screenshot in the PR description"
+    "evidence": "src/translations/en.json:3434; tests/components/statistics/wrap/*; phone screenshot in the PR description"
    },
    {
-    "requirement": "#686: the play button goes through handlePlayBtnClick",
+    "requirement": "The play button goes through handlePlayBtnClick (#686 technical notes).",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapTracksSlide.vue:99"
+    "evidence": "src/components/statistics/wrap/SeasonalWrapTracksSlide.vue:101; SeasonalWrapTracksSlide.test.ts:100"
    },
    {
-    "requirement": "#686: at 560 px the number one sits beside its name with the list below; on phones everything stacks",
+    "requirement": "At 560 px the number one sits beside its name with the list below; on phones everything stacks (#686 technical notes).",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue:9"
+    "evidence": "sm:grid-cols-[auto_minmax(0,1fr)] grid in SeasonalWrapArtistsSlide.vue:9 and SeasonalWrapTracksSlide.vue:10"
    },
    {
-    "requirement": "#681: artwork from your own top items is the backdrop",
-    "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue:3; src/components/statistics/wrap/SeasonalWrapTracksSlide.vue:3"
-   },
-   {
-    "requirement": "#681: the remaining slides, the last-slide actions, when the wrap opens, the season rules, the server command and what stays unchanged",
+    "requirement": "The other parts of #681 (remaining slides, playlist actions, open-once behaviour, server wrap command).",
     "status": "not-applicable",
-    "evidence": "This PR covers only #686, the second and third slides."
+    "evidence": "The PR covers only sub-issue #686 of #681."
    }
   ],
   "human_points": [
    {
-    "point": "An empty top_artists breaks the whole dialog; leave the slide out or guard it, and add a test.",
+    "point": "An empty top_artists broke the whole dialog; leave the slide out or guard it, and add a test.",
     "raised_by": [
      "pullreview-6399655499",
      "review-4968715424"
     ],
     "settled_by": [
-     "review-4980965369",
-     "issue-7848439354"
+     "review-4980965369"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Don't show \"0 min\" via `listening_seconds ?? 0`; leave the time out when it is absent.",
+    "raised_by": [
+     "pullreview-6416308755",
+     "review-4981883078"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -107,15 +110,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This adds the top artists and top tracks slides to the seasonal wrap dialog. Each slide shows its number one, with ranks 2 to 5 below. The top track's play button goes through `handlePlayBtnClick`. Artwork falls back to the placeholder tile, and focus stays in the dialog when slides change. It covers backlog #686, with tests and a phone layout. One small thing to fix.\n\n**Requested changes**\n\n1. [PROBLEM] `src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue:30` and `:38` use `listening_seconds ?? 0`, so an artist with no listening time shows \"0 min\". That hides a missing field instead of handling it, which [the project's frontend standard](https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399) rules out. Leave the time out when it is absent, as `StatisticsTopArtistCard` does.",
-  "inline": [
-   {
-    "file": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue",
-    "line": 30,
-    "body": "[PROBLEM] `?? 0` shows \"0 min\" when the server leaves out `listening_seconds`, which hides a missing field. Leave the time (and the `\u00b7` before it) out when it is absent, here and in the ranked list subtitle on line 38, as `StatisticsTopArtistCard` does.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @stvncode! This adds the top artists and top tracks slides to the seasonal wrap dialog. Each slide shows its number one with ranks 2 to 5 below, and the top track plays through `handlePlayBtnClick`. Missing artwork falls back to the placeholder tile, and the slide is left out when there are no top artists. It covers backlog #686, with tests and a phone layout.\n\n**Requested changes**\n\nNothing new on this commit. The earlier point on `listening_seconds ?? 0` in `src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue:30` and `:38` is still open. Once that is settled, a maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -124,13 +120,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers backlog #686, the top artists and top tracks slides of the seasonal wrap (part of #681).",
+    "covers": "Covers backlog #686: the top artists and top tracks slides of the seasonal wrap, a step of #681.",
     "draft": null
    }
   },
-  "summary": "The spec for #686 is met. One problem: the artists slide shows \"0 min\" when listening time is missing, instead of leaving it out."
+  "summary": "Backlog #686 is fully met. The only open problem is the earlier \"0 min\" fallback for missing listening time, and nothing new needs changing."
  },
- "request_id": "frontend-3680-push-153431905c18",
- "seconds": 91.321263243,
- "credits": 50.23822
+ "request_id": "frontend-3680-refresh-153431905c18-2612181850",
+ "seconds": 101.84585946700003,
+ "credits": 51.42124
 }
