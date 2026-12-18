@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7f48296a1f4dfd85b5c469efcbc80299fcf7e0b7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 300,
+   "explanation": "Raising analysis_version to 2 marks every stored Sonic Analysis row as stale, so the whole library gets CLAP inference again. That includes users on Fast, the default preset, whose window placement hasn't changed, so on modest hardware the full re-scan does extra work and gives them the same results.",
+   "fix": "Accept the cost knowingly and mention the re-scan in the release notes, or store the preset with the result so only Balanced and Thorough rows are redone."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 137,
+   "explanation": "The docstring still describes plain evenly spaced windows. It doesn't say that Balanced now uses the middle 70% of the track and ignores the 45-second skip, or that Thorough leaves out the last 15 seconds.",
+   "fix": "Add one line to the docstring about the per-preset margins."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the sonic_analysis provider changed. compute_clap_target_starts has one caller, in start_analysis, which passes the preset's window count. The analysis_version change only affects this provider's rows, through the stored-version check in the shared base class.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 171
+  }
+ ],
+ "unread": [],
+ "summary": "The new window planning is correct: windows never overlap and Thorough never drops one. The only points are minor: bumping analysis_version re-analyzes the whole library, Fast users included, and the planner docstring is out of date. No schema numbers change, and none need to.",
+ "request_id": "server-9120-push-47838877da87",
+ "seconds": 103.421248451,
+ "credits": 37.79172
+}
