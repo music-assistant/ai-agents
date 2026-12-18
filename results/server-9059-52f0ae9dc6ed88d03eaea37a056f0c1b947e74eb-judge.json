@@ -1,0 +1,118 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "52f0ae9dc6ed88d03eaea37a056f0c1b947e74eb",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The backport adds a startup migration that rewrites, removes and marks unavailable stored SiriusXM radio mappings. The project's recorded standard says data migrations are not backported to stable and wait for the next release.",
+    "file": "music_assistant/providers/siriusxm/provider.py",
+    "line": 157
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The legacy-id handling lives in the provider and runs on every load instead of as a one-off core migration step. This is a preference, so it stays minor.",
+    "file": "music_assistant/providers/siriusxm/provider.py",
+    "line": 157
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new players step in the AirPlay Receiver setup flow, and the matching step in the Spotify Connect setup flow, is a new feature, not a fix for a bug in stable. The standard keeps the stable backport path for bugfixes.",
+    "file": "music_assistant/providers/airplay_receiver/setup_flow.py",
+    "line": 23
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The per-album fetch was already there. It is capped at 5 albums (maxResults:5), goes through the throttler and is cached for a week, so the request count does not grow with the catalogue. The PR only changes which albums are eligible.",
+    "file": "music_assistant/providers/musicme/provider.py",
+    "line": 354
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Rereading self._token after the status request can, in a rare race, replace a token that was just refreshed. The only cost is one extra successful login; nothing breaks.",
+    "file": "music_assistant/providers/teddycloud/provider.py",
+    "line": 380
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The loop only goes over one provider's library radios, which is a few hundred at most, and each item only extends a list. That will not hold the event loop for a noticeable time.",
+    "file": "music_assistant/providers/siriusxm/provider.py",
+    "line": 594
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method's docstring explains internals over many lines. It is a style point only.",
+    "file": "music_assistant/providers/raumfeld/provider.py",
+    "line": 1278
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @github-actions[bot]! The backported fixes are consistent and come with tests. Two commits fall outside our stable backport rules and need a maintainer's decision.\n\n**Requested changes**\n\n1. [PROBLEM] The SiriusXM update changes saved radio stations on startup, which goes against our rule for data migrations on stable (see the comment on `siriusxm/provider.py`).\n2. [PROBLEM] Choosing players during AirPlay Receiver and Spotify Connect setup is a new feature, not a bug fix for stable (see the comment on `airplay_receiver/setup_flow.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/siriusxm/provider.py",
+    "line": 157,
+    "body": "[PROBLEM] When SiriusXM starts, the migration at line 585 can change or remove links between saved stations and SiriusXM channels, or mark them as unavailable. We [don't backport data migrations to stable](https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110), so please leave this migration out of 2.11.1 and save it for the next release.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/airplay_receiver/setup_flow.py",
+    "line": 23,
+    "body": "[PROBLEM] Users adding AirPlay Receiver or Spotify Connect now get an extra step asking which players to use. That's a new feature, and [stable backports are for bug fixes](https://github.com/music-assistant/server/pull/4167#issuecomment-4754729283). Please leave this step and its counterpart in `spotify_connect/setup_flow.py` at line 80 for the next minor release.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos, AirPlay, LinkPlay, Bluesound, DLNA or Squeezelite speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The stable backport brings in a SiriusXM data migration and a new setup-flow feature, which go against the backport rules. The many player changes still need a test on real speakers."
+ },
+ "request_id": "server-9059-push-52f0ae9dc6ed",
+ "seconds": 148.50027762900004,
+ "credits": 78.0628
+}
