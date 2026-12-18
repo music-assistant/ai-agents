@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "eac1b2ca6b6851d22cf8145bf754f30b6147a34d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 205,
+   "explanation": "On an EQ-bars-only server, enabling the dashboard visualizer switch still renders nothing unless the casting user's separate global EQ bars preference is also true. The dashboard switch should activate the available visualizer independently of the fullscreen preference, as it does for MilkDrop."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 144,
+   "explanation": "Enabling a visualizer persists the two complementary switches in separate requests, so a failed request can leave both enabled or both disabled. Use the existing setUserPreferences helper to update both keys atomically, including from the settings pages."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 219,
+   "explanation": "When only EQ bars is installed and disabled, activeVisualizerType still resolves to MilkDrop. For an expert-mode user whose MilkDrop preference defaults to true, the party dashboard consequently shows a filled toggle even though no visualizer is running."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useInterfaceSettings.ts",
+   "line": 280,
+   "explanation": "The newly exposed dashboard switches still use settings.visualizer_enabled.label, which translates to \u201cMilkDrop visualizer\u201d even when only EQ bars is installed. Use a provider-neutral label for these shared switches."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 102,
+   "explanation": "The button now toggles EQ bars as well, but its accessible label still says \u201cToggle the MilkDrop visualizer\u201d. Use a generic or active-provider-specific translation so screen reader users know what the button controls."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+   "line": 141,
+   "explanation": "Covering a dashboard with fullscreen skips drawing but leaves the dashboard's WebSocket, clock synchronization and animation callbacks running alongside the fullscreen renderer. Suspend the covered renderer and its relay, then reconnect when uncovered, to avoid maintaining two spectrum streams for the same player."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+   "line": 146,
+   "explanation": "The tick schedules another animation callback before completing the wind-down. If playback resumes before that callback fires, start() schedules a second callback and both keep rescheduling indefinitely, doubling rendering work; cancel the pending callback when stopping the loop."
+  },
+  {
+   "severity": "problem",
+   "file": "src/plugins/eqbars-relay.ts",
+   "line": 258,
+   "explanation": "stream/end clears the scheduler but leaves the relay in streaming state with its old stream metadata. The canvas therefore keeps its dark scrim after the stream ends while the player remains playing; clear the metadata and transition to waiting."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+   "line": 113,
+   "explanation": "Dividing the peak fall rate by 60 assumes a fixed refresh rate. Peaks fall twice as fast on a 120 Hz display and half as fast at 30 Hz; use elapsed animation time instead."
+  }
+ ],
+ "request_id": "frontend-3685-push-eac1b2ca6b68",
+ "seconds": 42.78571818799999,
+ "credits": 56.16168
+}
