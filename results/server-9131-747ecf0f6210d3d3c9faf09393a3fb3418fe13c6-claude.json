@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "747ecf0f6210d3d3c9faf09393a3fb3418fe13c6",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new WebserverController.register_dynamic_route keeps the old positional signature (path, handler, method='*') and adds only a keyword-only webrtc_channel. Without that keyword it hands the call straight to Webserver.register_dynamic_route, so every existing mass.webserver caller works as before: apple_music, alexa, metadata, live_announcements and models/setup_flow.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 629
+  },
+  {
+   "fact": "unregister_dynamic_route still calls the underlying Webserver.unregister_dynamic_route with the same arguments. Its only new step is dropping a matching channel name, so metadata's unregister of /imageproxy/* behaves as before.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 657
+  },
+  {
+   "fact": "The gateway checks the fixed labels first and reaches the new ws: branch only after them. Before this change a ws: label opened first became the API channel; that label didn't exist then, so no existing client sends it.",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 855
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Existing callers keep the old route API, ws: channels are bridged only after the session's API channel signs in, and API_SCHEMA_VERSION goes from 133 to 134 for the new label, as the webserver README requires.",
+ "request_id": "server-9131-issue-7838651569",
+ "seconds": 41.55933413599999,
+ "credits": 32.601
+}
