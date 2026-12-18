@@ -705,6 +705,9 @@ def test_judge_prompt_asks_for_the_placement_placement_errors_checks():
 def test_judge_prompt_has_a_facts_mode_for_the_writer():
     doc = prompt()
     assert "writer.txt" in doc and "plain facts" in doc
+    # The files list names it, as it does every file that is only sometimes there
+    files = doc.split("## The files", 1)[1].split("\n## ", 1)[0]
+    assert "- `writer.txt`: present only when" in files
 
 
 def test_writer_prompt_names_its_keys_and_files():
