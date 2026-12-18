@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5933c0ad9d32144f6b3e1f6179c068201a520766",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only adds a version check to `_due_for_update`, which `_ensure_fresh_locked` uses only when the build hasn't expired and consent was given. An outdated build is replaced only when the CDN etag differs, and a failed check keeps the current build. So the `ensure_fresh` callers in the spotify provider and the spotify_connect backend and provider keep their old behavior for 2.x builds.",
+   "file": "music_assistant/providers/spotify_connect/soloist/runtime.py",
+   "line": 473
+  },
+  {
+   "fact": "`metadata.version` comes only from `_VERSION_TOKEN_RE`, which captures dot-separated digits. So `int()` in `_below_min_version` can't raise on stored versions, and a missing version (None) leaves the age-based path unchanged.",
+   "file": "music_assistant/providers/spotify_connect/soloist/runtime.py",
+   "line": 140
+  }
+ ],
+ "unread": [],
+ "summary": "Builds older than Soloist 2.0 now get updated at the next start whatever their age. Failed checks keep the working build, and the tests cover the new path. I found no issues.",
+ "request_id": "server-9134-issue-7836941410",
+ "seconds": 52.73359112699998,
+ "credits": 27.23314
+}
