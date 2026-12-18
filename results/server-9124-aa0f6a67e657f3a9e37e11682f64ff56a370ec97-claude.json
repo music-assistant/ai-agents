@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "aa0f6a67e657f3a9e37e11682f64ff56a370ec97",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 1735,
+   "explanation": "`_get_categories` caches its result for 7 days with `cache_checksum=\"global_session_v1\"` and `allow_expired_cache=True`. Category lists cached before this update have no image, so after upgrading, the Genres & Moods row and Browse can show cards without artwork until the cache refreshes.",
+   "fix": "Change the checksum on `_get_categories` (for example to `global_session_v2`) so the cached lists without images are thrown away."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only change to shared provider code adds an `image` to the folders `_get_categories` returns. Its other caller, the `browse` categories path, passes those folders on unchanged, so the only effect there is that Browse now shows artwork too.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 515
+  },
+  {
+   "fact": "No schema numbers changed and none needed to. The PR adds no API command and no database migration, and both DB_SCHEMA_VERSION constants are the same in base and merged.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 616
+  }
+ ],
+ "unread": [],
+ "summary": "This cleanly reuses the cached Browse helpers and keeps both new rows off by default. The only point is minor: category lists cached before the update have no artwork until the 7-day cache refreshes.",
+ "request_id": "server-9124-push-aa0f6a67e657",
+ "seconds": 44.78867990600001,
+ "credits": 27.5105
+}
