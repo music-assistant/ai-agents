@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "65f2febc9219a3663fcab38050f08ebfca8979e5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/constants.py",
+   "line": 74,
+   "explanation": "The base branch already has API_SCHEMA_VERSION at 134, so this PR moves it to 135. A maintainer asked for only one bump per release window (2.11.0 shipped 133, so 134 is the number for this window), and the author agreed to keep this PR at 134.",
+   "fix": "Keep API_SCHEMA_VERSION at 134, the base branch's value. Clients can check for PLAYER_DSP_APPLIED with 134, since it ships in the same release."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 27,
+   "explanation": "The Sendspin provider imports the private `_HANDOVER_LAND_TIMEOUT_SECONDS` from `helpers/filter_handover.py`. That ties the provider to an internal of the helper.",
+   "fix": "Make the constant public (no leading underscore), or give the provider its own timeout constant."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "hand_over_dsp now returns float|None instead of bool. Its only caller checks the result with `is not None`, so a stream that took the change still counts as taken.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 183
+  },
+  {
+   "fact": "on_player_dsp_change now returns a future. The group-change caller only wraps it in create_task and never used the return value, so it keeps its old behavior.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 329
+  },
+  {
+   "fact": "Only two places register a live DSP handler, the core stage and the Sendspin session. Both now return LiveDspAnswer, and both are the only callers of FilterHandover.hand_over.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1921
+  },
+  {
+   "fact": "_player_encode now paces a live item stream only when queue_item_id is set. The only caller that passes stage_pacing always passes queue_item_id too, so pacing is unchanged.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1763
+  },
+  {
+   "fact": "Deleting a player now removes its DSP config through remove_player_dsp_config, which still removes the same CONF_PLAYER_DSP key as before.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 128
+  }
+ ],
+ "unread": [],
+ "summary": "The PLAYER_DSP_APPLIED flow is well structured and well tested, and every caller of the changed APIs was updated. The schema bump to 135 goes against the maintainer's one-bump-per-release-window decision and should stay at 134.",
+ "request_id": "server-8354-issue-7843910249",
+ "seconds": 389.98808023999993,
+ "credits": 162.4862
+}
