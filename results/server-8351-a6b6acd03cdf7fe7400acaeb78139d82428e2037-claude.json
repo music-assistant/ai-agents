@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a6b6acd03cdf7fe7400acaeb78139d82428e2037",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The two DSP save paths still await on_player_dsp_change after the new config is stored. The stream that the restart starts therefore reads the saved config. A failed stop-and-play of a player without a queue is now logged and no longer raised into the save, so the save still sends its update event.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 314
+  },
+  {
+   "fact": "Group changes call on_player_dsp_change with after_group_change=True. That skips the new settle wait and does not set the restart time, so restarts after a group change work as before.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 295
+  },
+  {
+   "fact": "The PR made _resolve_player_dsp_config_id public as resolve_player_dsp_config_id. It returns the same value, and no caller of the old private name is left in repo/.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1030
+  },
+  {
+   "fact": "get_player_output_plan only adds a record of when a DSP config was read. Its arguments, the filters it builds and its return value are unchanged for every provider that calls it.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1386
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. DSP changes during a restart now wait and lead to at most one more restart, a restart no longer starts a stopped player, and both points from the earlier review stay fixed. No schema numbers change, and none needs to.",
+ "request_id": "server-8351-issue-7843908755",
+ "seconds": 160.44593390100002,
+ "credits": 70.87078
+}
