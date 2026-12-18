@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0996e401fee76576c3621a6b6ff9eee3bf85fa37",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 319,
+   "explanation": "The new private methods `_preset_config` and `_prepare_loudness` have multi-line docstrings with parameter lists. The team guidelines ask for a one-line docstring on private methods.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Live DSP handlers now receive a second `heard_late` argument. The only two places that register one were updated to accept it: the stage stream in audio.py and the Sendspin session here.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1925
+  },
+  {
+   "fact": "The stage now calls `get_output_plan(publish=False)`. Both stage callers pass a partial of `get_player_output_plan`, which takes `publish`. The other caller is in live_sources.py at line 501.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3300
+  },
+  {
+   "fact": "`heard_late` on `hand_over_dsp` is keyword-only and defaults to False. The existing DSP save path calls it without the keyword, so a save behaves as before.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 180
+  },
+  {
+   "fact": "`_create_member_ffmpeg` now takes a `_PipelineConfig`. Both of its callers pass the pipeline config. The other caller is at line 2240.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 993
+  },
+  {
+   "fact": "The bit-perfect check only gains an extra condition for `loudness_bass_db`. An output without loudness reports the same result as before.",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 869
+  }
+ ],
+ "unread": [],
+ "summary": "Full review: I read all of pr.diff and found only one minor docstring-style point. Every changed shared interface was checked against all of its callers and they were all updated; neither DB_SCHEMA_VERSION changed and no migration step was added.",
+ "request_id": "server-8355-issue-7838648288",
+ "seconds": 366.663353095,
+ "credits": 154.85882
+}
