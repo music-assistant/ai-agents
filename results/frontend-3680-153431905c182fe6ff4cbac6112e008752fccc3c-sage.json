@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "153431905c182fe6ff4cbac6112e008752fccc3c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue",
+   "line": 30,
+   "explanation": "`listening_seconds` is optional on `StatisticsTopItemResult`, and `?? 0` turns a missing value into a confident \"0 min\" beside the number one artist and on each ranked row (line 38). That hides a broken server contract instead of guarding against it; the time should be left out when absent, as `StatisticsTopArtistCard` already does.",
+   "principle": "MUST guard UI actions against disconnected/empty/missing state and never add a silent fallback default that masks a broken server wire-contract.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/useSeasonalWrap.ts",
+   "line": 34,
+   "explanation": "`wrapArtworkUrl` is a stateless pure function that the new slides and `SeasonalWrapArtwork` import from a composable module. It has no colocated test.",
+   "principle": "Put pure functions in src/helpers/, one file per concern, each with a colocated test; ship Vitest unit tests with new composables/helpers.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  }
+ ],
+ "request_id": "frontend-3680-push-153431905c18",
+ "seconds": 126.681989854,
+ "credits": 69.20066
+}
