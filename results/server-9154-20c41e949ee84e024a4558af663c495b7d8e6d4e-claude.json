@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "20c41e949ee84e024a4558af663c495b7d8e6d4e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The gateway's `live_announcement` handler was its only user of the streams import and of `CHANNEL_LIVE_ANNOUNCEMENT`. The label now goes to the registered-route lookup, which the remote access manager wires to the webserver, so `live_announcement` channels still reach `/live_announcement`.",
+   "file": "music_assistant/controllers/webserver/remote_access/__init__.py",
+   "line": 248
+  },
+  {
+   "fact": "The `live_announcement` route now passes `webrtc_channel=\"live_announcement\"` and sets up and closes through the callback it gets back. A reload therefore removes the channel name before setting it up again, so the duplicate-name RuntimeError is never raised.",
+   "file": "music_assistant/controllers/streams/live_announcements.py",
+   "line": 192
+  },
+  {
+   "fact": "The only change in behavior is the new sign-in check in `get_webrtc_channel_route`. A deployed frontend opens `live_announcement` when the user starts speaking, which is after its API channel has signed in, so these clients keep working.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 671
+  }
+ ],
+ "unread": [],
+ "summary": "I found no problems. Live announcements now register their own remote access channel. The fixed `live_announcement` label still works for deployed frontends, now with a sign-in check and a limit of one such channel per session. The README and tests cover the change, and no schema number needs a bump.",
+ "request_id": "server-9154-issue-7849721143",
+ "seconds": 80.917393444,
+ "credits": 41.47766
+}
