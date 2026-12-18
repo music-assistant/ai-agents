@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5044296c5764fed870d4fa3b7637ff2d0c53d842",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 232,
+   "explanation": "The new private helpers `_running_play`, `_seek_running_play` and `_follow_running_play`, and `_play_start` and `_kept_hls_stream` in the streams controller, have multi-line docstrings with parameter lists. Some of these docstrings also explain internals, which the team's guidelines advise against for private methods.",
+   "fix": "Shorten these to one-line docstrings and move the explanation of the logic into inline comments where it is needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`KeptStreams.get` gains only a keyword-only `any_start` that defaults to False, and its exact-match step moved into `get_exact` unchanged. Every existing caller gets the same result as before.",
+   "file": "music_assistant/controllers/streams/kept_streams.py",
+   "line": 60
+  },
+  {
+   "fact": "When `declared_frames` gets no `start_position`, it still uses `streamdetails.seek_position`, so the delivery caller that leaves it out keeps the old length.",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 454
+  },
+  {
+   "fact": "`_part_audio_input` now reads `stream.start_position`. Both places that build a file or HLS stream pass `key.start_position`, which equals the old `streamdetails.seek_position` unless the queue keeps the start of a running play.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3255
+  },
+  {
+   "fact": "`current_play_start` returns `streamdetails.seek_position` whenever no running play is kept for the current item and session. Seeks in the file, the shown position, the Sonos resume and the Sendspin timeline therefore behave as before outside the repeat-one case.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 137
+  },
+  {
+   "fact": "In flow mode, the position comes from each play log entry's own `seek_position`, which is set when the entry is created. The moved start of the stream details therefore doesn't affect it.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2912
+  }
+ ],
+ "unread": [],
+ "summary": "Each earlier point is fixed, waived by the maintainer, or answered in the latest commit. Sendspin's timeline now uses `current_play_start()`. The schema numbers are unchanged and the PR doesn't need a bump. Only one minor docstring-style point remains.",
+ "request_id": "server-9118-issue-7827354088",
+ "seconds": 93.697138193,
+ "credits": 61.99116
+}
