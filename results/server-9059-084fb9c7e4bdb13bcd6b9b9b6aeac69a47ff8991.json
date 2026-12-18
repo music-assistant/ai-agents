@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "084fb9c7e4bdb13bcd6b9b9b6aeac69a47ff8991",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 380,
+   "explanation": "Concurrent session checks can both observe an expired token, but the second passes the newly refreshed token to `_login` as stale, triggering another login. Capture the token before the status request and pass that same value to `_login` so the lock can suppress redundant sign-ins."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 149,
+   "explanation": "The login cooldown is reset whenever the provider is initialized, so repeated setup attempts or reloads bypass the ten-minute delay after rejected credentials or a 429. Preserve the cooldown across instances for the same server and account."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/siriusxm/provider.py",
+   "line": 593,
+   "explanation": "The migration consumes the entire library listing without yielding per radio; the iterator itself only awaits between batches of 500. Add `await asyncio.sleep(0)` inside the loop to meet the project's event-loop requirement."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/raumfeld/provider.py",
+   "line": 1278,
+   "explanation": "The new private method's lengthy docstring explains the matching algorithm and device behavior rather than its contract. Keep a one-line summary and move the architectural explanation to the provider README."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/linkplay_player.py",
+   "line": 339,
+   "explanation": "The expanded private-method docstring repeats the locking rationale already documented beside `_volume_lock`. Keep the original one-line summary."
+  }
+ ],
+ "request_id": "server-9059-push-084fb9c7e4bd",
+ "seconds": 30.517986275999988,
+ "credits": 142.33308
+}
