@@ -26,8 +26,8 @@
   "request_id": "support-7525-reply-7836429555",
   "issue": 7525,
   "attempt": 1,
-  "time": "2026-12-18T09:48:52Z",
-  "outcome": "posting",
+  "time": "2026-12-18T09:48:57Z",
+  "outcome": "held",
   "verdict": "NEEDS_DECISION",
   "posted": [],
   "labels": {
@@ -35,6 +35,9 @@
    "removed": []
   },
   "summary": "Reporter's tests (FLAC, MP3, continuous stream) and their description of the logs point at the NP30 re-requesting byte ranges of the live Spotify Connect stream; sent to a maintainer, and asked the other commenter to open their own issue",
-  "credits": 85.25142
+  "credits": 85.25142,
+  "draft": "Thanks for the extra testing and the three logs, @kvandt. You tried two live-source quality settings (FLAC and MP3) and the continuous stream method. FLAC didn't play at all, while MP3 and the continuous stream played for a few seconds and then showed \"Stopped\". You describe the same pattern every time: the NP30 asks for the live stream in byte ranges, a new stream starts for each request, and then the NP30 stops. A live source like Spotify Connect has no fixed length. In the current code, each new request for it takes over the stream that was already running, so a renderer that keeps asking for ranges could cut itself off. You're also right that there's no setting left to change this: 2.11.0 removed the fixed content length setting (music-assistant/server#8211). A maintainer will look at how live streams should answer a renderer like the NP30.\n\n@silvavelosa, the 16-bit output on your Hegel H190 sounds like a different problem. Could you open a separate issue for it and attach a log?",
+  "first_reply": "Thanks for testing all three quality settings and attaching a log for each, @kvandt. That's what we needed. The pattern you describe is the same in all three: the NP30 asks for the live stream in byte ranges, a new stream starts for each request, and playback stops after a few seconds. A live source like Spotify Connect has no fixed length, and in the current code each new request for it takes over the stream that was already running. A renderer that keeps re-requesting ranges could end up cutting itself off this way. You're also right that there's no setting to change this anymore: 2.11.0 removed the fixed content length setting (music-assistant/server#8211). A maintainer will look at how live streams should answer a renderer like the NP30.\n\n@silvavelosa, the 16-bit output on your Hegel H190 sounds like a different problem. Could you open a separate issue for it and attach a log?",
+  "check_reason": "The release evidence doesn't match the installed build or named upgrade. Remove the unsupported step or qualify it with a verified release."
  }
 ]
