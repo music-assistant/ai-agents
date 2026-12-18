@@ -6,22 +6,22 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
+     "B1",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method _move_queue_djs_to_queue_ids has a multi-paragraph docstring with a :param: list, while the team guidelines want one-line docstrings for private methods. It is style only.",
+    "reason": "The private method `_move_queue_djs_to_queue_ids` has a docstring longer than one line, with a `:param:` list. The guidelines flag that as a minor style point.",
     "file": "music_assistant/providers/ai_radio/queue_dj.py",
-    "line": 255
+    "line": 254
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_store_queue_djs and _stored_queue_djs are written twice, with different signatures, in two ai_radio test files. This is test-only duplication.",
+    "reason": "Both test files define `_store_queue_djs` and `_stored_queue_djs`, with different arguments (tmp_path vs. a harness). Sharing them would be nice but isn't needed.",
     "file": "tests/providers/ai_radio/test_queue_dj_player_lifecycle.py",
     "line": 234
    }
@@ -30,30 +30,36 @@
    {
     "requirement": "Server: random queue ids inside, the link to the player is stored",
     "status": "not-applicable",
-    "evidence": "Already ticked on backlog#668 and done outside this PR."
+    "evidence": "Already done elsewhere (ticked in backlog#668); this PR covers only the provider side."
    },
    {
     "requirement": "Server: a saved queue and its settings move once to the queue's own id",
     "status": "not-applicable",
-    "evidence": "Already ticked on backlog#668. This PR adds the same one-time move for stored AI Radio DJs at music_assistant/providers/ai_radio/queue_dj.py:254."
+    "evidence": "Already done elsewhere (ticked in backlog#668)."
    },
    {
-    "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for (the part for Plex Connect, Snapcast and AI Radio)",
+    "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for (the part this PR covers: Plex Connect, Snapcast and AI Radio)",
     "status": "met",
-    "evidence": "music_assistant/providers/snapcast/socket_server.py:191 maps the queue id to its player. music_assistant/providers/ai_radio/queue_dj.py:88 and :106 name each queue by its player. Plex Connect follows the queue through its player (music_assistant/providers/plex_connect/queue_sync.py:462). Covered by tests/providers/snapcast/test_socket_server.py and tests/providers/plex_connect/test_mass_events.py."
-   },
-   {
-    "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for (other parts)",
-    "status": "not-applicable",
-    "evidence": "The PR says it is only part of backlog#668."
+    "evidence": "music_assistant/providers/snapcast/socket_server.py:193, music_assistant/providers/ai_radio/queue_dj.py:108, music_assistant/providers/plex_connect/queue_sync.py:480"
    },
    {
     "requirement": "Server: a test that no internal id leaves the server",
     "status": "not-applicable",
-    "evidence": "Already ticked on backlog#668."
+    "evidence": "Already done elsewhere (ticked in backlog#668)."
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Check the Snapcast control script on a real Snapcast setup.",
+    "raised_by": [
+     "pullreview-6401600851"
+    ],
+    "settled_by": [
+     "issue-7825933118"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": [
@@ -62,23 +68,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR lets Plex Connect, Snapcast and AI Radio work with queues that have an id of their own. Plex Connect follows the queue through its player. Commands from the Snapcast control script now reach the player of the queue they control. AI Radio moves a DJ stored under a player's id to the queue's own id, and names each queue by its player in the DJ status. Nothing changes while the two ids are still the same. New tests cover these paths, and the Snapcast control script was checked on a real Snapcast setup.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR lets Plex Connect, Snapcast and AI Radio work with queues that have an id of their own. Plex Connect follows the queue through its player. Commands from the Snapcast control script reach the player of the queue they control. AI Radio moves a DJ stored under a player's id to the queue's own id, and names each queue by its player in the DJ status. Nothing changes while the two ids are still the same. New tests cover these paths, and the control script was checked on a real Snapcast setup.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Snapcast client",
+   "device": "Snapcast server with a snapclient",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of backlog#668: Plex Connect, Snapcast and AI Radio accept a queue's own id and still show the queue by its player's id outside the server.",
+    "covers": "Part of backlog#668: Plex Connect, Snapcast and AI Radio accept a queue's player id and follow queues that have an id of their own.",
     "draft": null
    }
   },
-  "summary": "There are only two minor style points (a long private docstring and duplicated test helpers). The PR's part of backlog#668 is met, and a maintainer confirmed the Snapcast change on a real setup."
+  "summary": "Only minor style points; the covered part of backlog#668 is met and the Snapcast change was checked on a real setup."
  },
- "request_id": "server-9100-issue-7825933924",
- "seconds": 45.38835047399999,
- "credits": 27.44698
+ "request_id": "server-9100-refresh-998e7f2c4336-2612180038",
+ "seconds": 47.104448519,
+ "credits": 29.55352
 }
