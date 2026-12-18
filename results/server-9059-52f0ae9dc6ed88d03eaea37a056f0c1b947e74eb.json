@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "52f0ae9dc6ed88d03eaea37a056f0c1b947e74eb",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/musicme/provider.py",
+   "line": 359,
+   "explanation": "The new library-account eligibility check expands the existing per-album request fan-out to library-only releases. Fetching each album separately to synthesize artist top tracks violates the repository's music-service usage policy and bypasses the cached get_album_tracks method; use a dedicated endpoint or stop advertising ARTIST_TOPTRACKS."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 380,
+   "explanation": "The status request checks one token but passes the current token to _login after awaiting the response. If another request refreshed the session meanwhile, this defeats the stale-token guard and unnecessarily replaces the fresh session; capture the token before the request and pass that same value to _login."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/siriusxm/provider.py",
+   "line": 594,
+   "explanation": "The migration consumes the entire library radio listing without a suspending await per item. The underlying iterator yields up to 500 cached rows consecutively, so add await asyncio.sleep(0) inside the loop as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/raumfeld/provider.py",
+   "line": 1278,
+   "explanation": "The new private method's lengthy docstring explains implementation details and includes a parameter list. Keep the docstring to one line and move the renderer identity and replacement rationale into concise inline comments."
+  }
+ ],
+ "request_id": "server-9059-push-52f0ae9dc6ed",
+ "seconds": 31.911572260000014,
+ "credits": 136.2106
+}
