@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "66375ffb87693fd4357ad66e5d20a5b44d2ef0ec",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The rows the callers see don't change. Before the PR, an empty `instances` list made the LEFT JOIN on `IN ()` match nothing, so `provider_instance` was always NULL. Now the query selects NULL directly. Either way `source_states` stays empty and library items still get their state from `library_states`. So all five callers (playlists, listing_cache, smart_playlist, builtin) get the same results.",
+   "file": "music_assistant/controllers/music/favorites.py",
+   "line": 388
+  },
+  {
+   "fact": "Binding the now-unused empty `instances` list is harmless. `query_params` expands an empty list to no sub-parameters, and its pattern finds no `:instances` in the SQL to replace.",
+   "file": "music_assistant/helpers/database.py",
+   "line": 146
+  }
+ ],
+ "unread": [],
+ "summary": "The PR skips the provider-mapping join when the list holds only library items. The results are the same as before and the new test checks that no mapping scan happens; no issues found. The PR changes no schema constants and adds no migration, so no bump is needed.",
+ "request_id": "server-9139-issue-7839129170",
+ "seconds": 38.499541367000006,
+ "credits": 18.13944
+}
