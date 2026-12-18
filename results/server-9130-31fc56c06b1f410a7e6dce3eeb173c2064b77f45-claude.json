@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "31fc56c06b1f410a7e6dce3eeb173c2064b77f45",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No other code in repo/ (providers included) uses torch.ao, quantize_dynamic, qint8, fbgemm or qnnpack, so removing the dynamic quantization and engine selection from Smart Fades affects nothing else.",
+   "file": "music_assistant/providers/smart_fades/provider.py",
+   "line": 218
+  },
+  {
+   "fact": "is_arm() is still used by the audio analysis controller, so dropping its import from the Smart Fades provider leaves the helper in use.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 466
+  },
+  {
+   "fact": "The probe keeps the AVX2 check and its exit-code contract (PROBE_CAPABLE/PROBE_NO_AVX2). It now runs FP32 Linear and SDPA, which match the kernels the model runs without quantization.",
+   "file": "music_assistant/helpers/_ml_inference_probe.py",
+   "line": 23
+  }
+ ],
+ "unread": [],
+ "summary": "A clean change that removes dynamic qint8 quantization from Smart Fades and its CPU probe. Nothing else relies on the removed code, and the tests and README match the new behavior.",
+ "request_id": "server-9130-issue-7836132551",
+ "seconds": 31.690780727000018,
+ "credits": 18.81382
+}
