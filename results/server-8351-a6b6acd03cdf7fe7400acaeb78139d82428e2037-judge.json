@@ -1,10 +1,144 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "a6b6acd03cdf7fe7400acaeb78139d82428e2037",
- "error": "timeout",
- "answer": null,
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The queue resume only checks that the player reports playing. A queue stop that held the lock first sets `halted_by_command` straight away, but many devices report idle later, so the resume can still restart a queue the user just stopped. The PR's own description promises this can't happen. The race needs a stop during the short lock wait and it doesn't make things worse than before the PR, so it is a problem rather than critical.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 347
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The retry budget does count from the change rather than the restart. But a queue session that starts meanwhile records its DSP read, and `dsp_read_since` then skips the restart, so unrelated playback is only affected in a rare edge case.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 313
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Paths without a matching queue session never record a read, so they always get the follow-up restart. That is still at most one extra restart, as the README says, and no worse than before the PR.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1388
+   },
+   {
+    "ids": [
+     "A4",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method's docstring spans several lines and lists its parameters, which the team's style guidance asks to avoid.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 301
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The follow-up also has to recheck `dsp_read_since` and the halted flag, and the timer with a task_id lets a later save replace the pending check. A wait on player state alone doesn't cover that, and a 3-second check is cheap.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 320
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A plain debounce would delay every DSP change and couldn't tell whether the restarted stream already read the newest config, which the PR is built to do. That makes this a design preference, not a defect.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1386
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Only the players controller calls `get_player_dsp_config_id`, and it resolves players and protocols. It could live next to its caller.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 83
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A second DSP save during a slow restart of a player without a queue can cancel that restart between stop and play; run it in a task of its own.",
+    "raised_by": [
+     "issue-7801574500"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "`get_player_dsp_config_id` must follow a sync group to its leader as the stream path does.",
+    "raised_by": [
+     "pullreview-6409597864",
+     "review-4976710725"
+    ],
+    "settled_by": [
+     "review-4977775302",
+     "review-4977815880"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Update the players README for the new locking of the restart without a queue and the deferred single follow-up.",
+    "raised_by": [
+     "pullreview-6409597864"
+    ],
+    "settled_by": [
+     "pullreview-6411071213"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This holds back DSP saves made while playback is still restarting for an earlier save. It follows up with at most one more restart, and only when the restarted stream missed the newest config. A restart also no longer starts a player that was stopped while the restart waited. The design is well documented in the README and covered by tests. One race still lets a stopped queue start again.\n\n**Requested changes**\n\n1. [PROBLEM] `_resume_queue_after_dsp_change` (`music_assistant/controllers/players/config_changes.py:347`) only checks that the player reports `PLAYING`. When a stop or pause held the lock first, the command can return before the device reports its new state. The resume then restarts a queue the user just halted, which this PR says it prevents. Also skip the resume when the queue's `halted_by_command` is set, as `_halted_by_command` already does elsewhere in this file.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 347,
+    "body": "[PROBLEM] A stop or pause that held the lock can return before the device reports idle or paused, so this check still passes and the resume restarts a queue the user just halted. Also return here when the queue's `halted_by_command` is set, for example with `queue_data_or_none(queue_id)`, the way `_halted_by_command` checks it.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "network speaker playing with DSP enabled",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the DSP resume can still restart a queue that a stop or pause just halted. The other findings are minor."
+ },
  "request_id": "server-8351-issue-7843908755",
- "seconds": 300.088546467,
- "credits": null
+ "seconds": 292.099519002,
+ "credits": 111.1645
 }
