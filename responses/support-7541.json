@@ -3,15 +3,20 @@
   "request_id": "support-7541-new-f340653a5cd5",
   "issue": 7541,
   "attempt": 1,
-  "time": "2026-12-18T18:13:32Z",
-  "outcome": "posting",
+  "time": "2026-12-18T18:13:37Z",
+  "outcome": "held",
   "verdict": "LIKELY_CAUSE",
   "posted": [],
   "labels": {
-   "added": [],
+   "added": [
+    "needs-attention"
+   ],
    "removed": []
   },
   "summary": "OIDC HA users' Ingress auto sign-in fails. A missing username is the likely cause but isn't proven. Asked for the add-on log lines after a failed attempt to see which check fails.",
-  "credits": 77.83022
+  "credits": 77.83022,
+  "draft": "Thanks for the clear reproduction steps, @Shioku1337. A missing Home Assistant username could explain why the sidebar sign-in fails. For a sidebar (Ingress) sign-in, Music Assistant needs Home Assistant to send both a user ID and a username. If the account isn't linked to a Music Assistant user yet, Home Assistant also has to confirm a username for it. Your log doesn't show which of these checks failed, so we can't confirm the cause yet.\n\nTo narrow it down:\n\n1. Sign in to Home Assistant with your OIDC account and click Music Assistant in the sidebar.\n2. Right after the failed sign-in, open the Music Assistant add-on's log in Home Assistant.\n3. Check for a warning about a refused Home Assistant Ingress sign-in, and paste those lines here.\n\nIf that warning appears, Home Assistant sent a username but couldn't confirm one for this account. If there's no warning at all, Home Assistant probably didn't send a username. #7165 describes a similar problem with LDAP and command_line accounts. Until then, you can keep using your separate Music Assistant login.",
+  "first_reply": "Thanks for the clear report and the reproduction steps, @Shioku1337. You've read the code correctly. On 2.11.0, the sidebar (Ingress) sign-in needs Home Assistant to send both a user ID and a username. If the account isn't linked to a Music Assistant user yet, Home Assistant also has to confirm a username for it. An account created through the OIDC integration has no local Home Assistant username, so the automatic sign-in is refused and you fall back to a separate Music Assistant account.\n\nThe username check is deliberate. 2.11.0 includes \"Guard the Home Assistant username auto-link\" (music-assistant/server#7871), which tightened how Home Assistant accounts get matched to Music Assistant users. Signing in with only the user ID would change that safeguard, so a maintainer will decide how to support accounts without a username. #7165 described the same limitation for LDAP and command_line accounts. Until then, signing in with your Music Assistant account is the way to go.",
+  "check_reason": "The revision correctly hedges the suspected cause, but it still says a refused Ingress sign-in warning proves Home Assistant couldn't confirm a username. auth_middleware.py also emits that warning for disabled Music Assistant accounts, so the proposed interpretation could mislead the reporter."
  }
 ]
