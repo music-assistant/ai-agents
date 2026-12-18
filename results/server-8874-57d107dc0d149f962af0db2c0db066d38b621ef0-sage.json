@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "57d107dc0d149f962af0db2c0db066d38b621ef0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 939,
+   "explanation": "`search_library_items` is too complex for the problem in the linked issue (\"21\" vs \"twenty one\", or a name the voice assistant misheard). Besides typo-tolerant matching, it tries every ' - ' split point, retries ambiguous spoken numbers with a second grouping (\"two forty thousand\" becomes \"2 40 1000\"), and adds a related-artist fallback. An album or track search with no hits can now run about ten extra database queries, and global library search runs one such search per media type in parallel. Keep fuzzy matching and simple number normalization, and drop the speculative extra passes.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and maintainable by humans.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 268,
+   "explanation": "`normalize_number_words` has a special `alternate_ambiguous` mode, with matching `number_search_fallback_variants` and a whole extra fallback query pass, only for rare phrases like 'two forty thousand'. Nothing in the linked issue needs this.",
+   "principle": "Prefer the simplest solution that works and avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 295,
+   "explanation": "The combined artist + title search block here, and the same block in tracks.py (line 498), is restructured without changing behaviour. The refactor also deletes the existing '# handle combined artist + title search' comment and adds a stray blank line in tracks.py. This churn is not needed for the feature.",
+   "principle": "Keep pull requests small and single-purpose, and respect existing comments.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3253,
+   "explanation": "`_localized_search_fallback` now drops an `artist_ids` kwarg, but no caller passes `artist_ids`. The line is dead code and unrelated to this feature.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 233,
+   "explanation": "Non-trivial public functions have only one-line docstrings and no `:param:` entries: `fuzzy_search_items` (7 parameters), `fuzzy_search_clause`, and the public `search_library_items` in base.py, which providers now call. Callers can't see what `whole_name_match`, `alternate_number_grouping`, `candidate_filter_parts` or `provider_filter` do.",
+   "principle": "Write Sphinx-style docstrings with `:param:` syntax that tell the caller what to pass.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8874-push-57d107dc0d14",
+ "seconds": 424.284791952,
+ "credits": 167.03318
+}
