@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b84e8e9b903ff1de9e4e7cc7d40660e81db6eabc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 13,
+   "explanation": "When EQ bars is on, `EqBarsCanvas` replaces the blurred album-art layer (`v-else-if`). But `gradientBackgroundStyle` returns `{}` and `useLightChrome` forces white text whenever the track has art. EQ bars only draws thin bars on a transparent canvas, plus a 25% black scrim while streaming, so the Party view shows white text on a bare page background, which is unreadable in light theme and during the pause fade.",
+   "fix": "Keep the album-art layer, or the gradient, under `EqBarsCanvas`. Only MilkDrop paints an opaque backdrop, so only it should replace them."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`visualizerAvailable` now also counts EQ bars. Its only caller outside `useVisualizer` gates the Party toggle button, which now calls `toggleActiveVisualizer` and follows `activeTypeEnabled`, so it no longer drives MilkDrop on an EQ-bars-only server.",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 98
+  },
+  {
+   "fact": "`visualizerActive` is now true for either type. `PlayerFullscreen`'s dark styling still sets its own dark gradient background, so it stays legible over the transparent EQ bars canvas.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 1514
+  },
+  {
+   "fact": "`toggleVisualizerForPlayer` now also clears `eq_bars_enabled` when it turns MilkDrop on. Its only component caller is the MilkDrop menu switch, where that is intended.",
+   "file": "src/layouts/default/PlayerOSD/VisualizerMenuControl.vue",
+   "line": 171
+  },
+  {
+   "fact": "The `visualizer.toggle` string, reworded to a neutral label, is used only by the Party dashboard button.",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 101
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: with EQ bars on, the Party dashboard drops its album-art backdrop and forces white text over a mostly transparent canvas. Whether the core frontend should carry UI for this community plugin still needs a maintainer's decision.",
+ "request_id": "frontend-3685-push-b84e8e9b903f",
+ "seconds": 221.03772578200002,
+ "credits": 118.77294
+}
