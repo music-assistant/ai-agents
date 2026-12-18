@@ -10,9 +10,29 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Needs a member to join during the short window of a handover and the new chain then failing. A chain that can't run also fails for the siblings, which return False and restart the session. The tests treat this as intended behaviour.",
+    "reason": "The empty chain only follows when building the output plan raises, which `_get_output_plan` catches as an unexpected error. No normal-use path is shown to trigger it, and a session start already falls back the same way. Rejecting a missing plan in the handover would still be a cheap safeguard.",
     "file": "music_assistant/providers/sendspin/playback.py",
-    "line": 1155
+    "line": 2367
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The multi-channel section still says a speaker change starts the stream again 'as a DSP change does', while DSP saves now switch live in a short-buffer session. This was already raised on this same head commit and is still open. The section at line 228 is already correct.",
+    "file": "music_assistant/providers/sendspin/README.md",
+    "line": 482
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`_hand_over_dsp`, `_hand_over_member` and `_has_dsp_stage` are private and have multi-line docstrings with parameter lists, which the style guidance asks to keep to one line.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2216
    },
    {
     "ids": [
@@ -20,46 +40,26 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Only happens when get_player_output_plan raises, which isn't normal use. The same empty-chain fallback already applies when a pipeline starts. A config with no id then matches no handler, so the controller restarts on the next save.",
+    "reason": "The join handover only runs when a member joins with an older chain during a DSP save. It only matters if `FilterHandover.hand_over` then also fails. That combination is narrow, and the failure is logged. Acting on the result would still be cleaner.",
     "file": "music_assistant/providers/sendspin/playback.py",
-    "line": 2370
+    "line": 1155
    },
    {
     "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The multi-channel section still says a change starts the stream again 'as a DSP change does', but a session with the short buffer now switches DSP live. The repo standards treat a README the change makes wrong as a problem.",
-    "file": "music_assistant/providers/sendspin/README.md",
-    "line": 482
-   },
-   {
-    "ids": [
-     "A2",
+     "B2",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_has_dsp_stage adds to _live_dsp_ids while reading like a pure check, and it is called from _read_pipeline_config.",
+    "reason": "`_has_dsp_stage` adds to `_live_dsp_ids` as a side effect and is called from `_read_pipeline_config`. It works today because the set is session-scoped and only grows while the buffer is short, but the name hides the write.",
     "file": "music_assistant/providers/sendspin/playback.py",
-    "line": 3244
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The new private methods have multi-line docstrings with parameter lists, which is a minor style point.",
-    "file": "music_assistant/providers/sendspin/playback.py",
-    "line": 2216
+    "line": 3243
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The Sendspin README still says a session always sends 30 s ahead.",
+    "point": "The Sendspin README should say a session no longer always sends 30 s ahead while a member's DSP is live.",
     "raised_by": [
      "issue-7801579242"
     ],
@@ -67,7 +67,7 @@
     "status": "open"
    },
    {
-    "point": "The short buffer limit leaves out the players' output delay.",
+    "point": "The short-buffer limit leaves out the output delay that the scheduled lead includes.",
     "raised_by": [
      "pullreview-6409561041",
      "review-4976679731"
@@ -79,22 +79,36 @@
     "status": "waived"
    },
    {
-    "point": "A member with DSP off gets no filter process, so switching its DSP on restarts the group; give every member one or list it as a limitation.",
+    "point": "A member with DSP off gets no filter process, so switching its DSP on restarts the group. Either give every member one or document it.",
     "raised_by": [
      "pullreview-6411081916",
      "review-4977890569"
     ],
-    "settled_by": [],
-    "status": "addressed"
+    "settled_by": [
+     "review-4979106422",
+     "review-4979152699"
+    ],
+    "status": "waived"
    },
    {
-    "point": "A dead filter process keeps growing the replay history while Sendspin keeps feeding it.",
+    "point": "FilterHandover.write keeps adding to its replay history after the filter process died, so memory grows.",
     "raised_by": [
      "pullreview-6411081916",
      "review-4977890584"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-4979107072",
+     "review-4979153027"
+    ],
     "status": "addressed"
+   },
+   {
+    "point": "The multi-channel section of the Sendspin README still says a speaker change restarts 'as a DSP change does'.",
+    "raised_by": [
+     "pullreview-6412653706"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -103,12 +117,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This brings live DSP changes to Sendspin groups. A session that starts within 5 minutes of a DSP save runs member filters in processes that can switch their chain, and it buffers about 2 s ahead, so only the changed player switches. Both points from the last review are fixed now: `FilterHandover.write` no longer keeps input once its process has stopped, and a member that switches its DSP on is documented as a limitation. One small thing is left.\n\n**Requested changes**\n\n1. [PROBLEM] The multi-channel players section of `music_assistant/providers/sendspin/README.md` (line 482) still says a speaker change starts the stream again \"as a DSP change does\". In a session with the short buffer, a DSP change now switches live, so please reword it to separate speaker availability or routing changes from DSP saves.\n\nThis is a player provider, so a test on a real Sendspin device is still needed.",
+  "review": "Thanks @maximmaxim345! This brings live DSP changes to Sendspin groups. A session that starts within 5 minutes of a DSP save runs each member's filters in a process that can switch its chain, and buffers about 2 s ahead, so only the changed player switches and the rest of the group plays on. The handover, the join catch-up and the return to the long buffer are solid, and the earlier points on the output delay, the dead filter process and the member without a filter process are settled.\n\n**Requested changes**\n\n1. [PROBLEM] Still open from the last review: the multi-channel players section of `music_assistant/providers/sendspin/README.md` (line 482) still says a speaker change starts the stream again \"as a DSP change does\". Please reword it so it separates speaker availability or routing changes from DSP saves, which now switch live in a short-buffer session.\n\nThis is a player provider, so a test on a real Sendspin device is still needed.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sendspin speaker group",
+   "device": "Sendspin player",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -117,9 +131,9 @@
     "draft": null
    }
   },
-  "summary": "Earlier points are fixed. One README problem remains (the multi-channel section still says DSP changes restart the stream), and the other findings are minor."
+  "summary": "No new problems were found. The only open point is the README wording from the last review, and a real-device test is still needed."
  },
- "request_id": "server-8353-issue-7843909762",
- "seconds": 129.17954861600003,
- "credits": 62.46594
+ "request_id": "server-8353-issue-7844249388",
+ "seconds": 67.00192744700001,
+ "credits": 37.71288
 }
