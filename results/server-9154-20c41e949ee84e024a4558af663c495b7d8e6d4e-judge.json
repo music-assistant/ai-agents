@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "20c41e949ee84e024a4558af663c495b7d8e6d4e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "True that a signed-in session can open both the old `live_announcement` channel and `ws:live_announcement:<id>` channels, which bends the README's one-per-session line. But only signed-in sessions get the route, the route signs each connection in itself, and the global MAX_CONCURRENT_SESSIONS cap still limits announcements. A signed-in user can already open several direct WebSockets, and deployed frontends only open the old label. No realistic harm.",
+    "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+    "line": 882
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Let optional plugins register a WebSocket route for remote access.",
+    "status": "not-applicable",
+    "evidence": "Delivered earlier in #9131; this PR only moves live announcements onto it."
+   },
+   {
+    "requirement": "MilkDrop opens a channel only while someone is using the visualizer.",
+    "status": "not-applicable",
+    "evidence": "This PR doesn't touch MilkDrop."
+   },
+   {
+    "requirement": "Direct connections keep using the existing WebSocket.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/live_announcements.py:192"
+   },
+   {
+    "requirement": "Live announcements migrate separately.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/live_announcements.py:192; tests/controllers/webserver/test_webrtc_channel_routes.py:127"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MarvinSchenkel! This moves the remote access route for live announcements out of the WebRTC gateway. The live announcement route now registers its own `live_announcement` channel, and the gateway resolves the old fixed label through the registered-route lookup. That lookup applies the same sign-in and duplicate checks as `ws:` channels. The gateway no longer imports the streams controller, and the label deployed frontends open still reaches `/live_announcement`. Tests cover registration across reloads, the sign-in check and one channel per session.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Moves live announcements onto the plugin WebSocket route registration from backlog#692. The item lists that migration as separate follow-up work.",
+    "draft": null
+   }
+  },
+  "summary": "A clean refactor: live announcements now register their own remote access channel. The only finding was downgraded to minor, so there are no requested changes."
+ },
+ "request_id": "server-9154-issue-7849721143",
+ "seconds": 36.39084030800001,
+ "credits": 24.29248
+}
