@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8e774c772f49c462ef85593a988faa4c9fd5ed62",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only format strings whose base is \"wav\" change. A player that doesn't read the WAV header (Squeezelite) gets WAV turned into a raw PCM content type. Its Content-Type therefore still comes from the PCM path, with rate, bit depth and channels.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5615
+  },
+  {
+   "fact": "The Squeezelite play_url path already got plain audio/wav from a \".wav\" URL extension, because the URL has no format parameters. That caller is unchanged.",
+   "file": "music_assistant/providers/squeezelite/player.py",
+   "line": 499
+  },
+  {
+   "fact": "Existing tests already expect plain audio/wav (Sonos, DIDL) or check it with startswith (file stream route), so no existing test relied on the parameters.",
+   "file": "tests/helpers/test_upnp_didl.py",
+   "line": 61
+  }
+ ],
+ "unread": [],
+ "summary": "A small, well-scoped fix: WAV streams are now sent as plain audio/wav, and raw PCM keeps its format parameters for slimproto players. No issues found, and no schema version needs a bump.",
+ "request_id": "server-9135-issue-7837694339",
+ "seconds": 55.90886417600001,
+ "credits": 30.93946
+}
