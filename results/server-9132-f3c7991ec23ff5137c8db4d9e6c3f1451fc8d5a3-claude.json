@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f3c7991ec23ff5137c8db4d9e6c3f1451fc8d5a3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2239,
+   "explanation": "The new private helpers `_hls_stream_key` (controller.py) and `_media_in_round` (sonos/player.py:2521) have multi-line docstrings with parameter lists, and the `_hls_stream_key` docstring describes how the lookup works inside. Private-method docstrings are meant to be one line.",
+   "fix": "Cut each docstring to one line. Keep the explanation in the inline comments that are already there."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_hls_stream_key` returns the old `_queue_item_key` result unchanged unless the url has `round=0`. Only the Sonos provider adds that query, so the HLS key stays the same for every other player and for later rounds.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2255
+  },
+  {
+   "fact": "A stream that does not go out as VOD HLS is passed to `_serve_live_item` before the key is built, so the new query has no effect on live HLS.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2600
+  },
+  {
+   "fact": "`is_hls_url` and `stream_url_codec` read only the url path, so the added query string does not change how the url is classified or which codec is detected.",
+   "file": "music_assistant/controllers/streams/hls_stream.py",
+   "line": 149
+  },
+  {
+   "fact": "The Sonos cloud queue takes the item's contentType from the url path only, so `?round=N` does not change the MIME type it sends.",
+   "file": "music_assistant/providers/sonos/cloud_queue.py",
+   "line": 268
+  },
+  {
+   "fact": "`_play_start` falls back to the stream details' start when the item is not the queue's current item. A `round=0` playlist fetched ahead for a later item therefore gets the same key as before.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2237
+  }
+ ],
+ "unread": [],
+ "summary": "The change stays inside Sonos HLS urls that carry `round=0`; every other player and route keeps its old lookup. The only finding is minor: two new private-method docstrings are longer than the one line the team's review guidelines ask for.",
+ "request_id": "server-9132-issue-7836454870",
+ "seconds": 122.017498967,
+ "credits": 55.70724
+}
