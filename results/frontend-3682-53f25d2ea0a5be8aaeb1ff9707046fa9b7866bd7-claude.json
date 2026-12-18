@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "53f25d2ea0a5be8aaeb1ff9707046fa9b7866bd7",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "openDataChannel now resolves null right away when the channel closes before it opens. Before, it hit the 10 s timeout and rejected, and api.openDataChannel turned that rejection into null too. So every caller still gets null; it just gets it sooner.",
+   "file": "src/plugins/api/index.ts",
+   "line": 4570
+  },
+  {
+   "fact": "Sendspin already handles null by falling back to the proxy WebSocket, and it sets its own channel.onclose after the channel opens. Clearing onclose in stopWaiting therefore leaves its handler in place.",
+   "file": "src/plugins/sendspin-connection.ts",
+   "line": 267
+  },
+  {
+   "fact": "The http_proxy channel returns on null and sets its own onclose after opening, so the new close-before-open handling and the timeout close don't affect it.",
+   "file": "src/plugins/remote/webrtc-transport.ts",
+   "line": 440
+  },
+  {
+   "fact": "Live announcement only reads text messages from the socket, so the shared wrapper now setting binaryType to arraybuffer doesn't change its behavior.",
+   "file": "src/composables/useLiveAnnouncement.ts",
+   "line": 298
+  },
+  {
+   "fact": "visualizerCanRender is only used by useVisualizer's visualizerActive. A refused relay hides the canvas and its styling, and the next INITIALIZED session clears the refusal.",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 161
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Remote MilkDrop reuses the shared data-channel wrapper, and it handles refused channels, races between overlapping opens and session changes. The open-data-channel change only makes callers get null sooner, and every existing caller already handles null.",
+ "request_id": "frontend-3682-issue-7837246965",
+ "seconds": 131.743411313,
+ "credits": 59.17742
+}
