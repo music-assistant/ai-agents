@@ -1,0 +1,248 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "93bed45d23979ae6a48b673c812b591bfbc6ac47",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "Once the wind-down completes, tick sets running = false. start() is only called from connect(), and nothing watches paused() to restart the loop, so the layer stays at opacity 0 after any pause longer than about 2.5 s until the player id changes or the view remounts.",
+    "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+    "line": 140
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "pickAt keeps the newest due frame (it splices only up to index - 1), so currentLevels() keeps returning it, lastFrameAt keeps updating and the starvation check never fires. During a stall that keeps the player 'playing', the bars freeze on stale levels. This is a visual problem, not broken functionality.",
+    "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+    "line": 94
+   },
+   {
+    "ids": [
+     "A3",
+     "B3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "visualizerAvailable now also covers ma_eq_bars, but the Party button still calls the MilkDrop toggleVisualizer and shows visualizerEnabledPref, so on an EQ-bars-only server it turns EQ bars off and enables MilkDrop, which can't render.",
+    "file": "src/views/PartyDashboardView.vue",
+    "line": 98
+   },
+   {
+    "ids": [
+     "B4",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "buildDashboardEntries still hides the per-dashboard visualizer switches when MilkDrop is missing, and they default to false. Since eqBarsEnabledPref for a dashboard viewer requires dashboardSwitch, cast dashboards can never show EQ bars on an EQ-bars-only server.",
+    "file": "src/composables/useInterfaceSettings.ts",
+    "line": 278
+   },
+   {
+    "ids": [
+     "B2",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "eq_bars_enabled falls back to expertModeSetting like visualizer_enabled, and activeVisualizerType prefers EQ bars, so an expert user who never touched either switch loses MilkDrop as soon as the plugin loads, with both switches shown as on.",
+    "file": "src/composables/visualizer/useVisualizer.ts",
+    "line": 131
+   },
+   {
+    "ids": [
+     "A4",
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Only BandScheduler has tests. The diff adds no tests for useEqBarsRenderer, EqBarsRelayClient, activeVisualizerType/visualizerActive or the mutual-exclusion toggles, although tests/composables/visualizer/useVisualizer.test.ts exists.",
+    "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+    "line": null
+   },
+   {
+    "ids": [
+     "A7",
+     "A8",
+     "C10"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new components put plain layout (absolute, inset, z-index, flex, gap, padding, min-width, scrim background) in scoped style blocks, which CLAUDE.md reserves for what Tailwind cannot express.",
+    "file": "src/layouts/default/PlayerOSD/EqBarsMenuControl.vue",
+    "line": 68
+   },
+   {
+    "ids": [
+     "A9"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR adds routes, a sidebar entry, a player-menu entry and a settings page to the core frontend for a third-party plugin that only lives in the author's own repository, and its related-issue field is left as a placeholder, so no user demand is shown. A maintainer needs to decide whether the frontend should carry this.",
+    "file": "src/plugins/eqbars-relay.ts",
+    "line": null
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "EqBarsRelayClient does duplicate the URL, auth, time-sync and reconnect logic of VisualizerRelayClient, but it works correctly. Extracting a shared base is a maintainability nice-to-have.",
+    "file": "src/plugins/eqbars-relay.ts",
+    "line": 78
+   },
+   {
+    "ids": [
+     "A6",
+     "B8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The route guard repeats the wait-for-initialized block of the other plugin routes word for word.",
+    "file": "src/plugins/router.ts",
+    "line": 302
+   },
+   {
+    "ids": [
+     "A10",
+     "C11"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The debounce comment repeats the rationale already given above PAUSE_SETTLE_MS.",
+    "file": "src/components/EqBarsCanvas.vue",
+    "line": 74
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Cast dashboards read eq_bars_enabled from the server-filtered viewer preferences, and nothing here shows the server passes the new key through. This can't be verified from the frontend, so it stays an open question.",
+    "file": "src/composables/visualizer/useVisualizer.ts",
+    "line": 194
+   },
+   {
+    "ids": [
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The smoothing and peak fall advance per frame, and PEAK_FALL_PER_SEC / 60 assumes 60 fps, so the bars move faster on high-refresh screens. 0.2 is an unnamed constant.",
+    "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+    "line": 107
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The two writes are separate, but a failed preference write is rare, and EQ bars wins at read time, so both canvases never paint together.",
+    "file": "src/composables/visualizer/useVisualizer.ts",
+    "line": 142
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "While covered, the loop returns before drawing, so the cost is an empty rAF callback and a buffered socket. The MilkDrop engine suspends its relay, but this is an efficiency gap, not broken behaviour.",
+    "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+    "line": 134
+   },
+   {
+    "ids": [
+     "C8"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "stream/end does leave the state at streaming, but at that point the player is normally no longer playing, so the layer fades to opacity 0 and the scrim is hidden.",
+    "file": "src/plugins/eqbars-relay.ts",
+    "line": 257
+   },
+   {
+    "ids": [
+     "C9"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The switch has an adjacent visible label, the same pattern as the existing VisualizerMenuControl. Adding an aria-label is a small accessibility improvement.",
+    "file": "src/layouts/default/PlayerOSD/EqBarsMenuControl.vue",
+    "line": 15
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @erikvaliquette! This adds an EQ bars visualizer, fed by the `ma_eq_bars` community plugin's WebSocket relay, as a standalone alternative to MilkDrop, with its own player-menu entry, settings page and preferences. The renderer and relay are carefully built, but there's a bug that stops the bars coming back after a pause, a few integration gaps with the existing visualizer UI, and missing tests. A maintainer also needs to decide whether the core frontend should carry UI for a third-party plugin without a linked request showing user demand.\n\n**Requested changes**\n\n1. [CRITICAL] After a pause longer than about 2.5 s, the wind-down sets `running = false` and nothing restarts the loop when playback resumes, so the bars stay invisible until the view remounts (`src/composables/visualizer/useEqBarsRenderer.ts:140`). Watch `paused()`/`covered()` and call `start()` on resume, as `useVisualizerCanvasEngine` does.\n2. [PROBLEM] `BandScheduler.pickAt` keeps returning the last due frame, so `lastFrameAt` keeps updating and the starvation check never fires. When frames stop while the player is still playing, the bars freeze on stale levels (`src/composables/visualizer/useEqBarsRenderer.ts:94`).\n3. [PROBLEM] `visualizerAvailable` now includes EQ bars, but the Party dashboard button still calls the MilkDrop toggle and shows the MilkDrop state. On an EQ-bars-only server, it turns EQ bars off and switches on a MilkDrop that can't render (`src/views/PartyDashboardView.vue:98`).\n4. [PROBLEM] The per-dashboard visualizer switches are still hidden when MilkDrop isn't installed, and they default to off, so cast dashboards can never show EQ bars on a server that only has `ma_eq_bars` (`src/composables/useInterfaceSettings.ts:278`).\n5. [PROBLEM] `eq_bars_enabled` defaults to the expert mode, and EQ bars wins over MilkDrop, so an expert user who never set either switch loses MilkDrop as soon as the plugin loads, with both switches shown as on (`src/composables/visualizer/useVisualizer.ts:131`, and `src/views/settings/EqBarsConfig.vue:107`). Default it to off.\n6. [PROBLEM] There are no tests for the new renderer, the relay's message handling, the type selection (`activeVisualizerType`/`visualizerActive`) or the mutual-exclusion toggles. Only `BandScheduler` is covered.\n7. [PROBLEM] `EqBarsCanvas.vue` and `EqBarsMenuControl.vue` put plain layout and spacing in scoped `<style>` blocks. The project's standard is Tailwind utilities first, with scoped CSS only for what utilities can't express (`src/layouts/default/PlayerOSD/EqBarsMenuControl.vue:68`).\n8. [PROBLEM] This adds core frontend UI (routes, sidebar, player menu, settings page) for a plugin that lives outside Music Assistant, and the related-issue field is still a placeholder. Please link a request that shows demand from other users, so a maintainer can decide whether the frontend should carry this.",
+  "inline": [
+   {
+    "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+    "line": 140,
+    "body": "[CRITICAL] Once the wind-down finishes, the loop stops here, and nothing calls `start()` again when playback resumes, so the bars stay hidden until the view remounts. Watch `options.paused()`/`options.covered()` and restart the loop (and clear `faded`) on resume.",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+    "line": 94,
+    "body": "[PROBLEM] `pickAt` keeps returning the last due frame, so `levels` is never null once frames stop, `lastFrameAt` keeps updating, and `starved` never becomes true. The bars freeze on stale levels instead of winding down. Track the timestamp of the picked frame, or have the scheduler drop a frame once it's been returned.",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/visualizer/useVisualizer.ts",
+    "line": 209,
+    "body": "[PROBLEM] This now also covers EQ bars, but the Party dashboard button (`PartyDashboardView.vue:98`) still calls `toggleVisualizer` and shows `visualizerEnabledPref`, both specific to MilkDrop. On an EQ-bars-only server, that button turns EQ bars off. Gate it on `milkdropAvailable`, or toggle the active type.",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/visualizer/useVisualizer.ts",
+    "line": 131,
+    "body": "[PROBLEM] Following the expert mode here means an expert user who never set either switch gets EQ bars instead of MilkDrop as soon as the plugin loads, with both switches shown as on. Default `eq_bars_enabled` to off, here and in `EqBarsConfig.vue`.",
+    "suggestion": null
+   },
+   {
+    "file": "src/layouts/default/PlayerOSD/EqBarsMenuControl.vue",
+    "line": 68,
+    "body": "[PROBLEM] These rules are all plain flex, gap, padding and sizing, which Tailwind utilities can express. The same goes for the layer styles in `EqBarsCanvas.vue`. Please move them to utility classes.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The EQ bars never come back after a pause, which is critical. There are also problems with stale frames, the Party toggle, cast-dashboard switches, the default setting, missing tests, scoped CSS and unshown demand for core UI tied to a third-party plugin."
+ },
+ "request_id": "frontend-3685-push-93bed45d2397",
+ "seconds": 141.032049524,
+ "credits": 71.88846
+}
