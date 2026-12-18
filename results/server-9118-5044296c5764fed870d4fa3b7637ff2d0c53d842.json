@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "5044296c5764fed870d4fa3b7637ff2d0c53d842",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 227,
+   "explanation": "Returning early from `_follow_running_play` for a stale pre-seek report only protects the running-play state; `_set_position_from_player` still publishes that stale position to the queue. The new seek tests even expect the displayed position to jump back from 115 to 70 while seeking, contrary to the requirement to ignore those reports until arrival or timeout."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 299,
+   "explanation": "A play resumed within the final two seconds can never satisfy the strict backward-jump threshold before the repeat starts. For example, resuming a 120-second track at 119 seconds leaves the repeat showing 119, 120, 121 rather than counting from zero until the past-end fallback finally clears the offset."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 232,
+   "explanation": "The new private helpers `_running_play`, `_seek_running_play` and `_follow_running_play` have multiline docstrings with parameter lists. Keep their docstrings to one line and move necessary implementation explanations into inline comments."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2222,
+   "explanation": "The new private helpers `_play_start`, `_kept_hls_stream`, `_asks_from_first_byte` and `_named_hls_start` use lengthy docstrings with parameter lists. Reduce these to one-line descriptions and keep non-obvious routing rationale alongside the implementation."
+  }
+ ],
+ "request_id": "server-9118-issue-7827354088",
+ "seconds": 26.247333631999993,
+ "credits": 35.04896
+}
