@@ -1,0 +1,112 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "540ab5da54e83bd014b7e0663ec2f6aca0c1c1db",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The passthrough branch only applies when no filters run and the player takes the source's exact PCM. Live sources keep their native format, which is usually integer PCM, and those already restart, as the description says. In the rare float stereo case, a later DSP save falls back to one restart, which is the old behaviour. Nothing breaks.",
+    "file": "music_assistant/controllers/streams/live_sources.py",
+    "line": 489
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The only caller, iter_stream, reads 65536 bytes at a time. That is more than the 20 ms crossfade, even at 192 kHz float stereo (about 30 KB). The gap is only between the docstring and the code; no caller gets too much data.",
+    "file": "music_assistant/helpers/filter_handover.py",
+    "line": 182
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with a parameter list, which the guidelines flag as minor.",
+    "file": "music_assistant/helpers/filter_handover.py",
+    "line": 267
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with :param: entries.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5744
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The hand_over docstring spends most of its length on how the method works inside, such as replacing waiting calls and the extra second to land.",
+    "file": "music_assistant/helpers/filter_handover.py",
+    "line": 196
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The description adds a Limitations section and design history to the template. This is a style point only.",
+    "file": "pr.md",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The streams README says a radio stream with the live DSP stage is paced by the encode, but the server pacer does that.",
+    "raised_by": [
+     "issue-7801579880"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "README line 188 should mention that a single item uses 32-bit float while the player's DSP is live and the stream can get the live stage.",
+    "raised_by": [
+     "pullreview-6409648276"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! While a player's DSP is being tuned, this PR applies DSP changes without restarting the stream. Streams that start within 5 minutes of a DSP save run the player's DSP in their own filter process. `FilterHandover` then crossfades from the old chain to the new one at one exact sample. The README gap from the last review is fixed: line 188 now covers the float format while the DSP is live. The design is careful and well documented.\n\n**Requested changes**\n\nNo new changes are needed, and this looks good. A maintainer will take it from here. Two things are still open:\n\n- The question in the conversation about how a radio stream with the live stage is paced still needs an answer from the maintainer who asked it.\n- This changes the audio path to every player, so it needs a test on a real player before merge. Ideally use a player that fetches its stream over HTTP, so the head-start latency gets checked as well.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "player that fetches its stream over HTTP, such as Cast or DLNA",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No critical or blocking findings; the earlier README point is fixed. A maintainer's question about radio pacing is still open, and a test on real hardware is needed."
+ },
+ "request_id": "server-8352-issue-7841270598",
+ "seconds": 160.8139158340001,
+ "credits": 84.60885999999999
+}
