@@ -1,0 +1,85 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0aca13a5ae2aefd4bfeda336db0d8fa5a6c69fcf",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A drag in the sheet is saved by placing the player after the row above it (`mergeReorderedPlayers`, called at SelectPlayerSheet.kt:260-265). For the first row of the unavailable group, that row above is the last available player. Example: no saved order, players Attic (unavailable), Bath, Cellar (unavailable), Den. Dragging Cellar above Attic saves [Attic, Bath, Den, Cellar], so the drag is undone. `dragEndIndex` is also never reset (set at line 377). After one real drag, a later drag that gets blocked still saves in `onDragStopped` (line 519). That can move the first unavailable player behind the available ones and change the order of the unavailable players. It was downgraded from critical: the saved order gets mixed up, but nothing breaks.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/SelectPlayerSheet.kt",
+    "line": 373
+   },
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When the set of players is the same, the sync keeps the current row order (lines 387-388). So a player whose availability changes while the sheet is open stays in its old group until the sheet is reopened. This only lasts while the sheet is open and fixes itself on reopen. It is not critical.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/SelectPlayerSheet.kt",
+    "line": 387
+   },
+   {
+    "ids": [
+     "B3",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`sheetPlayerOrder` repeats the sort in `mergePlayerDataList`. Players missing from the saved order keep the order of the input list, which is split by availability, not server order. This only changes the relative order of newly found players.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayerOrder.kt",
+    "line": 17
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A drag saved the order split by availability. Build playerOrder from the saved order and keep drags inside a group.",
+    "raised_by": [
+     "pullreview-6412515540",
+     "review-4978959976"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @MF1DD! This sorts the Players sheet: the local device first, then available players, then unavailable ones, each group in the saved or name order. The earlier point is fixed. The sheet now saves from the saved order (`sheetPlayerOrder`), and drags stay inside their group (`canReorderPlayer`). One problem remains in how a drag inside the unavailable group is saved.\n\n**Requested changes**\n\n1. [PROBLEM] A dragged player is saved right after the row above it (`mergeReorderedPlayers`, called at `SelectPlayerSheet.kt:260-265`). For the top of the unavailable group, that row is the last available player. Example: with no saved order and Attic (offline), Bath, Cellar (offline), Den, dragging Cellar above Attic saves [Attic, Bath, Den, Cellar], so the drag is undone. Also, `dragEndIndex` (line 377) is never reset, so a later blocked drag still saves and can move the first offline player behind the available ones. When the row above is in the other group, place the player before the first row of its own group instead. Reset `dragEndIndex` when a drag stops, and add a test for dragging to the top of the unavailable group.",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/SelectPlayerSheet.kt",
+    "line": 373,
+    "body": "[PROBLEM] This keeps drags inside a group, but the save still places the player after the row above it (`mergeReorderedPlayers`, lines 260-265). At the top of the unavailable group, that is the last available player, so the drag is undone after the rebuild. Also, `dragEndIndex` is never reset, so a later blocked drag still saves. Pick the insertion point inside the same group, and reset `dragEndIndex` when a drag stops.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The earlier saved-order problem is fixed. One problem remains: dragging to the top of the unavailable group, or after a blocked drag, saves the wrong order."
+ },
+ "request_id": "mobile-app-1594-push-0aca13a5ae2a",
+ "seconds": 72.1920873,
+ "credits": 41.41408
+}
