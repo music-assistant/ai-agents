@@ -1,0 +1,62 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ca2fbb2047069e62c47226991492e5bcb59265bc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 514,
+   "explanation": "`pauses_in_place` now returns True for a live source (`AUDIO_SOURCE`) sent as live HLS. Every item except a radio station now counts as waiting for its player. This README line still says a live source's playlist is a window and that pausing it is a stop. Line 2701 of `controller.py` says the same, but the code at line 2727 of `controller.py` only gives a radio station a window.",
+   "fix": "Say that only a radio station gets a window and that a pause there is a stop, in both the README and the docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`pauses_in_place` now covers every item except a radio station. That matches the live HLS stream, which only gives a radio station a window playlist and gives every other item an EVENT playlist that waits for its player. Its only caller is the Sonos `_item_pauses_in_place`.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2727
+  },
+  {
+   "fact": "`reads_wav_header` defaults to True, and only Squeezelite overrides it. Every other player still gets WAV with its header.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 397
+  },
+  {
+   "fact": "The new `PlayerProtocol.refresh_volume` does nothing by default. Only the AirPlay native start path calls it, under a 1 s timeout.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1484
+  },
+  {
+   "fact": "`build_concat_filelist` keeps `inpoint` at 0 by default, and its only caller is `get_multi_file_stream`. That caller falls back to `-ss` when the first part has no duration or the position lies past it.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1225
+  },
+  {
+   "fact": "`track_versions_conflict` only adds one more skip condition to the merging of recording duplicates. It reuses the existing private helpers `_track_version` and `_track_versions_conflict`.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 983
+  },
+  {
+   "fact": "`remove_provider` now calls `_remove`, which keeps the old order: save the state first, then stop the provider and delete its files. `_remove_shipped` only touches installed providers whose domain a non-community manifest has.",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 415
+  },
+  {
+   "fact": "Without source instances, the favorites query drops the mappings join and selects NULL source ids. The rows are read the same way for library items, which never used those ids.",
+   "file": "music_assistant/controllers/music/favorites.py",
+   "line": 351
+  },
+  {
+   "fact": "Every helper the backported code calls exists on the merged base, including `create_connected_players_entry`, `parse_arguments`, `is_item_playable_for_user`, `merge_players`, `iter_protocols` and `SetupSession.finish(values, options)`.",
+   "file": "music_assistant/models/setup_flow.py",
+   "line": 368
+  }
+ ],
+ "unread": [],
+ "summary": "This backport of the 2.11.1 fixes to stable is consistent: every helper it calls exists on the merged base, it comes with tests, and both DB schema versions stay at their base values with no migration added. The only point is minor: the streams README (and a docstring) still describe the pause behavior of a live source the old way.",
+ "request_id": "server-9059-push-ca2fbb204706",
+ "seconds": 194.91978620899997,
+ "credits": 209.74378
+}
