@@ -1,0 +1,86 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "93bed45d23979ae6a48b673c812b591bfbc6ac47",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+   "line": 135,
+   "explanation": "Once a pause has wound the bars down, `tick` sets `running = false` and `faded = true`. Nothing calls `start()` again when playback resumes, so after any pause longer than about 2.5 s the layer stays invisible and frozen until the view is remounted.",
+   "fix": "Watch `options.paused()` and `options.covered()`, and call `start()` and clear `faded` when playback resumes, as `useVisualizerCanvasEngine` does."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 131,
+   "explanation": "When unset, `eq_bars_enabled` falls back to expert mode, just like `visualizer_enabled`. `activeVisualizerType` prefers EQ bars, so an expert user who never set either switch loses MilkDrop as soon as the `ma_eq_bars` plugin is enabled. Both settings pages then also show their switch as on.",
+   "fix": "Default `eq_bars_enabled` to false instead of using `expertModeSetting`."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 98,
+   "explanation": "`visualizerAvailable` is now also true when only `ma_eq_bars` is loaded. This button still calls the MilkDrop `toggleVisualizer` and shows `visualizerEnabledPref`. On an EQ-bars-only server it switches on a MilkDrop that can't render and turns EQ bars off, and with EQ bars active its icon shows the wrong state.",
+   "fix": "Show and toggle the active type, or gate the button on `milkdropAvailable`."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useInterfaceSettings.ts",
+   "line": 278,
+   "explanation": "The per-dashboard visualizer switches are still hidden unless the MilkDrop plugin is loaded, and they default to false. On a server that has only `ma_eq_bars`, cast dashboards can never show EQ bars, though the PR says EQ bars works without MilkDrop.",
+   "fix": "Hide the switches only when neither provider is available."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 194,
+   "explanation": "A cast dashboard reads `eq_bars_enabled` from the casting user's preferences, which the server filters (`useDashboardPreferences.ts`). The diff doesn't show that the server passes this new key through. If it doesn't, cast dashboards always fall back to MilkDrop.",
+   "fix": "Confirm that the server's viewer-preference filter includes `eq_bars_enabled`."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/visualizer/useVisualizer.ts",
+   "line": 133,
+   "explanation": "There are no tests for the new type selection, the mutual-exclusion toggles or the relay's message handling. Only `BandScheduler` is tested.",
+   "fix": "Add focused tests for `activeVisualizerType`/`visualizerActive` and for `toggleEqBarsForPlayer`/`toggleVisualizerForPlayer`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/visualizer/useEqBarsRenderer.ts",
+   "line": 107,
+   "explanation": "Smoothing and peak fall advance per animation frame, and the fall rate assumes 60 fps (`/ 60`). On 120 Hz screens the bars move twice as fast. The wind-down factor `0.2` is also an unnamed constant.",
+   "fix": "Scale the per-tick changes by the time elapsed since the last frame, and name the constant."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/router.ts",
+   "line": 302,
+   "explanation": "The route guard repeats the MilkDrop route's wait-for-initialized block word for word.",
+   "fix": "Extract a shared guard helper that takes the plugin id."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`visualizerAvailable` now means either provider. Its only other caller is the Party toggle button, which still assumes MilkDrop (reported as a finding).",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 98
+  },
+  {
+   "fact": "`visualizerEnabledPref` keeps its old meaning, so `VisualizerMenuControl` is unaffected.",
+   "file": "src/layouts/default/PlayerOSD/VisualizerMenuControl.vue",
+   "line": 171
+  },
+  {
+   "fact": "Every view that used `visualizerActive` to mount `VisualizerCanvas` now also checks `activeVisualizerType`, so MilkDrop and EQ bars never mount together.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 19
+  }
+ ],
+ "unread": [],
+ "summary": "The EQ bars layer never comes back after a pause. There are also wiring gaps: the expert-mode default swaps out MilkDrop, the Party toggle drives the wrong visualizer, and EQ-bars-only servers can't enable it for dashboards.",
+ "request_id": "frontend-3685-push-93bed45d2397",
+ "seconds": 121.43733745500002,
+ "credits": 60.59336
+}
