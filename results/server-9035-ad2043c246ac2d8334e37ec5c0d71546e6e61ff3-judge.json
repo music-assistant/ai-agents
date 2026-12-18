@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Fixing this in `get_thumbnail` would be cleaner, because that function exists to turn unreadable images into one `MediaNotFoundError`. But the only other caller, `get_image_data_for_item`, has no callers in the repo. So the raw `ValueError` cannot reach any other code in normal use, and the Sendspin catches fix the reported bug.",
+    "reason": "Fixing this in get_thumbnail would fit its design better. But apart from Sendspin, get_thumbnail's callers are get_image_data_for_item, which nothing in the repo calls, and the image proxy, which catches every exception. So no caller can realistically get the raw ValueError today.",
     "file": "music_assistant/controllers/metadata/images.py",
     "line": 405
    }
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! When the next image can't be decoded, a Sendspin player kept showing the old cover. Pillow's `ValueError` (for example from an oversized ICC profile chunk) stopped the metadata send before the old album or artist cover was cleared. This PR treats that `ValueError` as an unreadable image in both `get_thumbnail` calls and in `_decode_artwork`, so the channel is cleared. It adds tests for both paths. The change is small, focused and correct.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Sendspin is a player provider, so it still needs a test on a real Sendspin device that shows artwork. The description says no device run was done.",
+  "review": "Thanks @MarvinSchenkel! This clears the Sendspin album and artist cover when the next image can't be decoded. Before, Pillow's `ValueError` (for example from a PNG with an oversized ICC profile) stopped the metadata send and the old cover stayed. Both `get_thumbnail` calls in the Sendspin player and `_decode_artwork` now treat it as unreadable artwork, and there are tests for both paths. The change is small and focused.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Sendspin is a player provider, so it still needs a test on a real Sendspin device with an artwork display. The description says no device run was done.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -37,9 +37,9 @@
     "draft": null
    }
   },
-  "summary": "A small, correct bugfix with no requested changes. The one finding was downgraded to minor, and the change still needs a test on a real Sendspin device."
+  "summary": "Small, focused Sendspin artwork bugfix with tests. The one finding is downgraded to minor, and the only thing still needed is a test on a real Sendspin device."
  },
- "request_id": "server-9035-issue-7836927466",
- "seconds": 42.39735274799999,
- "credits": 26.69622
+ "request_id": "server-9035-refresh-ad2043c246ac-2612180956",
+ "seconds": 53.281318157999976,
+ "credits": 30.79496
 }
