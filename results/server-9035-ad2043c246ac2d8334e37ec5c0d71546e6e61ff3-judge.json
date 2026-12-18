@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "It's true that get_thumbnail turns only MediaNotFoundError, ProviderUnavailableError and OSError into one error, so Pillow's ValueError gets through. But Sendspin is the only code that calls get_thumbnail, and nothing calls get_image_data_for_item, so no other caller can hit the raw ValueError today. Moving the catch into images.py would be tidier, but this small backported fix works without it.",
+    "reason": "Catching ValueError once in get_thumbnail's normalizing except would be tidier, but nothing goes wrong today. The only other caller, get_image_data_for_item, has no callers in the repo, and the imageproxy handler catches every exception. The _decode_artwork catch is still needed for raw image bytes, so a small provider-side fix on a backport is reasonable.",
     "file": "music_assistant/controllers/metadata/images.py",
     "line": 405
    }
@@ -19,16 +19,18 @@
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7838737088"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This makes a Sendspin player clear the album and artist cover when the next image can't be decoded. Today Pillow's `ValueError` (for example from an oversized ICC profile chunk) stops the metadata send and the old cover stays. The PR treats that error as an unreadable image in both `get_thumbnail` calls and in `_decode_artwork`, and adds tests for both. The change is small and focused.\n\n**Requested changes**\n\nNone. The code looks good, and a maintainer will take it from here.\n\nSendspin is a player provider, so this still needs a test on a real Sendspin client with an artwork display. The Squeezebox Radio report doesn't cover it. The Squeezebox bridge only asks for the bridge and `player@v1` roles (`music_assistant/providers/squeezelite/sendspin_bridge.py:613`), not artwork. That means the artwork channel this PR fixes never reaches the device, and its cover comes from the image proxy URL instead.",
+  "review": "Thanks @MarvinSchenkel! This makes the Sendspin player clear the album and artist cover when the next image can't be decoded. Before, a Pillow `ValueError` (such as a PNG with an oversized ICC profile) stopped the metadata send and the old cover stayed on screen. The PR treats that error as an unreadable image in both `get_thumbnail` calls and in `_decode_artwork`, and adds tests for both paths. The fix is small and focused, and the real-device result is confirmed in the conversation.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sendspin client with an artwork display",
+   "device": "Sendspin player with an artwork display",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -37,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "A small, correct fix that stops undecodable Sendspin artwork from leaving the old cover on screen, with no requested changes. It still needs a test on a real Sendspin device that shows artwork."
+  "summary": "A small, correct Sendspin fix that clears the cover when the next image can't be decoded. One finding was lowered to minor, nothing needs changing, and the real-device test is confirmed by a maintainer."
  },
- "request_id": "server-9035-issue-7838737088",
- "seconds": 92.95191319,
- "credits": 53.0302
+ "request_id": "server-9035-refresh-ad2043c246ac-2612181115",
+ "seconds": 78.90900364699999,
+ "credits": 41.05394
 }
