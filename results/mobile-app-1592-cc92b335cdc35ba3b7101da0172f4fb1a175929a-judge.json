@@ -6,41 +6,41 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "save() only waits for confirmation when the local player is on and playing. On first setup the player was off at sign-in, so edits are lost only if the user changes settings, turns the player on and playback starts on the phone before Save. If only the switch changed, the waiting draft equals the saved settings and nothing is lost. A real edge case, but rare in normal use.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/SendspinSettingsViewModel.kt",
-    "line": 64
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "An auto-login needs a token saved by an earlier sign-in on that server, so it isn't the server's first sign-in. Marking the server as seen on its first signed-in session is the documented design in .claude/settings-screen.md. A cold-start auto-login never reaches this block because the top entry is already Main.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
-    "line": 166
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The only caller sets both startAtSendspin and onSendspinOnboardingDone from key.sendspinOnboarding, and key(startAtSendspin) never changes within one entry. This is a simplification only.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/SettingsNavRoot.kt",
-    "line": 35
+    "reason": "This is real: save() only queues the change while the local player is playing, and onSaved closes the screen straight away. But it only happens when a player that was just turned on during first sign-in is already playing, which is unlikely in normal use. A maintainer already raised it as a non-blocking nit.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/screens/SendspinSettingsScreen.kt",
+    "line": 215
    },
    {
     "ids": [
      "B2"
     ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Only a sign-in with a saved token counts as auto-login, so this server was already signed into before. Marking it as seen without showing onboarding matches the intent to offer it once per server, and it means existing users don't get onboarding later.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+    "line": 166
+   },
+   {
+    "ids": [
+     "C1"
+    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The KDoc says the server keeps the marker. The app keeps it in SettingsRepository, and the function records nothing.",
+    "reason": "The only caller sets both startAtSendspin and the callback from key.sendspinOnboarding, so one nullable callback would be enough. This is a simplification only.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/SettingsNavRoot.kt",
+    "line": 35
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The KDoc says the server keeps the marker. The app keeps it in SettingsRepository, and the function itself records nothing.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
     "line": 287
    }
@@ -48,13 +48,24 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The test for an already enabled player should use loginExpectingDiscover() instead of login(), so it fails if onboarding wrongly opens.",
+    "point": "Save during onboarding can silently drop a change when the local player is playing, because onSaved closes the screen before the confirm dialog shows.",
     "raised_by": [
-     "pullreview-6411003483",
-     "review-4977829485"
+     "issue-7851596491"
     ],
-    "settled_by": [],
-    "status": "addressed"
+    "settled_by": [
+     "issue-7851596491"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "A possible test flake: AuthenticatePage.settleAfterLogin() checks only once whether the onboarding is showing.",
+    "raised_by": [
+     "issue-7851596491"
+    ],
+    "settled_by": [
+     "issue-7851596491"
+    ],
+    "status": "waived"
    }
   ],
   "hardware": {
@@ -63,23 +74,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MF1DD! On the first manual sign-in to a server, while the local Sendspin player is off, this PR now opens the Sendspin Player settings above Discover. It remembers per server that this was shown, and auto-login and an already enabled player still go straight to Discover. The regular settings entry keeps its old defaults, and unit and feature tests cover the new flow.\n\nThis review covers the PR's current head. The earlier requested change is fixed: the test for an already enabled player now uses `loginExpectingDiscover()`, so it fails if onboarding wrongly opens.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @MF1DD! The onboarding flow looks good, keeps the usual settings behavior unchanged, and has good unit and feature test coverage. The earlier requested change is fixed: the test now checks that sign-in goes straight to Discover when the player is already enabled.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "",
-   "bugfix": true,
+   "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "",
+    "covers": "Opens the Sendspin Player settings after the first manual sign-in to each server while the local player is off (#1591).",
     "draft": null
    }
   },
-  "summary": "The onboarding flow is sound and the earlier test problem is fixed; only minor points remain."
+  "summary": "There are no blocking issues. The PR is almost ready, with only minor notes and the maintainer's waived nits left."
  },
- "request_id": "mobile-app-1592-push-cc92b335cdc3",
- "seconds": 181.11783920700003,
- "credits": 37.99176
+ "request_id": "mobile-app-1592-refresh-cc92b335cdc3-2612182017",
+ "seconds": 56.085243319,
+ "credits": 36.26404
 }
