@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Fixing this in get_thumbnail would fit its design better. But apart from Sendspin, get_thumbnail's callers are get_image_data_for_item, which nothing in the repo calls, and the image proxy, which catches every exception. So no caller can realistically get the raw ValueError today.",
+    "reason": "It's true that get_thumbnail turns only MediaNotFoundError, ProviderUnavailableError and OSError into one error, so Pillow's ValueError gets through. But Sendspin is the only code that calls get_thumbnail, and nothing calls get_image_data_for_item, so no other caller can hit the raw ValueError today. Moving the catch into images.py would be tidier, but this small backported fix works without it.",
     "file": "music_assistant/controllers/metadata/images.py",
     "line": 405
    }
@@ -23,12 +23,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This clears the Sendspin album and artist cover when the next image can't be decoded. Before, Pillow's `ValueError` (for example from a PNG with an oversized ICC profile) stopped the metadata send and the old cover stayed. Both `get_thumbnail` calls in the Sendspin player and `_decode_artwork` now treat it as unreadable artwork, and there are tests for both paths. The change is small and focused.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Sendspin is a player provider, so it still needs a test on a real Sendspin device with an artwork display. The description says no device run was done.",
+  "review": "Thanks @MarvinSchenkel! This makes a Sendspin player clear the album and artist cover when the next image can't be decoded. Today Pillow's `ValueError` (for example from an oversized ICC profile chunk) stops the metadata send and the old cover stays. The PR treats that error as an unreadable image in both `get_thumbnail` calls and in `_decode_artwork`, and adds tests for both. The change is small and focused.\n\n**Requested changes**\n\nNone. The code looks good, and a maintainer will take it from here.\n\nSendspin is a player provider, so this still needs a test on a real Sendspin client with an artwork display. The Squeezebox Radio report doesn't cover it. The Squeezebox bridge only asks for the bridge and `player@v1` roles (`music_assistant/providers/squeezelite/sendspin_bridge.py:613`), not artwork. That means the artwork channel this PR fixes never reaches the device, and its cover comes from the image proxy URL instead.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
-   "author_says_untested": true,
-   "device": "Sendspin player with an artwork display",
+   "author_says_untested": false,
+   "device": "Sendspin client with an artwork display",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -37,9 +37,9 @@
     "draft": null
    }
   },
-  "summary": "Small, focused Sendspin artwork bugfix with tests. The one finding is downgraded to minor, and the only thing still needed is a test on a real Sendspin device."
+  "summary": "A small, correct fix that stops undecodable Sendspin artwork from leaving the old cover on screen, with no requested changes. It still needs a test on a real Sendspin device that shows artwork."
  },
- "request_id": "server-9035-refresh-ad2043c246ac-2612180956",
- "seconds": 53.281318157999976,
- "credits": 30.79496
+ "request_id": "server-9035-issue-7838737088",
+ "seconds": 92.95191319,
+ "credits": 53.0302
 }
