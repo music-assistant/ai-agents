@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "67baf27dd37c461fd8f3e189e0c34d7f4a645d84",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 987,
+   "explanation": "Returning `exact_items` unsliced breaks the filesystem provider's per-type limit: `TracksController.library_items` can append another full page of artist matches after finding title matches. Return `exact_items[:limit]` so a search requesting five tracks cannot return ten."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 332,
+   "explanation": "Appending a full set of zeroes for each scale and then concatenating subsequent groups turns \u201cone thousand two hundred three\u201d into `1000203` rather than `1203`. Accumulate scaled groups arithmetically and correct the tests that currently assert these incorrect conversions."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5055,
+   "explanation": "Compound searches expand number variants even for tracks and when literal title matches already exist, contrary to the artist/album-only, no-literal-results restriction. Apply the same normalization guard as the standalone search to both candidate generation and scoring."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/README.md",
+   "line": 20,
+   "explanation": "The README describes a second alternate-grouping pass after fuzzy matching misses, but the implementation generates all variants before a single fuzzy pass and never retries with an alternate grouping. Implement the documented retry or remove that claim."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3222,
+   "explanation": "Removing `artist_ids` from localized fallback arguments is unrelated to fuzzy search, and no current caller supplies that argument. Preserve the existing forwarding behavior rather than introducing an unexplained exception that could silently discard a future artist restriction."
+  }
+ ],
+ "request_id": "server-8874-push-67baf27dd37c",
+ "seconds": 35.952352442999995,
+ "credits": 40.95888
+}
