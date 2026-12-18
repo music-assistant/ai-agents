@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a6b6acd03cdf7fe7400acaeb78139d82428e2037",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 347,
+   "explanation": "A stop or pause command can finish before the device reports its new playback state. Checking only `PLAYING` can therefore resume a queue the user just halted; also check the queue's `halted_by_command` flag under the lock."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 313,
+   "explanation": "Each deferred save gets a fresh 30-second retry budget rather than the time remaining since the restart. A save 29 seconds into startup can keep retrying until 59 seconds after the restart and interrupt unrelated playback that begins during that interval."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1388,
+   "explanation": "Requiring both queue and session IDs excludes live audio sources and Snapcast, whose output-plan callers omit those IDs. Their follow-ups will restart playback even when the restarted stream already read the latest DSP settings."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 301,
+   "explanation": "The new private `_dsp_change_after_restart` method has a multiline docstring with a parameter list; use a single-line summary for private methods."
+  }
+ ],
+ "request_id": "server-8351-issue-7843908755",
+ "seconds": 27.324126906000004,
+ "credits": 32.86552
+}
