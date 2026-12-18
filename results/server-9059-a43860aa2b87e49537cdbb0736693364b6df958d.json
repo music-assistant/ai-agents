@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a43860aa2b87e49537cdbb0736693364b6df958d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/musicme/provider.py",
+   "line": 411,
+   "explanation": "Playback now trusts availability from an album listing cached for 14 days with expired entries allowed. Reconfiguring the same provider instance from a library account to a regular account can therefore allow full playback of library-only tracks; scope the cached eligibility to the account and subscription or invalidate it when those change."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/siriusxm/provider.py",
+   "line": 594,
+   "explanation": "The migration consumes the entire library listing without suspending per radio, and the iterator yields batches of 500 without suspending between items. Add `await asyncio.sleep(0)` per item as required by the project's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 149,
+   "explanation": "The login cooldown is reset whenever the provider initializes, including after a failed setup attempt. Retrying setup or reloading the provider can therefore send more login requests during the ten-minute cooldown and trigger TeddyCloud's address lockout; retain the cooldown across instances for the same server."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/teddycloud/provider.py",
+   "line": 380,
+   "explanation": "The status request checks one token but passes the current token to `_login` after awaiting the response. If another request has already refreshed the session, an expired response for the old token can invalidate the new session and cause another login; capture the token before the request and pass that same value as `stale_token`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/raumfeld/provider.py",
+   "line": 1278,
+   "explanation": "The new private method's lengthy docstring explains the implementation and device history rather than its contract. Reduce it to one line and put any necessary design background in the provider README."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1338,
+   "explanation": "The new `_leaving_native` private-method docstring includes a parameter list and several paragraphs despite the project's preference for one-line private docstrings."
+  }
+ ],
+ "request_id": "server-9059-push-a43860aa2b87",
+ "seconds": 34.477129360000006,
+ "credits": 135.64684
+}
