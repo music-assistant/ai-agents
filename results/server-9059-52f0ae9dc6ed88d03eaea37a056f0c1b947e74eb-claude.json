@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "52f0ae9dc6ed88d03eaea37a056f0c1b947e74eb",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "pauses_in_place now returns early only for radio stations, not for every type outside FILE_MEDIA_TYPES. A live source still never pauses in place, because item_delivery gives a non-file type plain STREAM delivery, and that falls through to the HLS check.",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 98
+  },
+  {
+   "fact": "build_concat_filelist gains inpoint=0 as a keyword default. Its only production caller is get_multi_file_stream, which passes it explicitly, so other callers keep the old file lines plus the ignore_chapters option.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1225
+  },
+  {
+   "fact": "reads_wav_header defaults to True and only squeezelite overrides it, so the WAV-to-raw-PCM switch in _output_format leaves every other player as it was.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 397
+  },
+  {
+   "fact": "refresh_volume is a no-op by default. Only the LinkPlay protocol implements it, and AirPlay calls it under a 1 s timeout, so other providers are unaffected.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1484
+  },
+  {
+   "fact": "Stable now builds and tests on the base image pinned in the Dockerfile (1.7.4) instead of release.yml's old stable pin of 1.6.3. The Dockerfile still checks that the base image's PyAV wheel matches requirements.",
+   "file": "Dockerfile",
+   "line": 4
+  },
+  {
+   "fact": "The grouping change drops the needs_own_stream condition. Leaders whose native grouping needs their own stream still move every native member, because _leaving_native returns them all in that case.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1348
+  },
+  {
+   "fact": "Both DB_SCHEMA_VERSION constants stay the same as on base (cache 9, auth 6), and the diff adds no migration step.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/",
+   "why": "From line 4212 of pr.diff on, the test file hunks were only scanned for removed assertions, not read in full. The removed assertions match the cherry-picked behavior changes (concat inpoint, Loading state mapping to idle, MusicMe web search removal, base image pin)."
+  }
+ ],
+ "summary": "No issues found in this stable backport of 2.11.1. The cherry-picks are consistent with their upstream commits, shared-code changes keep the old behavior for existing callers, and the schema versions are unchanged.",
+ "request_id": "server-9059-push-52f0ae9dc6ed",
+ "seconds": 149.75994800900003,
+ "credits": 144.32664
+}
