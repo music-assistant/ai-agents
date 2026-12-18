@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "db8d3e92d6b3d94e0e96acfc5ad5eb73326889f9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 299,
+   "explanation": "The team's guidelines say a private method's docstring should be one line with no parameter list. `_dsp_change_after_restart` has a multi-line docstring with `:param:` entries.",
+   "fix": "Cut it to a one-line docstring and move any needed detail into an inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No caller of `on_player_dsp_change` uses its result or needs stop and play to finish before it returns. The DSP save, the impulse-response cleanup, the Sendspin channel change and the group change all fire it and move on, so running the restart in its own task is safe.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 311
+  },
+  {
+   "fact": "Every former use of the private `_resolve_player_dsp_config_id` now calls the public `resolve_player_dsp_config_id`. No caller of the old name is left anywhere in the repo.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5541
+  },
+  {
+   "fact": "A follow-up that reaches `on_player_dsp_change` again resets its retries, but by then at least 33 seconds have passed since the restart, more than `STREAM_START_TIMEOUT` (30). So a player that is still not playing stops waiting and nothing loops.",
+   "file": "music_assistant/constants.py",
+   "line": 989
+  },
+  {
+   "fact": "Every queue resume opens a new session id, so the first output plan of the restarted stream records when it read the DSP config.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3582
+  }
+ ],
+ "unread": [],
+ "summary": "The restart wait and follow-up are bounded and avoid restarting a player that was stopped, and the earlier cancellation point is fixed. No schema numbers change. One optional docstring-style point.",
+ "request_id": "server-8351-issue-7838646387",
+ "seconds": 134.506526591,
+ "credits": 59.14568
+}
