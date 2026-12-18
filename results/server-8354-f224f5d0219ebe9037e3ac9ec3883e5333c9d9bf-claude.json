@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f224f5d0219ebe9037e3ac9ec3883e5333c9d9bf",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 290,
+   "explanation": "Merging players still deletes the absorbed player's DSP key directly. The pending applied event and the `dsp_applied_<id>` timer are left in place, so a save made just before the merge still sends PLAYER_DSP_APPLIED for a player id that no longer exists.",
+   "fix": "Call `config.remove_player_dsp_config(absorb_id)` here, as lifecycle.py now does."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 27,
+   "explanation": "The provider imports the private `_HANDOVER_LAND_TIMEOUT_SECONDS` from helpers/filter_handover.py. That ties the wait for a commit to an internal setting of another module.",
+   "fix": "Make the constant public, or give the commit wait a constant of its own in the provider."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 343,
+   "explanation": "Several new private methods have multi-line docstrings with parameter lists: `_apply_dsp_config`, `_signal_dsp_applied`, `_apply_dsp_change` and `StreamsController._heard_at`. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten them to one line and move any needed detail into inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`hand_over_dsp` now returns float|None instead of bool. Its only production caller tests `is not None`, so a heard time of 0.0 is not taken as a failure.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 183
+  },
+  {
+   "fact": "`on_player_dsp_change` now returns a future. Its other caller, the group-change path, runs it in a task and ignores the result, so nothing there changes.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 327
+  },
+  {
+   "fact": "Only two live DSP handlers are registered: the audio stage and the Sendspin session's `_hand_over_dsp`. Both now return `LiveDspAnswer`.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1921
+  },
+  {
+   "fact": "`_dsp_change_after_restart` pops the follow-up future without a default. That is safe because it is only scheduled from `_apply_dsp_change`, which first creates that future with `setdefault`, or from its own retry.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 203
+  },
+  {
+   "fact": "Player removal still deletes the same DSP key, now through `remove_player_dsp_config`.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 125
+  },
+  {
+   "fact": "API_SCHEMA_VERSION goes from 133 to 134. A maintainer agreed this PR takes the bump for the current release window, and the mobile app, which ships separately, uses the new event.",
+   "file": "music_assistant/constants.py",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "The event, the timeout and the newest-config-only logic are sound, and the API_SCHEMA_VERSION bump to 134 is the one a maintainer agreed to. Only minor points remain: player merging skips the new DSP cleanup, a private constant is imported across modules, and some private docstrings are too long.",
+ "request_id": "server-8354-issue-7838647892",
+ "seconds": 574.592420918,
+ "credits": 214.60232
+}
