@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0e233ce29c5f325215fd6d4805b080436e18cf8d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "client/build.gradle.kts",
+   "line": 55,
+   "explanation": "The public `sendspinWireFor` function returns `WireVersion`, but `implementation` hides that type from consumers of `:client`. The phone app already depends directly on `:sendspin-kmp`, masking the missing API dependency for future standalone clients."
+  },
+  {
+   "severity": "problem",
+   "file": "client/build.gradle.kts",
+   "line": 64,
+   "explanation": "The public request and response APIs expose kotlinx.serialization JSON types, but the dependency providing them is implementation-only. Declare the serialization JSON dependency as `api` so derived clients can use those APIs without independently discovering and adding the dependency."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 125,
+   "explanation": "Resolving `WebRtcClient` when constructing the service client eagerly initializes the platform WebRTC engine even for users who only use direct connections. Preserve lazy initialization by injecting a provider and resolving it when establishing a WebRTC connection."
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/WebRTCConnectionManager.kt",
+   "line": 78,
+   "explanation": "The constructor now requires a `WebRtcClient`, but the usage example at line 57 still calls `WebRTCConnectionManager(signalingClient, scope)`. Update the example to match the new public API."
+  },
+  {
+   "severity": "minor",
+   "file": "iosApp/iosApp/iOSApp.swift",
+   "line": 322,
+   "explanation": "The personal-team Siri entitlement workaround and corresponding `.gitignore` addition are unrelated to extracting the client module. They should be submitted separately to keep this refactor focused."
+  }
+ ],
+ "request_id": "mobile-app-1565-push-0e233ce29c5f",
+ "seconds": 30.077838750000012,
+ "credits": 49.7484
+}
