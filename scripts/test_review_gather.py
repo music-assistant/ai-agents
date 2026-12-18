@@ -4,7 +4,7 @@ import json
 import re
 import shutil
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -905,6 +905,111 @@ def test_judge_model_and_effort_come_from_their_own_variables(command, box):
     assert command(JUDGE_MODEL="gpt-6.3-astra", JUDGE_EFFORT="medium") == 0
     assert read(box, "model.txt") == "gpt-6.3-astra" and read(box, "effort.txt") == "medium"
     assert all(leg["model"] != "gpt-6.3-astra" for leg in json.loads(read(box, "legs.json"))["run"])
+
+
+def test_the_writer_files_are_there_only_when_the_writer_is_on(command, box):
+    assert command(WRITER_EFFORT="high") == 0
+    assert not [name for name in ("writer.txt", "writer-model.txt", "writer-effort.txt") if (box / name).exists()]
+    for path in box.iterdir():
+        shutil.rmtree(path) if path.is_dir() else path.unlink()
+    assert command(REVIEW_WRITER="on", WRITER_MODEL="gpt-6.3-astra", WRITER_EFFORT="") == 0
+    assert read(box, "writer.txt") == "on" and read(box, "writer-model.txt") == "gpt-6.3-astra" and read(box, "writer-effort.txt") == ""
+    assert {"writer.txt", "writer-model.txt", "writer-effort.txt"} <= set(review_gather.TEXTS)
+
+
+def test_the_writers_effort_is_written_when_set(command, box):
+    assert command(REVIEW_WRITER="on", WRITER_EFFORT="medium") == 0
+    assert read(box, "writer-model.txt") == "claude-opus-5.5" and read(box, "writer-effort.txt") == "medium"
+
+
+@pytest.mark.parametrize("more", [{"WRITER_EFFORT": "high x"}, {"WRITER_MODEL": "-x", "JUDGE_MODEL": "claude-opus-5.5"}])
+def test_a_writer_model_or_effort_that_isnt_a_name_is_refused(command, box, more, capsys):
+    assert command(REVIEW_WRITER="on", **more) == 1 and capsys.readouterr().out == "gathering failed: RuntimeError\n"
+    assert not (box / "writer.txt").exists()
+
+
+# ---- the bench's "as of" ----
+
+H = "a" * 40
+
+
+def test_talk_as_of_cuts_later_talk():
+    talk = {"issue": [{"created_at": "2026-12-10T10:00:00Z"}, {"created_at": "2026-12-10T12:00:00Z"}],
+            "review": [{"created_at": "2026-12-10T11:00:00Z"}, {"created_at": "2026-12-10T11:00:01Z"}],
+            "reviews": [{"submitted_at": "2026-12-10T11:59:00Z"}, {"submitted_at": None}, {"submitted_at": "2026-12-10T10:30:00+00:00"}],
+            "pull": {}, "cut": []}
+    cut = review_gather.talk_as_of(talk, "2026-12-10T11:00:00Z")
+    assert cut["issue"] == talk["issue"][:1] and cut["review"] == talk["review"][:1] and cut["reviews"] == talk["reviews"][2:]
+    assert cut["pull"] == {} and cut["cut"] == []
+
+
+def test_bench_entry_must_be_a_full_review_of_this_head():
+    log = [{"request_id": "server-1-issue-5", "head_sha": H, "review": {"mode": "full"}, "talk_at": "2026-12-10T11:00:00Z", "posted": ["u"]}]
+    assert review_gather.bench_entry(log, "server-1-issue-5", H)["posted"] == ["u"]
+    for args in ((log, "server-1-issue-6", H), (log, "server-1-issue-5", OLD), ([{**log[0], "review": {"mode": "incremental"}}], "server-1-issue-5", H),
+                 ([{**log[0], "review": None}], "server-1-issue-5", H), ([{**log[0], "talk_at": None}], "server-1-issue-5", H)):
+        with pytest.raises(RuntimeError, match="^the bench entry isn't there, moved on, or isn't a full review$"):
+            review_gather.bench_entry(*args)
+
+
+BENCH = "music-assistant/pr-triage/.github/workflows/bench.yml@refs/heads/x"
+
+
+def stamp(minutes_ago):
+    return (pr.NOW - timedelta(minutes=minutes_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def benched(gh, origin):
+    """server#1's log holds a full review of this head, gathered 30 minutes ago and posted 20 minutes ago. An older comment and bot
+    review came before it, a human's comment after it."""
+    url = "https://github.com/music-assistant/server/pull/1#pullrequestreview-8"
+    logged = {"request_id": "server-1-review-x", "action": "review", "head_sha": origin.head, "time": stamp(19), "talk_at": stamp(30),
+              "review": {"mode": "full", "full_head": origin.head}, "posted": [url], "judge": "ok"}
+    gh.responses["server-1"] = [logged]
+    gh.add(comment(6, "server", 1, "the earlier human comment", login="carol", minutes_ago=60))
+    gh.add(comment(9, "server", 1, "the later human comment", login="bob", minutes_ago=10))
+    gh.reviews[KEY] = [{"id": 7, "user": BOT, "body": "an earlier bot review", "state": "COMMENTED", "submitted_at": stamp(90), "commit_id": OLD},
+                       {"id": 8, "user": BOT, "body": "the bot's review", "state": "COMMENTED", "submitted_at": stamp(20), "commit_id": origin.head,
+                        "html_url": url}]
+    return logged
+
+
+def test_a_bench_gather_replays_the_entry_as_of_its_time(command, box, gh, origin, tmp_path):
+    logged = benched(gh, origin)
+    assert command(request=refreshed(), BENCH_ENTRY=logged["request_id"], GITHUB_WORKFLOW_REF=BENCH) == 0
+    talk, feedback = read(box, "conversation.md"), read(box, "bot-feedback.md")
+    assert "the earlier human comment" in talk and "the later human comment" not in talk and "the bot's review" not in talk
+    assert "an earlier bot review" in feedback and "the bot's review" not in feedback
+    assert read(box, "mode.md") == "# Full review\n\na bench replay of a full review.\n"
+    gathered = json.loads((tmp_path / "gathered.json").read_text())
+    assert gathered["bench"] == {"request_id": logged["request_id"], "talk_at": logged["talk_at"], "posted": logged["posted"]}
+    assert gathered["mode"] == "full" and "covered_by" not in gathered and json.loads(read(box, "legs.json")) == {"run": []}
+
+
+def test_a_live_gather_has_no_bench_and_sees_all_the_talk(command, box, gh, origin, tmp_path):
+    benched(gh, origin)
+    assert command(request=refreshed(), GITHUB_WORKFLOW_REF=BENCH) == 0
+    assert "the later human comment" in read(box, "conversation.md") and "the bot's review" in read(box, "bot-feedback.md")
+    assert "bench" not in json.loads((tmp_path / "gathered.json").read_text())
+
+
+@pytest.mark.parametrize("where, action, entry_id", [
+    ("music-assistant/pr-triage/.github/workflows/review.yml@refs/heads/main", "refresh", "server-1-review-x"),
+    ("", "refresh", "server-1-review-x"),
+    ("music-assistant/pr-triage/.github/workflows/review.yml@refs/heads/bench.yml@", "refresh", "server-1-review-x"),
+    (BENCH, "push", "server-1-review-x"),
+    (BENCH, "refresh", "server-1-review-y")], ids=["live", "unset", "only-the-file-name", "not-a-refresh", "no-such-entry"])
+def test_a_bench_entry_is_refused_outside_the_bench_or_when_it_cant_be_replayed(command, box, gh, origin, capsys, where, action, entry_id):
+    benched(gh, origin)
+    assert command(request=refreshed() if action == "refresh" else pushed(), BENCH_ENTRY=entry_id, GITHUB_WORKFLOW_REF=where) == 1
+    assert capsys.readouterr().out == "gathering failed: RuntimeError\n"
+
+
+def test_a_bench_entry_of_a_head_that_moved_on_is_refused(command, box, gh, origin, capsys):
+    logged = benched(gh, origin)
+    gh.responses["server-1"] = [{**logged, "head_sha": OLD}]
+    assert command(request=refreshed(), BENCH_ENTRY=logged["request_id"], GITHUB_WORKFLOW_REF=BENCH) == 1
+    assert capsys.readouterr().out == "gathering failed: RuntimeError\n"
 
 
 @pytest.mark.parametrize("action", ["reply", "recheck", "push"])

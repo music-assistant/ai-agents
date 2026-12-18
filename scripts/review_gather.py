@@ -12,7 +12,11 @@ Environment:
   GPT_MODEL, SAGE_MODEL, REVIEW_MODEL   the legs' models; GPT_EFFORT and SAGE_EFFORT their efforts, empty for the model's own
   JUDGE_MODEL         the judge's model, for the box's model.txt; empty for WRITER_MODEL's
   JUDGE_EFFORT        the judge's effort, for the box's effort.txt; empty for the model's own
-  WRITER_MODEL        the judge's model when JUDGE_MODEL is empty
+  WRITER_MODEL        the judge's model when JUDGE_MODEL is empty, and the writer's
+  REVIEW_WRITER       "on" puts the writer's files in the box: writer.txt, writer-model.txt and writer-effort.txt
+  WRITER_EFFORT       the writer's effort, for writer-effort.txt; empty for the model's own. Only the bench sets it
+  BENCH_ENTRY         the bench only: the request_id of the log entry to replay as of its talk_at
+  GITHUB_WORKFLOW_REF the running workflow, which must be bench.yml for BENCH_ENTRY
   BOT_BOX             the box, an empty folder
   GATHERED            the file for what the save job needs; not in the box
   LEG_FORCE_OUT       legs to leave out of a PR, as leg:repo#pr separated by commas or spaces (grok:server#8130); may be empty
@@ -47,7 +51,8 @@ ACTIONS = ("review", "review_again")
 # What a request may ask for: an approval gets the same gathering, and counts in no review log
 REQUEST_ACTIONS = ACTIONS + ("approve", "push", "refresh")
 TEXTS = rg.TEXTS + ("comments.json", "spec.md", "standards.md", "review-corpus.jsonl", "repo.txt", "mode.md", "delta.diff", "schema.json", "legs.json",
-                    "model.txt", "effort.txt", "backlog.md", "board-request.md", "placement.md")
+                    "model.txt", "effort.txt", "backlog.md", "board-request.md", "placement.md", "writer.txt", "writer-model.txt",
+                    "writer-effort.txt")
 NAME = re.compile(r"[A-Za-z0-9][\w.-]*", re.A)
 # (leg, its model's variable, its effort's variable, its prompt)
 LEGS = (("grok", "GPT_MODEL", "GPT_EFFORT", "grok.md"), ("sage", "SAGE_MODEL", "SAGE_EFFORT", "sage.md"), ("claude", "REVIEW_MODEL", None, "review.md"))
@@ -80,18 +85,26 @@ DISCUSSION = """query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r
   author{login} createdAt upvoteCount reactions{totalCount}
   comments(first:100){totalCount nodes{author{login} replies(first:50){nodes{author{login}}}}}}}}"""
 INCREMENTAL = "the delta is small and in the same places"
+BENCH_WORKFLOW = "/.github/workflows/bench.yml@"
 
 
-def gather(request, box, token, shadow=False, forced=frozenset()):
+def gather(request, box, token, shadow=False, forced=frozenset(), bench=None):
     """Fill the box. Returns what the save job needs. A live review reuses the ok results of this head that gpt-results holds, except of the
-    legs in forced, which are left out whatever they hold."""
+    legs in forced, which are left out whatever they hold. bench, the bench workflow's refresh only, names the log entry whose full
+    review is gathered again as of its talk_at."""
     repo, number = request["repo"], request["pr"]
     triage = os.environ["GITHUB_REPOSITORY"]
+    if bench and (BENCH_WORKFLOW not in os.environ.get("GITHUB_WORKFLOW_REF", "") or request["action"] != "refresh"):
+        raise RuntimeError("a bench entry is replayed only by the bench workflow's refresh")
     # Talk after this the review didn't read
     talk_at = pr.clock().strftime("%Y-%m-%dT%H:%M:%SZ")
     talk = rg.load_talk(request, token)
     pull = talk["pull"]
     head, base = pull["head"]["sha"], pull["base"]["ref"]
+    log = responses.read(rg.api, triage, repo, number, token)
+    if bench:
+        entry = bench_entry(log, bench, head)
+        talk = talk_as_of(talk, entry["talk_at"])
     team = rg.again(pr.team_list, triage, token)
     rg.write_talk(box, talk, [], team, with_asked=False)
     comments = [{"id": name, "role": role} for name, role in TALK.findall(read(box, "conversation.md"))]
@@ -145,12 +158,11 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
         if (domains := new_providers(files)) and rg.login_of(pull.get("user")).lower() not in team:
             put(box, "placement.md", placement(pull, domains, token))
             new_provider = domains
-    log = responses.read(rg.api, triage, repo, number, token)
-    earlier = last_review(log, state_entry(triage, repo, number, token))
+    earlier = None if bench else last_review(log, state_entry(triage, repo, number, token))
     change = None
     if earlier and earlier["full_head"] and request["action"] != "review_again":
         change = delta(repo, base, earlier["full_head"], head, token)
-    mode, reason = decide_mode(request, earlier, pull, change)
+    mode, reason = ("full", "a bench replay of a full review") if bench else decide_mode(request, earlier, pull, change)
     put(box, "mode.md", mode_text(mode, reason, earlier, change))
     if mode == "incremental":
         put(box, "delta.diff", change["diff"])
@@ -173,7 +185,28 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
             **({"schema": schema} if repo == "server" else {}), **({"new_provider": new_provider} if new_provider else {}),
             # A push whose own patches are those of the last full review: only the base was merged in
             "base_only": request["action"] == "push" and change is not None and not change["own"],
-            "backport_applies": backport, "talk_at": talk_at, **coverage}
+            "backport_applies": backport, "talk_at": talk_at, **coverage,
+            **({"bench": {"request_id": bench, "talk_at": entry["talk_at"], "posted": entry.get("posted", [])}} if bench else {})}
+
+
+def bench_entry(log, request_id, head):
+    """The log entry the bench replays: a full review of this head, with the time its gathering began."""
+    entry = next((e for e in log if isinstance(e, dict) and e.get("request_id") == request_id), None)
+    if (not entry or entry.get("head_sha") != head or (entry.get("review") or {}).get("mode") != "full"
+            or when(entry.get("talk_at")) == datetime.min.replace(tzinfo=timezone.utc)):
+        raise RuntimeError("the bench entry isn't there, moved on, or isn't a full review")
+    return entry
+
+
+def talk_as_of(talk, at):
+    """The talk with only the comments and reviews made by at. The bot posted the entry's own review after it, so that is left out too."""
+    until = pr.parse_time(at)
+
+    def made(item, key):
+        return bool(item.get(key)) and pr.parse_time(item[key]) <= until
+
+    return {**talk, **{kind: [item for item in talk[kind] if made(item, key)]
+                       for kind, key in (("issue", "created_at"), ("review", "created_at"), ("reviews", "submitted_at"))}}
 
 
 def new_providers(files):
@@ -600,14 +633,25 @@ def judge_settings(env):
     return model, effort
 
 
+def writer_settings(env):
+    """The writer's model, WRITER_MODEL, and its effort, "" for the model's own; None unless REVIEW_WRITER is on. Raises RuntimeError when one isn't a name."""
+    if env.get("REVIEW_WRITER") != "on":
+        return None
+    model, effort = env["WRITER_MODEL"], env.get("WRITER_EFFORT") or ""
+    if not NAME.fullmatch(model) or effort and not NAME.fullmatch(effort):
+        raise RuntimeError("WRITER_MODEL or WRITER_EFFORT isn't a name")
+    return model, effort
+
+
 def main():
     try:
         env, box = os.environ, Path(os.environ["BOT_BOX"])
         request = rg.load_request(env, actions=REQUEST_ACTIONS, last=False)
         legs_run(env, 1)  # before anything is read
         judge_model, judge_effort = judge_settings(env)
+        writer = writer_settings(env)
         forced = forced_out(env.get("LEG_FORCE_OUT"), request["repo"], request["pr"])
-        gathered = gather(request, box, env["READ_TOKEN"], env.get("SHADOW") == "true", forced)
+        gathered = gather(request, box, env["READ_TOKEN"], env.get("SHADOW") == "true", forced, env.get("BENCH_ENTRY") or None)
         limits = gathered["limits"]
         # A refresh judges the saved ok legs again and runs none: a leg without one is left out, and nothing of it is saved
         skip = {leg for leg, *_ in LEGS} if request["action"] == "refresh" else forced | gathered["reused"].keys()
@@ -615,6 +659,10 @@ def main():
         put(box, "legs.json", json.dumps({"run": run}, indent=1))
         put(box, "model.txt", judge_model)
         put(box, "effort.txt", judge_effort)
+        if writer:
+            put(box, "writer.txt", "on")
+            put(box, "writer-model.txt", writer[0])
+            put(box, "writer-effort.txt", writer[1])
         Path(env["GATHERED"]).write_text(json.dumps(gathered))
         with open(env["GITHUB_OUTPUT"], "a") as output:
             output.write(f"leg_minutes={limits['leg_seconds'] // 60}\nleg_credits={limits['leg_credits']}\nlegs={len(run)}\n")
