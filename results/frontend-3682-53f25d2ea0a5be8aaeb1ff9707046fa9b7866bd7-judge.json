@@ -1,0 +1,104 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "53f25d2ea0a5be8aaeb1ff9707046fa9b7866bd7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR adds a new remote-access channel label but leaves MIN_SERVER_SCHEMA_VERSION at 113. The repository's own standards say to raise it for a change that breaks the previous stable server, and they count a new gateway label as one: an older server takes the unknown label for the API channel. The relay only opens when the MilkDrop plugin is loaded, which older servers already have. This asks for the minimum to be raised, not for a schema_version gate, so the frontend-never-gates-on-schema-version rule still holds.",
+    "file": "src/plugins/visualizer-relay.ts",
+    "line": 36
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "After the channel opens, the opening onerror handler is still attached, and its stopWaiting() call sets channel.onclose to null. The http_proxy channel sets its own onclose but not onerror. An error followed by a close therefore skips its cleanup, and requests already in flight wait out their timeout. New requests fall back because proxyFetch checks readyState. It's a real regression, but it degrades rather than breaks, so it is a problem rather than critical.",
+    "file": "src/plugins/remote/webrtc-transport.ts",
+    "line": 902
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "api.openDataChannel does turn timeouts and errors into null, and openChannel treats every null as a refusal. But it only opens once api.state is INITIALIZED, and the next session clears the refusal, so this only costs the visualizer in rare transient cases.",
+    "file": "src/plugins/visualizer-relay.ts",
+    "line": 261
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The canvas test does bypass the dashboard switch. Still, useVisualizer.test.ts covers the per-type dashboard switch, and the relay has its own remote tests. The missing check belongs to the spec item on verification rather than to a code defect.",
+    "file": "tests/components/VisualizerCanvasConstrained.test.ts",
+    "line": 225
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Reuse the data-channel adapter and open a fresh channel for each relay connection.",
+    "status": "met",
+    "evidence": "src/plugins/remote/data-channel-socket.ts:21; src/plugins/visualizer-relay.ts:252 (unique label per open); tests/plugins/visualizer-relay-remote.test.ts 'opens a fresh channel per connection'"
+   },
+   {
+    "requirement": "Handle player changes, disconnects and unavailable channels without interrupting the main API.",
+    "status": "met",
+    "evidence": "src/plugins/visualizer-relay.ts:243-300 (refusal, session watch, reconnect); src/plugins/remote/webrtc-transport.ts:911 (close before open resolves null); tests/plugins/visualizer-relay-remote.test.ts"
+   },
+   {
+    "requirement": "Verify local and remote playback, including cast dashboards with MilkDrop enabled and disabled.",
+    "status": "partly-met",
+    "evidence": "The description has before/after screenshots of the remote fullscreen player only. Nothing shows a cast dashboard checked over remote access with MilkDrop on and off, and tests/components/VisualizerCanvasConstrained.test.ts:225 mounts the canvas without the dashboard switch."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @MarvinSchenkel! This brings MilkDrop to the fullscreen player and cast dashboards over remote access. It opens a fresh relay data channel per connection, shares the data-channel socket adapter with live announcements, and falls back to the normal background when the server refuses the channel. The relay client is well structured, and the stale-open and refusal paths have good tests. Two transport details need attention, and the backlog item's verification step isn't fully shown yet.\n\n**Requested changes**\n\n1. [PROBLEM] The new `ws:milkdrop_visualizer:` channel label (`src/plugins/visualizer-relay.ts:36`) is unknown to the previous stable server, which takes it for the API channel and can break the remote session. The web app can still serve this frontend to that server. Per the project's standard, raise `MIN_SERVER_SCHEMA_VERSION` in `src/plugins/api/index.ts:129` to the schema version that server#9131 ships with.\n2. [PROBLEM] In `openDataChannel` (`src/plugins/remote/webrtc-transport.ts:902`), the opening `onerror` handler stays attached after the channel opens, and its `stopWaiting()` now clears the caller's `onclose`. The `http_proxy` channel sets only `onclose`, so an error followed by a close skips its cleanup and leaves in-flight image and preview requests waiting out their timeout. Have `stopWaiting()` clear `onerror` as well.\n3. [CRITICAL] backlog#694 asks to verify local and remote playback, including cast dashboards with MilkDrop enabled and disabled. The screenshots cover the remote fullscreen player only. Please confirm a cast dashboard over remote access with the dashboard visualizer switch on and off.",
+  "inline": [
+   {
+    "file": "src/plugins/visualizer-relay.ts",
+    "line": 36,
+    "body": "[PROBLEM] The previous stable server doesn't know this channel label and takes it for the API channel, which can break the remote session. The web app can still serve this frontend to that server. Per the project's standard, raise `MIN_SERVER_SCHEMA_VERSION` in `src/plugins/api/index.ts` to the schema version server#9131 ships with.",
+    "suggestion": null
+   },
+   {
+    "file": "src/plugins/remote/webrtc-transport.ts",
+    "line": 902,
+    "body": "[PROBLEM] The opening `onerror` handler stays attached after the channel opens and calls `stopWaiting()`, which nulls the caller's `onclose`. The `http_proxy` channel only sets `onclose`, so an error followed by a close skips its cleanup and in-flight requests hang until their timeout. Clear `onerror` here too.",
+    "suggestion": "        channel.onclose = null;\n        channel.onerror = null;"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers backlog#694: MilkDrop over remote access through a fresh relay data channel per connection, with refusal and reconnect handling. Verifying cast dashboards with MilkDrop on and off isn't shown yet.",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: the new channel label needs a higher MIN_SERVER_SCHEMA_VERSION, and a leftover onerror handler breaks the http_proxy close cleanup. The backlog item's step to verify cast dashboards is only partly met."
+ },
+ "request_id": "frontend-3682-issue-7837246965",
+ "seconds": 214.83774523199997,
+ "credits": 81.74144
+}
