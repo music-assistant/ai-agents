@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "83ad314e1f60c8ad10b28150f4cc5240f5dad0ee",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 551,
+   "explanation": "For a restricted user, `without_disallowed_explicit` loops over the whole listing, including long playlists and cached listings. For full media items `explicit_allowed` returns without suspending, so the loop can hold the event loop for the entire listing. Add `await asyncio.sleep(0)` on each pass.",
+   "principle": "A loop over a listing that can grow large must suspend on every pass. An `await` that returns without suspending does not count.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1379,
+   "explanation": "For a restricted user, each library `ItemMapping` in recently played (and in in-progress at line 1541) is resolved with a separate `get_library_item` query. That is one DB call per entry, and the builtin recently played playlist asks for 100 entries. Read the explicit flags of the library ids in one query instead.",
+   "principle": "Never make a per-item API or DB call inside a loop over a listing (N+1). Batch the lookups or reuse data that was already fetched.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 656,
+   "explanation": "The README says a finite source the user added is never filtered and lists only dislikes as refill filters. This PR now drops explicit tracks for a restricted queue owner from finite sources (`_collect_sources`, `_fetch_tracks`), dynamic batches and autoplay. The README is now wrong and needs updating.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/README.md",
+   "line": 546,
+   "explanation": "The Authorization section lists the per-user restrictions (role scopes, player filtering) but does not mention the new admin-only `allow_explicit` user setting or what it restricts.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-7557-push-83ad314e1f60",
+ "seconds": 343.997573341,
+ "credits": 188.95162
+}
