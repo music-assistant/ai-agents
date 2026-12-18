@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "A2",
-     "B1"
+     "B1",
+     "B2",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers `_hls_stream_key` and `_media_in_round` have multi-line docstrings with `:param:` lists, and one describes how the lookup works inside. The team's guidelines want one-line docstrings on private methods. This is style only.",
+    "reason": "The new private helpers `_hls_stream_key` and `_media_in_round` (sonos/player.py:2521) have multi-line docstrings with parameter lists. The review guidelines flag this as minor style. Nearby private helpers such as `_play_start` use the same form, so it is minor only.",
     "file": "music_assistant/controllers/streams/controller.py",
     "line": 2239
    }
@@ -21,11 +21,14 @@
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7837730941",
+    "body"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The Sonos cloud queue now puts the repeat round in every HLS playlist url (`?round=N`). The playlist url of round 0 is looked up by the start of the play that is running (`current_play_start`). A speaker that reads the playlist of its current play again before the repeat therefore no longer gets the repeat's segments as more of that play. Other players, file urls and later rounds still get the playlist from the start of the stream details. `is_hls_url` and `stream_url_codec` only read the url path, so the added query doesn't change how a url is classified. Tests cover both the route and the cloud queue window.\n\n**Requested changes**\n\nNone. The code looks good, and a maintainer will take it from here. The description says the test on a real Sonos is still to follow, so this needs that confirmation before merge.",
+  "review": "Thanks @marcelveldt! The Sonos cloud queue now adds the repeat round to every HLS playlist url (`?round=N`). The playlist for round 0 is looked up by the start of the play that is running, so a speaker that reads its current playlist again before the repeat no longer gets the repeat's segments as more of the current play. File urls, later rounds and other players work as before. `is_hls_url` and `stream_url_codec` read only the url path, so the added query doesn't change how a url is classified or which codec is detected. Tests cover both the route and the cloud queue window. The description and a later comment confirm the change was tested on a real Sonos and that the lab gates passed.\n\n**Requested changes**\n\nNone. The code looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -39,9 +42,9 @@
     "draft": null
    }
   },
-  "summary": "Only one minor docstring point, so nothing needs changing; the Sonos change still needs its test on a real speaker."
+  "summary": "A focused Sonos fix for repeat-one after a resume. The only findings are minor docstring-style points, and the author has confirmed a test on a real Sonos."
  },
- "request_id": "server-9132-issue-7836454870",
- "seconds": 30.039455132,
- "credits": 23.62838
+ "request_id": "server-9132-issue-7837731679",
+ "seconds": 22.516882531000007,
+ "credits": 20.83136
 }
