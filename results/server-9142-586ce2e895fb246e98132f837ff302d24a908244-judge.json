@@ -1,0 +1,89 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "586ce2e895fb246e98132f837ff302d24a908244",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Only infinite (silent) loudness skips the gain, so a quiet window from a fade-out, quiet passage or the final partial window at around \u221260 LUFS gets 30\u201340 dB of gain, which boosts its noise floor into the embedding. The project already treats readings at or below LOUDNESS_MEASUREMENT_MIN_LUFS (\u221250) as unreliable elsewhere, for example in loudness_analysis and streams/audio_analysis.",
+    "file": "music_assistant/providers/sonic_analysis/__init__.py",
+    "line": 759
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The Platt coefficients in CALIBRATION were fit on windows at their original level. The PR's own premise is that CLAP output depends on input level, and typical masters sit 10\u201315 dB above \u221226 LUFS, so the calibrated scalars will likely shift after re-analysis. Nothing re-fits the coefficients or re-validates them.",
+    "file": "music_assistant/providers/sonic_analysis/clap_prompts.py",
+    "line": 119
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The summary line now describes an internal step instead of what the method returns to its caller.",
+    "file": "music_assistant/providers/sonic_analysis/__init__.py",
+    "line": 742
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The multi-line docstring with parameter lines was already there before this PR; the PR only changed its summary line.",
+    "file": "music_assistant/providers/sonic_analysis/__init__.py",
+    "line": 741
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @chrisuthe! This normalizes each mono CLAP input window to \u221226 LUFS before the single inference pass, so changing only a track's gain no longer changes its embeddings or attribute scores. It bumps `analysis_version` to 2 and adds `pyloudnorm`. DSP and playback audio stay untouched, and the new tests cover boosting, attenuating and windows that can't be measured. The approach is sound, but two things need attention before it lands.\n\n**Requested changes**\n\n1. [PROBLEM] Very quiet windows still get normalized (`music_assistant/providers/sonic_analysis/__init__.py:759`). Only fully silent windows are skipped. A fade-out, a quiet passage or the final partial window measuring around \u221260 LUFS gets 30\u201340 dB of gain, which feeds an amplified noise floor into the embedding and scores. Skip the gain at or below the existing `LOUDNESS_MEASUREMENT_MIN_LUFS` (\u221250 LUFS) from `constants.py`, as the other loudness code already does.\n2. [PROBLEM] The attribute calibration was fit on audio at its original level (`music_assistant/providers/sonic_analysis/clap_prompts.py:119`). The `CALIBRATION` Platt coefficients come from un-normalized windows. Most commercial masters sit well above \u221226 LUFS, and this PR assumes CLAP output depends on level, so danceability, valence, arousal and the other scores are likely to shift once tracks are re-analysed. Please re-fit `CALIBRATION` on normalized windows, or show that validation accuracy still holds after normalization.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sonic_analysis/__init__.py",
+    "line": 759,
+    "body": "[PROBLEM] Only fully silent windows skip normalization here. A quiet window at around \u221260 LUFS gets 30\u201340 dB of gain, which amplifies its noise floor into the embedding. Also skip windows at or below `LOUDNESS_MEASUREMENT_MIN_LUFS` from `music_assistant/constants.py`.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/sonic_analysis/__init__.py",
+    "line": 760,
+    "body": "[PROBLEM] The `CALIBRATION` Platt coefficients in `clap_prompts.py` were fit on windows at their original level. Moving most windows to \u221226 LUFS will likely shift the calibrated scalars. Please re-fit them on normalized windows, or confirm the validation accuracy still holds.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The loudness normalization works, but very quiet windows still get large gain, and the attribute calibration hasn't been re-fit for normalized input."
+ },
+ "request_id": "server-9142-push-586ce2e895fb",
+ "seconds": 45.46010971300001,
+ "credits": 27.15108
+}
