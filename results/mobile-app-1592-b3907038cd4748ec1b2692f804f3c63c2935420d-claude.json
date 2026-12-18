@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b3907038cd4748ec1b2692f804f3c63c2935420d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/screens/SendspinSettingsScreen.kt",
+   "line": 217,
+   "explanation": "During onboarding, `onSaved` runs right after `viewModel.save()`, even when save only queued the 'interrupting playback' confirmation because the local player is on and playing. The settings entry is then removed, so the dialog never shows and the draft is lost without a word. This is unlikely on a first sign-in, but it can happen.",
+   "fix": "Call `onSaved` only after the save has been applied, or once `isConfirmationPending` is false after confirm or dismiss."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of `SettingsNavRoot` is `TopLevelNavRoot`. The new parameters on `SettingsNavRoot`, `SendspinSettingsScreen` and `rememberBackStack` default to the old behavior (start at `Root`, Save gated on `isSavable`, no `onSaved`), so the regular settings flow does not change.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 231
+  },
+  {
+   "fact": "Without onboarding, the new `settled` check is the same as the old `serves` check: it only adds onboarding Settings as a settled top. An Authenticated session on a regular Settings entry still resets to Main as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 156
+  },
+  {
+   "fact": "Known-server auto sign-in calls `authorize` with `isAutoLogin = true`, so a server switch with a saved token skips the onboarding as the description says.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 566
+  }
+ ],
+ "unread": [],
+ "summary": "The per-server onboarding is simple and well covered by tests, and the regular settings flow keeps its old behavior. One minor point: onboarding Save can drop a pending playback-interrupt confirmation.",
+ "request_id": "mobile-app-1592-push-b3907038cd47",
+ "seconds": 234.51150643200003,
+ "credits": 87.24466
+}
