@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "231eca6c8a741524ab1fb2f8118e99cf49571a7a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5741,
+   "explanation": "Several new private methods have docstrings longer than one line, with parameter lists: `_note_stream_stage`, `_live_dsp_stream`, `_pace_live_item_stream` in controller.py, and `_start_newest`, `_start_next`, `_try_hand_over` and `_finish` in filter_handover.py. The team's review guidelines flag this as a minor point.",
+   "fix": "Shorten these to one-line docstrings and move any detail a reader needs into inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `realtime_pcm_pacer` parameters (pace=1.0, start_time=None, catchup=None) default to the old behavior. The only other caller passes just the burst, so live-source pacing is unchanged.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5616
+  },
+  {
+   "fact": "`on_player_dsp_change` now tries a handover first, but the group-change caller passes after_group_change=True, which skips it. Group changes still restart as before.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 298
+  },
+  {
+   "fact": "`PLAYER_DSP_CONFIG_UPDATED` is now sent before the change is applied. Nothing in the server subscribes to it, so only the order clients see changes.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 312
+  },
+  {
+   "fact": "`AudioOutputPlan` gains `dsp_param_count` with a default of 0. The providers that call `get_player_output_plan` (universal group, Snapcast, AirPlay, Sendspin) read only `filter_params`, which still holds the full chain.",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 55
+  },
+  {
+   "fact": "Every `_player_encode` stream now goes through `get_live_dsp_stream`. File and HLS-with-length encodes pass allow_stage=False, so they keep a single process and their own pacing.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2379
+  },
+  {
+   "fact": "A radio station is always marked realtime, so its item stream gets stage_pacing=None and keeps ffmpeg's readrate. This bears out the README wording questioned in the conversation.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4348
+  }
+ ],
+ "unread": [],
+ "summary": "The change is careful and well tested. Callers of the changed shared code keep their old behavior, pacing stays in place on every path, and no schema bump is needed. Only one minor point on private-method docstrings.",
+ "request_id": "server-8352-issue-7838646976",
+ "seconds": 529.066107815,
+ "credits": 225.60218
+}
