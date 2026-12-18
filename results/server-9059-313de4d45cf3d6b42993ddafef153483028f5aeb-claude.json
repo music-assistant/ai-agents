@@ -1,0 +1,62 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "313de4d45cf3d6b42993ddafef153483028f5aeb",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 182,
+   "explanation": "`pauses_in_place` now excludes only radio, so a live source (`AUDIO_SOURCE`) queue item sent as live HLS now counts as resuming in place. On Sonos, `stops_on_pause` then lets the speaker pause instead of stopping, but streams/README.md line 514 still says a live source runs on and a pause is a stop. The fix (#9116) was meant for sound effects, and reading the code alone can't show whether a paused live-source HLS stream resumes cleanly.",
+   "fix": "Exclude `MediaType.AUDIO_SOURCE` along with `MediaType.RADIO`, or update the README if live sources are meant to pause in place."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`build_concat_filelist` has one caller, `get_multi_file_stream`, and the new `inpoint` defaults to 0, so callers that don't pass it get the old output plus the `ignore_chapters` option.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1224
+  },
+  {
+   "fact": "`reads_wav_header` defaults to True in the base protocol and only Squeezelite overrides it, so WAV output is unchanged for every other player.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 397
+  },
+  {
+   "fact": "`refresh_volume` is a no-op by default and only the LinkPlay protocol implements it. Its only caller is AirPlay, which limits it to a 1 s timeout.",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 1423
+  },
+  {
+   "fact": "The new `wav` MIME override only affects base format `wav`. A raw PCM format string still keeps its rate parameters for slimproto's codc.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 63
+  },
+  {
+   "fact": "`_remove_shipped` only removes domains whose manifest tier isn't COMMUNITY. Development-folder providers are registered as COMMUNITY and only after this runs, so they are never removed.",
+   "file": "music_assistant/controllers/community_catalog/loader.py",
+   "line": 102
+  },
+  {
+   "fact": "Stable's base image pin moves from 1.6.3 to 1.7.4 in the Dockerfile. The base image builds PyAV from the Sendspin manifest pin (av==19.0.2), which matches requirements_all.txt, so the preflight PyAV check lines up.",
+   "file": "music_assistant/providers/sendspin/manifest.json",
+   "line": 11
+  },
+  {
+   "fact": "The unparenthesized multi-exception `except` in images.py is valid syntax on the repository's Python 3.14.",
+   "file": ".python-version",
+   "line": 1
+  },
+  {
+   "fact": "Every schema constant is the same on base and merged, and the PR adds no migration or API schema change.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "A consistent backport of the 2.11.1 fixes, with tests, and unchanged schema numbers. The one minor point: the `pauses_in_place` change now also covers live-source items as HLS, which contradicts the streams README.",
+ "request_id": "server-9059-push-313de4d45cf3",
+ "seconds": 269.810419161,
+ "credits": 259.2895
+}
