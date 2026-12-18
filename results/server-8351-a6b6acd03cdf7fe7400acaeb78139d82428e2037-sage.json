@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a6b6acd03cdf7fe7400acaeb78139d82428e2037",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 320,
+   "explanation": "While the player does not report playing, `_dsp_change_after_restart` checks again every 3 seconds, up to `DSP_RESTART_FOLLOW_UP_RETRIES` times. `wait_for_player_update(player_id, attribute_name=\"playback_state\", attribute_value=PlaybackState.PLAYING, timeout=STREAM_START_TIMEOUT)` can wait for the state change instead, which drops the retry counter and its constant.",
+   "principle": "Stay event-driven instead of polling. Prefer the player controller's wait helpers (`wait_for_player_update`) over timers you write yourself or guessed sleeps.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2758#discussion_r2594785911"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1386,
+   "explanation": "To avoid repeated restarts while a slider is dragged, the PR spreads the work across three controllers: a restart timestamp map, a new config-controller lookup, and a write to `_dsp_read_at` inside the getter `get_player_output_plan`. Debouncing the restart per player with `mass.call_later(..., task_id=...)` would handle a run of saves with far less state and cross-controller coupling.",
+   "principle": "Prefer the simplest solution that works and keep code simple and maintainable. Use the built-in scheduler/debouncer (`mass.call_later` with a `task_id`) for debouncing.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 83,
+   "explanation": "`get_player_dsp_config_id` is only called by the players controller and does player lookups and stream-protocol resolution, which the config controller does not otherwise do. It would fit better as a private helper next to its only caller.",
+   "principle": "Don't add an abstraction for logic that has only one real consumer. Keep player logic in its controller.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 301,
+   "explanation": "`_dsp_change_after_restart` is a private method, but its docstring spans several lines and lists its parameters.",
+   "principle": "Private-method docstrings stay at one line, without parameter lists. Docstrings say what a caller needs to know.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8351-issue-7843908755",
+ "seconds": 413.743553217,
+ "credits": 162.9596
+}
