@@ -1,0 +1,116 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a43860aa2b87e49537cdbb0736693364b6df958d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "pauses_in_place now returns True for every type except RADIO, so a queued live source sent as live HLS also counts. The streams README (line 514) says a pause in a live source is a stop. This is a small scope or doc inconsistency. The Sonos restart path still handles AUDIO_SOURCE separately (sonos/player.py:2804).",
+    "file": "music_assistant/controllers/streams/delivery.py",
+    "line": 182
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Loading now always maps to idle and clears the source and media. The comment and test show this is intended, but a short Loading report while buffering could briefly show idle.",
+    "file": "music_assistant/providers/airplay/control_player.py",
+    "line": 1429
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The automated backport is built from commits that maintainers labelled for 2.11.1. What goes into the release is their decision, not a code defect in this PR.",
+    "file": "music_assistant/providers/airplay_receiver/setup_flow.py",
+    "line": 23
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Before this change, get_stream_details handed out a stream for any track without checking. The new availability check can only reduce access. A stale cache only matters if someone switches the account type on the same instance, which is unrealistic and not a regression.",
+    "file": "music_assistant/providers/musicme/provider.py",
+    "line": 411
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The listing is limited to one instance's SiriusXM radios, which the channel catalogue caps at a few hundred. The work per item is a cheap list comprehension, and the migration runs once per load. The second loop awaits a database update for each radio.",
+    "file": "music_assistant/providers/siriusxm/provider.py",
+    "line": 594
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "LoginFailed is excluded from the automatic provider load retry, so the cooldown can only be bypassed by the user retrying setup by hand. A 429 response is also handled.",
+    "file": "music_assistant/mass.py",
+    "line": 1410
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Real but rare race. If another request refreshes the token during the status check, _ensure_session passes the new token as stale and makes one extra successful login. That does not lock anything out or break playback.",
+    "file": "music_assistant/providers/teddycloud/provider.py",
+    "line": 380
+   },
+   {
+    "ids": [
+     "C5",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private-method docstrings run to several paragraphs, and _leaving_native also has a parameter list. The team guidelines and repo standards prefer one-line private docstrings that don't describe internals.",
+    "file": "music_assistant/providers/raumfeld/provider.py",
+    "line": 1278
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @github-actions[bot]! This backports the 2.11.1 release to stable.\n- Image builds and base-image handling: BuildKit mirror, base image version read from the Dockerfile, Debian updates, no overwriting.\n- Fixes for ListenBrainz, AcoustID, track merging, Plex, iHeartRadio, station logos, album pages, HLS radio, Music Quiz, Pocket Casts, MusicMe sign-in, SiriusXM favorites and TeddyCloud login.\n- Grouping, volume and playback fixes for Sonos (S1 and S2), sync groups, Spotify Connect, HomePods, Edifier, LinkPlay, Bluesound, DLNA, Snapcast, Raumfeld and Squeezelite.\n\nThe cherry-picks are consistent, come with tests and leave the schema versions unchanged.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. The player changes still need a quick check on real speakers: Sonos grouping and pause, Sonos S1 track changes, AirPlay start volume and HomePod state, LinkPlay grouping, Bluesound, DLNA and Squeezelite.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos, AirPlay, LinkPlay or DLNA speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Nothing needs changing before merge: three findings rejected, the rest minor. The player changes still need a test on real hardware."
+ },
+ "request_id": "server-9059-push-a43860aa2b87",
+ "seconds": 120.97286165500009,
+ "credits": 72.71344
+}
