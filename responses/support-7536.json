@@ -3,15 +3,20 @@
   "request_id": "support-7536-new-7233e1680352",
   "issue": 7536,
   "attempt": 1,
-  "time": "2026-12-18T16:17:44Z",
-  "outcome": "posting",
+  "time": "2026-12-18T16:17:50Z",
+  "outcome": "held",
   "verdict": "CONFIRMED_FROM_CODE",
   "posted": [],
   "labels": {
-   "added": [],
+   "added": [
+    "needs-attention"
+   ],
    "removed": []
   },
   "summary": "Fully Kiosk radio fails on a ranged /single/ reconnect after ~10.5 min. Confirmed from code that the /single/ handler always answers 200 and only the flow route has a 416 + restart path. Flagged for the team.",
-  "credits": 110.28918
+  "credits": 110.28918,
+  "draft": "Thanks for the detailed capture and the tested patch, @dobrjaha. The code agrees with your reading of the `200`. On the `/flow/` route, a ranged GET that continues a stream the player lost can get a `416`, and the queue then restarts where it plays now. A radio station never plays as a flow stream, though. The `/single/` handler (`serve_queue_item_stream` \u2192 `_stream_item`) doesn't check `Range` at all and always answers a ranged reconnect with a fresh `200` live stream, which matches what your capture shows.\n\nYou're also right that 2.11.0 has no setting left to work around this. The HTTP profile setting was replaced by a fixed content length toggle (music-assistant/server#7560), and 2.11.0 removed that toggle too (music-assistant/server#8211). This is the same reconnect as #6720, which is still open. I've flagged it for the team so a maintainer can look at the fix you describe for `/single/` radio streams.",
+  "first_reply": "Thanks for the detailed capture and the tested patch, @dobrjaha. The code agrees with your analysis. On the `/flow/` route, a GET with a non-zero `Range` that continues a stream the player lost already gets a `416`, and the queue restarts where it plays now. A radio station never plays as a flow stream, though, and the `/single/` handler (`serve_queue_item_stream` \u2192 `_stream_item`) has no such check. A ranged reconnect there gets a fresh `200` live stream. Because the reconnect arrives within the grace period, `watch_lost_stream` counts it as the player asking for the stream again, so no restart follows either.\n\nYou're also right that 2.11.0 has no setting left to work around this. The fixed content length toggle that replaced the HTTP profile was removed (music-assistant/server#8211). This is the same reconnect as #6720, which is still open. I've flagged it for the team so a maintainer can look at the fix you describe for `/single/` radio streams.",
+  "check_reason": "The revision removes the incorrect grace-period explanation but still claims 2.11.0 has no setting that can work around this. The release notes establish only that the HTTP profile and fixed content length settings were removed, not that every possible settings workaround is unavailable."
  }
 ]
