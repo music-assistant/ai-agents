@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "909487ddfa89d97f4eb6cde1c78cb05c1fa3ff96",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 290,
+   "explanation": "A merge removes the absorbed player's DSP config straight from the store, so its owed config and `dsp_applied_<id>` timer stay behind. A save made just before the merge still sends `PLAYER_DSP_APPLIED` for a player id that is gone. The streams README says a removed player gets no event.",
+   "fix": "Call `self.mass.config.remove_player_dsp_config(absorb_id)` here, as `_delete_player_config` now does."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 27,
+   "explanation": "The provider imports the private `_HANDOVER_LAND_TIMEOUT_SECONDS` from `helpers/filter_handover.py`, so a change to a private helper constant now changes Sendspin's wait for a commit.",
+   "fix": "Make the constant public, or give Sendspin its own constant."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 346,
+   "explanation": "The new private methods `_apply_dsp_config`, `_signal_dsp_applied`, `_apply_dsp_change` and `_heard_at` have multi-line docstrings with parameter lists. The review guidelines flag that for private methods.",
+   "fix": "Shorten them to one-line docstrings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production caller that uses the return value of `hand_over_dsp`, now `float | None` instead of `bool`, checks `is not None`, so a heard time of 0.0 is not read as failure.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 180
+  },
+  {
+   "fact": "`on_player_dsp_change` now returns a future instead of None. The group-change caller only schedules it as a task and ignores the result, so it is unaffected.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 327
+  },
+  {
+   "fact": "Both live-DSP handlers (the generic stage and Sendspin) are updated to return `LiveDspAnswer`, so `hand_over_dsp` never reads `.taken` from a bool.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1921
+  },
+  {
+   "fact": "Both callers of `FilterHandover.hand_over`, which now returns a frame, take the new return value: the generic stage and Sendspin's processor wrapper.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5843
+  },
+  {
+   "fact": "`_dsp_change_after_restart` is only scheduled from the settling branch, which first creates the `_dsp_follow_ups` entry. Its retry keeps that entry, so the `pop` cannot raise a KeyError.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 203
+  }
+ ],
+ "unread": [],
+ "summary": "The heard-time flow is consistent across the generic and Sendspin paths and well tested. The API_SCHEMA_VERSION bump to 134 matches what the maintainers agreed. Only minor points: a merge path that skips the new cleanup, a private constant imported across modules, and long private docstrings.",
+ "request_id": "server-8354-issue-7841271527",
+ "seconds": 507.53451947800005,
+ "credits": 192.30644
+}
