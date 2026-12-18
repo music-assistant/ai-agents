@@ -1,7 +1,7 @@
 # Replay logged reviews with chosen judge and writer models, for the maintainers to compare. Started by hand from any branch, whose
 # prompts and code are what get tested. Each entry is gathered again as a refresh of its head, as the PR was when the review was
 # gathered, so its saved legs are judged and no leg runs. The judge runs once per judge model, and on its answer the writer once per
-# writer model. The answers are uploaded and nothing else: the bench posts nothing, saves nothing and has no token that can write.
+# writer model, at most two. The answers are uploaded and nothing else: the bench posts nothing, saves nothing and has no token that can write.
 
 name: Bench
 run-name: Bench ${{ inputs.label }}
@@ -18,7 +18,7 @@ on:
         required: true
         type: string
       writer_models:
-        description: "Comma-separated writers, each model or model:effort"
+        description: "Comma-separated writers, one or two, each model or model:effort"
         required: true
         type: string
       label:
@@ -42,9 +42,11 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       writers: ${{ steps.plan.outputs.writers }}
-      writer_model: ${{ steps.plan.outputs.writer_model }}
-      writer_effort: ${{ steps.plan.outputs.writer_effort }}
-      writer_minutes: ${{ steps.plan.outputs.writer_minutes }}
+      writer_count: ${{ steps.plan.outputs.writer_count }}
+      writer_1_model: ${{ steps.plan.outputs.writer_1_model }}
+      writer_1_effort: ${{ steps.plan.outputs.writer_1_effort }}
+      writer_2_model: ${{ steps.plan.outputs.writer_2_model }}
+      writer_2_effort: ${{ steps.plan.outputs.writer_2_effort }}
     steps:
       - name: Check out the scripts
         timeout-minutes: 2
@@ -65,13 +67,13 @@ jobs:
           LABEL: ${{ inputs.label }}
         run: python3 -I scripts/bench_plan.py plan
 
-  # review.yml's review job for a refresh, with the writer on and a loop of writers. A step that has the Copilot token gives it to awf
-  # alone, and what awf leaves is searched, without the token, before anything of it is read or handed over.
+  # review.yml's review job for a refresh, with the writer on, once for each writer. As there, a step that has the Copilot token starts
+  # nothing but awf (exec), and what awf leaves is searched, without the token, before anything of it is read or handed over.
   judge:
     name: Judge ${{ matrix.repo }}#${{ matrix.pr }} with ${{ matrix.judge }}
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 85
     permissions:
       contents: read
       actions: read
@@ -86,10 +88,15 @@ jobs:
       BOT_LOGS: /home/runner/bot-logs
       BOT_JUDGE_HOME: /home/runner/bot-judge-home
       BOT_JUDGE_OUT: /home/runner/bot-judge-out
-      # Each writer's run has its own home and out folders here, n/home and n/out
-      BOT_WRITERS: /home/runner/bot-writers
-      # Each writer's run's merged result, merged-n.json
-      BENCH_OUT: /home/runner/bot-bench
+      # Each writer's run has its own folders, which its steps get as review's BOT_WRITER_HOME, BOT_WRITER_OUT and BOT_LOGS
+      BOT_WRITER_1_HOME: /home/runner/bot-writer-1-home
+      BOT_WRITER_1_OUT: /home/runner/bot-writer-1-out
+      BOT_WRITER_1_LOGS: /home/runner/bot-writer-1-logs
+      BOT_WRITER_2_HOME: /home/runner/bot-writer-2-home
+      BOT_WRITER_2_OUT: /home/runner/bot-writer-2-out
+      BOT_WRITER_2_LOGS: /home/runner/bot-writer-2-logs
+      MERGED_1: /home/runner/bot-merged-1.json
+      MERGED_2: /home/runner/bot-merged-2.json
       GATHERED: /home/runner/bot-gathered.json
       LETTERS: /home/runner/bot-letters.json
       BOT_ANSWER: /home/runner/bot-answer
@@ -150,7 +157,8 @@ jobs:
       - name: Make the folders
         id: folders
         timeout-minutes: 1
-        run: mkdir -m 700 "$BOT_BOX" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$BOT_WRITERS" "$BENCH_OUT"
+        # Both writers' too, fresh, made once and never used again: the last search refuses a folder that isn't there
+        run: mkdir -m 700 "$BOT_BOX" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$BOT_WRITER_1_HOME" "$BOT_WRITER_1_OUT" "$BOT_WRITER_1_LOGS" "$BOT_WRITER_2_HOME" "$BOT_WRITER_2_OUT" "$BOT_WRITER_2_LOGS"
 
       # The entry as of its talk, in full mode, with the first writer's files in the box. Gather refuses an entry outside this workflow.
       - name: Gather what the reviewers read
@@ -168,8 +176,8 @@ jobs:
           SAGE_MODEL: ${{ vars.SAGE_MODEL }}
           SAGE_EFFORT: ${{ vars.SAGE_EFFORT }}
           REVIEW_MODEL: ${{ vars.REVIEW_MODEL }}
-          WRITER_MODEL: ${{ needs.plan.outputs.writer_model }}
-          WRITER_EFFORT: ${{ needs.plan.outputs.writer_effort }}
+          WRITER_MODEL: ${{ needs.plan.outputs.writer_1_model }}
+          WRITER_EFFORT: ${{ needs.plan.outputs.writer_1_effort }}
           JUDGE_MODEL: ${{ matrix.judge }}
           JUDGE_EFFORT: ${{ matrix.judge_effort }}
           REVIEW_WRITER: "on"
@@ -229,36 +237,111 @@ jobs:
           python3 -I /opt/bot/sandbox_check.py search "$BOT_JUDGE_OUT"
           python3 -I scripts/review_write.py input
 
-      # Each writer in fresh folders, on the same judge's answer. Only awf gets the token: the scripts between the runs see none of it.
-      # Each run's folders are searched before its result is merged, and a search that fails stops the loop.
-      - name: Run the writers
-        id: writers
+      # The judge's answer again and writer 1's model in the box, where a writer was before: the scripts refuse a link in it
+      - name: Give writer 1 the judge's answer
+        id: writer-1-input
         if: steps.writer-input.outputs.write == 'true'
-        timeout-minutes: ${{ fromJSON(needs.plan.outputs.writer_minutes) }}
+        timeout-minutes: 2
+        env:
+          WRITER_MODEL: ${{ needs.plan.outputs.writer_1_model }}
+          WRITER_EFFORT: ${{ needs.plan.outputs.writer_1_effort }}
+        run: |
+          python3 -I scripts/review_write.py input
+          python3 -I scripts/bench_plan.py writer "$WRITER_MODEL" "$WRITER_EFFORT"
+
+      - name: Run writer 1
+        id: writer-1
+        if: steps.writer-1-input.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 9
         env:
           IMAGE_TAG: ${{ steps.sandbox.outputs.image-tag }}
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          BOT_WRITER_HOME: ${{ env.BOT_WRITER_1_HOME }}
+          BOT_WRITER_OUT: ${{ env.BOT_WRITER_1_OUT }}
+          BOT_LOGS: ${{ env.BOT_WRITER_1_LOGS }}
         run: |
-          token=$COPILOT_GITHUB_TOKEN
-          unset COPILOT_GITHUB_TOKEN
-          [[ $token =~ ^github_pat_[A-Za-z0-9_]{36,}$ ]] || { echo '::error::the token is missing or not a fine-grained one'; exit 1; }
+          [[ $COPILOT_GITHUB_TOKEN =~ ^github_pat_[A-Za-z0-9_]{36,}$ ]] || { echo '::error::the token is missing or not a fine-grained one'; exit 1; }
           export GITHUB_WORKSPACE=$BOT_BOX
           export GITHUB_ENV=/dev/null GITHUB_OUTPUT=/dev/null GITHUB_STEP_SUMMARY=/dev/null GITHUB_PATH=/dev/null GITHUB_STATE=/dev/null
-          n=0
-          for writer in $WRITERS; do
-            n=$((n + 1))
-            python3 -I scripts/bench_plan.py writer "${writer%%:*}" "${writer#*:}"
-            export BOT_WRITER_HOME=$BOT_WRITERS/$n/home BOT_WRITER_OUT=$BOT_WRITERS/$n/out
-            mkdir -m 700 "$BOT_WRITERS/$n" "$BOT_WRITER_HOME" "$BOT_WRITER_OUT"
-            # A writer that fails says so in its result, which the merge makes a failed judge
-            COPILOT_GITHUB_TOKEN=$token awf --allow-domains api.githubcopilot.com --image-tag "$IMAGE_TAG" --home "$BOT_WRITER_HOME" --container-workdir "$BOT_BOX" \
-              --agent-timeout 5 --max-ai-credits 100 --no-steering-budget --proxy-logs-dir "$BOT_LOGS/writer-$n-proxy" --audit-dir "$BOT_LOGS/writer-$n-audit" \
-              --session-state-dir "$BOT_LOGS/writer-$n-session" --mount "$BOT_WRITER_OUT:$BOT_WRITER_OUT:rw" --env "BOT_OUT=$BOT_WRITER_OUT" \
-              -- python3 -I /opt/bot/sandbox_run.py write > "$BOT_LOGS/writer-$n-stdout" 2> "$BOT_LOGS/writer-$n-stderr" || true
-            BOT_OUT=$BOT_WRITER_OUT BOT_HOME=$BOT_WRITER_HOME bash /opt/bot/sandbox_after.sh
-            python3 -I /opt/bot/sandbox_check.py search "$BOT_WRITER_OUT"
-            MERGED=$BENCH_OUT/merged-$n.json python3 -I scripts/review_write.py merge
-          done
+          exec awf --allow-domains api.githubcopilot.com --image-tag "$IMAGE_TAG" --home "$BOT_WRITER_HOME" --container-workdir "$BOT_BOX" \
+            --agent-timeout 5 --max-ai-credits 100 --no-steering-budget --proxy-logs-dir "$BOT_LOGS/writer-proxy" --audit-dir "$BOT_LOGS/writer-audit" \
+            --session-state-dir "$BOT_LOGS/writer-session" --mount "$BOT_WRITER_OUT:$BOT_WRITER_OUT:rw" --env "BOT_OUT=$BOT_WRITER_OUT" \
+            -- python3 -I /opt/bot/sandbox_run.py write > "$BOT_LOGS/writer-stdout" 2> "$BOT_LOGS/writer-stderr"
+
+      - name: Search what writer 1 left
+        id: after-writer-1
+        if: ${{ always() && steps.sandbox.outcome == 'success' && steps.writer-1-input.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          BOT_WRITER_HOME: ${{ env.BOT_WRITER_1_HOME }}
+          BOT_WRITER_OUT: ${{ env.BOT_WRITER_1_OUT }}
+          BOT_LOGS: ${{ env.BOT_WRITER_1_LOGS }}
+        run: BOT_OUT=$BOT_WRITER_OUT BOT_HOME=$BOT_WRITER_HOME bash /opt/bot/sandbox_after.sh
+
+      - name: Put writer 1's texts in the judge's answer
+        id: merge-1
+        if: steps.after-writer-1.outcome == 'success'
+        timeout-minutes: 1
+        env:
+          BOT_WRITER_OUT: ${{ env.BOT_WRITER_1_OUT }}
+          MERGED: ${{ env.MERGED_1 }}
+        run: |
+          python3 -I /opt/bot/sandbox_check.py search "$BOT_WRITER_OUT"
+          python3 -I scripts/review_write.py merge
+
+      # The judge's answer again and writer 2's model in the box, where a writer was before: the scripts refuse a link in it
+      - name: Give writer 2 the judge's answer
+        id: writer-2-input
+        if: needs.plan.outputs.writer_count == '2' && steps.merge-1.outcome == 'success'
+        timeout-minutes: 2
+        env:
+          WRITER_MODEL: ${{ needs.plan.outputs.writer_2_model }}
+          WRITER_EFFORT: ${{ needs.plan.outputs.writer_2_effort }}
+        run: |
+          python3 -I scripts/review_write.py input
+          python3 -I scripts/bench_plan.py writer "$WRITER_MODEL" "$WRITER_EFFORT"
+
+      - name: Run writer 2
+        id: writer-2
+        if: steps.writer-2-input.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 9
+        env:
+          IMAGE_TAG: ${{ steps.sandbox.outputs.image-tag }}
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          BOT_WRITER_HOME: ${{ env.BOT_WRITER_2_HOME }}
+          BOT_WRITER_OUT: ${{ env.BOT_WRITER_2_OUT }}
+          BOT_LOGS: ${{ env.BOT_WRITER_2_LOGS }}
+        run: |
+          [[ $COPILOT_GITHUB_TOKEN =~ ^github_pat_[A-Za-z0-9_]{36,}$ ]] || { echo '::error::the token is missing or not a fine-grained one'; exit 1; }
+          export GITHUB_WORKSPACE=$BOT_BOX
+          export GITHUB_ENV=/dev/null GITHUB_OUTPUT=/dev/null GITHUB_STEP_SUMMARY=/dev/null GITHUB_PATH=/dev/null GITHUB_STATE=/dev/null
+          exec awf --allow-domains api.githubcopilot.com --image-tag "$IMAGE_TAG" --home "$BOT_WRITER_HOME" --container-workdir "$BOT_BOX" \
+            --agent-timeout 5 --max-ai-credits 100 --no-steering-budget --proxy-logs-dir "$BOT_LOGS/writer-proxy" --audit-dir "$BOT_LOGS/writer-audit" \
+            --session-state-dir "$BOT_LOGS/writer-session" --mount "$BOT_WRITER_OUT:$BOT_WRITER_OUT:rw" --env "BOT_OUT=$BOT_WRITER_OUT" \
+            -- python3 -I /opt/bot/sandbox_run.py write > "$BOT_LOGS/writer-stdout" 2> "$BOT_LOGS/writer-stderr"
+
+      - name: Search what writer 2 left
+        id: after-writer-2
+        if: ${{ always() && steps.sandbox.outcome == 'success' && steps.writer-2-input.outcome == 'success' }}
+        timeout-minutes: 3
+        env:
+          BOT_WRITER_HOME: ${{ env.BOT_WRITER_2_HOME }}
+          BOT_WRITER_OUT: ${{ env.BOT_WRITER_2_OUT }}
+          BOT_LOGS: ${{ env.BOT_WRITER_2_LOGS }}
+        run: BOT_OUT=$BOT_WRITER_OUT BOT_HOME=$BOT_WRITER_HOME bash /opt/bot/sandbox_after.sh
+
+      - name: Put writer 2's texts in the judge's answer
+        id: merge-2
+        if: steps.after-writer-2.outcome == 'success'
+        timeout-minutes: 1
+        env:
+          BOT_WRITER_OUT: ${{ env.BOT_WRITER_2_OUT }}
+          MERGED: ${{ env.MERGED_2 }}
+        run: |
+          python3 -I /opt/bot/sandbox_check.py search "$BOT_WRITER_OUT"
+          python3 -I scripts/review_write.py merge
 
       # The token may be in containerd's storage until here. After this, nothing may need Docker.
       - name: Wipe Docker's storage
@@ -277,7 +360,7 @@ jobs:
         id: search
         if: ${{ always() && steps.sandbox.outcome == 'success' }}
         timeout-minutes: 3
-        run: sudo python3 -I /opt/bot/sandbox_check.py search /tmp /var/lib/docker/containers "$BOT_BOX" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$BOT_WRITERS" "$BENCH_OUT"
+        run: sudo python3 -I /opt/bot/sandbox_check.py search /tmp /var/lib/docker/containers "$BOT_BOX" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$BOT_WRITER_1_HOME" "$BOT_WRITER_1_OUT" "$BOT_WRITER_1_LOGS" "$BOT_WRITER_2_HOME" "$BOT_WRITER_2_OUT" "$BOT_WRITER_2_LOGS"
 
       # Each check by name: one that was skipped is no check. A result that isn't there is a run that never ended.
       - name: Copy the files
@@ -285,7 +368,8 @@ jobs:
         if: >-
           steps.gather.outcome == 'success' && steps.remove.outcome == 'success' && steps.judge-input.outcome == 'success'
           && steps.after-judge.outcome == 'success' && steps.writer-input.outcome == 'success'
-          && (steps.writer-input.outputs.write == 'false' || steps.writers.outcome == 'success')
+          && (steps.writer-input.outputs.write == 'false' || steps.merge-1.outcome == 'success'
+          && (needs.plan.outputs.writer_count == '1' || steps.merge-2.outcome == 'success'))
           && steps.wipe.outcome == 'success' && steps.deep.outcome == 'success' && steps.search.outcome == 'success'
         timeout-minutes: 1
         env:
@@ -301,12 +385,10 @@ jobs:
           copy "$GATHERED" gathered.json
           if there "$LETTERS"; then copy "$LETTERS" letters.json; fi
           if there "$BOT_JUDGE_OUT/judge/result.json"; then copy "$BOT_JUDGE_OUT/judge/result.json" judge.json; fi
-          n=0
-          for _ in $WRITERS; do
-            n=$((n + 1))
-            if there "$BOT_WRITERS/$n/out/writer/result.json"; then copy "$BOT_WRITERS/$n/out/writer/result.json" "writer-$n.json"; fi
-            if there "$BENCH_OUT/merged-$n.json"; then copy "$BENCH_OUT/merged-$n.json" "merged-$n.json"; fi
-          done
+          if there "$BOT_WRITER_1_OUT/writer/result.json"; then copy "$BOT_WRITER_1_OUT/writer/result.json" writer-1.json; fi
+          if there "$MERGED_1"; then copy "$MERGED_1" merged-1.json; fi
+          if there "$BOT_WRITER_2_OUT/writer/result.json"; then copy "$BOT_WRITER_2_OUT/writer/result.json" writer-2.json; fi
+          if there "$MERGED_2"; then copy "$MERGED_2" merged-2.json; fi
           python3 -I scripts/bench_plan.py models > "$BOT_ANSWER/models.json"
 
       - name: Search what is handed over
@@ -329,4 +411,4 @@ jobs:
       - name: Remove what the sandbox wrote
         if: always()
         timeout-minutes: 2
-        run: sudo rm -rf "$BOT_BOX" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$BOT_WRITERS" "$BENCH_OUT" "$GATHERED" "$LETTERS" "$BOT_ANSWER" /tmp/gh-aw "$RUNNER_TEMP/copilot.tgz"
+        run: sudo rm -rf "$BOT_BOX" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$BOT_WRITER_1_HOME" "$BOT_WRITER_1_OUT" "$BOT_WRITER_1_LOGS" "$BOT_WRITER_2_HOME" "$BOT_WRITER_2_OUT" "$BOT_WRITER_2_LOGS" "$MERGED_1" "$MERGED_2" "$GATHERED" "$LETTERS" "$BOT_ANSWER" /tmp/gh-aw "$RUNNER_TEMP/copilot.tgz"

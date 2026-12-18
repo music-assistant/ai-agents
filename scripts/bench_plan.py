@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The bench's steps that run no model: its plan, the refresh each row replays, the writer's model in the box, and models.json.
 
-  bench_plan.py plan                 checks the dispatch's inputs; GITHUB_OUTPUT gets the matrix, the writers and their minutes
+  bench_plan.py plan                 checks the dispatch's inputs; GITHUB_OUTPUT gets the matrix and the writers
   bench_plan.py request              GITHUB_OUTPUT gets request, the row's refresh as review.yml's request input, if its PR's head is the entry's
   bench_plan.py writer MODEL EFFORT  the box's writer-model.txt and writer-effort.txt, for the next writer
   bench_plan.py models               prints models.json: the row's judge and the writers, with their efforts
@@ -33,7 +33,7 @@ from sandbox_check import check_plain  # noqa: E402
 ENTRY = re.compile(r"([a-z-]+)#([1-9][0-9]{0,8})@([\w-]+)@([0-9a-f]{12})", re.A)
 LABEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,39}", re.A)
 MAX_ROWS = 256  # the most rows GitHub runs of one matrix
-WRITER_MINUTES = 10  # a writer's run: awf's 5 minutes, the sandbox's start and the search after it
+MAX_WRITERS = 2  # bench.yml has the steps of two writers
 
 
 class Refused(ValueError):
@@ -47,6 +47,8 @@ def bench_plan(entries, judges, writers, now):
     if not found or len({(repo, number) for repo, number, *_ in found}) != len(found):
         raise Refused("there must be entries, each of another PR")
     judges, writers = models_of(judges), models_of(writers)
+    if len(writers) > MAX_WRITERS:
+        raise Refused(f"at most {MAX_WRITERS} writers")
     rows = [{"repo": repo, "pr": number, "entry": entry, "head12": head12, "request_id": f"{repo}-{number}-refresh-{head12}-{now:%y%m%d%H%M}",
              "judge": model, "judge_effort": effort, "judge_index": index}
             for repo, number, entry, head12 in found for index, (model, effort) in enumerate(judges, 1)]
@@ -86,9 +88,12 @@ def plan(env):
         raise Refused("the label can't name an artifact")
     planned = bench_plan(env["ENTRIES"], env["JUDGE_MODELS"], env["WRITER_MODELS"], clock())
     writers = planned["writers"]
+    # Each writer's step pair reads its own; a second that isn't there is empty, and its steps don't run
+    each = "".join(f"writer_{n}_model={model}\nwriter_{n}_effort={effort}\n"
+                   for n, (model, effort) in enumerate(writers + [("", "")] * (MAX_WRITERS - len(writers)), 1))
     with open(env["GITHUB_OUTPUT"], "a") as output:
         output.write(f"matrix={json.dumps({'include': planned['include']})}\nwriters={' '.join(f'{m}:{e}' for m, e in writers)}\n"
-                     f"writer_model={writers[0][0]}\nwriter_effort={writers[0][1]}\nwriter_minutes={WRITER_MINUTES * len(writers)}\n")
+                     f"writer_count={len(writers)}\n{each}")
 
 
 def request(env):

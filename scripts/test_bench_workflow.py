@@ -15,8 +15,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import bench_plan  # noqa: E402
 import respond_gather as rg  # noqa: E402
-from test_respond_workflow import CHANNELS, bash, strings  # noqa: E402
-from test_review_workflow import CHECKOUT, CLEANING, UPLOAD, WORKFLOWS, WRITER_RUN, key, parsed  # noqa: E402
+from test_respond_workflow import CHANNELS, CLOSED, bash, strings  # noqa: E402
+from test_review_workflow import AFTER_WRITER_RUN, CHECKOUT, CLEANING, MERGE_RUN, UPLOAD, WORKFLOWS, WRITER_RUN, key, parsed  # noqa: E402
 
 linux = pytest.mark.skipif(sys.platform != "linux", reason="runs a step as bash")
 NOW = datetime(2026, 12, 18, 20, 5, tzinfo=timezone.utc)
@@ -101,7 +101,22 @@ def test_the_plan_step_writes_the_matrix_and_the_writers(tmp_path, monkeypatch):
     assert bench_plan.main(["plan"]) == 0
     output = dict(line.split("=", 1) for line in (tmp_path / "output").read_text().splitlines())
     assert json.loads(output.pop("matrix")) == {"include": bench_plan.bench_plan(env["ENTRIES"], "j", "w", NOW)["include"]}
-    assert output == {"writers": "w1:high w2:", "writer_model": "w1", "writer_effort": "high", "writer_minutes": str(2 * bench_plan.WRITER_MINUTES)}
+    assert output == {"writers": "w1:high w2:", "writer_count": "2", "writer_1_model": "w1", "writer_1_effort": "high", "writer_2_model": "w2",
+                      "writer_2_effort": ""}
+
+
+def test_with_one_writer_the_seconds_outputs_are_empty(tmp_path, monkeypatch):
+    monkeypatch.setattr(os, "environ", {"ENTRIES": f"server#1@server-1-issue-5@{'a' * 12}", "JUDGE_MODELS": "j", "WRITER_MODELS": "w1",
+                                        "LABEL": "x", "GITHUB_OUTPUT": str(tmp_path / "output")})
+    assert bench_plan.main(["plan"]) == 0
+    output = dict(line.split("=", 1) for line in (tmp_path / "output").read_text().splitlines())
+    assert {k: v for k, v in output.items() if k.startswith("writer")} == {
+        "writers": "w1:", "writer_count": "1", "writer_1_model": "w1", "writer_1_effort": "", "writer_2_model": "", "writer_2_effort": ""}
+
+
+def test_bench_plan_refuses_more_writers_than_the_workflow_has_steps_for():
+    with pytest.raises(bench_plan.Refused, match="^at most 2 writers$"):
+        bench_plan.bench_plan(f"server#1@server-1-issue-5@{'a' * 12}", "j", "w1,w2,w3", NOW)
 
 
 @pytest.mark.parametrize("label", ["", "a b", "x/y", "-x", "a" * 41, "é"])
@@ -224,13 +239,14 @@ def test_the_gather_is_a_refresh_of_the_row_with_its_judge_and_the_first_writer(
         "REPO": "${{ matrix.repo }}", "PR": "${{ matrix.pr }}", "REQUEST_ID": "${{ matrix.request_id }}", "ATTEMPT": "1",
         "REQUEST": "${{ steps.request.outputs.request }}", "READ_TOKEN": "${{ github.token }}",
         **{name: review[name] for name in ("GPT_MODEL", "GPT_EFFORT", "SAGE_MODEL", "SAGE_EFFORT", "REVIEW_MODEL", "LEG_FORCE_OUT")},
-        "WRITER_MODEL": "${{ needs.plan.outputs.writer_model }}", "WRITER_EFFORT": "${{ needs.plan.outputs.writer_effort }}",
+        "WRITER_MODEL": "${{ needs.plan.outputs.writer_1_model }}", "WRITER_EFFORT": "${{ needs.plan.outputs.writer_1_effort }}",
         "JUDGE_MODEL": "${{ matrix.judge }}", "JUDGE_EFFORT": "${{ matrix.judge_effort }}", "REVIEW_WRITER": "on",
         "BENCH_ENTRY": "${{ matrix.entry }}"}
 
 
 ORDER = [("check", None), ("checkout", CHECKOUT), ("request", None), ("sandbox", "./.github/actions/sandbox"), ("folders", None), ("gather", None),
-         ("remove", None), ("judge-input", None), ("judge", None), ("after-judge", None), ("writer-input", None), ("writers", None), ("wipe", None),
+         ("remove", None), ("judge-input", None), ("judge", None), ("after-judge", None), ("writer-input", None),
+         *[(name.format(n), None) for n in (1, 2) for name in ("writer-{}-input", "writer-{}", "after-writer-{}", "merge-{}")], ("wipe", None),
          ("deep", None), ("search", None), ("copy", None), ("answer", None), ("upload", UPLOAD), ("Remove what the sandbox wrote", None)]
 
 
@@ -243,11 +259,20 @@ def test_the_steps_and_their_order():
 
 def test_the_judge_job_runs_the_matrix_the_plan_made():
     job = load("bench")["jobs"]["judge"]
-    assert job["needs"] == "plan" and job["timeout-minutes"] == 45 and job["runs-on"] == "ubuntu-latest"
+    assert job["needs"] == "plan" and job["runs-on"] == "ubuntu-latest"
     assert job["strategy"] == {"fail-fast": False, "max-parallel": 6, "matrix": "${{ fromJSON(needs.plan.outputs.matrix) }}"}
     assert load("bench")["jobs"]["plan"]["outputs"] == {name: f"${{{{ steps.plan.outputs.{name} }}}}"
-                                                       for name in ("matrix", "writers", "writer_model", "writer_effort", "writer_minutes")}
-    assert step_by_id("bench", "writers")["timeout-minutes"] == "${{ fromJSON(needs.plan.outputs.writer_minutes) }}"
+                                                       for name in ("matrix", "writers", "writer_count", "writer_1_model", "writer_1_effort",
+                                                                    "writer_2_model", "writer_2_effort")}
+
+
+def test_the_jobs_limit_cuts_no_step_off():
+    """With both writers, every step at its limit still ends inside the job's."""
+    limits = [s["timeout-minutes"] for s in job_steps("bench")]
+    assert all(type(minutes) is int and 0 < minutes <= 11 for minutes in limits)
+    assert sum(limits) <= load("bench")["jobs"]["judge"]["timeout-minutes"]
+    plan = load("bench")["jobs"]["plan"]
+    assert sum(s["timeout-minutes"] for s in plan["steps"]) <= plan["timeout-minutes"]
 
 
 def test_the_plan_checks_the_inputs_with_the_script():
@@ -266,7 +291,8 @@ def test_inputs_reach_only_the_plan_and_the_names():
 
 
 def test_the_secrets_are_where_they_belong_and_nowhere_else():
-    assert places(r"(?i)secrets") == {"judge/Run the judge/env/COPILOT_GITHUB_TOKEN", "judge/Run the writers/env/COPILOT_GITHUB_TOKEN"}
+    assert places(r"(?i)secrets") == {"judge/Run the judge/env/COPILOT_GITHUB_TOKEN", "judge/Run writer 1/env/COPILOT_GITHUB_TOKEN",
+                                      "judge/Run writer 2/env/COPILOT_GITHUB_TOKEN"}
     assert places(r"(?i)github\s*\.\s*token|github\s*\[|toJSON") == {"judge/Read the entry's head/env/READ_TOKEN",
                                                                          "judge/Gather what the reviewers read/env/READ_TOKEN"}
 
@@ -278,26 +304,83 @@ def test_no_run_has_an_expression():
 def test_the_last_search_covers_every_folder_a_sandbox_or_a_script_had():
     env = load("bench")["jobs"]["judge"]["env"]
     folders = [name for name in env if name.startswith(("BOT_", "BENCH_")) and name != "BOT_ANSWER"]
-    assert set(folders) == {"BOT_BOX", "BOT_OUT", "BOT_LOGS", "BOT_JUDGE_HOME", "BOT_JUDGE_OUT", "BOT_WRITERS", "BENCH_OUT"}
+    assert set(folders) == {"BOT_BOX", "BOT_OUT", "BOT_LOGS", "BOT_JUDGE_HOME", "BOT_JUDGE_OUT",
+                            *(f"BOT_WRITER_{n}_{part}" for n in (1, 2) for part in ("HOME", "OUT", "LOGS"))}
     assert step_by_id("bench", "search")["run"].strip() == (
         "sudo python3 -I /opt/bot/sandbox_check.py search /tmp /var/lib/docker/containers " + " ".join(f'"${name}"' for name in folders))
     assert step_by_id("bench", "search")["if"] == CLEANING
-    assert step_by_id("bench", "folders")["run"].split("\n")[0] == "mkdir -m 700 " + " ".join(f'"${name}"' for name in folders)
+    assert step_by_id("bench", "folders")["run"].strip() == "mkdir -m 700 " + " ".join(f'"${name}"' for name in folders)
 
 
-def test_the_writers_run_with_the_reviewed_writers_awf_line():
-    run = step_by_id("bench", "writers")["run"]
-    awf = re.search(r"^ *COPILOT_GITHUB_TOKEN=\$token (awf .*?) \|\| true$", run, re.M | re.S)[1]
-    review = re.search(r"^exec (awf .*)$", WRITER_RUN, re.M | re.S)[1].strip()
-    assert re.sub(r'"\$BOT_LOGS/writer-\$n-', '"$BOT_LOGS/writer-', re.sub(r"\n +", "\n  ", awf)) == review
-    assert step_by_id("bench", "writers")["if"] == "steps.writer-input.outputs.write == 'true'" and "continue-on-error" not in step_by_id("bench", "writers")
+TOKEN = {"IMAGE_TAG": "${{ steps.sandbox.outputs.image-tag }}", "COPILOT_GITHUB_TOKEN": "${{ secrets.COPILOT_GITHUB_TOKEN }}"}
+
+
+def writer_folders(n):
+    return {"BOT_WRITER_HOME": f"${{{{ env.BOT_WRITER_{n}_HOME }}}}", "BOT_WRITER_OUT": f"${{{{ env.BOT_WRITER_{n}_OUT }}}}",
+            "BOT_LOGS": f"${{{{ env.BOT_WRITER_{n}_LOGS }}}}"}
+
+
+def test_only_the_judge_and_the_writers_have_the_token():
+    held = [key(s) for job in load("bench")["jobs"].values() for s in job["steps"]
+            if "COPILOT_GITHUB_TOKEN" in s.get("env", {}) or "awf" in s.get("run", "")]
+    assert held == ["judge", "writer-1", "writer-2"]
+
+
+@pytest.mark.parametrize("name", ["judge", "writer-1", "writer-2"])
+def test_a_token_step_runs_nothing_but_awf(name):
+    """As review.yml's: the shell becomes awf, so nothing else of the step runs with the token."""
+    run = step_by_id("bench", name)["run"].replace("\\\n", " ").strip().split("\n")
+    assert len(run) == 4 and run[0].startswith("[[ ") and run[1].startswith("export ") and run[2] == CLOSED.strip() and run[3].startswith("exec awf ")
+    assert not re.search(r"[;&|`]|\$\(|<", run[3][:run[3].index(" > ")])
+    assert step_by_id("bench", name)["continue-on-error"] is True
+
+
+@pytest.mark.parametrize("n", [1, 2])
+def test_each_writer_runs_reviews_writer_steps_in_its_own_folders(n):
+    writer = step_by_id("bench", f"writer-{n}")
+    assert writer["run"] == WRITER_RUN and writer["env"] == {**TOKEN, **writer_folders(n)} and writer["timeout-minutes"] == 9
+    assert writer["if"] == f"steps.writer-{n}-input.outcome == 'success'"
+    after = step_by_id("bench", f"after-writer-{n}")
+    assert after["run"] == AFTER_WRITER_RUN and after["env"] == writer_folders(n)
+    assert after["if"] == f"${{{{ always() && steps.sandbox.outcome == 'success' && steps.writer-{n}-input.outcome == 'success' }}}}"
+    merge = step_by_id("bench", f"merge-{n}")
+    assert merge["run"] == MERGE_RUN and merge["if"] == f"steps.after-writer-{n}.outcome == 'success'"
+    assert merge["env"] == {"BOT_WRITER_OUT": f"${{{{ env.BOT_WRITER_{n}_OUT }}}}", "MERGED": f"${{{{ env.MERGED_{n} }}}}"}
+    env = load("bench")["jobs"]["judge"]["env"]
+    assert [env[f"BOT_WRITER_{n}_{part}"] for part in ("HOME", "OUT", "LOGS")] == [f"/home/runner/bot-writer-{n}-{part}" for part in ("home", "out", "logs")]
+    assert env[f"MERGED_{n}"] == f"/home/runner/bot-merged-{n}.json"
+
+
+@pytest.mark.parametrize("n, gate", [(1, "steps.writer-input.outputs.write == 'true'"),
+                                     (2, "needs.plan.outputs.writer_count == '2' && steps.merge-1.outcome == 'success'")])
+def test_each_writer_gets_the_judges_answer_again_and_its_model_without_the_token(n, gate):
+    s = step_by_id("bench", f"writer-{n}-input")
+    assert s["if"] == gate and s["timeout-minutes"] == 2
+    assert s["env"] == {"WRITER_MODEL": f"${{{{ needs.plan.outputs.writer_{n}_model }}}}", "WRITER_EFFORT": f"${{{{ needs.plan.outputs.writer_{n}_effort }}}}"}
+    assert s["run"] == 'python3 -I scripts/review_write.py input\npython3 -I scripts/bench_plan.py writer "$WRITER_MODEL" "$WRITER_EFFORT"\n'
+
+
+@linux
+@pytest.mark.parametrize("n", [1, 2])
+def test_a_writers_awf_has_no_way_to_what_later_steps_get(tmp_path, n):
+    (tmp_path / "bin").mkdir()
+    (tmp_path / "logs").mkdir()
+    (tmp_path / "bin/awf").write_text('#!/bin/bash\nenv\necho "ARGS=$*"\n')
+    (tmp_path / "bin/awf").chmod(0o755)
+    done = bash(step_by_id("bench", f"writer-{n}")["run"], tmp_path, **{c: str(tmp_path / c) for c in CHANNELS}, PATH=f"{tmp_path / 'bin'}:{os.environ['PATH']}",
+                COPILOT_GITHUB_TOKEN="github_pat_" + "a" * 40, BOT_BOX=str(tmp_path), BOT_WRITER_HOME="wh", BOT_WRITER_OUT="wo",
+                BOT_LOGS=str(tmp_path / "logs"), IMAGE_TAG="t")
+    seen = dict(line.split("=", 1) for line in (tmp_path / "logs" / "writer-stdout").read_text().splitlines() if "=" in line)
+    assert done.returncode == 0 and {c: seen[c] for c in CHANNELS} == dict.fromkeys(CHANNELS, "/dev/null")
+    assert "--home wh " in seen["ARGS"] and "--mount wo:wo:rw " in seen["ARGS"] and "--agent-timeout 5 --max-ai-credits 100 " in seen["ARGS"]
 
 
 def test_the_copy_waits_for_every_check():
     condition = step_by_id("bench", "copy")["if"]
     for name in ("gather", "remove", "judge-input", "after-judge", "writer-input", "wipe", "deep", "search"):
         assert f"steps.{name}.outcome == 'success'" in condition
-    assert "(steps.writer-input.outputs.write == 'false' || steps.writers.outcome == 'success')" in condition
+    assert ("(steps.writer-input.outputs.write == 'false' || steps.merge-1.outcome == 'success' "
+            "&& (needs.plan.outputs.writer_count == '1' || steps.merge-2.outcome == 'success'))") in condition
     assert "always()" not in condition
 
 
@@ -308,7 +391,8 @@ def test_the_artifact_is_named_per_pr_and_judge_and_kept_two_weeks():
 
 
 @linux
-@pytest.mark.parametrize("name", ["check", "request", "folders", "writers", "copy", "Remove what the sandbox wrote"])
+@pytest.mark.parametrize("name", ["check", "request", "folders", "writer-1-input", "writer-1", "after-writer-1", "merge-1", "copy",
+                                  "Remove what the sandbox wrote"])
 def test_every_script_is_valid_bash(tmp_path, name):
     (tmp_path / "step.sh").write_text(step_by_id("bench", name)["run"])
     subprocess.run(["bash", "-n", tmp_path / "step.sh"], check=True, timeout=30)
@@ -338,80 +422,21 @@ def test_the_check_gets_the_row():
 
 
 @linux
-def test_the_writers_loop_gives_the_token_to_awf_alone(tmp_path):
-    """Each writer gets its model, fresh folders, the sandbox's search and a merge; only awf ever sees the token."""
-    opt, scripts, bin_ = tmp_path / "opt", tmp_path / "scripts", tmp_path / "bin"
-    for folder in (opt, scripts, bin_, tmp_path / "logs", tmp_path / "writers", tmp_path / "bench"):
-        folder.mkdir()
-    log = tmp_path / "log.jsonl"
-    stub = ("import json, os, sys\nwith open(os.environ['STUB_LOG'], 'a') as f:\n"
-            "    f.write(json.dumps({'argv': sys.argv, 'token': 'COPILOT_GITHUB_TOKEN' in os.environ,"
-            " 'env': {k: os.environ.get(k) for k in ('BOT_WRITER_OUT', 'MERGED')}}) + '\\n')\n")
-    for name in ("bench_plan.py", "review_write.py"):
-        (scripts / name).write_text(stub)
-    (opt / "sandbox_check.py").write_text(stub)
-    (opt / "sandbox_after.sh").write_text('held=false; [ -z "${COPILOT_GITHUB_TOKEN:-}" ] || held=true\n'
-                                          'printf \'{"argv": ["after", "%s", "%s"], "token": %s, "env": {}}\\n\' "$BOT_OUT" "$BOT_HOME" "$held" >> "$STUB_LOG"\n')
-    (bin_ / "awf").write_text('#!/bin/bash\nenv\necho "ARGS=$*"\nexit 1\n')
-    (bin_ / "awf").chmod(0o755)
-    run = step_by_id("bench", "writers")["run"].replace("/opt/bot/", f"{opt}/")
-    token = "github_pat_" + "a" * 40
-    done = bash(run, tmp_path, PATH=f"{bin_}:{os.environ['PATH']}", COPILOT_GITHUB_TOKEN=token, STUB_LOG=str(log), WRITERS="w1: w2:high",
-                BOT_BOX=str(tmp_path), BOT_LOGS=str(tmp_path / "logs"), BOT_WRITERS=str(tmp_path / "writers"), BENCH_OUT=str(tmp_path / "bench"), IMAGE_TAG="t")
-    assert done.returncode == 0, done.stdout + done.stderr
-    calls = [json.loads(line) for line in log.read_text().splitlines()]
-    assert not [c for c in calls if c["token"]]
-    writers, outs = tmp_path / "writers", [str(tmp_path / "writers" / n / "out") for n in "12"]
-    assert [c["argv"][1:] for c in calls] == [
-        ["writer", "w1", ""], [outs[0], str(writers / "1" / "home")], ["search", outs[0]], ["merge"],
-        ["writer", "w2", "high"], [outs[1], str(writers / "2" / "home")], ["search", outs[1]], ["merge"]]
-    merges = [c["env"] for c in calls if c["argv"][1:] == ["merge"]]
-    assert merges == [{"BOT_WRITER_OUT": out, "MERGED": str(tmp_path / "bench" / f"merged-{n}.json")} for n, out in zip("12", outs)]
-    for n in "12":
-        assert oct((writers / n / "out").stat().st_mode & 0o777) == "0o700" and (writers / n / "home").is_dir()
-        seen = dict(line.split("=", 1) for line in (tmp_path / "logs" / f"writer-{n}-stdout").read_text().splitlines() if "=" in line)
-        assert seen["COPILOT_GITHUB_TOKEN"] == token and {c: seen[c] for c in CHANNELS} == dict.fromkeys(CHANNELS, "/dev/null")
-        assert f"--home {writers / n / 'home'} " in seen["ARGS"] and f"--mount {outs[int(n) - 1]}:{outs[int(n) - 1]}:rw " in seen["ARGS"]
-
-
-@linux
-def test_the_writers_loop_stops_when_a_search_fails(tmp_path):
-    opt, scripts = tmp_path / "opt", tmp_path / "scripts"
-    for folder in (opt, scripts, tmp_path / "bin", tmp_path / "logs", tmp_path / "writers", tmp_path / "bench"):
-        folder.mkdir()
-    for name in ("bench_plan.py", "review_write.py"):
-        (scripts / name).write_text("")
-    (opt / "sandbox_check.py").write_text("")
-    (opt / "sandbox_after.sh").write_text('echo after >> "$STUB_LOG"; exit 1\n')
-    (tmp_path / "bin" / "awf").write_text("#!/bin/bash\n")
-    (tmp_path / "bin" / "awf").chmod(0o755)
-    done = bash(step_by_id("bench", "writers")["run"].replace("/opt/bot/", f"{opt}/"), tmp_path, PATH=f"{tmp_path / 'bin'}:{os.environ['PATH']}",
-                COPILOT_GITHUB_TOKEN="github_pat_" + "a" * 40, STUB_LOG=str(tmp_path / "log"), WRITERS="w1: w2:", BOT_BOX=str(tmp_path),
-                BOT_LOGS=str(tmp_path / "logs"), BOT_WRITERS=str(tmp_path / "writers"), BENCH_OUT=str(tmp_path / "bench"), IMAGE_TAG="t")
-    assert done.returncode == 1 and (tmp_path / "log").read_text() == "after\n" and not (tmp_path / "writers" / "2").exists()
-
-
-@linux
-def test_the_writers_loop_refuses_a_token_that_isnt_one(tmp_path):
-    done = bash(step_by_id("bench", "writers")["run"], tmp_path, COPILOT_GITHUB_TOKEN="ghp_x", WRITERS="w:")
-    assert done.returncode == 1 and done.stdout.strip() == "::error::the token is missing or not a fine-grained one"
-
-
-@linux
 def test_the_copy_hands_over_each_writers_answers_and_the_models(tmp_path):
     (tmp_path / "scripts").symlink_to(HERE)
-    writers, bench, judge = tmp_path / "writers", tmp_path / "bench", tmp_path / "judge-out" / "judge"
-    for folder in (writers / "1" / "out" / "writer", writers / "2" / "out", bench, judge):
+    judge = tmp_path / "judge-out" / "judge"
+    for folder in (tmp_path / "w1" / "writer", tmp_path / "w2", judge):
         folder.mkdir(parents=True)
     (tmp_path / "gathered.json").write_text("{}")
     (tmp_path / "letters.json").write_text('{"A": "grok"}')
     (judge / "result.json").write_text('{"status": "ok"}')
-    (writers / "1" / "out" / "writer" / "result.json").write_text('{"status": "ok"}')
-    (bench / "merged-1.json").write_text('{"status": "ok", "answer": {}}')
-    (bench / "merged-2.json").write_text('{"status": "crash"}')
+    (tmp_path / "w1" / "writer" / "result.json").write_text('{"status": "ok"}')
+    (tmp_path / "merged-1.json").write_text('{"status": "ok", "answer": {}}')
+    (tmp_path / "merged-2.json").write_text('{"status": "crash"}')
     answer = tmp_path / "answer"
     done = bash(step_by_id("bench", "copy")["run"], tmp_path, GATHERED=str(tmp_path / "gathered.json"), LETTERS=str(tmp_path / "letters.json"),
-                BOT_JUDGE_OUT=str(tmp_path / "judge-out"), BOT_WRITERS=str(writers), BENCH_OUT=str(bench), BOT_ANSWER=str(answer),
+                BOT_JUDGE_OUT=str(tmp_path / "judge-out"), BOT_WRITER_1_OUT=str(tmp_path / "w1"), BOT_WRITER_2_OUT=str(tmp_path / "w2"),
+                MERGED_1=str(tmp_path / "merged-1.json"), MERGED_2=str(tmp_path / "merged-2.json"), BOT_ANSWER=str(answer),
                 WRITERS="claude-opus-5.5: gpt-6.3-astra:high", JUDGE="gpt-6.3-astra", JUDGE_EFFORT="")
     assert done.returncode == 0, done.stdout + done.stderr
     assert sorted(p.name for p in answer.iterdir()) == ["gathered.json", "judge.json", "letters.json", "merged-1.json", "merged-2.json", "models.json", "writer-1.json"]
@@ -421,13 +446,12 @@ def test_the_copy_hands_over_each_writers_answers_and_the_models(tmp_path):
 @linux
 def test_the_copy_refuses_a_link_a_writer_left(tmp_path):
     (tmp_path / "scripts").symlink_to(HERE)
-    (tmp_path / "writers" / "1" / "out" / "writer").mkdir(parents=True)
-    (tmp_path / "bench").mkdir()
+    (tmp_path / "w1" / "writer").mkdir(parents=True)
     (tmp_path / "gathered.json").write_text("{}")
-    (tmp_path / "writers" / "1" / "out" / "writer" / "result.json").symlink_to(tmp_path / "gathered.json")
+    (tmp_path / "w1" / "writer" / "result.json").symlink_to(tmp_path / "gathered.json")
     done = bash(step_by_id("bench", "copy")["run"], tmp_path, GATHERED=str(tmp_path / "gathered.json"), LETTERS=str(tmp_path / "none"),
-                BOT_JUDGE_OUT=str(tmp_path / "none"), BOT_WRITERS=str(tmp_path / "writers"), BENCH_OUT=str(tmp_path / "bench"),
-                BOT_ANSWER=str(tmp_path / "answer"), WRITERS="w:", JUDGE="j", JUDGE_EFFORT="")
+                BOT_JUDGE_OUT=str(tmp_path / "none"), BOT_WRITER_1_OUT=str(tmp_path / "w1"), BOT_WRITER_2_OUT=str(tmp_path / "none"),
+                MERGED_1=str(tmp_path / "none"), MERGED_2=str(tmp_path / "none"), BOT_ANSWER=str(tmp_path / "answer"), WRITERS="w:", JUDGE="j", JUDGE_EFFORT="")
     assert done.returncode == 1 and done.stdout.strip() == "::error::not a plain file under 1 MB: writer-1.json"
 
 
@@ -441,8 +465,3 @@ def test_the_checkout_is_reviews():
     assert step_by_id("bench", "checkout")["with"] == step_by_id("review", "checkout")["with"]
     plan_checkout, = [s for s in load("bench")["jobs"]["plan"]["steps"] if s.get("uses") == CHECKOUT]
     assert plan_checkout["with"]["persist-credentials"] is False
-
-
-def test_the_plans_writer_minutes_cover_the_writers_awf_limit():
-    assert bench_plan.WRITER_MINUTES > 5 and "--agent-timeout 5 " in step_by_id("bench", "writers")["run"]
-
