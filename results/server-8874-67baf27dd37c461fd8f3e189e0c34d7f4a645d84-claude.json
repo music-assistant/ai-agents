@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "67baf27dd37c461fd8f3e189e0c34d7f4a645d84",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/README.md",
+   "line": 20,
+   "explanation": "The README says ambiguous spoken-number phrases get a second pass with an alternate grouping after the first fuzzy pass misses. No such pass exists: `search_library_items` runs one fuzzy pass, and `normalize_number_words` returns a single grouping. The project requires READMEs to describe the code as it is.",
+   "fix": "Remove the clause about the alternate grouping pass. Optionally say that spoken numbers are joined as digit groups (\"nineteen eighty four\" becomes 1984)."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3222,
+   "explanation": "`_localized_search_fallback` now drops an `artist_ids` kwarg, but no caller passes one (base.py:754, genres.py:388). The change has no effect and isn't related to this PR.",
+   "fix": "Revert the `fallback_kwargs` filter."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`library_items` defaults `collapse_collections` to False. So library `search()` now calls `search_library_items`, which no longer passes `collapse_collections=False`, and keeps the old behavior.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 694
+  },
+  {
+   "fact": "The dash branch sets `search = None`, so the later artist-append block never runs after it. Dropping `artist_table_joined = True` there can't add a duplicate join.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 297
+  },
+  {
+   "fact": "The same holds in tracks: `search = None` after the dash split, so the append block guarded by `artist_join_added` is skipped.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 500
+  },
+  {
+   "fact": "Neither caller of `_localized_search_fallback` passes `artist_ids`, so filtering it out changes nothing.",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 388
+  },
+  {
+   "fact": "The filesystem_local search still limits each controller to its own instance with `provider_filter=[self.instance_id]`.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 498
+  }
+ ],
+ "unread": [],
+ "summary": "The two points from the last review are fixed: spoken years now become their digits, and the README states the real condition for the related-artist search. The README still describes an alternate number-grouping pass that the code doesn't have, and there's one small unrelated change in `_localized_search_fallback`.",
+ "request_id": "server-8874-push-67baf27dd37c",
+ "seconds": 118.62929558899998,
+ "credits": 80.37398
+}
