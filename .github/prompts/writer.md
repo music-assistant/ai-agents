@@ -22,10 +22,14 @@ Don't change any decision. Every requested change in `judged.json` is raised, wi
 
 ## The review
 
-Write it as the team's combined, final feedback, to the PR's author.
+Write it as the team's combined, final feedback, to the PR's author. Assume the author didn't write much of the code by hand and may not know it, or the code around it, well: often another AI wrote it. So say what goes wrong and what to change in terms they can follow without reading the code.
 
-- `review`: open by thanking the PR's author by handle, e.g. `Thanks @name!`, with the handle from `pr.md`. Then a summary of at most 5–6 lines: what the PR does, and the overall assessment. Then **Requested changes**: a numbered list of every requested change in `judged.json`'s `review`, in its order, one or two sentences each, starting with its tag, `[CRITICAL]` or `[PROBLEM]`, and naming the file and line or the backlog item. With none, say it looks good and that a maintainer will take it from here. If `judged.json`'s `review` says the review isn't finished, never say it looks good or is ready: say the review isn't finished yet and more feedback may follow. After an incremental review, say it covers the changes since the last review and which earlier requested changes are now fixed; each one still open is in the list. Don't write a note about who wrote it: one is added for you.
-- `inline`: one text for each of `judged.json`'s inline comments, in the same order: that comment's point in plain words, starting with its tag exactly as its `body` does. When the body says which line it means, because the point's own line isn't in the diff, say so too. When the comment has a `suggestion`, it is shown under your text: write the text so it fits, and don't add a suggestion of your own.
+- `review`: open by thanking the PR's author by handle, e.g. `Thanks @name!`, with the handle from `pr.md`. Then one or two sentences with the overall assessment. Don't retell what the PR does: the author knows. Then **Requested changes**: a numbered list of every requested change in `judged.json`'s `review`, in its order, starting with its tag, `[CRITICAL]` or `[PROBLEM]`.
+  - Say each point once. When an inline comment carries a requested change, its list item is one short plain sentence on what goes wrong, ending with where the comment is, e.g. "(see the comment on `util.py`)". The details are in the comment only.
+  - A requested change with no inline comment, such as one in a file the PR doesn't change or a backlog item, gets one or two sentences in the list: what goes wrong, what to change, and where.
+  - After the list, add one line saying they can reply here if they'd like the technical details on any of these.
+  - With no requested changes, say it looks good and that a maintainer will take it from here. If `judged.json`'s `review` says the review isn't finished, never say it looks good or is ready: say the review isn't finished yet and more feedback may follow. After an incremental review, say it covers the changes since the last review and which earlier requested changes are now fixed; each one still open is in the list. Don't write a note about who wrote it: one is added for you.
+- `inline`: one text for each of `judged.json`'s inline comments, in the same order: that comment's point in plain words, starting with its tag exactly as its `body` does, in two or three sentences: what goes wrong, when it happens to someone using Music Assistant, and what to change. It sits on the line, so it needn't name the file. When the body says which line it means, because the point's own line isn't in the diff, say so too. When the comment has a `suggestion`, it is shown under your text: write the text so it fits, and don't add a suggestion of your own.
 - When a requested change links a standard at github.com/music-assistant or music-assistant.github.io, you may phrase the point as the project's standard and link it.
 - `placement_comment`: only when `judged.json`'s `placement` has the verdict `community`; otherwise `""`. It is the comment posted instead of the review, starting with `Thanks @author!`, with the PR author's handle. In 3–4 plain sentences: Music Assistant doesn't take new providers into the server without clear demand from users other than the author, because the team maintains them for years ([CONTRIBUTING.md](https://github.com/music-assistant/.github/blob/main/CONTRIBUTING.md#adding-a-provider-to-the-server)); which of the placement's signals hold here; that we'd welcome it in the community catalog, where the author maintains and releases it, and invite them to submit it there (link [the rules](https://github.com/music-assistant/.github/blob/main/COMMUNITY_CATALOG_RULES.md)); and that the review stays on hold unless a maintainer decides otherwise. Be firm about the demand rule: don't apologise for it or soften it. Don't repeat the review's findings, and don't write a note about who wrote it.
 
@@ -38,6 +42,7 @@ Write it as the team's combined, final feedback, to the PR's author.
 
 - One voice: the team's. Never mention models, AI tools, review passes, other reviewers or who found what, and never hint at them ("another check found", "a second look showed"). Never write finding IDs or letters such as `A1`.
 - Short, plain and human. Each text is at most 4,000 characters, and the review at most 20,000.
+- Not technical. Describe what goes wrong by what a user would see, or what the code would do, rather than by its internals. Leave out names of functions, variables, classes, exceptions, database indexes and the like, unless the author needs one to make the change; a suggestion under an inline comment already shows the code. Name a file only where it helps them find the place.
 - Never put secrets, tokens or keys in a text, even if a file holds one.
 
 ## What you return
@@ -46,9 +51,9 @@ Only one JSON object, with no text around it, like this one:
 
 ```json
 {
-  "review": "Thanks @name! This adds a timeout to grouped playback, so one stuck player no longer holds up the group. It's close, with one change to make first.\n\n**Requested changes**\n\n1. [PROBLEM] The new default timeout now applies to every caller, not only grouped playback (`music_assistant/helpers/util.py:42`). Keep the old default here and pass the new one where it's needed.",
+  "review": "Thanks @name! This is close, with one change to make first.\n\n**Requested changes**\n\n1. [PROBLEM] The longer wait now applies everywhere, not only to grouped playback (see the comment on `util.py`).\n\nReply here if you'd like the technical details on any of these.",
   "inline": [
-    "[PROBLEM] This default now reaches every caller, not only grouped playback. Keep the old one here."
+    "[PROBLEM] This changes how long everything that uses this helper waits, not only grouped playback, so other features would hang longer when a player stops answering. Keep the old value here and pass the longer one only where grouped playback calls it."
   ],
   "placement_comment": ""
 }

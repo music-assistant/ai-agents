@@ -44,7 +44,7 @@ REPOS = ("server", "frontend")
 ACTIONS = ("review", "review_again", "push")
 MARCEL = "marcelveldt"  # the first run compares reviews of other people's PRs
 POSTED = "posted.json"
-ARTIFACT = re.compile(rf"bench-.+-({'|'.join(sorted(pr.REPOS, key=len, reverse=True))})-([1-9][0-9]*)-([1-9][0-9]*)")
+ARTIFACT = re.compile(rf"bench-(.+)-({'|'.join(sorted(pr.REPOS, key=len, reverse=True))})-([1-9][0-9]*)-([1-9][0-9]*)")
 LOGS_PER_QUERY = 50
 
 SEARCH = """query($q: String!, $after: String) {
@@ -213,12 +213,12 @@ def load(folder):
     folder = Path(folder)
     posted = read_json(folder / POSTED)
     posted = posted if isinstance(posted, dict) else {}
-    found = {}
-    for models in sorted(folder.rglob("models.json")):
-        named = ARTIFACT.fullmatch(models.parent.name)
-        if not named:
-            continue
-        repo, number, index = named[1], int(named[2]), int(named[3])
+    found, parts = {}, [(models, ARTIFACT.fullmatch(models.parent.name)) for models in sorted(folder.rglob("models.json"))]
+    parts = [(models, named) for models, named in parts if named]
+    # Runs with the same models need telling apart: with more than one run, each judge's label starts with its run's
+    runs = len({named[1] for _, named in parts}) > 1
+    for models, named in parts:
+        run, repo, number, index = named[1], named[2], int(named[3]), int(named[4])
         part, gathered = models.parent, read_json(models.parent / "gathered.json") or {}
         if (repo, number) not in found:
             facts = posted.get(f"{repo}#{number}") if isinstance(posted.get(f"{repo}#{number}"), dict) else {}
@@ -226,7 +226,10 @@ def load(folder):
                                      "size": size_of({"additions": gathered.get("lines") or 0}), "head": gathered.get("head") or "",
                                      "posted": facts.get("posted"), "diff": facts.get("diff"),
                                      "talk_at": (gathered.get("bench") or {}).get("talk_at") or "", "judges": []}
-        found[(repo, number)]["judges"].append((index, judge_of(part, read_json(models) or {})))
+        judge = judge_of(part, read_json(models) or {})
+        if runs:
+            judge["label"] = f"{run}: {judge['label']}"
+        found[(repo, number)]["judges"].append(((run, index), judge))
     pulls = list(found.values())
     for pull in pulls:
         pull["judges"] = [judge for _, judge in sorted(pull["judges"], key=lambda item: item[0])]
