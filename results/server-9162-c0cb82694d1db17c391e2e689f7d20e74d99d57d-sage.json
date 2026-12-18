@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c0cb82694d1db17c391e2e689f7d20e74d99d57d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 694,
+   "explanation": "`_is_confirmed_ha_account` turns every `AuthenticationFailed` from `get_ha_user_role` into `False`. As a result, an unreachable Home Assistant plugin and a user id Home Assistant does not list both end up in the same \"could not confirm the user\" warning, and the actual reason is lost. It also reuses a role lookup as an existence check, so a first sign-in fetches `config/auth/list` three times. Logging the caught error, or getting existence from the `get_ha_user_details` lookup, would keep the cause visible and avoid the extra calls.",
+   "principle": "MUST never silently swallow errors or anomalous data \u2014 don't collapse failures into a bool, None, or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 681,
+   "explanation": "The new private helper `_is_confirmed_ha_account` has a multi-line docstring with a full `:param:` list. A private method's docstring should be a single line with no parameter list.",
+   "principle": "MUST write caller-facing docstrings; private-method docstrings should be one line without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-9162-push-c0cb82694d1d",
+ "seconds": 83.109855805,
+ "credits": 47.66244
+}
