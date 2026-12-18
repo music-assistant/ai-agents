@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "176ebc6050f66e807a4dd73d5f18c45f68d53a53",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The setup flow from #9117 is new code. But this is the maintainers' automated release backport, and which commits go into 2.11.1 is their call as release managers. The change also covers a setup gap that users on stable hit when they add these plugins. It is worth a note to the release manager, but it is not a code defect to request.",
+    "file": "music_assistant/providers/airplay_receiver/setup_flow.py",
+    "line": 23
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The two-second lookback is there on purpose, so that a command still queued when the level is read wins over it. The case in the finding needs three things within two seconds: a volume change in Music Assistant, a physical turn-down on the speaker, and an AirPlay start. That is not realistic in normal use.",
+    "file": "music_assistant/providers/airplay/stream.py",
+    "line": 521
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "rmtree on a folder in the provider's own data dir fails only in rare cases, such as wrong permissions. If it does fail, the next run of the engine prints the same no-stored-login marker, and soloist.py:1330 calls the cleanup again. At worst it is a nicer-to-have log line.",
+    "file": "music_assistant/providers/spotify/helpers.py",
+    "line": 255
+   },
+   {
+    "ids": [
+     "B3",
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both private methods have docstrings longer than one line, and one has a parameter list. The team's style flags this as minor only.",
+    "file": "music_assistant/controllers/players/grouping_plan.py",
+    "line": 1338
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @github-actions[bot]! This backports the 2.11.1 fixes to stable:\n- Image builds pull BuildKit from a mirror, read the base image version from the Dockerfile, install Debian updates and never overwrite a base image version.\n- Fixes for ListenBrainz, AcoustID, track merging, Plex login, iHeartRadio titles, station logos, slow album pages and HLS radio dropouts. Multipart audiobooks start and resume faster.\n- Grouping, volume and playback fixes for Sonos, sync groups, Spotify Connect, HomePods, Edifier, LinkPlay, Bluesound, DLNA, Snapcast, Raumfeld and Squeezelite. Spotify Connect and AirPlay Receiver now ask which players to use.\n\nThe cherry-picks are consistent and come with tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. The player changes (Sonos grouping, AirPlay start volume, LinkPlay, Bluesound, DLNA and Squeezelite) should still get a quick check on real speakers.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos, AirPlay, DLNA or Squeezelite speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "This is a stable release backport of 2.11.1 fixes. No findings need changes; only minor style points remain, and the player changes need a test on real speakers."
+ },
+ "request_id": "server-9059-push-176ebc6050f6",
+ "seconds": 72.959035126,
+ "credits": 50.03902
+}
