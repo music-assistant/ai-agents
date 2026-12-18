@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "231eca6c8a741524ab1fb2f8118e99cf49571a7a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 501,
+   "explanation": "A float stereo live source with no active filters can take the PCM passthrough branch above and never register a live DSP handler. Disabling DSP and then enabling it again therefore restarts playback even within the five-minute tuning window; bypass passthrough when the stream qualifies for the live stage."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5819,
+   "explanation": "The handler reports success even when `FilterHandover` discarded the change because its input ended or the stream closed during startup. This suppresses the restart fallback while the player can still have seconds of old-filter audio buffered; distinguish an abandoned handover from a successful one."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5741,
+   "explanation": "The new `_note_stream_stage` and `_live_dsp_stream` private methods have multiline docstrings with parameter lists. Keep private-method docstrings to one line and move any necessary implementation details into comments."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3310,
+   "explanation": "The new `_pace_live_item_stream` private method has a multiline docstring with a parameter list despite the project's one-line convention for private methods."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 264,
+   "explanation": "Several new private methods, including `_start_newest`, `_try_hand_over`, `_start_next` and `_finish`, use multiline docstrings. Reduce these to one-line summaries and keep implementation details beside the relevant code."
+  }
+ ],
+ "request_id": "server-8352-issue-7838646976",
+ "seconds": 26.690376712999978,
+ "credits": 57.23604
+}
