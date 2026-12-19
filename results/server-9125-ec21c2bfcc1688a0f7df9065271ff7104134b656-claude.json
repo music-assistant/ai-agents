@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ec21c2bfcc1688a0f7df9065271ff7104134b656",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 690,
+   "explanation": "The docstring of `is_smart_shuffle_active` still says a dynamic queue always counts as smart shuffle. The method now returns the queue's shuffle flag, which is off for an album feed.",
+   "fix": "Say that a dynamic queue counts as smart shuffle only while its shuffle is on, so an album feed doesn't."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1684,
+   "explanation": "The `_enter_dynamic_mode` docstring still says it always builds a managed pool with shuffle on. A sole album-feed source now starts an ordered album with shuffle off instead.",
+   "fix": "Mention that a sole album-feed playlist starts its first album in order instead of a pool."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Dynamic track queues always get shuffle switched on in `_enter_dynamic_mode` before smart shuffle is recomputed. So `is_smart_shuffle_active` returning `queue.shuffle_enabled` for dynamic queues keeps the old result for them.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1721
+  },
+  {
+   "fact": "The new provider hook `has_dynamic_playlist_album_feed` returns False by default. Existing providers and Endless Mix therefore keep the track-pool path.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 105
+  },
+  {
+   "fact": "`keep_remaining_on_play` defaults to True, so every existing caller of `_enqueue_with_option` keeps its old Play behaviour.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 186
+  },
+  {
+   "fact": "Album-feed detection only falls back to tracks on MediaNotFoundError or ProviderUnavailableError. Track-based dynamic playlists keep loading when detection fails.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 403
+  }
+ ],
+ "unread": [],
+ "summary": "Ordered album feeds look correct and well tested, and all earlier points were settled in the conversation. Two minor docstrings still describe dynamic queues as always shuffled.",
+ "request_id": "server-9125-push-ec21c2bfcc16",
+ "seconds": 92.975437972,
+ "credits": 69.65922
+}
