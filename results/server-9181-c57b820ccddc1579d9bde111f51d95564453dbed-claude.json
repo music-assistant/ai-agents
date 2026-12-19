@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c57b820ccddc1579d9bde111f51d95564453dbed",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/alexa/strings.json",
+   "line": null,
+   "explanation": "With the stage set to deprecated, adding Alexa now stops at the provider_retired abort in flows.py:211-214. That message is looked up under provider.alexa's own setup_flow.abort strings, which don't exist, so users see no text explaining that Alexa is retired or that a replacement is in the Community Catalog. local_audio, the other deprecated provider, has these strings.",
+   "fix": "Add setup_flow.abort.provider_retired (and errors.provider_retired, matching local_audio) to the Alexa strings.json, naming the Community Catalog replacement, then regenerate translations/en.json."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only code that reads the stage is the setup-flow guard and the catalog's addable filter. Neither touches an existing Alexa config, so Alexa installs that are already set up keep loading. Only adding a new Alexa provider is blocked.",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 211
+  },
+  {
+   "fact": "Alexa isn't in the catalog's editorial lists, so test_editorial_lists, which rejects deprecated providers, still passes.",
+   "file": "tests/helpers/test_catalog.py",
+   "line": 310
+  }
+ ],
+ "unread": [],
+ "summary": "The one-line stage change is otherwise safe, and existing Alexa setups keep working. But Alexa has no provider_retired strings, so the abort shown when someone tries to add it has no explanation.",
+ "request_id": "server-9181-push-c57b820ccddc",
+ "seconds": 51.756865073,
+ "credits": 32.89766
+}
