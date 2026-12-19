@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "14ab5c6a60e41cdf8dd9f8b48023c412c152f909",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 905,
+   "explanation": "This attempts an album refill for every dynamic playlist, including ordinary track playlists in mixed-source queues. `_append_dynamic_album` returns False when there is more than one source, so the existing track refill is skipped and playback ends instead of continuing."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 916,
+   "explanation": "If a background refill appends an album while the end-of-queue handler waits for the refill lock, this handler receives False and finishes the queue despite having playable tracks. Check for an actual next item after acquiring the result rather than requiring this particular call to have appended it."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1825,
+   "explanation": "Starting an album feed with PLAY on an active queue uses the ordinary insertion path, which retains the previous queue's upcoming tracks behind the first album. Those unrelated tracks will play before the next selected album, violating the album feed's exclusive-source behavior; discard the old upcoming tail when entering album mode."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 793,
+   "explanation": "The new private method has a multiline docstring with a parameter list. Keep it to one line and explain the three return states concisely."
+  }
+ ],
+ "request_id": "server-9125-push-14ab5c6a60e4",
+ "seconds": 27.421007369999998,
+ "credits": 42.8666
+}
