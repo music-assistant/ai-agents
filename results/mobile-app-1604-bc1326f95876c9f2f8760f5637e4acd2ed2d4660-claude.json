@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bc1326f95876c9f2f8760f5637e4acd2ed2d4660",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/AppIntentsHelper.kt",
+   "line": 98,
+   "explanation": "Play Media can get an app link that isn't a valid play link, such as a page link or a play link with an unknown option. That link still contains \"://\", so it is sent to the server as a media URI. The action then reports success while nothing useful plays.",
+   "fix": "Return INVALID_MEDIA when the value is an app link (DeepLinkBus.parse is not null or the path has /app/) that is not a Play destination; only fall back to a raw URI otherwise."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/deep-links.md",
+   "line": 59,
+   "explanation": "This doc still names `DEEP_LINK_PLAYER_TIMEOUT`, but the PR removed it. The timeout is now `PlayLinkRunner.PLAYER_TIMEOUT`.",
+   "fix": "Rename it to `PlayLinkRunner.PLAYER_TIMEOUT` in the doc."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "HomeScreenViewModel's new constructor parameter has one caller, the Koin factory, and that caller was updated to pass 11 arguments.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 388
+  },
+  {
+   "fact": "DeepLinkBus.handle now calls the moved parse() and only sets pending on a non-null result. Its behavior is the same as the old inline parser.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/DeepLinkBus.kt",
+   "line": 72
+  },
+  {
+   "fact": "findPlayTarget and findByIdOrName moved unchanged to PlayLinkRunner.kt. Their only users are PlayLinkRunner and the moved tests.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayLinkRunner.kt",
+   "line": 26
+  },
+  {
+   "fact": "The players link (`selectPlayerByIdOrName`) still finds its player with selectedId = null. The query is never null there, so taking the selected id from the combined flow doesn't change the result.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/HomeScreenViewModel.kt",
+   "line": 632
+  }
+ ],
+ "unread": [],
+ "summary": "The App Intents follow the existing play-link path through PlayLinkRunner, and the refactor keeps deep-link behavior. There are two minor points: a fallback that sends some app links to the server as media URIs, and a stale constant name in the docs.",
+ "request_id": "mobile-app-1604-push-bc1326f95876",
+ "seconds": 97.57526456499998,
+ "credits": 61.52622
+}
