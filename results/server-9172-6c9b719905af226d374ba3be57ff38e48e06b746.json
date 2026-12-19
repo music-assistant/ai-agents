@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "6c9b719905af226d374ba3be57ff38e48e06b746",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1255,
+   "explanation": "A learned hold can exceed the 2-second lead and minimum buffer advertised to Sendspin. With the tested 2.17-second hold, even an immediately ready player starts its audible timeline at least 2.47 seconds from now, dropping the beginning of a new track and leaving a live source unable to supply audio at the commanded pace. Account for the hold in the timing advertised to Sendspin."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 256,
+   "explanation": "Comparing only consecutive reports accepts steadily growing lateness as a stable hold: reports of 2100, 2170, 2240, 2310 and 2380 ms at 250 ms intervals pass this check. Bound the error range across the entire measurement interval so a slowing player does not permanently change its start offset."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1522,
+   "explanation": "The commanded-lead check runs after `loop.on_report()` has already scheduled a corrective jump for early readings within `MAX_START_JUMP_MS`. A partially filled buffer reporting 1.8 seconds early against a stored 2.17-second hold can therefore insert 1.8 seconds of silence despite the bridge treating that reading as expected; exclude fill readings before the sync loop schedules corrections."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 935,
+   "explanation": "The adjustment budget resets only on `_on_stream_start`, but `_on_role_stream_start` can also begin a new stream without that callback, including after a format change. Reset the budget on both new-stream paths while preserving it across recovery sessions."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 244,
+   "explanation": "The new private helpers precede the public API, and several new private methods have multiline docstrings with parameter lists. Move the module-private helpers below the public definitions and use concise one-line private docstrings."
+  }
+ ],
+ "request_id": "server-9172-push-6c9b719905af",
+ "seconds": 27.83510384200001,
+ "credits": 120.05924
+}
