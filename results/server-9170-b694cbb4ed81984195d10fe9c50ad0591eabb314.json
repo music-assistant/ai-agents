@@ -1,0 +1,82 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b694cbb4ed81984195d10fe9c50ad0591eabb314",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/mpd_library/connection.py",
+   "line": 97,
+   "explanation": "Retrying every command after a connection loss can duplicate playlist additions or delete the wrong track if MPD applied the first command but its response was lost. Restrict automatic retries to idempotent commands."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/mpd_library/connection.py",
+   "line": 134,
+   "explanation": "The reconnect callback runs a `stats` command that can raise `ProviderUnavailableError`, which this handler does not catch. A transient failure during reconnection therefore terminates the watcher permanently, stopping automatic library updates."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 581,
+   "explanation": "An exact album-artist filter cannot find individual artists split from a combined album-artist tag when they are absent from the track artist tag. These artists are imported during sync but subsequently fail `get_artist` and `get_artist_albums`; use a contains search followed by the existing parsed-name check."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 681,
+   "explanation": "After provider initialization, `_synced_db_update` is unset until a library walk completes, so reconnecting before that walk silently skips database changes missed during the outage. Schedule a library sync when there is no known baseline as well as when the timestamp differs."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 176,
+   "explanation": "The playlist generator yields the entire listing without suspending between playlists, and `_playlist_names` also processes the full listing synchronously. Add cooperative suspension per playlist to meet the repository's event-loop requirements."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/setup_flow.py",
+   "line": 219,
+   "explanation": "Checking only `os.access` accepts a sample symlink pointing outside the music directory even though playback subsequently refuses it. Validate the sample with the same checked-open helper used for playback and close the descriptor."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/mpd_library/test_connection.py",
+   "line": 49,
+   "explanation": "The reconnect test passes when only a playlist sync is scheduled, even if missed database changes are never imported. Change the database during the outage and assert that the affected library media types are synced."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/filters.py",
+   "line": 38,
+   "explanation": "`all_of` has no production callers and is exercised only by its own tests. Remove it until combined filters are needed."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/connection.py",
+   "line": 160,
+   "explanation": "The private connection helpers have multi-line docstrings with parameter lists; use single-line descriptions for private methods."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 493,
+   "explanation": "The private provider helpers use lengthy docstrings with parameter lists and implementation details. Reduce them to single-line descriptions and retain only necessary implementation comments."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/parsers.py",
+   "line": 228,
+   "explanation": "The private parser helpers use multi-line docstrings with parameter lists rather than the project's single-line private-helper style."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/setup_flow.py",
+   "line": 96,
+   "explanation": "The private setup helpers repeat their parameter information in multi-line docstrings; shorten them to single-line descriptions."
+  }
+ ],
+ "request_id": "server-9170-push-b694cbb4ed81",
+ "seconds": 35.17170236999999,
+ "credits": 65.68456
+}
