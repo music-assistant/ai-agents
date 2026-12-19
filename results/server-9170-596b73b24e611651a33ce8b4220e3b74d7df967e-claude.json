@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "596b73b24e611651a33ce8b4220e3b74d7df967e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/connection.py",
+   "line": 167,
+   "explanation": "Many private helpers have multi-line docstrings with `:param:` lists, which the team's guidelines flag. Examples are `_open_client`, `_check_version` and `_drop` here, `_open_file`, `_walk_songs`, `_paged_songs` and `_artist_songs` in provider.py, `_artists` and `_image` in parsers.py, and the private functions in setup_flow.py.",
+   "fix": "Cut private-method docstrings down to one line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/manifest.json",
+   "line": null,
+   "explanation": "This PR adds a whole new music provider, but the description ticks 'New feature' rather than 'New music/player/metadata/plugin provider'. The release notes will file it in the wrong category.",
+   "fix": "Tick the `new-provider` box in the PR description."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "filesystem_local now calls the shared helpers in security.py but passes its own `_TRANSLATION_OWNER` (\"provider.filesystem_local\"). Its path errors keep the same translation key and owner, so its existing translations and the owner assertion in tests/providers/filesystem_local/test_load.py still hold.",
+   "file": "music_assistant/providers/filesystem_local/helpers.py",
+   "line": 25
+  },
+  {
+   "fact": "The `MediaNotFoundError` import in filesystem_local/helpers.py moved under TYPE_CHECKING. That is safe because the file uses it only in annotations and docstrings, and `from __future__ import annotations` is on.",
+   "file": "music_assistant/providers/filesystem_local/helpers.py",
+   "line": 898
+  },
+  {
+   "fact": "helpers/security.py only adds `check_real_path`, `open_real_path` and `path_outside_folder_error`. The existing `is_safe_path` and `real_path_of_fd` are unchanged, so their other callers behave as before.",
+   "file": "music_assistant/helpers/security.py",
+   "line": 55
+  },
+  {
+   "fact": "Neither DB_SCHEMA_VERSION constant changes and the PR adds no API command or database migration, so no schema bump is needed.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "The provider follows the music provider template. The earlier points are all fixed: file:// URLs are refused, file access goes through the shared check in helpers/security.py, loops pause on every entry, and MPD runs in CI. Only two optional minor points remain: trim the private docstrings and tick the new-provider box.",
+ "request_id": "server-9170-push-596b73b24e61",
+ "seconds": 695.454049212,
+ "credits": 305.96498
+}
