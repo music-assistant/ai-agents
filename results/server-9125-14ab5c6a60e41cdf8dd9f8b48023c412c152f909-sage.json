@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "14ab5c6a60e41cdf8dd9f8b48023c412c152f909",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 689,
+   "explanation": "`is_smart_shuffle_active` now returns `queue.shuffle_enabled` for a dynamic queue, but its docstring still says a dynamic queue always counts as active. The `set_shuffle` docstring and comment (lines 666 and 677-678) also still say a dynamic queue is always shuffled. Album feeds make all three wrong.",
+   "principle": "Docstrings tell the caller what the method does now; a change that makes a docstring or comment wrong must update it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1245,
+   "explanation": "`_MixedDynamicAlbumSources` reaches the user when a play_media request is refused, but its message is hardcoded with no `translation_key`. The other refusals in this controller, such as `dynamic_queue_order_fixed`, use a translation key.",
+   "principle": "User-facing typed error messages go through strings.json via a translation_key, not hardcoded display text.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3431963656"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 804,
+   "explanation": "The album refill adds a lock plus an `album_start_task` exception for when the current task already holds it. It checks queue and source identity twice, and `_enter_dynamic_mode` and `_enter_dynamic_album_mode` repeat the same check. That is a lot of concurrency code for appending one album, and it is hard to maintain. One lock-guarded path with a single staleness check would be simpler.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 913,
+   "explanation": "The new album branch repeats the 'find the next item and play_index it without member power-on' logic that the idle-resume block above already has (lines 872-882). A small shared helper would avoid the copy.",
+   "principle": "Prefer reusing existing logic over reimplementing it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 793,
+   "explanation": "The docstring of the private `_append_dynamic_album` runs to several lines and includes a parameter list.",
+   "principle": "Private-method docstrings are one line, without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9125-push-14ab5c6a60e4",
+ "seconds": 206.810325301,
+ "credits": 114.6874
+}
