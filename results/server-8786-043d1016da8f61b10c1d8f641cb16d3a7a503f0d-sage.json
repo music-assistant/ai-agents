@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "043d1016da8f61b10c1d8f641cb16d3a7a503f0d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 448,
+   "explanation": "When an artist search returns 20 or more results, the fallback runs a separate provider search for every unmatched title, up to 200 per call and on up to 3 providers at once. A history import that calls this repeatedly therefore sends one search per track it imports, so the load on music services grows with the size of the user's history.",
+   "principle": "Never make a per-item API call inside a loop over a listing (N+1), and never turn an N+1 against a rate-limited provider API into an N-wide burst.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 263,
+   "explanation": "A provider import makes the caller repeat its earlier search (`search_artist`, `search_title` or `fallback_title`) so the server can run that search again and find the track in the results. This complicates the API and duplicates the candidate logic, when the track could be resolved directly from its provider and track_id through the cached item lookup.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 297,
+   "explanation": "For a provider import with an empty track_id, the error says 'Track ID must be a library track ID', which misleads callers using a provider track.",
+   "principle": "Raise MA's typed exceptions with accurate, caller-facing messages.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+  }
+ ],
+ "request_id": "server-8786-push-043d1016da8f",
+ "seconds": 230.94797778199995,
+ "credits": 115.90772
+}
