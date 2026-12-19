@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0eb80ec2534ff2e637b48c4940bc627d364e5f49",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".github/workflows/refresh-base-images.yml",
+   "line": 66,
+   "explanation": "The pull-request job waits on the whole build matrix. When dev and stable pin different versions and only one build fails, for example on a registry or network error, neither branch gets its bump that week, including the branch whose image was built.",
+   "fix": "Run the job with `if: ${{ !cancelled() && needs.plan.outputs.bumps != '[]' }}`. Before opening each pull request, check that `ghcr.io/music-assistant/base:${{ matrix.new }}` exists, and skip the bump when it doesn't."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`resolve_release_source` has one caller. It now lets an `X.Y.0` drop unreleased stable commits only when the whole diff since the last stable tag is the one `ARG BASE_IMAGE_VERSION` line in the Dockerfile, or is empty. Any other unreleased change still stops the release, and the new tests cover both cases.",
+   "file": "scripts/release_workflow.py",
+   "line": 271
+  },
+  {
+   "fact": "Before this PR the auto-merge job only ran for PRs into `dev`. The new check that keeps frontend and models bumps out of other branches therefore changes nothing for the existing bump PRs.",
+   "file": ".github/workflows/auto-merge-dependency-updates.yml",
+   "line": 108
+  },
+  {
+   "fact": "`test.yml` reads the test container from the PR's own Dockerfile pin, and a Dockerfile change runs the full suite. A bump PR's `lint` and `test` therefore run on the new base image, which is what the wait step on stable relies on.",
+   "file": ".github/workflows/test.yml",
+   "line": 86
+  }
+ ],
+ "unread": [],
+ "summary": "The weekly base image refresh and the auto-merge checks for its pin-only bump PRs look sound, and both points from the earlier review stay fixed. One minor point: a single failed build skips every branch's bump for that week.",
+ "request_id": "server-8973-issue-7863554543",
+ "seconds": 271.323617561,
+ "credits": 108.14436
+}
