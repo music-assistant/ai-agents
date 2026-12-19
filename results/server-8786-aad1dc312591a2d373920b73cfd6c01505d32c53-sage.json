@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "aad1dc312591a2d373920b73cfd6c01505d32c53",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 453,
+   "explanation": "The fallback sends one `search_provider` request for every unmatched title on every capped provider, three at a time. One call with up to 200 tracks can therefore send hundreds of music-service searches, and importing a full Last.fm history repeats this batch after batch.",
+   "principle": "Never make a per-item API call inside a loop over a listing (N+1). Batch the work or reuse data you already fetched, and don't turn an N+1 against a rate-limited provider API into a burst.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 263,
+   "explanation": "To check a provider track ID, `import_track_play` makes the client pass the earlier search inputs (`search_artist`, `search_title`, `fallback_title`) and runs that search again, with its own cap-threshold rules. This ties the public API to how the candidate search works inside and makes the feature hard to maintain. Resolving the track directly by ID and provider would be much simpler.",
+   "principle": "Prefer the simplest solution that works, and keep AI-assisted code simple and maintainable by a person.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 401,
+   "explanation": "The statistics controller, which until now only read and analysed the playlog, now writes `play_history` rows itself. This skips the music controller's write path (`_record_completed_play`), so no `PLAYLOG_UPDATED` event is signalled for imported plays.",
+   "principle": "Keep logic in the controller that owns it. Library persistence stays with its core controller, and a change goes there rather than into a second write path somewhere else.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  }
+ ],
+ "request_id": "server-8786-push-aad1dc312591",
+ "seconds": 306.86065272800005,
+ "credits": 138.80194
+}
