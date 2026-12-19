@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bfecdff127a6359952a7f4a0e812ec478bb9ecd4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2252,
+   "explanation": "A plain URL played with no media type now becomes a sound effect if its stream has no length, no ICY name and is not HLS or DASH. Some web radio streams (Icecast or CDN streams that send no icy-name header, played by URL from Home Assistant) fit that, so they now play as a sound effect: no loudness normalization, no audio analysis, and they are never treated as a live station.",
+   "fix": "Also count a stream as live when its response headers mark it as live, for example icy-br, icy-genre or an icy-metaint offer. Or confirm this limit is accepted and say so in the PR description."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Stored or explicitly requested radio stations are unaffected: when the media type is RADIO, the music controller calls get_radio, which passes force_radio=True. Only the UNKNOWN path for plain URLs changes.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1680
+  },
+  {
+   "fact": "get_stream_details still uses its own is_radio check, so seeking and the stream media type of existing radio and track items stay as they were.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 965
+  }
+ ],
+ "unread": [],
+ "summary": "A focused fix: a TTS clip with no length now plays once as a sound effect. One problem: a plain radio stream played by URL that sends no ICY name will now also be treated as a sound effect.",
+ "request_id": "server-9178-issue-7874478561",
+ "seconds": 143.29726885399998,
+ "credits": 60.14046
+}
