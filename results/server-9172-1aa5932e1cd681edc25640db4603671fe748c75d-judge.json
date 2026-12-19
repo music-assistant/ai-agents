@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Only consecutive steps are checked against the 80 ms band. While aligning, the status poll runs every 50 ms even after the command instant (_poll_interval), so a player that has not started yet grows late by about 50 ms per report and can pass as a stable hold whose average is stored as the offset. It is a real flaw in the heuristic, but a wrong hold is later reduced through the early-start recovery, so it is not critical.",
+    "reason": "Already raised as a problem on this same head commit and the code is unchanged: _stable_hold_us only compares each report with the previous one, so a steadily growing lateness can pass as stable.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 260
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A stall early in a session that leaves a steady lateness over 2 s is unlikely with a 6 s stream lead. Adoption is capped by MAX_OUTPUT_DELAY_ADJUSTMENTS, and a hold that is too large is reduced and restarted by the early-start path (lines 1618-1622), so it corrects itself after one restart.",
+    "reason": "Needs a stall of over 2 s that stays steady in the first seconds of a session. A wrong hold is caught after the 0.8 s fill window and then reduced and restarted, and only two adjustments are allowed per stream.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 1611
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Reducing the saved offset on a sustained early error is the recovery an earlier review on this PR asked for, and it was resolved; that decision stands on unchanged logic. A player running steadily early mid-stream is also not a normal case.",
+    "reason": "A player that has been in sync does not realistically run seconds early mid-stream, and reducing the offset on persistent early reports is the recovery that an earlier review asked for.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 1618
    },
@@ -38,11 +38,11 @@
     "ids": [
      "B3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A restarted session starts at least now + MIN_START_AHEAD_US + offset_us in the future (line 1221), so audio within the offset of now cannot play after a restart anyway. The chunks _drop_first trims out of _sent cause no real loss in normal use.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A restart starts no earlier than now plus the offset (line 1220), so the sent chunks that were pruned would mostly be skipped anyway. Audio is lost only when a recovery reduces the offset, a rare path, and the player stays in sync.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1221
+    "line": 1220
    },
    {
     "ids": [
@@ -50,19 +50,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private module helpers _stable_hold_us and _is_commanded_lead sit above the public get_bridge_client_id; this is a style point.",
+    "reason": "Private module helpers sit above the public get_bridge_client_id.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 247
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment describes history, and the fallback for an unflagged offset over 2 s only covers earlier unreleased versions of this PR.",
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 2095
    },
    {
     "ids": [
@@ -70,31 +60,47 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers have multi-line docstrings with parameter lists; this is a style point.",
+    "reason": "The new private methods have multi-line docstrings with parameter lists.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 1574
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment describes history, and the fallback only covers offsets from intermediate states of this PR.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 2095
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A stall during playback must not be saved as a startup offset; it should restart the stream.",
+    "point": "Link or describe the issue this PR fixes.",
+    "raised_by": [
+     "issue-7874400714"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Only learn the output hold around startup; a stall later must restart the stream.",
     "raised_by": [
      "review-4988732001"
     ],
     "settled_by": [
-     "review-4988852601",
      "review-4988874889"
     ],
     "status": "addressed"
    },
    {
-    "point": "Ignore early readings only while the buffer fills; persistent early readings should recover and reduce the offset.",
+    "point": "Ignore early readings only while the buffer fills, then recover and reduce the offset.",
     "raised_by": [
      "review-4988732007"
     ],
     "settled_by": [
-     "review-4988852728",
      "review-4988875000"
     ],
     "status": "addressed"
@@ -105,29 +111,26 @@
      "review-4988732011"
     ],
     "settled_by": [
-     "review-4988852905",
      "review-4988875127"
     ],
     "status": "addressed"
    },
    {
-    "point": "Restore a stall-recovery test and add one for an offset that is too large.",
+    "point": "Restore tests for recovery after a stall and from a too-large offset.",
     "raised_by": [
      "review-4988732014"
     ],
     "settled_by": [
-     "review-4988853065",
      "review-4988875246"
     ],
     "status": "addressed"
    },
    {
-    "point": "Ignore early fill readings only for offsets stored as an output hold; reduce ordinary offsets.",
+    "point": "Track whether the offset came from an output hold before ignoring early readings.",
     "raised_by": [
      "review-4989389809"
     ],
     "settled_by": [
-     "review-4989602243",
      "review-4989612246"
     ],
     "status": "addressed"
@@ -138,10 +141,17 @@
      "review-4989471792"
     ],
     "settled_by": [
-     "review-4989602321",
      "review-4989612338"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Check the spread across all reports before saving a hold, not only consecutive steps.",
+    "raised_by": [
+     "review-4989744313"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -152,15 +162,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @howels! The output hold fix is sound, and all earlier requests are addressed. One change remains in how the bridge decides whether a delay is steady.\n\nThe bridge no longer saves playback stalls as output holds, ignores early readings only while the buffer fills, and counts silence from the audible start. The tests cover recovery after a stall and from an overly large offset. Early starts now reduce ordinary startup offsets, and Sendspin supplies audio further in advance as the saved hold grows.\n\n**Requested changes**\n\n1. [PROBLEM] The bridge can mistake a steadily growing delay for a fixed output hold (see the comment on `sendspin_bridge.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 260,
-    "body": "[PROBLEM] While the bridge is trying to bring a player into sync, it checks every 50 ms, so a player that hasn't started yet falls about 50 ms further behind with each report. Each step is under the 80 ms limit, so comparing only consecutive reports lets the bridge save the average of a growing delay as the player's output hold. Before saving a hold, check that the largest and smallest delays across all the reports differ by no more than 80 ms.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @howels! The output hold fix looks sound overall. We have no new changes to request beyond the one still open from the last review.\n\nThe bridge can still mistake a growing delay for a steady output hold because it compares only consecutive reports (see the earlier comment on `sendspin_bridge.py`, line 260).\n\nThe maintainer's question about which issue this PR fixes is also still open.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -173,9 +176,9 @@
     "draft": null
    }
   },
-  "summary": "One problem remains: the stable-hold check can mistake a steadily growing lateness for an output hold. Earlier requested changes are all fixed."
+  "summary": "No new blocking issues; one earlier problem (a growing delay can be saved as an output hold) and the maintainer's question about the linked issue are still open."
  },
- "request_id": "server-9172-push-1aa5932e1cd6",
- "seconds": 177.712588714,
- "credits": 67.14266
+ "request_id": "server-9172-refresh-1aa5932e1cd6-2612192050",
+ "seconds": 105.765463275,
+ "credits": 48.19418
 }
