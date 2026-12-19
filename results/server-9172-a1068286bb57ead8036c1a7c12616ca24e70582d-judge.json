@@ -12,20 +12,20 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "_follow_timeline_error feeds every off-timeline report to _stable_hold_us, with no check on where the session is. A steady 3 s lateness after 10 s of synchronized playback is saved as a start offset and cached, instead of restarting the stream. The test at test_output_hold.py:138 now expects exactly that.",
+    "reason": "_stable_hold_us accepts any steady lateness above the start jump at any point in the session, not only around startup, so a mid-play stall that settles is saved as a start offset instead of recovered. Already raised on this head and still open.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 1576
    },
    {
     "ids": [
-     "A2",
+     "B2",
      "C2"
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "_start_is_commanded_lead exempts any error between -(offset+0.4 s) and -0.15 s, with no time limit or buffer-state check. It clears off_timeline_since_us and skips learning the start error at line 1503. A wrong stored offset is never recovered from and never learned back down.",
+    "reason": "_is_commanded_lead has no time or buffer-state bound, so with a stored offset any early reading down to -(offset+0.4 s) clears the off-timeline timer and skips start learning; nothing lowers the offset. Already raised on this head and still open.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1573
+    "line": 1572
    },
    {
     "ids": [
@@ -33,20 +33,20 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "since_read_us is now counted from command_us = start_us - offset. starved_until therefore writes silence up to offset+0.5 s ahead of the audible timeline, while Sendspin is asked for a 2 s lead and buffer (BRIDGE_REQUIRED_LEAD_MS/BRIDGE_MIN_BUFFER_MS). take() drops audio behind the cursor. An adopted hold is always over MAX_START_JUMP_MS (2 s), so a live source loses audio whenever the feature applies.",
+    "reason": "Starved silence is counted from session.command_us, which the offset brings forward, so silence can run ahead of the audible timeline by more than the lead Sendspin supplies. Already raised on this head and still open.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 1257
    },
    {
     "ids": [
-     "A3",
-     "B2"
+     "A2",
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The test for a player that stays 3 s late after a stall was deleted, and the far-off late start test was moved with its assertion inverted. The stall regression is now expected by the tests rather than caught.",
+    "reason": "The stall-stays-late regression test was removed and the moved test now asserts the stall is stored as an offset, hiding the regression. Already raised on this head and still open.",
     "file": "tests/providers/squeezelite/test_output_hold.py",
-    "line": 138
+    "line": 122
    },
    {
     "ids": [
@@ -54,27 +54,27 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A stall jumps by far more than 80 ms between 250 ms reports and resets the interval. Steady growth of 70 ms per report would be a 28% drift, which is not realistic in normal use.",
+    "reason": "Only adjacent steps are compared, but a real stall grows at about 250 ms per 250 ms poll, well past the 80 ms step, so slow steady growth that slips through is not a realistic case.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 252
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new constants share one short comment and the bounds are not described individually.",
+    "reason": "The three constants have no comment on what they bound.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 207
+    "line": 210
    },
    {
     "ids": [
-     "B4"
+     "A4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_on_stream_start clears _delay_reports right before _begin_session clears it again.",
+    "reason": "_delay_reports is cleared at line 922 and again in _begin_session at line 1012.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 922
    },
@@ -84,13 +84,46 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers sit above the public functions and carry multi-line docstrings with parameter lists, which the review guidelines flag as minor.",
+    "reason": "The new private helpers sit above public functions and have multi-line docstrings with parameter lists.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 239
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "A single stall during playback is saved as a start offset, so later starts are early.",
+    "raised_by": [
+     "review-4988732001"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Early readings are excused with no time limit, so a player with an offset that is too large never recovers.",
+    "raised_by": [
+     "review-4988732007"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Silence is written ahead of the audible timeline and can replace live audio.",
+    "raised_by": [
+     "review-4988732011"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The tests were changed to expect a stall to be stored. Restore the stall recovery test and add one for an offset that is too large.",
+    "raised_by": [
+     "review-4988732014"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": [
@@ -99,33 +132,8 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @howels! The fix addresses the startup delay you reproduced, but it can leave players out of sync after a stall and cause live audio to drop out. The updated tests also miss a case where playback should recover.\n\n**Requested changes**\n\n1. [CRITICAL] A single stall during playback can make the player start seconds early every time afterwards (see the comment on `sendspin_bridge.py`).\n2. [CRITICAL] A player that starts too early because of an incorrect saved offset can stay out of sync indefinitely (see the comment on `sendspin_bridge.py`).\n3. [CRITICAL] The bridge can replace live audio with silence even when the audio arrives on time (see the comment on `sendspin_bridge.py`).\n4. [PROBLEM] The updated tests now expect the bridge to remember a stall rather than recover from it (see the comment on `test_output_hold.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1576,
-    "body": "[CRITICAL] If a player stalls during playback and stays three seconds behind the group, the bridge saves those three seconds as a startup delay instead of restarting the stream. That makes later starts three seconds early. Only measure the output delay around startup, and restart the stream if the player falls behind and stays there later in playback.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1573,
-    "body": "[CRITICAL] The bridge treats a player running early by up to the saved offset plus 0.4 seconds as though its buffer were still filling, no matter how long it has been playing. If the saved offset is too large, the bridge never brings the player back into sync or reduces the offset. Ignore early readings only while the buffer fills at startup, then let persistent early readings trigger recovery and reduce the saved offset.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1257,
-    "body": "[CRITICAL] Counting from the early start command lets the bridge write silence ahead of audible playback by the saved offset plus half a second. Every offset learned here exceeds the two seconds of audio Sendspin is asked to supply in advance, so the bridge has already filled that time with silence and discards the live audio when it arrives. Use the intended audible start time to decide when missing audio needs to be replaced with silence.",
-    "suggestion": null
-   },
-   {
-    "file": "tests/providers/squeezelite/test_output_hold.py",
-    "line": 138,
-    "body": "[PROBLEM] The test for a player that stays late after a stall was removed, and this test now expects the bridge to save a delay after ten seconds of synchronized playback. That makes the tests pass when recovery is broken. Restore a case that checks the bridge restarts the stream when the player stays late after a stall, and add one that checks it recovers when a saved startup delay turns out to be too large.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @howels! The fix addresses a real startup problem, but it can leave players out of sync and cause live audio to drop out. All four requested changes from the last review on this commit are still open.\n\n**Requested changes**\n\n1. [CRITICAL] If a player stalls during playback and stays behind the group, the bridge saves that delay and starts the player too early next time. In `sendspin_bridge.py:1576`, only learn the startup delay around startup and restart the stream if the player falls behind and stays there later in playback.\n2. [CRITICAL] The bridge ignores a player running early by up to the saved delay plus 0.4 seconds indefinitely, so it never corrects a delay that's too large. In `sendspin_bridge.py:1572`, ignore those readings only while the buffer fills at startup, then bring the player back into sync and reduce the saved delay if it keeps playing early.\n3. [CRITICAL] The bridge can fill gaps with silence before Sendspin is due to deliver the live audio, then discard that audio when it arrives. In `sendspin_bridge.py:1257`, use the intended audible start time rather than the earlier start command to decide when to fill a gap with silence.\n4. [PROBLEM] The updated test now expects the bridge to save a delay after a stall, and the test that checked recovery was removed. In `test_output_hold.py:122`, restore the test that checks the stream restarts when a player stays behind after a stall, and add a case that checks recovery when the saved startup delay is too large.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -138,9 +146,9 @@
     "draft": null
    }
   },
-  "summary": "Three confirmed criticals in the new output-hold logic: stalls are saved as permanent offsets, players with a saved offset are never recovered, and live audio is dropped. The stall tests were also removed or inverted."
+  "summary": "Three critical sync issues and one test regression, all raised before on this commit, are still open. Not ready yet."
  },
- "request_id": "server-9172-push-a1068286bb57",
- "seconds": 174.20726700899996,
- "credits": 67.35794
+ "request_id": "server-9172-refresh-a1068286bb57-2612191613",
+ "seconds": 59.62857208,
+ "credits": 37.46042
 }
