@@ -1,0 +1,187 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "54e1448115bd3be6a11f207abde6b2d106ddd3f1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This was already settled on an earlier head, and that code is unchanged. The title fallback runs only for distinct unmatched artist and title pairs, and only on providers that hit the cap. It stays within the 200-track and five-artist limits, goes through the search cache and throttler, and stops the batch on a rate limit. The request count grows with the user's own history, not with a service's catalogue. Extra searches when a complete result has 20 or more tracks were accepted as a trade-off.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 438
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "get_play_history_events falls back to the legacy filter (all MediaType.ALL plus podcast episodes) when media_types is None. The MCP tool never passes media_types. play_history also holds rows for album, artist, playlist and radio starts that media_resolver credits through mark_item_played with a queue_id. So the 'completed plays' endpoint returns container starts as plays, which the statistics trend queries leave out with PLAY_HISTORY_EVENT_TYPE_SQL.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 254
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a live play and an import at exactly the same float timestamp, with titles that differ. MA stores completion time and Last.fm stores start time, so exact matches are rare in normal use. The same-name branch already covers the usual case, and the description says cross-source deduplication isn't guaranteed.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 337
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Popping or inserting up to 10,000 OrderedDict entries is O(1) per step and takes about a millisecond. That won't noticeably block the event loop or playback.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 423
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The per-user TTL/LRU candidate cache is extra state, and a lookup through get_provider_item (which uses the provider cache) would be simpler. But it was added on this head to settle the earlier import-lookup point, and that fix was accepted. A failed import after a restart only means searching again, which the error message asks for.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 55
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The design is fairly complex, but most of the pieces (bounded fallback, threshold, compact MCP output, lookup by ID) were added to settle earlier points. The general complexity concern is a nice-to-have simplification, not a concrete defect.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 60
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstrings describe truncation fallback, cache expiry and eviction, and duplicate internals. The repo's docstring standard asks for the caller's view only.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 70
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An empty track_id for a provider track raises 'Track ID must be a library track ID', which is misleading.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 309
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Candidate search used an artist-only search capped at 50, so deeper tracks never matched or imported.",
+    "raised_by": [
+     "pullreview-6304308562",
+     "review-4892146961"
+    ],
+    "settled_by": [
+     "review-4892849554"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The description claimed unmatched plays could be imported as non-playable history, but no code path does that.",
+    "raised_by": [
+     "pullreview-6304308562"
+    ],
+    "settled_by": [
+     "review-4892299374"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The cap threshold of 50 missed providers that clamp at 20 or 25 results.",
+    "raised_by": [
+     "pullreview-6305270995",
+     "review-4892941190"
+    ],
+    "settled_by": [
+     "review-4893038401"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "MCP candidate search returned full track details, which made responses very large.",
+    "raised_by": [
+     "pullreview-6422233531",
+     "review-4986755419"
+    ],
+    "settled_by": [
+     "review-4986975117"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Import could reject a track found only by the follow-up title search; look it up by ID and provider instead.",
+    "raised_by": [
+     "pullreview-6422529258",
+     "review-4986999076"
+    ],
+    "settled_by": [
+     "review-4987105693"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A maintainer needs to decide whether a whole Last.fm history may be searched and imported unattended.",
+    "raised_by": [
+     "review-4892299374",
+     "pullreview-6306189323"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @dmoo500! The earlier requested changes are all fixed, with one issue remaining in how completed plays are reported. A maintainer still needs to decide whether a whole Last.fm history can be searched and imported unattended.\n\n**Requested changes**\n\n1. [PROBLEM] MCP reports the start of an album, artist, playlist or radio station as a completed play (see the comment on `history.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 254,
+    "body": "[PROBLEM] When no media types are specified, as is always the case with MCP, starting an album, artist, playlist or radio station shows up in the history as a completed play. Default to the same playable media types that the statistics trends use (`PLAY_HISTORY_EVENT_TYPES` in `statistics/queries.py`). Leave the existing `get_play_history` endpoint unchanged.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: the new completed-play events endpoint includes album, artist, playlist and radio starts. The other findings were rejected or are minor, and a maintainer still needs to decide on running a whole-history import unattended."
+ },
+ "request_id": "server-8786-push-54e1448115bd",
+ "seconds": 173.81795742700007,
+ "credits": 77.69052
+}
