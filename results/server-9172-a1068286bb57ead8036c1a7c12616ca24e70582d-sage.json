@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a1068286bb57ead8036c1a7c12616ca24e70582d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1576,
+   "explanation": "A player that stalls once and then plays on without running dry has a steady lateness, not a growing one. `_stable_hold_us` therefore treats that stall as an output hold and saves it to the cache as a start offset of up to 5 s, instead of restarting the stream as before. Every later start of that player is then told seconds early, so one network hiccup changes how the player starts from then on.",
+   "principle": "Fix a problem at its root cause and in the place that owns it. A heuristic that reads a transient stall as a lasting property of the player does not.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1572,
+   "explanation": "Once an offset is stored, any report or start error that is early by up to the offset plus 0.4 s counts as the buffer filling, with no time limit. Such a player is never restarted, its start error is never learned (line 1503), and nothing lowers the stored offset again. A player whose hold goes away, or whose offset came from a stall, stays seconds out of sync with its group indefinitely.",
+   "principle": "Never silently swallow anomalous data. A real off-timeline condition must not be hidden by a rule that turns every check off.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/squeezelite/test_output_hold.py",
+   "line": 122,
+   "explanation": "The PR deletes existing regression tests from test_sendspin_bridge.py. One of them (`test_a_start_that_is_far_off_restarts_the_stream`) moves here with an inverted assertion: a far-off late start now stores the error as an offset. The late case of the stall test (`late_ms=3000`) is dropped, so the stall regression described above is hidden instead of tested.",
+   "principle": "Changed tests are a warning sign. A PR that edits existing tests so they pass against new behavior has to show this does not hide a regression.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6397#discussion_r4099500424"
+  }
+ ],
+ "request_id": "server-9172-push-a1068286bb57",
+ "seconds": 138.60789256000004,
+ "credits": 65.11654
+}
