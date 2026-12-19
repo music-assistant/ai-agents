@@ -1,0 +1,100 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1d988b8bcc8bb0731912430ab138747da7501393",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "wearApp/build.gradle.kts",
+   "line": 55,
+   "explanation": "The release signing config reads `androidApp/keystore.properties` but resolves its relative `storeFile` with this module's `file()`. The release workflow writes `storeFile=upload-keystore.jks` next to `androidApp/`, so a release watch build looks for `wearApp/upload-keystore.jks` and fails. If it is fixed by hand, it signs differently from the phone and the Data Layer never links the two apps.",
+   "fix": "Resolve the path against the androidApp directory, e.g. `rootProject.file(\"androidApp/\" + it)`."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/build.gradle.kts",
+   "line": 123,
+   "explanation": "`coil.compose` is a dependency, but nothing in wearApp uses Coil, and wear-app.md says outright that the app does not use Coil. With minify off, the unused library ships in the watch APK.",
+   "fix": "Drop the `coil.compose` dependency."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/build.gradle.kts",
+   "line": 29,
+   "explanation": "`versionCode = 1019` is a hard-coded number, while the phone app is at 22. The docs describe a +1000 offset, which would give 1022, and nothing keeps the two in step, so the next phone bump will silently break the offset.",
+   "fix": "Derive it from the phone's versionCode (e.g. a shared property plus 1000)."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/res/xml/data_extraction_rules.xml",
+   "line": 3,
+   "explanation": "The comment says the server token is compiled in. It isn't: the token arrives from the phone over the Data Layer.",
+   "fix": "Say the token comes from the phone's Data Layer item and is not backed up."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/QueueSheet.kt",
+   "line": 174,
+   "explanation": "The KDoc says the handle is the first item of the list. The code draws it as a separate overlay above the list, as the later comments and wear-app.md also say.",
+   "fix": "Remove the contradicting sentence."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/NowPlayingScreen.kt",
+   "line": 172,
+   "explanation": "The comment describes a `weight(1f, fill = false)` on the title, but the modifier has no weight, so the comment and wear-app.md describe code that isn't there.",
+   "fix": "Add the weight or fix the comment."
+  },
+  {
+   "severity": "minor",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt",
+   "line": 5,
+   "explanation": "The KDoc says to keep three copies in step, including a 'Wear module's copy', which does not exist: Wear uses this file.",
+   "fix": "Name only APICommands and this file."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/res/drawable/ic_ma_play.xml",
+   "line": null,
+   "explanation": "Several resources are never referenced: `ic_ma_play` (a byte-for-byte copy of `ic_badge`), `ic_headphones`, `ic_queue` and the `volume_percent` string.",
+   "fix": "Delete the unused resources."
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
+   "line": 1071,
+   "explanation": "The PR removes explanatory comments in Request.kt, SortConfig.kt and ArtworkRequest.kt that have nothing to do with the Wear app. This is churn the PR doesn't need.",
+   "fix": "Restore those comments."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/AndroidManifest.xml",
+   "line": 26,
+   "explanation": "`wearable.standalone=true` tells Play the app works without a phone. In practice it needs the Android phone app to send it a server and token, so a watch paired with an iPhone can install it and only ever shows 'No server configured'.",
+   "fix": "Set standalone to false, or document the requirement on the store listing."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The phone's HTTP image-proxy builders moved to ServerImageUrls.kt unchanged. The opaque URL now uses ARTWORK_DECODE_SIZE directly, which is the value the removed IMAGEPROXY_SIZE was set to, so the phone's artwork URLs are byte-identical.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 981
+  },
+  {
+   "fact": "The only phone caller of the moved builders is resolveHttpImageUrl. It still checks the schema through supportsOpaqueProxy, using the now-public IMAGEPROXY_OPAQUE_SCHEMA with the same value of 31.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 249
+  },
+  {
+   "fact": "The phone writes port as Int and tls as Boolean into the Data Layer, which matches the casts in the watch's phoneLinkOf.",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/watchlink/WearDataLayerLink.kt",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "The new Wear OS app and the shared watch data layer are sound, and the changes to shared `:client` code are behavior-neutral. One problem: the release signing config points at the wrong keystore path. The rest are minor: an unused Coil dependency and resources, a hard-coded versionCode, stale comments and unrelated comment churn.",
+ "request_id": "mobile-app-1603-push-1d988b8bcc8b",
+ "seconds": 310.01173544,
+ "credits": 201.24114
+}
