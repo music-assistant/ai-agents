@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "596b73b24e611651a33ce8b4220e3b74d7df967e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/mpd_library/connection.py",
+   "line": 97,
+   "explanation": "The automatic retry also replays non-idempotent playlist commands when MPD applies a change but disconnects before acknowledging it. Retrying playlistdelete can delete the next song, and retrying playlistadd can create duplicates; restrict automatic retries to read-only commands."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/mpd_library/parsers.py",
+   "line": 285,
+   "explanation": "Without an album artist, the album ID uses the unsplit artist tag rather than the first parsed artist. Songs credited to 'Singer' and 'Singer feat. Guest' on the same album consequently become separate albums even though both parsed albums have Singer as their artist."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/setup_flow.py",
+   "line": 219,
+   "explanation": "The setup check uses os.access, which follows symlinks without enforcing the music-directory boundary. A readable sample linked outside the directory passes setup but is subsequently refused by open_local_file; validate the sample with the same checked-open helper used for playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 176,
+   "explanation": "The stored-playlist generator yields every playlist without a suspending await, and _playlist_names and playlist search also traverse the complete listing synchronously. Add cooperative suspension per item as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/filters.py",
+   "line": 38,
+   "explanation": "The all_of filter builder has no production callers and is exercised only by its own tests. Remove it until a query needs combined expressions."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/connection.py",
+   "line": 168,
+   "explanation": "The private _open_client, _check_version and _drop methods have multiline docstrings with parameter documentation. Keep private-method docstrings to one line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/parsers.py",
+   "line": 228,
+   "explanation": "The private _artists and _image methods use multiline docstrings with parameter lists instead of the project's one-line private-method style."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 493,
+   "explanation": "Several private methods from _open_file onward have multiline docstrings with parameter lists and implementation details. Use one-line private-method docstrings and reserve inline comments for non-obvious implementation decisions."
+  }
+ ],
+ "request_id": "server-9170-push-596b73b24e61",
+ "seconds": 29.75425693800001,
+ "credits": 65.035
+}
