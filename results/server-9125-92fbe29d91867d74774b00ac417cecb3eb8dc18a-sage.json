@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "92fbe29d91867d74774b00ac417cecb3eb8dc18a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 691,
+   "explanation": "`is_smart_shuffle_active` now returns `queue.shuffle_enabled` for a dynamic queue, so an album feed counts as inactive. Its docstring still says a dynamic queue always counts as active, which is now wrong for callers.",
+   "principle": "Docstrings must tell the caller what the method does and must match the current behaviour.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1672,
+   "explanation": "The new album-feed branch makes `_enter_dynamic_mode` keep shuffle off and enqueue the album directly, without a managed pool. Its docstring still says the tail always becomes a bounded pool mix and that shuffle is always enabled.",
+   "principle": "Docstrings must tell the caller what the method does and must match the current behaviour.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1816,
+   "explanation": "`_enter_dynamic_album_mode` repeats the same 'queue and source unchanged' check that its only caller has just made under the same lock, with no await in between. This adds to an already complex set of race guards (`album_refill_lock`, `album_start_task`, `queue_unchanged`) without protecting against anything new.",
+   "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 919,
+   "explanation": "The new album-feed branch copies the existing 'find the next item, look up its index, play it without powering on members' block from the idle-resume path a few lines above, with deeper nesting. A shared helper would remove the duplication.",
+   "principle": "Prefer reusing or extracting shared logic over duplicating it, and keep the solution simple.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-9125-push-92fbe29d9186",
+ "seconds": 215.36504723900003,
+ "credits": 101.79296
+}
