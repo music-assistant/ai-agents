@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7b3f42bd5d9ab3ed5592836e8c2eaeb109862054",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/views/settings/RemoteAccessSettings.vue",
+   "line": null,
+   "explanation": "The spec asks for RemoteAccessSettings.vue to be split over 2 or 3 PRs: status and toggle, then ID and QR sharing, then technical details. This one XL PR (1089 lines) does all three at once, which makes it harder to review and merge in parts.",
+   "principle": "Keep PRs small and single-purpose; it is easier to give feedback on and merge specific parts than one big PR.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1338#issuecomment-3694602942"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/settings/remote-access/RemoteAccessStatus.vue",
+   "line": 26,
+   "explanation": "The 'connected' badge uses a one-off solid style (`bg-green-700 text-white`), but its 'connecting' partner uses the tinted `warning` variant. Other status colours in the codebase use the tinted `bg-green-600/15 text-green-600 dark:text-green-400` pattern, so the two states look like different kinds of control.",
+   "principle": "Keep new UI consistent with equivalent existing views: same spacing, icons and interaction patterns, not one-off variants.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/views/RemoteAccessSettings.test.ts",
+   "line": 182,
+   "explanation": "The new tests stub `console.error` and only call `vi.restoreAllMocks()` on their last line. If an assertion fails first, the stub leaks into later tests. Restore it in `afterEach` instead.",
+   "principle": "Restore any stubbed or overridden global after each test to avoid cross-test pollution.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2059#discussion_r3560611542"
+  }
+ ],
+ "request_id": "frontend-3690-push-7b3f42bd5d9a",
+ "seconds": 116.019992204,
+ "credits": 71.8071
+}
