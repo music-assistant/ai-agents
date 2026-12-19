@@ -51,5 +51,77 @@
    "provider squeezelite is excluded from auto-approval"
   ],
   "backport_applies": true
+ },
+ {
+  "request_id": "server-9172-refresh-a1068286bb57-2612191613",
+  "attempt": 1,
+  "time": "2026-12-19T16:18:01Z",
+  "talk_at": "2026-12-19T16:14:53Z",
+  "action": "refresh",
+  "requested_by": "",
+  "head_sha": "a1068286bb57ead8036c1a7c12616ca24e70582d",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "a1068286bb57ead8036c1a7c12616ca24e70582d",
+   "mode": "full"
+  },
+  "still_open": [
+   "[critical] music_assistant/providers/squeezelite/sendspin_bridge.py:1576: _stable_hold_us accepts any steady lateness above the start jump at any point in the session, not only around startup, so a mid-play stall that settles is saved as a start offset instead of recovered. Already raised on this he",
+   "[critical] music_assistant/providers/squeezelite/sendspin_bridge.py:1572: _is_commanded_lead has no time or buffer-state bound, so with a stored offset any early reading down to -(offset+0.4 s) clears the off-timeline timer and skips start learning; nothing lowers the offset. Already raised on this",
+   "[critical] music_assistant/providers/squeezelite/sendspin_bridge.py:1257: Starved silence is counted from session.command_us, which the offset brings forward, so silence can run ahead of the audible timeline by more than the lead Sendspin supplies. Already raised on this head and still open.",
+   "[problem] tests/providers/squeezelite/test_output_hold.py:122: The stall-stays-late regression test was removed and the moved test now asserts the stall is stored as an offset, hiding the regression. Already raised on this head and still open."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "schema": {},
+  "hardware": {
+   "needed": true,
+   "ok": true
+  },
+  "open_points": [
+   {
+    "point": "A single stall during playback is saved as a start offset, so later starts are early.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Early readings are excused with no time limit, so a player with an offset that is too large never recovers.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Silence is written ahead of the audible timeline and can replace live audio.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "The tests were changed to expect a stall to be stored. Restore the stall recovery test and add one for an offset that is too large.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
+  "reused": [
+   "claude",
+   "grok",
+   "sage"
+  ]
  }
 ]
