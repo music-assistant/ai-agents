@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "043d1016da8f61b10c1d8f641cb16d3a7a503f0d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 317,
+   "explanation": "The docstrings here and in the MCP tool (tools.py:303) say `provider` accepts an instance ID or a domain. But `resolve_visible_provider(..., strict=True)` returns only an exact instance ID, so passing a domain such as \"spotify\" raises ProviderUnavailableError.",
+   "fix": "Document `provider` as a provider instance ID, or `library`, in both docstrings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_play_history` now reads its rows through the new `_get_play_history_rows` helper. The query, validation, limit cap and result mapping are unchanged, and nothing in `music_assistant/` calls it apart from its API registration.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 198
+  },
+  {
+   "fact": "Imported plays are written to the existing play_history columns in the same JSON shape that the normal play recorder uses for image and artists, so the ranking and artist queries read them unchanged.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4523
+  }
+ ],
+ "unread": [],
+ "summary": "This adds timestamped history events, a bounded candidate search with a capped title fallback, and a preview-first import exposed through MCP; the API_SCHEMA_VERSION bump to 135 fits the new commands. Only one minor point: the docs say `provider` accepts a domain, which the strict lookup rejects.",
+ "request_id": "server-8786-push-043d1016da8f",
+ "seconds": 193.703007333,
+ "credits": 101.16336
+}
