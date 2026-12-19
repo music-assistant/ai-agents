@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0c803202f30eebecbf0c88a458ad9e67f6025858",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 687,
+   "explanation": "Several docstrings and comments still say a dynamic queue is always shuffled and always counts as smart shuffle. An album feed now keeps shuffle off, so they no longer describe the code. This covers the `is_smart_shuffle_active` docstring, the `set_shuffle` docstring and its comment at line 677, and the `_enter_dynamic_mode` docstring in queue_loader.py.",
+   "fix": "Say that a dynamic track queue is always shuffled, while an album feed keeps shuffle off."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "is_smart_shuffle_active now returns shuffle_enabled for dynamic queues. This is safe for track-based dynamic queues because _enter_dynamic_mode turns shuffle on before it recomputes the flag.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1706
+  },
+  {
+   "fact": "The new keep_remaining_on_play parameter defaults to True. Only the album-feed start passes False, so every other call of _enqueue_with_option behaves as before.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 186
+  },
+  {
+   "fact": "has_dynamic_playlist_album_feed defaults to False for every provider. Existing dynamic playlists, such as Endless Mix, therefore return None from the album path and fall through to the usual track refill.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 105
+  },
+  {
+   "fact": "The end-of-queue refill still catches MusicAssistantError around the new album path. A failed album fetch is logged rather than raised from the playback tracker.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 965
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier points are fixed: a failed album-feed check now falls back to tracks, and Replace Next on a finished queue keeps the feed. One minor point remains: some docstrings still say dynamic queues are always shuffled.",
+ "request_id": "server-9125-push-0c803202f30e",
+ "seconds": 460.58742849300006,
+ "credits": 190.166
+}
