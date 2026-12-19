@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e9278ae8bdd107233121177fb7d8fdc96391da8b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2252,
+   "explanation": "An internet radio URL played by its address with no media type (for example from a Home Assistant automation) now becomes a sound effect when its server sends no ICY name, so it loses its radio handling such as normalization and playlog. On a Sonos S1 set to MP3 it also skips the radio path, which the comment at sonos_s1/player.py:334 says endless MP3 streams need, so playback may stop.",
+   "fix": "Accept this trade-off on purpose, or also count a stream as live when it has no length and its URL or content type looks like a stream (for example no file extension)."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Both changed files are provider code. Radio and track requests for builtin URLs go to get_radio and get_track, which set force_radio or the TRACK type, so stored stations and tracks keep their type. Only plain URLs of unknown type reach the new rule.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1680
+  },
+  {
+   "fact": "get_stream_details still uses the old ICY-or-no-length check, but a parsed sound effect passes MediaType.SOUND_EFFECT, which wins, so its stream type stays consistent.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 966
+  }
+ ],
+ "unread": [],
+ "summary": "The change fixes the TTS repeat, including the earlier Sonos S1 MP3 gap, and has focused tests. One optional point: ad-hoc live streams without an ICY name now play as sound effects.",
+ "request_id": "server-9178-issue-7875271766",
+ "seconds": 153.25212373699998,
+ "credits": 67.82306
+}
