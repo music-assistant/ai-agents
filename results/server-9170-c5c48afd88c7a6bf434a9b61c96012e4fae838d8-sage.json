@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c5c48afd88c7a6bf434a9b61c96012e4fae838d8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 35,
+   "explanation": "The new provider imports `open_real_path` from the `filesystem_local` provider's helpers, so it now depends on another provider's internals. The shared path-safety helper should move to `music_assistant/helpers/`, next to `is_safe_path`, and both providers should import it from there.",
+   "principle": "Treat providers as isolated units: never reference another provider by name or reach into another provider. Put shared logic in a helper module.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 162,
+   "explanation": "`get_library_artists` builds a full `Track` (with `AudioTags`) for every song. Songs whose artists were already seen yield nothing, and `_walk_songs` only suspends once per 1000-song page. On a large library this holds the event loop through long runs of parsing.",
+   "principle": "A loop over a listing that can grow large must suspend in every round (`await asyncio.sleep(0)`), both in the generator that builds the items and in the code that reads them.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/mpd_library/conftest.py",
+   "line": 147,
+   "explanation": "Almost every new test needs a real `mpd` binary and is skipped without one. The CI pytest job runs in the base image and installs no MPD, so most of this provider's tests probably never run in CI. Add `mpd` to the test environment, or add tests that do not need a live server.",
+   "principle": "Missing tests are a problem: new behaviour needs tests that actually run.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 655,
+   "explanation": "After the watch reconnects, `_on_mpd_change` sends `stats` over the command connection. That call can raise `ProviderUnavailableError`, which the `except` in `MPDLibraryConnection.watch` does not catch. One failure there ends the watch task for good, and automatic syncs silently stop.",
+   "principle": "Don't silently swallow errors or let anomalous failures go unhandled. Catch the specific exceptions you expect.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 495,
+   "explanation": "Private methods such as `_walk_songs`, `_artist_songs` and `_browse_folder` have docstrings of several lines with parameter lists, and some explain internals (what happens when the database changes during a walk). A one-line docstring is enough for a private method.",
+   "principle": "Write caller-facing docstrings, not internals. Private-method docstrings should be one line, without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9170-push-c5c48afd88c7",
+ "seconds": 354.72569575399996,
+ "credits": 161.89418
+}
