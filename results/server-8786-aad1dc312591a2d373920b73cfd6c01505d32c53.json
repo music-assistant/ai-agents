@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "aad1dc312591a2d373920b73cfd6c01505d32c53",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 454,
+   "explanation": "A single batch can trigger 200 additional catalogue searches per provider, one for every unmatched title, whenever the artist search returns at least 20 tracks. Limiting concurrency does not limit total service load; leave title searches to explicitly selected tracks instead of automatically searching the entire batch."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 564,
+   "explanation": "Provider imports validate only the item ID and provider mapping, not the candidate matching criteria. A caller can import an unrelated search hit, an unavailable track or a version that candidate search explicitly rejected; revalidate the selected candidate against the original search metadata before writing."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 383,
+   "explanation": "Duplicate detection through provider mappings works only when importing a library track. Importing the mapped provider track after its library equivalent at the same timestamp misses the duplicate if their names differ; resolve the provider's library identity and check both representations."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 278,
+   "explanation": "The candidate response does not indicate whether a match came from the artist search or an automatic title fallback, yet importing the latter requires `fallback_title`. Include the search provenance or the required import arguments with each candidate so MCP callers can reliably import returned matches."
+  }
+ ],
+ "request_id": "server-8786-push-aad1dc312591",
+ "seconds": 27.523608152999998,
+ "credits": 89.8968
+}
