@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a1068286bb57ead8036c1a7c12616ca24e70582d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1257,
+   "explanation": "With a learned 2.17-second hold, the new starvation calculation inserts silence up to 2.67 seconds ahead of the audible timeline, but Sendspin is only asked to supply 2 seconds ahead. A live source can therefore have its continuously arriving audio discarded as already behind the cursor; the advertised lead and buffer need to accommodate the hold."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1573,
+   "explanation": "The commanded-lead exemption has no time limit or buffer-state check, so a player that genuinely stays early after its output latency decreases is treated as filling forever. Bound this exemption to startup and restore recovery and offset learning when the early error persists."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1577,
+   "explanation": "A player that was synchronized and then stalls for three seconds before resuming will report a steady three-second lateness, which is now persisted as a start offset even though its startup latency never changed. The replacement test explicitly expects this regression after ten seconds of synchronized playback; distinguish a startup hold from a midstream stall before updating the cache."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 252,
+   "explanation": "Comparing only adjacent reports allows a steadily growing delay to qualify as stable: five reports increasing by 70 ms every 250 ms drift by 280 ms without resetting the interval. Check the spread across the entire measurement window and cover gradual growth in the tests."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 239,
+   "explanation": "The new private helpers precede the public functions and classes, and their multiline docstrings include parameter lists and implementation details. Move the helpers alongside the existing private helpers at the bottom and use one-line docstrings, including for the new private bridge methods."
+  }
+ ],
+ "request_id": "server-9172-push-a1068286bb57",
+ "seconds": 27.15486838800004,
+ "credits": 111.68528
+}
