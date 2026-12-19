@@ -11,35 +11,29 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_get_categories now sets an image but keeps cache_checksum global_session_v1 with a 7-day expiry and allow_expired_cache, so category lists cached before the upgrade (no image) are served until refreshed. This only affects the artwork, it fixes itself, and it does nothing to function.",
+    "reason": "_get_categories now adds an image but keeps cache_checksum global_session_v1 with a 7-day cache that also serves expired entries, so lists cached before the upgrade show cards without artwork until they refresh. Only the artwork is affected and it fixes itself.",
     "file": "music_assistant/providers/spotify/provider.py",
-    "line": 1735
+    "line": 1737
    }
   ],
   "spec": [
    {
-    "requirement": "Expose Spotify's 'New Releases' browse folder (new albums, EPs and singles) as a Discover row.",
+    "requirement": "Expose Spotify's browse folders 'New Releases' (new albums, EPs and singles) and 'Genres and Moods' (playlists) as rows on Discover.",
     "status": "met",
-    "evidence": "music_assistant/providers/spotify/provider.py:586; tests/providers/spotify/test_browse.py test_get_recommendation_items_new_releases"
-   },
-   {
-    "requirement": "Expose Spotify's 'Genres and Moods' browse folder as a Discover row.",
-    "status": "met",
-    "evidence": "music_assistant/providers/spotify/provider.py:594; tests/providers/spotify/test_browse.py test_get_recommendation_items_genres_and_moods"
+    "evidence": "music_assistant/providers/spotify/provider.py:586-601 and 616-619; tests/providers/spotify/test_browse.py test_get_recommendation_items_new_releases and test_get_recommendation_items_genres_and_moods"
    }
   ],
   "human_points": [
    {
-    "point": "Move the new recommendation tests into test_browse.py and drop the duplicate test_recommendations.py module with its copied fixtures.",
+    "point": "Move the new test cases from test_recommendations.py into test_browse.py and drop the duplicate fixtures and module.",
     "raised_by": [
      "pullreview-6404990624",
      "review-4973124342"
     ],
     "settled_by": [
-     "issue-7831229911",
-     "review-4973271479",
      "review-4973293298",
-     "issue-7831299420"
+     "issue-7831299420",
+     "pullreview-6405977128"
     ],
     "status": "addressed"
    }
@@ -50,7 +44,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @ryanmac8! This adds two Discover rows to the Spotify provider, New Releases and Genres & Moods. Both are off by default and reuse the cached helpers Browse already uses, so Spotify gets no new requests. Category folders now carry Spotify's icon as artwork. The earlier test change is done, and this covers what backlog#182 asks for.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @ryanmac8! This looks good and covers everything requested in backlog#182. Moving the new tests into `test_browse.py` and removing `test_recommendations.py` resolves our earlier request.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -60,13 +54,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Adds Spotify's New Releases and Genres & Moods browse folders as Discover rows (off by default), covering backlog#182.",
+    "covers": "Adds New Releases and Genres & Moods as opt-in Spotify rows on Discover, which covers all of backlog#182.",
     "draft": null
    }
   },
-  "summary": "Two Spotify Discover rows are added as backlog#182 asks; the only finding, a stale category cache that leaves cards without artwork for a while, is minor. The earlier test request is addressed."
+  "summary": "The two reviews raised the same minor point: the cache key isn't changed, so artwork can be missing for up to 7 days after the upgrade. The spec is met and the earlier test change is done, so the review asks for no changes."
  },
- "request_id": "server-9124-refresh-fe86ab0feec5-2612181802",
- "seconds": 37.732553679000006,
- "credits": 26.58184
+ "request_id": "server-9124-refresh-fe86ab0feec5-2612191333",
+ "seconds": 25.040819615999908,
+ "credits": 21.41602
 }
