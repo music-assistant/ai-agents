@@ -1,10 +1,177 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "e75f07ea25393886ea92c563c55b8fa567e3344b",
- "error": "timeout",
- "answer": null,
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The check skips the start error whenever the stored offset is at least 150 ms, even when that offset was learned the normal way rather than from an output hold. Start errors are measured from the first few reports, so a player whose offset grew too large starts early by -150 ms to -(offset+400 ms). That error is never passed to learn_start_offset. The sync loop's jump hides it, so the offset never comes down and every start needs the same correction. It is a regression for existing players, but playback is still corrected, so it counts as a problem, not a critical.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1518
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A bogus hold is always above MAX_START_JUMP_MS, so the next start reads early by more than the jump can correct. After the fill window, _follow_timeline_error lowers the offset through learn_start_offset after MAX_OFF_TIMELINE_US and restarts the stream (covered by test_a_start_offset_that_is_too_large_is_reduced). The offset corrects itself on the next stream, so the cost is one restart.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1613
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Lateness that grows steadily by about 280 ms/s is not how a stall behaves. A stalled player falls behind at about 1000 ms/s, which is 250 ms per report and well past the 80 ms band. Even then, the next stream lowers the offset again.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 256
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Holds already applied are stored in the start offset, so a stream begun by _on_role_stream_start already starts with them. Using up both adjustments and then changing format without a stream start request is not a normal-use path.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 947
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only happens when a player stays more than 100 ms early for over 4 s in mid-playback, which the stream already restarts for. A lowered offset is learned back: a late start below the jump adds error//8, and a lateness past it is measured as a hold again.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1613
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_decide_start adds the offset to the minimum start, so a held offset well above the 2 s lead puts start_us after the first audible chunk. The comment on BRIDGE_REQUIRED_LEAD_MS no longer describes that trade-off.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 152
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private module helpers sit above the public get_bridge_client_id and the classes. The other private helpers are at the end of the module.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 243
+   },
+   {
+    "ids": [
+     "A4",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods have multi-line docstrings with parameter lists, which the review guidelines flag.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1569
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The rig and _timing fixtures are copied from test_sendspin_bridge.py, and the module imports private helpers from that test module.",
+    "file": "tests/providers/squeezelite/test_output_hold.py",
+    "line": 46
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A stall during playback could be saved as a startup delay; measure the hold only around startup and restart on a later stall.",
+    "raised_by": [
+     "review-4988732001"
+    ],
+    "settled_by": [
+     "review-4988874889"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Early timeline readings were ignored as buffer fill no matter how long the player had played; limit that to the fill window and let persistent early readings recover and reduce the offset.",
+    "raised_by": [
+     "review-4988732007"
+    ],
+    "settled_by": [
+     "review-4988875000"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Silence for missing audio was counted from the early command, which would replace live audio; count it from the audible start.",
+    "raised_by": [
+     "review-4988732011"
+    ],
+    "settled_by": [
+     "review-4988875127"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Restore a test that a stall after sync restarts the stream, and add one that an offset that is too large is reduced.",
+    "raised_by": [
+     "review-4988732014"
+    ],
+    "settled_by": [
+     "review-4988875246"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @howels! The output hold fix looks sound, and all four earlier requests are addressed. The bridge no longer saves stalls as startup delays, ignores early readings only while the buffer fills, and counts silence from the audible start. The tests now cover recovery after a stall and reducing an overly large start offset.\n\n**Requested changes**\n\n1. [PROBLEM] A player can still start early and need the same correction every time because the bridge never reduces its saved offset (see the comment on `sendspin_bridge.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1518,
+    "body": "[PROBLEM] Once the saved offset reaches 150 ms, the bridge ignores starts that are early by 150 ms to 400 ms beyond the saved offset, even if it learned that offset from ordinary late starts. If the offset is too large, the bridge brings the player back into sync but never reduces the offset, so the same thing happens at every start. Track whether the offset came from an output hold and ignore those early readings only when it did.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "squeezelite player in a Sendspin group",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The earlier requested changes are fixed, and one problem remains: the start-error skip can stop an offset that is too large from ever coming down."
+ },
  "request_id": "server-9172-push-e75f07ea2539",
- "seconds": 300.07243840499996,
- "credits": null
+ "seconds": 281.36216933000003,
+ "credits": 94.2851
 }
