@@ -1,0 +1,145 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "aad1dc312591a2d373920b73cfd6c01505d32c53",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This was decided on an earlier head and the design hasn't changed. Title searches run only for distinct unmatched artist and title pairs, and only on providers whose artist search may have been capped. They stay within the 200-track and five-artist limit, run one at a time per provider, use the search cache and stop the whole batch on a rate limit. The load grows with the user's own history, not with the service's catalogue. Whether a whole history may run unattended is still open for a maintainer.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 417
+   },
+   {
+    "ids": [
+     "A2",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "To check a provider track, the import runs the earlier search again. So the caller has to pass back `search_artist`, plus `search_title` or `fallback_title`. The candidate response doesn't say which search found a track, so the caller can't tell which one to send. If a track found by the title fallback is imported without `fallback_title`, it fails with MediaNotFoundError. Looking the track up by its ID and provider would be simpler and would remove these arguments from the public API.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 263
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "PLAYLOG_UPDATED reports changes to resume progress (media_progress). The import deliberately leaves progress and play counts alone, so not sending that event changes nothing that works. What's left is where the INSERT lives, which is a matter of style.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4542
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The import writes only to the calling user's own history and needs LIBRARY_WRITE. Choosing which candidate to import is up to the user, and the track must still come from that provider's search results. Importing a track the user picked does no harm.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 557
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The check also matches on the same name, a shared artist credit and the exact same timestamp, which catches the usual library-versus-provider pair. It misses only when the names differ, and the description already says cross-source deduplication isn't guaranteed.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 353
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The artist-only search, capped at 50, misses deeper tracks for well-known artists, in both the candidate search and the import.",
+    "raised_by": [
+     "pullreview-6304308562",
+     "review-4892146961"
+    ],
+    "settled_by": [
+     "review-4892849554"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The description claimed unmatched plays could be imported as non-playable history, but no code did that.",
+    "raised_by": [
+     "pullreview-6304308562"
+    ],
+    "settled_by": [
+     "review-4892299374"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The cap check at 50 never fires for providers that limit search results to 20 or 25.",
+    "raised_by": [
+     "pullreview-6305270995",
+     "review-4892941190"
+    ],
+    "settled_by": [
+     "review-4893038401"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The MCP candidate search returned full track details, which made responses very large.",
+    "raised_by": [
+     "pullreview-6422233531",
+     "review-4986755419"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A maintainer has to decide whether a whole Last.fm history may be searched and imported unattended.",
+    "raised_by": [
+     "review-4892572299",
+     "pullreview-6306189323"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! The earlier issues with capped artist searches, lower provider limits and large MCP responses are fixed, and the description now makes clear that only matched plays can be imported. One issue remains with the import API, and a maintainer still needs to decide whether a whole Last.fm history can be searched and imported unattended.\n\n**Requested changes**\n\n1. [PROBLEM] The import can reject a track that the candidate search just found (see the comment on `history.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 263,
+    "body": "[PROBLEM] The import repeats the original search to check the selected track, but the results don't tell the caller which search found it. If the track was found only by the follow-up title search, the import fails unless the caller knows to send `fallback_title`. Look up the track by its ID and provider instead, and remove the search arguments from the import API.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One confirmed problem: the import repeats the earlier search, so callers have to pass back search inputs the candidate results don't give them. Earlier points are fixed, and a maintainer still has to decide on unattended full-history imports."
+ },
+ "request_id": "server-8786-push-aad1dc312591",
+ "seconds": 143.94738266599995,
+ "credits": 63.71982
+}
