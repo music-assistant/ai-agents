@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b694cbb4ed81984195d10fe9c50ad0591eabb314",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/connection.py",
+   "line": 134,
+   "explanation": "After a reconnect, `watch()` calls `on_change([])`, and the provider's `_on_mpd_change` then sends a `stats` command. That command can raise `ProviderUnavailableError` (for example on a timeout), which this `except` clause does not catch. The watch task then ends for good, and the provider stops syncing MPD's database and playlist changes until it is reloaded.",
+   "principle": "Background asyncio tasks must be managed so a failure cannot silently end them: keep a reference, cancel on unload, and make sure failures surface instead of being lost.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/README.md",
+   "line": 27,
+   "explanation": "The README says local-access MPD tracks are analysed in the background, like Local files. Background audio analysis only picks candidates from `FILESYSTEM_PROVIDER_DOMAINS` (`(\"filesystem_local\",)`), so `mpd_library` tracks are never analysed and this statement is wrong.",
+   "principle": "A provider's README describes how the code works now; a change that makes it wrong or incomplete must update it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/manifest.json",
+   "line": 9,
+   "explanation": "The new provider declares `python-mpd2>=3.1.1`, an open range rather than an exact pinned version, so future releases of the library can change what gets installed.",
+   "principle": "Provider-specific dependencies must be pinned to exact versions.",
+   "citation_url": "https://github.com/music-assistant/support/issues/2054#issuecomment-2016621794"
+  }
+ ],
+ "request_id": "server-9170-push-b694cbb4ed81",
+ "seconds": 243.175007688,
+ "credits": 157.51578
+}
