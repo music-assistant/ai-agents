@@ -465,5 +465,78 @@
    "must touch exactly one provider, touches ['filesystem_local', 'mpd_library']"
   ],
   "backport_applies": false
+ },
+ {
+  "request_id": "server-9170-refresh-a61d01305cc5-2612192211",
+  "attempt": 1,
+  "time": "2026-12-19T22:16:33Z",
+  "talk_at": "2026-12-19T22:12:47Z",
+  "action": "refresh",
+  "requested_by": "",
+  "head_sha": "a61d01305cc5b07b38301865d2d1367b6e052c26",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "a61d01305cc5b07b38301865d2d1367b6e052c26",
+   "mode": "full"
+  },
+  "still_open": [
+   "[problem] music_assistant/providers/mpd_library/provider.py:529: Already raised on this same head (inline at provider.py:543); the overwrite path still has no stale-album cleanup like filesystem_local's _drop_stale_album_links. Keeps its earlier decision.",
+   "[problem] music_assistant/providers/mpd_library/provider.py:511: Already raised on this same head (inline at provider.py:511); _sync_library_tracks still overrides the base class's private method and queries provider_mappings with raw SQL. Keeps its earlier decision."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "schema": {},
+  "hardware": {
+   "needed": false,
+   "ok": true
+  },
+  "open_points": [
+   {
+    "point": "Whether this provider belongs in the server at all: it overlaps Local files, has limited demand and is large, so it should go to the community catalog.",
+    "raised_by": [
+     "OzGav"
+    ],
+    "team": true
+   },
+   {
+    "point": "Changing a song's album tag leaves the track on both the old and new albums.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "The provider reads the database directly and overrides the base sync's private method.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
+  "reused": [
+   "claude",
+   "grok",
+   "sage"
+  ],
+  "placement": {
+   "verdict": "community",
+   "signals": [
+    "A maintainer said on the PR that it belongs in the community catalog for now.",
+    "Overlaps Local files: with MPD's music directory mounted, the same tags are already read; this mostly adds a faster sync.",
+    "The linked request drew only a handful of +1s in over a year.",
+    "A large provider (about 3,300 lines) from an author with no merged server PRs."
+   ],
+   "held": true
+  }
  }
 ]
