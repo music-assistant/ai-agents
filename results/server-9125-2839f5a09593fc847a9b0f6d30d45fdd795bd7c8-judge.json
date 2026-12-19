@@ -1,0 +1,173 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2839f5a09593fc847a9b0f6d30d45fdd795bd7c8",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Real but rare: on an ended queue only PLAY becomes REPLACE. A REPLACE_NEXT album-feed start reaches `_enqueue_with_option`, which calls `_clear` for an ended queue that isn't ADD or REPLACE (line 208). `_clear` stores empty sources and clears `is_dynamic`, so the feed stops after the first album. It needs Replace Next on a finished queue, so it isn't a critical.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1837
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The existing track-based path also raises MediaNotFoundError after the sources and shuffle are stored (line 1757). The album path follows the same pattern and the user still sees the error, so this isn't a regression.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1821
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with a parameter list, which the guidelines flag as minor.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 805
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Every refill of a queue whose only source is a dynamic playlist, Endless Mix included, now calls `_append_dynamic_album` with no error handling. `dynamic_album` can raise ProviderUnavailableError or MediaNotFoundError through `_dynamic_album_provider`. `managed_pool._fetch_dynamic` used to suppress those errors. Now they escape the refill task and `_start_queue`'s refill at controller.py:3771, which skips `_end_failed_start`.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 777
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The lock that re-enters by comparing `current_task` is more involved than it needs to be, but it handles real races (the concurrent refill was an earlier point). This is a maintainability nit, not a defect.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 817
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The next-item/play_index continuation does appear twice, but the copies are short and next to each other. Extracting it is a nice-to-have.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 916
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring still says a dynamic queue always counts as active, but the code now returns `queue.shuffle_enabled`.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 691
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The hooks have a real consumer in the linked selected-source smart playlists PR (#8261), so this isn't speculative.",
+    "file": "music_assistant/models/media_capabilities.py",
+    "line": 105
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Album refill must run only when the playlist is the queue's sole source; mixed dynamic queues stopped instead of refilling.",
+    "raised_by": [
+     "review-4986403308"
+    ],
+    "settled_by": [
+     "review-4986458451",
+     "review-4986469178"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Playback stopped when a concurrent refill had already added the next album; check for a next item regardless of the call's result.",
+    "raised_by": [
+     "review-4986403314"
+    ],
+    "settled_by": [
+     "review-4986458476",
+     "review-4986469278"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The mixed album-feed sources error must be translatable (translation_key and strings.json).",
+    "raised_by": [
+     "review-4986403318"
+    ],
+    "settled_by": [
+     "review-4986458505",
+     "review-4986469363"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Starting an album feed with Play left the old upcoming tracks between the first and second album.",
+    "raised_by": [
+     "review-4986403315"
+    ],
+    "settled_by": [
+     "review-4986458532",
+     "review-4986469414"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! All four earlier issues are fixed: album refills now run only for a single source, playback picks up tracks added by a background refill, the mixed-sources error is translatable, and Play replaces the old upcoming tracks. Two cases can still interrupt playback.\n\n**Requested changes**\n\n1. [PROBLEM] A failed album lookup can prevent existing dynamic playlists from starting or refilling (see the comment on `queue_loader.py`).\n2. [PROBLEM] Starting an album feed with Replace Next on a finished queue stops playback after the first album (see the comment on `queue_loader.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 777,
+    "body": "[PROBLEM] Every queue with a dynamic playlist as its only source now tries to load an album, including Endless Mix. If the provider is unavailable or the album can't be found, the error interrupts the background refill or prevents playback from starting and skips the usual cleanup. Catch `MusicAssistantError` here and let the normal track refill run instead.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1837,
+    "body": "[PROBLEM] When someone uses Replace Next on a finished queue, clearing the queue also removes the new album feed and turns off dynamic playback. That leaves just the first album, with nothing to follow it. Treat Replace Next as Replace on a finished queue, just as you do for Play, so the feed stays active.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain: errors from the new album refill are no longer caught on existing dynamic-playlist refills, and Replace Next on an ended queue drops the album feed. All four earlier points are fixed."
+ },
+ "request_id": "server-9125-push-2839f5a09593",
+ "seconds": 169.435791611,
+ "credits": 85.29628
+}
