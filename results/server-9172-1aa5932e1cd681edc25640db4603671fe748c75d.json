@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1aa5932e1cd681edc25640db4603671fe748c75d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 260,
+   "explanation": "Comparing only consecutive reports allows a steadily growing delay to qualify as a stable hold. At the 50 ms startup polling interval, a stalled player can accumulate 800 ms of additional lateness without any step exceeding 80 ms; check the spread across the whole measurement window before persisting an offset."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1618,
+   "explanation": "A sustained early error after minutes of synchronized playback now reduces the cached start offset, even though the player already demonstrated that its start was correct. Restrict this adjustment to startup calibration so a midstream timing fault cannot erase a valid output hold."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1255,
+   "explanation": "Pacing from `command_us` increases the amount of audio sent ahead of the audible timeline by the offset, but `BridgeSession._drop_first` still retains only `STREAM_LEAD_US` plus undecodable frames. This can discard chunks that have not played yet, leaving `unplayed()` unable to recover them when a restart reduces the offset."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1574,
+   "explanation": "The new private methods have multiline docstrings with parameter lists, contrary to the review guidelines. Use single-line docstrings for these helpers and keep necessary implementation details in inline comments."
+  }
+ ],
+ "request_id": "server-9172-push-1aa5932e1cd6",
+ "seconds": 26.117330477999985,
+ "credits": 120.88548
+}
