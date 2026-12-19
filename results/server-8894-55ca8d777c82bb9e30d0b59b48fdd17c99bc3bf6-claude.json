@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "55ca8d777c82bb9e30d0b59b48fdd17c99bc3bf6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/podcastfeed/helpers.py",
+   "line": 89,
+   "explanation": "The resolver sends the user's login to any host in the episode's redirect chain that answers with a Basic 401, even over plain http. A tracker or any host on an http hop can read the password or ask for it. A maintainer asked for explicit limits on which hosts get the login, and the author's proposed compromise (never send it over http) isn't in the code yet.",
+   "fix": "Send the login only over https, as the author proposed, or to an allowed set of hosts, and settle point 4 with the maintainer before merging."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The overcast, gpodder and itunes_podcasts callers of get_cached_podcast and refresh_cached_podcast don't pass authorization. With the default None, get_podcastparser_dict takes the unchanged session.get path, so those callers behave as before.",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 124
+  },
+  {
+   "fact": "ffmpeg masks the value of the -headers option in its start log, so the Authorization header added to extra_input_args isn't logged in plain text.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 43
+  }
+ ],
+ "unread": [],
+ "summary": "The login support works and is well tested, and the maintainer's points 1, 2, 3 and 5 are done. One issue remains: credentials still go to any host in the redirect chain that asks for them, including over plain http. Point 4 from the maintainer is still open.",
+ "request_id": "server-8894-push-55ca8d777c82",
+ "seconds": 160.127189106,
+ "credits": 80.96306
+}
