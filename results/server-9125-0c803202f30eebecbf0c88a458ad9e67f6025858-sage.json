@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0c803202f30eebecbf0c88a458ad9e67f6025858",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 816,
+   "explanation": "The album refill guards itself several times over: it snapshots every queue item id, compares the queue state before and after resolving, uses a nullcontext to skip the lock again when the start task holds it (`album_start_task`), and compares list identity. That is hard to reason about and maintain. Since one per-queue lock already serializes the start and the refill, a single check after resolving should be enough.",
+   "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 857,
+   "explanation": "`_append_dynamic_album` and `_enter_dynamic_album_mode` (around line 1822) repeat the same code: they build queue items from the available resolved tracks and then remove the album URIs from `credited_albums`. Moving this into one helper would stop the two copies from drifting apart.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1814,
+   "explanation": "`queue_data` was read from `self._queue_data[queue_id]` on the line just above, so `self._queue_data.get(queue_id) is not queue_data` can never be true. The only caller has also just checked the source condition. The guard is dead code.",
+   "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1229,
+   "explanation": "`new_is_album_feed` already requires `existing or source_items or len(media_list) > 1`, and the raise condition checks the same expression again. Checking it once would make the mixing rule easier to follow.",
+   "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 919,
+   "explanation": "The new album branch copies the existing resume code below it (`get_next_item`, `index_by_id`, then `play_index` under `without_member_power_on`), along with the same user-context reset. Running both paths through shared code would avoid keeping two copies of this end-of-queue logic.",
+   "principle": "Prefer reusing existing helpers and extracting duplicated logic over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 386,
+   "explanation": "The only production caller of `dynamic_album` (`get_dynamic_album_items`) always passes `fallback_to_tracks=True`. The `False` branch is therefore unused flexibility that makes the method's error handling harder to follow.",
+   "principle": "Prefer not introducing an abstraction or flexibility for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "server-9125-push-0c803202f30e",
+ "seconds": 276.164520694,
+ "credits": 121.17826
+}
