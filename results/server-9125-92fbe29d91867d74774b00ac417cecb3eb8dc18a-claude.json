@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "92fbe29d91867d74774b00ac417cecb3eb8dc18a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 691,
+   "explanation": "The docstring still says a dynamic queue always counts as smart shuffle active. The method now returns the queue's shuffle flag, so an album feed reports it as off.",
+   "fix": "Say that a dynamic queue follows its own shuffle flag: on for a track mix, off for an album feed."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1688,
+   "explanation": "The track pool starts playback under `without_rate_limit_waits` so the listener doesn't wait out a service's rate limit. The first album selection has no such guard, so a rate-limited provider could stall the play for its backoff time.",
+   "fix": "Wrap the first `get_dynamic_album_items` call in `without_rate_limit_waits()`, as `_fill_rebuilt_pool` does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new provider hook `has_dynamic_playlist_album_feed` returns False by default and no existing provider overrides it. Every current dynamic playlist therefore gets None from album detection and keeps the managed-pool track path.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 105
+  },
+  {
+   "fact": "`is_smart_shuffle_active` now returns `shuffle_enabled` for dynamic queues. Track-based dynamic queues still report it as active, because `_enter_dynamic_mode` turns shuffle on before recomputing it.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1708
+  },
+  {
+   "fact": "`keep_remaining_on_play` defaults to True, which keeps the old PLAY behavior. Only the album-feed start passes False.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1841
+  }
+ ],
+ "unread": [],
+ "summary": "All earlier review points are addressed, and the album feed stays inactive for existing providers until a provider implements the new hooks. Two optional points remain: a docstring that is now outdated, and a missing rate-limit guard when the first album starts.",
+ "request_id": "server-9125-push-92fbe29d9186",
+ "seconds": 157.45547771399998,
+ "credits": 89.80092
+}
