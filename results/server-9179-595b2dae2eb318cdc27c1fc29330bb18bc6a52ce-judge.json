@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "595b2dae2eb318cdc27c1fc29330bb18bc6a52ce",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "served_to_end is marked whenever the source finishes without stream_error. ffmpeg's -reconnect options reconnect only on errors and never at a clean EOF, so a live station whose server closes cleanly is now refused with a 404. The queue then skips or stops it, where before the player reconnected and it played on live.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 1892
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "On the cloud queue the speaker plays the items after the station from its own window, and reports queueCompleted only when the window ends. With no next item, stopping is the intended result. The queue is left on the station only when a flow stream follows the radio item, which is a narrow case.",
+    "file": "music_assistant/providers/sonos/player.py",
+    "line": 1443
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The replay at lossless came from _restart_endless_item on queueCompleted, which the new served_to_end check in _lost_flow_stream_restartable blocks. Nothing shows the speaker fetching the live HLS playlist again after it ended, and the test deliberately serves HLS parts.",
+    "file": "music_assistant/controllers/player_queues/stream_end.py",
+    "line": 266
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is the existing range logic moved out of _refuse_ended_flow. A suffix-range GET for a radio item that already ended is unlikely, and either way the request is refused.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 4047
+   },
+   {
+    "ids": [
+     "B3",
+     "B4",
+     "B5",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists, which the guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/player_queues/stream_end.py",
+    "line": 315
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The fix handles radio items that really have ended well, but there's one case where it could interrupt live playback.\n\n**Requested changes**\n\n1. [PROBLEM] A live station can now stop or skip to the next item instead of reconnecting when its server closes the connection cleanly (see the comment on `controller.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 1892,
+    "body": "[PROBLEM] If a live station's server closes the connection without an error, Music Assistant treats the broadcast as finished because FFmpeg only reconnects on errors. The speaker's next request gets a 404, so the queue moves on or stops instead of resuming the live broadcast. Please only refuse playback for sources that have really ended, or show that a live station still reconnects in this case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The fix stops ended radio items from replaying, but it also treats a live station that closes its connection cleanly as ended, which stops or skips it. A test on a real Sonos speaker is still needed."
+ },
+ "request_id": "server-9179-issue-7874478774",
+ "seconds": 193.72355583799998,
+ "credits": 89.80942
+}
