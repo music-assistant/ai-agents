@@ -1,0 +1,180 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "55ca8d777c82bb9e30d0b59b48fdd17c99bc3bf6",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "A2",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Both the feed fetch and the episode resolver send the login to any host that answers with a Basic 401, including another origin and plain http. The hosts come from the publisher's own feed, so this is not a critical leak, but it is real. A maintainer already raised it (point 4) and it is still being discussed, so it is not raised again.",
+    "file": "music_assistant/providers/podcastfeed/helpers.py",
+    "line": 92
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A blank password keeps the stored one even when the user changes the feed URL to another host. Only the user can make that change in their own setup, so the risk is small.",
+    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+    "line": 73
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When a feed is reconfigured, a login in the URL is allowed because is_new_setup is false. This only happens when the user types it in, and a URL login was already accepted before this PR.",
+    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+    "line": 95
+   },
+   {
+    "ids": [
+     "A5",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A non-redirect status such as 403, 404 or a 401 without a Basic challenge is returned as the stream URL. Playback still fails, through ffmpeg, but with a vague error instead of a typed one. This only affects feeds with a login.",
+    "file": "music_assistant/providers/podcastfeed/helpers.py",
+    "line": 94
+   },
+   {
+    "ids": [
+     "A6",
+     "A7",
+     "A8",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers _get_stream_source, _apply_submitted_values and _validate_setup_data have multi-line docstrings with parameter lists. The guidelines count this as minor.",
+    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+    "line": 62
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_read_feed_with_login and resolve_login_protected_stream_url each have their own rules for re-sending the login on a redirect. This is a maintainability point only.",
+    "file": "music_assistant/helpers/podcast_parsers.py",
+    "line": 828
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The refresh_cached_podcast call added by #8962 in get_podcast must pass authorization=self.feed_authorization.",
+    "raised_by": [
+     "issue-7679160156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep the optional authorization parameter on the shared feed retrieval and caching helpers.",
+    "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Move resolve_login_protected_stream_url and its constants into providers/podcastfeed/helpers.py.",
+    "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Separate the login and redirect handling from the user-agent fallback in get_podcastparser_dict.",
+    "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Be explicit about which hosts may receive the credentials; a host asking for Basic auth shouldn't automatically be trusted.",
+    "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Changing or removing the credentials must force a fresh feed download, so a cached feed can't let a wrong login pass.",
+    "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Wrap episode URLs in encoded_request_url so percent-escapes survive.",
+    "raised_by": [
+     "review-4882048149"
+    ],
+    "settled_by": [
+     "review-4882124898"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't report a 401 after a feed redirects to another origin as a rejected login; retry the new address with the login.",
+    "raised_by": [
+     "review-4882895359"
+    ],
+    "settled_by": [
+     "review-4884098894"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep sending the login on episode redirects that stay on the same origin.",
+    "raised_by": [
+     "review-4882895368"
+    ],
+    "settled_by": [
+     "review-4884099084"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @OzGav! The feed login works well and has good test coverage. Before merging, we still need to agree on which hosts can receive the login and whether to allow it over plain HTTP.\n\n**Requested changes**\n\nNo new changes requested. This looks good otherwise, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The only real problem is that credentials go to any host that asks for them, which a maintainer already raised and is still discussing. The other findings are minor or downgraded."
+ },
+ "request_id": "server-8894-push-55ca8d777c82",
+ "seconds": 81.59228983000003,
+ "credits": 41.32356
+}
