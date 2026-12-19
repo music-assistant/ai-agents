@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "14ab5c6a60e41cdf8dd9f8b48023c412c152f909",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 905,
+   "explanation": "This now sends every dynamic Playlist source to `_append_dynamic_album`. That call returns False, not None, when the queue has more than one source (queue_loader.py:815), for example an Endless Mix with an added album or a second playlist. The tracker then returns False and the queue finishes. Before this change it fetched fresh tracks from the dynamic source and played on.",
+   "fix": "Only take the album path when `len(queue_data.source_items) == 1`, as `_fill_dynamic_tracks` already does. Otherwise fall through to the track refill, or have `_append_dynamic_album` return None when the queue is not a single-source album feed."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 765,
+   "explanation": "Every refill of a single-source track playlist now checks the album feed first, and errors from that check are not caught. The managed pool used to suppress them. If the provider is briefly unavailable or the library mapping fails, the background refill raises. In the `_start_queue` retry at controller.py:3771, the error escapes without `_end_failed_start`. This may be rare, and reading the code doesn't show how often it happens.",
+   "fix": "Catch MusicAssistantError around the album-feed check on the refill paths and fall back to the pool."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 689,
+   "explanation": "The docstring still says a dynamic queue always counts as smart-shuffle active. With this change it follows `shuffle_enabled`, which is off for album feeds.",
+   "fix": "Update the docstring."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 793,
+   "explanation": "Private-method docstrings with parameter lists and several lines go against the guidelines. This applies to `_append_dynamic_album`.",
+   "fix": "Use a one-line docstring."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1245,
+   "explanation": "The mixing refusal is a user-facing error, but it has no translation_key, unlike the other play-media errors in this file.",
+   "fix": "Add a translation key and string."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`is_smart_shuffle_active` now returns `shuffle_enabled` for dynamic queues. Track-based dynamic queues are unaffected because `_enter_dynamic_mode` still forces shuffle on before computing it.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1692
+  },
+  {
+   "fact": "`_fill_dynamic_tracks` falls through to the managed pool when the album check returns None, so track-feed refills keep their old path.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 766
+  },
+  {
+   "fact": "The new provider hooks default to False and NotImplementedError, and `get_dynamic_playlist_album` is only called once the feed check is True, so existing providers are unaffected.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 105
+  }
+ ],
+ "unread": [],
+ "summary": "Album feeds are added with tests and README updates. One problem: on a dynamic queue with more than one source, playback now stops at the queue's end instead of refilling with tracks. Four minor points cover uncaught errors from the new album-feed check, docs and style.",
+ "request_id": "server-9125-push-14ab5c6a60e4",
+ "seconds": 287.173885669,
+ "credits": 122.99558
+}
