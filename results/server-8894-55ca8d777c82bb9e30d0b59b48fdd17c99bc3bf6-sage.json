@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "55ca8d777c82bb9e30d0b59b48fdd17c99bc3bf6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/helpers.py",
+   "line": 87,
+   "explanation": "The resolver returns the URL without raising for any non-redirect status. That includes a 401 with no Basic challenge, a 403 and a 404. A rejected or missing episode is reported only later as a vague ffmpeg failure, not as LoginFailed or MediaNotFoundError.",
+   "principle": "Never silently swallow errors or collapse them into a default; raise MA's typed exceptions.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 828,
+   "explanation": "The PR adds two separate ways to follow redirects with a login. `_read_feed_with_login` handles the feed and `resolve_login_protected_stream_url` handles episodes, and each has its own rules for re-sending the login. One shared helper would be simpler to maintain.",
+   "principle": "Prefer the simplest solution that works and reuse one helper instead of near-duplicate logic.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 62,
+   "explanation": "The new private helpers `_apply_submitted_values`, `_validate_setup_data` and `_get_stream_source` in `__init__.py` have multi-line docstrings with `:param:` lists. Private methods should keep a one-line docstring.",
+   "principle": "Docstrings serve the caller; a private method's docstring stays to one line with no parameter list.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-8894-push-55ca8d777c82",
+ "seconds": 380.375439667,
+ "credits": 142.47198
+}
