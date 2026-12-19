@@ -11,7 +11,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The KDoc usage example still calls WebRTCConnectionManager(signalingClient, scope), but the constructor now takes webRtcClient first. This is a doc-only issue.",
+    "reason": "The KDoc usage example still shows WebRTCConnectionManager(signalingClient, scope), but the constructor now takes webRtcClient first. This is documentation only.",
     "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/WebRTCConnectionManager.kt",
     "line": 57
    },
@@ -25,19 +25,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comments that only say where code moved are still in SortConfig.kt:9, ArtworkRequest.kt:11 and Request.kt:1071. The maintainer already raised this as a nit.",
+    "reason": "Comments that only record a move are still in SortConfig.kt:9, ArtworkRequest.kt:11 and Request.kt:1071. The maintainer already raised this as an optional, non-blocking follow-up nit.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/SortConfig.kt",
     "line": 9
-   },
-   {
-    "ids": [
-     "A4"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "It adds one extra assertion to an existing UI test, unrelated to the module split. It is harmless and tiny.",
-    "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/SearchTest.kt",
-    "line": 86
    },
    {
     "ids": [
@@ -45,52 +35,72 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The WebRtcClient singleton is now resolved when the service client is built, not on the first WebRTC connection. That is only a small startup cost, with no plausible failure in normal use, and the author ran the app on Android and iPhone devices.",
+    "reason": "The default constructor now resolves WebRtcClient from Koin when it builds the service client, where WebRTCConnectionManager used to fetch it lazily with by inject(). Nothing shows that building the Koin single starts the native engine in a way users would notice, and the change was tested on real Android and iPhone devices. At most a deferral nicety.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
     "line": 126
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A single assertMediaDisplayed line before clickOnMedia makes an existing search test stricter. It is not an unrelated feature or refactor that needs its own PR.",
+    "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/SearchTest.kt",
+    "line": 86
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Drop the :client -> :sendspin-kmp dependency: keep sendspinWireFor and its test in composeApp, call SystemClock.elapsedRealtimeNanos()/1000 in PlatformTime, and fix the build comment.",
+    "point": "Drop the :client to :sendspin-kmp dependency: keep sendspinWireFor in composeApp and call SystemClock directly in PlatformTime.",
     "raised_by": [
      "issue-7853476706"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "pullreview-6426311261"
+    ],
+    "status": "addressed"
    },
    {
-    "point": "The DataChannelWrapper constructor and Scope.ALL became public only for tests, which widens the module API.",
+    "point": "DataChannelWrapper constructor and Scope.ALL made public only for tests.",
     "raised_by": [
      "issue-7853476706"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "pullreview-6426311261"
+    ],
+    "status": "addressed"
    },
    {
-    "point": "Add :client to the module table in .claude/project-structure.md and its test task to the Quick Commands in .claude/project.md.",
+    "point": "Add :client to the module table in .claude/project-structure.md and its test task to .claude/project.md.",
     "raised_by": [
      "issue-7853476706"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "pullreview-6426311261"
+    ],
+    "status": "addressed"
    },
    {
-    "point": "Remove the comments that only say where something moved.",
+    "point": "Remove comments that only say where code moved.",
     "raised_by": [
      "issue-7853476706"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "pullreview-6426311261"
+    ],
+    "status": "waived"
    },
    {
-    "point": "Export :client from the iOS framework so Swift resolves the moved types.",
+    "point": "Export :client from the ComposeApp iOS framework so Swift resolves its types.",
     "raised_by": [
      "pullreview-6334885859",
      "review-4916416976"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "issue-7711223029"
+    ],
     "status": "addressed"
    },
    {
@@ -100,28 +110,34 @@
      "review-4916416998",
      "pullreview-6338370190"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6409741186"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Add the WebRTC.xcframework test linkerOpts and the copyWebRtcFor*Tests task to client/build.gradle.kts.",
+    "point": "Add WebRTC.xcframework test linkerOpts and copyWebRtcFor*Tests to client/build.gradle.kts.",
     "raised_by": [
      "pullreview-6334885859",
      "review-4916417007",
      "pullreview-6338370190"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6409741186"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Move the unrelated MA_NO_SIRI free-team signing workaround and its .gitignore entry into a separate PR.",
+    "point": "Move the unrelated MA_NO_SIRI / FreeTeam.entitlements signing workaround into a separate PR.",
     "raised_by": [
      "pullreview-6408882616",
      "review-4976212293",
      "issue-7866159947",
      "pullreview-6423242096"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6426271805"
+    ],
     "status": "addressed"
    },
    {
@@ -144,7 +160,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MrSnowflake! The `:client` split looks good. The earlier iOS build and test issues are fixed, and the unrelated signing workaround is gone.\n\n**Requested changes**\n\nNo new changes requested. A maintainer will take it from here and confirm whether the points they raised earlier are resolved before merge.",
+  "review": "Thanks @MrSnowflake! The `:client` split looks good. The earlier iOS build and test issues are fixed, and the unrelated signing workaround is gone. Thanks for testing on the iPhone SE and Fold 5, too.\n\n**Requested changes**\n\nNone. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -154,13 +170,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Groundwork for #1459: moves the API, WebRTC, DTO and wire-enum layers into a UI-free :client module for the future wearable apps.",
+    "covers": "",
     "draft": null
    }
   },
-  "summary": "A careful refactor with only minor findings left. The earlier bot points are fixed, and the maintainer's points from before merge await the maintainer's confirmation."
+  "summary": "Clean module extraction with no blocking findings; only minor documentation and comment nits remain, and a maintainer has approved."
  },
- "request_id": "mobile-app-1565-push-c4569f73f113",
- "seconds": 73.42812348000001,
- "credits": 49.36042
+ "request_id": "mobile-app-1565-refresh-c4569f73f113-2612192058",
+ "seconds": 52.849415911999984,
+ "credits": 35.97874
 }
