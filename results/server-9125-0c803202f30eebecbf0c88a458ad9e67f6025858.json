@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0c803202f30eebecbf0c88a458ad9e67f6025858",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1687,
+   "explanation": "The queue's sources, owner and dynamic flag have already been replaced when album selection runs. If selection raises or returns no playable tracks, the old items remain but subsequent refills use the failed replacement's source; resolve the album before committing the new queue state or restore the previous state on failure."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1839,
+   "explanation": "REPLACE_NEXT delegates to the ordinary enqueue path, which uses the committed index rather than `_first_unheld_index` and does not cancel preparation of discarded items. Unlike the existing dynamic rebuild, this can remove a track the player has already requested while its audio is still being prepared."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 816,
+   "explanation": "Every refill of a single dynamic playlist now synchronously snapshots the entire queue history and scans it twice more, even for ordinary track feeds. Use a queue mutation counter or another bounded check instead of repeatedly traversing an ever-growing queue on the event loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 805,
+   "explanation": "The new private method has a multiline docstring with a parameter list; keep it to one line describing the tri-state result."
+  }
+ ],
+ "request_id": "server-9125-push-0c803202f30e",
+ "seconds": 26.263739734000012,
+ "credits": 65.99476
+}
