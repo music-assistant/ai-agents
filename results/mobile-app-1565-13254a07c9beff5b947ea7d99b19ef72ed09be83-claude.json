@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "13254a07c9beff5b947ea7d99b19ef72ed09be83",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "iosApp/iosApp/iOSApp.swift",
+   "line": 322,
+   "explanation": "The `MA_NO_SIRI` compile switch and the `FreeTeam.entitlements` line in `.gitignore` (line 83) have come back. They are a local free-team signing workaround with nothing to do with extracting `:client`. It was removed after an earlier review, and this PR should stay single-purpose.",
+   "fix": "Drop both changes from this PR and send them as their own PR."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/SortConfig.kt",
+   "line": 9,
+   "explanation": "A maintainer asked for the comments that only say where code moved to be removed. This one (\"SortField and SortOption live in :client\u2026 no import is required here\") is still there. So are the ones in `ArtworkRequest.kt:11` and `Request.kt:1071`.",
+   "fix": "Delete these move-only comments. The commit history already records the move."
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/WebRTCConnectionManager.kt",
+   "line": 57,
+   "explanation": "The KDoc usage example still shows `WebRTCConnectionManager(signalingClient, scope)`. The constructor now takes `webRtcClient` as its first argument, so the example no longer compiles.",
+   "fix": "Update the example to `WebRTCConnectionManager(webRtcClient, signalingClient, scope)`."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/SearchTest.kt",
+   "line": 86,
+   "explanation": "The added `.assertMediaDisplayed(genre)` step has nothing to do with the module split. It looks like churn from the rebase.",
+   "fix": "Leave it out of this PR unless the split needs it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production place that builds `KtorServiceClient` is the default `serviceClientConstructor` in `sharedModule`. It now passes the new parameters from Koin, so removing the `inject()` calls leaves no caller without its dependencies.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 120
+  },
+  {
+   "fact": "`WebRtcClient` is registered as a Koin single on both platforms, so `get()` resolves it for the injected constructor.",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/di/AndroidModule.kt",
+   "line": 50
+  },
+  {
+   "fact": "`PeerConnectionWrapper` and `WebRTCConnectionManager` are only built inside `:client`, and both call sites pass the new `webRtcClient` argument.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/webrtc/WebRTCConnectionManager.kt",
+   "line": 294
+  },
+  {
+   "fact": "The only caller of the `serviceClientConstructor` override is `createKoinTestRule`, and it was updated to the new `Scope.(\u2026)` lambda type.",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/support/rules/KoinTestRule.kt",
+   "line": 29
+  },
+  {
+   "fact": "`ConnectionLostException` and `LABEL_ROUTED_CHANNELS_SCHEMA` became public because composeApp uses them across the new module boundary.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 234
+  }
+ ],
+ "unread": [],
+ "summary": "The `:client` split is careful, all callers of the changed constructors were updated, and `:client` no longer depends on `:sendspin-kmp`. One problem: the unrelated free-team Siri workaround is back. There are also a few minor leftover move comments and a stale KDoc example.",
+ "request_id": "mobile-app-1565-push-13254a07c9be",
+ "seconds": 70.54355900500002,
+ "credits": 78.82638
+}
