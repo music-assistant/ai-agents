@@ -10,29 +10,29 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Stream URLs are fetched back from this server's own stream routes, which resolve the queue id internally. The design says on purpose that ids devices hold are not mapped, and the author ran it on real Sonos, WiiM and Chromecast devices.",
-    "file": "music_assistant/controllers/webserver/README.md",
-    "line": 506
+    "reason": "Stream URLs are opaque paths the server serves and parses itself; nothing outside reads the queue id in them. The spec's rule against leaking internal ids covers API clients, which still see player ids. Providers that parse the URL compare it with queue_id_for, and the maintainer's run on real devices passed.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 821
    },
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The only production caller runs ensure_queue_id first with no await in between. ensure_queue_id always binds an mq_ id that differs from the player id, so the misuse can't happen in normal use.",
+    "reason": "The only production caller runs ensure_queue_id right before on_player_register, with no await between them. After this PR, ensure_queue_id always binds an mq_ id, so the queue id can't match the player id.",
     "file": "music_assistant/controllers/players/lifecycle.py",
     "line": 827
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The adoption at registration is now the upgrade path for every install, and the controller has no TODO marking the release after which it can go.",
+    "reason": "The move from the player id to the queue id now runs at every registration, and there is no marker saying which release it can be removed after. _adopt_stored_queue already existed, and the change only removes the guard in front of it.",
     "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 4187
+    "line": 1748
    },
    {
     "ids": [
@@ -40,7 +40,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a parameter list, which the docstring guideline flags as minor.",
+    "reason": "The private test helper _write_stored has a multi-line docstring with a parameter list, which the guidelines flag as minor.",
     "file": "tests/controllers/player_queues/test_queue_ids.py",
     "line": 1325
    }
@@ -49,7 +49,7 @@
    {
     "requirement": "Server: random queue ids inside, the link to the player is stored",
     "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/controller.py:528"
+    "evidence": "music_assistant/controllers/player_queues/controller.py:529"
    },
    {
     "requirement": "Server: a saved queue and its settings move once to the queue's own id",
@@ -59,12 +59,12 @@
    {
     "requirement": "Server: outside the server a queue shows the id of its player, and that id is accepted wherever a queue is asked for",
     "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/controller.py:608; tests/controllers/webserver/test_client_queue_ids.py:103"
+    "evidence": "music_assistant/controllers/player_queues/controller.py:599; tests/controllers/webserver/test_client_queue_ids.py:103"
    },
    {
     "requirement": "Server: a test that no internal id leaves the server",
     "status": "met",
-    "evidence": "tests/distinct_queue_ids.py; tests/controllers/webserver/test_client_queue_ids.py"
+    "evidence": "tests/controllers/webserver/test_client_queue_ids.py:103; tests/distinct_queue_ids.py"
    }
   ],
   "human_points": [],
@@ -76,23 +76,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets all four server requirements in backlog #668. Thanks for checking the upgrade and testing this commit on real devices. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets all four server requirements in backlog #668. Your checks on this commit confirm that saved queues survive the upgrade and that the new queue IDs work on real devices. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sonos, Chromecast or AirPlay speaker",
+   "device": "Sonos, AirPlay or Chromecast speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers all four server items of backlog #668: random queue ids with a stored link, a one-time move of saved queues and settings, player ids outside the server, and tests that catch crossings.",
+    "covers": "Completes the four server items of backlog #668: queue ids of their own with a stored link, a one-time move of saved queues and settings, player ids outward, and a test that no internal id leaves the server.",
     "draft": null
    }
   },
-  "summary": "No changes requested; the spec is met, and the author confirmed a real-device test. Two minor points (a missing TODO removal marker for the migration, and a test helper docstring) are left out of the review."
+  "summary": "I rejected the stream-URL critical: devices treat stream URLs as opaque and the server parses them back itself. Only two minor findings remain, and the spec is fully met."
  },
- "request_id": "server-9159-issue-7869613255",
- "seconds": 95.92209192600001,
- "credits": 47.61296
+ "request_id": "server-9159-refresh-e2f9ad375e47-2612191525",
+ "seconds": 105.881938675,
+ "credits": 67.20638
 }
