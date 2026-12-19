@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "595b2dae2eb318cdc27c1fc29330bb18bc6a52ce",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1892,
+   "explanation": "A radio item counts as ended whenever its source stream closes cleanly. A live station whose server drops listeners or restarts (ffmpeg reconnects on errors, not on a clean end) would now stop the queue or skip to the next item, where before the player's new request replayed it live. Reading the code can't settle whether this happens with common stations.",
+   "fix": "Apply the refusal only to radio items with a known duration or a file-like source, or check that a dropped live station still recovers."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/stream_end.py",
+   "line": 316,
+   "explanation": "The private methods `_move_past_ended_item` and `_refuse_ended_radio` have multi-line docstrings with parameter lists, against the team's docstring style for private methods.",
+   "fix": "Use a one-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new check in `_lost_flow_stream_restartable` only refuses items marked as served to their end. The single-item route marks an item only when its stream completed with no stream error, so a radio stream the player lost (read by `watch_lost_stream`, `_refuse_lost_stream_continuation` and Sonos `_restart_endless_item`) still restarts.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1674
+  },
+  {
+   "fact": "The 416/404 logic moved into `_refuse_ended_stream` with the same conditions, so flow-stream refusals behave as before.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 4038
+  }
+ ],
+ "unread": [],
+ "summary": "A focused fix with tests and README updates. The one open question is whether a live station whose server closes the connection cleanly now stops the queue instead of restarting.",
+ "request_id": "server-9179-issue-7874478774",
+ "seconds": 359.993723446,
+ "credits": 165.13765999999998
+}
