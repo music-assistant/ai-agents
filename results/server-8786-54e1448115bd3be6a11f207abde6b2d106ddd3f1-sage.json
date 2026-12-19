@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "54e1448115bd3be6a11f207abde6b2d106ddd3f1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 459,
+   "explanation": "When an artist search returns 20 or more results, every unmatched track in the batch of up to 200 gets its own 'artist title' search on each affected provider. One API call can therefore send hundreds of searches, and the count rises with the size of the import batch, not with what the user is browsing. This is per-item searching against rate-limited provider APIs.",
+   "principle": "MUST never make a per-item API call inside a loop over a listing (N+1). Batch the work or reuse data already fetched, and never turn an N+1 against a rate-limited provider API into an N-wide burst.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 55,
+   "explanation": "The PR adds its own in-memory cache of Track objects, keyed per user, with a hand-written TTL, LRU eviction and a 10,000-entry cap. Imports then fail after a restart or an eviction, even though `search_provider` results already go through `mass.cache`. That is a lot of extra state and edge cases for checking that an import comes from a recent search.",
+   "principle": "MUST route external-API lookups through MA's cache and never hand-roll a separate cache layer. Prefer the simplest solution that works.",
+   "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 60,
+   "explanation": "The work is spread over three new API commands, a five-way matching predicate, a capped-provider fallback scheduler, a candidate cache and a three-branch duplicate SQL query, all to support one external import skill. This is far more machinery than importing a timestamped play needs, and it will be hard to maintain.",
+   "principle": "Prefer the simplest solution that works. Reject overengineered, AI-generated code and keep AI-assisted code simple enough for people to maintain.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 70,
+   "explanation": "The docstrings of `search_history_candidates` and `import_track_play` describe internals: the artist-search truncation fallback, the temporary candidate cache, its expiry and eviction, and how duplicates are matched. A caller does not need these details.",
+   "principle": "MUST write docstrings for the caller, saying what the method does rather than how it works inside.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 312,
+   "explanation": "An empty `track_id` for a provider track is rejected with 'Track ID must be a library track ID', which is misleading when `provider` is not `library`.",
+   "principle": "MUST raise MA's typed exceptions with an accurate error message.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+  }
+ ],
+ "request_id": "server-8786-push-54e1448115bd",
+ "seconds": 260.78020412,
+ "credits": 118.93882
+}
