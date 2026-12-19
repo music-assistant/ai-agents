@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fdafd8f4ff987ba216e4fa8e3baca05c9bafb8a2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 466,
+   "explanation": "One `search_history_candidates` call can send up to 200 title searches to each music service, after the per-artist searches. A Last.fm history import repeats this batch after batch, so the number of provider searches grows with the size of the user's history.",
+   "principle": "Never make a per-item API call inside a loop over a listing (N+1); batch, reuse already-fetched data, or gather a bounded number of calls. Never turn an N+1 against a rate-limited provider API into an N-wide burst.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 58,
+   "explanation": "The PR adds its own in-memory OrderedDict cache with a TTL and LRU eviction for provider tracks, and an import only works if the current process searched for that track within the last hour. It could resolve the provider track through the existing track controller and `mass.cache` instead.",
+   "principle": "Route external-API lookups through MA's cache (`mass.cache` / `@use_cache`); never hand-roll a separate cache layer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 433,
+   "explanation": "The candidate search is complex for the problem: 'possibly capped' detection, per-provider deques of fallback jobs, hand-managed task batches and a two-mode matcher. This is hard to maintain for a feature that serves one external import script.",
+   "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 76,
+   "explanation": "The docstrings of `search_history_candidates` and `import_track_play` describe internals: the fallback title searches after truncated artist searches, and the in-memory candidate cache with its expiry and eviction. They should state only what the caller gets.",
+   "principle": "Write caller-facing docstrings that say what the method does, not its internals.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-8786-push-fdafd8f4ff98",
+ "seconds": 265.64906485,
+ "credits": 119.37394
+}
