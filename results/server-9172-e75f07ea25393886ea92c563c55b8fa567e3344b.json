@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e75f07ea25393886ea92c563c55b8fa567e3344b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 256,
+   "explanation": "Comparing only consecutive reports allows steadily growing lateness to qualify as a stable hold. For example, five reports 250 ms apart increasing from 2100 to 2380 ms in 70 ms steps will persist a bogus 2240 ms offset and restart playback; bound the spread across the entire measurement window."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1518,
+   "explanation": "This suppresses learning genuine early starts even outside the buffer-filling window. With a cached 420 ms offset and a player that now starts 200 ms early, the sync loop corrects the error in a jump, so the recovery path never reduces the offset and every subsequent stream needs the same correction."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 930,
+   "explanation": "The adjustment budget resets only on an external stream request, but `_on_role_stream_start` can independently begin a new stream, including after a format change. Reset the budget on that path too, otherwise a previous stream can exhaust the new stream's opportunity to learn its output hold."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1613,
+   "explanation": "A persistent negative timeline error now reduces the cached start offset even after the player has demonstrated correct playback for minutes. Restrict this learning to startup errors so a later playback or clock disturbance cannot erase a valid output hold."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1572,
+   "explanation": "The new private methods use multiline docstrings with parameter lists, contrary to the review guidelines. Use concise one-line docstrings for these helpers."
+  }
+ ],
+ "request_id": "server-9172-push-e75f07ea2539",
+ "seconds": 28.900328267000006,
+ "credits": 117.334
+}
