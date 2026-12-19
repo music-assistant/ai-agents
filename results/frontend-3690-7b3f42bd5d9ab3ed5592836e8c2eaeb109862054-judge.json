@@ -6,92 +6,92 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The backlog item's core requirement is the split into sub-components, and that is done: status/toggle, sharing and technical details each have their own component. The earlier review on this head accepted the split, and no maintainer asked for separate PRs.",
+    "reason": "Our own earlier review asked for the whole split in this PR, and the author did it. All three sub-items of the RemoteAccessSettings item are now separate components (status, sharing, technical details), so there is nothing left to split across PRs.",
     "file": "src/views/settings/RemoteAccessSettings.vue",
     "line": 28
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The connected badge uses a solid bg-green-700/text-white style, while the connecting badge uses the tinted warning variant. This is a cosmetic inconsistency only.",
+    "reason": "The connected badge is solid green while the connecting badge uses the tinted warning variant. Only a visual mismatch, and solid green-on-white is used elsewhere in the codebase too.",
     "file": "src/components/settings/remote-access/RemoteAccessStatus.vue",
     "line": 26
    },
    {
     "ids": [
-     "A3"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "vi.restoreAllMocks() runs only at the end of the test, so the console.error spy leaks only when an assertion has already failed. That makes it test hygiene only.",
+    "reason": "restoreAllMocks runs only at the end of the test, so a failing assertion leaves console.error stubbed. That only hides console output in later tests.",
     "file": "tests/views/RemoteAccessSettings.test.ts",
     "line": 182
    }
   ],
   "spec": [
    {
-    "requirement": "SystemConfig.vue moved onto SettingsSectionLink and ui/item",
+    "requirement": "SystemConfig.vue moved onto SettingsSectionLink and ui/item.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the RemoteAccessSettings.vue part of backlog #243."
+    "evidence": "The PR only covers RemoteAccessSettings.vue."
    },
    {
-    "requirement": "About.vue uses ui/card, ui/badge and lucide icons",
+    "requirement": "About.vue uses ui/card, ui/badge and lucide icons.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the RemoteAccessSettings.vue part of backlog #243."
+    "evidence": "The PR only covers RemoteAccessSettings.vue."
    },
    {
-    "requirement": "RemoteAccessSettings.vue: status and enable toggle as a sub-component",
+    "requirement": "RemoteAccessSettings: status and enable toggle as a sub-component.",
     "status": "met",
-    "evidence": "src/components/settings/remote-access/RemoteAccessStatus.vue:1; used at src/views/settings/RemoteAccessSettings.vue:28"
+    "evidence": "src/components/settings/remote-access/RemoteAccessStatus.vue:1, used at src/views/settings/RemoteAccessSettings.vue:28"
    },
    {
-    "requirement": "RemoteAccessSettings.vue: Remote ID and QR sharing as a sub-component",
+    "requirement": "RemoteAccessSettings: remote ID and QR sharing as a sub-component.",
     "status": "met",
-    "evidence": "src/components/settings/remote-access/RemoteAccessSharing.vue; used at src/views/settings/RemoteAccessSettings.vue:63; tested in tests/views/RemoteAccessSettings.test.ts (copies the formatted ID and generates a QR code)"
+    "evidence": "src/components/settings/remote-access/RemoteAccessSharing.vue:1, used at src/views/settings/RemoteAccessSettings.vue:63"
    },
    {
-    "requirement": "RemoteAccessSettings.vue: explanation and technical details use ui/accordion instead of v-expansion-panels",
+    "requirement": "RemoteAccessSettings: explanation and technical details using ui/accordion instead of v-expansion-panels.",
     "status": "met",
     "evidence": "src/components/settings/remote-access/RemoteAccessTechnicalDetails.vue:2"
    },
    {
-    "requirement": "No <v-*>, mdi-* or --v-theme-* remains in these files",
+    "requirement": "No <v-*>, mdi-* or --v-theme-* remains in these files.",
     "status": "met",
-    "evidence": "None of these patterns appear in src/views/settings/RemoteAccessSettings.vue or src/components/settings/remote-access/"
+    "evidence": "No matches in src/views/settings/RemoteAccessSettings.vue or src/components/settings/remote-access/"
    },
    {
-    "requirement": "Loading, error and success feedback still works",
+    "requirement": "Loading, error and success feedback still works.",
     "status": "met",
-    "evidence": "src/views/settings/RemoteAccessSettings.vue:4,189,204,211; tests/views/RemoteAccessSettings.test.ts (failed update, initial load error, copy failure)"
+    "evidence": "tests/views/RemoteAccessSettings.test.ts:150-260 (toggle success/failure, copy success/failure, load error)"
    }
   ],
   "human_points": [
    {
-    "point": "Add before/after screenshots.",
-    "raised_by": [
-     "issue-7865840625"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Split the status/toggle and Remote ID/QR sharing sections into their own components.",
+    "point": "Split the status/toggle and the Remote ID/QR sharing into their own components.",
     "raised_by": [
      "pullreview-6422192402",
      "review-4986720725"
     ],
     "settled_by": [
-     "review-4986901167",
-     "pullreview-6422473544"
+     "review-4986882272",
+     "review-4986901167"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Provide before/after screenshots.",
+    "raised_by": [
+     "issue-7865840625"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -100,7 +100,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! The Remote Access migration looks good, and the component split meets the requirements in [backlog #243](https://github.com/music-assistant/backlog/issues/243). A maintainer will take it from here.",
+  "review": "Thanks @dmoo500! The Remote Access migration looks good, and the component split now fully addresses our earlier request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -110,13 +110,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the RemoteAccessSettings.vue part of backlog #243 (status/toggle, ID and QR sharing, technical details), all in one PR; SystemConfig.vue and About.vue are not included.",
+    "covers": "Covers the RemoteAccessSettings.vue part of backlog#243 (status/toggle, ID/QR sharing and technical details as components); SystemConfig.vue and About.vue are not covered.",
     "draft": null
    }
   },
-  "summary": "The Remote Access migration meets its part of backlog #243, and no problems were confirmed. A maintainer's request for screenshots is still open."
+  "summary": "Clean refactor that meets the RemoteAccessSettings part of backlog#243; only minor style and test-hygiene nits remain. A maintainer's screenshot request has the author's answer but no response from the maintainer yet."
  },
- "request_id": "frontend-3690-refresh-7b3f42bd5d9a-2612191112",
- "seconds": 54.970050851999986,
- "credits": 32.56338
+ "request_id": "frontend-3690-refresh-7b3f42bd5d9a-2612191214",
+ "seconds": 44.49395997799999,
+ "credits": 29.6441
 }
