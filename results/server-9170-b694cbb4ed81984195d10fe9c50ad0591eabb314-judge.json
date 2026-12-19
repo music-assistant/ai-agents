@@ -7,181 +7,214 @@
    {
     "ids": [
      "A1",
-     "B1",
-     "C2"
+     "B2",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "After a reconnect, watch() calls on_change([]). That sends `stats` through command(), which raises ProviderUnavailableError on a timeout or a failed reconnect. The except clause doesn't catch that error, so the watch task ends and MPD changes no longer start a sync until the provider reloads.",
+    "reason": "After a reconnect, watch() calls on_change([]) and _on_mpd_change sends `stats`. That command can raise ProviderUnavailableError (timeout or a failed reconnect), which the except clause does not catch, so the watch task ends for good. Already raised on this commit.",
     "file": "music_assistant/providers/mpd_library/connection.py",
     "line": 134
    },
    {
     "ids": [
-     "A2"
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The retry only happens on MPDConnectionError/OSError. In normal use that is MPD dropping an idle client, where the command fails before MPD applies it. A reply lost after MPD applied the command needs a network failure mid-command, which is rare.",
+    "file": "music_assistant/providers/mpd_library/connection.py",
+    "line": 97
+   },
+   {
+    "ids": [
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The background scan only picks tracks of FILESYSTEM_PROVIDER_DOMAINS, which is (\"filesystem_local\",), so mpd_library tracks are never analysed in the background as the README says.",
-    "file": "music_assistant/constants.py",
-    "line": 444
+    "reason": "_artist_songs looks up album artists only with an exact `find albumartist`, so an artist split from a combined album-artist tag who is not also a track artist is never found. Already raised on this commit.",
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 581
    },
    {
     "ids": [
-     "A3"
+     "B4"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The new provider uses the same `python-mpd2>=3.1.1` as the existing mpd player provider, which shares the library. Pinning only one of them would make the two conflict in requirements_all.txt.",
-    "file": "music_assistant/providers/mpd/manifest.json",
-    "line": 8
+    "reason": "This only matters if MPD restarts before the first full library walk since load. The playlist sync is still scheduled, and the next regular library sync picks up the database changes.",
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 681
    },
    {
     "ids": [
-     "C1"
+     "B5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "MPD stored-playlist lists are small, and the sync consumer awaits database work for each yielded playlist. There is no realistic event-loop stall.",
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 176
+   },
+   {
+    "ids": [
+     "B6"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The retry only runs on MPDConnectionError/OSError. Usually that means MPD closed an idle connection, and the command was never applied. A response lost after a write was applied is a rare edge case.",
+    "reason": "This is a setup-time sanity check on one sample song. Playback still goes through open_real_path, which refuses paths outside the folder, so nothing unsafe is opened.",
+    "file": "music_assistant/providers/mpd_library/setup_flow.py",
+    "line": 219
+   },
+   {
+    "ids": [
+     "B7"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Extra test coverage for the narrow edge case in B4, which is minor.",
+    "file": "tests/providers/mpd_library/test_connection.py",
+    "line": 49
+   },
+   {
+    "ids": [
+     "B8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "all_of has no production caller.",
+    "file": "music_assistant/providers/mpd_library/filters.py",
+    "line": 38
+   },
+   {
+    "ids": [
+     "B9",
+     "B10",
+     "B11",
+     "B12"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private helpers have multi-line docstrings with parameter lists, against the team's docstring style for private methods.",
     "file": "music_assistant/providers/mpd_library/connection.py",
-    "line": 97
+    "line": 160
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "FILESYSTEM_PROVIDER_DOMAINS is (\"filesystem_local\",), so background analysis never picks MPD tracks and the README sentence is wrong. Already raised on this commit.",
+    "file": "music_assistant/providers/mpd_library/README.md",
+    "line": 27
    },
    {
     "ids": [
      "C3"
     ],
     "decision": "downgraded",
-    "severity": "problem",
-    "reason": "AudioTags.album_artists splits a combined albumartist tag (e.g. on ';' or 'feat.'). An exact `albumartist ==` find can't match one of the split names, and the contains search only looks at the artist tag. So an artist that only appears in the album-artist tag is imported but get_artist raises MediaNotFoundError. This is a real gap, but not critical.",
-    "file": "music_assistant/providers/mpd_library/provider.py",
-    "line": 581
-   },
-   {
-    "ids": [
-     "C4"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "On load the music controller schedules a full sync (on_provider_loaded -> schedule_provider_sync). A walk that hasn't run yet reads the current database anyway, so nothing missed before the first walk is lost.",
-    "file": "music_assistant/controllers/music/controller.py",
-    "line": 560
-   },
-   {
-    "ids": [
-     "C5"
-    ],
-    "decision": "downgraded",
     "severity": "minor",
-    "reason": "MPD stored playlists usually number in the tens, so the playlist-name listing doesn't realistically block the loop. The per-entry loops of long listings already suspend.",
-    "file": "music_assistant/providers/mpd_library/provider.py",
-    "line": 633
-   },
-   {
-    "ids": [
-     "C6"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The setup check only reads one sample song. A sample symlinked outside the folder is an edge case, and playback still refuses such files safely.",
-    "file": "music_assistant/providers/mpd_library/setup_flow.py",
-    "line": 219
-   },
-   {
-    "ids": [
-     "C7"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The test does check that a sync is scheduled after a reconnect. Asserting the database media types too would make it stronger, but the db_update path is a small branch.",
-    "file": "tests/providers/mpd_library/test_connection.py",
-    "line": 49
-   },
-   {
-    "ids": [
-     "C8"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "all_of is only used by its own test.",
-    "file": "music_assistant/providers/mpd_library/filters.py",
-    "line": 38
-   },
-   {
-    "ids": [
-     "C9",
-     "C10",
-     "C11",
-     "C12"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Private helpers have multi-line docstrings with parameter lists, which the review guidelines flag as minor.",
-    "file": "music_assistant/providers/mpd_library/connection.py",
-    "line": 160
+    "reason": "The server already installs python-mpd2>=3.1.1 for the existing mpd player provider, so an open range here changes nothing about what gets installed.",
+    "file": "music_assistant/providers/mpd_library/manifest.json",
+    "line": 9
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Only treat http(s) URIs as streams so file:// can't bypass the music-directory check.",
+    "point": "Only treat http(s) URIs as streams, so file:// entries can't bypass the path check.",
     "raised_by": [
-     "review-4988481065",
-     "review-4988665281"
+     "review-4988481065"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "issue-7870183156"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Yield to the event loop for every song during the library walk.",
+    "point": "Yield to the event loop for each song during library walks.",
     "raised_by": [
-     "review-4988481087",
-     "review-4988665366"
+     "review-4988481087"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "issue-7870183156"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Pause on every playlist entry, artist search result and folder entry.",
+    "point": "Pause per entry in playlist, artist search and folder loops.",
     "raised_by": [
-     "review-4988481096",
-     "review-4988673981"
+     "review-4988481096"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "issue-7870183156"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Move open_real_path to music_assistant/helpers instead of importing from filesystem_local.",
+    "point": "Move open_real_path to shared helpers instead of importing filesystem_local internals.",
     "raised_by": [
-     "review-4988481106",
-     "review-4988674079"
+     "review-4988481106"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "issue-7870183156"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Install mpd in CI so the provider tests aren't skipped.",
+    "point": "Install mpd in CI so the provider tests run.",
     "raised_by": [
-     "review-4988481111",
-     "review-4988685999"
+     "review-4988481111"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "issue-7870183156"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Catch CommandError in the audio setup step so a blank password shows a translated message.",
+    "point": "Catch MPD CommandError in the audio setup step.",
     "raised_by": [
      "review-4988481119"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-4988660200"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Keep checking artist search matches beyond the first 10 so short names like 'Air' are found.",
+    "point": "Page through all artist search matches, not the first 10.",
     "raised_by": [
      "review-4988481125"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-4988661553"
+    ],
     "status": "addressed"
+   },
+   {
+    "point": "Catch ProviderUnavailableError in watch() so the watcher survives a failed reconnect.",
+    "raised_by": [
+     "review-4988759532"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Remove the README claim that MPD tracks get background analysis.",
+    "raised_by": [
+     "review-4988759538"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Find artists split from a combined album-artist tag with a contains search.",
+    "raised_by": [
+     "review-4988759541"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -190,27 +223,8 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @m-u-xyz! All seven changes we requested last time are fixed. Three issues remain before we can merge this.\n\n**Requested changes**\n\n1. [PROBLEM] After MPD restarts, library and playlist changes can stop syncing until the provider reloads (see the comment on `connection.py`).\n2. [PROBLEM] The README promises background audio analysis that MPD tracks don't get (see the comment on `README.md`).\n3. [PROBLEM] Music Assistant can import an artist from a shared album artist tag but then fail to find them or their albums (see the comment on `provider.py`).\n\nReply here if you'd like the technical details on any of these.\n\n**Fixed since the last review:** `file://` entries are no longer treated as streams. Library scans, playlists, artist searches and folder listings now give other tasks a turn on every entry. Both providers use the shared file access helper in `helpers/security.py`, CI installs MPD, setup shows a translated error when MPD refuses access, and artist lookup checks all pages of results.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/mpd_library/connection.py",
-    "line": 134,
-    "body": "[PROBLEM] If MPD is still restarting when Music Assistant reconnects, the request for library statistics can time out or fail to reconnect. That stops Music Assistant from watching for library and playlist changes until the provider reloads. Catch `ProviderUnavailableError` here too so the watcher can retry.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/mpd_library/README.md",
-    "line": 27,
-    "body": "[PROBLEM] The background scan only analyses tracks from the Local files provider, even when Music Assistant can read MPD tracks directly from disk. Remove this sentence so users don't expect background analysis for their MPD library.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/mpd_library/provider.py",
-    "line": 581,
-    "body": "[PROBLEM] If the album artist tag says `A; B` and B isn't listed as a track artist, Music Assistant imports B but can't find them or their albums afterwards. An exact search for B won't match the full tag. Search for album artist tags containing the name, then keep the existing check for an exact match among the individual names.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @m-u-xyz! All seven earlier requests are fixed. We have no new concerns, but the three issues we raised on this commit are still open.\n\n**Requested changes**\n\n1. [PROBLEM] If the request for library statistics fails after reconnecting to MPD, Music Assistant stops watching for library and playlist changes until the provider reloads. In `connection.py` at line 134, catch `ProviderUnavailableError` too so Music Assistant can retry.\n2. [PROBLEM] Only tracks from the Local files provider get background audio analysis. Remove the sentence in `README.md` at line 27 that says MPD tracks get it too.\n3. [PROBLEM] Music Assistant can import an artist from a shared album artist tag but then fail to find them or their albums if they aren't also listed as a track artist. In `provider.py` at line 581, search for album artist tags containing the name, then check for an exact match among the individual names.\n\nReply here if you'd like the technical details on any of these.\n\n**Already fixed:** `file://` entries no longer count as streams. Library scans, playlists, artist searches and folder listings now give other tasks a turn on every entry. Both providers share the file access helper, CI installs MPD, setup shows a translated message when MPD refuses access, and artist lookup checks every page of results.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -226,14 +240,14 @@
   "placement": {
    "verdict": "server",
    "signals": [
-    "The linked request was opened by another user 465 days before the PR, has 9 upvotes and 4 other people commented on it, which shows demand.",
-    "The author has no merged server PRs yet and this is a large provider."
+    "Large new provider from an author with no merged server PRs (weak on its own).",
+    "The linked discussion #4230 was opened by another user over a year ago, with 9 upvotes and 4 other commenters, which shows demand."
    ],
    "comment": ""
   },
-  "summary": "All seven earlier requested changes are fixed. Three problems remain: the watch task can die after a reconnect, the README claims background analysis that never happens, and artists split out of combined album-artist tags can't be found."
+  "summary": "No new issues; three problems already raised on this commit are still open (watcher dies after a failed reconnect, wrong README claim, split album artists not found). The seven earlier points are fixed."
  },
- "request_id": "server-9170-push-b694cbb4ed81",
- "seconds": 244.32107478500006,
- "credits": 101.12966
+ "request_id": "server-9170-refresh-b694cbb4ed81-2612191620",
+ "seconds": 125.98978753199998,
+ "credits": 67.5782
 }
