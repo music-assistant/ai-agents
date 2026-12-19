@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "55ca8d777c82bb9e30d0b59b48fdd17c99bc3bf6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 851,
+   "explanation": "A cross-origin redirect followed by a Basic authentication challenge causes the feed credentials to be sent to an unrelated origin, potentially even over HTTP. Restrict credential forwarding to explicitly trusted origins rather than treating a challenge as proof of trust."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/podcastfeed/helpers.py",
+   "line": 92,
+   "explanation": "Any enclosure host or intermediate tracker can obtain the feed credentials by returning a Basic authentication challenge. Only send credentials to the configured feed origin or explicitly authorized additional origins."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 73,
+   "explanation": "Changing the feed URL to another origin while leaving the password blank retains the stored password and sends it to the new host. Require credentials to be entered again when the feed origin changes."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 95,
+   "explanation": "Reconfiguration allows a previously credential-free feed to acquire an embedded password, exposing it through the podcast ID and cache key. Grandfather only unchanged legacy URLs rather than allowing embedded passwords on every reconfiguration."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/podcastfeed/helpers.py",
+   "line": 94,
+   "explanation": "HTTP failures such as 403, 404, and 503 are returned as successfully resolved streams, causing FFmpeg to repeat the failed request instead of reporting the appropriate provider error. Check the terminal response status before returning the URL."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/__init__.py",
+   "line": 314,
+   "explanation": "The private method's docstring should be a single line without a parameter list."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 63,
+   "explanation": "Use a single-line private helper docstring without parameter documentation, retaining the non-obvious password-preservation behavior in an inline comment."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 83,
+   "explanation": "The private validation helper's docstring can describe its return value in one line without a parameter list."
+  }
+ ],
+ "request_id": "server-8894-push-55ca8d777c82",
+ "seconds": 28.031928965999995,
+ "credits": 46.33392
+}
