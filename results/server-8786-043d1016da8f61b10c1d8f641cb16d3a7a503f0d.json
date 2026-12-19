@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "043d1016da8f61b10c1d8f641cb16d3a7a503f0d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 454,
+   "explanation": "A single candidate search can issue up to 200 additional catalogue searches per provider when artist results reach 20 tracks, including for every title lacking album and recording metadata. Limiting concurrent providers does not bound this per-track request amplification; reserve title searches for explicitly selected tracks."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 379,
+   "explanation": "Provider imports always set `library_id` to None, so duplicate detection cannot recognize an existing library play or another provider mapping of the same track when their titles differ. Resolve the provider track's library identity and check both library and mapped history rows at the same timestamp."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 317,
+   "explanation": "The import API advertises provider domains, but `strict=True` requires an exact instance ID and rejects domains for multi-instance services. Either resolve visible domains before pinning the instance or require instance IDs consistently in both API and MCP documentation."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 278,
+   "explanation": "The tool serializes complete SearchResults objects for up to 200 inputs, including repeated tracks, nested metadata and provider mappings, instead of following the existing compact MCP response pattern. Return compact candidates containing the identifiers and matching metadata needed for import to avoid oversized model responses."
+  }
+ ],
+ "request_id": "server-8786-push-043d1016da8f",
+ "seconds": 37.63971809399999,
+ "credits": 96.79656
+}
