@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "839489bcc93086261060e79d97ec164787388918",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only touches the Snapcast provider. Its only callers, play_media and play_announcement, always pass their own protocol_id as filter_settings_owner. Announcements, shared group streams and live sources leave queue_id unset, so their settings stay as they were.",
+   "file": "music_assistant/providers/snapcast/provider.py",
+   "line": 649
+  },
+  {
+   "fact": "update_filter_settings restarts a running stream only when the filter params change. play_media then calls start_stream(allow_restart=True), so the next run reads the new owner in _streamer_task_impl either way.",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 431
+  }
+ ],
+ "unread": [],
+ "summary": "A reused queue stream now takes the DSP settings of the player that plays it. Announcement and shared group streams keep their first settings. The tests cover both cases, and I found no issues.",
+ "request_id": "server-9175-issue-7872371176",
+ "seconds": 56.27570929400001,
+ "credits": 31.15256
+}
