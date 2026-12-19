@@ -1,0 +1,100 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1d988b8bcc8bb0731912430ab138747da7501393",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "wearApp/build.gradle.kts",
+   "line": 55,
+   "explanation": "The release workflow writes `storeFile=upload-keystore.jks` relative to `androidApp`, but `file()` here resolves it relative to `wearApp`. The watch release build will fail to find the phone's signing key; resolve the path relative to the phone module."
+  },
+  {
+   "severity": "critical",
+   "file": "wearApp/src/main/AndroidManifest.xml",
+   "line": 27,
+   "explanation": "The app declares itself standalone even though its only configuration and authentication path requires the Android phone app. Users installing it without a compatible phone cannot get past the sign-in prompt, so this metadata should be false."
+  },
+  {
+   "severity": "critical",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+   "line": 106,
+   "explanation": "The repository reloads on successful authentication but never clears players, queues or now-playing data on sign-out, token rejection or server replacement. The previous session's track and queue remain visible, and a playing track can keep the ongoing notification active even after sign-out."
+  },
+  {
+   "severity": "critical",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+   "line": 203,
+   "explanation": "After a connected socket drops, the session remains `Connected` throughout the backoff delay, which can reach 15 seconds. Controls stay enabled despite `connection` being null, so commands silently fail while optimistic updates make them appear successful."
+  },
+  {
+   "severity": "critical",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+   "line": 248,
+   "explanation": "A cancelled connection calls `failPending()` on the shared request map even when a replacement connection has already started. Its cleanup can fail the new connection's authentication or snapshot requests; scope pending requests to their connection or await the old loop's completion before starting another."
+  },
+  {
+   "severity": "critical",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+   "line": 187,
+   "explanation": "Removing a queue item updates the local list before the request succeeds, but a rejected deletion only gets logged. Since a rejected operation need not produce `queue_items_updated`, the row can disappear from the watch indefinitely while remaining in the actual queue."
+  },
+  {
+   "severity": "critical",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+   "line": 215,
+   "explanation": "The watch switches to the target player before the asynchronous transfer succeeds. If the server refuses the transfer, playback remains on the source while subsequent volume or playback commands control a different player."
+  },
+  {
+   "severity": "critical",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+   "line": 295,
+   "explanation": "A `queue_updated` event changes the current index without refreshing the loaded queue window. Jumping to a track outside the existing 100 rows from another client leaves the watch showing the old window with no current track until an unrelated queue mutation or reconnect."
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+   "line": 91,
+   "explanation": "The selected-player flow matches only by ID, and `ensureSelection` returns without clearing that ID when no selectable fallback exists. If the last player becomes unavailable or hidden, the watch continues presenting it as selected with enabled playback controls."
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
+   "line": 80,
+   "explanation": "Thumbnail decoding runs in the caller's context after `fetchBytes` returns from `Dispatchers.IO`. Queue rows invoke this through Compose's `produceState`, so scrolling artwork-heavy queues performs bitmap decoding on the UI thread."
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
+   "line": 102,
+   "explanation": "The 8 MiB limit is checked only after `response.body()` has buffered the entire image. Large original artwork can exhaust the watch's memory before the check runs; bound the response while reading it."
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/WearPlayerViewModel.kt",
+   "line": 67,
+   "explanation": "Using `collect` serializes artwork downloads even when the track or selected player changes. A slow previous download can delay the current cover for the full timeout and briefly publish obsolete artwork; use `collectLatest` to cancel superseded loads."
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/build.gradle.kts",
+   "line": 29,
+   "explanation": "The hardcoded watch version code is already inconsistent with the documented phone version code plus 1000, and the release workflow increments only the phone module's code. Subsequent watch releases will reuse the same version code unless the watch participates in version management."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/QueueSheet.kt",
+   "line": 160,
+   "explanation": "The lengthy KDoc describes implementation details already covered by the dedicated Wear documentation and incorrectly describes the handle as the first list item when it is actually an overlay. Keep the composable documentation focused on its caller-facing behavior."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/SortConfig.kt",
+   "line": 9,
+   "explanation": "Removing the existing explanation of where the shared sorting types live is unrelated to adding the Wear companion and unnecessarily changes phone code."
+  }
+ ],
+ "request_id": "mobile-app-1603-push-1d988b8bcc8b",
+ "seconds": 37.486938302,
+ "credits": 105.86116
+}
