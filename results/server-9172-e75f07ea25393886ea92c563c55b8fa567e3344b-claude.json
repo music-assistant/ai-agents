@@ -1,0 +1,48 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e75f07ea25393886ea92c563c55b8fa567e3344b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1518,
+   "explanation": "`_start_is_commanded_lead` treats any stored offset of 150 ms or more as an output hold, including offsets learned the normal way. Such offsets occur: the tests learn 150 and 410 ms. For these players, an early start between -150 ms and -(offset + 400 ms) is skipped every time and never reaches `learn_start_offset`, so an offset that has grown too large can no longer come down. Every later start is told too early and is delayed further when the player joins.",
+   "fix": "Skip early start errors only when the offset came from `_adopt_output_hold`, for example by storing a separate flag. Otherwise apply the skip only during the fill window."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 152,
+   "explanation": "The comment says the 2 s `BRIDGE_REQUIRED_LEAD_MS` covers what the player is known to start late. A held offset can now reach 5 s, so `_decide_start` puts `start_us` after the first audible chunk. On each play, seek or resume, the bridged player then misses roughly the first offset minus 1.7 s of audio.",
+   "fix": "Raise the lead requested from Sendspin by the stored offset, or update the comment and note the trade-off."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 243,
+   "explanation": "The new private helpers `_stable_hold_us` and `_is_commanded_lead` sit above the public `get_bridge_client_id` and the classes. The standards ask for private code at the bottom of the file, where `_supported_formats` and the other helpers already are.",
+   "fix": "Move both helpers next to `_supported_formats` at the end of the module."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1569,
+   "explanation": "The new private methods `_follow_timeline_error`, `_adopt_output_hold`, `_output_buffer_is_filling` and `_start_is_commanded_lead` have multi-line docstrings with parameter lists. `_output_buffer_is_filling` also explains its internals in the docstring.",
+   "fix": "Shorten each one to a one-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the squeezelite provider. `learn_start_offset` now delegates its cache write to `set_start_offset_us` with the same comparison and cache call. Its only callers are in this file, so its behavior is unchanged for them.",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1987
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the early-start skip also stops ordinary learned offsets of 150 ms or more from being lowered. There are three minor points on the Sendspin lead, where the private helpers sit, and docstring style.",
+ "request_id": "server-9172-push-e75f07ea2539",
+ "seconds": 362.385958711,
+ "credits": 108.43644
+}
