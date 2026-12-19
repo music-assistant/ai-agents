@@ -6,11 +6,31 @@
   "decisions": [
    {
     "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only an admin reconfiguring the provider can change the URL, and the key goes to the server that admin entered. The password flow has always kept a stored password the same way when the username is unchanged, so this is a hardening idea, not a critical leak.",
+    "file": "music_assistant/providers/bookorbit/setup_flow.py",
+    "line": 129
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A report already waiting on the lock makes at most one more write. BookOrbit rejects it with BookOrbitReadOnlyKeyError, which is caught, and because the flag is already set no second warning is logged. The only cost is one extra failed request.",
+    "file": "music_assistant/providers/bookorbit/__init__.py",
+    "line": 604
+   },
+   {
+    "ids": [
      "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The provider trims the key and turns a blank one into None, which BookOrbitClient.__init__ already does (client.py:84-85). It is a readability nit only.",
+    "reason": "The one-line conditional repeats the trimming that BookOrbitClient.__init__ already does. It is a readability nit.",
     "file": "music_assistant/providers/bookorbit/__init__.py",
     "line": 275
    },
@@ -20,7 +40,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "request() and open_file() already raise LoginFailed under API-key auth before they call _reauthenticate (client.py:144, 348), so this guard never runs. It is harmless and only adds a redundant check.",
+    "reason": "request() and open_file() both raise LoginFailed for API-key auth before they call _reauthenticate, so this guard can never run. It is harmless.",
     "file": "music_assistant/providers/bookorbit/client.py",
     "line": 366
    },
@@ -30,37 +50,17 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The diff removes the existing comment about session.finish from the password flow. The API-key flow keeps a copy of it. Cosmetic.",
+    "reason": "The existing session.finish comment was dropped from the password flow but kept in the API-key flow. This is a minor point under the repository's rule to keep existing comments.",
     "file": "music_assistant/providers/bookorbit/setup_flow.py",
     "line": 183
    },
    {
     "ids": [
-     "B1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Keeping a stored secret when the field is left blank on reconfigure matches the password behaviour that was there before this PR. Only the person reconfiguring their own instance chooses the URL, so this is not a realistic leak in normal use.",
-    "file": "music_assistant/providers/bookorbit/setup_flow.py",
-    "line": 129
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "A report already waiting on the lock can send at most one more write. That write fails with API_KEY_READ_ONLY and is caught without a second warning (lines 610-613). Every later report returns early at line 584. Nothing breaks.",
-    "file": "music_assistant/providers/bookorbit/__init__.py",
-    "line": 584
-   },
-   {
-    "ids": [
-     "B3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A small private module helper is defined before the public run_setup. Ordering nit only.",
+    "reason": "The private helper sits above the public run_setup. The base code already had a private helper in that spot, so this is a minor ordering nit.",
     "file": "music_assistant/providers/bookorbit/setup_flow.py",
     "line": 70
    }
@@ -68,7 +68,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Log a single clear hint for read-only API keys instead of logging a 403 on every progress update.",
+    "point": "Read-only API keys should log one clear hint instead of a 403 on every progress update.",
     "raised_by": [
      "issue-7810637693"
     ],
@@ -78,7 +78,7 @@
     "status": "addressed"
    },
    {
-    "point": "Use a two-step setup flow (choose API key or username/password, then fill in only those fields), like Jellyfin.",
+    "point": "Use a two-step setup flow, as in Jellyfin: pick the sign-in method first, then fill in only its fields.",
     "raised_by": [
      "issue-7810993391"
     ],
@@ -88,9 +88,8 @@
     "status": "addressed"
    },
    {
-    "point": "Only a 403 from the progress write itself should count as a read-only key; 403s from read calls should not turn off progress sync for the whole instance.",
+    "point": "Only a 403 from the progress write itself should count as the read-only key signal, not a 403 from a read call.",
     "raised_by": [
-     "pullreview-6398052664",
      "review-4967458360"
     ],
     "settled_by": [
@@ -106,7 +105,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @justinwoodland! This looks good. The earlier issue where losing access to one book could stop progress syncing for all books is fixed. No requested changes remain, and a maintainer will take it from here.",
+  "review": "Thanks @justinwoodland! This looks good. Existing username and password setups keep working, and the tests cover the new sign-in options well.\n\nThe earlier issue is fixed: progress updates now stop only when BookOrbit explicitly says the key is read-only while saving progress.\n\nNo requested changes remain. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -120,9 +119,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: all findings are minor or rejected, and the earlier points are fixed in the code. No hardware test is needed."
+  "summary": "Optional API key sign-in for BookOrbit looks sound. All remaining findings are minor, and the earlier read-only 403 point is fixed."
  },
- "request_id": "server-9082-push-1fefe4c02dd4",
- "seconds": 50.39517642999999,
- "credits": 35.6089
+ "request_id": "server-9082-refresh-1fefe4c02dd4-2612191333",
+ "seconds": 64.106450825,
+ "credits": 42.83624
 }
