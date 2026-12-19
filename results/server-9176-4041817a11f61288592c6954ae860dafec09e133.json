@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4041817a11f61288592c6954ae860dafec09e133",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2836,
+   "explanation": "A grouped request with an automatic track default fixes PLAY or REPLACE before waiting for power or the playback lock. If the owner exchanges its idle queue for a playing queue during that wait, the stale REPLACE option wipes the newly acquired queue instead of preserving it; let the loader resolve the automatic default against the queue held under the lock."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/helpers.py",
+   "line": 211,
+   "explanation": "Retargeting `_apply_pending_skip` changes which queue supplies the pending offset, but `skip` recorded that offset on the original queue before waiting. A queue exchange therefore loses the requested skip and leaves its offset behind for a later skip on the other speaker; keep pending skips associated with the requesting player or explicitly discard stale offsets."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1067,
+   "explanation": "The outer `_show_play_action` context stays attached to the original queue until `_handle_play_media` finishes. If queues exchange during power-on, both queues show playback in progress throughout media loading, including the unrelated speaker; release the waiting indicator when the locked handler takes over, as the decorator does."
+  }
+ ],
+ "request_id": "server-9176-issue-7872750051",
+ "seconds": 27.241503397000002,
+ "credits": 112.30756
+}
