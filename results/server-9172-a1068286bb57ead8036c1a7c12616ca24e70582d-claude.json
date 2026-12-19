@@ -1,0 +1,48 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a1068286bb57ead8036c1a7c12616ca24e70582d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1576,
+   "explanation": "Suppose a player stalls once and then plays on, staying 2.5 s late. Before, it was restarted after 4 s. Now that lateness is stored as a 2.5 s offset, cached and kept across restarts, and from then on the player starts about 2.5 s early. Every early reading between -(offset+0.4 s) and -0.15 s counts as the buffer filling, here and at line 1503, so the player is never recovered and the offset is never learned back down. It stays out of sync with its group for good.",
+   "fix": "Only accept an early reading as a fill for a short time after the command, or while the output buffer is not yet full. If the player is still early after that, take the offset back down and recover."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/squeezelite/test_sendspin_bridge.py",
+   "line": 3939,
+   "explanation": "The test where a player stays 3 s late after a stall without running dry was deleted. It was turned into a test that stores the lateness as an output hold, so a stall that holds steady is now treated as a hold and nothing tests that case any more.",
+   "fix": "Add a test where a stored hold turns out wrong: after the restart the player stays early by the offset, and it should be recovered or corrected."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 207,
+   "explanation": "OUTPUT_DELAY_MIN_US, OUTPUT_DELAY_TOLERANCE_US and OUTPUT_DELAY_MIN_REPORTS have no comment saying what they bound, unlike the other tuning constants around them.",
+   "fix": null
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 922,
+   "explanation": "_on_stream_start clears _delay_reports and then calls _begin_session, which clears it again.",
+   "fix": "Clear it only in _begin_session."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the squeezelite provider. learn_start_offset now writes through the new set_start_offset_us, which keeps the same max(0) clamp, the skip when the value is unchanged, and the same cache write.",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1913
+  }
+ ],
+ "unread": [],
+ "summary": "A one-off stall that leaves the player steadily late is now stored as a permanent start offset. The player then stays early, and those early readings are never recovered or learned down, so it stays out of sync with its group.",
+ "request_id": "server-9172-push-a1068286bb57",
+ "seconds": 74.181973358,
+ "credits": 45.29814
+}
