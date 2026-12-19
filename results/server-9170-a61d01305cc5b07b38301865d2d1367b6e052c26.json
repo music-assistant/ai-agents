@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a61d01305cc5b07b38301865d2d1367b6e052c26",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/mpd_library/connection.py",
+   "line": 87,
+   "explanation": "Retrying every command after a connection loss can repeat a playlist mutation that MPD already applied before its response was lost. A repeated playlistdelete removes the next song too; restrict automatic retries to read-only commands."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 724,
+   "explanation": "A reconnect before the first successful database walk schedules only a playlist sync, even if MPD changed while disconnected. Treat an unknown database revision as requiring a library sync, and test which media types are actually scheduled rather than merely checking that scheduling occurred."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 183,
+   "explanation": "The stored-playlist generator can yield an entire large listing without suspending, contrary to the project's event-loop rule. Add a cooperative suspension per playlist, including when collecting playlist names and searching them."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 519,
+   "explanation": "Building the version dictionary for every track in the library runs synchronously on the audio event loop. Build it cooperatively or offload the conversion to a thread so large library syncs do not stall playback."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/filters.py",
+   "line": 38,
+   "explanation": "The new all_of helper has no production callers; only its own tests use it. Remove it and its assertions until a compound filter is needed."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 526,
+   "explanation": "The private-method docstring explains sync internals and includes a parameter list. Keep private-method docstrings to one line here and throughout the new provider, moving necessary implementation rationale into inline comments."
+  }
+ ],
+ "request_id": "server-9170-push-a61d01305cc5",
+ "seconds": 35.74755287400001,
+ "credits": 68.16812
+}
