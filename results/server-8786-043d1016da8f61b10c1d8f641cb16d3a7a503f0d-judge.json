@@ -1,0 +1,146 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "043d1016da8f61b10c1d8f641cb16d3a7a503f0d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The MCP tool serialises full SearchResults (full Track objects with provider mappings and metadata) for up to 200 inputs, while every other MCP listing returns compact items via _compact_item and the project standard asks for compact multi-item listings.",
+    "file": "music_assistant/providers/mcp_server/tools.py",
+    "line": 278
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on earlier heads: the title fallback runs only for distinct unmatched pairs on possibly capped providers, is bounded by the 200-track/5-artist limit and 3 concurrent providers, uses the search cache and stops on a rate limit. It was accepted, and the 20-result threshold too.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 429
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Passing the prior search query through to the import was proposed and accepted in the earlier discussion; it reuses the cached search and keeps imports limited to tracks that were actually offered as candidates.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 329
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Duplicate detection already only works on exact timestamps and the PR documents that cross-source deduplication is not guaranteed. Same-title/artist plays and library-track imports are still caught, so the gap is narrow, documented and needs explicit import.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 379
+   },
+   {
+    "ids": [
+     "A1",
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "strict=True goes through exact_provider, which only accepts an exact instance ID, so the docstrings that mention a domain are wrong. Callers get the instance ID from the candidate results, so in normal use this is a documentation mismatch only.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 317
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An empty track_id on a provider import hits the 'must be a library track ID' message.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 297
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Artist-only search capped at 50 meant well-known artists never got candidates and could not be imported.",
+    "raised_by": [
+     "pullreview-6304308562",
+     "review-4892146961"
+    ],
+    "settled_by": [
+     "review-4892849554"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Description claimed unmatched plays could be imported as non-playable history, but no code did that.",
+    "raised_by": [
+     "pullreview-6304308562"
+    ],
+    "settled_by": [
+     "review-4892299374"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Capped-search threshold of 50 never triggered for Spotify (20) or Apple Music (25).",
+    "raised_by": [
+     "pullreview-6305270995",
+     "review-4892941190"
+    ],
+    "settled_by": [
+     "review-4893038401"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Whether a whole Last.fm history may be searched and imported unattended is for a maintainer to decide.",
+    "raised_by": [
+     "review-4892572299",
+     "pullreview-6306189323"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! The approach is sound and well tested, and the earlier issues with provider search limits are resolved. It\u2019s still up to a maintainer to decide whether a whole Last.fm history can be searched and imported unattended.\n\n**Requested changes**\n\n1. [PROBLEM] The MCP search returns far more data than the import needs, which can make the response very large (see the comment on `tools.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/mcp_server/tools.py",
+    "line": 278,
+    "body": "[PROBLEM] When someone searches for matches for up to 200 tracks at once, MCP returns the full track details for every candidate, including all provider mappings and metadata. That can make the response very large. Use the same compact format as the other MCP tools, keeping only the IDs and details needed to match and import each track.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the new MCP candidate tool returns full search results instead of compact items. The earlier search points are resolved, and the question of importing a whole history unattended stays with a maintainer."
+ },
+ "request_id": "server-8786-push-043d1016da8f",
+ "seconds": 103.07151554799998,
+ "credits": 50.43002
+}
