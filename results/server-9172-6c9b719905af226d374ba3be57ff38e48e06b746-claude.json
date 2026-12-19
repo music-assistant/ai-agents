@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6c9b719905af226d374ba3be57ff38e48e06b746",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1574,
+   "explanation": "The new private helpers have multi-line docstrings with parameter lists, and some of them explain internals. Examples are `_follow_timeline_error`, `_adopt_output_hold`, `_output_buffer_is_filling`, `_start_is_commanded_lead` and `_cache_output_hold`. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Cut these to one-line docstrings. Move any needed explanation into short inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All changes are inside the squeezelite provider. `learn_start_offset` keeps its old math and now stores the result through `set_start_offset_us`, which writes the same cache category. That keeps existing offset learning the same.",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 2023
+  },
+  {
+   "fact": "Only offsets marked as held are treated as a filling buffer, because `_is_commanded_lead` returns False when `held` is False. Ordinary learned offsets are still reduced by early starts, which settles the last open point.",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 286
+  },
+  {
+   "fact": "No schema constant changes and the PR adds no migration, so no version bump is needed.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "The open points from earlier reviews are now handled. Held offsets are tracked with a flag that is cached and restored, stalls after a settled timeline still restart the stream, and missing audio is filled with silence counted from the audible start. Only a minor docstring style point remains.",
+ "request_id": "server-9172-push-6c9b719905af",
+ "seconds": 120.45284009400001,
+ "credits": 55.3062
+}
