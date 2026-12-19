@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c5c48afd88c7a6bf434a9b61c96012e4fae838d8",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/mpd_library/connection.py",
+   "line": 87,
+   "explanation": "The automatic retry also replays non-idempotent playlist edits when MPD processed the command but the connection dropped before its reply arrived. This can duplicate additions or delete the next track; restrict automatic retries to read-only commands."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/mpd_library/setup_flow.py",
+   "line": 150,
+   "explanation": "MPD rejects the `find` command with `CommandError` when an unauthenticated connection lacks read permission, but this handler only catches `MusicAssistantError`. A password-protected server with a blank password can therefore abort the setup flow instead of returning a translated authentication error."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 655,
+   "explanation": "If the command connection fails while checking `stats` after a watch reconnect, `ProviderUnavailableError` escapes the watch loop, which only catches MPD errors, OS errors and setup errors. Automatic library updates then stop permanently until the provider is reloaded."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 562,
+   "explanation": "Artist lookup examines only the first ten substring matches before applying the exact parsed-name check. An artist such as `Air` can consequently be reported missing when ten songs by `Air Supply` precede their songs, despite being present in the synced library."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/mpd_library/parsers.py",
+   "line": 282,
+   "explanation": "Without an album-artist tag, the album ID uses the entire raw artist string while the album object uses the first parsed artist. Tracks credited to `Singer` and `Singer feat. Guest` on the same record therefore produce separate albums; derive the fallback ID from the same parsed artist used by `album()`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 509,
+   "explanation": "The database walk can process 1,000 songs without suspending, particularly when album or artist deduplication produces no new items. Yield to the event loop per song rather than only between pages, as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 270,
+   "explanation": "Playlist parsing suspends only every 100 entries, and skipped entries bypass that suspension entirely. Move `await asyncio.sleep(0)` into every iteration to meet the large-listing rule."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 563,
+   "explanation": "Artist album lookup parses every matching song synchronously, including potentially thousands of substring matches for a short artist name. Suspend per item so this work does not stall playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 628,
+   "explanation": "Browsing a large flat music directory parses the entire listing without a suspending await. Add `await asyncio.sleep(0)` per entry to keep the shared event loop responsive."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/filters.py",
+   "line": 38,
+   "explanation": "`all_of` has no production callers; only its own tests use it. Remove the unused helper and corresponding assertions until a combined filter is needed."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 495,
+   "explanation": "Several private helpers have multiline docstrings with parameter lists and implementation details, including `_walk_songs`, `_artist_songs` and `_browse_folder`. Keep private-method docstrings to one line and move non-obvious implementation rationale beside the relevant code."
+  }
+ ],
+ "request_id": "server-9170-push-c5c48afd88c7",
+ "seconds": 34.396031476000005,
+ "credits": 61.11844
+}
