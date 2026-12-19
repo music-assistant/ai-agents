@@ -1,0 +1,254 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a61d01305cc5b07b38301865d2d1367b6e052c26",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A changed song is written with overwrite_existing=True, which reaches _set_track_album. That function only inserts or replaces the new album_tracks row and never deletes the old one, so a retagged album leaves the track linked to both albums. The Local files provider handles the same case with _drop_stale_album_links.",
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 543
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The provider overrides the base class's private _sync_library_tracks and runs raw SQL on the provider_mappings table. The project standard says providers never touch the database directly or reach into internals.",
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 511
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The requirement is the same open range the existing mpd player provider already declares (requirements_all.txt has python-mpd2>=3.1.1). Pinning it is best done for both providers together, and nothing breaks today.",
+    "file": "music_assistant/providers/mpd_library/manifest.json",
+    "line": 9
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The retry runs only on a connection error. The usual cause is MPD closing an idle connection, and then the command was never executed. A repeat needs the connection to drop after MPD applied the command but before its reply arrived, which is rare.",
+    "file": "music_assistant/providers/mpd_library/connection.py",
+    "line": 87
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Before the first finished walk, the regular library sync is still due, and an incomplete walk schedules its own new sync. Changes missed while disconnected are therefore picked up later, not lost.",
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 724
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Stored playlists are a short list of names, and the base playlist sync awaits database writes for each playlist it receives, so the loop does give other tasks a turn.",
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 183
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is a single dict comprehension over rows that were already fetched asynchronously. Even for large libraries it takes milliseconds, not long enough to stall playback.",
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 519
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "all_of is called only from tests/providers/mpd_library/test_filters.py.",
+    "file": "music_assistant/providers/mpd_library/filters.py",
+    "line": 38
+   },
+   {
+    "ids": [
+     "B6",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private methods such as _refresh_changed_track and _walk_songs have multi-line docstrings that list parameters and explain internals.",
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 525
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "codeowners lists only @music-assistant, so issues with this provider won't reach its author.",
+    "file": "music_assistant/providers/mpd_library/manifest.json",
+    "line": 7
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "file:// playlist entries were treated as streams and could bypass the music directory check.",
+    "raised_by": [
+     "review-4988481065"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The library walk should give other tasks a turn for every song.",
+    "raised_by": [
+     "review-4988481087"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Playlist, artist search and folder loops should give other tasks a turn for every entry.",
+    "raised_by": [
+     "review-4988481096"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Move open_real_path out of the Local files provider into a shared helper.",
+    "raised_by": [
+     "review-4988481106"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "CI should install mpd so the provider tests are not skipped.",
+    "raised_by": [
+     "review-4988481111"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Catch CommandError in audio setup when MPD refuses to list songs.",
+    "raised_by": [
+     "review-4988481119"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Artist lookup should page through all partial matches.",
+    "raised_by": [
+     "review-4988481125"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The watcher should retry when MPD is still restarting.",
+    "raised_by": [
+     "review-4988759532"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The README should not promise background analysis for MPD tracks.",
+    "raised_by": [
+     "review-4988759538"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Artists that appear only inside a shared album artist tag should be found.",
+    "raised_by": [
+     "review-4988759541"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Changed song tags (Last-Modified) should refresh library tracks.",
+    "raised_by": [
+     "review-4989018212"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Build the album ID from the first individual artist when there is no album artist tag.",
+    "raised_by": [
+     "review-4989018214"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @m-u-xyz! Both changes we requested last time are fixed: Music Assistant now picks up changes to song tags in MPD, and tracks without an album artist tag are grouped by the first individual artist. The provider is close, but two issues remain with how it syncs changed songs.\n\n**Requested changes**\n\n1. [PROBLEM] Changing a song's album tag leaves the track listed on both the old and new albums (see the comment on `provider.py` at line 543).\n2. [PROBLEM] The provider reads directly from the Music Assistant database to check which songs have changed (see the comment on `provider.py` at line 511).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 543,
+    "body": "[PROBLEM] When someone corrects a song's album tag in MPD, the next sync adds the track to the new album but leaves it on the old one too. Remove the link to the old album when updating the track, as the Local files provider does.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 511,
+    "body": "[PROBLEM] To check which songs have changed since the last sync, the provider replaces part of the standard sync's private logic and reads directly from the database. That goes against our [provider guidelines](https://github.com/music-assistant/server/pull/2502#discussion_r2428668195). Get the saved modification times through the controller API instead, or add a shared way for the standard sync to pass them to providers.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "placement": {
+   "verdict": "server",
+   "signals": [
+    "The linked request was opened by another user 465 days before the PR and has 9 upvotes and 4 other commenters.",
+    "Large provider from an author with no merged server PRs (weak on its own)."
+   ],
+   "comment": ""
+  },
+  "summary": "Two confirmed problems: a changed song's track stays on its old album, and the provider queries the database directly. All earlier requested changes are fixed."
+ },
+ "request_id": "server-9170-push-a61d01305cc5",
+ "seconds": 212.33646574499994,
+ "credits": 107.5048
+}
