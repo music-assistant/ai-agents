@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f09234c3863f96a6a8a96bf92ac2d64675c890c6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1046,
+   "explanation": "`_get_play_media_target` can await `_get_default_play_option` and then return the original queue ID when the grouped player overrides its group. If queues swap during that lookup, resolving the player from that stale ID redirects playback to another speaker; preserve the requested player ID unless the helper explicitly selects a different owner."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/helpers.py",
+   "line": 211,
+   "explanation": "Retargeting `_apply_pending_skip` changes which queue supplies its pending offset, but `skip()` recorded the offset on the original queue before waiting. A swap loses the requested skip and leaves the old offset behind for a later skip on the other speaker; keep pending skips associated with the requesting player or explicitly discard stale offsets."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1075,
+   "explanation": "When queues swap during power-on, the outer `_show_play_action(queue_id)` context keeps the original queue flagged throughout media loading while the decorator flags the new queue too. Release the original waiting flag when the action takes over so the other speaker does not appear busy for the duration of playback startup."
+  }
+ ],
+ "request_id": "server-9176-issue-7872371502",
+ "seconds": 25.565998662,
+ "credits": 106.14848
+}
