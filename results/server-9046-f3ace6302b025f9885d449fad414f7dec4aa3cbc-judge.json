@@ -6,33 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The `-readrate` override is already documented in `get_media_stream`, and the PR makes the code match it again, so it isn't a new abstraction. Nothing on dev passes `-readrate 0` yet, and the author has offered to fold this into the receiver PR. Whether to land it first is the maintainers' call, not a defect.",
+    "reason": "True that no provider passes `-readrate 0`, but the PR restores the override that get_media_stream already documents. The earlier review on this same head left the timing to the maintainers, and the author offered to fold it into the receiver PR.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 4608
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment still says the PCM of a live source is 'paced there already'. That is no longer true for a source whose provider passes `-readrate 0`. It's only a stale comment.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 4605
-   },
-   {
-    "ids": [
-     "A1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The docstring of the private helper has more than one line and a parameter list, which the style guidelines flag as minor.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 331
+    "line": 5515
    },
    {
     "ids": [
@@ -40,20 +20,49 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The PR adds another paragraph to the private method's docstring, which already runs to several lines. This is style only.",
+    "reason": "The comment still says a live source's PCM is 'paced there already', which is no longer true for a source with `-readrate 0`. It is only a comment, so minor.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 5345
+    "line": 4754
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper's docstring has a parameter list; the guidelines flag this as minor.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 336
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The PR adds a line to a private method's docstring that was already more than one line; a style point only.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5497
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The author ticked the AI policy box but still overwrote the PR template.",
+    "raised_by": [
+     "issue-7875673046"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @mariusdkm! This makes `-readrate 0` in a provider's `extra_input_args` turn off `realtime_pcm_pacer` for a live source again. It keeps the silence keepalive and passes the flag on to ffmpeg. That matches the override `get_media_stream` already documents. The README is updated, and the tests cover the parser, including last-occurrence-wins. Existing providers pass `-readrate 1`, so their behaviour doesn't change. The new path has no caller on dev yet, so whether it lands now or with the receiver PR is up to the maintainers.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @mariusdkm! This looks good. The fix restores the documented option to turn off pacing without changing playback for existing providers, and the tests cover both the option and the keepalive behaviour.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -63,15 +72,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "no",
-    "items": [],
     "covers": "",
     "draft": null
    }
   },
-  "summary": "A small, well-tested fix that brings back the documented `-readrate 0` opt-out for live-source pacing. Only minor style points came up, so nothing needs to change."
+  "summary": "A small, tested fix that brings back the documented `-readrate 0` opt-out. There are only minor points and no requested changes, and a maintainer's note about the overwritten PR template is still open."
  },
- "request_id": "server-9046-push-f3ace6302b02",
- "seconds": 34.327965054,
- "credits": 20.85898
+ "request_id": "server-9046-refresh-f3ace6302b02-2612192216",
+ "seconds": 30.319090861999996,
+ "credits": 24.20168
 }
