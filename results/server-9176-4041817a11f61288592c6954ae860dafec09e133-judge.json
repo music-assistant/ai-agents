@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Needs the owner's queue to change hands during the power-on wait. Nothing in the server exchanges queues at runtime: _bind_queue_id is only called at registration and startup, and the PR says nothing changes today. Worth keeping in mind for the PR that adds queue moves.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs an owner's queue to be swapped while the request waits. Today a queue is only bound to a player when the player registers or the stored links load, so the swap can't happen in normal use. The PR only prepares for queue moves, which come in later work.",
     "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 548
+    "line": 4180
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The decorator only retargets _apply_pending_skip when the player's queue changed during the wait. No code exchanges queues yet, so the pending offset always stays on the queue skip recorded it on.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The decorator passes a different queue id only after a queue exchange, and no code exchanges queues yet. A skip always gets the same queue it recorded its offset on.",
     "file": "music_assistant/controllers/player_queues/helpers.py",
     "line": 211
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The indicator would only stay on the wrong queue if queues were exchanged during power-on. No code does that today, so it is cosmetic groundwork for a later change.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The indicator only stays on two queues if the queues swap during power-on, and nothing swaps queues today. Without a swap, the indicator stays on the one queue as before.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 1067
    }
@@ -39,48 +39,55 @@
    {
     "requirement": "Server: a move swaps the queues",
     "status": "not-applicable",
-    "evidence": "The PR is only groundwork for backlog#673 and adds no move (pr.md description)."
+    "evidence": "The PR says it is part of backlog#673 and only prepares for queues that move. It adds no move."
    },
    {
     "requirement": "Server: the queue of a group goes to its new leader the same way",
     "status": "not-applicable",
-    "evidence": "Not part of this preparatory PR (pr.md description)."
+    "evidence": "Out of this PR's stated scope (preparation only)."
    },
    {
     "requirement": "Server: Sonos groups that are changed in the Sonos app",
     "status": "not-applicable",
-    "evidence": "Not part of this preparatory PR (pr.md description)."
+    "evidence": "Out of this PR's stated scope."
    },
    {
     "requirement": "Frontend: the selection follows a stopped queue to its new leader",
     "status": "not-applicable",
-    "evidence": "This is a frontend item, and this PR is server-only."
+    "evidence": "Frontend work; this is a server PR."
+   },
+   {
+    "requirement": "A move looks the same as today (behaviour unchanged)",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/helpers.py:211 retargets only when the player's queue differs from the requested one, which doesn't happen today."
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7874703220"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. It prepares for moving queues between speakers without changing how playback works today.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Playback behavior stays the same today, and the new tests cover what happens if a queue moves while a command is waiting.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker in a sync group with power control",
+   "device": "speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Groundwork for backlog#673: play commands follow the speaker's current queue after waits, so queues can later move between players. No checklist item is delivered yet.",
+    "covers": "Prepares for backlog#673: play commands follow the speaker's current queue after their waits. The queue swap itself isn't in this PR.",
     "draft": null
    }
   },
-  "summary": "Groundwork refactor with no behaviour change today. The three possible issues need queue exchanges that don't exist yet, so they were downgraded to minor and no changes are requested."
+  "summary": "Groundwork for queues that move between players. The three findings depend on queue swaps that no code does yet, so all are rejected and no changes are requested."
  },
- "request_id": "server-9176-issue-7872750051",
- "seconds": 49.627277268,
- "credits": 31.96998
+ "request_id": "server-9176-issue-7874709573",
+ "seconds": 38.30473859600002,
+ "credits": 28.47726
 }
