@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e75f07ea25393886ea92c563c55b8fa567e3344b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1637,
+   "explanation": "Any steady lateness over 2 s in a stream's first 5 s is saved to the cache as the player's start offset, and nothing lowers it again except an early error that ends in a restart. So a single stall at startup, such as a Wi-Fi hiccup, makes every later start of that player wait up to 5 s longer and play early by that amount, until a stream restart that counts as a quick failure corrects it.",
+   "principle": "Review for correctness and bugs: a lateness measured once should not become a lasting per-player setting unless it can be shown to be the output buffer.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/squeezelite/test_output_hold.py",
+   "line": 46,
+   "explanation": "The new test module copies the `rig` and autouse `_timing` fixtures from test_sendspin_bridge.py and imports private helpers from that module. These tests could go in the existing bridge test file, or the shared fixtures could move to conftest.py.",
+   "principle": "Prefer reusing existing shared helpers over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9172-push-e75f07ea2539",
+ "seconds": 274.276524598,
+ "credits": 103.37942
+}
