@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a383ed7836ef2d2e46eeca4c57a2df84a4452ba6",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Existing callers of `load` (SeasonalWrapDialog's connection watcher, StatisticsView tests) keep the old behaviour: `offered` starts false and is only set by the new `offerSeasonalWrap`, so the auto-open branch never runs for them.",
+   "file": "src/composables/useSeasonalWrap.ts",
+   "line": 27
+  },
+  {
+   "fact": "The new close watcher writes nothing when the wrap is dropped, for example when another user signs in: the wrap is cleared before `open` turns false, so the watcher sees no period and returns.",
+   "file": "src/composables/useSeasonalWrap.ts",
+   "line": 38
+  },
+  {
+   "fact": "offerSeasonalWrap is called before the api state becomes INITIALIZED, and SeasonalWrapDialog only asks for the wrap on that state change, so the offer is always in place before the request it applies to.",
+   "file": "src/App.vue",
+   "line": 469
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found: the wrap opens once per user and season, only where the spec allows, and closing it stores the period through the shared preference queue. Existing callers of the composable are unaffected.",
+ "request_id": "frontend-3691-issue-7865946205",
+ "seconds": 153.685281065,
+ "credits": 62.96214
+}
