@@ -1,0 +1,81 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a67387faf98c46d9021aec955e2f30368fc54256",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The window is a single wrap request issued right as initialisation completes; App.vue only offers while onboarding is closed, and reopening the wizard or welcome from Settings within that request's duration is not a plausible path in normal use.",
+    "file": "src/App.vue",
+    "line": 474
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Opens once per user and season; the seen season is stored in the user preference statistics.wrapSeen.",
+    "status": "met",
+    "evidence": "src/composables/useSeasonalWrap.ts:34; src/composables/useSeasonalWrap.ts:99; tests/composables/useSeasonalWrapOffer.test.ts"
+   },
+   {
+    "requirement": "Never on top of the setup wizard or the welcome dialog, never in guest or dashboard sessions.",
+    "status": "met",
+    "evidence": "src/App.vue:474; tests/App.test.ts 'does not offer the seasonal wrap' cases"
+   },
+   {
+    "requirement": "Closing the dialog marks the season as seen.",
+    "status": "met",
+    "evidence": "src/composables/useSeasonalWrap.ts:38"
+   },
+   {
+    "requirement": "Tests (tests/App.test.ts).",
+    "status": "met",
+    "evidence": "tests/App.test.ts:727; tests/composables/useSeasonalWrapOffer.test.ts"
+   },
+   {
+    "requirement": "Store and compare the wrap's period from the server instead of computing seasons in the client.",
+    "status": "met",
+    "evidence": "src/composables/useSeasonalWrap.ts:39"
+   },
+   {
+    "requirement": "Opens once the first time after a season ends and stays reachable from the Statistics page (backlog#681).",
+    "status": "met",
+    "evidence": "src/composables/useSeasonalWrap.ts:80"
+   },
+   {
+    "requirement": "Other backlog#681 parts (slides, server wrap command, season rules, comparison with previous season).",
+    "status": "not-applicable",
+    "evidence": "Covered by other sub-issues of backlog#681; this PR covers backlog#689 only."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @stvncode! This looks good and covers everything in backlog#689, including keeping the wrap closed when reconnecting during setup. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers backlog#689 (part of backlog#681): the wrap opens by itself once per user and season, skips onboarding, guest and dashboard sessions, and closing it stores statistics.wrapSeen.",
+    "draft": null
+   }
+  },
+  "summary": "No findings hold up; the single race concern is not plausible in normal use. All backlog#689 requirements are met with tests."
+ },
+ "request_id": "frontend-3691-push-a67387faf98c",
+ "seconds": 28.65816790399998,
+ "credits": 23.30836
+}
