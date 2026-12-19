@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a61d01305cc5b07b38301865d2d1367b6e052c26",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 525,
+   "explanation": "Several private methods have multi-line docstrings that list parameters or describe how the code works inside, which the review guidelines flag. Examples are `_refresh_changed_track`, `_walk_songs`, `_artist_songs` and `_on_mpd_change`, plus `_open_client` and `_check_version` in connection.py and `_ask_server` and `_check_music_directory` in setup_flow.py.",
+   "fix": "Cut private-method docstrings to one line. Keep any needed reasoning as short inline comments."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/manifest.json",
+   "line": 7,
+   "explanation": "The provider comes from an outside contributor but lists only `@music-assistant` as codeowner, so its issues won't reach the author. The demo manifest has a placeholder for the author's own GitHub handle.",
+   "fix": "Add `@m-u-xyz` to `codeowners`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The filesystem_local `check_real_path`, `open_real_path` and `_path_outside_folder` wrappers now call the shared helpers with `_TRANSLATION_OWNER` = \"provider.filesystem_local\". Their callers and the tests that monkeypatch `filesystem_local.open_real_path` therefore get the same errors, translation key and owner as before.",
+   "file": "music_assistant/providers/filesystem_local/helpers.py",
+   "line": 607
+  },
+  {
+   "fact": "`MediaNotFoundError` moved under `TYPE_CHECKING` in filesystem_local/helpers.py, but the module has `from __future__ import annotations` and uses that name only in an annotation. Nothing at runtime breaks.",
+   "file": "music_assistant/providers/filesystem_local/helpers.py",
+   "line": 898
+  },
+  {
+   "fact": "MPD's refusals use the common namespace (owner None). The PR adds the common `path_outside_folder` string they need to strings.json and en.json.",
+   "file": "music_assistant/helpers/security.py",
+   "line": 105
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: the earlier points on tag refresh and album grouping are fixed in this code, and the move of the path helpers into shared code keeps how the filesystem provider behaves. Two minor points remain: long private-method docstrings and the codeowners entry.",
+ "request_id": "server-9170-push-a61d01305cc5",
+ "seconds": 436.88692759599996,
+ "credits": 224.46936
+}
