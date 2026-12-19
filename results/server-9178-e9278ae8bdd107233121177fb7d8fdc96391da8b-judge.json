@@ -1,0 +1,71 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e9278ae8bdd107233121177fb7d8fdc96391da8b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Ambient presets are SOUND_EFFECT streams with no duration that loop forever (ENDLESS_LOOP_ARGS). With plays_once covering every SOUND_EFFECT, they no longer take the radio path on an MP3 S1 speaker outside flow mode, and the code comment says endless MP3 streams need that path. No test covers an endless sound effect.",
+    "file": "music_assistant/providers/sonos_s1/player.py",
+    "line": 331
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A plain URL of unknown type with no ICY name, no length and no HLS/DASH format now parses as a sound effect, which is a deliberate trade-off of the fix. Stored stations and radio providers keep their type through get_radio and force_radio, so only plain URLs with no media type are affected.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 2252
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "On a Sonos S1 set to MP3, a TTS message with no length still repeats as radio; exclude sound effects from the radio fallback and add a regression test.",
+    "raised_by": [
+     "pullreview-6426316964"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The earlier Sonos S1 issue is fixed: TTS messages with no known length now play once on MP3 speakers, and there's a regression test for it. The fix goes a little too far for looping sounds, though.\n\n**Requested changes**\n\n1. [PROBLEM] Ambient sounds like white noise and rain can now stop playing on a Sonos S1 speaker set to MP3 outside flow mode (see the comment on `player.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sonos_s1/player.py",
+    "line": 331,
+    "body": "[PROBLEM] This treats every sound effect as a one-off clip, but ambient presets like rain and white noise have no known length because they loop forever. On a Sonos S1 speaker set to MP3 outside flow mode, they now skip the radio playback that keeps endless streams playing. Limit the play-once rule to one-off clips like TTS and add a test that an endless ambient preset still uses radio playback.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos S1 speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The TTS fix works and the earlier request is fixed. One problem remains: endless ambient sound effects on MP3 Sonos S1 speakers now skip the radio path."
+ },
+ "request_id": "server-9178-issue-7875271766",
+ "seconds": 46.77543278999997,
+ "credits": 33.96434
+}
