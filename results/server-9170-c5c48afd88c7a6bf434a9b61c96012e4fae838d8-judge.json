@@ -1,0 +1,214 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c5c48afd88c7a6bf434a9b61c96012e4fae838d8",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "is_stream_uri accepts any URI that contains '://'. get_stream_details turns such an item_id into an HTTP stream, and ffmpeg's protocol whitelist allows file. A file:// id can then read files outside the music directory without the open_real_path check. The builtin provider refuses non-http schemes for this reason.",
+    "file": "music_assistant/providers/mpd_library/parsers.py",
+    "line": 268
+   },
+   {
+    "ids": [
+     "A2",
+     "B2",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_walk_songs yields up to 1000 songs between suspends. The artist and album generators parse each song and often skip it, so a large library holds the event loop. The repository's event-loop rule requires a suspend per item.",
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 509
+   },
+   {
+    "ids": [
+     "C7",
+     "C8",
+     "C9"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Three more loops over large listings have no suspend per item. Playlist parsing suspends only every 100 entries, and skipped entries never reach that sleep (line 270). The loop over artist search results parses every match without a suspend (line 563). The folder listing in browse has none either (line 628). This breaks the same event-loop rule.",
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 270
+   },
+   {
+    "ids": [
+     "A3",
+     "B4",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "ProviderUnavailableError is not in watch's except tuple. However, the command connection retries once and the watch connection has just reconnected, so the server is up. A failure needs an unlikely timeout race.",
+    "file": "music_assistant/providers/mpd_library/connection.py",
+    "line": 124
+   },
+   {
+    "ids": [
+     "A4",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "conftest skips the tests when the mpd binary is missing. Dockerfile.base and test.yml do not install mpd, so most of the provider's tests never run in CI.",
+    "file": "tests/providers/mpd_library/conftest.py",
+    "line": 146
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The provider imports open_real_path from the filesystem_local provider's helpers. No other provider imports from another provider, and this ties mpd_library to filesystem_local's internals. The shared path helper belongs in music_assistant/helpers.",
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 35
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The retry runs only on connection errors. When MPD drops an idle client, the command fails before MPD processes it. A replay needs the connection to drop between processing and the reply, which is a very narrow window.",
+    "file": "music_assistant/providers/mpd_library/connection.py",
+    "line": 87
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "With a blank password, connecting and the commands call succeed, but find raises mpd's CommandError on a server that needs a password for reads. The handler catches only MusicAssistantError, so setup fails with an unhandled error instead of the translated message. This is a real UX bug, not data loss.",
+    "file": "music_assistant/providers/mpd_library/setup_flow.py",
+    "line": 150
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "With limit=1 the substring search reads only 10 results before the exact-name check. An artist without albumartist tags whose name is a substring of other artists' names can get a wrong 'not found'. Wrong result, but limited to short artist names.",
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 562
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Without an albumartist tag, the album id falls back to the raw first artist tag. This only splits albums for 'feat.' credits in libraries that have no albumartist tags, and it matches how MPD clients group albums.",
+    "file": "music_assistant/providers/mpd_library/parsers.py",
+    "line": 282
+   },
+   {
+    "ids": [
+     "B5",
+     "C11"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private helpers have multi-line docstrings with parameter lists and internal details.",
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 495
+   },
+   {
+    "ids": [
+     "C10"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Only tests call all_of; no production code uses it.",
+    "file": "music_assistant/providers/mpd_library/filters.py",
+    "line": 38
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @m-u-xyz! Before we can merge this, we need to tighten up file access, keep Music Assistant responsive with large libraries and make sure the tests run in CI. There are also a few issues with setup, artist lookup and how the providers share code.\n\n**Requested changes**\n\n1. [PROBLEM] Playing a stream can bypass the check that keeps file access inside the music directory (see the comment on `parsers.py`).\n2. [PROBLEM] Scanning a large library for artists and albums can make Music Assistant unresponsive (see the comment on `provider.py` at line 509).\n3. [PROBLEM] Large playlists, artist searches and folder listings can also hold up other tasks (see the comment on `provider.py` at line 270).\n4. [PROBLEM] The MPD provider depends on an internal part of the local filesystem provider (see the comment on `provider.py` at line 35).\n5. [PROBLEM] CI skips most of the new provider tests (see the comment on `conftest.py`).\n6. [PROBLEM] Leaving the password blank can cause setup to fail without a helpful message (see the comment on `setup_flow.py`).\n7. [PROBLEM] Music Assistant can report an artist as missing even when they're in the library (see the comment on `provider.py` at line 562).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/mpd_library/parsers.py",
+    "line": 268,
+    "body": "[PROBLEM] When a track or playlist entry starts with `file://`, Music Assistant treats it as a stream and passes it straight to FFmpeg. That lets FFmpeg read files outside the configured music directory without the usual path check. Only treat HTTP and HTTPS addresses as streams.",
+    "suggestion": "    return uri.startswith((\"http://\", \"https://\"))"
+   },
+   {
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 509,
+    "body": "[PROBLEM] During a library scan, Music Assistant can process up to 1,000 songs without giving other tasks a turn, especially when building artist and album lists that skip most songs. Add `await asyncio.sleep(0)` for each song here so other tasks can run even when the caller skips the song.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 270,
+    "body": "[PROBLEM] Playlist processing only gives other tasks a turn every 100 entries, and skipped entries miss that pause entirely. To keep Music Assistant responsive, pause on every entry before it can be skipped. Do the same for each artist search result at line 563 and each folder entry at line 628.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 35,
+    "body": "[PROBLEM] A change to how the local filesystem provider handles paths could break MPD playback because this imports one of that provider's internal helpers. Move `open_real_path` to `music_assistant/helpers` and have both providers import it from there.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/providers/mpd_library/conftest.py",
+    "line": 146,
+    "body": "[PROBLEM] CI doesn't install `mpd`, so most of these tests get skipped and changes that break the provider can pass unnoticed. Install `mpd` in the test job or add tests that exercise the provider without a running MPD server.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/mpd_library/setup_flow.py",
+    "line": 150,
+    "body": "[PROBLEM] If someone leaves the password blank, MPD can accept the connection but refuse to read the library during the audio setup step. Catch MPD's `CommandError` here too so the user sees the translated setup message instead of an unhandled error.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 562,
+    "body": "[PROBLEM] When an artist has no album artist tags, the lookup checks only the first 10 partial matches for an exact name. That can make \u201cAir\u201d appear to be missing if names like \u201cAir Supply\u201d fill those spots. Keep checking matches until you find the exact name or run out of results.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "placement": {
+   "verdict": "server",
+   "signals": [
+    "The author has no merged server PRs, and this is a large provider.",
+    "The linked request (support#4230) was opened by another user over a year before the PR and has 9 upvotes and comments from 4 other people."
+   ],
+   "comment": ""
+  },
+  "summary": "Seven problems need fixing: file:// ids are treated as streams, loops over large listings don't suspend, the provider imports from filesystem_local, most tests never run in CI, a setup-flow error goes unhandled, and get_artist can wrongly report an artist as missing. The linked request shows real demand from other users, so the provider fits in the server."
+ },
+ "request_id": "server-9170-push-c5c48afd88c7",
+ "seconds": 191.478206418,
+ "credits": 82.817
+}
