@@ -1,0 +1,261 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "596b73b24e611651a33ce8b4220e3b74d7df967e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "Track mappings store Last-Modified in `details`, but the base sync never reads it. `_parse_sync_details_mappings` doesn't load `details`, and `_library_item_needs_update` only compares mapping flags and date_added. A song retagged in MPD is therefore never updated in the library, even though README line 62 says it is.",
+    "file": "music_assistant/providers/mpd_library/parsers.py",
+    "line": 82
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Without an album artist tag, `album_id` uses the raw first artist tag, while `SongParser.album` uses the first parsed artist. Songs tagged 'Singer' and 'Singer feat. Guest' on the same album therefore get different album IDs, which splits the album and its track list. This is a real grouping problem but not broken core functionality.",
+    "file": "music_assistant/providers/mpd_library/parsers.py",
+    "line": 285
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A retry only happens on a connection error. MPD's idle timeout closes the socket before the command is applied. The case where MPD applies the change and then drops the connection before answering is a rare race, not something seen in normal use.",
+    "file": "music_assistant/providers/mpd_library/connection.py",
+    "line": 97
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs the sample song to be a symlink that points outside the music directory. That is an unusual setup, and playback still refuses such a file safely through `open_real_path`.",
+    "file": "music_assistant/providers/mpd_library/setup_flow.py",
+    "line": 219
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The loop runs over MPD's stored playlist names, which is normally a short list fetched in one command. This is not a listing that can grow large under the event-loop standard. Song, playlist-entry, search and folder loops already sleep on every item.",
+    "file": "music_assistant/providers/mpd_library/provider.py",
+    "line": 176
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Only `tests/providers/mpd_library/test_filters.py` uses `all_of`. No production code calls it.",
+    "file": "music_assistant/providers/mpd_library/filters.py",
+    "line": 38
+   },
+   {
+    "ids": [
+     "A1",
+     "B6",
+     "B7",
+     "B8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private helpers such as `_open_client`, `_check_version`, `_drop`, `_artists`, `_image` and `_paged_songs` have multi-line docstrings with `:param:` lists.",
+    "file": "music_assistant/providers/mpd_library/connection.py",
+    "line": 167
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The PR adds a new music provider, but its description ticks 'New feature', and its labels are new-feature and noteworthy-change. It isn't marked as a new provider.",
+    "file": "music_assistant/providers/mpd_library/manifest.json",
+    "line": null
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The existing `mpd` provider already requires `python-mpd2>=3.1.1`. Pinning a different exact version here could make the two providers' requirements conflict. Matching the existing requirement is right.",
+    "file": "music_assistant/providers/mpd/manifest.json",
+    "line": 8
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The manifest lists `@music-assistant` as codeowner instead of the contributor who maintains the provider.",
+    "file": "music_assistant/providers/mpd_library/manifest.json",
+    "line": 7
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Only treat http(s) URIs as streams, so file:// entries can't bypass the music-directory check.",
+    "raised_by": [
+     "review-4988481065"
+    ],
+    "settled_by": [
+     "pullreview-6424820524"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Yield to the event loop for every song during library walks.",
+    "raised_by": [
+     "review-4988481087"
+    ],
+    "settled_by": [
+     "pullreview-6424820524"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Pause on every playlist entry, artist search result and folder entry.",
+    "raised_by": [
+     "review-4988481096"
+    ],
+    "settled_by": [
+     "pullreview-6424820524"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move open_real_path to music_assistant/helpers instead of importing filesystem_local internals.",
+    "raised_by": [
+     "review-4988481106"
+    ],
+    "settled_by": [
+     "pullreview-6424820524"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Install mpd in CI so the provider tests aren't skipped.",
+    "raised_by": [
+     "review-4988481111"
+    ],
+    "settled_by": [
+     "pullreview-6424820524"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Catch CommandError in the audio setup step when the password is blank.",
+    "raised_by": [
+     "review-4988481119"
+    ],
+    "settled_by": [
+     "review-4988908016"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Page through all partial artist matches to find an exact name.",
+    "raised_by": [
+     "review-4988481125"
+    ],
+    "settled_by": [
+     "review-4988908146"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The watcher should catch ProviderUnavailableError and retry after an MPD restart.",
+    "raised_by": [
+     "review-4988759532"
+    ],
+    "settled_by": [
+     "review-4988908330"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The README shouldn't promise background audio analysis for MPD tracks.",
+    "raised_by": [
+     "review-4988759538"
+    ],
+    "settled_by": [
+     "review-4988908432"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Find artists that appear only in a shared album artist tag like 'A; B'.",
+    "raised_by": [
+     "review-4988759541"
+    ],
+    "settled_by": [
+     "review-4988908538"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @m-u-xyz! All ten earlier requests are fixed. The provider is close, but two issues with library updates and album grouping still need attention.\n\n**Requested changes**\n\n1. [CRITICAL] Changes to song tags in MPD never show up in the Music Assistant library (see the comment on `parsers.py` at line 82).\n2. [PROBLEM] Tracks without an album artist tag can end up split across separate albums (see the comment on `parsers.py` at line 285).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/mpd_library/parsers.py",
+    "line": 82,
+    "body": "[CRITICAL] If someone corrects a song's title or artist in MPD, Music Assistant keeps showing the old tags even after syncing. The provider saves MPD's `Last-Modified` value here, but the standard library sync never reads or compares it. Have the provider compare that value with the one from the previous sync and refresh the track when it changes.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/mpd_library/parsers.py",
+    "line": 285,
+    "body": "[PROBLEM] Without an album artist tag, tracks credited to `Singer` and `Singer feat. Guest` get different album IDs because this uses the full artist tag. That splits one album into two, each with an incomplete track list. Build the album ID from the first individual artist instead, just as you do when choosing the album artist.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "placement": {
+   "verdict": "server",
+   "signals": [
+    "Linked request support#4230 is from another user, over a year old, with 9 upvotes and 4 other commenters: real demand.",
+    "The author has no merged server PRs and this is a large provider (weak on its own).",
+    "No overlap: the existing mpd provider is a player provider, while this one reads MPD's library as a music source."
+   ],
+   "comment": ""
+  },
+  "summary": "The provider needs work: retagged songs never update in the library (critical), and albums without an album artist tag can be split. All earlier requested changes are fixed, and demand from other users supports keeping it in the server."
+ },
+ "request_id": "server-9170-push-596b73b24e61",
+ "seconds": 233.034926145,
+ "credits": 115.58466
+}
