@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fdafd8f4ff987ba216e4fa8e3baca05c9bafb8a2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 324,
+   "explanation": "The `import_track_play` docstring and the MCP tool's docstring (tools.py:310) both say `provider` may be a provider instance or a domain. But `resolve_visible_provider(..., strict=True)` accepts only an exact instance ID, and candidates are cached by instance, so a caller that sends a domain such as `spotify` gets a 'not available' error.",
+   "fix": "Document `provider` as a provider instance ID, or `library`, in both docstrings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_play_history` now reads through the new `_get_play_history_rows`, which keeps the old default media types (all types plus podcast episodes), filters, ordering and paging. Only the new events endpoint narrows the default to playable types, so existing callers see the same rows.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 508
+  },
+  {
+   "fact": "The new `HistoryMixin.__init__` calls `super().__init__(mass)`, so the controller's constructor chain still runs through the other mixins to `CoreController`.",
+   "file": "music_assistant/controllers/statistics/controller.py",
+   "line": 19
+  },
+  {
+   "fact": "`API_SCHEMA_VERSION` goes from 134 to 135 for new commands that MCP and an outside skill use, not only the bundled frontend, so the bump is justified. The PR adds no columns or migration and both `DB_SCHEMA_VERSION` constants stay the same.",
+   "file": "music_assistant/constants.py",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "The new play-history events, the bounded candidate search and the preview-first import are careful and well tested, and all earlier review points are resolved. One minor docstring says `provider` accepts a domain, but only an exact instance ID works.",
+ "request_id": "server-8786-push-fdafd8f4ff98",
+ "seconds": 175.559440075,
+ "credits": 106.33874
+}
