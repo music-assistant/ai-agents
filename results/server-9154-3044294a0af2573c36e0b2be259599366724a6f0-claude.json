@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3044294a0af2573c36e0b2be259599366724a6f0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 872,
+   "explanation": "A `ws:` label without a unique id is now closed silently, where it used to log the 'Refusing data channel' warning, which makes a misbehaving client harder to diagnose.",
+   "fix": "Log the same refusal warning before closing the channel."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The fixed `live_announcement` label now resolves through `get_webrtc_channel_route`, which returns None unless the session's API channel has signed in, so unsigned sessions are refused instead of bridged; the route already authenticated clients itself and the API channel always signs in before an announcement starts.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 682
+  },
+  {
+   "fact": "Fixed labels reject the reserved names ma-api, sendspin and http_proxy, so the new lookup on unknown labels can never take over the API channel or a built-in handler.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 631
+  },
+  {
+   "fact": "MilkDrop, the only other `webrtc_channel` caller, registers without `fixed_webrtc_label`, so its `ws:<name>:<id>` channels still use the full label as their slot and keep allowing several per session.",
+   "file": "music_assistant/providers/milkdrop_visualizer/relay.py",
+   "line": 66
+  },
+  {
+   "fact": "`unregister_dynamic_route` callers only touch non-channel routes; channel routes are always GET, so matching on the GET path drops exactly the entries the old (path, method) check dropped.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 664
+  },
+  {
+   "fact": "The streams controller closes and sets up the manager on reload; `_remove` checks the entry by identity, so it removes the route and channel together and the next `setup` registers both again.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 742
+  }
+ ],
+ "unread": [],
+ "summary": "The live announcement label moves cleanly to the registered-route lookup, with the reserved names guarded and cleanup correct on reload. One optional point: a lost refusal log for `ws:` labels without an id.",
+ "request_id": "server-9154-issue-7864423938",
+ "seconds": 81.768477227,
+ "credits": 35.03468
+}
