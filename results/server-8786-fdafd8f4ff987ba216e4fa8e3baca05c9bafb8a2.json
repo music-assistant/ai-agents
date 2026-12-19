@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "fdafd8f4ff987ba216e4fa8e3baca05c9bafb8a2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 470,
+   "explanation": "The automatic fallback issues a separate catalogue search for every unmatched artist/title pair, potentially 200 additional requests per provider for one import batch. Limiting concurrency does not limit total service load; retain the bounded artist searches and require an explicit single-track search for unresolved titles."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 372,
+   "explanation": "Duplicate detection only resolves provider mappings when importing a library track. Importing a provider candidate after the corresponding library play at the same timestamp can therefore insert a duplicate when their titles or artist credits differ; resolve the candidate's library identity and check both directions."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 324,
+   "explanation": "Both import APIs advertise provider domains as valid input, but strict provider resolution requires an exact instance ID. A domain such as `spotify` fails for an instance named `spotify--account`; either support unambiguous domain resolution against cached candidates or document the instance-ID requirement consistently."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 301,
+   "explanation": "The MCP description says other duplicates cannot be detected automatically, although the controller also flags matching title and artist at the same timestamp across providers. Describe these additional possible duplicates so clients interpret the preview correctly."
+  }
+ ],
+ "request_id": "server-8786-push-fdafd8f4ff98",
+ "seconds": 30.045919002000005,
+ "credits": 103.0016
+}
