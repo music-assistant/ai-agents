@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f09234c3863f96a6a8a96bf92ac2d64675c890c6",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A player's queue id is only bound when the player registers or when the stored links load, so the queue a player holds once the locks are taken is still the queue the command named. No caller sees a different queue today.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4372
+  },
+  {
+   "fact": "A legacy player id is still replaced with the queue's own id before the action runs. The replacement now happens under the lock, and it runs whenever the resolved id differs from the requested one, so actions that index _queue_data by queue_id still get the real id.",
+   "file": "music_assistant/controllers/player_queues/helpers.py",
+   "line": 211
+  },
+  {
+   "fact": "Only the queue controller and the queue loader use handle_play_action, and every use takes the queue id as its first argument or as the queue_id keyword, which is what the wrapper rewrites.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 997
+  },
+  {
+   "fact": "play_media still resolves the playback owner through _get_play_media_target. It now passes the player's current queue id, which for a legacy id is the resolved queue id and no longer the raw legacy id. Owner resolution, the audio check and the power-on now see the real player.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1042
+  }
+ ],
+ "unread": [],
+ "summary": "I found nothing to fix. Play actions now stay on their speaker and use the queue it holds once the wait is over. Today every speaker keeps the same queue, so nothing changes, and the new tests cover queues swapping during the power-on, the lock and the media lookup. The edits to the two existing test files only stub what the new queue lookup needs and hide no regression.",
+ "request_id": "server-9176-issue-7872371502",
+ "seconds": 136.89279360199998,
+ "credits": 57.59934
+}
