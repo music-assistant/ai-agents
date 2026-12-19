@@ -1,0 +1,48 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c5c48afd88c7a6bf434a9b61c96012e4fae838d8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 340,
+   "explanation": "Any item_id that contains \"://\" is passed straight to ffmpeg as an HTTP stream, and ffmpeg's protocol whitelist allows `file`. Any API user can play `file:///...` (or a file:// entry in a stored playlist) and read files outside the music directory, which defeats the open_real_path guard that LOCAL_FILE streams get.",
+   "fix": "Make is_stream_uri accept only http:// and https://. Reject other schemes in get_track and get_stream_details."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mpd_library/provider.py",
+   "line": 509,
+   "explanation": "_walk_songs suspends only once per 1000-song page, and a yield does not count. The library walks parse each song with AudioTags and do no awaits in between. get_library_artists and get_library_albums skip songs they have already seen without yielding at all, so a large library holds the event loop for a whole page of parsing. AGENTS.md requires a suspend in every round.",
+   "fix": "Add `await asyncio.sleep(0)` per song in _walk_songs, or in each library generator's loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mpd_library/connection.py",
+   "line": 124,
+   "explanation": "After a reconnect, on_change runs `stats` over the command connection. If that times out, it raises ProviderUnavailableError, which the except tuple does not catch. The watch task then ends for good and MPD changes no longer start a sync until the provider reloads.",
+   "fix": "Also catch MusicAssistantError in watch, or handle it inside _on_mpd_change."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/mpd_library/conftest.py",
+   "line": 146,
+   "explanation": "Almost all of the provider's tests skip when the mpd binary is missing. The pytest workflow installs no MPD, so unless the base image ships one, CI never runs them.",
+   "fix": "Check the base image for mpd. If it has none, install it in the test job or add mocked tests for sync, streaming and playlists."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Outside the new provider and its tests, the PR only adds translation keys (references.json and en.json). No existing behaviour, parameter or default changes.",
+   "file": "music_assistant/controllers/translations/references.json",
+   "line": 66
+  }
+ ],
+ "unread": [],
+ "summary": "A new MPD Library music provider that is well built overall. Stream URLs accept any scheme, so file:// can bypass the music-directory guard, and the library walks parse up to 1000 songs between event-loop suspends.",
+ "request_id": "server-9170-push-c5c48afd88c7",
+ "seconds": 502.583580688,
+ "credits": 222.20874
+}
