@@ -1,0 +1,106 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1d988b8bcc8bb0731912430ab138747da7501393",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 284,
+   "explanation": "The PR adds `rebaseHttpServerImageUrl` to `:client` with the same logic as `rebaseServerImageUrl`, but `rebaseServerImageUrl` keeps its own copy instead of calling the new helper. The phone and the watch now have two copies of the same URL rebasing that can drift apart.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt",
+   "line": 8,
+   "explanation": "`:watchShared` already depends on `:client`, which has `APICommands` and the `Request.Player`/`Request.Queue` builders (`simpleCommand`, `items`, `playIndex`, `removeItem`, `transfer`). Despite that, the PR adds a second command table and builds every argument object by hand in `MaRepository`, and its own docs admit the two must be kept in step manually.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/build.gradle.kts",
+   "line": 29,
+   "explanation": "`versionCode` is hardcoded to 1019 (phone 19 + 1000), but the phone is already at 22. The release workflow only bumps `androidApp/build.gradle.kts`, so the watch's version code will fall further behind and repeat across releases. No standard covers version codes directly; the closest is to derive the value, for example from the phone's code, instead of hardcoding it.",
+   "principle": "MUST not hardcode a value that real use will outgrow; derive it instead.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3111722897"
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+   "line": 266,
+   "explanation": "Frame parsing catches every `Exception` and suppresses the detekt warning, when the only expected failures are `SerializationException` and `IllegalArgumentException`. `request()` at line 188 also catches all exceptions and turns them into a failure result. Both can hide real bugs.",
+   "principle": "MUST catch specific, expected exception types \u2014 no broad or bare except, which hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/QueueSheet.kt",
+   "line": 174,
+   "explanation": "The `QueueSheet` docstring says the handle is the first item of the list, and `QueueHandle`'s docstring (line 490) says it is 'at the top of the list and part of it'. In the code the handle is drawn over the list and positioned by an offset, so both comments describe an earlier design.",
+   "principle": "Comments describe current behavior, never change history.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/wear-app.md",
+   "line": 456,
+   "explanation": "'It was a list row first, and every startup and open/close jump in this sheet came from that' records development history rather than how the code works now. The doc runs to 492 lines and has many similar passages.",
+   "principle": "Comments and docs describe current behavior, never change history.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/res/xml/data_extraction_rules.xml",
+   "line": 3,
+   "explanation": "The comment says 'the server token is compiled in'. It is not: the token comes from the phone over the Wearable Data Layer, so the comment misstates where the secret lives.",
+   "principle": "Comments describe current behavior accurately.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt",
+   "line": 5,
+   "explanation": "The KDoc asks to keep 'all three' command tables in step, including 'the Wear module's copy'. No such copy exists in `wearApp`, so the comment is out of date.",
+   "principle": "Comments describe current behavior, never change history.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/build.gradle.kts",
+   "line": 123,
+   "explanation": "`coil.compose` is declared but `wearApp` never imports Coil; the module's own docs say it deliberately avoids Coil. The drawables `ic_headphones`, `ic_queue` and `ic_ma_play` (a byte-for-byte copy of `ic_badge`) and the string `volume_percent` are also never referenced.",
+   "principle": "Remove dead code and unused additions; keep the change simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3401#discussion_r2964128512"
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
+   "line": 1071,
+   "explanation": "The PR deletes existing explanatory comments here, in `SortConfig.kt` and in `ArtworkRequest.kt`, none of which relate to the Wear app. That is churn outside the PR's purpose.",
+   "principle": "MUST keep pull requests small and single-purpose; don't rewrite or remove existing comments without a good reason.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+   "line": 151,
+   "explanation": "The private `restart()` and `endLoop()` sit above the public `request()`. Likewise, in `MainActivity` the private `canPostNotifications()` sits above the public lifecycle overrides.",
+   "principle": "Order file/class contents public methods first, private/helper methods at the bottom.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/QueueSheet.kt",
+   "line": 150,
+   "explanation": "The new UI files carry very long comments, many of them multi-paragraph KDoc on private composables and inline essays on obvious layout steps. One or two lines would usually do, and the amount of text makes the code harder to maintain.",
+   "principle": "Prefer the simplest solution; comment only complex blocks, briefly; private-method docstrings one line.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  }
+ ],
+ "request_id": "mobile-app-1603-push-1d988b8bcc8b",
+ "seconds": 288.209871726,
+ "credits": 219.44712
+}
