@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3ba700e6f9b488613417a0755bb0213fa2c0306e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4094,
+   "explanation": "The new private helpers `_swap_queues`, `_exchange_queue_settings` and `_cancel_content_work` have multi-line docstrings with parameter lists, and `_swap_queues` explains its internals. The team guidelines prefer a one-line docstring for private methods.",
+   "fix": "Cut each private docstring to one line, and move any internal detail that is still needed into inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "After the move, the ad-hoc leadership hand-over looks up the new leader's queue again with `queue_id_for(new_leader_id)` before it resumes. It therefore resumes the queue that moved, not the old target id.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 415
+  },
+  {
+   "fact": "The Sonos hand-over is the only other caller of `transfer_queue`. It looks up the coordinator's queue id again after the move, so `play_index` runs on the queue that moved.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 2240
+  },
+  {
+   "fact": "After its locks are held, `transfer_queue` works out both queue ids again from the player ids. A move that ran while this one waited therefore can't make it act on a stale queue id.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1700
+  },
+  {
+   "fact": "Callers look up the queue id with `queue_id_for` each time they need it. No provider keeps a player's queue id across calls, so the new links take effect everywhere at once.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 499
+  }
+ ],
+ "unread": [],
+ "summary": "Moving music now swaps the two players' queues; the queue README and SCENARIOS.md are updated, and the two internal callers (group hand-over and Sonos) look up queue ids again afterwards. No schema numbers change and none need to; the only finding is a minor docstring style point on the new private helpers.",
+ "request_id": "server-9180-issue-7875605205",
+ "seconds": 236.073145473,
+ "credits": 143.50162
+}
