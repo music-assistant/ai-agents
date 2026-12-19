@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ec21c2bfcc1688a0f7df9065271ff7104134b656",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1258,
+   "explanation": "A rate-limit or provider-wait error from the existing album-feed check is caught by the per-item MusicAssistantError handler, so a multi-item ADD immediately retries the same provider for the next item. Propagate wait errors instead of continuing the batch."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1702,
+   "explanation": "The first album is fetched after the queue's sources, dynamic flag and owner have already been replaced. If selection fails or returns no playable tracks, the old tracks remain but subsequent refills use the failed album source and shuffle/repeat can remain locked; defer committing the new source state until resolution succeeds or restore it on failure."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 816,
+   "explanation": "Every refill snapshots the entire queue history and rebuilds that tuple twice more synchronously, even for ordinary dynamic track playlists. Use a queue revision or equivalent mutation marker instead of repeatedly scanning an ever-growing queue on the event loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 805,
+   "explanation": "The new private helper has a multiline docstring with parameter documentation; keep it to a single line under the project's private-method convention."
+  }
+ ],
+ "request_id": "server-9125-push-ec21c2bfcc16",
+ "seconds": 27.463171887,
+ "credits": 47.47956
+}
