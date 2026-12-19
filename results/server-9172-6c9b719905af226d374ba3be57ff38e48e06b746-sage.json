@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6c9b719905af226d374ba3be57ff38e48e06b746",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 212,
+   "explanation": "Stored start offsets can now reach 5 s, but `BRIDGE_REQUIRED_LEAD_MS` is still 2000 ms. Its own comment says that lead must also cover how late the player is known to start. With a 2.17 s hold, `_decide_start` sets `start_us = now + MIN_START_AHEAD_US + offset`, which lands after `first_audible_us`. So every play or seek on that player skips the start of its audio. The lead reported to Sendspin should grow with the hold, or the hold should be capped to fit inside it.",
+   "principle": "Review correctness and consistency with the surrounding code; a fix must not break what the existing design relies on.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 206,
+   "explanation": "The fix adds seven tuning constants, four pieces of per-bridge state, a second persisted cache category and several interacting time windows to tell a full buffer from a stall. That is hard to reason about and maintain. A simpler rule, such as one measured hold per player taken from the start error, would be easier to verify.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 2078,
+   "explanation": "The comment 'A value past the jump was stored by the hold before the flag was' describes the PR's own development history. No released version stored a hold. Because `learn_start_offset` only adds an eighth of each late error, an offset that size could not come from older code either. This fallback branch, and the test written for it, look like dead code.",
+   "principle": "Comments describe current behavior, never change history.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9172-push-6c9b719905af",
+ "seconds": 252.73903908800003,
+ "credits": 97.64106
+}
