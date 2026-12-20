@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3b0600b30dad9fe44407708a27e31877693db404",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The proxy's fanart.tv route still keeps only requests carrying `client_key` direct (routes.py:81, matched at line 274), and the README table and proxy tests use the old name too. Now that the provider sends `client-key`, a personal-key request would be proxied once the proxy is on, and the proxy drops the key, which brings the fixed bug back. It can't happen yet because PROXY_BASE_URL is empty, but the rename leaves the two out of step.",
+    "file": "music_assistant/controllers/provider_proxy/routes.py",
+    "line": 81
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @OzGav! The header fix is correct and the regression test covers it. The provider proxy needs the same update.\n\n**Requested changes**\n\n1. [PROBLEM] Once the proxy is enabled, it will drop personal keys from fanart.tv requests because it still checks for `client_key`, so users could miss recent artwork again. Change the header name to `client-key` in `music_assistant/controllers/provider_proxy/routes.py:81` so these requests go directly to fanart.tv, and update the proxy's README table (`README.md:50`) and tests (`conftest.py:191`, `test_middleware.py:198`, `test_routes.py:206`) to match.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The header fix is correct and tested. One problem: the provider proxy's fanart.tv route, README and tests still use the old `client_key` header name."
+ },
+ "request_id": "server-9184-push-3b0600b30dad",
+ "seconds": 38.44108219200001,
+ "credits": 23.63512
+}
