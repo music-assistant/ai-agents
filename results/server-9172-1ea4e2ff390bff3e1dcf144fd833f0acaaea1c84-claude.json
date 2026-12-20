@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1ea4e2ff390bff3e1dcf144fd833f0acaaea1c84",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1616,
+   "explanation": "`_heard_timeline` resets on every new session and only becomes true after 5 s in a row on the timeline. A player that stalls in the first seconds of a session and then plays on 2 s or more late is therefore saved as an output hold, both in the cache and in the group's Sendspin lead. On its next start the player plays seconds early for about 4.8 s, then its stream restarts, which also uses up one quick-failure slot.",
+   "fix": "Before saving a hold, require the lateness to show from the first reports after the audible start, not after a run that was on the timeline."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 247,
+   "explanation": "The new private helpers `_stable_hold_us` and `_is_commanded_lead` sit above the public `get_bridge_client_id` and the classes. Both the project standard and this file keep private helpers at the bottom.",
+   "fix": "Move both helpers to the bottom of the file, next to `_supported_formats`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All changed code is inside the squeezelite provider. The only shared effect is that a stored hold raises the bridge role's required lead, which `_players_lead_us` takes as the maximum over the group. That longer startup lead for the group was the intended fix for the earlier lead-time point.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3112
+  }
+ ],
+ "unread": [],
+ "summary": "Earlier points are addressed, including the 80 ms max-min band across the whole interval (line 277). Two minor points remain: a stall early in a session can be saved as an output hold, and the new private helpers are placed above the public code.",
+ "request_id": "server-9172-push-1ea4e2ff390b",
+ "seconds": 231.67586340499997,
+ "credits": 96.1718
+}
