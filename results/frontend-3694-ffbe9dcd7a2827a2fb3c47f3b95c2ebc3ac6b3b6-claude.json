@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ffbe9dcd7a2827a2fb3c47f3b95c2ebc3ac6b3b6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/HomeWidgetRows.vue",
+   "line": 539,
+   "explanation": "With \"Show selected player first\" off, tapping a player still changes `store.activePlayerId`. The watcher at line 558 then calls `alignItemStart`, which smooth-scrolls the tapped card to the start of the row. The order stays the same, but the row still slides under the finger, which is the problem the PR sets out to fix.",
+   "fix": "Only align to the selected player when `selectedPlayerFirst` is on, or skip the scroll when the change comes from a tap in this row (for example, by only scrolling when the selected card is off-screen)."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared composable keeps its old defaults: `selectedPlayerFirst` and `activePlayersFirst` still fall back to `true`, and paused players are only counted as active when `includePausedAsActive` is set. CommandCenter, CustomizeShow and YourPlayersStep don't pass these options, so their order doesn't change.",
+   "file": "src/composables/useOrderedPlayers.ts",
+   "line": 111
+  },
+  {
+   "fact": "PlayerSelect now reads the same preference keys through the new helpers, with the same default of `true`, so the player list behaves as before.",
+   "file": "src/layouts/default/PlayerSelect.vue",
+   "line": 329
+  }
+ ],
+ "unread": [],
+ "summary": "Moving the preferences into one shared place is clean and changes nothing for the other callers. But with \"Show selected player first\" off, the Discover row still scrolls to the player you tap, so it doesn't stay still as the PR describes.",
+ "request_id": "frontend-3694-push-ffbe9dcd7a28",
+ "seconds": 47.294380815,
+ "credits": 26.89708
+}
