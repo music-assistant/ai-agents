@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "9f6373d66c895b05b4b26d1bbcdfffd2b6d4fb79",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1889,
+   "explanation": "Exempting every HLS request also exempts a fresh playlist request after the station played out. `_serve_live_item` explicitly starts a new encode when `live.played_out` is true, so a Sonos S2 using FLAC can still replay the ended station; distinguish a new play from requests for the remaining buffered parts."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1902,
+   "explanation": "A Cast receiver can request a continuation while it still has buffered audio. Starting the next item or stopping the player immediately defeats the 416 response's purpose of letting it finish that buffer and can cut off the end of the clip."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 4047,
+   "explanation": "A suffix range such as `bytes=-128` has a negative start in aiohttp, so this produces an invalid `Content-Range: bytes */-128`. Check for a positive offset as `_refuse_lost_stream_continuation` does."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/stream_end.py",
+   "line": 315,
+   "explanation": "Keep the new private method's docstring to one line without a parameter list, as required by the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1875,
+   "explanation": "The new private `_refuse_ended_radio` method has a multiline docstring with parameter and exception lists; reduce it to a single-line description."
+  }
+ ],
+ "request_id": "server-9179-issue-7885395047",
+ "seconds": 26.795432934000004,
+ "credits": 125.42104
+}
