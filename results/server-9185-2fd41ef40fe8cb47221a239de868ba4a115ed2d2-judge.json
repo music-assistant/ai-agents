@@ -6,23 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "After the move, Den's own queue is Kitchen's old queue. The 5 s reset also falls back to Den's own queue, so the final assert passes whether or not the selection cancelled the reset. KEEP-3 is the only test for that behaviour, so it is no longer proven.",
-    "file": "tests/scenarios/test_player_memory.py",
-    "line": 120
-   },
-   {
-    "ids": [
      "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This is real but unlikely in normal use. A Next or Previous must still be inside its debounce when an empty queue of another speaker is selected. The early drop at controller.py:1676 already existed in transfer_queue and was reachable before through player_queues/transfer.",
+    "reason": "transfer_queue drops the target's pending step before it checks for items, so selecting an empty queue can cancel a Next/Previous. That only happens inside the short debounce window, and transfer_queue already did this when called directly.",
     "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 1676
+    "line": 1680
    },
    {
     "ids": [
@@ -30,9 +20,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The helper's docstring explains mock internals. The repo standard asks for caller-facing docstrings, but this is a private test helper.",
+    "reason": "The test helper's docstring explains mock internals, which the docstring standard advises against. It only affects a test helper.",
     "file": "tests/controllers/players/test_player_controller.py",
-    "line": 422
+    "line": 421
    },
    {
     "ids": [
@@ -40,9 +30,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "select_source needs only PLAYERS_CONTROL but now moves queues. Every built-in role holds both scopes (auth_middleware.py:57-58), so only an unusual custom role is affected. Per-player access is still checked.",
+    "reason": "select_source only needs PLAYERS_CONTROL but now moves queues. Built-in roles hold both scopes together, so only a custom role is affected, and per-player access is still checked in transfer_queue.",
     "file": "music_assistant/controllers/players/audio_sources.py",
-    "line": 189
+    "line": 223
    },
    {
     "ids": [
@@ -50,69 +40,85 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The behaviour change users see is labelled maintenance, so it may be left out of the release notes. This is only a labelling choice.",
+    "reason": "Users will see this change, but the PR is labelled maintenance. This is a release-notes labelling matter only.",
     "file": "music_assistant/controllers/players/README.md",
     "line": 135
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Raised earlier on this head. The maintainer explained that a selected queue always becomes the player's own queue and that the test still checks the immediate source change, and the point was recorded as waived. The code hasn't changed since.",
+    "file": "tests/scenarios/test_player_memory.py",
+    "line": 120
    }
   ],
   "spec": [
    {
     "requirement": "Server: a move swaps the queues",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/audio_sources.py:223 routes a queue selected as a source through transfer_queue, which swaps the queues (controller.py:1726); test_queue_move.py::test_the_queue_of_another_player_selected_as_its_source_moves_to_the_player"
-   },
-   {
-    "requirement": "A move looks the same as today",
-    "status": "met",
-    "evidence": "transfer_queue is unchanged; the selection reuses it (music_assistant/controllers/players/audio_sources.py:223)"
+    "evidence": "music_assistant/controllers/players/audio_sources.py:223 (selecting another player's queue as a source now goes through transfer_queue); tests/scenarios/test_queue_move.py::test_the_queue_of_another_player_selected_as_its_source_moves_to_the_player"
    },
    {
     "requirement": "Server: the queue of a group goes to its new leader the same way",
     "status": "not-applicable",
-    "evidence": "The PR says it covers only part of backlog#673."
+    "evidence": "Already done before this PR, which covers only part of backlog#673."
    },
    {
     "requirement": "Server: Sonos groups that are changed in the Sonos app",
     "status": "not-applicable",
-    "evidence": "The PR says it covers only part of backlog#673."
+    "evidence": "Already done before this PR, which covers only part of backlog#673."
    },
    {
     "requirement": "Frontend: the selection follows a stopped queue to its new leader",
     "status": "not-applicable",
-    "evidence": "This is a frontend item; this is a server PR."
+    "evidence": "Frontend work, outside this server PR."
+   },
+   {
+    "requirement": "A move looks the same as today (nothing is copied)",
+    "status": "met",
+    "evidence": "music_assistant/controllers/players/audio_sources.py:223 reuses transfer_queue unchanged"
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The edited KEEP-3 test no longer proves that a source selected after the stop survives the 5 s reset.",
+    "raised_by": [
+     "review-4993039062"
+    ],
+    "settled_by": [
+     "review-4993052347"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7887838672"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The access checks and empty-queue handling look good, and the new scenarios cover both. One gap remains in the existing tests.\n\n**Requested changes**\n\n1. [PROBLEM] The updated test no longer catches a player switching back to its own queue five seconds after someone stops playback and selects a new source (see the comment on `test_player_memory.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "tests/scenarios/test_player_memory.py",
-    "line": 120,
-    "body": "[PROBLEM] Once Kitchen\u2019s queue moves to Den, it becomes Den\u2019s own queue. That\u2019s also the queue Den switches back to five seconds after playback stops, so this test passes even if selecting a new source fails to cancel the reset. Select a live source or an input instead and check that it\u2019s still selected after five seconds.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! This looks good. The tests cover access to both speakers and what happens when the selected queue is empty, and your device checks confirm playback continues from the right position.\n\nA maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "multi-speaker setup",
-   "bugfix": false,
+   "device": "network speaker such as a Chromecast or WiiM",
+   "bugfix": true,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of backlog#673: selecting another player's queue as a source now moves it with the same queue swap a transfer uses.",
+    "covers": "Part of backlog#673: selecting another speaker's queue as a source now moves that queue to the speaker the way a transfer does.",
     "draft": null
    }
   },
-  "summary": "One problem: the edited KEEP-3 test no longer proves what it describes. The part of backlog#673 this PR covers is met, and a test on real hardware is still needed."
+  "summary": "No blocking issues: the remaining findings are minor or already waived, and the server part of backlog#673 that this PR covers is met and was tested on real devices."
  },
- "request_id": "server-9185-issue-7886877355",
- "seconds": 82.79386085699997,
- "credits": 45.4141
+ "request_id": "server-9185-refresh-2fd41ef40fe8-2612201348",
+ "seconds": 64.816085832,
+ "credits": 42.57258
 }
