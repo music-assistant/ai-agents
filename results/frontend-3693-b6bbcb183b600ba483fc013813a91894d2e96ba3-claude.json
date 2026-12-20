@@ -1,0 +1,67 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b6bbcb183b600ba483fc013813a91894d2e96ba3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 151,
+   "explanation": "`isRemote` is still only true for artist and album, so for the playlist source the query watcher returns early and `runSearch` never runs. `displayedOptions` falls back to the empty preloaded list, so users can never pick a playlist and the new rule can't be used. The new picker test, which expects `getLibraryPlaylists` to be called, would fail.",
+   "fix": "Add `props.source === \"playlist\"` to `isRemote`."
+  },
+  {
+   "severity": "problem",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 2579,
+   "explanation": "The new `included_/excluded_playlist_uris` and `_names` rule fields need server support, but the description still has the backend PR placeholder. Without a matching server change, the rule is ignored or rejected when saving and counting tracks.",
+   "fix": "Link the server PR. If the previous stable server would break, raise MIN_SERVER_SCHEMA_VERSION."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 131,
+   "explanation": "The widened `Source` union line, and `mountPicker` in the test file, are longer than Prettier's line width. `pnpm lint:check` would fail in CI, and that box is unticked in the checklist.",
+   "fix": "Run `pnpm lint` and commit the result."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistRulesView.vue",
+   "line": 144,
+   "explanation": "`hasAnyInclude` doesn't check `included_playlist_uris`. A playlist that only has \"In playlist\" rules hides the \"Match all/any of the following\" header, while other include rules show it.",
+   "fix": "Add `!!r.included_playlist_uris?.length` to `hasAnyInclude`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 227,
+   "explanation": "The include and exclude playlist hydration blocks are near copies of each other, and the same logic is repeated in `buildRulesFromInitial`.",
+   "fix": "Pull it into a small helper that takes the URI list and the names map."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleRow.vue",
+   "line": 330,
+   "explanation": "This PR changes UI but has no before and after screenshots, which repo-standards.md asks for.",
+   "fix": "Add screenshots of the new rule, including at phone width."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`RuleField` gains `playlist`, and both exhaustive `match` uses (fieldIcon and fieldLabel) handle it, so nothing else switches on the union unhandled.",
+   "file": "src/components/smart_playlist/SmartPlaylistRulesList.vue",
+   "line": 168
+  },
+  {
+   "fact": "The `SmartPlaylistRules` additions are all optional, so existing producers and consumers of the type keep working.",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 2579
+  }
+ ],
+ "unread": [],
+ "summary": "The playlist picker never searches because `isRemote` leaves out the playlist source, so the feature can't be used and its new test fails. The backend PR is unlinked and Prettier formatting needs fixing; the rest are minor points.",
+ "request_id": "frontend-3693-push-b6bbcb183b60",
+ "seconds": 74.82382295999999,
+ "credits": 50.21326
+}
