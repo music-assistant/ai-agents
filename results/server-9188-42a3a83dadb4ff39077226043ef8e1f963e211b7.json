@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "42a3a83dadb4ff39077226043ef8e1f963e211b7",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/dsp.py",
+   "line": 267,
+   "explanation": "The silence check uses the peak of the entire buffered head, including audio after the four-second trim window. With 4.5 seconds of digital silence followed by music in the fifth buffered second, this returns zero trim instead of removing four seconds, defeating Gap Killer and making transitions depend on buffer availability. Measure the peak of the inspected prefix instead."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 379,
+   "explanation": "Incoming silence is measured in source seconds but applied directly to PCM after playback-speed conversion. At 2\u00d7 speed, a one-second silent intro occupies only half a second of rendered audio, so this also cuts roughly half a second of music. Convert the measured trim to playback time before planning the transition."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/streams/test_level_crossfade.py",
+   "line": 427,
+   "explanation": "The fallback test calls build_level_crossfade directly and only verifies that it returns None, so it would still pass if SmartFadesMixer stopped falling back to StandardCrossFade. Exercise the failure through mixer.build and assert the returned fade type."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 50,
+   "explanation": "The class docstring describes internal execution phases, threading and allocation behavior rather than the caller-facing contract. Move those implementation details to the controller README or inline comments."
+  }
+ ],
+ "request_id": "server-9188-push-42a3a83dadb4",
+ "seconds": 23.938509706999994,
+ "credits": 57.308
+}
