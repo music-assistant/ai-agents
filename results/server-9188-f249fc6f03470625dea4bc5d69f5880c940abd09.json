@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f249fc6f03470625dea4bc5d69f5880c940abd09",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 553,
+   "explanation": "Leading silence is measured in source time but applied directly to PCM after playback-speed adjustment. At 2\u00d7 speed, a two-second silent intro becomes one second of silence, so trimming two seconds also removes the first second of music; convert the measured duration to playback time before planning."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/dsp.py",
+   "line": 293,
+   "explanation": "The silence check uses the peak of the entire buffered head rather than the prefix eligible for trimming. With 4.5 seconds of digital silence followed by music in the fifth buffered second, this returns zero trim instead of removing the allowed four seconds, defeating even the Gap killer preset."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 433,
+   "explanation": "This duplicates the existing `iter_pcm_slices` helper and eagerly copies the entire outgoing prefix into a list on the event loop before yielding anything. Use lazy slicing instead to avoid unnecessary memory pressure and startup latency on long, high-resolution tails."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 44,
+   "explanation": "The class docstring describes internal processing phases, thread offloading and copying behavior rather than the caller-facing contract. Keep the implementation details in comments or the controller README."
+  }
+ ],
+ "request_id": "server-9188-push-f249fc6f0347",
+ "seconds": 30.956335955,
+ "credits": 66.47364
+}
