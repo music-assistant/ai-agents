@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fb260727a28120179df9e61cea13e103f7b573a5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "pyproject.toml",
+   "line": 206,
+   "explanation": "pytest 9.2.0 warns when a string-typed ini option gets a non-string value. pytest-timeout registers `timeout` without a type, so it is string-typed, and `timeout = 120` will now raise a PytestRemovedIn10Warning on every run. pytest 10 will turn that into a TypeError.",
+   "fix": "Write it as `timeout = \"120\"`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "pytest is pinned only in the `test` optional dependencies, so runtime code is not affected. Every `parametrize` call in tests/ that passes `indirect` or `ids` uses keywords, so the new keyword-only rule breaks nothing.",
+   "file": "pyproject.toml",
+   "line": 70
+  }
+ ],
+ "unread": [],
+ "summary": "A test-only bump of pytest to 9.2.0. Its breaking changes don't hit this repo; one optional point is the `timeout` ini value, which pytest now warns about.",
+ "request_id": "server-9195-push-fb260727a281",
+ "seconds": 32.574538412999985,
+ "credits": 21.7924
+}
