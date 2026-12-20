@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c2f6d951f8960ac240233dd4237ddc32e26abcb4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 1750,
+   "explanation": "`_get_series_collections` calls `audiobooks.library_items`, which now drops explicit books for the calling user. The recommendation payload built from it is cached for one hour and shared by everyone, and the fetch task inherits the caller's context. If a restricted member fills it, everyone else gets series rows without the explicit books. If an allowed user fills it, the restricted member sees series rows that still hold explicit books, because a `MediaCollection` row passes `without_disallowed_explicit` unchecked.",
+   "fix": "Build the series collections without the explicit filter, for example with `get_library_items_by_query` and `listing_filter(params, explicit=False)`. Then narrow each collection's books for the caller when the rows are served."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 1659,
+   "explanation": "The new private helpers `_random_tracks`, `_random_album_tracks`, `_random_artist_tracks` and `_recently_added_tracks` have multi-line docstrings with parameter lists that describe internals (\"Only shapes the cache key\"). The standards ask for one-line docstrings on private methods.",
+   "fix": "Use a one-line docstring and move the cache-key note into an inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`listing_filter` now adds the explicit clause by default. Every existing caller builds a listing or count served to the calling user. The one check that must see every item, the browse existence check, now passes `explicit=False`.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3341
+  },
+  {
+   "fact": "`get_library_items_by_query` itself is not narrowed. The sync, matching and `get_library_item_by_prov_id` lookups still find explicit items for a restricted caller, and a test covers this.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3190
+  },
+  {
+   "fact": "`_resolve_media_items` returns the resolved list unchanged when the current user is not restricted. Its existing callers and tests, which run without a restricted user, keep their old results.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 995
+  },
+  {
+   "fact": "Provider browse folders that return library items are not kept in the shared browse cache (`complete=False` for library items), so a restricted member's filtered folder is never served to others.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 304
+  },
+  {
+   "fact": "Auth `DB_SCHEMA_VERSION` goes from 6 to 7, and the `allow_explicit` column is added under `from_version < 7`, so databases already at 6 get it. `API_SCHEMA_VERSION` goes from 133 to 134 for the new `User` field and command parameters.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2352
+  }
+ ],
+ "unread": [],
+ "summary": "The two points from the last round are fixed: the explicit filter loops now pause on every item, and the player-queue README covers the explicit refill behaviour. One problem remains: the shared Audiobookshelf recommendation cache now depends on which user fills it.",
+ "request_id": "server-7557-push-c2f6d951f896",
+ "seconds": 412.27422651300003,
+ "credits": 288.50998
+}
