@@ -6,103 +6,112 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "When nothing passes the threshold in the first 4 s, the all-silent check uses head_peak over the whole buffered head (up to 5 chunks), so music after 4 s blocks the 4 s trim. The only effect is untrimmed silence, which is less than critical, but it misses the case where trimming matters most.",
+    "reason": "Raised already on this same head commit and still open. With no audible frame in the first four seconds, the fallback still checks the peak of the whole buffered head (`head_peak`), so music after the window stops the trim. Gap Killer misses one transition, but playback still works, so it stays a problem as decided earlier.",
     "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/dsp.py",
     "line": 267
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Crossfades only run between TRACK items (crossfade_allowed), and playback_speed can only be set on audiobooks and podcast episodes, so the incoming speed is always 1.0 here.",
+    "reason": "Playback speed can only be set for audiobooks and podcast episodes, and crossfade_allowed lets only track-to-track transitions crossfade. A level crossfade therefore always runs at speed 1.0.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 3447
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The fallback to standard crossfade is the shared `if smart_fade is None` path in mixer.build, which other tests already cover. A test through mixer.build would be nice to have.",
-    "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
-    "line": 109
+    "reason": "The test does call build_level_crossfade directly. The mixer's fallback is just `if smart_fade is None` to standard, so a mixer-level assertion would only be nice to have.",
+    "file": "tests/controllers/streams/test_level_crossfade.py",
+    "line": 427
    },
    {
     "ids": [
-     "A4"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The class docstring describes internal phases and threading rather than the caller contract.",
-    "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
-    "line": 48
-   },
-   {
-    "ids": [
-     "B1",
-     "C2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "__init__ re-exports many internal DSP helpers that only tests use. Earlier rounds already simplified the rest of the package (constants, formats, RMS, 24-bit decode), so what remains is a surface clean-up.",
-    "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/__init__.py",
-    "line": 41
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The plan stores in_peak_db but nothing reads it.",
-    "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/config.py",
-    "line": 148
-   },
-   {
-    "ids": [
-     "B3",
-     "C4"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The incoming_crossfade_bytes docstring explains the private _apply_zero_overlap ramp.",
-    "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
-    "line": 96
-   },
-   {
-    "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on the settings (review-4993894575). The author cut them to a preset plus four custom controls, and a later review marked that addressed.",
+    "reason": "This settings point was already raised and accepted as addressed in an earlier review. The author cut the settings to a preset, a trigger and three advanced controls, all of which show only for Custom.",
     "file": "music_assistant/controllers/player_queues/config.py",
     "line": 466
    },
    {
     "ids": [
-     "C3"
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Earlier simplification rounds were accepted: fixed values are now constants, unused PCM formats are gone and the RMS and 24-bit decoding paths are simplified. What remains is the size of the public re-exports and some optimisation, which is optional.",
+    "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/__init__.py",
+    "line": 41
+   },
+   {
+    "ids": [
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The get_crossfade_mode docstring still lists only smart, standard and disabled.",
+    "reason": "Production code imports only the builder, the config reader and the presets. The other exports exist only for the tests.",
+    "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/__init__.py",
+    "line": 21
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "in_peak_db is passed through plan_transition and stored on the plan, but nothing reads it.",
+    "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/config.py",
+    "line": 148
+   },
+   {
+    "ids": [
+     "A3",
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The incoming_crossfade_bytes docstring describes _apply_zero_overlap and SMOOTH_MS internals instead of what a caller gets.",
+    "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+    "line": 96
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The class docstring describes internal phases and threading.",
+    "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+    "line": 50
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring still lists only smart, standard and disabled, but the method now also returns LEVEL_CROSSFADE (line 429).",
     "file": "music_assistant/controllers/streams/controller.py",
     "line": 410
    },
    {
     "ids": [
-     "C5"
+     "B5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_prepare_overlap_arrays repeats the fade-in fraction and smoothing-ramp logic of build_fade_in_curve.",
+    "reason": "_prepare_overlap_arrays recomputes the fade fraction and the smoothing ramp that build_fade_in_curve already handles.",
     "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
     "line": 581
    }
@@ -110,12 +119,11 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Flow mode needs enough incoming audio after the trim for the anti-click fade-in when overlap is zero.",
+    "point": "Flow mode with zero overlap needs audio after the trimmed silence for the anti-click fade-in.",
     "raised_by": [
      "review-4993894571"
     ],
     "settled_by": [
-     "review-4994083106",
      "review-4994276351"
     ],
     "status": "addressed"
@@ -131,23 +139,21 @@
     "status": "addressed"
    },
    {
-    "point": "Reduce the number of user-facing tuning settings and presets.",
+    "point": "Too many user-facing tuning settings and presets; choose sensible defaults.",
     "raised_by": [
      "review-4993894575"
     ],
     "settled_by": [
-     "review-4994028618",
      "pullreview-6431482024"
     ],
     "status": "addressed"
    },
    {
-    "point": "Streams README: add the level_crossfade directory, the 20-second window and the fallback to standard crossfade.",
+    "point": "The streams README is missing the level_crossfade directory, the 20-second window and the fallback to standard.",
     "raised_by": [
      "review-4994106662"
     ],
     "settled_by": [
-     "review-4994208376",
      "review-4994276472"
     ],
     "status": "addressed"
@@ -158,7 +164,6 @@
      "review-4994106667"
     ],
     "settled_by": [
-     "review-4994225305",
      "review-4994276582"
     ],
     "status": "addressed"
@@ -169,39 +174,37 @@
      "review-4994106670"
     ],
     "settled_by": [
-     "review-4994264389",
      "review-4994276715"
     ],
     "status": "addressed"
    },
    {
-    "point": "Avoid copying up to 20 s of outgoing audio; use iter_pcm_slices.",
+    "point": "Avoid copying up to 20 seconds of outgoing audio; use iter_pcm_slices.",
     "raised_by": [
      "review-4994106674"
     ],
     "settled_by": [
-     "review-4994272881",
      "review-4994284898"
     ],
     "status": "addressed"
    },
    {
-    "point": "Simplify the RMS measurement and 24-bit decoding in dsp.py.",
+    "point": "Simplify windowed RMS and 24-bit decoding.",
     "raised_by": [
      "review-4994352133"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-4994596607"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Test the change on real hardware.",
+    "point": "The leading-silence fallback checks the peak of the whole buffered head instead of the first four seconds, so long silent intros are not trimmed.",
     "raised_by": [
-     "issue-7890249730"
+     "review-4994602352"
     ],
-    "settled_by": [
-     "issue-7890933037"
-    ],
-    "status": "addressed"
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -212,15 +215,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @C-i-X-e-l! The level-triggered crossfade is in good shape, with one issue left in how it trims silence. All earlier requests are now addressed: the fade-in prevents clicks in flow mode when tracks don\u2019t overlap, there are fewer settings, and the player queue and streams documentation is up to date. The audio processing now uses constants for fixed values, skips unused formats, handles only expected errors when reading the audio buffer, sends outgoing audio without an extra copy, and uses simpler volume measurement and 24-bit decoding.\n\n**Requested changes**\n\n1. [PROBLEM] Tracks that start with four or more seconds of silence can leave the entire gap between songs (see the comment on `level_crossfade/dsp.py`).\n\nReply here if you\u2019d like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/dsp.py",
-    "line": 267,
-    "body": "[PROBLEM] If the first four seconds are silent but the buffer already contains music from later in the track, this check counts that music and leaves all the silence in place. Check the peak volume of just the first four seconds when deciding whether to trim them.",
-    "suggestion": "        if _array_peak(head_samples[:max_trim_frames]) < db_to_linear(-55.0):"
-   }
-  ],
+  "review": "Thanks @C-i-X-e-l! This is nearly ready, with just the silence trimming issue from the last review still open. The fade-in now prevents clicks in flow mode when tracks don't overlap, the settings are simpler, and both READMEs are up to date. The audio processing now uses constants for fixed values, drops unused formats, reads the audio buffer directly and catches only expected errors, avoids an extra copy of outgoing audio, and simplifies volume measurement and 24-bit decoding.\n\n**Requested changes**\n\n1. [PROBLEM] If the next track starts with four seconds of silence but Music Assistant has already buffered music beyond that point, listeners still hear the entire gap. In `level_crossfade/dsp.py` at line 267, check the peak volume of only the first four seconds when deciding whether to trim them.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -233,9 +229,9 @@
     "draft": null
    }
   },
-  "summary": "One problem remains: leading-silence trimming uses the peak of the whole buffered head instead of the inspected 4-second prefix. All earlier requested changes are fixed and the rest is minor."
+  "summary": "Almost ready: one problem remains open, the leading-silence check in dsp.py:267, which was already raised on this commit. The other new findings are minor or rejected."
  },
- "request_id": "server-9188-push-42a3a83dadb4",
- "seconds": 143.82492479099994,
- "credits": 81.55628
+ "request_id": "server-9188-refresh-42a3a83dadb4-2612201924",
+ "seconds": 117.74909999100001,
+ "credits": 71.80474
 }
