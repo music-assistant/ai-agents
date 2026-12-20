@@ -6,66 +6,65 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Removing a leader in other ways (ungroup, power off, a speaker reporting itself off, internal callers) goes through cmd_ungroup or other paths that keep on_request False, so the old rule still applies there. A test covers this. Only an explicit set_members call that removes the stopped leader itself gets the hand-over, which matches the spec's \"taken out on request\". The stopped queue moves but stays stopped, so nothing goes wrong in normal use.",
+    "reason": "Internal callers (power off, a player reporting itself off, announcements, regroup) keep the default on_request=False. Taking a leader out from an automation normally goes through players/cmd/ungroup, which still ends the group. The set_members API can't tell clients apart, and an automation sending remove=[leader] by hand is not a normal path.",
     "file": "music_assistant/controllers/players/group_commands.py",
-    "line": 214
+    "line": 344
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The hand-over needs the target to have members that can still be played to and to play its own queue. A group player whose own ID is in its own removal list isn't something a client sends in normal use. This path already ran for playing group targets before this PR, which only extends it to idle queues on request.",
+    "reason": "The handover needs the target's own queue and a playback heir among its group members other than itself. A group player doesn't list itself for removal in normal use, and the playing case already behaved this way before the PR. The group player path at line 1616 is unchanged.",
     "file": "music_assistant/controllers/players/grouping_plan.py",
     "line": 1855
    },
    {
     "ids": [
-     "A3"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helpers _kitchen_leads and _take_out_in_the_member_list have multiline docstrings with parameter lists, which the guidelines flag as minor.",
+    "reason": "The private test helpers have multi-line docstrings with parameter lists, which guidelines.md flags as minor.",
     "file": "tests/scenarios/test_grouping.py",
-    "line": 329
+    "line": 334
    }
   ],
   "spec": [
    {
     "requirement": "Server: a stopped queue goes along when the leader is taken out on request",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/grouping_plan.py:1859; tests/scenarios/test_grouping.py:389 test_a_leader_taken_out_in_the_member_list_hands_its_stopped_queue_to_a_member"
+    "evidence": "music_assistant/controllers/players/grouping_plan.py:1859"
    },
    {
     "requirement": "Server: with an empty queue the other speakers stay grouped",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/group_commands.py:427; tests/scenarios/test_grouping.py:435 test_a_leader_with_an_empty_queue_taken_out_in_the_member_list_leaves_the_rest_grouped"
+    "evidence": "music_assistant/controllers/players/grouping_plan.py:1859"
    },
    {
-    "requirement": "Frontend: no \"Keep playing / Stop and ungroup\" question",
+    "requirement": "Frontend: no 'Keep playing / Stop and ungroup' question",
     "status": "not-applicable",
-    "evidence": "Done in music-assistant/frontend#3666; this PR covers the server part only."
+    "evidence": "Done in music-assistant/frontend#3666"
    },
    {
-    "requirement": "Power off, a speaker that reports itself off and automations keep today's rule: a playing or paused queue goes to the remaining speakers, a stopped one stays behind.",
+    "requirement": "Power off, a speaker reporting itself off and automations keep today's rule (a playing or paused queue goes to the speakers that remain, a stopped one stays behind)",
     "status": "met",
-    "evidence": "tests/scenarios/test_grouping.py:525 test_a_stopped_leader_that_is_ungrouped_or_powered_off_dissolves_its_group; on_request is only set in music_assistant/controllers/players/group_commands.py:344"
+    "evidence": "music_assistant/controllers/players/group_commands.py:74"
    }
   ],
   "human_points": [
    {
-    "point": "When the leader and another speaker are taken out together while nothing plays, the other speaker stays synced to the old leader.",
+    "point": "Unchecking the leader and another speaker together while idle left the other speaker synced to the old leader.",
     "raised_by": [
      "review-4993023087"
     ],
     "settled_by": [
-     "review-4993040537",
-     "issue-7888712033"
+     "review-4993040537"
     ],
     "status": "addressed"
    }
@@ -79,23 +78,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Both server requirements for backlog#674 are met and covered by tests, and ungrouping or powering off a stopped leader still ends the group as before. The earlier issue is fixed too: removing the leader and another speaker together no longer leaves them synced to each other.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets both server requirements for backlog#674. The new behavior is limited to removing the leader through the member list, so ungrouping or powering off the leader still works as before.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "group of speakers that sync together",
+   "device": "speaker group",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers both server items of backlog#674: a stopped queue goes to the new leader when the leader is unchecked, and with an empty queue the others stay grouped. The frontend item was done in frontend#3666.",
+    "covers": "Covers the server part of backlog#674: a stopped queue goes along when the leader is unchecked, and with an empty queue the other speakers stay grouped.",
     "draft": null
    }
   },
-  "summary": "Both server requirements of backlog#674 are met and tested on real devices. Only a minor docstring style point remains, which is left out of the review."
+  "summary": "Both server requirements of backlog#674 are met and the maintainer tested it on real devices. Two findings were rejected and one minor docstring point was left out of the review."
  },
- "request_id": "server-9186-issue-7888713374",
- "seconds": 102.95222916899999,
- "credits": 53.45046
+ "request_id": "server-9186-refresh-d80ba8cf17d7-2612201501",
+ "seconds": 59.60260611899997,
+ "credits": 38.26954
 }
