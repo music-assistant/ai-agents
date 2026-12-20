@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2046b2495bb69d676b4a9ab54451bd7a5d12096c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/AppIntentsHelper.kt",
+   "line": 86,
+   "explanation": "Control Playback calls the fire-and-forget `mainDataSource.playerAction(target, ...)`, which drops the result of `sendResolved`, and then always returns DONE. When the server rejects the command, for example because the player is unavailable, Shortcuts still reports success. `MainDataSource.sendRemotePlayerAction` already returns whether the server accepted the command, so the intent can await it for remote players.",
+   "principle": "MUST never silently swallow errors or anomalous data: let them propagate or raise, and don't turn failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/AppIntentsHelper.kt",
+   "line": 94,
+   "explanation": "The docstring of the private `awaitSession` runs to two lines and explains the internal reason for the wait. A private method's docstring should be one line, and the reasoning is already written out in `.claude/deep-links.md`.",
+   "principle": "MUST write caller-facing docstrings (what the method does, not its internals); keep private-method docstrings to one line.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1604-push-2046b2495bb6",
+ "seconds": 172.72851450800002,
+ "credits": 88.5546
+}
