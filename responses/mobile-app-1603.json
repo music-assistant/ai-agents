@@ -122,5 +122,131 @@
    "Open: Outdated artwork after rapid track changes"
   ],
   "posted": []
+ },
+ {
+  "request_id": "mobile-app-1603-refresh-1d988b8bcc8b-2612201152",
+  "attempt": 1,
+  "time": "2026-12-20T11:58:53Z",
+  "talk_at": "2026-12-20T11:53:25Z",
+  "action": "refresh",
+  "requested_by": "",
+  "head_sha": "1d988b8bcc8bb0731912430ab138747da7501393",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "1d988b8bcc8bb0731912430ab138747da7501393",
+   "mode": "full"
+  },
+  "still_open": [
+   "[problem] wearApp/build.gradle.kts:55: Already decided on this head in the earlier review: `file()` resolves `storeFile` against wearApp while the workflow writes the keystore into androidApp/. The code is unchanged.",
+   "[problem] wearApp/src/main/AndroidManifest.xml:27: Already decided on this head: the app is marked standalone but only gets its server and token from the Android phone app.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:106: Already decided on this head: players, queues and queue items aren't cleared on sign-out or when the token is rejected.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:295: Already decided on this head: queue_updated changes currentIndex but doesn't reload the 100-item window.",
+   "[problem] wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt:80: Already decided on this head: loadThumbnail decodes outside withContext(Dispatchers.IO), so the decode runs on the caller's (UI) context.",
+   "[problem] wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/WearPlayerViewModel.kt:67: Already decided on this head: collect runs artwork loads one after another instead of cancelling a load that a newer track has made obsolete.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt:203: After openSession returns, runConnectionLoop sleeps for the backoff before it sets Reconnecting. The state stays Connected while connection is null, so commands fail with ConnectionLost and optimistic",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:215: selectPlayer(target) runs right after launching the transfer request, whether or not it succeeds. A maintainer already raised this on the PR.",
+   "[problem] wearApp/build.gradle.kts:29: versionCode is hardcoded to 1019 while the phone is at 22 (androidApp/build.gradle.kts:25). android-release.yml bumps only androidApp, so every watch release would reuse the same code.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt:8: watchShared already depends on :client (watchShared/build.gradle.kts:30), which has APICommands and the Request.Player/Queue builders. The new table's own KDoc says it has to be kept in step by hand."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "hardware": {
+   "needed": true,
+   "ok": true
+  },
+  "open_points": [
+   {
+    "point": "Cut the watch APK size: exclude libjingle_peerconnection_so.so and replace material-icons-extended with three vector drawables.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Derive the player's queue id the way the phone app does (activeSource ?: id, external sources handled), and only follow a transfer once it succeeds.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Gate request() on an authenticated connection so commands sent during Connecting aren't refused.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Make MaSession's shared mutable state (connection, wanted, message counter) safe from concurrent access.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Explain what the watch app adds over the media notification, given the cost of maintaining a second app.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Resolve the release keystore path against androidApp/.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Mark the watch app as non-standalone.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Clear players, queues and queue items on sign-out or when the token is rejected.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Reload the queue window when the current index moves outside it.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Decode thumbnails off the UI thread.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Use collectLatest for artwork loads.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
+  "reused": [
+   "claude",
+   "grok",
+   "sage"
+  ]
  }
 ]
