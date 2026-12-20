@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d80ba8cf17d7dc215435bbf22abe9f9138512b3e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the players/cmd/set_members API handler sets on_request=True. Internal callers (announcements, shared playback, calibration, MCP, listen-in plugins, regroup) keep the default False, so a leader that is ungrouped, powered off or reports itself off still dissolves its group when its queue is idle.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 343
+  },
+  {
+   "fact": "The new on_request condition sits behind the existing checks for a playback heir and a queue of the leader's own, so a group player's queue and a group with no audio heir still dissolve.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1859
+  },
+  {
+   "fact": "_transfer_ad_hoc_leadership has one caller, the TransferLeadership step. Its new empty-queue branch frees the new leader with the same wait_for_player_update and cmd_ungroup that transfer_queue uses to free its target.",
+   "file": "music_assistant/controllers/players/grouping.py",
+   "line": 443
+  },
+  {
+   "fact": "No API parameter is added (on_request is set inside the server) and the DB schema numbers are unchanged, so no schema bump is needed.",
+   "file": "music_assistant/constants.py",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: taking the leader out in the member list now hands over a stopped queue and keeps the other speakers grouped when the queue is empty. Ungroup and power-off behavior is unchanged, and the earlier waived point about removing the leader with another speaker is now handled.",
+ "request_id": "server-9186-issue-7888321273",
+ "seconds": 120.877891941,
+ "credits": 65.26042
+}
