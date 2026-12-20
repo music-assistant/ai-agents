@@ -6,75 +6,75 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Our own earlier review asked for the whole split in this PR, and the author did it. All three sub-items of the RemoteAccessSettings item are now separate components (status, sharing, technical details), so there is nothing left to split across PRs.",
+    "reason": "The earlier review on this PR asked for all three sections to become components here, and the author did that. The maintainer reviewed the PR as a whole and only raised a styling point, so the PR's size is no reason to block it.",
     "file": "src/views/settings/RemoteAccessSettings.vue",
-    "line": 28
+    "line": null
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The connected badge is solid green while the connecting badge uses the tinted warning variant. Only a visual mismatch, and solid green-on-white is used elsewhere in the codebase too.",
+    "reason": "The 'connected' badge is solid bg-green-700 with white text, while 'connecting' uses the tinted warning variant. This only affects how it looks.",
     "file": "src/components/settings/remote-access/RemoteAccessStatus.vue",
     "line": 26
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "restoreAllMocks runs only at the end of the test, so a failing assertion leaves console.error stubbed. That only hides console output in later tests.",
+    "reason": "afterEach only restores the timers, and the console.error spy is restored on the last line of the test. It leaks only after an assertion has already failed.",
     "file": "tests/views/RemoteAccessSettings.test.ts",
-    "line": 182
+    "line": 195
    }
   ],
   "spec": [
    {
     "requirement": "SystemConfig.vue moved onto SettingsSectionLink and ui/item.",
     "status": "not-applicable",
-    "evidence": "The PR only covers RemoteAccessSettings.vue."
+    "evidence": "The PR covers only RemoteAccessSettings.vue of backlog #243."
    },
    {
     "requirement": "About.vue uses ui/card, ui/badge and lucide icons.",
     "status": "not-applicable",
-    "evidence": "The PR only covers RemoteAccessSettings.vue."
+    "evidence": "The PR covers only RemoteAccessSettings.vue of backlog #243."
    },
    {
-    "requirement": "RemoteAccessSettings: status and enable toggle as a sub-component.",
+    "requirement": "RemoteAccessSettings.vue: status and enable toggle as a sub-component.",
     "status": "met",
-    "evidence": "src/components/settings/remote-access/RemoteAccessStatus.vue:1, used at src/views/settings/RemoteAccessSettings.vue:28"
+    "evidence": "src/components/settings/remote-access/RemoteAccessStatus.vue:1; used at src/views/settings/RemoteAccessSettings.vue:28"
    },
    {
-    "requirement": "RemoteAccessSettings: remote ID and QR sharing as a sub-component.",
+    "requirement": "RemoteAccessSettings.vue: Remote ID and QR sharing as a sub-component.",
     "status": "met",
-    "evidence": "src/components/settings/remote-access/RemoteAccessSharing.vue:1, used at src/views/settings/RemoteAccessSettings.vue:63"
+    "evidence": "src/components/settings/remote-access/RemoteAccessSharing.vue:1; used at src/views/settings/RemoteAccessSettings.vue:63"
    },
    {
-    "requirement": "RemoteAccessSettings: explanation and technical details using ui/accordion instead of v-expansion-panels.",
+    "requirement": "RemoteAccessSettings.vue: explanation and technical details use ui/accordion instead of v-expansion-panels.",
     "status": "met",
     "evidence": "src/components/settings/remote-access/RemoteAccessTechnicalDetails.vue:2"
    },
    {
-    "requirement": "No <v-*>, mdi-* or --v-theme-* remains in these files.",
+    "requirement": "No <v-*>, mdi-* or --v-theme-* remains in the migrated files.",
     "status": "met",
-    "evidence": "No matches in src/views/settings/RemoteAccessSettings.vue or src/components/settings/remote-access/"
+    "evidence": "src/views/settings/RemoteAccessSettings.vue and src/components/settings/remote-access/* hold none."
    },
    {
     "requirement": "Loading, error and success feedback still works.",
     "status": "met",
-    "evidence": "tests/views/RemoteAccessSettings.test.ts:150-260 (toggle success/failure, copy success/failure, load error)"
+    "evidence": "src/views/settings/RemoteAccessSettings.vue:189, 204, 211; src/components/settings/remote-access/RemoteAccessSharing.vue:86; tests/views/RemoteAccessSettings.test.ts:152"
    }
   ],
   "human_points": [
    {
-    "point": "Split the status/toggle and the Remote ID/QR sharing into their own components.",
+    "point": "Split the status/toggle and the Remote ID/QR sharing sections into their own components.",
     "raised_by": [
      "pullreview-6422192402",
      "review-4986720725"
@@ -90,6 +90,17 @@
     "raised_by": [
      "issue-7865840625"
     ],
+    "settled_by": [
+     "issue-7866458471",
+     "issue-7882802009"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Give the Technical Details accordion the same border radius and shadow as the other cards.",
+    "raised_by": [
+     "issue-7882802009"
+    ],
     "settled_by": [],
     "status": "open"
    }
@@ -100,7 +111,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! The Remote Access migration looks good, and the component split now fully addresses our earlier request. A maintainer will take it from here.",
+  "review": "Thanks @dmoo500! The migration looks good. The component split meets the backlog requirements, and the page still shows feedback when actions succeed or fail.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -110,13 +121,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the RemoteAccessSettings.vue part of backlog#243 (status/toggle, ID/QR sharing and technical details as components); SystemConfig.vue and About.vue are not covered.",
+    "covers": "Covers the RemoteAccessSettings.vue part of backlog #243 (status and toggle, Remote ID and QR sharing, technical details accordion); SystemConfig.vue and About.vue are not in this PR.",
     "draft": null
    }
   },
-  "summary": "Clean refactor that meets the RemoteAccessSettings part of backlog#243; only minor style and test-hygiene nits remain. A maintainer's screenshot request has the author's answer but no response from the maintainer yet."
+  "summary": "Refactor of the Remote Access settings page; its part of backlog #243 is met and only minor findings remain. One maintainer styling point about the accordion is still open."
  },
- "request_id": "frontend-3690-refresh-7b3f42bd5d9a-2612191214",
- "seconds": 44.49395997799999,
- "credits": 29.6441
+ "request_id": "frontend-3690-refresh-7b3f42bd5d9a-2612200748",
+ "seconds": 67.61600775999999,
+ "credits": 36.17434
 }
