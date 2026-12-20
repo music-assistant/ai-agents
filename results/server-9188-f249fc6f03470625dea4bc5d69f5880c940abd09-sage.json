@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f249fc6f03470625dea4bc5d69f5880c940abd09",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 498,
+   "explanation": "The head peek catches every `Exception` around `read_chunk_for_analysis`. That hides real faults, such as a producer error re-raised from the buffer, along with the timeout and the buffer EOF or discard it is meant to tolerate. Catch `TimeoutError`, `AudioBufferEOF` and `AudioBufferDiscarded` explicitly. The same broad catch appears at lines 481, 511 and 405, where any planning bug silently falls back to a standard crossfade.",
+   "principle": "MUST catch specific, expected exception types: no broad or bare `except`, which hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/config.py",
+   "line": 516,
+   "explanation": "The PR adds 12 new global config entries (a preset plus 11 sliders, 9 of them advanced) and a preset/slider sync that rewrites config on save. A few sane defaults would cover this feature; ask whether each knob is really needed.",
+   "principle": "Prefer sane defaults over user-facing config options; question whether each toggle is needed.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/config.py",
+   "line": 48,
+   "explanation": "Each of the 8 presets carries 19 fields, and many never vary. `max_in_trim_sec`, `fade_in_start_level`, `fade_out_time_pct`, `fade_out_end_level` and the `trim_*_enabled` flags are the same in every preset. `fade_in_time_pct` is 0 everywhere, so `fade_in_curve` is never used. On top of that, `dsp.py` adds a codec for f64, u8 and big-endian PCM that the internal pipeline never produces, and `__init__.py` re-exports 20 symbols. That is speculative flexibility the feature doesn't need.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable, without speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 952,
+   "explanation": "The README's settings table lists every queue config key with its scope, default and reader. The 12 new `level_crossfade_*` global entries, and the new crossfade mode they belong to, are missing from it, so the README is now incomplete.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/config.py",
+   "line": 450,
+   "explanation": "If one save changes both the preset and a slider, the preset choice is silently dropped and the preset becomes 'custom'. This hidden side-effect in `update_config` also calls `save(immediate=True)` a second time, adding complexity that a defaults-only design would avoid.",
+   "principle": "MUST never silently swallow errors or anomalous data; prefer the simplest solution that works.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 411,
+   "explanation": "The `get_crossfade_mode` docstring still says the result is smart or standard only, but the method can now also return `LEVEL_CROSSFADE`.",
+   "principle": "MUST write caller-facing docstrings that describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 44,
+   "explanation": "Several docstrings describe internals instead of what a caller needs, including the class's playback phases and the mentions of zero-copy, worker threads, 'L2-cache-friendly' and 'zero temporary allocations' in `dsp.py`. Private helper docstrings should be one line.",
+   "principle": "Docstrings give the caller clarity about what a method does, not how it works internally.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-9188-push-f249fc6f0347",
+ "seconds": 405.04464828100004,
+ "credits": 208.20566
+}
