@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3b0600b30dad9fe44407708a27e31877693db404",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 81,
+   "explanation": "The fanart.tv route only keeps requests that carry `client_key` direct, but the provider now sends `client-key`. Once the proxy is on, a request with a personal key is sent through the proxy, which drops every header except Accept, so the user loses the personal key's recent artwork and spends the shared budget at the loosened 1 request per second.",
+   "fix": "Change user_credential_headers to {\"client-key\"} and update the provider_proxy tests (conftest.py:191, test_middleware.py:198, test_routes.py:206) and the README table row."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/provider_proxy/README.md",
+   "line": 50,
+   "explanation": "The routed-providers table still names the personal-key header `client_key`, which no longer matches what the provider sends.",
+   "fix": "Say `client-key`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The header name is also read by the provider proxy's fanart.tv route, which still matches `client_key`. Nothing breaks today only because the proxy is inactive unless a developer sets an address.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 81
+  }
+ ],
+ "unread": [],
+ "summary": "The header fix is right and has a test, but the provider proxy's fanart.tv route still matches the old `client_key` header, so personal-key requests would no longer stay direct once the proxy is on.",
+ "request_id": "server-9184-push-3b0600b30dad",
+ "seconds": 34.282389394000006,
+ "credits": 25.1399
+}
