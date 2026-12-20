@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1ea4e2ff390bff3e1dcf144fd833f0acaaea1c84",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 247,
+   "explanation": "The new private module functions `_stable_hold_us` and `_is_commanded_lead` sit above the public `get_bridge_client_id` and the public classes. The file's other private helpers (`_supported_formats`, `_mix_to_mono`, `_pack_24_bit`) are already at the bottom, so these two should go there too.",
+   "principle": "Private methods go at the bottom of the file and public ones at the top.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 2101,
+   "explanation": "This branch treats a cached offset above the jump with no flag as an old output hold, but no released version could have stored one: holds and their flag both arrive in this PR, and before it `learn_start_offset` only learned errors within `MAX_START_JUMP_MS`, a fifth of each late one. It is speculative code, and its comment, \"stored by the hold before the flag was\", describes history rather than the current code.",
+   "principle": "Use the simplest solution that works, and keep comments about the current code, not its change history.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 251,
+   "explanation": "The docstring of `_stable_hold_us` explains how it works inside: steps that restart the interval, the band check and the start-jump cutoff. The other new private helpers (`_follow_timeline_error`, `_adopt_output_hold`, `_output_buffer_is_filling`, `_cache_output_hold`) also have multi-line docstrings with parameter lists, where a one-line summary would do.",
+   "principle": "Docstrings tell the caller what a function does, not how it works inside, and private-method docstrings stay to one line.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9172-push-1ea4e2ff390b",
+ "seconds": 297.18208547300003,
+ "credits": 127.86554
+}
