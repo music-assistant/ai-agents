@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2046b2495bb69d676b4a9ab54451bd7a5d12096c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".claude/deep-links.md",
+   "line": 59,
+   "explanation": "The Player Lookup section still names `DEEP_LINK_PLAYER_TIMEOUT`, but the PR removes that constant from `HomeScreenViewModel`. The timeout is now `PlayLinkRunner.PLAYER_TIMEOUT`.",
+   "fix": "Refer to `PlayLinkRunner.PLAYER_TIMEOUT` here."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/AppIntentsHelper.kt",
+   "line": 53,
+   "explanation": "The player picker lists `displayedPlayers`, which applies the user's player-list options. The lookup in `PlayLinkRunner` uses all of `playersData`. So the picker can leave out a selectable player that a typed name or a play link would still find.",
+   "fix": "Build the suggestions from the selectable players in `playersData`, or note that the picker follows the pager filter."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`DeepLinkBus.parse` holds the same parsing branches that `handle` had, and `handle` now only stores a non-null result. In-app link behavior does not change.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/DeepLinkBus.kt",
+   "line": 73
+  },
+  {
+   "fact": "`HomeScreenViewModel` is built in one place only, the Koin factory. That factory now passes the extra `PlayLinkRunner` argument.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 388
+  },
+  {
+   "fact": "`selectPlayerByIdOrName` always passes a non-null query. Adding the selected-player id to the `awaitTarget` lookup therefore does not change which player it finds.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/HomeScreenViewModel.kt",
+   "line": 632
+  },
+  {
+   "fact": "`findPlayTarget` and `findByIdOrName` moved to `data/play` without changes. Their only callers are `PlayLinkRunner` and the moved tests.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayLinkRunner.kt",
+   "line": 26
+  }
+ ],
+ "unread": [],
+ "summary": "The design is sound. Play Media now rejects app links that aren't valid play links, and the deep-link refactor keeps the old behavior. Two minor points remain: a stale constant name in the developer docs, and a player picker that lists fewer players than the lookup can find.",
+ "request_id": "mobile-app-1604-push-2046b2495bb6",
+ "seconds": 78.83127311999999,
+ "credits": 54.69366
+}
