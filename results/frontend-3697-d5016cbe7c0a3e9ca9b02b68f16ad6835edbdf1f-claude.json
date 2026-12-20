@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d5016cbe7c0a3e9ca9b02b68f16ad6835edbdf1f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/composables/useAudioProcessingDetails.test.ts",
+   "line": 805,
+   "explanation": "The new `LEVEL_CROSSFADE` row in the intent test can't happen in real use: `queueCrossfadeIntent` in `useActiveAudioPath.ts` (lines 46-54) only ever returns `DISABLED`, `SMART_CROSSFADE` or `STANDARD_CROSSFADE`. This row tests a path no user can reach.",
+   "fix": "Drop that row. The separate reported-mode test already covers the real path."
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreenHeaderControls.vue",
+   "line": 359,
+   "explanation": "The crossfade description in the player header still shows only Smart or Standard. While a level-triggered crossfade plays, the header can say Standard while the audio processing popover says Level-triggered. I couldn't confirm this by reading alone, because it depends on how the server PR exposes the mode on the queue.",
+   "fix": "If the server exposes level mode on the queue, show the `crossfade_mode.level` label here too."
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 1777,
+   "explanation": "This PR changes what the user sees in the popover, but it has no before and after screenshots, which `CLAUDE.md` requires for UI changes. The tested, lint, test and build checklist boxes are also unticked.",
+   "fix": "Add a screenshot of the popover showing Level-triggered, and run lint, tests and build."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Adding an enum member removes no behavior. `crossfadeAppliedByServer` treats any mode other than `DISABLED` or `SOURCE` as applied by the server, so `LEVEL_CROSSFADE` correctly counts as server processing. `queueSourceCrossfadeProvider` only checks for `SOURCE`, so it is unaffected.",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 1028
+  }
+ ],
+ "unread": [],
+ "summary": "A small, coherent change that adds the level-triggered crossfade mode and its popover label, with tests. There are only minor points: one test row covers a path users can't reach, the header label may not match the popover, and the PR has no screenshots.",
+ "request_id": "frontend-3697-push-d5016cbe7c0a",
+ "seconds": 42.82539677300002,
+ "credits": 23.22894
+}
