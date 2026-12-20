@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "42a3a83dadb4ff39077226043ef8e1f963e211b7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/__init__.py",
+   "line": 21,
+   "explanation": "The package exports about 14 DSP helpers, including the PCM codec, curves and the soft limiter. Production code imports only `LevelCrossFade`, `build_level_crossfade`, `level_crossfade_config_from_mass` and `LEVEL_CROSSFADE_PRESETS`, so the rest only widens the public surface for the tests.",
+   "fix": "Export only what the controllers use, and have the tests import helpers from `dsp.py` directly."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/config.py",
+   "line": 148,
+   "explanation": "`in_peak_db` is measured in `analyze_incoming_head`, passed through `build_level_crossfade` and `plan_transition`, and stored on the plan, but nothing reads it, not even the debug log.",
+   "fix": "Drop `in_peak_db` from the plan and the call chain, and have `analyze_incoming_head` return only the trim."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": null,
+   "explanation": "The docstring of the public `incoming_crossfade_bytes` property describes internals (`_apply_zero_overlap` and how the ramp works) rather than what a caller needs to know. The project's docstring standard asks for the caller's view.",
+   "fix": "Reduce it to one line, such as \"Return the incoming PCM bytes the mix consumes.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_crossfade_mode()` can now return `LEVEL_CROSSFADE`. The provider and delivery callers only compare its result against `DISABLED`, so they treat level mode like any other active crossfade.",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 2019
+  },
+  {
+   "fact": "Sendspin also only checks the mode against `DISABLED`.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2258
+  },
+  {
+   "fact": "`applied_crossfade_mode` reports a fade as standard only for `StandardCrossFade` instances. `LevelCrossFade` is not a subclass of it, so a successful level fade is reported as level, and the fallback to a standard fade is still reported as standard.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 542
+  },
+  {
+   "fact": "In flow mode, the incoming bytes passed to the mixer are capped at `incoming_crossfade_bytes`. Elapsed time still counts from trim plus overlap, and the zero-overlap ramp frames are both consumed and emitted as the incoming track's audio, so position tracking stays consistent.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2906
+  },
+  {
+   "fact": "Both `DB_SCHEMA_VERSION` constants are unchanged, which is correct: the PR adds only new config keys and an enum value. No migration step and no `API_SCHEMA_VERSION` bump is needed.",
+   "file": "music_assistant/constants.py",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "The level-triggered crossfade is well integrated, and every earlier point, including the DSP simplification, is resolved in the current code. Only three optional cleanups remain.",
+ "request_id": "server-9188-push-42a3a83dadb4",
+ "seconds": 266.225483278,
+ "credits": 154.1973
+}
