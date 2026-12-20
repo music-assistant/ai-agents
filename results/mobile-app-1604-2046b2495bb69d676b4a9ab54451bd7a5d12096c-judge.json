@@ -1,0 +1,115 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2046b2495bb69d676b4a9ab54451bd7a5d12096c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Control Playback calls the fire-and-forget playerAction and always returns DONE, so a command the server rejects still shows as success in Shortcuts. For remote players, sendRemotePlayerAction already returns whether the server took the command. This is a wrong report, not broken playback, so it counts as a problem.",
+    "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/AppIntentsHelper.kt",
+    "line": 86
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "PlayDispatcher.play starts its worker right away in the app scope and sends at once when the queue is idle. Only a second play already running on the same queue delays it, which is rare from a shortcut. The in-app play link works the same way, and waiting for the server's answer could take tens of seconds.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayDispatcher.kt",
+    "line": 81
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Music Assistant's play_media accepts plain URLs as well as provider URIs. The `://` check is the same one DeepLinkBus.parse uses for play links, and pasted app links are now checked with isAppLink first.",
+    "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/AppIntentsHelper.kt",
+    "line": 104
+   },
+   {
+    "ids": [
+     "A4",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docs still name the removed DEEP_LINK_PLAYER_TIMEOUT. The timeout is now PlayLinkRunner.PLAYER_TIMEOUT.",
+    "file": ".claude/deep-links.md",
+    "line": 59
+   },
+   {
+    "ids": [
+     "A5",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private awaitSession docstring runs to two lines and explains internals.",
+    "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/AppIntentsHelper.kt",
+    "line": 94
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The picker lists displayedPlayers, which follows the player-list options, but the lookup searches all of playersData. Hiding players the user chose to hide is reasonable, so this is a nice-to-have.",
+    "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/AppIntentsHelper.kt",
+    "line": 53
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Play Media should return the invalid-media error for pasted app links that aren't valid play links, instead of sending them as a media URI.",
+    "raised_by": [
+     "pullreview-6426947365",
+     "review-4990392532"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! Reusing the existing play-link handling is a solid approach. The earlier issue is fixed: Play Media now reports an invalid media error for pasted app links that aren't valid play links.\n\n**Requested changes**\n\n1. [PROBLEM] Control Playback tells Shortcuts the command succeeded even when the server rejects it (see the comment on `AppIntentsHelper.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/AppIntentsHelper.kt",
+    "line": 86,
+    "body": "[PROBLEM] Control Playback reports success without waiting for the server's reply, so Shortcuts can show success even when the player is unavailable and nothing happens. For remote players, wait for `sendRemotePlayerAction` to finish and report a failure if it returns `false`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "iPhone",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Adds iOS App Intents (Play Media, Control Playback, Open Page) and Siri phrases for Apple Shortcuts, as asked in #1599.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: Control Playback reports success even when the server rejects the command. The earlier pasted-app-link issue is fixed, and a test on a real iPhone is still needed."
+ },
+ "request_id": "mobile-app-1604-push-2046b2495bb6",
+ "seconds": 79.57858290299998,
+ "credits": 38.7921
+}
