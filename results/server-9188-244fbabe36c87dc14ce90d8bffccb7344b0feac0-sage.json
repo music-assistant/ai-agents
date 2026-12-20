@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "244fbabe36c87dc14ce90d8bffccb7344b0feac0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/config.py",
+   "line": 480,
+   "explanation": "The PR adds 12 new global config entries (a preset select plus 11 tuning sliders, 9 of them advanced) and 8 presets for one crossfade mode. Most of these are DSP internals such as trim floors, curve exponents, smoothing ms and the level reference, and a sane default should cover them.",
+   "principle": "Prefer sane defaults over user-facing config options; question whether each toggle is needed.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/config.py",
+   "line": 439,
+   "explanation": "On save, `sync_level_crossfade_config` rewrites the stored slider values with raw config writes. It also forces the preset to 'custom' whenever any slider changed, so a save that changes both the preset and a slider silently drops the chosen preset. This two-way sync adds moving parts that one set of defaults would not need.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/dsp.py",
+   "line": 34,
+   "explanation": "The PR writes its own PCM decode/encode for 22 format tokens (u8, f64, big-endian and others the internal pipeline never produces) and its own trailing-silence detection. `strip_silence` in helpers/audio.py (already used by the standard crossfade) and the existing PCM-to-float conversion in streams/item_gain.py already cover this.",
+   "principle": "Check helpers/ for reusable utilities before writing new ones; reuse shared helpers instead of reimplementing them.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 498,
+   "explanation": "`except Exception: break` around `read_chunk_for_analysis` swallows every error without logging it, including producer errors re-raised from the buffer. The same function also catches a bare `Exception` around `_pcm_format_info`, which only raises ValueError. Catch `asyncio.TimeoutError`, AudioBufferEOF and AudioBufferDiscarded specifically instead.",
+   "principle": "Catch specific, expected exception types; never silently swallow errors.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 951,
+   "explanation": "The README's queue-settings table lists every key with its scope, default and reader. It is not updated for the new `level_crossfade` mode option or the 12 new global `level_crossfade_*` keys, so the README is now incomplete.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 411,
+   "explanation": "The `get_crossfade_mode` docstring still says it returns only smart, standard or disabled. It now also returns LEVEL_CROSSFADE when that mode is selected.",
+   "principle": "Docstrings must describe current behaviour for the caller.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 433,
+   "explanation": "`_yield_pcm_slices` does not yield anything. It builds and returns a list of copied byte slices, so the name misleads readers.",
+   "principle": "Give functions names that say what they do.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9188-push-244fbabe36c8",
+ "seconds": 635.630098545,
+ "credits": 297.86046
+}
