@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "495dbe8e078e4157b3d0469bd2fd2d07dd52823f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/amplipi/player.py",
+   "line": 451,
+   "explanation": "The new `_reclaim_idle_source` path has no tests. None of these cases is covered: taking a source from idle rooms, skipping a source when a room on it is playing or paused, skipping native or RCA inputs, and calling `release_source` on the rooms that lose it. The fixture's `ma_stream_inputs` is empty and `zone_player` returns None, so every existing test stops before a source is taken.",
+   "fix": "Add tests in tests/providers/amplipi/test_player.py. Cover: all sources bound with one MA-stream source whose rooms are idle (it is taken, the rooms are disconnected and released); a room that is playing or paused (its source is kept); and a source on a native stream input (it is kept)."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/amplipi/player.py",
+   "line": 470,
+   "explanation": "The idle check uses only the player's own `playback_state`, and `update_from_status` never sets it to PLAYING. After a provider reload, a room that is still playing counts as idle, so a fifth room can take its source and cut its audio. The PR lists this as a known limitation.",
+   "fix": "After a reload, treat a connected room as busy until Music Assistant has sent it a play or stop. Or check the source's stream state before taking it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the AmpliPi provider changes. The new `source_lock`, `refresh_status`, `zone_player` and `ma_stream_inputs` members are defined and used only inside the provider and its tests, so no shared code is affected.",
+   "file": "music_assistant/providers/amplipi/provider.py",
+   "line": 205
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is sound and the locking is consistent, but the new logic that takes sources from idle rooms has no tests. One minor point: rooms that keep playing through a provider reload count as idle, so their source can be taken.",
+ "request_id": "server-9198-push-495dbe8e078e",
+ "seconds": 129.91230900300002,
+ "credits": 51.86992
+}
