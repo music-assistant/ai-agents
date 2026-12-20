@@ -1,0 +1,95 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "45764751b34d125e7033a7bb8ef9c24f579f8451",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The hook is documented (docstring and controller README) as something a provider overrides, yet it sits among the sync internals after the `# DO NOT OVERRIDE BELOW` marker at line 1611, so the file contradicts its own contract for provider authors.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2529
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The image and genre sync after the hook write this provider's own images and genres from the same prov_item the hook just stored, so they repeat the replacement rather than overwrite it with other data.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2341
+   },
+   {
+    "ids": [
+     "A1",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private-method docstring is multi-paragraph with a parameter list and explains sync internals, against the repo's docstring guidance.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2532
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Test helper docstring has a parameter list where one line would do.",
+    "file": "tests/controllers/music/test_sync_changed_tracks.py",
+    "line": 78
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Set in_library=True on the incoming mappings before calling the hook, so an overwritten track stays in the library.",
+    "raised_by": [
+     "review-4994531779"
+    ],
+    "settled_by": [
+     "review-4994608873"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @m-u-xyz! This is close. Existing providers keep their current behavior, and your earlier fix ensures that tracks stay in the library when a provider replaces them during sync.\n\n**Requested changes**\n\n1. [PROBLEM] The file tells provider authors not to override the very hook they're meant to use (see the comment on `music_provider.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2529,
+    "body": "[PROBLEM] A provider author looking to replace changed tracks during sync will find this hook below the `# DO NOT OVERRIDE BELOW` marker, even though the documentation tells them to override it. Please move it above the marker alongside the other methods providers can override.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the new provider hook sits below the do-not-override marker. The earlier in_library issue is fixed, and no hardware test is needed."
+ },
+ "request_id": "server-9197-push-45764751b34d",
+ "seconds": 41.787058470000005,
+ "credits": 34.64512
+}
