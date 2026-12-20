@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A reload creates a new provider object, so keeping the busy zones on the instance would lose them. This class-level store is how the earlier requested change about reloads was fixed, and that fix was accepted on the PR.",
+    "reason": "A reload creates a new provider object, so the busy-zone state has to live outside the instance. The earlier review asked for this protection and accepted it.",
     "file": "music_assistant/providers/amplipi/provider.py",
     "line": 66
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Reusing the cached _source_id predates this PR. Taking a source inside Music Assistant clears the old owner's _source_id through release_source, so the stale case needs someone to reassign zones outside Music Assistant within one 5-second poll. That is not normal use.",
+    "reason": "Reusing the connected source came before this PR. The poll keeps _source_id in sync, and reclaiming clears it through release_source. The risk needs someone to rebind the zone outside Music Assistant within the 5-second poll window.",
     "file": "music_assistant/providers/amplipi/player.py",
     "line": 449
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The zone list can't be empty: a source with no bound zones is returned as unused earlier. An enabled zone without a player on a Music Assistant stream input is a rare edge case.",
+    "reason": "Only sources on an empty input or one of Music Assistant's own streams are taken. Zones without a registered player can't be in a Music Assistant group and aren't driven by it, so taking one realistically cuts off no playback.",
     "file": "music_assistant/providers/amplipi/player.py",
     "line": 482
    },
@@ -40,9 +40,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "play() runs outside source_lock, but an idle player with an active queue resumes through play_media, which takes the lock. The race needs a bare play in one room at the same moment another room takes a source, and the next poll fixes the state within 5 seconds.",
+    "reason": "play() doesn't take source_lock. The window is narrow, though: the plain replay path only runs for an idle zone with a stream already connected, and it needs another room to start at the same moment. Resume and play_media do take the lock.",
     "file": "music_assistant/providers/amplipi/player.py",
-    "line": 484
+    "line": 151
    },
    {
     "ids": [
@@ -50,7 +50,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Confirmed: _attach_only_zones reads the status from before the source was taken, so it disconnects the same zones a second time. The call is idempotent, so it only costs one extra request.",
+    "reason": "The cached status isn't updated after reclaiming, so _attach_only_zones sends a second, redundant disconnect for the same zones. It's harmless but an extra request.",
     "file": "music_assistant/providers/amplipi/player.py",
     "line": 486
    },
@@ -60,7 +60,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The new tests cover taking a source, dissolving the group, busy rooms, native inputs and reloads. Concurrency tests would only guard the minor races above.",
+    "reason": "The new tests cover reclaiming, groups, busy rooms and native inputs, which the earlier review asked for. Tests for concurrency and changing bindings would help but aren't required.",
     "file": "tests/providers/amplipi/test_player.py",
     "line": 75
    },
@@ -70,7 +70,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method's docstring has several lines and a parameter list, which the style guideline flags as minor.",
+    "reason": "This private method's docstring runs over several lines and has a :param: list, which the guidelines flag as minor.",
     "file": "music_assistant/providers/amplipi/player.py",
     "line": 465
    },
@@ -80,7 +80,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper sits above the public test methods; the method-ordering style is minor.",
+    "reason": "The private helper _occupy_sources sits above the public test methods, against the method-ordering standard.",
     "file": "tests/providers/amplipi/test_player.py",
     "line": 264
    }
@@ -88,9 +88,8 @@
   "spec": [],
   "human_points": [
    {
-    "point": "After a provider reload, starting playback in another room can take the source from a room that is still playing.",
+    "point": "After a provider reload, a room that is still playing can lose its source to another room.",
     "raised_by": [
-     "pullreview-6432161866",
      "review-4994716723"
     ],
     "settled_by": [
@@ -100,9 +99,8 @@
     "status": "addressed"
    },
    {
-    "point": "Add tests for taking a source from idle rooms, dissolving their group, and keeping sources with busy rooms or native inputs.",
+    "point": "Add tests for taking a source from idle rooms, dissolving their group, and keeping busy rooms and native inputs.",
     "raised_by": [
-     "pullreview-6432161866",
      "review-4994716732"
     ],
     "settled_by": [
@@ -120,7 +118,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @mcaulifn! This looks good, and both earlier requests are resolved. Rooms that were playing or paused keep their source across a provider reload, and the new tests cover taking a source from idle rooms.\n\nA maintainer will take it from here.",
+  "review": "Thanks @mcaulifn! This looks good, and both earlier requests are resolved. Rooms that were playing or paused keep their source when the provider reloads, and the new tests cover taking a source from idle rooms and dissolving their group.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -134,9 +132,9 @@
     "draft": null
    }
   },
-  "summary": "Sources held by idle AmpliPi rooms can now be taken by another room. Both earlier points are fixed and only minor findings remain."
+  "summary": "Rooms that are playing or paused, or on AmpliPi's own inputs, are protected when an idle room's source is taken. Only minor points remain, and both earlier requests are fixed."
  },
- "request_id": "server-9198-push-3869d758ad42",
- "seconds": 240.88028629500002,
- "credits": 106.87188
+ "request_id": "server-9198-refresh-3869d758ad42-2612202257",
+ "seconds": 88.526233334,
+ "credits": 45.93738
 }
