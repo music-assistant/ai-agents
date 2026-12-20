@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "49d406ed72a49c016354c14f37249a99483dbeea",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/config.py",
+   "line": 103,
+   "explanation": "Some of the configuration code does nothing. Nothing passes `overrides` to `from_preset()`. `in_peak_db` is measured and stored on the plan but no decision uses it. `auto_mix` repeats what `max_overlap_sec > 0` already says.",
+   "fix": "Remove the `overrides` parameter, the `in_peak_db` plumbing and `auto_mix`. Use `max_overlap_sec <= 0` as the zero-overlap condition."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_crossfade_mode()` only adds a branch that returns `LEVEL_CROSSFADE` when that mode is stored. Smart and standard resolve as before, and the provider callers (airplay/player.py:2019, sendspin/playback.py:2258) only compare the result against DISABLED.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 429
+  },
+  {
+   "fact": "`fade_window_seconds()` only adds a 20-second window for the new mode. `held_tail_seconds`, the incoming prefetcher and `_select_buffered_crossfade` get the same values as before for every existing mode.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 465
+  },
+  {
+   "fact": "In flow mode, the incoming size is only narrowed when the built fade is a `LevelCrossFade`. Standard fades keep their existing branch, and `applied_crossfade_mode` still reports STANDARD when the level build falls back.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2901
+  },
+  {
+   "fact": "`SmartFadesMixer.build()` only adds an `elif` for LEVEL_CROSSFADE. When it returns None, playback falls back to the standard crossfade path, which is unchanged.",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 101
+  }
+ ],
+ "unread": [],
+ "summary": "Full review of the level-triggered crossfade mode. The earlier requests are all addressed: streams README, constants and fewer formats, narrowed buffer exceptions, `iter_pcm_slices`, the flow-mode ramp and fewer settings. One optional cleanup remains, unused config plumbing; neither DB schema number changes, and the diff adds no migration step that needs a bump.",
+ "request_id": "server-9188-push-49d406ed72a4",
+ "seconds": 732.080566455,
+ "credits": 300.25702
+}
