@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Already raised as a problem on this same head commit and waived by the maintainer: only a hand-made API call removes the leader together with another member; the web app removes the leader on its own.",
+    "reason": "Real but narrow: the idle handover drops other removed members from `remaining` without detaching them from the old leader. Only a hand-made API call removes the leader and another member together; the web app removes the leader on its own. Already raised on this head commit and waived by a maintainer.",
     "file": "music_assistant/controllers/players/grouping_plan.py",
     "line": 1855
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method's docstring is several lines long, explains internals and keeps a parameter list, against the repo's docstring style for private methods.",
+    "reason": "The docstring of the private method `_transfer_ad_hoc_leadership` was expanded with internal details and keeps a parameter list. The team's guidelines treat this as a minor style point.",
     "file": "music_assistant/controllers/players/group_commands.py",
-    "line": 386
+    "line": 393
    },
    {
     "ids": [
-     "C3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with param and return sections; private helpers take a one-line docstring.",
+    "reason": "The private test helper `_kitchen_leads` has a multi-line docstring with param and return sections. The guidelines treat this as a minor style point.",
     "file": "tests/scenarios/test_grouping.py",
     "line": 335
    }
@@ -39,27 +39,27 @@
    {
     "requirement": "Server: a stopped queue goes along when the leader is taken out on request",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/grouping_plan.py:1851 (idle queue handed over when change.on_request); group_commands.py:343 sets on_request for the client command"
+    "evidence": "music_assistant/controllers/players/grouping_plan.py:1855; tests/scenarios/test_grouping.py:382 test_a_leader_taken_out_in_the_member_list_hands_its_stopped_queue_to_a_member"
    },
    {
     "requirement": "Server: with an empty queue the other speakers stay grouped",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/group_commands.py:405 (empty queue not moved, new leader freed and regrouped)"
+    "evidence": "music_assistant/controllers/players/group_commands.py:428; tests/scenarios/test_grouping.py:428 test_a_leader_with_an_empty_queue_taken_out_in_the_member_list_leaves_the_rest_grouped"
    },
    {
     "requirement": "Frontend: no 'Keep playing / Stop and ungroup' question",
     "status": "not-applicable",
-    "evidence": "Frontend change, done in music-assistant/frontend#3666"
+    "evidence": "Done in music-assistant/frontend#3666, outside this server PR."
    },
    {
-    "requirement": "Power off, a speaker reporting itself off and automations keep today's rule (playing/paused queue goes along, stopped stays behind)",
+    "requirement": "Power off, a speaker that reports itself off and automations keep today's rule (playing or paused queue goes to the remaining speakers, a stopped one stays behind)",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/grouping_plan.py:1855 (idle hand-over only with on_request; other change kinds keep on_request False)"
+    "evidence": "Only _api_cmd_set_members passes on_request=True (music_assistant/controllers/players/group_commands.py:343); tests/scenarios/test_grouping.py:488 test_a_stopped_leader_that_is_ungrouped_or_powered_off_dissolves_its_group"
    }
   ],
   "human_points": [
    {
-    "point": "Removing the leader together with another speaker while idle leaves those two grouped.",
+    "point": "Removing the idle leader together with another speaker leaves the other speaker synced to the old leader.",
     "raised_by": [
      "review-4993023087"
     ],
@@ -77,23 +77,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets both server requirements for backlog#674. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the server requirements for backlog#674. The tests cover stopped, empty and playing queues, as well as ungrouping and switching off the leader.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "group of synced speakers",
+   "device": "multi-speaker sync group",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers both server items of backlog#674: a stopped queue moves with the leader's removal on request, and an empty-queue group stays together.",
+    "covers": "Covers the server items of backlog#674: a stopped queue moves with the leader taken out on request, and with an empty queue the other speakers stay grouped.",
     "draft": null
    }
   },
-  "summary": "Both server requirements of backlog#674 are met and the device test is confirmed; the only real problem raised earlier was waived by the maintainer."
+  "summary": "Meets the server requirements of backlog#674 and was tested on real devices. The one real edge case was waived by a maintainer, and only minor style points remain."
  },
- "request_id": "server-9186-issue-7887841424",
- "seconds": 34.736991197999984,
- "credits": 22.01344
+ "request_id": "server-9186-refresh-e25eb5a466f0-2612201348",
+ "seconds": 52.87678302299999,
+ "credits": 33.05264
 }
