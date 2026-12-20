@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c2f6d951f8960ac240233dd4237ddc32e26abcb4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1379,
+   "explanation": "`recently_played` and `in_progress_items` (line 1541) return `ItemMapping`s. For a restricted user, `without_disallowed_explicit` sends every library entry to `explicit_allowed`, which runs one `get_library_item` query per item in a loop. The builtin Recently Played playlist asks for 100 items, so that is up to 100 queries one after another on the shared library connection. Load the flags for all the library ids in one query instead.",
+   "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data. Avoid issuing a query per item in a loop on the shared library connection.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/README.md",
+   "line": 556,
+   "explanation": "The PR adds a per-user access setting (`allow_explicit`) to the users table, `auth/user/create` and `auth/user/update`, and copies it into live sessions. The webserver README's Authorization section lists the per-user restrictions (player filtering) but doesn't mention this one, so it is now incomplete.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-7557-push-c2f6d951f896",
+ "seconds": 512.579885566,
+ "credits": 225.66426
+}
