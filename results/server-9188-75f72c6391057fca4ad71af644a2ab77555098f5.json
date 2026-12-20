@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "75f72c6391057fca4ad71af644a2ab77555098f5",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 377,
+   "explanation": "Leading silence is measured in the original audio buffer but applied directly to PCM after playback-speed adjustment. At 2\u00d7 speed, a two-second silent intro becomes one second, so the mixer also discards nearly a second of audible music; convert the trim duration to playback time before planning."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/dsp.py",
+   "line": 293,
+   "explanation": "The silence fallback checks the peak of the entire buffered head rather than the prefix eligible for trimming. With 4.5 seconds of digital silence followed by music in the fifth buffered second, it returns zero trim instead of removing the allowed four seconds."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/config.py",
+   "line": 460,
+   "explanation": "The implementation exposes only one main control and three advanced controls, with no presets. This falls short of the eight presets, three main controls and nine advanced controls specified in the PR description."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 457,
+   "explanation": "This duplicates the existing iter_pcm_slices helper and eagerly allocates every outgoing slice before yielding any audio. Reuse the already imported iterator to avoid copying up to 20 seconds of PCM into a list on the event loop."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/streams/test_level_crossfade.py",
+   "line": 418,
+   "explanation": "The mixer fallback test only exercises successful dispatch through the mixer; its failure case calls build_level_crossfade directly and checks for None. Exercise the failure through mixer.build and assert that it actually returns a StandardCrossFade."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 41,
+   "explanation": "The class docstring describes internal processing phases, threading and allocation details rather than the caller-facing contract. Keep the implementation explanation in the controller README or alongside the relevant code."
+  }
+ ],
+ "request_id": "server-9188-push-75f72c639105",
+ "seconds": 33.760475465,
+ "credits": 62.44544
+}
