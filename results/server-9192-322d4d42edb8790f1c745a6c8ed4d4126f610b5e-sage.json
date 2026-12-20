@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "322d4d42edb8790f1c745a6c8ed4d4126f610b5e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/soundcloud/__init__.py",
+   "line": 368,
+   "explanation": "The provider's library listing now writes library provider mappings itself, which repeats logic the core sync already has. If a DRM track is yielded with its mapping set to `available=False`, `_sync_library_tracks` skips unavailable tracks that are not in the library yet. For tracks already in the library, `_check_provider_mappings` sees the changed availability and calls `update_item_in_library`, so the existing sync can do this without a provider-side path that writes to the library.",
+   "principle": "Fix a problem at its owning location: a change that adds a special case where the existing design already has a seam is a problem, and library persistence stays owned by the core controllers rather than the provider.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/soundcloud/__init__.py",
+   "line": 1020,
+   "explanation": "The private helper `_mark_drm_tracks_unavailable` has a multi-line docstring with a `:param:` list. A one-line docstring is enough for a private method.",
+   "principle": "Private-method docstrings stay to one line, without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9192-push-322d4d42edb8",
+ "seconds": 109.80908063,
+ "credits": 59.66364
+}
