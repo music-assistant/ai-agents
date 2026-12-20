@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e29eb63dd308fc98c0df7a39d8525500a67b496b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only MusicCast provider code and its tests change, so no shared code is affected. MC_CONTROL_SOURCE_IDS still holds the network inputs plus the tuner, so the source list built from it at player.py:254 behaves as before. The only difference is that MC_NETUSB_SOURCE_IDS no longer has the tuner added to it by mistake.",
+   "file": "music_assistant/providers/musiccast/constants.py",
+   "line": 77
+  },
+  {
+   "fact": "source_mapping has a key for every entry in input_list, so looking up source_mapping[source_id] for each allowed source can't raise a KeyError.",
+   "file": "music_assistant/providers/musiccast/musiccast.py",
+   "line": 131
+  },
+  {
+   "fact": "Both callers of _get_allowed_sources_zone_switch only check membership and the first entry. The sort is stable and only moves the tuner to the end, so the default stays the same for zones that have another non-network input.",
+   "file": "music_assistant/providers/musiccast/player.py",
+   "line": 1114
+  }
+ ],
+ "unread": [],
+ "summary": "The fix stops the tuner being listed as a network input, so a zone can now switch to it, and the tuner comes last so existing defaults don't change. The new tests cover this; no issues found.",
+ "request_id": "server-9189-push-e29eb63dd308",
+ "seconds": 27.285049483000023,
+ "credits": 16.79054
+}
