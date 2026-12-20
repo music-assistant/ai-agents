@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "2046b2495bb69d676b4a9ab54451bd7a5d12096c",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/AppIntentsHelper.kt",
+   "line": 74,
+   "explanation": "Play Media reports success when PlayDispatcher merely enqueues the request, before its worker sends it. A background shortcut can finish and the app can be suspended before playback is dispatched, particularly when another request is already in progress."
+  },
+  {
+   "severity": "critical",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/AppIntentsHelper.kt",
+   "line": 86,
+   "explanation": "Control Playback returns DONE immediately after playerAction schedules a coroutine, even if no request is built or sent. Await the dispatch result for remote players using the existing sendRemotePlayerAction path so Shortcuts does not report a successful command that never reached the player."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/AppIntentsHelper.kt",
+   "line": 108,
+   "explanation": "Checking only for `://` accepts arbitrary URLs and malformed strings as Music Assistant media URIs. For example, pasting an unrelated website URL bypasses INVALID_MEDIA and submits a replace-queue request instead of showing the documented validation error."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/deep-links.md",
+   "line": 58,
+   "explanation": "The documentation still references DEEP_LINK_PLAYER_TIMEOUT, which this PR removes. Update it to PlayLinkRunner.PLAYER_TIMEOUT."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/AppIntentsHelper.kt",
+   "line": 94,
+   "explanation": "The private awaitSession docstring spans multiple lines and describes implementation details. Condense it to a single line describing the readiness guarantee."
+  }
+ ],
+ "request_id": "mobile-app-1604-push-2046b2495bb6",
+ "seconds": 28.620271364999994,
+ "credits": 41.35732
+}
