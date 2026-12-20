@@ -10,9 +10,9 @@
      "B1",
      "C1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The store.activePlayerId watcher still calls alignPlayersShelf() whatever selectedPlayerFirst is set to, and alignItemStart smooth-scrolls the tapped card to the start of the row. So the row still moves on a tap, which the PR says turning the option off stops. This is a UX regression against the PR's goal, not broken functionality, so problem rather than critical. It was already raised on this same head commit.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this head and waived by maintainer @OzGav: aligning the selected player to the start of the row is intentional and matches main; only the order change caused the misclicks.",
     "file": "src/components/HomeWidgetRows.vue",
     "line": 558
    },
@@ -22,7 +22,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The new test covers the composable with selectedPlayerFirst false and the preference helpers. A component-level test of the Discover wiring and scroll would be nice to have, but it isn't required for this small change.",
+    "reason": "The new tests cover the shared preference helpers and the existing order option; HomeWidgetRows only passes those helpers through. The requested scroll check is moot because the scrolling was waived.",
     "file": "tests/composables/useOrderedPlayers.test.ts",
     "line": 78
    }
@@ -30,13 +30,14 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Tapping a player still scrolls the Discover row with \"Show selected player first\" turned off; skip the automatic scrolling in that case.",
+    "point": "Skip the automatic scroll of the Discover players row on selection when \"Show selected player first\" is off.",
     "raised_by": [
-     "pullreview-6430042204",
      "review-4992835639"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "review-4992845027"
+    ],
+    "status": "waived"
    }
   ],
   "hardware": {
@@ -44,8 +45,8 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @OzGav! The Discover row now matches the player list\u2019s sort order, but the scrolling issue from the earlier review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] With \u201cShow selected player first\u201d off, tapping a player still scrolls its card to the start of the row, making it easy to tap the wrong player next. In `src/components/HomeWidgetRows.vue` at line 558, skip the automatic scrolling when that option is off.\n\nReply here if you'd like the technical details on any of these.",
+  "verdict": "almost-ready",
+  "review": "Thanks @OzGav! This looks good. The Discover row and the player list now agree on player order, including where paused players appear. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,9 +60,9 @@
     "draft": null
    }
   },
-  "summary": "The sort order now matches the player list, but the earlier problem is still open: with \"Show selected player first\" off, the selection watcher still scrolls the Discover row when you tap a player."
+  "summary": "The one earlier point, about the row scrolling on selection, was waived by a maintainer as intended behavior; the only other finding is a minor test gap."
  },
- "request_id": "frontend-3694-refresh-ffbe9dcd7a28-2612201158",
- "seconds": 50.558299263999984,
- "credits": 28.39354
+ "request_id": "frontend-3694-refresh-ffbe9dcd7a28-2612201241",
+ "seconds": 28.035008938000004,
+ "credits": 27.76122
 }
