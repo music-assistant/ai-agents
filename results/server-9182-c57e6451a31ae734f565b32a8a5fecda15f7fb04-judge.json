@@ -6,24 +6,24 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private test helper _serve has a multi-line docstring with a :param list, which the review guidelines flag as a minor style point.",
-    "file": "tests/providers/spotify/test_library_playlists.py",
-    "line": 69
-   },
-   {
-    "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "With use_cache=False every page is a real _get_data network request that suspends, so the loop gives up the event loop once per page of at most 50 cheap parse_playlist calls; skipping already-listed ids is equally bounded per page. No plausible way to hold the loop for hundreds of milliseconds.",
+    "reason": "Each page of at most 50 playlists comes from a network request in _get_all_items, which pauses the loop, so the work between pauses is bounded and small. The skip check is a cheap set lookup. The sync loop that reads this listing already pauses after every playlist.",
     "file": "music_assistant/providers/spotify/provider.py",
-    "line": 2118
+    "line": 2117
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper _serve has a docstring longer than one line, with a parameter list. The guidelines flag this as minor.",
+    "file": "tests/providers/spotify/test_library_playlists.py",
+    "line": 68
    }
   ],
   "spec": [],
@@ -34,13 +34,13 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @OzGav! This looks good. The fallback keeps playlist sync running without removing playlists Spotify leaves out, and the tests cover all four cases.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @OzGav! This looks good. The fallback avoids duplicate playlists and keeps Spotify-generated playlists in the library when the sync is incomplete. The tests cover all four cases.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "",
-   "bugfix": false,
+   "bugfix": true,
    "breaking": false,
    "held": false,
    "board": {
@@ -48,9 +48,9 @@
     "draft": null
    }
   },
-  "summary": "The rate-limit fallback for the Spotify playlist listing is correct and tested. Only a minor docstring style point was found, so there are no requested changes."
+  "summary": "No problems confirmed. The only remaining point is a minor docstring style issue in a test helper."
  },
- "request_id": "server-9182-push-c57e6451a31a",
- "seconds": 26.832437088999995,
- "credits": 25.79362
+ "request_id": "server-9182-refresh-c57e6451a31a-2612201241",
+ "seconds": 43.76059323599999,
+ "credits": 31.45212
 }
