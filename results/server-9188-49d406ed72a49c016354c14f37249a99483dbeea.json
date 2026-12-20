@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "49d406ed72a49c016354c14f37249a99483dbeea",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 378,
+   "explanation": "The incoming silence duration is measured in source time but applied directly to PCM after the playback-speed filter. At 2\u00d7 speed, a two-second silent intro becomes one second in the mix, so trimming nearly two seconds also discards the first second of music; convert the measured duration to playback time before planning."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/dsp.py",
+   "line": 267,
+   "explanation": "The silence check uses the peak of the entire inspected head, including the fifth second that lies outside the four-second trim window. With 4.5 seconds of digital silence followed by music, this returns zero trim instead of removing four seconds, defeating even the Gap Killer preset; check the peak of the trim window itself."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/streams/test_level_crossfade.py",
+   "line": 427,
+   "explanation": "The fallback test calls `build_level_crossfade` directly and checks for `None`, so it would still pass if `SmartFadesMixer.build` stopped falling back to standard crossfade. Exercise the mixer with a failed level builder and assert that it returns a `StandardCrossFade`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 51,
+   "explanation": "The class docstring describes internal execution phases, worker-thread dispatch and copying rather than the caller-facing contract. Move the implementation details into the method body or omit them."
+  }
+ ],
+ "request_id": "server-9188-push-49d406ed72a4",
+ "seconds": 31.089930830000014,
+ "credits": 59.5642
+}
