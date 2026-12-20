@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2fd41ef40fe8cb47221a239de868ba4a115ed2d2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/audio_sources.py",
+   "line": 223,
+   "explanation": "`select_source` needs only the PLAYERS_CONTROL scope (line 189), but it now calls `transfer_queue`, whose API command needs QUEUES_CONTROL. A custom role given player control but not queue control can now move and empty another speaker's queue through `select_source`. Per-player access is still checked.",
+   "fix": "Check that the calling user has `Scope.QUEUES_CONTROL` before the move, or say in the docstring that the queue scope is not required for this."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/README.md",
+   "line": 135,
+   "explanation": "This changes what users see: selecting another speaker's queue now empties that speaker, and selecting an empty queue now raises `QueueEmpty`. The PR is labelled `maintenance`, so the release notes won't mention it.",
+   "fix": "Tick the `enhancement` box instead of `maintenance`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "In `_handle_cmd_resume`, a source that is a queue goes to `player_queues.resume` and returns. Only a source that is not a queue reaches the `select_source` call at line 820, so resume never starts a move.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 805
+  },
+  {
+   "fact": "`play_media` sends only an audio source URI to `select_source`, never a queue id, so it isn't affected.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1042
+  },
+  {
+   "fact": "The sync group provider calls `_handle_select_source` directly. That function hasn't changed, so the provider keeps the old behaviour of making a queue the source without moving it.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 657
+  },
+  {
+   "fact": "The `transfer_queue` call checks player access on both queues before anything changes, so a user without access to the other player can't take its queue.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1666
+  }
+ ],
+ "unread": [],
+ "summary": "Selecting another player's queue as a source now moves that queue using `transfer_queue`. The callers I checked don't rely on the old behaviour, and no schema change is needed. Two optional points: the scope check is looser for custom roles, and the `maintenance` label hides a change in behaviour.",
+ "request_id": "server-9185-issue-7886877355",
+ "seconds": 163.89544096100002,
+ "credits": 81.70338
+}
