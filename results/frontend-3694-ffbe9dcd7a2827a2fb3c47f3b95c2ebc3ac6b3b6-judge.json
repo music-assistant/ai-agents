@@ -10,40 +10,43 @@
      "B1",
      "C1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "problem",
-    "reason": "Confirmed: with selectedPlayerFirst off, tapping a player still changes store.activePlayerId, and the watcher calls alignPlayersShelf, which smooth-scrolls the tapped card to the row start (EditorialShelf.vue:273). The row still moves under the finger, which defeats the PR's stated goal. It is a UX problem, not a crash or data loss, so problem rather than critical.",
+    "reason": "The store.activePlayerId watcher still calls alignPlayersShelf() whatever selectedPlayerFirst is set to, and alignItemStart smooth-scrolls the tapped card to the start of the row. So the row still moves on a tap, which the PR says turning the option off stops. This is a UX regression against the PR's goal, not broken functionality, so problem rather than critical. It was already raised on this same head commit.",
     "file": "src/components/HomeWidgetRows.vue",
     "line": 558
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The new test only exercises the composable with a hardcoded option, so it doesn't cover the Discover row or its scrolling. That is a coverage gap, not a defect.",
+    "reason": "The new test covers the composable with selectedPlayerFirst false and the preference helpers. A component-level test of the Discover wiring and scroll would be nice to have, but it isn't required for this small change.",
     "file": "tests/composables/useOrderedPlayers.test.ts",
     "line": 78
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Tapping a player still scrolls the Discover row with \"Show selected player first\" turned off; skip the automatic scrolling in that case.",
+    "raised_by": [
+     "pullreview-6430042204",
+     "review-4992835639"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @OzGav! The sort order now matches the player list, but the Discover row still moves when it should stay put.\n\n**Requested changes**\n\n1. [PROBLEM] Tapping a player still scrolls the row with \u201cShow selected player first\u201d turned off (see the comment on `HomeWidgetRows.vue`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "src/components/HomeWidgetRows.vue",
-    "line": 511,
-    "body": "[PROBLEM] With this option off, the players stay in the same order, but the code on lines 557\u2013563 still scrolls the player you tap to the start of the row. That moves the cards under your finger and makes it easy to tap the wrong player next. Skip the automatic scrolling when \u201cShow selected player first\u201d is off.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @OzGav! The Discover row now matches the player list\u2019s sort order, but the scrolling issue from the earlier review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] With \u201cShow selected player first\u201d off, tapping a player still scrolls its card to the start of the row, making it easy to tap the wrong player next. In `src/components/HomeWidgetRows.vue` at line 558, skip the automatic scrolling when that option is off.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -56,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: turning off \"Show selected player first\" keeps the order but the row still scrolls to the tapped player. There is no spec and there are no comments from people."
+  "summary": "The sort order now matches the player list, but the earlier problem is still open: with \"Show selected player first\" off, the selection watcher still scrolls the Discover row when you tap a player."
  },
- "request_id": "frontend-3694-push-ffbe9dcd7a28",
- "seconds": 29.207288624,
- "credits": 27.00916
+ "request_id": "frontend-3694-refresh-ffbe9dcd7a28-2612201158",
+ "seconds": 50.558299263999984,
+ "credits": 28.39354
 }
