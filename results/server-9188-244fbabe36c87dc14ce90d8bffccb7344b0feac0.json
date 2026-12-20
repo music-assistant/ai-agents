@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "244fbabe36c87dc14ce90d8bffccb7344b0feac0",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 553,
+   "explanation": "The incoming trim is measured in source-buffer seconds but applied directly to PCM after playback-speed adjustment. At 2\u00d7 speed, a two-second silent intro occupies only one second of rendered audio, so this also cuts the first second of music; convert the trim to playback time before planning."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/dsp.py",
+   "line": 293,
+   "explanation": "The silence check uses the peak of the entire inspected head, including the extra second beyond the four-second trim limit. A track with 4.5 seconds of digital silence followed by music therefore gets no leading trim at all; check the peak of the trim-eligible prefix instead."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2912,
+   "explanation": "In flow mode, limiting the incoming stream to trim plus overlap leaves zero post-trim samples for `_apply_zero_overlap` to ramp when overlap is zero. The gap-killer preset consequently bypasses its incoming anti-click smoothing; include the smoothing prefix in the collected audio and cover this through the flow-stream path."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 433,
+   "explanation": "`_yield_pcm_slices` eagerly copies the entire outgoing prefix into a list on the event loop before yielding anything, despite the existing lazy `iter_pcm_slices` helper. Reuse the helper to avoid duplicating slicing logic and allocating up to a full lookahead window of additional PCM per transition."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 44,
+   "explanation": "The class docstring describes internal processing phases and worker-thread implementation rather than the caller-facing behavior. Keep the public contract here and move implementation details to concise inline comments where necessary."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/config.py",
+   "line": 43,
+   "explanation": "The lengthy preset introduction and individual preset comments largely repeat the values immediately below them. Retain only non-obvious rationale for the settings."
+  }
+ ],
+ "request_id": "server-9188-push-244fbabe36c8",
+ "seconds": 35.04738297999998,
+ "credits": 70.72252
+}
