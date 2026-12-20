@@ -10,29 +10,19 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This point was raised on this head already. The maintainer waived it: a selected queue now always becomes the player's own queue, and the test still checks that the selection replaces the source at once.",
+    "reason": "Already raised on this commit and waived by the maintainer: a selected queue always ends up as the player's own queue now, and the test still checks that the selection replaces the stopped source right away.",
     "file": "tests/scenarios/test_player_memory.py",
     "line": 120
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "transfer_queue does drop the destination's pending step (line 1677) before the empty check (line 1709). But this only bites when someone selects an empty queue within the short debounce window after Next or Previous, which is unlikely in normal use.",
+    "reason": "transfer_queue does drop the target's pending step before the empty check (controller.py:1677 vs 1704). That code isn't new, and the transfer API already behaves this way. It only matters if someone selects an empty queue while a next or previous is still in its short debounce window.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 1677
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "select_source needs only PLAYERS_CONTROL, but it now calls transfer_queue, whose API command needs QUEUES_CONTROL. Per-player access is still checked on both queues, so this only matters for unusual custom roles.",
-    "file": "music_assistant/controllers/players/audio_sources.py",
-    "line": 223
    },
    {
     "ids": [
@@ -40,9 +30,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The change is visible to users but carries the maintenance label, so the release notes won't mention it. This is a labelling nit.",
-    "file": "music_assistant/controllers/players/README.md",
-    "line": 135
+    "reason": "The private test helper has a docstring longer than one line that explains how the mock works, which the review guidelines flag as minor.",
+    "file": "tests/controllers/players/test_player_controller.py",
+    "line": 421
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "select_source needs only PLAYERS_CONTROL but now calls transfer_queue directly, skipping that command's QUEUES_CONTROL scope. Every built-in role holds both scopes (auth_middleware.py:56-59), so only a custom role is affected, and per-player access is still checked.",
+    "file": "music_assistant/controllers/players/audio_sources.py",
+    "line": 223
    },
    {
     "ids": [
@@ -50,16 +50,16 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper's docstring runs to more than one line, against the team's docstring style for private helpers.",
-    "file": "tests/controllers/players/test_player_controller.py",
-    "line": 422
+    "reason": "Users will notice the change: the other speaker ends up empty, and an empty queue now raises QueueEmpty. The PR is still labelled maintenance, so the release notes won't mention it.",
+    "file": "music_assistant/controllers/players/README.md",
+    "line": 135
    }
   ],
   "spec": [
    {
     "requirement": "Server: a move swaps the queues",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/audio_sources.py:223 (selecting another player's queue as a source now goes through transfer_queue, which swaps the queues at controller.py:1730)"
+    "evidence": "music_assistant/controllers/players/audio_sources.py:223 routes a selected queue of another player through transfer_queue, which swaps the queues (controller.py:1730); test_queue_move.py::test_the_queue_of_another_player_selected_as_its_source_moves_to_the_player"
    },
    {
     "requirement": "Server: the queue of a group goes to its new leader the same way",
@@ -74,22 +74,23 @@
    {
     "requirement": "Frontend: the selection follows a stopped queue to its new leader",
     "status": "not-applicable",
-    "evidence": "Frontend work; not in this server PR."
+    "evidence": "Frontend item; this is a server PR."
    },
    {
-    "requirement": "Nothing is copied, and a move looks the same as today",
+    "requirement": "A move looks the same as today",
     "status": "met",
-    "evidence": "transfer_queue is unchanged (music_assistant/controllers/player_queues/controller.py:1639); select_source reuses it."
+    "evidence": "music_assistant/controllers/players/audio_sources.py:223 uses the same transfer_queue path as a move; SCENARIOS.md MOVE-15"
    }
   ],
   "human_points": [
    {
-    "point": "The edited KEEP-3 test no longer proves that a source selected after the stop survives the 5 s reset.",
+    "point": "The edited KEEP-3 test no longer proves a source selected after the stop survives the 5 s reset.",
     "raised_by": [
      "review-4993039062"
     ],
     "settled_by": [
-     "review-4993052347"
+     "review-4993052347",
+     "review-4993063029"
     ],
     "status": "waived"
    }
@@ -107,18 +108,18 @@
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "pair of network speakers, such as Chromecast Audio and WiiM Pro",
-   "bugfix": true,
+   "device": "pair of networked speakers such as Chromecast Audio and WiiM Pro",
+   "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of backlog#673: selecting another speaker's queue as a source now moves it through the queue swap instead of borrowing it.",
+    "covers": "Selecting another speaker's queue as a source now moves it the same way a move does, for the 'a move swaps the queues' part of backlog#673.",
     "draft": null
    }
   },
-  "summary": "No critical or problem findings: the earlier test point was waived by the maintainer, and the rest are minor. The spec part this PR covers is met and the device test is confirmed."
+  "summary": "No requested changes: four findings are minor and one was already waived by the maintainer. The covered spec item is met, and the author's lab run plus a check on Chromecast Audio and WiiM Pro confirm the real-device test."
  },
- "request_id": "server-9185-issue-7887841176",
- "seconds": 57.882004540999986,
- "credits": 32.59514
+ "request_id": "server-9185-refresh-2fd41ef40fe8-2612201420",
+ "seconds": 65.421837603,
+ "credits": 38.264
 }
