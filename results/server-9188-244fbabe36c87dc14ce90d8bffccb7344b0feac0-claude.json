@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "244fbabe36c87dc14ce90d8bffccb7344b0feac0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 951,
+   "explanation": "The README's config table still describes `crossfade_mode` as only smart or standard, and it lists none of the 12 new global `level_crossfade_*` entries. The repository standards require a README that a change makes incomplete to be updated in the same PR.",
+   "fix": "Add the level-triggered mode and its preset, lookahead, trigger and advanced entries to the table, with their scope, defaults and where they are read."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 258,
+   "explanation": "In flow mode, a zero-overlap transition (gap_killer, a cold ending or the short-track bypass) cuts the incoming stream at exactly the trimmed bytes (audio.py:2912). `_apply_zero_overlap` then never receives incoming audio after the trim, so the anti-click fade-in ramp at the splice is never applied; it only works in per-item mode.",
+   "fix": "For a zero-overlap plan, keep the smoothing length in the incoming share (trim + smooth_ms), or apply the ramp to the body after the mix."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/dsp.py",
+   "line": 34,
+   "explanation": "The PCM codec table and its encode/decode branches cover u8, f64 and big-endian formats that the server's internal PCM pipeline never produces. That adds code and test surface to an already large feature (12 settings, 8 presets) without need.",
+   "fix": "Support only the s16/s24/s32/f32 little-endian formats the pipeline uses."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 41,
+   "explanation": "Several docstrings and comments explain internals instead of what a caller needs, for example the three-phase description in the `LevelCrossFade` docstring, the package layout in `__init__.py` and the long comments in `_decode_s24` and `_windowed_rms_exact_hops`.",
+   "fix": "Shorten the docstrings to the caller's view and keep comments to one or two lines where they are needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `level_crossfade_lookahead` parameter of `fade_window_seconds` and `held_tail_seconds` is keyword-only with a default, so existing positional callers and tests keep their behavior.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 457
+  },
+  {
+   "fact": "`get_crossfade_mode` can now return LEVEL_CROSSFADE. Every caller outside streams/audio.py only compares the result with DISABLED (delivery, sendspin, airplay, audio_processing) or with SMART_CROSSFADE (`is_smart_fades_active`), so the new value behaves like any other enabled mode for them.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 465
+  },
+  {
+   "fact": "`applied_crossfade_mode` only maps a `StandardCrossFade` to standard, so a built `LevelCrossFade` reports LEVEL_CROSSFADE, and a failed build falls back to standard through the mixer's degradation chain.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 556
+  },
+  {
+   "fact": "`sync_level_crossfade_config` only acts when a `level_crossfade_*` key is in `changed_keys`, so saving any other global queue setting is unaffected.",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/config.py",
+   "line": 446
+  }
+ ],
+ "unread": [],
+ "summary": "The level-triggered crossfade is wired in consistently and falls back to the standard crossfade when it can't be built, and no schema bump is needed. Should fix: the player_queues README doesn't describe the new mode or its settings. Optional: in flow mode the anti-click ramp after a leading-silence trim never runs on zero-overlap transitions, plus some simplifications.",
+ "request_id": "server-9188-push-244fbabe36c8",
+ "seconds": 1148.107286261,
+ "credits": 407.71478
+}
