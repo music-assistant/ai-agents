@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c2f6d951f8960ac240233dd4237ddc32e26abcb4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/listing_cache.py",
+   "line": 114,
+   "explanation": "Filtering the cached artist albums before returning them makes `loaded=len(albums)` smaller than the unfiltered cache length. `extend_listing` then mistakes the hidden albums for a concurrent extension, wasting a fetch attempt and potentially returning a short page while more allowed albums remain available."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 718,
+   "explanation": "A mixed listing of episodes from different podcasts can trigger a separate provider request for every distinct podcast. Memoizing repeated parents does not bound service requests for a playlist containing one episode per show, contrary to the catalogue-walking restriction."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 514,
+   "explanation": "Resolving each library mapping individually introduces an N+1 database lookup for recently played, in-progress and browse listings. Batch the library IDs by media type and retrieve their explicit flags together."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/listing.py",
+   "line": 117,
+   "explanation": "This adds a synchronous traversal of every listing, including long playlists and podcast episode lists, even for unrestricted users. Perform the filtering cooperatively at the asynchronous listing boundaries and skip it entirely for unrestricted users."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3327,
+   "explanation": "The new private `_library_holds_items_of` method has a multiline docstring with parameter documentation, contrary to the project's single-line private-method docstring convention."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 1659,
+   "explanation": "The new private playlist helpers have multiline docstrings explaining cache-key implementation details. Use single-line descriptions and move the cache-key rationale to an inline comment."
+  }
+ ],
+ "request_id": "server-7557-push-c2f6d951f896",
+ "seconds": 38.559936835,
+ "credits": 68.97384
+}
