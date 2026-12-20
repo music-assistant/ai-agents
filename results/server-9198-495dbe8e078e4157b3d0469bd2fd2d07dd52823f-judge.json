@@ -6,45 +6,34 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The idle check relies only on the player's playback_state. A player created after a reload defaults to IDLE, and update_from_status deliberately keeps that state while the zone is connected. The provider keeps and re-adopts its streams so playback survives a reload (provider.py:110,124), so after a reload a room that is still playing can lose its source to the next room that needs one.",
-    "file": "music_assistant/providers/amplipi/player.py",
-    "line": 471
-   },
-   {
-    "ids": [
      "A2",
-     "B4",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The tests only stub the new provider members (zone_player returns None, ma_stream_inputs is empty). No test covers taking a source, keeping playing, paused or external-input sources, release_source, or dissolving a group.",
+    "reason": "Rooms start IDLE after a reload and update_from_status keeps the play/stop-set state while connected, so a still-playing room on an MA stream counts as idle and can lose its source. This was already raised in the earlier review on this head and is still open.",
+    "file": "music_assistant/providers/amplipi/player.py",
+    "line": 470
+   },
+   {
+    "ids": [
+     "A1",
+     "B4",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The fixture has empty ma_stream_inputs and zone_player returning None, and no test reaches _reclaim_idle_source with all sources bound. This was already raised in the earlier review on this head and is still open.",
     "file": "music_assistant/providers/amplipi/player.py",
     "line": 451
    },
    {
     "ids": [
-     "A3",
-     "B5"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with a :param: list, which the docstring style flags.",
-    "file": "music_assistant/providers/amplipi/player.py",
-    "line": 452
-   },
-   {
-    "ids": [
      "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Reusing the cached _source_id is older than this PR and the PR doesn't change that branch. The cached value is corrected on the next poll, within 5 seconds, and the PR's own reclaim path clears it through release_source.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "In-MA reclaims call release_source, which clears _source_id. A stale cached id only happens when the AmpliPi app re-routes a zone inside the 5 s poll window, which is an unlikely edge case.",
     "file": "music_assistant/providers/amplipi/player.py",
     "line": 436
    },
@@ -52,11 +41,11 @@
     "ids": [
      "B2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Only sources with an empty input or one of Music Assistant's own streams are considered. A zone with no registered player can't be running a Music Assistant stream for its own playback, and _attach_only_zones already disconnects such leftover zones the same way.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only sources with an empty input or an MA stream input are candidates. A zone without an MA player rarely sits on an MA stream, and on an empty input it plays nothing, so disconnecting it is harmless in normal use.",
     "file": "music_assistant/providers/amplipi/player.py",
-    "line": 458
+    "line": 468
    },
    {
     "ids": [
@@ -64,34 +53,51 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The cached status still lists the reclaimed zones, so _attach_only_zones sends a second disconnect for them. It's a redundant but harmless API call.",
+    "reason": "_attach_only_zones reads the refreshed cached status, which still lists the reclaimed zones, so it sends one extra, harmless disconnect call.",
     "file": "music_assistant/providers/amplipi/player.py",
-    "line": 473
+    "line": 386
+   },
+   {
+    "ids": [
+     "B5",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a :param: list. This is a style point.",
+    "file": "music_assistant/providers/amplipi/player.py",
+    "line": 452
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "After a provider reload, a room that is still playing counts as idle and its source can be taken.",
+    "raised_by": [
+     "pullreview-6432161866",
+     "review-4994716723"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add tests for taking a source from idle rooms: rooms are disconnected and groups dissolved, while playing, paused and native-input sources are kept.",
+    "raised_by": [
+     "pullreview-6432161866",
+     "review-4994716732"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @mcaulifn! Reusing sources from idle rooms is a good way to work around the four-source limit. We need to protect playback after a provider reload and cover the new behavior with tests.\n\n**Requested changes**\n\n1. [PROBLEM] After a provider reload, starting playback in another room can cut off music that's still playing (see the comment on `player.py`).\n2. [PROBLEM] The existing tests don't exercise taking a source from idle rooms or dissolving their group (see the comment on `player.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/amplipi/player.py",
-    "line": 471,
-    "body": "[PROBLEM] When the provider reloads, playback can continue, but Music Assistant marks every room as idle and keeps that status while the room stays connected. The next room that needs a source can then take it from a room that's still playing. Treat each connected room as busy until Music Assistant has sent it a play or stop command since the reload.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/amplipi/player.py",
-    "line": 451,
-    "body": "[PROBLEM] None of the existing tests reach this code when all four sources are in use. Add tests that check that taking a source disconnects its idle rooms and dissolves their group. Also check that a source stays put if any room on it is playing or paused, or if it uses one of AmpliPi's own inputs, such as Spotify, AirPlay or RCA.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @mcaulifn! Reusing sources from idle rooms is a good solution to AmpliPi's four-source limit. Both points from the earlier review are still open, but we found no new problems.\n\n**Requested changes**\n\n1. [PROBLEM] After a provider reload, Music Assistant treats every connected room as idle, so starting playback in another room can cut off music that's still playing. In `music_assistant/providers/amplipi/player.py:470`, treat connected rooms as busy until Music Assistant has sent them a play or stop command since the reload.\n2. [PROBLEM] No test covers what happens when all four sources are in use and another room needs one. In `tests/providers/amplipi/test_player.py:75`, add tests that verify taking a source disconnects its idle rooms and dissolves their group, while sources with playing or paused rooms or AmpliPi's own inputs are left alone.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": true,
@@ -104,9 +110,9 @@
     "draft": null
    }
   },
-  "summary": "Two problems: after a provider reload a playing room can lose its source, and taking a source from idle rooms has no tests. A test on real AmpliPi hardware is still needed."
+  "summary": "Two problems from the earlier review are still open: a playing room can lose its source after a reload, and the reclaim path has no tests. The new findings are minor."
  },
- "request_id": "server-9198-push-495dbe8e078e",
- "seconds": 134.56091898300008,
- "credits": 56.99822
+ "request_id": "server-9198-refresh-495dbe8e078e-2612201953",
+ "seconds": 46.52938121699998,
+ "credits": 30.24668
 }
