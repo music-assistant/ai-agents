@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6ef644af68735ec02757983bb03bb478dd5cdf58",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2252,
+   "explanation": "A plain-URL live HTTP stream whose server sends no ICY name now becomes a sound effect instead of a radio station. It would still play, but it would lose the radio volume normalization setting, the queue's audio overlay and radio-style naming. I can't tell from the code alone how often Home Assistant sends such URLs without a media type.",
+   "fix": "If this comes up, also treat a stream as live when it has no length and its server sends any ICY header (such as icy-br or icy-genre), not only icy-name."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only affects URLs with an unknown media type. A URL requested as a radio station goes to get_radio, which passes force_radio=True and stays a radio station whatever its stream shows.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1679
+  },
+  {
+   "fact": "get_radio still calls parse_item with force_radio=True, so stored and provider radio stations are unaffected.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 268
+  }
+ ],
+ "unread": [],
+ "summary": "A small, well-tested fix: URLs with no media type now count as radio only when the stream shows it is live, and the earlier Sonos S1 point was settled by dropping that change. The only point left is a minor one about live streams that send no ICY name.",
+ "request_id": "server-9178-issue-7885394767",
+ "seconds": 199.094439773,
+ "credits": 69.93202
+}
