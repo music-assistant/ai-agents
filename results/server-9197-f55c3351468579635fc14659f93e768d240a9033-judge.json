@@ -1,0 +1,94 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f55c3351468579635fc14659f93e768d240a9033",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The hook runs before the incoming mappings are set to in_library=True, which only `_check_provider_mappings` or the add branch does. The PR's suggested `update_item_in_library(..., overwrite=True)` deletes the mapping rows and re-inserts them; a mapping without in_library falls back to the column default 0, so the track drops out of the library. The radio sync sets in_library=True before its overwrite for exactly this reason. The default hook returns False, so existing providers aren't affected; that makes this a problem, not a critical bug.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2324
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The hook writes the listed track, so the image, favourite and genre sync that follows writes the same provider data. Adding db_id to cur_db_ids is still needed so the track isn't removed. This isn't a plausible way to go wrong.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2333
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is a small no-op hook with tests, meant for providers in the community catalog, which live outside this repo by design. Having no in-tree user is a design remark, not a defect. The cited discussion isn't a recorded rule.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2527
+   },
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private-method docstring has several paragraphs and a parameter list, which the team's docstring style rules out.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2530
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper's docstring has several lines and a parameter list.",
+    "file": "tests/controllers/music/test_sync_changed_tracks.py",
+    "line": 77
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @m-u-xyz! This is close. Existing providers keep their current behavior, but there's one issue for providers that use the new hook.\n\n**Requested changes**\n\n1. [PROBLEM] A track can disappear from the library when a provider replaces it during sync (see the comment on `music_provider.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2324,
+    "body": "[PROBLEM] The hook runs before sync marks the incoming provider mappings as part of the library. If a provider overwrites a track as shown in the documentation, the replacement mappings default to `in_library=False`, so the track disappears from the library. Set `in_library=True` on the incoming mappings before calling the hook, as the radio sync does before an overwrite.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The hook is small and safe for existing providers. One problem remains: the mappings aren't marked in_library before the hook runs, so the overwrite the PR suggests would drop the track from the library."
+ },
+ "request_id": "server-9197-push-f55c33514685",
+ "seconds": 55.39147379399998,
+ "credits": 34.97566
+}
