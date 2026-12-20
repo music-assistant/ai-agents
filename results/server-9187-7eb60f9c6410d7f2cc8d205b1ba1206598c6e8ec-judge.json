@@ -7,43 +7,43 @@
    {
     "ids": [
      "A1",
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The second comment line in resolve_image is hard to follow. It should plainly say that the image proxy would check the certificate, so the provider fetches the image itself.",
+    "reason": "The second comment line is awkward and doesn't plainly say the image proxy would check the certificate. Wording only.",
     "file": "music_assistant/providers/teddycloud/provider.py",
     "line": 211
    },
    {
     "ids": [
-     "B1"
+     "C3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "TeddyCloud pictures are either relative cache paths or absolute URLs on the Tonies CDN. Relative paths are already marked not remotely accessible, so they go through resolve_image. An absolute picture URL on the TeddyCloud host itself is not a plausible case in normal use. The same remotely_accessible logic also applied before this PR to the login-token case.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment mostly restates the setting. A style nit only.",
+    "file": "music_assistant/providers/teddycloud/provider.py",
+    "line": 147
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "_images marks only absolute picture URLs as remotely accessible. TeddyCloud pictures are usually relative /cache paths, which go through the proxy and resolve_image. Absolute same-server URLs already behaved this way behind the login before this PR, so it is an edge case.",
     "file": "music_assistant/providers/teddycloud/provider.py",
     "line": 476
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The new tests cover the ssl flag on _request, on the image fetch and on the stream details. The login and session-status calls only pass the same attribute through. Testing them through handle_async_init would be nice to have, but there is no realistic risk.",
+    "reason": "The new tests cover the image fetch and the stream's verify_ssl. Existing tests already cover the 401 and login flows. Asserting ssl on the login and session-status calls would be nice but is not required.",
     "file": "tests/providers/teddycloud/test_provider.py",
     "line": 561
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment mostly restates what the setting is for. It is harmless but can be removed.",
-    "file": "music_assistant/providers/teddycloud/provider.py",
-    "line": 147
    }
   ],
   "spec": [],
@@ -54,7 +54,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @meiser79! This looks good. The setting follows the same approach as other providers, keeps certificate checks on by default and has good test coverage.\n\nA maintainer will take it from here.",
+  "review": "Thanks @meiser79! This looks good. The fix keeps certificate checks on by default and applies the setting consistently across TeddyCloud.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -68,9 +68,9 @@
     "draft": null
    }
   },
-  "summary": "Adds a Verify SSL option to the TeddyCloud provider, and it is applied to every outgoing request. There are only minor comment and test nits, so no changes are requested."
+  "summary": "Small, well-scoped bugfix adding a verify_ssl option to TeddyCloud. Only minor points remain and none needs changing."
  },
- "request_id": "server-9187-push-7eb60f9c6410",
- "seconds": 57.477951284,
- "credits": 33.00616
+ "request_id": "server-9187-refresh-7eb60f9c6410-2612201559",
+ "seconds": 51.12548866199998,
+ "credits": 36.8131
 }
