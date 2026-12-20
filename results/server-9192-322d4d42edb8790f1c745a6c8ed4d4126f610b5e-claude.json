@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "322d4d42edb8790f1c745a6c8ed4d4126f610b5e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/soundcloud/__init__.py",
+   "line": 1020,
+   "explanation": "The docstring of the private method `_mark_drm_tracks_unavailable` runs over several lines and has a parameter list, which the team's style asks to avoid for private methods.",
+   "fix": "Cut it to one line, e.g. \"Mark the library mappings of DRM protected Soundcloud tracks unavailable.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the SoundCloud provider and its tests change. The new code calls the existing shared methods `get_library_items_by_prov_id` and `set_provider_mappings` and imports the existing `SKIPPED_ITEM_QUERY_LIMIT`, but it changes none of them.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 106
+  },
+  {
+   "fact": "The browse fallback that calls `get_library_tracks` only runs when the provider has no library tracks yet. The new database lookup then finds nothing and writes nothing.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1330
+  }
+ ],
+ "unread": [],
+ "summary": "A small, well-tested provider-only change that marks the SoundCloud mapping of DRM-locked liked tracks unavailable after the library sync. The only point is an optional docstring style fix.",
+ "request_id": "server-9192-push-322d4d42edb8",
+ "seconds": 45.945489994,
+ "credits": 24.23112
+}
