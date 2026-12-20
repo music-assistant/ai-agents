@@ -2,7 +2,7 @@
  {
   "request_id": "mobile-app-1603-push-1d988b8bcc8b",
   "attempt": 7,
-  "time": "2026-12-20T07:50:01Z",
+  "time": "2026-12-20T07:50:10Z",
   "talk_at": "2026-12-20T07:43:48Z",
   "action": "push",
   "requested_by": "",
@@ -15,7 +15,7 @@
   },
   "judge": "ok",
   "review": {
-   "full_head": null,
+   "full_head": "1d988b8bcc8bb0731912430ab138747da7501393",
    "mode": "full"
   },
   "still_open": [
@@ -28,9 +28,21 @@
    "[problem] wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/WearPlayerViewModel.kt:67: collect runs each load (up to the 15 s timeout) to completion before the next URL. Skipping tracks queues downloads and shows covers of tracks no longer playing. collectLatest cancels superseded loads."
   ],
   "verdict": "not-ready-yet",
-  "posted": [],
-  "said": {},
-  "outcome": "posting",
+  "posted": [
+   "https://github.com/music-assistant/mobile-app/pull/1603#pullrequestreview-6429015072"
+  ],
+  "said": {
+   "review": [
+    "[problem] wearApp/build.gradle.kts:55: storeFile from androidApp/keystore.properties is resolved with wearApp's file(), so a relative 'upload-keystore.jks' points into wearApp/. The release workflow only builds :androidApp today, so nothing breaks yet, but a release watch build fails or is signed di",
+    "[problem] wearApp/src/main/AndroidManifest.xml:27: standalone=true, but the only way to configure the app is a Data Layer item from the Android phone app (PhoneLinkStore). Without it the watch only shows the not-configured hint. Not yet published, so problem rather than critical.",
+    "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:106: restart() on sign-out only sets NotConfigured. _players, _queues and _queueItems are never cleared, so nowPlaying (and the ongoing chip that follows it in MainActivity) keeps the old track. Controls",
+    "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:215: selectPlayer(target) runs right after launching the request, whatever the result. The maintainer already raised this in point 2 of their review.",
+    "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:295: QUEUE_UPDATED only upserts the queue. loadQueueItems, with its offset from currentIndex, runs only on queue_items_updated or a queue id change, so once playback moves past the 100-row window the she",
+    "[problem] wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt:80: loadThumbnail calls decode() outside withContext. fetchBytes returns to the caller's context, which is produceState in QueueSheet.kt:682 on the main thread. Each row decodes a full JPEG on the UI thread while",
+    "[problem] wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/WearPlayerViewModel.kt:67: collect runs each load (up to the 15 s timeout) to completion before the next URL. Skipping tracks queues downloads and shows covers of tracks no longer playing. collectLatest cancels superseded loads."
+   ]
+  },
+  "outcome": "done",
   "memory": [],
   "read_all": true,
   "hardware": {
@@ -78,6 +90,13 @@
    "claude",
    "grok",
    "sage"
-  ]
+  ],
+  "blocked": [
+   "the review doesn't find it ready to merge",
+   "a point in the conversation is still open",
+   "dependency bumps and PRs outside server, frontend and models are approved by the hourly review",
+   "outside server, frontend and models, only dependency bumps by dependabot/renovate/musicassistant-bot are approved"
+  ],
+  "backport_applies": null
  }
 ]
