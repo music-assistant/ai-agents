@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "de22d287485408765646f75ce92e20eb482376c1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2370,
+   "explanation": "The stored recording ids are compared exactly as they come from `external_id_lookup`, while `prov_recordings` is normalized by `_recording_ids`. Older rows can still hold ids in their legacy form, such as uppercase or `{uuid}`; `external_id_lookup_values` keeps legacy-format matching for that reason. Those ids then fail to overlap with the file's own id, and the sync splits off a file whose recording never changed. Normalize the stored ids with `normalize_external_id(ExternalID.MB_RECORDING, ...)` when this row is parsed.",
+   "principle": "Fix a problem at its root and in the place that owns it: compare external ids in the same canonical form the lookup code already handles.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1049,
+   "explanation": "The kept file is fetched with `get_provider_item` only after the mapping is removed and the deferred commit has stored that removal. If the kept file's provider is unavailable, which `_serves_own_files` allows through `return_unavailable=True`, this raises. The sync item then fails, and the detached file is left on no library track until a later sync. Fetch the kept file before removing the mapping, or catch the expected fetch errors and skip the position fix.",
+   "principle": "Catch the specific errors you expect, and do not leave half-applied state behind when a step can fail.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  }
+ ],
+ "request_id": "server-8991-push-de22d2874854",
+ "seconds": 254.22120618599996,
+ "credits": 110.65264
+}
