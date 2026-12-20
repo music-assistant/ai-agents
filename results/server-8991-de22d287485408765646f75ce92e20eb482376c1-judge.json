@@ -1,0 +1,133 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "de22d287485408765646f75ce92e20eb482376c1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`get_provider_item` runs after `remove_provider_mapping`, and nothing catches its errors. It can fail if the provider is unreachable, times out, or the kept file is already gone on the server. The deferred commit has already stored the removal, so the sync item fails and the detached file isn't added back until the next sync. The damage lasts only until that sync and nothing is lost for good, so this is a problem, not a critical. `_refresh_from_provider_mapping` already catches `REFRESH_FETCH_ERRORS` for the same kind of fetch.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1049
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "`merge_library_items` moves the merged track's album_tracks rows to the target. After the split, `_set_track_album` only upserts the kept file's album. `_after_provider_mapping_removed` drops album links only for a provider that went away, so it keeps a link from the same provider. The detached file's album stays linked to the old track, and that album then lists both songs. This is common, for example with an album copy and a compilation copy of one recording. It is wrong library data, not data loss, so it counts as a problem.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1053
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Suppose every copy is retagged with the same new id. The first file is detached, and `compare_track` rejects the old track because the MB ids clash, so the file gets a new track B. For the second file, `kept_files` is empty, so it stays, and the non-overwrite update merges the ids into {A, B}. That leaves two tracks for one recording, and `merge_recording_duplicates` skips the old one because it has two recording ids. Before this change, the files stayed on one track.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1035
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The v50 migration copied external ids into external_id_lookup unchanged. Those rows are only normalized when `set_external_ids` rewrites them, and `external_id_lookup_values` still matches the old `{uuid}` and uppercase forms. `prov_recordings` is normalized but the stored ids aren't, so an old row in a legacy form makes an unchanged file look retagged and splits it off. The fix is a one-line normalization.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2370
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Count only other mappings from providers that serve the user's own files, not streaming matches, and add a test.",
+    "raised_by": [
+     "review-4907295004"
+    ],
+    "settled_by": [
+     "review-4992373640"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Restore the kept file's album, disc and track number after the detach, and check both in the test.",
+    "raised_by": [
+     "review-4907295008"
+    ],
+    "settled_by": [
+     "review-4992373731"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Force INDEXED BY external_id_lookup_item_id_idx in the recording_ids subquery.",
+    "raised_by": [
+     "review-4907295011"
+    ],
+    "settled_by": [
+     "review-4992373805"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @pcc0x! All three earlier requests are fixed: streaming matches no longer count as other files, the remaining file gets its album position back, and the recording ID lookup now uses the item index. Four issues with the split still need attention before merge.\n\n**Requested changes**\n\n1. [PROBLEM] Giving every copy the same new recording ID leaves two library tracks for one recording (see the comment on `tracks.py:1035`).\n2. [PROBLEM] If the provider can't return the remaining file, the detached file disappears from the library until the next sync (see the comment on `tracks.py:1049`).\n3. [PROBLEM] When the files belong to different albums, one album ends up listing both songs after the split (see the comment on `tracks.py:1053`).\n4. [PROBLEM] Older libraries can split off an unchanged file just because its recording ID is formatted differently (see the comment on `tracks.py:2370`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1035,
+    "body": "[PROBLEM] If all copies get the same new recording ID, for example after a MusicBrainz merge, sync splits off the first file but adds the new ID to the original track for the last file. That leaves two tracks for one recording, and the automatic duplicate merge skips them because the original track now has two IDs. Only split off a file if at least one remaining file still has a recording ID that matches the original track.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1049,
+    "body": "[PROBLEM] By the time we ask the provider for the remaining file, we've already saved the removal of the retagged file. If the provider times out or the remaining file is gone, sync stops processing this item before it can add the retagged file back. Fetch the remaining file before removing the retagged one, or handle expected fetch failures here and skip the album position update so sync can continue.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1053,
+    "body": "[PROBLEM] If one file is on the original album and the other is on a compilation, restoring the remaining file's album still leaves the original track linked to the detached file's album. That album then lists both songs. Remove the outdated album link and add a test with the two files on different albums.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2370,
+    "body": "[PROBLEM] Older libraries can store recording IDs in uppercase or surrounded by braces, while the IDs from the file already use a consistent format. That difference alone can make sync split off a file whose recording ID hasn't changed. Apply `normalize_external_id(ExternalID.MB_RECORDING, ...)` to the stored IDs before comparing them.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The earlier requested changes are fixed, but the new detach logic has four confirmed problems: a split when every copy is retagged, a fetch after a committed removal, a stale album link, and stored ids compared without normalizing."
+ },
+ "request_id": "server-8991-push-de22d2874854",
+ "seconds": 197.60586782000001,
+ "credits": 82.38472
+}
