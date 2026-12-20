@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b6bbcb183b600ba483fc013813a91894d2e96ba3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 151,
+   "explanation": "`isRemote` is still only true for `artist` and `album`, so the `watch(query)` handler returns early for the new `playlist` source and `runSearch` never runs. The new `getLibraryPlaylists` branch at line 204 can't be reached, `displayedOptions` shows the empty preloaded list, and users can't pick a playlist. The new picker test should also fail on this.",
+   "principle": "Code-quality bar: a feature must work end to end, and lint, tests and build must pass before review.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1538987609"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistRulesView.vue",
+   "line": 144,
+   "explanation": "`hasAnyInclude` does not check `included_playlist_uris`. A library smart playlist whose only include rule is a playlist rule will not show the \"Match all/any of the following\" header, unlike the other include fields.",
+   "principle": "Keep new UI consistent with equivalent existing views.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "problem",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The PR sends new wire fields (`included_playlist_uris`, `excluded_playlist_uris` and the matching name maps) that the server must understand. The backend PR field is still the `<link to PR>` placeholder and the description is empty.",
+   "principle": "Link the companion PR for cross-repo changes and give a short description of what changed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "This PR adds a new rule field, picker and rules-view rows, but includes no screenshots or video of the result.",
+   "principle": "Include screenshots (or a short video) of the visual end result in any PR that changes UI.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
+   "line": 30,
+   "explanation": "The new `libraryPlaylistUri`/`parseLibraryPlaylistId` helpers and the playlist round trip through `buildRulesFromInitial`/`buildFinalRules` have no unit tests. Non-matching URIs are silently dropped, and that edge case is untested too.",
+   "principle": "Ship Vitest unit tests with new composables and helpers, covering edge cases.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
+   "line": 266,
+   "explanation": "The included and excluded playlist blocks are copy-pasted and differ only in their field names. The same duplication appears again in `EditSmartPlaylistDialog.vue` (lines 227-262). A small shared mapper would keep this simpler.",
+   "principle": "Prefer extracting duplicated logic into a shared helper instead of reimplementing it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "frontend-3693-push-b6bbcb183b60",
+ "seconds": 98.559846979,
+ "credits": 77.86864
+}
