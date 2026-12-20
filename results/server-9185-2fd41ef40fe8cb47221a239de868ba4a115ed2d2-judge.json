@@ -8,21 +8,21 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "transfer_queue drops the target's pending step before it checks for items, so selecting an empty queue can cancel a Next/Previous. That only happens inside the short debounce window, and transfer_queue already did this when called directly.",
-    "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 1680
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This point was raised on this head already. The maintainer waived it: a selected queue now always becomes the player's own queue, and the test still checks that the selection replaces the source at once.",
+    "file": "tests/scenarios/test_player_memory.py",
+    "line": 120
    },
    {
     "ids": [
-     "A2"
+     "C1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "The test helper's docstring explains mock internals, which the docstring standard advises against. It only affects a test helper.",
-    "file": "tests/controllers/players/test_player_controller.py",
-    "line": 421
+    "reason": "transfer_queue does drop the destination's pending step (line 1677) before the empty check (line 1709). But this only bites when someone selects an empty queue within the short debounce window after Next or Previous, which is unlikely in normal use.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1677
    },
    {
     "ids": [
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "select_source only needs PLAYERS_CONTROL but now moves queues. Built-in roles hold both scopes together, so only a custom role is affected, and per-player access is still checked in transfer_queue.",
+    "reason": "select_source needs only PLAYERS_CONTROL, but it now calls transfer_queue, whose API command needs QUEUES_CONTROL. Per-player access is still checked on both queues, so this only matters for unusual custom roles.",
     "file": "music_assistant/controllers/players/audio_sources.py",
     "line": 223
    },
@@ -40,46 +40,46 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Users will see this change, but the PR is labelled maintenance. This is a release-notes labelling matter only.",
+    "reason": "The change is visible to users but carries the maintenance label, so the release notes won't mention it. This is a labelling nit.",
     "file": "music_assistant/controllers/players/README.md",
     "line": 135
    },
    {
     "ids": [
-     "C1"
+     "C2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Raised earlier on this head. The maintainer explained that a selected queue always becomes the player's own queue and that the test still checks the immediate source change, and the point was recorded as waived. The code hasn't changed since.",
-    "file": "tests/scenarios/test_player_memory.py",
-    "line": 120
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper's docstring runs to more than one line, against the team's docstring style for private helpers.",
+    "file": "tests/controllers/players/test_player_controller.py",
+    "line": 422
    }
   ],
   "spec": [
    {
     "requirement": "Server: a move swaps the queues",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/audio_sources.py:223 (selecting another player's queue as a source now goes through transfer_queue); tests/scenarios/test_queue_move.py::test_the_queue_of_another_player_selected_as_its_source_moves_to_the_player"
+    "evidence": "music_assistant/controllers/players/audio_sources.py:223 (selecting another player's queue as a source now goes through transfer_queue, which swaps the queues at controller.py:1730)"
    },
    {
     "requirement": "Server: the queue of a group goes to its new leader the same way",
     "status": "not-applicable",
-    "evidence": "Already done before this PR, which covers only part of backlog#673."
+    "evidence": "The PR covers only part of backlog#673: selecting a queue as a source."
    },
    {
     "requirement": "Server: Sonos groups that are changed in the Sonos app",
     "status": "not-applicable",
-    "evidence": "Already done before this PR, which covers only part of backlog#673."
+    "evidence": "The PR covers only part of backlog#673."
    },
    {
     "requirement": "Frontend: the selection follows a stopped queue to its new leader",
     "status": "not-applicable",
-    "evidence": "Frontend work, outside this server PR."
+    "evidence": "Frontend work; not in this server PR."
    },
    {
-    "requirement": "A move looks the same as today (nothing is copied)",
+    "requirement": "Nothing is copied, and a move looks the same as today",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/audio_sources.py:223 reuses transfer_queue unchanged"
+    "evidence": "transfer_queue is unchanged (music_assistant/controllers/player_queues/controller.py:1639); select_source reuses it."
    }
   ],
   "human_points": [
@@ -102,23 +102,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover access to both speakers and what happens when the selected queue is empty, and your device checks confirm playback continues from the right position.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover access to both speakers and empty queues, and your checks on Chromecast Audio and WiiM Pro confirm that playback moves as expected.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "network speaker such as a Chromecast or WiiM",
+   "device": "pair of network speakers, such as Chromecast Audio and WiiM Pro",
    "bugfix": true,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of backlog#673: selecting another speaker's queue as a source now moves that queue to the speaker the way a transfer does.",
+    "covers": "Part of backlog#673: selecting another speaker's queue as a source now moves it through the queue swap instead of borrowing it.",
     "draft": null
    }
   },
-  "summary": "No blocking issues: the remaining findings are minor or already waived, and the server part of backlog#673 that this PR covers is met and was tested on real devices."
+  "summary": "No critical or problem findings: the earlier test point was waived by the maintainer, and the rest are minor. The spec part this PR covers is met and the device test is confirmed."
  },
- "request_id": "server-9185-refresh-2fd41ef40fe8-2612201348",
- "seconds": 64.816085832,
- "credits": 42.57258
+ "request_id": "server-9185-issue-7887841176",
+ "seconds": 57.882004540999986,
+ "credits": 32.59514
 }
