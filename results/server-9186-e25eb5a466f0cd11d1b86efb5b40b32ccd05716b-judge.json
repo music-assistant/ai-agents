@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "With on_request, an idle leader removed together with another member now hands over: `remaining` skips the other removed member, but only the new leader is released and only the remaining speakers are regrouped, so the other removed member stays synced to the old leader. This was already true for a playing queue; the PR also lets an idle queue reach it, and it needs a removal of several players at once, so it counts as a problem rather than a critical.",
+    "reason": "Already raised as a problem on this same head commit and waived by the maintainer: only a hand-made API call removes the leader together with another member; the web app removes the leader on its own.",
     "file": "music_assistant/controllers/players/grouping_plan.py",
     "line": 1855
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of _transfer_ad_hoc_leadership describes queue handling internals, which the repo docstring standard discourages; style only.",
+    "reason": "The private method's docstring is several lines long, explains internals and keeps a parameter list, against the repo's docstring style for private methods.",
     "file": "music_assistant/controllers/players/group_commands.py",
-    "line": 393
+    "line": 386
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A multi-line Sphinx docstring with :param: and :return: follows the repository's docstring standard; nothing requires a single line for test helpers.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper has a multi-line docstring with param and return sections; private helpers take a one-line docstring.",
     "file": "tests/scenarios/test_grouping.py",
     "line": 335
    }
@@ -39,55 +39,61 @@
    {
     "requirement": "Server: a stopped queue goes along when the leader is taken out on request",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/grouping_plan.py:1855; tests/scenarios/test_grouping.py::test_a_leader_taken_out_in_the_member_list_hands_its_stopped_queue_to_a_member"
+    "evidence": "music_assistant/controllers/players/grouping_plan.py:1851 (idle queue handed over when change.on_request); group_commands.py:343 sets on_request for the client command"
    },
    {
     "requirement": "Server: with an empty queue the other speakers stay grouped",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/group_commands.py:427; tests/scenarios/test_grouping.py::test_a_leader_with_an_empty_queue_taken_out_in_the_member_list_leaves_the_rest_grouped"
+    "evidence": "music_assistant/controllers/players/group_commands.py:405 (empty queue not moved, new leader freed and regrouped)"
    },
    {
-    "requirement": "Server: power off, a speaker reporting itself off and automations keep today's rule (a stopped queue stays behind)",
-    "status": "met",
-    "evidence": "music_assistant/controllers/players/group_commands.py:343 (only the API command sets on_request); tests/scenarios/test_grouping.py::test_a_stopped_leader_that_is_ungrouped_or_powered_off_dissolves_its_group"
-   },
-   {
-    "requirement": "Frontend: no \"Keep playing / Stop and ungroup\" question",
+    "requirement": "Frontend: no 'Keep playing / Stop and ungroup' question",
     "status": "not-applicable",
-    "evidence": "Done in music-assistant/frontend#3666, outside this PR."
+    "evidence": "Frontend change, done in music-assistant/frontend#3666"
+   },
+   {
+    "requirement": "Power off, a speaker reporting itself off and automations keep today's rule (playing/paused queue goes along, stopped stays behind)",
+    "status": "met",
+    "evidence": "music_assistant/controllers/players/grouping_plan.py:1855 (idle hand-over only with on_request; other change kinds keep on_request False)"
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Removing the leader together with another speaker while idle leaves those two grouped.",
+    "raised_by": [
+     "review-4993023087"
+    ],
+    "settled_by": [
+     "review-4993040537"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7887839480"
+   ]
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! This meets the server requirements for backlog#674, with one edge case to fix when removing several speakers at once.\n\n**Requested changes**\n\n1. [PROBLEM] When nothing is playing, unchecking the leader and another speaker together leaves those two speakers grouped (see the comment on `grouping_plan.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/players/grouping_plan.py",
-    "line": 1855,
-    "body": "[PROBLEM] If you uncheck the leader and another speaker together while nothing is playing, the other speaker is left out of the new group but stays synced to the old leader. Disconnect all the other unchecked speakers from the old leader before handing the group over to the new one.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good and meets both server requirements for backlog#674. A maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker group with native sync",
+   "device": "group of synced speakers",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the two server items of backlog#674: a stopped queue goes along when the leader is unchecked, and with an empty queue the others stay grouped. The frontend item is in frontend#3666.",
+    "covers": "Covers both server items of backlog#674: a stopped queue moves with the leader's removal on request, and an empty-queue group stays together.",
     "draft": null
    }
   },
-  "summary": "One problem: when the leader and another member are removed together while idle, that other member stays grouped with the old leader. The server items of backlog#674 are met."
+  "summary": "Both server requirements of backlog#674 are met and the device test is confirmed; the only real problem raised earlier was waived by the maintainer."
  },
- "request_id": "server-9186-issue-7886877713",
- "seconds": 79.88891772599999,
- "credits": 48.35216
+ "request_id": "server-9186-issue-7887841424",
+ "seconds": 34.736991197999984,
+ "credits": 22.01344
 }
