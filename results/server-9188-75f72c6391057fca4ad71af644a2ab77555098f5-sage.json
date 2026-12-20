@@ -1,0 +1,74 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "75f72c6391057fca4ad71af644a2ab77555098f5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 497,
+   "explanation": "`_peek_incoming_head` uses `hasattr`/`getattr` (lines 497, 499 and 512) to reach `read_chunk_for_analysis`, `pcm_format` and `seconds_available` on the incoming buffer. These are stable `AudioBuffer` members, so the checks hide type errors from mypy. If the API changes, silence trimming turns off without any error. Type the buffer as `AudioBuffer` and call these members directly.",
+   "principle": "Rely on the stable MA API surface instead of defensive getattr/hasattr shims (prior project decision)",
+   "citation_url": "https://github.com/music-assistant/server/pull/3858#discussion_r3302804621"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 522,
+   "explanation": "The head peek catches every exception and breaks without logging anything. `read_chunk_for_analysis` raises known types (`AudioBufferEOF`, `AudioBufferDiscarded`, plus `TimeoutError` from `wait_for`), so catch only those. As written, real bugs (and the producer error it re-raises) disappear and silence trimming is skipped with no trace.",
+   "principle": "MUST catch specific, expected exception types and never silently swallow errors",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 505,
+   "explanation": "Two more broad `except Exception` blocks (here and at line 535) cover `_pcm_format_info` and the worker-thread analysis, and turn any failure into a debug log plus a 0.0 default. The failure modes are known (`ValueError` for an unsupported format), so catch those and let real bugs surface.",
+   "principle": "MUST catch specific, expected exception types \u2014 no broad except that hides real bugs",
+   "citation_url": "https://github.com/music-assistant/server/pull/2332#discussion_r2322577896"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/dsp.py",
+   "line": 34,
+   "explanation": "The module ships its own PCM codec covering 22 format tokens (u8, f64, big-endian, packed s24 with chunked unpacking). It is only ever called with the server's internal PCM format, which is float PCM. Most of the 845-line module is code for cases that never occur, which makes this audio-path feature hard to maintain.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/config.py",
+   "line": 44,
+   "explanation": "`LevelCrossfadeConfig` has about 25 tuning fields, but only four come from settings. Fields such as `level_reference=\"absolute\"`, `min_track_duration_sec`, `tail_reference_percentile`, `fade_out_time_pct`, `fade_in_start_level`, `fade_in_curve` and `soft_clip` are always left at their defaults, yet dsp.py carries branches for each of them. Fold them into constants and remove the unused branches.",
+   "principle": "Prefer not introducing abstraction or speculative flexibility that has no real consumer",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/config.py",
+   "line": 461,
+   "explanation": "The new mode adds four user-facing settings, three of them advanced (overlap, curve exponent, fade-in percentage). Consider whether sane defaults would do instead of exposing DSP tuning knobs.",
+   "principle": "Prefer sane defaults over user-facing config options",
+   "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+   "line": 87,
+   "explanation": "The docstring of `incoming_crossfade_bytes` (and the `LevelCrossFade` class docstring with its PRE/OVERLAP/POST phases) explains internals such as `_apply_zero_overlap` and worker-thread offloading. It should say what a caller gets.",
+   "principle": "MUST write caller-facing docstrings (what the method does, not its internals)",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/streams/test_level_crossfade.py",
+   "line": 441,
+   "explanation": "`assert not issubclass(LevelCrossFade, StandardCrossFade)` only restates the class hierarchy and tests no behaviour. The fallback is already covered by checking the result of `mixer.build`.",
+   "principle": "Keep tests simple; avoid over-engineered tests (prior project decision)",
+   "citation_url": "https://github.com/music-assistant/server/pull/3789#issuecomment-4337739343"
+  }
+ ],
+ "request_id": "server-9188-push-75f72c639105",
+ "seconds": 377.225474164,
+ "credits": 202.94462
+}
