@@ -8,60 +8,51 @@
     "ids": [
      "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The repository uses `# noqa: PLR0915` on long public methods in many places. `transfer_queue` is the only place these steps run, so moving them into a helper is optional churn, not a standard. The cited PR comment is not a rule in shared memory.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "transfer_queue now carries a `# noqa: PLR0915` suppression. A small helper could avoid it, but the code base already has 49 such suppressions, so this is only a style point.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 1639
    },
    {
     "ids": [
-     "B1",
-     "B3",
-     "B4"
+     "C1",
+     "C2",
+     "C3",
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "These private helpers have multiline docstrings with `:param:` lists. The team guidelines flag that as a minor style point.",
+    "reason": "These private helpers have multi-line docstrings with parameter lists and notes on internals. The guidelines ask for one-line private docstrings, but this is a style point only.",
     "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 3071
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The `_swap_queues` docstring describes internal field handling and signalling. Repo standards say docstrings shouldn't explain internals. This is style only.",
-    "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 4095
+    "line": 4096
    }
   ],
   "spec": [
    {
     "requirement": "Server: a move swaps the queues",
     "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/controller.py:4095 (_swap_queues, called from transfer_queue at :1639); tests/controllers/player_queues/test_transfer_queue.py"
+    "evidence": "music_assistant/controllers/player_queues/controller.py:4095 (_swap_queues), tests/controllers/player_queues/test_transfer_queue.py"
    },
    {
     "requirement": "Server: the queue of a group goes to its new leader the same way",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/group_commands.py:405 (transfer_queue to the new leader, then resume by queue_id_for(new_leader_id))"
+    "evidence": "music_assistant/controllers/players/group_commands.py:405 resumes via queue_id_for(new_leader_id) after the swap; tests/scenarios/test_queue_move.py"
    },
    {
     "requirement": "Server: Sonos groups that are changed in the Sonos app",
     "status": "met",
-    "evidence": "music_assistant/providers/sonos/player.py:2236; tests/providers/sonos/test_group_coordinator_change.py"
+    "evidence": "music_assistant/providers/sonos/player.py:2240, tests/providers/sonos/test_group_coordinator_change.py"
    },
    {
     "requirement": "Frontend: the selection follows a stopped queue to its new leader",
     "status": "not-applicable",
-    "evidence": "This is a server PR and it says it is only part of backlog#673. The frontend item is outside its scope."
+    "evidence": "The PR covers only the server part of backlog#673."
    },
    {
     "requirement": "A move looks the same as today",
     "status": "met",
-    "evidence": "tests/scenarios/test_queue_move.py; the maintainer's device check in issue-7886133681"
+    "evidence": "music_assistant/controllers/player_queues/controller.py:4095; device check in issue-7886133681"
    }
   ],
   "human_points": [],
@@ -73,7 +64,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the server requirements for [backlog#673](https://github.com/music-assistant/backlog/issues/673), including when a group changes leaders in Music Assistant or the Sonos app. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the server requirements for [backlog#673](https://github.com/music-assistant/backlog/issues/673), including group leader changes in Music Assistant and the Sonos app. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -83,13 +74,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Server side of backlog#673: a move swaps the queues, a group's queue goes to its new leader, and Sonos app regrouping is handled. The frontend item is not included.",
+    "covers": "Covers the server side of backlog#673: a move swaps the queues, including group leader changes and Sonos groups changed in the Sonos app. The frontend item is left for later.",
     "draft": null
    }
   },
-  "summary": "Only minor docstring style points were confirmed, and the three server requirements of backlog#673 are met. The maintainer has confirmed the change on real devices."
+  "summary": "Only minor style points; the server items of backlog#673 are met and the change was checked on real devices."
  },
- "request_id": "server-9180-refresh-d229347e41e9-2612201148",
- "seconds": 41.05456874499998,
- "credits": 27.30364
+ "request_id": "server-9180-refresh-d229347e41e9-2612201158",
+ "seconds": 43.436448047,
+ "credits": 29.0266
 }
