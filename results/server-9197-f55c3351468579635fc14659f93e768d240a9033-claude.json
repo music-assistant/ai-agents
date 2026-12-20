@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f55c3351468579635fc14659f93e768d240a9033",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2530,
+   "explanation": "The team's guidelines say a private method's docstring should be one line with no parameter list. This one has a full parameter list and also describes how the sync merges internally.",
+   "fix": "Shorten it to one line, for example \"Replace the stored track with a changed provider track; return True when it did.\" Leave the longer explanation to the README entry."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only shared behavior that changes is that sync-details mappings now carry `details`. The sync's mapping check compares only provider_instance, item_id, in_library and is_unique, so the extra field doesn't change which items get updated.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2624
+  },
+  {
+   "fact": "The podcast episode-count logic, the other reader of sync_details.provider_mappings, uses only provider_domain.",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 483
+  },
+  {
+   "fact": "The new hook returns False by default, so for every existing provider the track sync takes the same branches as before.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2324
+  }
+ ],
+ "unread": [],
+ "summary": "This is a small opt-in hook that lets a provider replace a library track it changed, with focused tests and a README entry. No existing caller's behavior changes, and no schema bump is needed. The only point is an optional docstring trim.",
+ "request_id": "server-9197-push-f55c33514685",
+ "seconds": 97.978486288,
+ "credits": 44.40838
+}
