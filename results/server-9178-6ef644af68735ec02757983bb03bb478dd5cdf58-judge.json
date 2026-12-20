@@ -1,0 +1,85 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6ef644af68735ec02757983bb03bb478dd5cdf58",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_is_live_stream` now needs an ICY name or an HLS/DASH format. A plain MP3 or AAC station URL without an icy-name header now becomes a SoundEffect when played with an unknown media type, which plain URLs get (`helpers/uri.py:102`). Sound effects skip audio analysis (`audio_buffer.py:1154`) and the radio naming. The old test that guarded this was rewritten to expect a sound effect.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 2252
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The Sonos S1 force_radio fallback still applies to a sound effect with no length (`sonos_s1/player.py:332-334`). This was raised earlier and the maintainer deliberately deferred it, since S1 defaults to lossless, where the radio path isn't used. It isn't raised again.",
+    "file": "music_assistant/providers/sonos_s1/player.py",
+    "line": 334
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "On a Sonos S1 speaker set to MP3, a TTS message with no length can still repeat via the radio fallback.",
+    "raised_by": [
+     "pullreview-6426316964"
+    ],
+    "settled_by": [
+     "review-4992588519"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Excluding every sound effect from the S1 radio path breaks endless ambient sounds on MP3 outside flow mode.",
+    "raised_by": [
+     "pullreview-6426594417",
+     "review-4990124086"
+    ],
+    "settled_by": [
+     "review-4992588519"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The TTS fix works, but it also changes how Music Assistant handles some live radio streams.\n\n**Requested changes**\n\n1. [PROBLEM] Music Assistant now treats plain radio URLs as sound effects when the station doesn't send its name (see the comment on `music_assistant/providers/builtin/__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 2252,
+    "body": "[PROBLEM] When Home Assistant plays an MP3 or AAC radio URL without specifying a media type, Music Assistant now treats it as a sound effect if the station sends no `icy-name` header. That skips loudness normalization and audio analysis, and the stream loses its radio-style name. Accept other ICY headers as evidence that the stream is live, and update the test that now expects a sound effect so it checks that a live station without a name still counts as radio.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One confirmed problem: plain radio URLs without an ICY name now become sound effects. The Sonos S1 MP3 point was waived by the maintainer."
+ },
+ "request_id": "server-9178-issue-7885394767",
+ "seconds": 93.80083699400001,
+ "credits": 42.97608
+}
