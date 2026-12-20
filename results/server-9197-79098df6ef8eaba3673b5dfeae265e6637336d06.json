@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "79098df6ef8eaba3673b5dfeae265e6637336d06",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/_demo_music_provider/__init__.py",
+   "line": 912,
+   "explanation": "The example omits `await` on `update_item_in_library`. A provider following it would return True without executing the update, causing the sync to skip the normal merge and leave stale tags in place."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2345,
+   "explanation": "Returning True skips the merge but still runs image and genre synchronization, which can modify the replacement despite the hook's promise to leave it alone. Preserve the library ID for deletion tracking and skip subsequent track metadata writes when the hook handles the replacement."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/music/test_sync_changed_tracks.py",
+   "line": 77,
+   "explanation": "The private `_list_version` helper has a multiline docstring with parameter descriptions; use a single-line docstring consistent with the project's private-helper convention."
+  }
+ ],
+ "request_id": "server-9197-push-79098df6ef8e",
+ "seconds": 30.336818461999997,
+ "credits": 119.55028
+}
