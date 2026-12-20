@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "75f72c6391057fca4ad71af644a2ab77555098f5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 99,
+   "explanation": "The streams README is now incomplete. Its layout block does not list the new `smart_fades/level_crossfade/` package (config.py, dsp.py, fade.py). Line 483 still says the held tail is at most 8 or 45 seconds, but level-triggered mode holds 20. The fallback paragraph covers only smart crossfade, although a failed level build also falls back to standard.",
+   "fix": "Add the package to the layout, mention the 20-second window at line 483 and say that a failed level crossfade build falls back to the standard crossfade."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/config.py",
+   "line": 47,
+   "explanation": "`LevelCrossfadeConfig` has many knobs that no setting ever changes: `level_reference=\"absolute\"`, `min_track_duration_sec` (short-track bypass), `fade_in_start_level`, `fade_in_curve`, `fade_out_time_pct`, `fade_out_end_level`, `trim_*_enabled` and `soft_clip`. `dsp.py` also decodes u8, f64 and big-endian PCM, which the pipeline never produces. The code paths and tests for them add upkeep for no user benefit.",
+   "fix": "Make the unused knobs module constants and drop the dead branches and the PCM formats the pipeline never uses."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 410,
+   "explanation": "The `get_crossfade_mode` docstring still says the result is only smart, standard or disabled, but it can now return `LEVEL_CROSSFADE` without depending on smart fades being available.",
+   "fix": "Add the level-triggered case to the docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Outside callers of get_crossfade_mode only compare the result with DISABLED, so the new LEVEL_CROSSFADE result is safe for them.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2258
+  },
+  {
+   "fact": "is_smart_fades_active (used for smart shuffle ordering) checks only SMART_CROSSFADE, so level mode correctly doesn't turn it on.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 465
+  },
+  {
+   "fact": "Every caller of fade_window_seconds treats it as an upper bound that is then capped by half the item length and by the held tail, so the new 20-second window can't exceed what a track can supply.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5339
+  },
+  {
+   "fact": "In flow mode the incoming overlap size is only narrowed with min() for a LevelCrossFade, so standard and smart fades keep their previous size.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2906
+  }
+ ],
+ "unread": [],
+ "summary": "The engine, the flow-mode anti-click ramp and the smaller settings set look sound, and the earlier points appear addressed. The streams README needs the new package and the 20-second window. Unused internal knobs and an outdated docstring are minor points.",
+ "request_id": "server-9188-push-75f72c639105",
+ "seconds": 728.9172697920001,
+ "credits": 283.41206
+}
