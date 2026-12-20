@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f2cd3cdd2ef6e1640b1610c04bb2c03af54b185e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_ynison/manifest.json",
+   "line": 9,
+   "explanation": "The yandex_ynison plugin still pins ya-passport-auth==2.2.1. When it loads, the requirement check in helpers/util.py sees 2.3.0 installed, which isn't the 2.2.1 it asks for, and installs 2.2.1. That puts back the regional-domain login bug for users outside Russia, and the version then flips back and forth between restarts.",
+   "fix": "Also bump the yandex_ynison manifest to ya-passport-auth==2.3.0."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only provider manifests and requirements_all.txt change. A mismatched provider pin is checked against the installed version and reinstalled when the provider loads, so every manifest that lists the package must use the same version.",
+   "file": "music_assistant/helpers/util.py",
+   "line": 1616
+  }
+ ],
+ "unread": [],
+ "summary": "The dependency bump is fine, but the yandex_ynison manifest still pins 2.2.1. Loading that plugin would downgrade the shared package and bring back the login bug.",
+ "request_id": "server-9191-push-f2cd3cdd2ef6",
+ "seconds": 33.38671585799999,
+ "credits": 22.81922
+}
