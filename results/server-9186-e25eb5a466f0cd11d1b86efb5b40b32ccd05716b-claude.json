@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e25eb5a466f0cd11d1b86efb5b40b32ccd05716b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the client API command `players/cmd/set_members` passes `on_request=True`. All internal callers of `cmd_set_members` and `_handle_set_members` (sync_group, universal_group, airplay, shared_playback, sendspin, mcp_server, grouping.py) keep the default False. Ungroup, power off and leave use their own change kinds without the flag, so for them an idle leader still dissolves its group.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 343
+  },
+  {
+   "fact": "The idle hand-over still needs a queue of the leader's own and a member that can render audio. So a group player's queue and a group left with only display or visualizer members still dissolve, even on request.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1851
+  },
+  {
+   "fact": "On the empty-queue path, the new leader is freed with `cmd_ungroup` on the member inside `wait_for_player_update`. This is the same way `transfer_queue` frees its target, so the regroup that follows sees the member already detached.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4087
+  },
+  {
+   "fact": "`was_playing` now also needs the queue to have items. A playing leader's own queue always holds the current item, so the playing hand-over still resumes as before.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 405
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. When the leader is unchecked in the member list, a stopped queue now goes to the new leader and an empty queue stays put while the other speakers stay grouped; ungroup and power off keep the old behavior, and the README, SCENARIOS and tests are updated to match. No schema bump is needed: `on_request` is not exposed in the API and nothing touches the database.",
+ "request_id": "server-9186-issue-7886877713",
+ "seconds": 147.38940208499997,
+ "credits": 65.30272
+}
