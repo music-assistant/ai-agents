@@ -1,0 +1,48 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "80cfd29a2e0bd0bb7126515d339f6719221823d0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/settings/EditProvider.vue",
+   "line": 282,
+   "explanation": "The other settings loading overlays (EditCoreConfig, EditPlayerQueue, EditPlayerOutputs, EditPlayerControls, InterfaceSettings, ThemeLanguageCard) use `bg-background/80`. This one uses a one-off `bg-black/[0.565]` that copies Vuetify's old scrim, so the same overlay looks different on this page. The project standards say to match the patterns of equivalent existing views.",
+   "fix": "Use `bg-background/80` like the other settings overlays."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/settings/EditProvider.vue",
+   "line": 6,
+   "explanation": "The banner gets magic-number sizing (`min-h-16`, `max-md:min-h-[84px]`) and an arbitrary selector that reaches into the component's `span` to copy the old Vuetify size. EditPlayer uses the same component with only `max-md:mb-4 md:mb-6`, so this is more complex than needed and it relies on the component's internal markup.",
+   "fix": "Use the same classes as EditPlayer's PlayerStatusBanner, or add a prop to the component if this layout is really needed."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/settings/EditProvider.vue",
+   "line": 310,
+   "explanation": "The provider page now imports `PlayerStatusBanner` from `components/settings/players/`, so a component with a player-specific name and location is now shared between players and providers.",
+   "fix": "Move it to a shared place such as `components/settings/` and give it a generic name like `SettingsStatusBanner`."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/views/EditProvider.test.ts",
+   "line": 1925,
+   "explanation": "The z-index check reads numbers out of the reference comment in `global.css` with a regex and compares them to a class string. It tests a comment rather than behavior, and it breaks if the comment is reworded.",
+   "fix": "Drop the z-index part and keep the checks that the overlay is shown and hidden."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only EditProvider.vue and its test change. The PR reuses PlayerStatusBanner without modifying it, so EditPlayer's three banners keep their behavior.",
+   "file": "src/components/settings/players/PlayerStatusBanner.vue",
+   "line": 1
+  }
+ ],
+ "unread": [],
+ "summary": "A clean swap of the Vuetify alert and overlay on the provider page for shared components, with the same behavior and good tests. Four minor points: the overlay colour differs from the other settings overlays, the banner has extra sizing classes, a player-named component is now shared, and the z-index test reads a CSS comment.",
+ "request_id": "frontend-3698-push-80cfd29a2e0b",
+ "seconds": 45.26609146299998,
+ "credits": 28.37062
+}
