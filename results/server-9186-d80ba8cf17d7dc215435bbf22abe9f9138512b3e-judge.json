@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Only the players/cmd/set_members handler sets on_request=True. Ungroup, power off, players that report themselves off and internal callers keep the default False, so they follow the old rule. An automation that unjoins a player goes through players/cmd/ungroup, which this PR leaves unchanged.",
-    "file": "music_assistant/controllers/players/group_commands.py",
-    "line": 344
+    "reason": "Automations from Home Assistant take a speaker out with unjoin. That goes through cmd_ungroup, which sends the change without on_request, so the old rule still applies there. Only a direct players/cmd/set_members call, the member list's path, hands over an idle queue.",
+    "file": "music_assistant/controllers/players/grouping_plan.py",
+    "line": 1671
    },
    {
     "ids": [
@@ -20,17 +20,17 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A group player isn't listed in its own members, so it can't be unchecked in the member list. This path already handed over playing queues before the PR, and a group player's own queue still goes through the existing checks.",
+    "reason": "A group player isn't in its own member list, so the member list can't remove it from itself. A playing group already took this path before the PR, and the elected leader of a group plays the group's queue, not its own, so the handover doesn't apply.",
     "file": "music_assistant/controllers/players/grouping_plan.py",
-    "line": 1859
+    "line": 1852
    },
    {
     "ids": [
      "C3"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "The private test helpers have docstrings longer than one line, with parameter lists, which the review guidelines flag as minor.",
+    "reason": "The private test helpers have multi-line docstrings with parameter lists. That is a style point only.",
     "file": "tests/scenarios/test_grouping.py",
     "line": 329
    }
@@ -39,22 +39,22 @@
    {
     "requirement": "Server: a stopped queue goes along when the leader is taken out on request",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/grouping_plan.py:1859; test_grouping.py::test_a_leader_taken_out_in_the_member_list_hands_its_stopped_queue_to_a_member"
+    "evidence": "music_assistant/controllers/players/grouping_plan.py:1859; tests/scenarios/test_grouping.py:396"
    },
    {
     "requirement": "Server: with an empty queue the other speakers stay grouped",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/group_commands.py:427; test_grouping.py::test_a_leader_with_an_empty_queue_taken_out_in_the_member_list_leaves_the_rest_grouped"
+    "evidence": "music_assistant/controllers/players/group_commands.py:344; tests/scenarios/test_grouping.py:447"
    },
    {
-    "requirement": "Frontend: no \"Keep playing / Stop and ungroup\" question",
+    "requirement": "Frontend: no 'Keep playing / Stop and ungroup' question",
     "status": "not-applicable",
-    "evidence": "Done in music-assistant/frontend#3666, outside this server PR."
+    "evidence": "Done in music-assistant/frontend#3666, outside this PR."
    },
    {
-    "requirement": "Power off, a speaker that reports itself off and automations keep today's rule: a stopped queue stays behind",
+    "requirement": "Power off, a speaker that reports itself off and automations keep today's rule: a playing or paused queue moves to the remaining speakers, a stopped one stays behind",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/group_commands.py:344 (only the set_members API sets on_request); test_grouping.py::test_a_stopped_leader_that_is_ungrouped_or_powered_off_dissolves_its_group"
+    "evidence": "music_assistant/controllers/players/group_commands.py:74 (on_request defaults to False; only the set_members API handler sets it, at line 344)"
    }
   ],
   "human_points": [
@@ -64,7 +64,8 @@
      "review-4993023087"
     ],
     "settled_by": [
-     "review-4993040537"
+     "review-4993040537",
+     "pullreview-6430688296"
     ],
     "status": "addressed"
    }
@@ -77,23 +78,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This meets both server requirements for backlog#674 and preserves the existing behavior when a leader leaves in other ways. The earlier issue is now fixed too: when the leader and another speaker are removed together, the other speaker no longer stays synced to the old leader.\n\nWe have no changes to request at this point. The review isn't finished yet, so more feedback may follow.",
+  "review": "Thanks @marcelveldt! This meets both server requirements for backlog#674 without changing how ungrouping, powering off a speaker or running an automation works. The earlier issue is fixed too: removing the leader and another speaker together now disconnects the two.\n\nLooks good! A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "multi-speaker sync group",
+   "device": "set of speakers that sync-group together",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers both server items of backlog#674: a stopped queue goes with the leader taken out on request, and with an empty queue the other speakers stay grouped. The frontend item is in frontend#3666.",
+    "covers": "Covers both server items of backlog#674: a stopped queue moves along, and with an empty queue the other speakers stay grouped when the leader is unchecked. The frontend item is done in frontend#3666.",
     "draft": null
    }
   },
-  "summary": "The server requirements of backlog#674 are met, and the only finding kept is a minor docstring style point. The earlier point about removing the leader and another speaker together is now handled in the code."
+  "summary": "Both server requirements of backlog#674 are met, and the earlier problem is now fixed. Two findings were rejected and one cut to minor, so no changes are requested."
  },
  "request_id": "server-9186-issue-7888321273",
- "seconds": 92.87691884000003,
- "credits": 47.435
+ "seconds": 97.80982123599995,
+ "credits": 48.32436
 }
