@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1aee58af795f5c564795fb43803d697e6b854c18",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/dsp_loudness.py",
+   "line": 101,
+   "explanation": "A temporarily unknown volume calls `_forget`, removing the player from `_followed` even though its running stream still plays loudness. When the volume becomes available again, `_on_player_update` ignores it and all subsequent volume changes until another output plan is built; retain the subscription while loudness is enabled."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5945,
+   "explanation": "Rebuilding the output plan after awaiting the handover can publish a newer DSP configuration or boost than the stream actually accepted. Publish the captured plan that was successfully handed over instead, so a concurrent change that subsequently fails cannot leave incorrect playback details."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2373,
+   "explanation": "The second `_read_pipeline_config` publishes the current settings rather than the configuration that just landed. If another change arrives during the handover and its own handover fails, playback details can report a chain the member never played."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 325,
+   "explanation": "The new `_preset_config` and `_prepare_loudness` private methods use multiline docstrings with parameter lists. Keep private-method docstrings to one line as required by the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2402,
+   "explanation": "The existing single-line private-method docstring is expanded into a multiline parameter list. Keep it to one line and explain the non-obvious publication behavior inline if necessary."
+  }
+ ],
+ "request_id": "server-8355-issue-7911332099",
+ "seconds": 30.551087918000007,
+ "credits": 51.17064
+}
