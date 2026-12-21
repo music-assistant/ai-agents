@@ -10,31 +10,31 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This PR doesn't change any shared model. Removing or deprecating the now-unused input_gain/output_gain fields can be a follow-up in models. The bundled frontend drops those stages in its companion PR, stored gains are migrated, and only a client that isn't bundled could still send a gain that does nothing.",
-    "file": "music_assistant/controllers/config/dsp.py",
-    "line": 76
+    "reason": "Only an edge case: if a disabled filter follows an enabled Safety Limiter, the output gain is put after the limiter, which is exactly how it played before the PR (the old output gain always came after every filter). Nothing gets worse, and the gain is now a visible filter the user can move.",
+    "file": "music_assistant/controllers/config/migrations.py",
+    "line": 2863
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The output plan no longer reads the gain fields, but the bundled frontend ships with the server and its companion PR removes the Input and Output stages. Only an outside client could still set the fields, and then they have no effect. A maintainer said the migrations in this stack are fine as they are, so a follow-up cleanup in models is enough.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1350
    },
    {
     "ids": [
      "A2",
-     "B1",
-     "C2"
+     "B2",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers _migrate_dsp_gains and _move_dsp_gains_to_filters have multi-line docstrings that explain internals, against the repo's docstring guidance.",
+    "reason": "Both private helpers have multi-line docstrings that explain how they work inside. This is style only.",
     "file": "music_assistant/controllers/config/migrations.py",
     "line": 2814
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This only happens when a disabled filter comes after an enabled final Safety Limiter, which is unusual. Even then the migrated output gain stays after the limiter, exactly where the old output gain was applied, so nothing gets worse than before the PR. The user can now see the gain as a filter and move it.",
-    "file": "music_assistant/controllers/config/migrations.py",
-    "line": 2863
    }
   ],
   "spec": [],
@@ -45,7 +45,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. The migration is covered by tests and skips new installations.\n\n**Requested changes**\n\nNone. A maintainer will take it from here. We still need to test playback on a real speaker with DSP enabled, since this changes the audio sent to players.",
+  "review": "Thanks @maximmaxim345! This looks good. The tests cover the migration, and the safeguards keep it from running twice.\n\n**Requested changes**\n\nNone. A maintainer will take it from here. Since this changes the audio sent to players, a quick listen on a real speaker with DSP enabled would still be useful.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: every finding is minor or was downgraded to minor. The PR still needs a test on a real speaker with DSP enabled."
+  "summary": "Only minor points remain: an edge case in where the migration puts the output gain, unused gain fields left in the shared model, and long docstrings. No changes are requested."
  },
- "request_id": "server-8349-push-a9e153e2823b",
- "seconds": 54.293827668999995,
- "credits": 39.29016
+ "request_id": "server-8349-issue-7911329585",
+ "seconds": 34.683456750000005,
+ "credits": 32.14686
 }
