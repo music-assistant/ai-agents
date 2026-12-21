@@ -1,0 +1,69 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c5c4cc5b1023cdb90f7aaaceea501c3bf23208fa",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "Snapcast reports can_hand_over_session True, but for a non-sync-group its set_members removal goes through isolate_player_to_dedicated_group with others_stream_id defaulting to \"default\", so the remaining members are switched to the default stream while the queue is moved without a restart. The PR does not touch Snapcast and only tests with a fake protocol.",
+    "file": "music_assistant/providers/snapcast/player.py",
+    "line": 396
+   },
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Guidelines ask for one-line private-method docstrings without parameter lists; both new helpers have multi-paragraph docstrings with :param lists.",
+    "file": "music_assistant/controllers/players/group_commands.py",
+    "line": 455
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: hand the group over without stopping the stream, per protocol",
+    "status": "partly-met",
+    "evidence": "music_assistant/controllers/players/group_commands.py:538 adds the handover, but on Snapcast the remaining members are moved to the default stream (music_assistant/providers/snapcast/player.py:396); the PR is marked as part of the item, so the other protocols are not-applicable here"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The handover works in principle, but on Snapcast the remaining speakers go silent when the leader leaves.\n\n**Requested changes**\n\n1. [CRITICAL] Removing the leader of a temporary Snapcast group switches the remaining speakers away from the playing stream (see the comment on `group_commands.py`).\n2. [CRITICAL] [Backlog #675](https://github.com/music-assistant/backlog/issues/675) is only partly met: the Snapcast handover described in this PR needs to keep the music playing without interruption.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/players/group_commands.py",
+    "line": 573,
+    "body": "[CRITICAL] When the leader leaves a temporary group, Snapcast switches all the remaining speakers to the default stream. The queue moves to the new leader without restarting playback, so those speakers go silent. In `music_assistant/providers/snapcast/player.py:396`, keep the remaining speakers on their current stream when removing the leader, and add a Snapcast provider test for this case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay or Snapcast speaker group",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of backlog#675: hands an ad-hoc group's playing session from a leaving leader to a remaining member without a stop, on protocols that support it.",
+    "draft": null
+   }
+  },
+  "summary": "One confirmed critical: on Snapcast, the remaining members of a temporary group are switched to the default stream during the handover, so they go silent. The backlog item is partly met."
+ },
+ "request_id": "server-9234-issue-7918514910",
+ "seconds": 50.08838205899997,
+ "credits": 29.04706
+}
