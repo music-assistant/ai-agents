@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a49ac838e1c03d39cc36060c59d4ef5aa5b41781",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `realtime_pcm_pacer` parameters default to the old behavior: pace 1.0, start now and no catch-up limit. The added `expected_elapsed > 0` guard never changes the old sleep, because the elapsed time is never negative. The only other caller passes just the burst.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5653
+  },
+  {
+   "fact": "`on_player_dsp_change` only tries the handover when the call does not follow a group change. With no live stream, `hand_over_dsp` returns False, so the group-change caller and every no-stage case still fall through to the old restart logic.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 158
+  },
+  {
+   "fact": "`dsp_param_count` defaults to 0 on `AudioOutputPlan`, and the only place that fills it is `get_player_output_plan`. Providers that build their own streams read only `filter_params`, which is unchanged.",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 55
+  },
+  {
+   "fact": "A skip, seek or restart opens a new queue session. So `_pace_live_item_stream` chains only tracks the player fetches back to back within one session, and a restart never carries over an old end time.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3717
+  },
+  {
+   "fact": "Neither DB_SCHEMA_VERSION changes and the PR adds no API command or model, so no schema bump is needed.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "I found nothing to fix. The live DSP stage only runs for streams that start within 5 minutes of a DSP save, and every other path falls back to the old restart, with the README updated to match. A test on a real player that fetches its stream over HTTP is still needed before merge.",
+ "request_id": "server-8352-push-a49ac838e1c0",
+ "seconds": 90.62074372000001,
+ "credits": 82.08388
+}
