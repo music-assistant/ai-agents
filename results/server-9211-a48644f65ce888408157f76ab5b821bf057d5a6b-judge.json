@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "aired_sections lives in memory, so it survives a queue replace and the earlier gap still holds. A segment can only air early when the queue is replaced and Music Assistant then restarts inside the gap. The old per-hour list wasn't persisted either, and the worst case is one segment airing early once.",
+    "reason": "This needs two rare events inside one gap: the queue is replaced, then the server restarts before the gap runs out. Replacing the queue alone, or restarting alone, keeps the latest airing (lines 849-859 and 948). Even then, the only effect is that one segment airs early once. The base code had the same limit with its in-memory list. Saving aired_sections to the queue DJ file would be a nice extra.",
     "file": "music_assistant/providers/ai_radio/queue_dj.py",
     "line": 236
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Hosts skipped while loading were already dropped by every later _write_hosts, such as a save or the preset refresh rewrite at startup. A host only gets skipped for a hand-edited or corrupt file, for example one pointing at a missing section. The new one-off rewrite during migration only makes that existing loss happen sooner.",
+    "reason": "A host is only skipped when it can't be read, for example when it points to a section that is missing. delete_section refuses to remove a section a host uses (provider.py:303-318), so this needs a hand-edited or corrupt file. Also, every save and every preset refresh already rewrites hosts.json from the hosts that loaded. The migration makes this happen at startup but doesn't create the loss.",
     "file": "music_assistant/providers/ai_radio/hosts.py",
     "line": 309
    }
@@ -28,7 +28,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Once a clip leaves the queue, after a queue replace or a restart, a segment with a gap above an hour must not air again after only an hour. Add a test for a gap above 60 minutes.",
+    "point": "Once a clip leaves the queue, or after a restart, a segment with a gap above an hour could air again after one hour. Keep the latest airing and add a test.",
     "raised_by": [
      "review-4998461210"
     ],
@@ -45,7 +45,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This looks good, with tests covering both the minimum gap and the conversion of existing host settings. The earlier issue is fixed: AI Radio remembers when each segment last played, so gaps longer than an hour still hold after the clip leaves the queue or Music Assistant restarts.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! The minimum gap and the conversion of existing host settings look good, with tests covering both. The earlier issue is fixed: AI Radio now respects gaps longer than an hour even after the clip leaves the queue or the server restarts.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "Gaps above an hour between AI Radio segments now hold, and existing hosts are converted to the new setting. Both findings were downgraded to minor, so no changes are requested."
+  "summary": "Both findings are rare edge cases that the base code shared, so they are downgraded to minor. The earlier point is fixed and no changes are requested."
  },
- "request_id": "server-9211-issue-7907518212",
- "seconds": 47.889296007,
- "credits": 39.96276
+ "request_id": "server-9211-push-a48644f65ce8",
+ "seconds": 67.269809124,
+ "credits": 37.31908
 }
