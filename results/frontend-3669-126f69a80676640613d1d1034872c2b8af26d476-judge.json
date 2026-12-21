@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "If an older save fails while a newer one is still in flight, the Applying label does go off too early. But a successful newer save makes the server send PLAYER_DSP_CONFIG_UPDATED, which turns the label back on (useDSPApplying subscribes to it), and then PLAYER_DSP_APPLIED ends it. The worst case is a brief flicker after a rare failure.",
+    "reason": "A stale failed save can clear the indicator while a newer save is in flight, but the newer save's PLAYER_DSP_CONFIG_UPDATED event calls markChanged again and a scheduled save keeps `applying` true through the computed, so it is at most a brief flicker.",
     "file": "src/views/settings/EditPlayerDsp.vue",
     "line": 988
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Before this PR, a rejected saveDSPConfig was already left unhandled with no toast. The new catch only resets the label, using the same pattern as reloadDSPConfigAfterFailedApply. A dropped connection shows up across the whole app through its connection state, not through this editor, so the PR doesn't cause this.",
+    "reason": "Losing a save on a dropped connection without a warning is not new: before this PR the save had no catch at all. The PR only adds an indicator reset, and the connection loss is handled app-wide by the API's ConnectionLostError path.",
     "file": "src/views/settings/EditPlayerDsp.vue",
     "line": 986
    }
@@ -28,17 +28,19 @@
   "spec": [],
   "human_points": [],
   "hardware": {
-   "needed": false,
-   "evidence": []
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. The tests cover the save timing and how the \u201cApplying\u201d label behaves, including when a save fails or the server doesn't respond.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. The tests cover how often changes are saved and how the \u201cApplying\u201d indicator behaves when a save fails, the server takes too long to respond or another player sends an update.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "",
+   "device": "Music Assistant player playing music with DSP enabled",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -47,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "Neither finding needs a change: one is a minor flicker of the Applying label after a rare failed save, and the other is behaviour that existed before this PR. Almost ready."
+  "summary": "No confirmed problems: one finding was downgraded to minor and one rejected as not new. The PR is almost ready, pending a test on a real player and the server PRs it depends on."
  },
- "request_id": "frontend-3669-issue-7906666495",
- "seconds": 48.10652340499999,
- "credits": 31.5085
+ "request_id": "frontend-3669-refresh-126f69a80676-2612211156",
+ "seconds": 33.641560975000004,
+ "credits": 27.26582
 }
