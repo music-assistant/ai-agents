@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "16ee26e273b56d605fb223da8079f7ae1fbb0250",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new pacer parameters default to the old behavior: the one existing caller, the live-source pacer, passes none of them. With start_time left as now, the new `expected_elapsed > 0` guard only skips sleeps the old code also skipped.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5651
+  },
+  {
+   "fact": "The handover attempt is skipped after a group change, so the group-change caller keeps its restart path unchanged.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 310
+  },
+  {
+   "fact": "hand_over_dsp returns False when no stream registered a handler. Providers that build their own stream from get_player_output_plan (AirPlay, Sendspin, Snapcast, universal group) register none, so they still restart as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1129
+  },
+  {
+   "fact": "dsp_param_count is taken right after the DSP filters are added, before any other filter, so splitting filter_params at it leaves the non-DSP filters to the final process unchanged.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1500
+  },
+  {
+   "fact": "The early item_delivery call in _plan_item_stream passes no requested_format, so it records no delivery choice for the session. The routes still decide the delivery later.",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 118
+  },
+  {
+   "fact": "PLAYER_DSP_CONFIG_UPDATED has no subscriber in the server, so publishing it before the change is applied affects only clients, which now get it sooner.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 322
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The live DSP stage and FilterHandover leave every caller of the shared code working as before, streams that can't follow a change still restart, the README matches the code, and no schema bump is needed.",
+ "request_id": "server-8352-push-16ee26e273b5",
+ "seconds": 251.46890419800002,
+ "credits": 164.42216
+}
