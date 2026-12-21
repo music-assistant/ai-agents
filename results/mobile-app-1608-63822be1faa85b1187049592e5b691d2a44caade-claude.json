@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "63822be1faa85b1187049592e5b691d2a44caade",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 585,
+   "explanation": "The function is still named `wheelSeek`, but it now covers every media-button source (earbuds, headsets), not only the steering wheel.",
+   "fix": "Rename it to something like `mediaKeySeek`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`wheelSeek` is private and its only caller is `onMediaButtonEvent`, so dropping the `autoHostActive` gate only affects hardware media-key events.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 532
+  },
+  {
+   "fact": "The notification's Next and Previous go through `transportControls.skipToNext()`/`skipToPrevious()`, not key events, so they still change the item for long-form content.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MainMediaPlaybackService.kt",
+   "line": 205
+  },
+  {
+   "fact": "Outside the car, `currentPlayer()` resolves to the canonical now-playing player, the same target every other session control uses, so the seek goes to the player the session presents.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 316
+  }
+ ],
+ "unread": [],
+ "summary": "A small change that lets the media-button skip keys seek within long-form content outside the car too. The on-screen controls are unaffected; the only point is the now-misleading function name.",
+ "request_id": "mobile-app-1608-push-63822be1faa8",
+ "seconds": 51.64382352300001,
+ "credits": 26.69644
+}
