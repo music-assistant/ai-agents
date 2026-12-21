@@ -10,19 +10,19 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This is on purpose. While a keyboard user has a lyric focused, the timer stays off so the focused line isn't scrolled away under them. When focus leaves the lines the timer starts, and 'Back to current lyric' is always there.",
+    "reason": "This is on purpose. browse() stops the timer while a lyric has keyboard focus and onLineBlur restarts it, so the view doesn't scroll away from the line the user is on.",
     "file": "src/composables/lyrics/useLyricsScroll.ts",
-    "line": 41
+    "line": 45
    },
    {
     "ids": [
      "A2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The track-change watcher calls resetScroll(), which doesn't clear focusedLine. It only stays set when a focused button is removed without a blur event. That needs keyboard focus on a lyric when the track changes, and 'Back to current lyric' still recovers. It's a narrow edge case.",
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The viewport is keyed by item_id, so a track change removes the focused button, and browsers don't reliably fire blur when that happens. resetScroll() never clears focusedLine. Afterwards browse() calls stop() instead of start(), so auto-return stops working, and tabStop can point at a line that doesn't exist.",
     "file": "src/composables/lyrics/useLyricsScroll.ts",
-    "line": 66
+    "line": 67
    },
    {
     "ids": [
@@ -30,9 +30,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A successful seek shows itself: the lyrics and the timeline jump. The existing seek controls show no toast either (PlayerTimeline.vue:686, PlayerBrowserMediaControls.vue:143). A success toast on every lyric tap would just be noise. Failures are reported.",
+    "reason": "The success feedback for a seek is the playback jump and the highlighted lyric. No other seek in the app shows a success toast, and the failure path does show an error toast.",
     "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
-    "line": 825
+    "line": 829
    },
    {
     "ids": [
@@ -41,7 +41,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The PR changes the UI, and the description still has no before/after screenshots or video and no phone-width check. The earlier review already raised this, and it is still open.",
+    "reason": "This changes the UI, and the description still has no before and after screenshots or video. This was already requested in earlier reviews and is still open.",
     "file": "src/components/LyricsViewer.vue",
     "line": null
    },
@@ -51,7 +51,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": ".lyrics-fade is plain scoped CSS that an arbitrary [mask-image:...] utility could express. It's a small style point.",
+    "reason": "The mask gradient in .lyrics-fade could be written as an arbitrary Tailwind utility, but it is complex, so this is minor.",
     "file": "src/components/LyricsViewer.vue",
     "line": 575
    }
@@ -59,19 +59,23 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Make the lyric lines a roving tabindex so keyboard users don't have to tab through every line to reach the playback controls.",
+    "point": "Make only one lyric line a tab stop and move between lines with the arrow keys (roving tabindex).",
     "raised_by": [
+     "pullreview-6339153069",
      "review-4919867284"
     ],
     "settled_by": [
+     "review-4927188638",
      "review-4927235632"
     ],
     "status": "addressed"
    },
    {
-    "point": "Add before/after screenshots or a short video, including one at phone width.",
+    "point": "Add before and after screenshots or a short video, including one at phone width.",
     "raised_by": [
-     "pullreview-6339153069"
+     "pullreview-6339153069",
+     "pullreview-6441479969",
+     "issue-7914364446"
     ],
     "settled_by": [],
     "status": "open"
@@ -83,8 +87,15 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @pierosavi! The code looks good, and the earlier keyboard navigation issue is fixed: Tab now stops on just one lyric line, and the arrow keys move between lines. There's one item left from the earlier review.\n\n**Requested changes**\n\n1. [PROBLEM] The PR description still doesn't show how the lyrics look before and after the change. Please add before-and-after screenshots or a short video, including a view at phone width (around 390px), as required by the [frontend standards](https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [],
+  "review": "Thanks @pierosavi! The code is solid overall, with one keyboard focus issue left to fix.\n\n**Requested changes**\n\n1. [PROBLEM] If the track changes while a lyric has keyboard focus, the lyrics can stop returning to the current line automatically (see the comment on `useLyricsScroll.ts`).\n\nThe earlier request for before-and-after screenshots or a short video in the PR description is still open. Please include a view at phone width.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/composables/lyrics/useLyricsScroll.ts",
+    "line": 67,
+    "body": "[PROBLEM] When the track changes while a lyric has keyboard focus, the browser can remove that line without telling the viewer it lost focus. After that, scrolling no longer returns to the current lyric automatically, and Tab can point to a line that doesn't exist in the new song. Clear the saved focus when resetting the scroll position for new lyrics.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -97,9 +108,9 @@
     "draft": null
    }
   },
-  "summary": "The code looks good: the earlier keyboard-navigation point is fixed, and the remaining findings were rejected or are minor. The before/after screenshots requested earlier are still missing from the description."
+  "summary": "There is one confirmed problem: a stale focused line after a track change stops auto-return. The earlier screenshot request is still open."
  },
- "request_id": "frontend-3643-push-0f1c3e4fb871",
- "seconds": 67.77803197399999,
- "credits": 35.26596
+ "request_id": "frontend-3643-refresh-0f1c3e4fb871-2612211359",
+ "seconds": 115.31912137499998,
+ "credits": 46.04682
 }
