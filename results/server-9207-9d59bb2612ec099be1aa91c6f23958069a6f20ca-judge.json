@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The broad catch copies the one the file already uses for gone folders in `_album_folders` and release settling. It only skips an optional re-read of other files. Before this change, any such error failed the whole sync, so a permission or storage error now loses less than it did. A debug log would help, but this isn't a real problem in normal use.",
+    "reason": "The helper catches the same errors this file already catches for a folder that may be gone (release settling, album folder scan). Before this change any such error made the whole sync fail, so a skipped reread of a folder that can't be read is no worse in normal use.",
     "file": "music_assistant/providers/filesystem_local/missing_tags.py",
     "line": 1011
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`read_file_names` runs in a thread before the missing-folder check, so that work is wasted when the folder is gone. The result is still correct, so this is only a small efficiency and style point.",
+    "reason": "In _names_changed, read_file_names runs in a thread before the check for a gone folder. _folder_album_changed checks first. The cost is small: a parse of the file names only.",
     "file": "music_assistant/providers/filesystem_local/missing_tags.py",
     "line": 686
    }
@@ -33,7 +33,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This looks good. The fix is focused, and the tests cover the sync failure after moving a folder. A maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! This looks good. The fix is consistent with how the rest of the missing-tags code handles removed folders, and both tests cover syncing after a folder moves. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -47,9 +47,9 @@
     "draft": null
    }
   },
-  "summary": "The fix for a Local files sync failing after a folder is moved or renamed is sound and covered by tests. Only minor points remain, and nothing blocks it."
+  "summary": "A focused bugfix for Local files sync after a folder is moved or renamed, with tests. Only minor points, nothing to change."
  },
- "request_id": "server-9207-issue-7904227837",
- "seconds": 24.433492849999993,
- "credits": 24.14332
+ "request_id": "server-9207-issue-7907689884",
+ "seconds": 26.402979142999996,
+ "credits": 23.98306
 }
