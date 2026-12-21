@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b2b3a7b700a637fe15ca5d8ebb11856a9970ce49",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new pacer parameters all default to the old behavior: `pace=1.0`, `start_time=None` (now) and `catchup=None`. The new `expected_elapsed > 0` guard only skips sleeps that were negative and so did nothing before. The other caller passes neither new argument, so the live-source input pacing keeps its old behavior.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5651
+  },
+  {
+   "fact": "`on_player_dsp_change` only tries the handover when `after_group_change` is false. It falls through to the existing settle and restart logic when `hand_over_dsp` returns False, so group-change callers and streams without the live stage keep the old restart behavior.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 158
+  },
+  {
+   "fact": "`dsp_param_count` is taken right after the DSP filters are added and before any channel, crossover or other filter. So the slice `filter_params[:dsp_param_count]` holds only the player's DSP chain, and the rest stays in the final process.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1500
+  },
+  {
+   "fact": "`PLAYER_DSP_CONFIG_UPDATED` is now published before the change is applied instead of after. It carries the same config and object id, and nothing in the server subscribes to it in a way that depends on the restart having happened first.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 322
+  }
+ ],
+ "unread": [],
+ "summary": "I read all of the diff, including the full FilterHandover helper and the streams wiring. I found no new problems. The design falls back to a restart wherever a stream can't follow a DSP change, and no schema bump is needed.",
+ "request_id": "server-8352-push-b2b3a7b700a6",
+ "seconds": 78.00947595600007,
+ "credits": 78.53386
+}
