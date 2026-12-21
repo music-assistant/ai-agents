@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2a804b1bb744d07da6ac00c7f921d7e49afab9a7",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only inputs that start with a URL scheme get the narrower ffmpeg protocol whitelist. Local descriptor inputs are `/proc/self/fd/N` or `/dev/fd/N` paths with no scheme, so they keep `file`, `pipe` and `fd`.",
+   "file": "music_assistant/helpers/process.py",
+   "line": 64
+  },
+  {
+   "fact": "The multi-part stream passes a plain temp-file path as the concat demuxer input. That path has no scheme, so it keeps the full local whitelist. The removed `concat` protocol was only used as a `concat:` URL, which nothing in the code builds.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1219
+  },
+  {
+   "fact": "Smart fades opens its `pipe:<fd>` input with its own ffmpeg args and never goes through `_input_read_args`, so the URL whitelist without `pipe` doesn't reach it.",
+   "file": "music_assistant/controllers/streams/smart_fades/fades.py",
+   "line": 266
+  },
+  {
+   "fact": "The new radio stream check reuses the builtin provider's schemes (http, https, rtsp, rtmp), so a station that played before still passes. The old ffmpeg whitelist already left out rtsp and rtmp, so the new one drops nothing they relied on.",
+   "file": "music_assistant/helpers/uri.py",
+   "line": 21
+  },
+  {
+   "fact": "The `on_session_leader_lost` hook that the AirPlay bridge's hand-over calls already exists on stable, with a default that returns False. The ad-hoc path falls back to the existing `_handle_set_members`.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1793
+  },
+  {
+   "fact": "The fanart.tv client and the proxy route move to the `client-key` header together, so a lookup with a personal key still stays direct and isn't proxied.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 81
+  }
+ ],
+ "unread": [],
+ "summary": "This backport of 15 commits to stable has no issues. The ffmpeg and radio URL restrictions leave local file, descriptor and concat inputs working, and no schema number changes.",
+ "request_id": "server-9169-push-2a804b1bb744",
+ "seconds": 131.883236279,
+ "credits": 128.88758
+}
