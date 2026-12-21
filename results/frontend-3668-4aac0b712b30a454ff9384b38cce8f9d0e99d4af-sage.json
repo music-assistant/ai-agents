@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4aac0b712b30a454ff9384b38cce8f9d0e99d4af",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/translations/en.json",
+   "line": 337,
+   "explanation": "`settings.dsp.reset_confirm` now has a different meaning (the filters are replaced with the defaults instead of removed), but the key stays the same. nl, de, fr and the other locales will keep telling users that every filter is removed until Lokalise catches up.",
+   "principle": "When a string's meaning changes, give it a new translation key so other locales do not keep showing stale, now-wrong wording.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/3265#discussion_r4634034860"
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 725,
+   "explanation": "The reset copies the server's default config into the frontend, including the Gain filter and the `-2.0` limiter ceiling, which is already a literal at line 556. If the server's defaults change, this reset will no longer match them.",
+   "principle": "No magic numbers or strings, and logic every client needs belongs in the server, not in a frontend copy.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4124730842"
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 169,
+   "explanation": "The UI no longer shows or edits `input_gain`/`output_gain`, but `MIN_SERVER_SCHEMA_VERSION` stays the same. A previous stable server that has not moved these values into Gain filters still applies them, and users then have no way to see or change them. This depends on the stacked follow-up PR landing at the same time.",
+   "principle": "Raise `MIN_SERVER_SCHEMA_VERSION` when the previous stable server would break, rather than leaving the frontend inconsistent with it.",
+   "citation_url": "https://music-assistant.github.io/pr-triage/frontend-never-gates-on-schema-version.md"
+  }
+ ],
+ "request_id": "frontend-3668-push-4aac0b712b30",
+ "seconds": 113.00139321,
+ "credits": 68.0656
+}
