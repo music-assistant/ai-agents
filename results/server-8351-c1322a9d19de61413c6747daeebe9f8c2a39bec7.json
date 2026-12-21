@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c1322a9d19de61413c6747daeebe9f8c2a39bec7",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 323,
+   "explanation": "The retry budget starts at the follow-up rather than at the original restart. A save 29 seconds after a restart can therefore keep retrying until 59 seconds and interrupt unrelated playback started after the documented 30-second timeout; use an absolute deadline based on the restart timestamp."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 397,
+   "explanation": "Comparing two boolean stop flags cannot detect a new stop when `stop_called` was already true before the restart was scheduled. In the explicitly supported case where playback resumed without going idle, another stop while waiting for the lock can still be undone by `cmd_play`; track a stop generation or timestamp instead."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 162,
+   "explanation": "The unconditional three-second settling branch schedules a follow-up even when a stop or pause has already halted the queue. Check the halt flag before either settling condition so that saves on deliberately halted queues wait for nothing, as specified."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/players/test_dsp_group_change.py",
+   "line": 34,
+   "explanation": "`player_id_for` is assigned the same mock twice in this fixture; remove the duplicate assignment."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 311,
+   "explanation": "The new private `_dsp_change_after_restart` method has a multiline docstring with a parameter list; use a single-line description following the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 383,
+   "explanation": "The new private `_restart_player_after_dsp_change` method has a multiline docstring with a parameter list; keep the docstring to one line and explain the stop snapshot beside the check if needed."
+  }
+ ],
+ "request_id": "server-8351-push-c1322a9d19de",
+ "seconds": 29.972286463000046,
+ "credits": 39.12668
+}
