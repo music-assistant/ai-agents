@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "416e118205d0a91192d9181fc476995c8b0d9234",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 225,
+   "explanation": "The `init` block no longer runs `carConnection.connected.collect { recomputeAutoHost() }`, and nothing else calls `recomputeAutoHost()` when the car connects. As a result, `CarConnectionMonitor` can no longer turn on car isolation or blocking by itself, so an Android Auto projection with no bound host stays on the all-players phone session. The PR replaces this collector when it should have added the refresh as a separate one.",
+   "principle": "Fix a problem at its root cause without breaking existing behaviour (here, the car-connection signal that `_autoHostActive` documents).",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 236,
+   "explanation": "`writePlaybackToSession` and `sessionActions` do not read the active surface, so the claim that the layout comes from the surface is wrong. On a surface change, `refreshPlaybackState` republishes the cached `lastData` from the previous source, which can briefly show the remote player in the car. `flatMapLatest` in `sourcePlayerData` already re-emits on that toggle. The method is also not `@Synchronized`, unlike the other writers.",
+   "principle": "Prefer the simplest solution that works and avoid redundant or overly complex mechanisms.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 608,
+   "explanation": "Dropping the `autoHostActive` gate makes every headset or Bluetooth next/previous key seek within podcasts and audiobooks on the phone, and they no longer change the item. The title and description don't mention this user-facing change, the notification-layout change doesn't need it, and no test covers it.",
+   "principle": "Keep pull requests small and single-purpose, and move unrelated behaviour changes into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 98,
+   "explanation": "The added sentence describes a behaviour that the unchanged `sessionTransportActions` code does not implement. It reads as a rationale for a change, not as documentation of the function. The new private `refreshPlaybackState` also has a multi-line docstring about internals.",
+   "principle": "Docstrings should tell the caller what the code does and describe current behaviour, not internals or change history.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "mobile-app-1610-push-416e118205d0",
+ "seconds": 67.06492410799999,
+ "credits": 42.27516
+}
