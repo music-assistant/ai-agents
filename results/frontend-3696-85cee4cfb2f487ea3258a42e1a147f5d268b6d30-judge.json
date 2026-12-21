@@ -6,30 +6,30 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "resolvePlayerQueue only returns undefined when the leader has no active source and its own queue is inactive. Then it isn't playing any queue, so there is nothing to hand on, and followPlaybackTransfer would have no current item to follow anyway. Picking the first member that stays is the intended fallback, the same as the power-off path already does.",
-    "file": "src/plugins/api/helpers.ts",
-    "line": 300
+    "reason": "resolvePlayerQueue only returns undefined for a player with no active source when its queue is inactive. The queue only goes inactive when an outside source has taken the player over; a stopped queue stays active and idle. In that case there is no Music Assistant queue to hand over, so selecting the first member that stays is correct.",
+    "file": "src/plugins/api/interfaces.ts",
+    "line": 1632
    }
   ],
   "spec": [
    {
     "requirement": "Server: a move swaps the queues",
     "status": "not-applicable",
-    "evidence": "Server-side item, covered by the server PR; this PR is the frontend part."
+    "evidence": "Server work, done in the linked server PR; this PR only covers the frontend item."
    },
    {
     "requirement": "Server: the queue of a group goes to its new leader the same way",
     "status": "not-applicable",
-    "evidence": "Server-side item, covered by the server PR."
+    "evidence": "Server work, done in the linked server PR."
    },
    {
     "requirement": "Server: Sonos groups that are changed in the Sonos app",
     "status": "not-applicable",
-    "evidence": "Server-side item, covered by the server PR."
+    "evidence": "Server work, outside this frontend PR."
    },
    {
     "requirement": "Frontend: the selection follows a stopped queue to its new leader",
@@ -37,9 +37,9 @@
     "evidence": "src/helpers/player_group_playback.ts:36; tests/helpers/player_group_playback.test.ts 'follows a stopped queue that the server hands to %s'"
    },
    {
-    "requirement": "Powering a leader off keeps its behaviour (only follows playing or paused music)",
+    "requirement": "A move looks the same as today",
     "status": "met",
-    "evidence": "src/helpers/player_group_playback.ts:18"
+    "evidence": "src/helpers/player_group_playback.ts:18 (togglePlayerPower keeps the IDLE check by default)"
    }
   ],
   "human_points": [],
@@ -49,7 +49,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover both following a stopped queue to its new leader and preserving the existing behaviour when the leader is powered off.\n\nNo changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover the selection following a stopped queue to its new leader and confirm that powering off the leader still works as before.\n\nNo changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,13 +59,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the frontend item of backlog#673: the selection follows a stopped queue to its new leader when the leader is unticked in the member list.",
+    "covers": "Covers the frontend item of backlog#673: the selection follows a stopped queue to its new leader. The server items are in the linked server PR.",
     "draft": null
    }
   },
-  "summary": "Clean frontend change that meets the frontend item of backlog#673. The one finding is rejected and no changes are requested."
+  "summary": "Clean frontend change that meets its backlog item. The one finding was rejected because a stopped queue stays active, so it still resolves."
  },
- "request_id": "frontend-3696-refresh-85cee4cfb2f4-2612210948",
- "seconds": 27.892762020000006,
- "credits": 20.66216
+ "request_id": "frontend-3696-refresh-85cee4cfb2f4-2612210954",
+ "seconds": 29.43820720100001,
+ "credits": 21.57328
 }
