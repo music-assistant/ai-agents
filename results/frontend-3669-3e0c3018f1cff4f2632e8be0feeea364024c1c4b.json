@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3e0c3018f1cff4f2632e8be0feeea364024c1c4b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/useDSPApplying.ts",
+   "line": 39,
+   "explanation": "Every PLAYER_DSP_APPLIED event replaces the current timer, even if it belongs to an earlier save. With saves every 500 ms, an older event arriving after a newer change can clear Applying before the newest setting is audible; the event needs a way to correlate it with the configuration being applied."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useDSPApplying.ts",
+   "line": 51,
+   "explanation": "If a successful change is still waiting to become audible and a subsequent save fails, reset() clears the earlier change's pending indication too. Preserve the outstanding successful change's deadline when the newer request fails."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 991,
+   "explanation": "The new catch assumes every failure has already been surfaced, but the API rejects transport failures such as ConnectionLostError without showing a toast. A connection drop during a slider save can therefore leave the edited value displayed and clear Applying without telling the user that the change was not saved."
+  }
+ ],
+ "request_id": "frontend-3669-push-3e0c3018f1cf",
+ "seconds": 27.280626541000004,
+ "credits": 137.97476
+}
