@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f3fd6761bdc317f784da08c0efd3b0230ed847f9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 955,
+   "explanation": "Airings whose clip has left the queue are kept only in `aired_sections`, which drops them after `GUARD_WINDOW_SECONDS` (3600). So `min_gap_minutes` cannot hold past an hour for them: a 120-minute News break that aired 70 minutes ago, before the queue was replaced, is already forgotten and airs again at the next song gap.",
+   "fix": "Keep airings in `aired_sections` and in `_restore_dj_history` (line 855) for at least the largest `min_gap_minutes` of the host, or for a fixed longer bound such as 24 hours. Add a queue DJ test for a gap above 60 minutes."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ai_radio/queue_dj.py",
+   "line": 45,
+   "explanation": "The comment still describes `GUARD_WINDOW_SECONDS` as the window of the per hour guard. It now also limits the new minutes-gap guard.",
+   "fix": "Update the comment together with the window."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every changed file is under `music_assistant/providers/ai_radio/` or `tests/`, so no shared code changes. `max_per_60min` is still read and applied, so hosts already saved keep their behavior.",
+   "file": "music_assistant/providers/ai_radio/runtime.py",
+   "line": 405
+  },
+  {
+   "fact": "No `*SCHEMA_VERSION` constant changes and there is no migration step; both DB schema numbers are the same on base and merged.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "The new guard and the preset change are correct, and untouched preset copies get it through the existing refresh. But the one-hour airing window in queue_dj.py still caps the guard for breaks whose clip left the queue, so gaps above 60 minutes are not fully enforced.",
+ "request_id": "server-9211-issue-7905674200",
+ "seconds": 67.425929685,
+ "credits": 33.61424
+}
