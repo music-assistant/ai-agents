@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "44d4255319faf26c38bc0c856b493057fe1d8e48",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 332,
+   "explanation": "When level_check_db is enabled, the last marker precedes the final quieter sweep. A recording cut during that sweep passes this length check, and the missing audio is zero-padded and analyzed as a real response instead of requesting another recording."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 1023,
+   "explanation": "A mono schedule with two repeats has three markers, so sched[1] and sched[-2] are identical. If timing jitter exceeds the residual threshold, the hinge search receives an empty grid and raises AssertionError instead of returning a measurement issue."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 961,
+   "explanation": "If the first sweep is missing or corrupted but its markers survive, direct_center can select a peak near sample zero. The negative slice start then produces an empty or undersized template, causing a broadcasting or correlation exception instead of a recording issue."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 572,
+   "explanation": "When impulse masking leaves just one clean repeat at a frequency, its deviation from its own mean is zero, so the variance calculation treats that frequency as noise-free. This inflates confidence precisely where there are too few observations to estimate SNR; treat those bins as unmeasured or use an independent noise estimate."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/warp.py",
+   "line": 73,
+   "explanation": "At 44.1 kHz, hop is 1102 samples but the phase is sampled every (1102 // 8) * 8 = 1096 samples. The phase therefore drifts away from the timestamps and noise measurements used to fit playback steering; sample the unwrapped phase at the actual hop indices."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/stimulus.py",
+   "line": 73,
+   "explanation": "The configurable sweep endpoint fails at or below 19 kHz: n_out becomes zero or negative, and the fade array cannot broadcast against x[-n_out:]. Derive the fade start from the requested endpoint or explicitly validate the supported frequency range."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 1164,
+   "explanation": "The private _repair_drops docstring describes the fitting and placement algorithm in detail. Keep the private docstring to one line and move implementation details alongside the relevant code."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 767,
+   "explanation": "The private _ratio_parts docstring includes a parameter list and implementation details, contrary to the project's private-helper docstring convention. Reduce it to a one-line description."
+  }
+ ],
+ "request_id": "server-8357-issue-7911207581",
+ "seconds": 36.858058685,
+ "credits": 82.17132
+}
