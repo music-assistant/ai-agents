@@ -1,0 +1,152 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "08a2c6a7a738939bf1a1579f01451f94d44c920d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "For an edit session, session.delete_folder() does the same rmtree on session_dir, and remove_previews has already cleared _preview_stages, so the special cases are redundant.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 844
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The skip warnings name CORRECTION_FILENAME even when the checked file is correction_<N>.wav, so the log points at the wrong file.",
+    "file": "music_assistant/controllers/room_correction/profiles.py",
+    "line": 300
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "_open_room never selects OFF, so a profile saved as `off` opens with the default selection and its auto-preview plays a correction. Profiles saved as `off` are rare and only the preview is affected, nothing stored.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 548
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "edit() publishes the RESULT state through _show_result and awaits the preview before _add_session runs. The client that opened the edit waits for the command's reply, so only another client acting on the event in that short window could get unknown_session.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 318
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The profile and room are read before the player lock, and _replace_results waits for a running save through session.lock, so the edit could open stale settings. This needs an edit request while a save of the same profile is still running, which is unlikely in normal use.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 284
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The channels come from room.json, which the server wrote from a measurement with one of the two layouts. Invalid layouts would need a hand-edited file.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 1082
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The README never mentions the unsaved_result refusal. Its Result section says an idle close leaves a result alone, but an edit session (unsaved is False) is closed by the idle timer and its changes are lost. Repository standards call an incomplete README a problem.",
+    "file": "music_assistant/controllers/room_correction/README.md",
+    "line": 392
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private _replace_results docstring runs over several lines.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 854
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private _open_room docstring has a parameter list.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 527
+   },
+   {
+    "ids": [
+     "C8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private _correction_filename docstring has a parameter list.",
+    "file": "music_assistant/controllers/room_correction/profiles.py",
+    "line": 342
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The room correction README still calls the taps correction.wav.",
+    "raised_by": [
+     "issue-7801580570"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The code looks good. There's one gap left in the documentation.\n\n**Requested changes**\n\n1. [PROBLEM] The room correction README doesn't explain when an edit is blocked or when unsaved changes are lost (see the comment on `README.md`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/room_correction/README.md",
+    "line": 392,
+    "body": "[PROBLEM] Please document that opening a profile for editing returns `unsaved_result` until the user saves or discards the player's pending measurement result. The Result section also says that idle sessions keep their results, but that only applies to measurements. Clarify that an edit session closes after 30 minutes without a command and loses any unsaved changes.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One documentation problem in the room correction README; the other findings are minor or rejected."
+ },
+ "request_id": "server-8362-issue-7911212030",
+ "seconds": 109.79923781500003,
+ "credits": 63.1709
+}
