@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "44d4255319faf26c38bc0c856b493057fe1d8e48",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 1164,
+   "explanation": "Several private helpers have long docstrings that describe how they work, and some list their parameters (`_repair_drops`, `_locate_drop`, `_detect_impulses`, `_swept_during`, `_direct_lags`, and `_stitched_trace` and `_ratio_parts` in checks.py). The guidelines ask for one-line docstrings on private methods.",
+   "fix": "Cut each to one line and move the explanation of the method into inline comments where it is needed."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 169,
+   "explanation": "The docstrings of `level_step_check`, `compensate_pilots` and `fdw_spectrum` explain how they work inside (noise ranges, expanders, gates, window shapes) instead of what a caller needs, which repo-standards asks docstrings not to do.",
+   "fix": "Keep what each takes and returns, and move the rest to inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the new tests import the new `helpers/room_correction` package, so no existing code changes behavior.",
+   "file": "tests/helpers/room_correction/test_analysis.py",
+   "line": 11
+  },
+  {
+   "fact": "The only shared change is making `scipy` a direct, pinned dependency. librosa, already pinned, requires scipy, so it is already installed.",
+   "file": "pyproject.toml",
+   "line": 50
+  }
+ ],
+ "unread": [],
+ "summary": "New, self-contained analysis code. It is tested, no existing code calls it, and both earlier maintainer points are fixed: pilot frequencies now avoid room-mode peaks, and the window kernels are cached. Only docstring-style points remain; the calling PR must run `analyze_spot`, about 26 seconds of CPU work, in a thread.",
+ "request_id": "server-8357-issue-7911207581",
+ "seconds": 181.916048849,
+ "credits": 116.6231
+}
