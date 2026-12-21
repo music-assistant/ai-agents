@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Real but rare. Index 0 is selected with an empty list only on desktop, and the page goes blank only if the layout then switches to mobile. The back gesture sets the selection to null and shows the filter list again. The server's default config has two filters, and removing the last filter already clears the selection.",
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "defaultStage() returns 0 on desktop and the mobileLayout watcher only fixes the selection when leaving mobile. With no filters, switching to mobile hides the pipeline (selectedStage !== null) and the panel (dsp.filters[0] undefined), so no Add Filter button shows. A maintainer has already raised this on the PR.",
     "file": "src/views/settings/EditPlayerDsp.vue",
     "line": 502
    },
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Under the rule frontend-never-gates-on-schema-version, the review doesn't ask for schema_version gating in the frontend. The PR description also says the stacked PR raises the minimum.",
+    "reason": "Rule frontend-never-gates-on-schema-version: the frontend ships with the server and never gates on schema version.",
     "file": "src/plugins/api/index.ts",
     "line": 129
    },
@@ -30,20 +30,29 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The reset repeats the Gain and Safety Limiter defaults (ceiling -2.0) that addFilter also hardcodes. It's a small duplication with no effect on behaviour.",
+    "reason": "The reset repeats the default filter literals and the -2.0 ceiling that addFilter also uses. A shared constant would be tidier but is optional.",
     "file": "src/views/settings/EditPlayerDsp.vue",
     "line": 727
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "After all filters are removed, a reload on desktop followed by a switch to the mobile layout makes the filter list and the Add Filter button disappear.",
+    "raised_by": [
+     "issue-7912177761"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The DSP settings are easier to follow with gain in the filter list, and resetting them now gives users a sensible starting point. This looks good, and a maintainer will take it from here.",
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! The changes look sound apart from the mobile layout bug already reported here. If you remove all filters, reload on desktop and then switch to the mobile layout, the filter list and Add Filter button disappear. That still needs fixing before merge.\n\n**Requested changes**\n\nNo new requests. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -57,9 +66,9 @@
     "draft": null
    }
   },
-  "summary": "Only minor points remain and one finding was rejected under a team rule; no requested changes."
+  "summary": "No new requested changes. The bug a maintainer reported (no Add Filter button with an empty filter list after switching to the mobile layout) is confirmed in the code and still open."
  },
- "request_id": "frontend-3668-refresh-9d9ebd3cdcfe-2612211156",
- "seconds": 43.894398939,
- "credits": 32.12324
+ "request_id": "frontend-3668-refresh-9d9ebd3cdcfe-2612211236",
+ "seconds": 42.513161951000015,
+ "credits": 32.87572
 }
