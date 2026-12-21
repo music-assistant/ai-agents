@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1a4d49c1b9e554446da37365be1317c929ed081a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "FilterHandover.write now raises AudioError before it keeps any input once the active process stops taking input. Before, it raised the same AudioError a little later, after storing the chunk. The only other caller, _live_dsp_stream in the streams controller, gets the same exception type it already got, so its behavior does not change.",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 117
+  },
+  {
+   "fact": "readexactly is a new method and changes no existing one. The Sendspin _BufferedFfmpegProcessor needs it so FilterHandover can stand in for FFMpeg in read_duration_us.",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 176
+  },
+  {
+   "fact": "Before this PR, Sendspin registered no live DSP handler, so hand_over_dsp found nothing to switch and asked for a restart. The new handler returns None when no member plays the config and False while the session uses the long buffer. That leaves other streams unaffected and keeps the restart for long-buffer sessions.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1121
+  }
+ ],
+ "unread": [],
+ "summary": "Nothing new to raise. The shared FilterHandover change is safe for its only other caller, schema numbers are unaffected, and every earlier point is resolved in the conversation. A test on a real Sendspin device is still needed.",
+ "request_id": "server-8353-push-1a4d49c1b9e5",
+ "seconds": 47.060053835999994,
+ "credits": 50.2697
+}
