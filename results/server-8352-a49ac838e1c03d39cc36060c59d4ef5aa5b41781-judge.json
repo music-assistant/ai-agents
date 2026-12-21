@@ -1,0 +1,104 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a49ac838e1c03d39cc36060c59d4ef5aa5b41781",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The passthrough branch skips the stage only for a float stereo live source sent to a player that takes the same 32-bit PCM, with no active filters. That case is narrow, and the next save then restarts playback once, as before this PR, rather than breaking anything.",
+    "file": "music_assistant/controllers/streams/live_sources.py",
+    "line": 489
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A handover that fails right away makes hand_over_dsp return False, and on_player_dsp_change then restarts playback with the new plan. The snapshot can only go stale when a change saved while nothing reads (a paused player) later fails to land in _try_hand_over. That needs a chain that cannot catch up, which is rare.",
+    "file": "music_assistant/helpers/filter_handover.py",
+    "line": 356
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The replacement without input only happens in the short window between start() and the first write. The server builds the filter graph and drops convolution filters whose impulse response is missing. A broken graph would fail the same way under the old restart, so this is no realistic regression.",
+    "file": "music_assistant/helpers/filter_handover.py",
+    "line": 411
+   },
+   {
+    "ids": [
+     "A4",
+     "A5",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "New private helpers such as _note_stream_stage, _live_dsp_stream, _start_newest, _try_hand_over and _start_next have multi-line docstrings with parameter lists, against the one-line private-docstring style.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5778
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The hand_over docstring describes the internal ordering, the extra second to land and the behaviour before input, which belong in inline comments.",
+    "file": "music_assistant/helpers/filter_handover.py",
+    "line": 194
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Whether the streams README is right that a radio stream with the live DSP stage is paced by the encode rather than the server pacer.",
+    "raised_by": [
+     "issue-7801579880"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The streams README should mention that a single item gets 32-bit float while the player's DSP is live and the stream can get the stage.",
+    "raised_by": [
+     "pullreview-6409648276"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! We've finished reviewing the full PR. The way DSP changes take effect during playback looks good, with a safe fallback to restarting when a stream can't switch over.\n\nWe have no code changes to request, and a maintainer will take it from here. Before merge, this still needs a test on a real player that fetches its stream over HTTP.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "player that fetches its stream over HTTP",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No critical issues or problems were confirmed, and only minor docstring and edge-case points remain. The README pacing question is still open, and the PR still needs a real-hardware test."
+ },
+ "request_id": "server-8352-push-a49ac838e1c0",
+ "seconds": 120.83796645900009,
+ "credits": 58.33896
+}
