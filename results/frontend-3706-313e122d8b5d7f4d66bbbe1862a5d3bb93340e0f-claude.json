@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "313e122d8b5d7f4d66bbbe1862a5d3bb93340e0f",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`authenticateWithToken` no longer sets AUTHENTICATED. Its other callers in Login.vue are at lines 796, 855, 1077 and 2055. Each one emits `authenticated` to App.vue's `handleRemoteAuthenticated`, which now publishes AUTHENTICATED itself, so none of them needed the state set inside the api.",
+   "file": "src/views/Login.vue",
+   "line": 797
+  },
+  {
+   "fact": "AUTHENTICATED is now only set in `publishAuthenticated`, which sets `store.currentUser` first. So `completeInitialization(store.currentUser)` always gets the user that was just verified, never a stale one.",
+   "file": "src/App.vue",
+   "line": 696
+  },
+  {
+   "fact": "The mount-time path still calls `completeInitialization()` with no user, so a session that is already authenticated still asks the server for its user.",
+   "file": "src/App.vue",
+   "line": 663
+  },
+  {
+   "fact": "`authManager.setCurrentUser` only writes `store.currentUser`, so skipping it when a signed-in user is passed in loses nothing.",
+   "file": "src/plugins/auth.ts",
+   "line": 202
+  },
+  {
+   "fact": "SetupFlowDialog only reacts to a change into AUTHENTICATED. It still sees that change, now once the token and user are stored.",
+   "file": "src/components/SetupFlowDialog.vue",
+   "line": 676
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. The token and the verified user are now stored before AUTHENTICATED is published, and every caller of `authenticateWithToken` hands off to App.vue, which publishes that state now.",
+ "request_id": "frontend-3706-issue-7917346803",
+ "seconds": 112.22874205,
+ "credits": 49.46006
+}
