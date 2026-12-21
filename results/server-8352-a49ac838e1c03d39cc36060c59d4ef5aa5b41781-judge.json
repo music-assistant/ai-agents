@@ -6,43 +6,43 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This only happens with a float stereo live source sent to a player that takes that same float PCM, with no DSP filter active. There the PCM passthrough skips the live DSP stage. The next DSP save then falls back to the documented restart: no handler takes the change, so hand_over_dsp returns False. That is a missed seamless switch with a safe fallback, not broken playback.",
+    "reason": "The passthrough branch only runs when the player takes the source's exact PCM format and no filters apply. With a float source, the player would need to take 32-bit float PCM, which is rare. Even then, the next DSP save falls back to the documented one-time restart, and the restarted stream gets the live DSP stage because it now has filters.",
     "file": "music_assistant/controllers/streams/live_sources.py",
-    "line": 501
+    "line": 491
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "When hand_over raises, _follow_plan returns False and on_player_dsp_change restarts playback, which rebuilds the plan, so the published processing matches what plays. A mismatch is left only when nothing reads the output, the handover returns early, and the new chain later fails to catch up. That is rare and only affects the reported processing details.",
+    "reason": "When a handover fails, hand_over_dsp returns False and on_player_dsp_change restarts playback, which publishes the processing details again. A mismatch can only stay when the player is paused: the new chain is left to land at the next read, it has already produced audio, and it then fails to catch up after resume. That is unlikely in normal use.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 1588
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Before any input is written, the stream would have run the current plan's chain anyway. A graph that cannot run would fail the stream the same way without the stage, so this is not a regression. The hand_over docstring states this behaviour.",
+    "reason": "The replacement before the first input only happens in the short window between handover.start() and the first input. Nothing is playing yet, and both chains come from the same generator. An invalid chain would break the restarted stream in the same way, so this is not a realistic new failure.",
     "file": "music_assistant/helpers/filter_handover.py",
     "line": 378
    },
    {
     "ids": [
-     "B4",
-     "B5",
+     "A4",
+     "A5",
      "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "New private helpers (_note_stream_stage, _live_dsp_stream, _start_newest, _try_hand_over, _start_next) have multi-line docstrings with parameter lists. The team's guidelines ask for one-line private docstrings. Style only.",
+    "reason": "New private methods such as _note_stream_stage, _live_dsp_stream, _start_newest, _try_hand_over and _start_next have multi-line docstrings, some with parameter lists. This goes against the private-method docstring convention.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 5778
    },
@@ -52,7 +52,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The hand_over docstring explains internals: the land timeout, replacement order and the cases before input starts and after it ends. The repo's docstring standard says to put those in inline comments.",
+    "reason": "The hand_over docstring describes internals such as landing timing, replacement order and what happens before any input, instead of what a caller needs.",
     "file": "music_assistant/helpers/filter_handover.py",
     "line": 194
    }
@@ -60,25 +60,9 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The streams README says a radio stream with the live DSP stage is paced by the encode, but the reviewer thinks the server pacer does that.",
+    "point": "Whether the streams README is right that a radio stream with the live DSP stage is paced by the encode, rather than by the server pacer.",
     "raised_by": [
      "issue-7801579880"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "README line 188 should say that a single item also uses float PCM while the player's DSP is live.",
-    "raised_by": [
-     "pullreview-6409648276"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Test on a real player before merge, ideally one that fetches its stream over HTTP.",
-    "raised_by": [
-     "pullreview-6409648276"
     ],
     "settled_by": [],
     "status": "open"
@@ -90,7 +74,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The way DSP changes take effect during playback looks good, with a safe fallback to restarting when needed. We have no code changes to request, and a maintainer will take it from here.\n\nTwo things are still open:\n\n- You've explained how radio streams with live DSP are paced. We're waiting for the maintainer who raised the question about the streams README to follow up on your answer.\n- Before merge, this still needs a test on a real player that fetches its stream over HTTP.",
+  "review": "Thanks @maximmaxim345! We've reviewed the full PR at the latest commit. The way DSP changes take effect during playback looks good, with a safe fallback to restarting when a stream can't switch over.\n\nThe streams README now covers when live DSP uses 32-bit float audio. We have no code changes to request, and a maintainer will take it from here.\n\nTwo things are still open:\n\n- You've explained how radio streams with live DSP are paced. We're waiting for the maintainer who raised the question about the README to follow up.\n- Before merge, this needs a test on a real player that fetches its stream over HTTP to check how long it takes to hear a DSP change when the player has already buffered audio ahead.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -104,9 +88,9 @@
     "draft": null
    }
   },
-  "summary": "No code changes are requested: one finding is rejected and the rest are minor. A maintainer still needs to reply on the README pacing question, and the change needs a test on a real HTTP-fetching player."
+  "summary": "No confirmed critical or problem findings, and only minor docstring points remain. The README pacing question and a test on a real HTTP-fetching player are still open."
  },
- "request_id": "server-8352-issue-7911330628",
- "seconds": 71.191024253,
- "credits": 43.95548
+ "request_id": "server-8352-refresh-a49ac838e1c0-2612211212",
+ "seconds": 131.38522862999997,
+ "credits": 61.13202
 }
