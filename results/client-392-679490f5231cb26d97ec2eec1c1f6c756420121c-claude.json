@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "679490f5231cb26d97ec2eec1c1f6c756420121c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant_client/client.py",
+   "line": 470,
+   "explanation": "The DSP fetch now runs before `init_ready.set()`. Any error from it other than `InsufficientPermissions` stops the initial-state task, so `init_ready` is never set and callers waiting on it hang. One example is an older authenticated server that reports a missing permission with a different error code. Reading the code can't show whether any supported server sends such an error.",
+   "fix": "Catch and log `MusicAssistantError` in `Config.fetch_state`, leaving the DSP state unloaded, so it can't block client start-up."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant_client/config.py",
+   "line": 671,
+   "explanation": "Events are dropped until `_dsp_state_loaded` is True. A `PLAYER_DSP_CONFIG_UPDATED` or `DSP_PRESETS_UPDATED` that arrives while `fetch_state` is waiting on its requests is lost, and an older snapshot can then be stored. On servers before schema 135 the window is longer because the client sends one request per player.",
+   "fix": "Buffer DSP events received during the fetch and apply them after the snapshot is stored, or set a loading flag and let events override the snapshot entries."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`Config.__init__` now calls `client.subscribe`. This is safe because `MusicAssistantClient` sets `_subscribers` before it builds `Config`, and the only other places that construct `Config` are tests, which were updated to provide `subscribe`.",
+   "file": "music_assistant_client/client.py",
+   "line": 99
+  },
+  {
+   "fact": "The new `fetch_state` call in `start_listening` returns early on servers below schema 27 and when the user lacks the permission, so start-up is unchanged for those servers.",
+   "file": "music_assistant_client/config.py",
+   "line": 650
+  }
+ ],
+ "unread": [],
+ "summary": "The DSP cache and its gating look right. Two minor points: a failed DSP fetch can stop the client from finishing start-up, and DSP events that arrive during the initial fetch are lost.",
+ "request_id": "client-392-issue-7903700315",
+ "seconds": 76.43306410800001,
+ "credits": 35.81512
+}
