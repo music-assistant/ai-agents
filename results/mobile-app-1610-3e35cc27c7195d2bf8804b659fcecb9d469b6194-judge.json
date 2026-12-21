@@ -1,0 +1,101 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3e35cc27c7195d2bf8804b659fcecb9d469b6194",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "On the phone, long-form content now removes ACTION_SKIP_TO_NEXT/PREVIOUS from the action mask. MediaSessionCompat's default onMediaButtonEvent only calls onSkipToNext/onSkipToPrevious when those bits are set, and wheelSeek returns null unless autoHostActive is true. So Next/Previous on Bluetooth headsets, wired headsets and plain AVRCP car stereos do nothing for podcasts and audiobooks.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 105
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The surface is read from autoHostActive only when playback state is written. With a single local player, the data is identical across the host change and nowPlayingDataFlow's distinctUntilChanged drops it, so a paused long-form item keeps the wrong surface's layout. Binding a host doesn't republish (unbind does, through clearErrorState). The controls still work and the next state change fixes the layout, so this isn't critical.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 673
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The KDoc still says the phone card shows only the first two custom actions, which no longer matches the long-form layout.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+    "line": 34
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "NEXT_TRACK is added before PREVIOUS_TRACK, so with one player the secondary row shows Next to the left of Previous. This is cosmetic.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+    "line": 60
+   },
+   {
+    "ids": [
+     "B3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "STANDARD and SEEK_PRIMARY now have the same compactIndices, so that enum parameter no longer tells the layouts apart. This is a small simplification.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+    "line": 118
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @andykelk! The new layout makes sense, but two issues with playback controls need fixing before this is ready.\n\n**Requested changes**\n\n1. [CRITICAL] Next and Previous buttons on headsets and car stereos stop working for podcasts and audiobooks on the phone (see the comment on `SharedMediaSessionManager.kt:105`).\n2. [PROBLEM] Android Auto can show the phone\u2019s controls when it connects while playback is paused (see the comment on `SharedMediaSessionManager.kt:673`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 105,
+    "body": "[CRITICAL] Removing Next and Previous from the supported actions on lines 105\u2013110 means Android ignores those buttons on Bluetooth and wired headsets and on Bluetooth car stereos without Android Auto when listening to podcasts or audiobooks. Keep both actions enabled, or handle those button presses directly for podcasts and audiobooks.",
+    "suggestion": null
+   },
+   {
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 673,
+    "body": "[PROBLEM] With just the phone as a player and an audiobook paused, connecting Android Auto leaves the phone\u2019s controls in place until something else changes. That\u2019s because the layout only updates when the playback data changes. Refresh the playback controls whenever Android Auto connects or disconnects, even if the playback data stays the same.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone with Android Auto and a Bluetooth headset",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Makes skip back/forward the primary notification controls for podcasts and audiobooks on the phone (#1609); Android Auto and music layouts stay as they were.",
+    "draft": null
+   }
+  },
+  "summary": "One critical: long-form content breaks headset and AVRCP Next/Previous keys on the phone. One problem: the action set can go stale when Android Auto connects."
+ },
+ "request_id": "mobile-app-1610-push-3e35cc27c719",
+ "seconds": 64.88536406900005,
+ "credits": 45.63826
+}
