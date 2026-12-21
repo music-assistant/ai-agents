@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "674aeca6591b70c9870a9bb6767bb8240336fbb2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 121,
+   "explanation": "The union of per-channel outliers can exclude every usable spot, leaving empty arrays that fail during averaging instead of raising the documented ValueError. Check that `used` is nonempty before continuing."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/target.py",
+   "line": 428,
+   "explanation": "The taper remains positive for a third of an octave below the detected speaker roll-off, so a fully trusted response can still receive substantial boost where the speaker stops playing. Cap positive corrections at zero below the detected low limit rather than relying on the taper."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/peq.py",
+   "line": 196,
+   "explanation": "Taking the maximum with LOW_BOOST_DB raises the normal treble boost ceiling from 2 to 3 dB. Overlapping fitted bands can therefore exceed the advertised 2 dB limit without incurring any boost penalty; use the per-frequency limits from `corr.boost_db`."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/advice.py",
+   "line": 156,
+   "explanation": "`_fall_time` returns infinity for a non-decaying signal, which passes this comparison and can produce an infinite ringing ratio in the advice. Exclude non-finite decay times before accepting peaks so persistent background tones cannot produce invalid JSON values."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/advice.py",
+   "line": 95,
+   "explanation": "Ringing advice accepts a single measurement or two matching measurements despite the stated three-spot minimum for identifying ringing modes. Enforce the minimum before reporting a channel's ringing peaks and cover short sessions in the tests."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/fir.py",
+   "line": 316,
+   "explanation": "The private `_design_allpass` docstring describes the implementation and lists parameters. Keep it to one line and move the explanation of phase integration and windowing alongside the relevant code."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/advice.py",
+   "line": 220,
+   "explanation": "The private `_echoes` docstring includes implementation details and a parameter list; reduce it to a single line describing the returned echoes."
+  }
+ ],
+ "request_id": "server-8358-issue-7911208486",
+ "seconds": 32.16878844499999,
+ "credits": 81.12872
+}
