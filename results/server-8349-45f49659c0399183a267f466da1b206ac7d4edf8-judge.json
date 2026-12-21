@@ -6,66 +6,49 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Before this PR the output gain always ran after every filter, including the limiter. When disabled filters follow the limiter, the migration puts the gain last, which keeps how it sounded before. It is a rare setup and not a new clipping path.",
+    "reason": "This only happens when a stored config has a positive output gain and a Safety Limiter followed only by disabled filters, which is rare. In that case the gain still runs after the limiter, which is what happened before this PR, so nothing gets worse. Every other config gets the fix.",
     "file": "music_assistant/controllers/config/migrations.py",
-    "line": 2819
+    "line": 2817
    },
    {
     "ids": [
-     "A1",
-     "B2"
+     "A2",
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "save_dsp_config and save_dsp_presets still store non-zero input_gain and output_gain values that the output plan no longer applies. Only a client that still shows the Input and Output stages can send them, and the linked frontend PR removes those, so the realistic impact is small.",
+    "reason": "The save APIs still store input_gain and output_gain, which playback now ignores. But the bundled frontend ships with the server, and its companion PR (frontend#3668) removes those stages. No known client sets these fields, so a dropped gain is unlikely in normal use.",
     "file": "music_assistant/controllers/config/dsp.py",
-    "line": 81
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The assertion compares get_player_dsp_configs with get_player_dsp_config, which builds the same value. The default is still checked at test_dsp.py:478.",
-    "file": "tests/controllers/config/test_dsp.py",
-    "line": 128
+    "line": 297
    },
    {
     "ids": [
      "A3",
-     "B3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers have multi-line docstrings that describe internals. This is a style point.",
+    "reason": "The private helpers have multi-line docstrings that describe internals. The guidelines count this as a minor style point.",
     "file": "music_assistant/controllers/config/migrations.py",
     "line": 2770
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The assertion compares get_player_dsp_configs with the same getter it calls, so it no longer pins down the default. The default is still checked in test_save_dsp_config_rejects_unknown_ir.",
+    "file": "tests/controllers/config/test_dsp.py",
+    "line": 128
    }
   ],
   "spec": [],
   "human_points": [
-   {
-    "point": "Answer the two open questions on live HLS pacing and on the Sendspin short buffer versus _announcement_lead_us().",
-    "raised_by": [
-     "issue-7478150549",
-     "issue-7801569625"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Resolve the stack's conflicts with #9065, #8913 and #9074: the mapped player id in websocket_client.py, player_id_for in _resume_queue_after_dsp_change, and pass_live_dsp_through in the new live-source test.",
-    "raised_by": [
-     "issue-7806484781"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
    {
     "point": "Confirm the change was tested on a real speaker with DSP enabled.",
     "raised_by": [
@@ -85,13 +68,13 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. The migration is covered by tests, and you've confirmed that both speakers played with the converted gain settings.\n\nNo changes needed. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. Your confirmation that both speakers played with the migrated gain settings covers the last outstanding check.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "speaker with DSP enabled",
-   "bugfix": false,
+   "bugfix": true,
    "breaking": false,
    "held": false,
    "board": {
@@ -99,9 +82,9 @@
     "draft": null
    }
   },
-  "summary": "The gain migration and playback changes hold up, and the findings are minor or downgraded. The author tested it on real speakers."
+  "summary": "No critical or problem-level issues remain. The remaining points are minor, and the author tested the change on real speakers."
  },
- "request_id": "server-8349-refresh-45f49659c039-2612211737",
- "seconds": 51.32541779500001,
- "credits": 39.45
+ "request_id": "server-8349-issue-7921240022",
+ "seconds": 64.00566293100002,
+ "credits": 41.15382
 }
