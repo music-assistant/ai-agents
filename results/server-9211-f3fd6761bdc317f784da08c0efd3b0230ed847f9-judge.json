@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f3fd6761bdc317f784da08c0efd3b0230ed847f9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Airings of clips that left the queue survive only in aired_sections, which _stamp_airing_dj_clip trims to GUARD_WINDOW_SECONDS (3600) and _restore_dj_history also cuts at 3600. A min_gap_minutes above 60 cannot hold for them. Clips still in the queue behind the play head count regardless of age, so this needs the clip to leave the queue, which is a problem rather than critical. No test covers a gap above 60 minutes for these airings.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 955
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still calls GUARD_WINDOW_SECONDS the window of the per hour guard, but it now also limits the minutes-gap guard.",
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 45
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @MarvinSchenkel! The new minimum gap works while the played clip is still in the queue, but there's one case left to fix.\n\n**Requested changes**\n\n1. [PROBLEM] Once a clip leaves the queue, its segment can play again after an hour even if the user set a longer gap (see the comment on `queue_dj.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/ai_radio/queue_dj.py",
+    "line": 908,
+    "body": "[PROBLEM] The playback history used here only goes back an hour because of the cutoffs at lines 855 and 955. If someone replaces the queue or restarts Music Assistant, a segment set to play every two hours can play again after just one. Keep the history for at least the longest configured gap at both cutoffs and add a queue DJ test for a gap above 60 minutes once the played clip has left the queue.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The PR adds a minutes-based gap guard for AI Radio segments. One problem: airings of clips that left the queue are forgotten after an hour, so gaps above 60 minutes can fail."
+ },
+ "request_id": "server-9211-issue-7905674200",
+ "seconds": 35.25739849499999,
+ "credits": 27.40126
+}
