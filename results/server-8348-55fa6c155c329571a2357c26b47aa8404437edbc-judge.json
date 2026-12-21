@@ -6,34 +6,24 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "With irs={} the test still covers a valid path, the fallback for a record without sample_rate, and it convolves at the heavier 384 kHz. The new path is covered by the plan and FFmpeg level tests.",
-    "file": "tests/providers/sendspin/test_stream_start_queue.py",
-    "line": 305
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A maintainer asked on the PR for irs to be a required keyword, so that a stacked call can't silently drop it (issue-7801576143).",
-    "file": "music_assistant/helpers/dsp.py",
-    "line": 76
-   },
-   {
-    "ids": [
-     "B1",
+     "A1",
      "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The convolution's IR input already used a bare aresample before this PR, and so does the overlay input (ffmpeg.py:1083). FFmpeg's default swr is unlikely to be audible here, so using the soxr helper is a quality nicety, not a defect.",
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The two new resamplers on the main stream are bare `aresample=<rate>` (default swr). The server's own rate conversion uses soxr at precision=30 when it is available (helpers/ffmpeg.py:684-687). A common case, such as a 44.1 kHz stream with a 48 kHz IR, now goes through two lower-quality conversions on the main signal path.",
     "file": "music_assistant/helpers/dsp.py",
     "line": 290
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is a start-queue timing test. With `irs={}` it keeps the heaviest case (convolving at 384 kHz), which still exercises the buffering it tests. The new resampling path is covered by test_dsp and the output-plan test.",
+    "file": "tests/providers/sendspin/test_stream_start_queue.py",
+    "line": 305
    },
    {
     "ids": [
@@ -41,7 +31,17 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Before this PR the IR was band-limited to its own Nyquist when it was upsampled, so convolving with it already removed content above that frequency. Convolving at the IR's rate loses nothing new.",
+    "reason": "A maintainer explicitly asked for `irs` to be a required keyword so it can't be silently lost (issue-7801576143). This is a design preference against that request.",
+    "file": "music_assistant/helpers/dsp.py",
+    "line": 76
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Before the change, the IR was resampled up to the stream's rate, so it already carried nothing above its own Nyquist frequency. Convolving with it removed the same high band then. Convolving at the IR's rate loses no extra bandwidth.",
     "file": "music_assistant/helpers/dsp.py",
     "line": 282
    }
@@ -49,7 +49,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Make irs a required keyword so a stacked filter_to_ffmpeg_params call can't silently drop it, and add a test on the output plan.",
+    "point": "Make `irs` a required keyword of filter_to_ffmpeg_params and add a test on the output plan.",
     "raised_by": [
      "issue-7801576143"
     ],
@@ -58,17 +58,24 @@
    }
   ],
   "hardware": {
-   "needed": true,
+   "needed": false,
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. The tests cover how the player applies the filter and confirm that playback volume stays consistent across sample rates. A maintainer will take it from here.",
-  "inline": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! The fix for the volume change is sound, and the tests cover it well. One audio quality issue remains.\n\n**Requested changes**\n\n1. [PROBLEM] Both sample rate conversions around the convolution use lower-quality settings than the rest of Music Assistant can use (see the comment on `dsp.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/helpers/dsp.py",
+    "line": 290,
+    "body": "[PROBLEM] When the stream and impulse response have different sample rates, the audio goes through FFmpeg's default resampler twice, even when the higher-quality `soxr` resampler is available. Use the settings from `get_ffmpeg_resample_filter` in `helpers/ffmpeg.py` both here and on line 293 so both conversions use `soxr` with `precision=30` when available.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "player with a DSP convolution filter",
+   "device": "",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -77,9 +84,9 @@
     "draft": null
    }
   },
-  "summary": "Focused bugfix with good tests; nothing needs changing. The remaining findings are minor or rejected."
+  "summary": "The fix is correct, but the two new resamplers on the main stream use FFmpeg's default resampler, not the server's soxr settings. A maintainer's request for a required `irs` keyword is done by the author but not yet accepted by that maintainer."
  },
- "request_id": "server-8348-issue-7920736871",
- "seconds": 49.377104571000004,
- "credits": 33.95342
+ "request_id": "server-8348-refresh-55fa6c155c32-2612211735",
+ "seconds": 54.521818903999986,
+ "credits": 31.02264
 }
