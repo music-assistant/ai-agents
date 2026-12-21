@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e05a57549067efbb0fd3da47ff71f064e53b8ac3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/useCurrentLetter.ts",
+   "line": 31,
+   "explanation": "The in-view check now takes its top edge from the letter bar instead of the scroll area, but tests/composables/useCurrentLetter.test.ts still only covers `bar: () => undefined`. Nothing tests the new bar-top bound. The switch to `scrollIntoView` in useListingWindow.ts line 76 also has no test that checks it.",
+   "principle": "New or changed composable behaviour must come with Vitest unit tests that cover its edge cases, plus regression coverage.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2961,
+   "explanation": "The sticky toolbar's height is hard-coded as `56px` in `scroll-margin-top`. The same value already exists as `TOOLBAR_CLEARANCE` in AlphabetIndexBar.vue, and `--listing-inset: 3.5rem` in View.vue line 155 repeats DetailHeroStickyBar's `h-14`. If any of these heights changes, the copies will drift apart without anyone noticing.",
+   "principle": "No magic numbers or strings.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/main/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2954,
+   "explanation": "Tailwind can already express the `position: sticky` and `top: var(--listing-inset, 0px)` rules for `.listing-toolbar`, for example `[@media(min-width:769px),(min-height:480px)]:sticky` with a `top-(--listing-inset,0px)` variant. Only the `:deep()` scroll-margin rule needs the scoped style block.",
+   "principle": "Style with Tailwind utility classes first. A scoped `<style>` block is only for what utilities cannot express, such as keyframes or `:deep()`.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/main/CLAUDE.md"
+  }
+ ],
+ "request_id": "frontend-3702-issue-7915770820",
+ "seconds": 88.236344077,
+ "credits": 46.67984
+}
