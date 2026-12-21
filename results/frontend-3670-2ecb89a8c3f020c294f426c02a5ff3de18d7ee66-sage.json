@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2ecb89a8c3f020c294f426c02a5ff3de18d7ee66",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 462,
+   "explanation": "The new `loudness_bass_db` field is checked with `!== null`, so it counts as present when it is missing. The public web app can still connect to the previous stable server, which does not send this field because `MIN_SERVER_SCHEMA_VERSION` stays at 134. On that server every output would show a \"Loudness: no added bass\" stage, and the same check at lines 1013 and 1021 would treat every DSP setup as configured or active. Using `!= null` or `?? null` here, as DSPLoudness.vue already does, avoids this.",
+   "principle": "Prefer `== null` / `??` when reading optional server fields so both `null` and omitted (`undefined`) values are handled.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/651#issuecomment-2354134511"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 464,
+   "explanation": "The signal path always puts the Loudness stage where a new loudness filter would be added, not where the filter actually is. After a user moves it with Move Up or Move Down, the details show the filters in the wrong order. The server leaves loudness out of the filters it reports, so it should report the filter's real position instead of the frontend guessing it.",
+   "principle": "MUST implement behavior that all API clients need in the server, not as a frontend workaround.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2140#discussion_r3582143735"
+  }
+ ],
+ "request_id": "frontend-3670-push-2ecb89a8c3f0",
+ "seconds": 100.80487059699999,
+ "credits": 58.98782
+}
