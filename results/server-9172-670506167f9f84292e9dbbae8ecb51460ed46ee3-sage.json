@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "670506167f9f84292e9dbbae8ecb51460ed46ee3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1663,
+   "explanation": "For a session's first 5 s, any steady lateness over 100 ms is saved to the cache as a permanent output hold of up to 5 s. That includes a player that resumes late after a short underrun or network stall early in a stream, which used to just get a new stream. Every later stream then starts that much early and needs another off-timeline restart to undo it, so a passing glitch becomes a lasting misconfiguration instead of a fix at the source.",
+   "principle": "MUST fix a problem at its root cause and correct owning location, not with a restart/reconnect workaround",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 218,
+   "explanation": "Telling a fixed output delay apart from a stall takes about a dozen new tuning constants, a hold flag cached separately from the offset, a per-stream adjustment budget and seven interlocking helpers that cancel or keep jumps the sync loop has already scheduled. That is hard to reason about and maintain for one squeezelite/PulseAudio buffering case. A single measured hold applied in one place would be easier to keep correct.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 267,
+   "explanation": "The new private module functions `_stable_hold_us` and `_is_commanded_lead` sit near the top of the file, above public functions such as `get_bridge_client_id`. The file's other private helpers are at the bottom.",
+   "principle": "Private methods should be at the bottom of the file, public at the top",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 2214,
+   "explanation": "The restore path treats an offset over 2 s with no flag as one 'stored by the hold before the flag was', but no released version ever stored such an offset without the flag. That makes it a compatibility path for data that doesn't exist, and the comment describes history rather than current behaviour.",
+   "principle": "Comments describe current behavior, never change history; prefer the simplest solution",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/bridge_sync.py",
+   "line": 67,
+   "explanation": "The added comment explains what happened in an earlier iteration ('a wider one classed a genuinely early start as the buffer filling once this bound was lifted') instead of what the constant is for now.",
+   "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior, never change history",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1735,
+   "explanation": "The new private methods (`_correction_in_flight`, `_drop_revealed_buffer`, `_drop_commanded_silence`, `_follow_timeline_error`, `_output_buffer_is_filling`) have multi-paragraph docstrings with parameter lists that explain internals.",
+   "principle": "Private-method docstrings no longer than one line and without parameter lists; docstrings must not explain inner workings",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9172-push-670506167f9f",
+ "seconds": 261.81956763,
+ "credits": 111.32832
+}
