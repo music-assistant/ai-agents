@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3b91803c4e9164df34497a47049cfc88988065a4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 682,
+   "explanation": "The PR deletes the `# TODO: remove after 2.11 release` tags from five settings migration steps it keeps: the orphaned-stub cleanup and the queue settings, local_audio stub, Apple power control and setup_data steps. These steps now have no removal release, so the usual pruning of expired migrations will never catch them. Move the tags to a later release, such as 2.12 or 2.13, instead of deleting them.",
+   "principle": "Tag each settings migration step with the release after which it can be deleted (`# TODO: remove after 2.NN release`), choosing the nearest sensible release; expired steps are pruned.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5167#discussion_r3712632224"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/mass.py",
+   "line": 438,
+   "explanation": "The removal tags on the one-off startup migrations `cleanup_retired_local_audio`, `migrate_provider_access` (line 449) and `cleanup_stale_provider_shortcuts` (line 468) are deleted, not moved to a later release. Nothing now marks when these steps can go. Other one-off steps in this file keep a `# TODO: remove after 2.13 release` tag.",
+   "principle": "Tag each migration step with the release after which it can be deleted, choosing the nearest sensible release; expired steps are pruned.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5167#discussion_r3712632224"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/provider_access_migration.py",
+   "line": 13,
+   "explanation": "The module docstring loses its removal tag, so this one-shot migration module has no release after which it can be deleted. `playback_method_migration.py` and `filesystem_consolidation.py` still carry `TODO: remove after 2.13 release`. Move this tag to a later release instead of deleting it.",
+   "principle": "Tag each migration step with the release after which it can be deleted, choosing the nearest sensible release; expired steps are pruned.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5167#discussion_r3712632224"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/retired_local_audio.py",
+   "line": 15,
+   "explanation": "The one-shot cleanup module's removal tag is deleted, not moved to a later release. Nothing now marks this module for deletion once direct upgrades from older releases no longer need it.",
+   "principle": "Tag each migration step with the release after which it can be deleted, choosing the nearest sensible release; expired steps are pruned.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5167#discussion_r3712632224"
+  }
+ ],
+ "request_id": "server-9215-issue-7907819112",
+ "seconds": 49.06832385500002,
+ "credits": 38.7219
+}
