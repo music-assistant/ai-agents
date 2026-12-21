@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "01191fc1699d9ee0ad6e0426600c672c3988e7af",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 384,
+   "explanation": "An empty calibration ID silently clears the session's calibration instead of returning `invalid_calibration` for an unknown ID. Check `calibration_id is not None` so only an explicit null clears the selection."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 421,
+   "explanation": "The unbounded calibration list is converted to API models on the event loop without yielding, and all calibration curves remain in memory until conversion finishes. Convert each calibration to its lightweight API model in the worker as it is read, retaining only the timestamp needed for sorting."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1096,
+   "explanation": "Concurrent additions or removals can finish their directory scans out of order, allowing an older snapshot to be broadcast after a newer one and leaving clients with a stale list. Serialize calibration mutations and their notifications with a shared lock."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 848,
+   "explanation": "The new tests exercise calibrated measurements but not the restoration of their microphone path when editing a saved profile. Add a calibrated room round-trip test that checks speaker-slope following and the extended correction range after loading, so reverting this line to `native` would fail the test."
+  }
+ ],
+ "request_id": "server-8363-issue-7911212684",
+ "seconds": 37.79913562600001,
+ "credits": 218.22548
+}
