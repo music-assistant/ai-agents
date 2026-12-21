@@ -1,0 +1,135 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "416e118205d0a91192d9181fc476995c8b0d9234",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The init block no longer collects carConnection.connected. recomputeAutoHost() now runs only from bindAutoHost/unbindAutoHost. A head unit missing from PROJECTION_HOST_PACKAGES never isolates the session to the local player. Also, unbinding while connected is still true leaves autoHostActive stuck true after the car is gone.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 225
+   },
+   {
+    "ids": [
+     "A2",
+     "B2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "writePlaybackToSession builds its actions from sessionTransportActions(data) and sessionActions(data), which only read the data. The docstring's claim that it uses the active surface is wrong. sourcePlayerData() already re-emits through flatMapLatest when autoHostActive changes. So the refresh only re-publishes the cached lastData from the previous source, which can briefly be the remote player. It also runs without @Synchronized, unlike updatePlaybackState, clearErrorState and liftBlockFromSession.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 236
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The diff only changes SharedMediaSessionManager. SESSION_TRANSPORT_ACTIONS still advertises SKIP_TO_NEXT/PREVIOUS, and sessionActions/notificationLayout (SEEK_PAIR) are unchanged from base. So on Android 13+ the system still gives the primary slots to Next/Previous, and the phone layout the title promises isn't delivered. This doesn't break anything, so it is a problem rather than a critical.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 98
+   },
+   {
+    "ids": [
+     "A3",
+     "B3",
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Making headset skip keys seek for long-form content on the phone follows the earlier review's suggestion to handle those presses directly. The on-screen Next/Previous still change the item. It is a product choice that the description should mention, not a defect.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 608
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The added docstring sentence explains why nothing changed rather than describing the function, which still advertises the same actions for all data.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 98
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Next/Previous on headsets and car stereos stop working for podcasts and audiobooks once those actions are removed.",
+    "raised_by": [
+     "review-4999589103"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Refresh the controls when Android Auto connects or disconnects while playback is paused.",
+    "raised_by": [
+     "review-4999589121"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Test the change on a real Android phone with Android Auto and a Bluetooth headset, and say what was tested.",
+    "raised_by": [
+     "issue-7908877002"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @andykelk! Next and Previous work again on headsets and car stereos for podcasts and audiobooks, and the earlier request to refresh controls while paused no longer applies because the phone and Android Auto now use the same controls. The phone layout still needs work, though, and Android Auto can now control the wrong player.\n\n**Requested changes**\n\n1. [CRITICAL] The car can control a remote player, or the phone can stay limited to its own player after the car disconnects (see the comment on `SharedMediaSessionManager.kt:225`).\n2. [PROBLEM] The extra refresh can briefly show the previous player\u2019s playback details in the car (see the comment on `SharedMediaSessionManager.kt:236`).\n3. [PROBLEM] On Android 13 and newer, Next and Previous still take the main spots in the phone notification instead of the seek buttons (see the comment on `SharedMediaSessionManager.kt:99`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 225,
+    "body": "[CRITICAL] Without the car connection listener, Android Auto can control a remote player if the car\u2019s system isn\u2019t on the list of known hosts. If Android Auto stops using the session before the phone detects the disconnect, the phone can stay limited to its own player even after you leave the car. Restore `carConnection.connected.collect { recomputeAutoHost() }` so both connection changes are picked up.",
+    "suggestion": null
+   },
+   {
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 236,
+    "body": "[PROBLEM] The controls depend only on playback data, and switching to or from Android Auto already brings in data from the selected player. This extra refresh can briefly show the previous remote player\u2019s details in the car, and it can run at the same time as other playback updates. Remove `refreshPlaybackState` and the listener that calls it.",
+    "suggestion": null
+   },
+   {
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 99,
+    "body": "[PROBLEM] The app still tells Android that Next and Previous are available and leaves the custom controls unchanged, so Android 13 and newer give those buttons the main spots in the phone notification. For podcasts and audiobooks, change the phone\u2019s available actions and notification layout so seek back and forward take those spots instead.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone with Android Auto and a Bluetooth headset",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Removing the car-connection collector breaks Android Auto session isolation (critical). The new refresh path is redundant and unsynchronized, and the promised seek-primary phone layout isn't delivered on Android 13+."
+ },
+ "request_id": "mobile-app-1610-push-416e118205d0",
+ "seconds": 73.086719265,
+ "credits": 40.24298
+}
