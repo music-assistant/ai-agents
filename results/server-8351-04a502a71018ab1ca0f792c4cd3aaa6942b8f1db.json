@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "04a502a71018ab1ca0f792c4cd3aaa6942b8f1db",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 381,
+   "explanation": "The queue-less restart checks only the reported playback state. If a stop or pause completed while the restart waited for the lock but the device still reports PLAYING, the subsequent stop/play can undo the user's command; track command intent for queue-less playback too."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 320,
+   "explanation": "The retry budget starts at the follow-up rather than at the original restart. A save 29 seconds after a restart can therefore keep polling until roughly 59 seconds after it, potentially interrupting unrelated playback that starts beyond the documented 30-second deadline; bound retries by the original restart timestamp."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 161,
+   "explanation": "The unconditional three-second settling branch bypasses the halted-by-command check, so a save immediately after a stop or pause still schedules a follow-up. Check whether the queue was halted before either settling condition, and cover this interval in the existing stopped-player test."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 306,
+   "explanation": "The new private method has a multiline docstring with a parameter list; keep it to a single sentence per the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/players/test_dsp_group_change.py",
+   "line": 33,
+   "explanation": "The fixture assigns the identical player_id_for mock twice. Remove the second assignment."
+  }
+ ],
+ "request_id": "server-8351-issue-7906664269",
+ "seconds": 27.51811708199999,
+ "credits": 31.94924
+}
