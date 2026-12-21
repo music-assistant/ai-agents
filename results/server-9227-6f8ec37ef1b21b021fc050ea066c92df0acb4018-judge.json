@@ -1,0 +1,73 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6f8ec37ef1b21b021fc050ea066c92df0acb4018",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A member that dropped out of the stream is still in the group and is rejoined by the session's rejoin logic; its own earlier media is stale, so reporting the group's media is right in normal use.",
+    "file": "music_assistant/providers/airplay/stream_session.py",
+    "line": 1252
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "In the lost-stream branch the leader's own _attr_current_media is no longer guarded by the stream: a power-off report clears it to None (control_player.py:1335), and that is how an auto-ungroup can make the leader leave. The members then get None, the bug this PR fixes. session.media is the media the session actually streams.",
+    "file": "music_assistant/providers/airplay/player.py",
+    "line": 1042
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: hand the group over without stopping the stream, for AirPlay (the members that play on keep reporting the session's media)",
+    "status": "met",
+    "evidence": "music_assistant/providers/airplay/player.py:1031-1042; tests/providers/airplay/test_player.py test_the_members_that_play_on_report_the_media_of_the_session_their_leader_left"
+   },
+   {
+    "requirement": "Server: hand the group over without stopping the stream, for the other protocols",
+    "status": "not-applicable",
+    "evidence": "The PR says it is part of backlog#675 and only changes the AirPlay provider."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The group handover is the right place for this fix. One change is needed to make it reliable when the leading speaker leaves.\n\n**Requested changes**\n\n1. [PROBLEM] The speakers that keep playing can still report the wrong station or no station at all (see the comment on `player.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/airplay/player.py",
+    "line": 1042,
+    "body": "[PROBLEM] Once the leading speaker loses its stream, a power-off report can clear what it says it's playing, or the speaker can report something else. That leaves the other speakers reporting nothing or the wrong station even though playback continues. Use the session's media instead, since that's what the remaining speakers are actually playing.",
+    "suggestion": "                                member._attr_current_media = session.media"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "group of AirPlay speakers",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of backlog#675: in AirPlay groups, the speakers that keep playing after the leader leaves now report the group's media. Other protocols aren't covered.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the remaining speakers should get the session's media, not the leaving speaker's own. The AirPlay part of the linked backlog item is met; other protocols are out of scope."
+ },
+ "request_id": "server-9227-issue-7915981582",
+ "seconds": 53.97897611600001,
+ "credits": 31.10356
+}
