@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6fbba25b61aeef625a7db9feff5a30fd222e0843",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/bookorbit/constants.py",
+   "line": 41,
+   "explanation": "The comment still says sync-details rows leave out mapping.details. Now they carry them, and the cached fingerprints are only a fallback for mappings stored without details.",
+   "fix": "Reword it: the cache is the fallback for stored mappings without details."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/_demo_music_provider/__init__.py",
+   "line": 911,
+   "explanation": "The template tells provider authors to call update_item_in_library(..., overwrite=True). For tracks that replaces the stored metadata with the provider's, so images and lyrics added by other providers or the user are dropped each time a file changes, which the README's provider-images rule tries to prevent.",
+   "fix": "Mention that the overwrite replaces all metadata, or point to a narrower update that keeps other providers' metadata."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Core code never compares a mapping's details: _check_provider_mappings matches only on instance, item_id, in_library and is_unique. So adding details to the sync details doesn't change the artist, album, playlist, radio or podcast syncs.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2611
+  },
+  {
+   "fact": "The only provider that overrides _library_item_needs_update and reads the details is BookOrbit. It now compares the stored details with the incoming ones and uses the cache only when the stored details are missing.",
+   "file": "music_assistant/providers/bookorbit/__init__.py",
+   "line": 705
+  },
+  {
+   "fact": "A non-overwrite audiobook update stores the incoming mappings, details included, so the stored updatedAt moves forward and BookOrbit doesn't refresh the same book on every sync.",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 633
+  },
+  {
+   "fact": "Setting in_library=True on every incoming track mapping before the branch changes nothing for existing tracks: _check_provider_mappings already set in_library=True before comparing.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2626
+  },
+  {
+   "fact": "The only podcast-sync use of sync_details.provider_mappings, episode_count_to_store, reads just provider_domain.",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 483
+  }
+ ],
+ "unread": [],
+ "summary": "The hook is sound, keeps the default track sync unchanged, and BookOrbit now compares the stored details correctly. Only two minor points remain: a stale BookOrbit comment and a demo example whose overwrite drops other providers' metadata.",
+ "request_id": "server-9197-push-6fbba25b61ae",
+ "seconds": 186.65941164000003,
+ "credits": 96.81368
+}
