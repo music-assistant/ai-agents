@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "25579b06513894c4bc4b90095cf27c6616f800e3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 257,
+   "explanation": "The phone check calls `_stop_player()` before recording silence and again when starting its signal. If someone starts music during those three seconds, the second call forgets the takeover and stops their music instead of ending the step with `playback_failed`."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 183,
+   "explanation": "The interruption timeout is installed only after `play_media` returns and the signal fetch wait finishes. Playback takeover, grouping or player loss reported during that interval can go unnoticed for the entire recording because the existing state is never checked when the timeout is installed."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 216,
+   "explanation": "Between steps `_signal` still refers to the previous signal, so restarting the earlier track on a player that never named the signal, or starting playback without media metadata, is ignored. When the expected state is `STOPPED`, any new playback should count as someone else's so cancellation does not overwrite their volume or resume the old queue."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 214,
+   "explanation": "Live volume changes run as untracked tasks, including while the noise is still being generated and the player has not been taken over. A volume command can therefore change the user's existing music before it stops, or finish after cancellation has restored the original volume; serialize these changes with takeover and cleanup."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 614,
+   "explanation": "Removing the session before awaiting player restoration allows another client to start a session on the same player while cancellation is still running. The old session can then restore its volume or resume music over the new measurement; keep the player reserved until cleanup finishes."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 417,
+   "explanation": "A new phone check does not invalidate a previously successful `_phone_checked` flag. If the user starts the live level step again without changing volume and the subsequent phone check is refused, the next measure skips the refusal and uses the old sweep schedules."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 259,
+   "explanation": "Skipping a refused spot that took priority over a pending `measure_again` also clears `_again`, silently discarding the user's request to remeasure the kept spot. Clear it only when the skipped spot is the requested remeasurement."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 599,
+   "explanation": "Signal withdrawal checks whether the play command has returned when the response finishes rather than when the request began. A renderer's preliminary download that spans the command return can therefore withdraw the URL before its actual playback request, contrary to the documented probe handling."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 501,
+   "explanation": "The new private `_analyze_spot` method has a multiline docstring with a parameter list, contrary to the project's private-method documentation convention. Reduce it to a single line, as with the other short private helpers."
+  }
+ ],
+ "request_id": "server-8360-issue-7911210712",
+ "seconds": 43.803372288999995,
+ "credits": 78.36348
+}
