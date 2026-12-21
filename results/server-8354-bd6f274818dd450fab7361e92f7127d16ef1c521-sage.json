@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bd6f274818dd450fab7361e92f7127d16ef1c521",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 27,
+   "explanation": "The Sendspin provider imports `_HANDOVER_LAND_TIMEOUT_SECONDS`, which is private to `helpers/filter_handover.py`, so the provider now depends on that module's internals. Make the timeout a public constant in the helper, or have `FilterHandover` expose the wait itself.",
+   "principle": "A module should not import another module's private names; when callers outside the module need something, make it public.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5537#discussion_r4117417643"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 379,
+   "explanation": "The new private helpers `_signal_dsp_applied`, `_apply_dsp_config` (dsp.py) and `_apply_dsp_change` (config_changes.py) have multi-paragraph docstrings with `:param:` lists. Several of them also describe internal behaviour such as \"Nothing is told for a config that a newer one has replaced\". A one-line docstring is enough for a private method.",
+   "principle": "Docstrings serve the caller and don't explain internals; a private method's docstring is one line, without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8354-push-bd6f274818dd",
+ "seconds": 498.47058729599996,
+ "credits": 194.32816
+}
