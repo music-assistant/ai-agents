@@ -1,0 +1,73 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3b91803c4e9164df34497a47049cfc88988065a4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "B2",
+     "B3",
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The kept migration steps in migrations.py, the one-off startup steps in mass.py, and the provider_access_migration and retired_local_audio module docstrings lose their removal tag, and no later release replaces it. Sibling steps still carry 2.12 or 2.13 tags. The project standard requires every migration step to name the release after which it can be deleted, so expired steps can be pruned.",
+    "file": "music_assistant/controllers/config/migrations.py",
+    "line": 667
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @MarvinSchenkel! Removing the Bose SoundTouch preset migration is safe: the provider already reads presets from its own settings, and nothing else relies on the old scan. There's one change to make to the migrations we're keeping.\n\n**Requested changes**\n\n1. [PROBLEM] The remaining migrations no longer say when we can remove them (see the comments on `migrations.py`, `mass.py`, `provider_access_migration.py` and `retired_local_audio.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/config/migrations.py",
+    "line": 667,
+    "body": "[PROBLEM] Users upgrading directly from older releases still need these five settings migrations, but without removal tags we'll miss them when we clean up obsolete migrations. Give each one a `# TODO: remove after 2.NN release` tag with the earliest suitable later release, such as 2.12 or 2.13, following the [project standard](https://github.com/music-assistant/server/pull/5167#discussion_r3712632224).",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/mass.py",
+    "line": 438,
+    "body": "[PROBLEM] Removing the 2.11 tags leaves no reminder to retire these three startup steps once older upgrades no longer need them. Mark this step, the provider access migration and the cleanup of stale provider shortcuts with a later removal release, like the nearby steps marked for 2.13.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/config/provider_access_migration.py",
+    "line": 12,
+    "body": "[PROBLEM] The module description no longer tells us when we can remove this one-off provider access migration for users upgrading from older versions. Give it a later removal release, following the example in `playback_method_migration.py`.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/config/retired_local_audio.py",
+    "line": 14,
+    "body": "[PROBLEM] Without a removal release in the module description, we could easily keep this cleanup long after users upgrading from older versions stop needing it. Replace the 2.11 note with the next suitable removal release.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Dropping the Bose preset migration is safe, but the PR deletes the removal tags of the migration steps it keeps instead of moving them to a later release, which goes against the project's migration-tagging standard."
+ },
+ "request_id": "server-9215-issue-7907819112",
+ "seconds": 48.855936972999984,
+ "credits": 33.1588
+}
