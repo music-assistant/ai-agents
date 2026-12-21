@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Login uses 10s/30s HTTP timeouts against a 300s init bound, and ContentTypeError is an aiohttp ClientError that is wrapped as ProviderUnavailableError and closes the session. Only a rare non-JSON body or a cancellation would leave one session unclosed. An existing test deliberately leaves the session open on unexpected errors.",
+    "reason": "The session is left open only when an unexpected error escapes handle_async_init, such as a cancelled init or a garbled login body. That is rare. The existing test test_a_bug_during_the_first_login_is_not_caught keeps that path uncaught on purpose. The same thing already happened on the SOCKS path, and the cost is an unclosed-session warning, not a broken function.",
     "file": "music_assistant/providers/pandora/provider.py",
-    "line": 201
+    "line": 198
    },
    {
     "ids": [
@@ -20,31 +20,31 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The shared session's single cookie jar is the cause of the bug: response cookies from one account's login overwrite the other's no matter what headers are sent. A session per instance is the established fix, as in overcast and musicme, which create their own sessions with their own cookie jars.",
-    "file": "music_assistant/providers/overcast/provider.py",
-    "line": 120
+    "reason": "The shared-session standard is aimed at sessions created for no reason. Here the shared cookie jar is the bug itself: the second account's login cookies replace the first's. Each instance keeps one session and closes it on unload, the same way overcast and musicme keep their own cookie sessions.",
+    "file": "music_assistant/providers/pandora/provider.py",
+    "line": 198
    },
    {
     "ids": [
-     "A1",
-     "B2"
+     "B2",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The except-block comment still says 'the proxy session created above', but every instance now creates its own session.",
+    "reason": "The comment in the except block still says 'the proxy session', but the session is now created whether or not a proxy is set.",
     "file": "music_assistant/providers/pandora/provider.py",
     "line": 203
    },
    {
     "ids": [
-     "A2",
-     "B3"
+     "B3",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Tests and the _ProxySession helper are still named for a SOCKS-only session that now applies to every instance. This is naming only.",
+    "reason": "Several test names and docstrings still say 'socks_proxy session', but the behaviour now applies to every instance. This is only about names.",
     "file": "tests/providers/pandora/test_favorite.py",
-    "line": 744
+    "line": 766
    }
   ],
   "spec": [],
@@ -55,7 +55,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @Rustam751! This looks good. The fix keeps Pandora accounts from logging each other out, and the new test covers the two-account case. A maintainer will take it from here.",
+  "review": "Thanks @Rustam751! This looks good. The new test covers both Pandora accounts staying logged in independently and unloading one without affecting the other. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,9 +69,9 @@
     "draft": null
    }
   },
-  "summary": "Each Pandora instance now has its own HTTP session, which fixes the cookie clash between accounts. Only minor points remain and no changes are requested."
+  "summary": "A small, correct fix that gives each Pandora instance its own session. Only minor naming and comment nits remain, so no changes are requested."
  },
- "request_id": "server-9206-push-a9a2918d9cdd",
- "seconds": 56.650690604999966,
- "credits": 39.2785
+ "request_id": "server-9206-refresh-a9a2918d9cdd-2612211553",
+ "seconds": 43.465378075000004,
+ "credits": 34.63976
 }
