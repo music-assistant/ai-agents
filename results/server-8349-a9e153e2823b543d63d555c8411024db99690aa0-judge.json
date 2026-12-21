@@ -6,46 +6,64 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Only an edge case: if a disabled filter follows an enabled Safety Limiter, the output gain is put after the limiter, which is exactly how it played before the PR (the old output gain always came after every filter). Nothing gets worse, and the gain is now a visible filter the user can move.",
+    "reason": "This only happens when an enabled Safety Limiter is followed by disabled filters at the end of the list. In that case the gain stays after the limiter, which is what the old output gain already did, so nothing gets worse. The migrated gain is now a visible filter that the user can move.",
     "file": "music_assistant/controllers/config/migrations.py",
     "line": 2863
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The output plan no longer reads the gain fields, but the bundled frontend ships with the server and its companion PR removes the Input and Output stages. Only an outside client could still set the fields, and then they have no effect. A maintainer said the migrations in this stack are fine as they are, so a follow-up cleanup in models is enough.",
+    "reason": "The PR leaves the shared model alone. The server now just ignores the old gain fields. The bundled frontend drops those stages in its linked companion PR, and no other client in the repo writes DSP gains. Deprecating the fields in the models package can be a follow-up.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 1350
    },
    {
     "ids": [
-     "A2",
+     "A1",
      "B2",
-     "C1"
+     "C2"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "Both private helpers have multi-line docstrings that explain how they work inside. This is style only.",
+    "reason": "The docstrings mostly say what the caller gets: where each gain goes and what the return value means. Only the mention of the guard flag is internal detail. AGENTS.md allows multi-line docstrings, so this is a style nit.",
     "file": "music_assistant/controllers/config/migrations.py",
     "line": 2814
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Two open questions on the stack: whether live HLS pacing needs the chain, and whether the Sendspin short buffer should use _announcement_lead_us().",
+    "raised_by": [
+     "issue-7478150549",
+     "issue-7801569625"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Resolve the rebase conflicts with #9065, #8913 and #9074. Three spots need more than picking a side: the websocket object_id mapping, player_id_for in _resume_queue_after_dsp_change, and pass_live_dsp_through in the live-source titles test.",
+    "raised_by": [
+     "issue-7806484781"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. The tests cover the migration, and the safeguards keep it from running twice.\n\n**Requested changes**\n\nNone. A maintainer will take it from here. Since this changes the audio sent to players, a quick listen on a real speaker with DSP enabled would still be useful.",
+  "review": "Thanks @maximmaxim345! This looks good. The gain migration and the order in which the filters are applied both look right, and the tests cover both.\n\nNo changes needed. A maintainer will take it from here. Since this affects the audio sent to every player with DSP enabled, we still need a quick listen on a real speaker with DSP turned on.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,9 +77,9 @@
     "draft": null
    }
   },
-  "summary": "Only minor points remain: an edge case in where the migration puts the output gain, unused gain fields left in the shared model, and long docstrings. No changes are requested."
+  "summary": "No changes are needed. The three findings were downgraded to minor: a rare Safety Limiter ordering case that matches the old behaviour, gain fields the server now ignores, and long docstrings. A test on a real speaker with DSP enabled is still needed."
  },
- "request_id": "server-8349-issue-7911329585",
- "seconds": 34.683456750000005,
- "credits": 32.14686
+ "request_id": "server-8349-refresh-a9e153e2823b-2612211205",
+ "seconds": 58.953555134,
+ "credits": 36.1041
 }
