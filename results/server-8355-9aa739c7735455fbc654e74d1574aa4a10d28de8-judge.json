@@ -6,32 +6,32 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The player is dropped from the followed set only when its volume reads as unknown, which in practice means its volume control is gone. The next output plan, built at the next stream or track start, calls bass_db and follows the player again. So the boost is stale for the rest of one stream at most, and playback is never broken.",
+    "reason": "When the volume is unknown, `_follow_volume` stops following the player. Volume changes are only ignored until the next output plan is built: `bass_db` adds the player back on the next item or stream start. This is a short-lived edge case for a player whose volume is temporarily unknown, not a playback failure.",
     "file": "music_assistant/controllers/streams/dsp_loudness.py",
     "line": 101
    },
    {
     "ids": [
-     "C2",
-     "C3"
+     "A2",
+     "A3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Reading the plan again after the handover can briefly show a newer config only while a second change is being handed over. That change publishes its own plan once it lands. If it fails, taken=False makes the caller restart playback, which rebuilds and republishes the plan. At worst the playback details are briefly out of step, and the audio is never wrong.",
+    "reason": "After the handover, the code reads the config again and publishes it. This only affects what the playback details show. A save that lands during the handover runs its own handover afterwards, which the per-member lock serialises in Sendspin. If that handover fails, the stream restarts and reports its plan again. So the mismatch is brief and fixes itself.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 5944
    },
    {
     "ids": [
-     "C4"
+     "A4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers _preset_config and _prepare_loudness have multi-line docstrings with parameter lists, which the review guidelines flag as minor.",
+    "reason": "The private helpers `_preset_config` and `_prepare_loudness` have multi-line docstrings with parameter lists. The guidelines flag this as minor.",
     "file": "music_assistant/controllers/config/dsp.py",
     "line": 330
    },
@@ -41,15 +41,15 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The description adds a '# Limitations' section that is not in the template, against the recorded standard on PR descriptions. This is a matter of form only.",
-    "file": "pr.md",
+    "reason": "The description adds a '# Limitations' section that is not in the PR template. The recorded standard asks for the template as-is. This is only about the description.",
+    "file": "repo/.github/PULL_REQUEST_TEMPLATE.md",
     "line": null
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Clients on released models can't parse a loudness filter in the playback details. Report the boost outside the filters, or make the models tolerate unknown filter types.",
+    "point": "Clients on released models cannot parse a `loudness` filter in the playback details. Report the boost outside `filters`, or make models tolerate unknown filter types.",
     "raised_by": [
      "issue-7801570358"
     ],
@@ -65,25 +65,23 @@
     "status": "open"
    },
    {
-    "point": "Document in the Sendspin README that loudness steps are handed over with the long buffer instead of restarting.",
+    "point": "Document in the Sendspin README that sessions on the long buffer hand loudness steps over without restarting.",
     "raised_by": [
+     "pullreview-6409600969",
      "review-4976713534"
     ],
     "settled_by": [
-     "review-4977776592",
      "review-4977809377"
     ],
     "status": "addressed"
    },
    {
-    "point": "Test this change on real hardware before merging.",
+    "point": "Was the WiiM Pro Plus test over HTTP or Sendspin, and was the other playback path tested too?",
     "raised_by": [
-     "issue-7911910029"
+     "issue-7920836990"
     ],
-    "settled_by": [
-     "issue-7920733770"
-    ],
-    "status": "addressed"
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -94,12 +92,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. The edge cases are handled well, and the tests cover them. We have no changes to request, and a maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. The loudness filter and the way it adjusts the bass during playback over HTTP and Sendspin are well tested. We have no changes to request, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sendspin player and HTTP-streamed speaker",
+   "device": "Sendspin player and an HTTP-streamed speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -108,9 +106,9 @@
     "draft": null
    }
   },
-  "summary": "There are no requested changes, and the four findings were downgraded to minor or kept as minor. Two points from a maintainer about model compatibility and the 8 dB cut are still waiting for that maintainer to accept the author's replies."
+  "summary": "Three of the findings were downgraded to minor and the rest are minor style points, so there are no requested changes. The author tested it on a WiiM Pro Plus, and some maintainer and bot questions are still open."
  },
- "request_id": "server-8355-issue-7920741116",
- "seconds": 111.364471509,
- "credits": 51.42998
+ "request_id": "server-8355-push-9aa739c77354",
+ "seconds": 55.273673853999995,
+ "credits": 39.13934
 }
