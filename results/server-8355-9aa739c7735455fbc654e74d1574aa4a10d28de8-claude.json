@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9aa739c7735455fbc654e74d1574aa4a10d28de8",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only two handlers are registered with add_live_dsp_handler, the item stage in audio.py and the Sendspin session. Both now take the new heard_late argument, so the signature change breaks no caller.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1925
+  },
+  {
+   "fact": "hand_over_dsp's new heard_late is keyword-only and defaults to False. The existing save path still gets the old restart rules (head-start bound, next-item check, long Sendspin buffer).",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 180
+  },
+  {
+   "fact": "Every get_output_plan passed to get_live_dsp_stream is a partial of get_player_output_plan, which now accepts publish. The new get_output_plan(publish=False) call in _follow_plan therefore works for the queue stream path.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3404
+  },
+  {
+   "fact": "The live source path also passes a partial of get_player_output_plan, so it accepts publish=False as well.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 478
+  },
+  {
+   "fact": "Without a loudness filter, get_player_output_plan leaves loudness_bass_db as None. So plays_loudness is False, and both the stage gating and the bit-perfect check behave as before for every existing DSP config.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1535
+  },
+  {
+   "fact": "Both DB_SCHEMA_VERSION constants are unchanged and the PR adds no migration. The new field is reported in playback details and adds no command, so no schema bump is required.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "The Loudness filter is careful and well tested, and the changes to shared code keep existing callers working. The earlier Sendspin README point was fixed in a previous round, and I found no new issues.",
+ "request_id": "server-8355-issue-7920741116",
+ "seconds": 65.571104966,
+ "credits": 64.55884
+}
