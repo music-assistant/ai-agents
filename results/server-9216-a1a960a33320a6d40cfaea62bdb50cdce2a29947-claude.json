@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a1a960a33320a6d40cfaea62bdb50cdce2a29947",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 1003,
+   "explanation": "If the hand-over raises, the bridge never leaves the Sendspin session. This happens when the lock wait times out with ResourceBusyError, or when `_handle_set_members` or `on_session_leader_lost` fails. The old `quiesce_to_solo_stopped` path caught and logged such errors, but this one sends them into the background task. The silent speaker then keeps leading a group that shows PLAYING, and no re-join is set up.",
+   "fix": "Catch exceptions from the hand-over, log them, and return False so that `_leave_sendspin_session` falls back to `quiesce_to_solo_stopped`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/README.md",
+   "line": 945,
+   "explanation": "The Transport Loss section still describes a bridge that gives up as leaving the Sendspin session by itself. It doesn't say that a leader now hands its group over, either to the group player through `on_session_leader_lost` or to the controller for an ad-hoc group, before the re-join. The repository standards say a change that leaves a README incomplete must update it.",
+   "fix": "Add a sentence to the Transport Loss section saying that a bridge leading a shared group hands it over to a remaining member, through the group player or the controller, instead of leaving by itself."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the AirPlay provider. Of the three callers of `_leave_sendspin_session`, only the give-up path keeps `rejoin=True`, so only it reaches the new hand-over. The stop and other-sender paths pass `rejoin=False` and work as before.",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 893
+  },
+  {
+   "fact": "The new hand-over uses the same lock and fallback order as the native AirPlay leader path in stream.py. It takes the group-and-player lock, calls `on_session_leader_lost`, and falls back to `_handle_set_members`, which matches the contract documented for `on_session_leader_lost`.",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 2800
+  }
+ ],
+ "unread": [],
+ "summary": "A small, focused fix that lets a group keep playing when the AirPlay speaker leading it fails. An error during the hand-over now leaves the failed speaker leading a silent group with no fallback, and the AirPlay README doesn't describe the new hand-over.",
+ "request_id": "server-9216-issue-7909206364",
+ "seconds": 223.13963454699999,
+ "credits": 88.83176
+}
