@@ -1,0 +1,156 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "44d4255319faf26c38bc0c856b493057fe1d8e48",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "With level_check_db set, the last marker comes before the quieter sweep. A recording cut during that sweep passes the length check, and the missing tail is zero-filled (line 532) and analyzed. That skews only the linearity and quiet-gain result, which are reported as info, so it does not crash or refuse the spot.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 332
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The empty hinge grid only happens with a mono schedule at repeats=2. The default is 3 repeats, and nothing calls this code with 2 yet.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 1023
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs a first sweep that is lost while its markers survive. Dropped audio is repaired first, and _direct_lags runs only when the marker timing is within 2 ms, so this is not a realistic path.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 542
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "When impulses mask all but one repeat at a frequency, n_inc is 1 and that repeat's deviation is 0, so var is 0 there and the SNR is inflated. This contradicts the comment at line 793. It is not a crash, so it is not critical.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 572
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "At 44.1 kHz the hop is 1102 samples, but the phase is sampled every (1102 // 8) * 8 = 1096 samples, so the phase drifts away from idx and the noise estimates. The stimulus docstring says 44.1 kHz is supported.",
+    "file": "music_assistant/helpers/room_correction/warp.py",
+    "line": 73
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It fails only for f2 at or below 19 kHz. The default is 20 kHz, and no caller changes it.",
+    "file": "music_assistant/helpers/room_correction/stimulus.py",
+    "line": 73
+   },
+   {
+    "ids": [
+     "A7",
+     "A8",
+     "B1",
+     "B2",
+     "C2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several private helpers have multi-line docstrings or parameter lists, and some public docstrings explain internals. The project's docstring style asks for one line on private helpers.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 1164
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Only its own test uses parse_calibration, and the description does not mention calibration files.",
+    "file": "music_assistant/helpers/room_correction/calibration.py",
+    "line": 19
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A bass mode near a low pilot bin gets no modal cut. Keep _pick_pilot_freqs off narrow peaks, or model the ringing from the pilot's switch-off.",
+    "raised_by": [
+     "issue-7801573235"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Cache _fdw_kernels instead of rebuilding them on every fdw_spectrum call.",
+    "raised_by": [
+     "issue-7801578625"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The analysis handles bad recordings well overall. Three cases can still give misleading measurements.\n\n**Requested changes**\n\n1. [PROBLEM] A recording that ends during the final quieter sweep gets analyzed instead of prompting the user to try again (see the comment on `analysis.py`).\n2. [PROBLEM] The signal-to-noise ratio can look too good at frequencies where only one clean repeat remains (see the comment on `analysis.py`).\n3. [PROBLEM] At 44.1 kHz, the pilot tone measurements gradually fall out of sync with their timestamps (see the comment on `warp.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 332,
+    "body": "[PROBLEM] When the level check is enabled, the last marker comes before the quieter sweep. If the phone stops recording during that sweep, the analysis fills the missing audio with silence and treats it as recorded sound. Check that the recording reaches the end of the last scheduled sweep and ask the user to repeat the measurement if it doesn't.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 572,
+    "body": "[PROBLEM] If a sudden noise leaves only one clean repeat at a frequency, there's nothing to compare it with. The analysis takes that lack of variation to mean there's no noise, which makes the signal-to-noise ratio look too high. Mark that frequency as unmeasured or estimate the noise independently.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/helpers/room_correction/warp.py",
+    "line": 73,
+    "body": "[PROBLEM] At 44.1 kHz, the analysis samples the pilot tone's phase every 1,096 samples but advances the timestamps and noise estimates by 1,102. That gap grows throughout the recording, throwing off the estimate of the phone's clock drift. Sample the unwrapped phase at the same positions used for the timestamps and noise estimates.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The room-correction analysis code has three problems to fix: a quieter level-check sweep that is cut short goes unnoticed, the SNR is inflated where only one clean repeat is left, and pilot phase sampling is off at 44.1 kHz. There are no critical findings, and both earlier maintainer points are fixed in the code but not yet accepted by the maintainer who raised them."
+ },
+ "request_id": "server-8357-issue-7911207581",
+ "seconds": 219.30909421999996,
+ "credits": 83.9721
+}
