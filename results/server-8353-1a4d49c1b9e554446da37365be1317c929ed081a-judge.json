@@ -1,0 +1,140 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1a4d49c1b9e554446da37365be1317c929ed081a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This only happens when the set's own DSP is not live. The Sendspin README says a speaker change in that kind of session restarts the stream, which is what happened before this PR. The live switch is only promised after a DSP save of the set.",
+    "file": "music_assistant/providers/sendspin/README.md",
+    "line": 481
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "get_player_output_plan rarely fails, and the catch is defensive. Building a new session after such a failure would also use the same empty chain, so the handover does what a restart would do. Because the config then has no DSP config id, the next save matches no pipeline and falls back to a restart.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2339
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring explains how the method works inside (when a client gets a process and that it keeps it), which the repository standard says belongs in comments.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 3231
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The repository standard prefers Sphinx-style multi-line docstrings with :param: lines, so removing the parameter lists goes against it. The part about inner workings is already covered by the confirmed docstring point.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2216
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The description is short and specific. A list of known limitations helps reviewers, and no standard forbids it.",
+    "file": "pr.md",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Update the Sendspin README, which still says a session always sends 30 s ahead.",
+    "raised_by": [
+     "issue-7801579242"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The short-buffer limit leaves out the players' output delay.",
+    "raised_by": [
+     "pullreview-6409561041",
+     "review-4976679731"
+    ],
+    "settled_by": [
+     "review-4977775954",
+     "review-4977816756"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A member whose DSP is off gets no filter process, so switching its DSP on restarts the group.",
+    "raised_by": [
+     "pullreview-6411081916",
+     "review-4977890569"
+    ],
+    "settled_by": [
+     "review-4979106422",
+     "review-4979152699"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "FilterHandover.write kept growing the replay history after its process died.",
+    "raised_by": [
+     "pullreview-6411081916",
+     "review-4977890584"
+    ],
+    "settled_by": [
+     "review-4979107072",
+     "review-4979153027"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The multi-channel section of the Sendspin README still said a speaker change restarts the stream as a DSP change does.",
+    "raised_by": [
+     "pullreview-6412653706"
+    ],
+    "settled_by": [
+     "pullreview-6437333070"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The live DSP changes for Sendspin groups look good, and we have no further changes to request.\n\nWe still need a test on a real Sendspin device. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin speaker group",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No confirmed problems remain. Earlier points are resolved, but a test on a real Sendspin device is still needed."
+ },
+ "request_id": "server-8353-push-1a4d49c1b9e5",
+ "seconds": 272.953638288,
+ "credits": 154.40166
+}
