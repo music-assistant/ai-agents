@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cc984a285645291c0c575e27540ece886a97f07f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1498,
+   "explanation": "Any requests ConnectionError now takes the whole provider offline and reloads it, including a one-off reset from a Plex server that is still up. If that happens during a library sync, the sync is aborted and the instance is torn down, where before only that one call failed. I can't tell from reading the code how often Plex resets connections like this.",
+   "fix": "Optionally check that the server is reachable (one cheap request) before calling _take_offline_after_lost_server, or only treat connect errors (NewConnectionError/ConnectTimeout) as a lost server."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1507,
+   "explanation": "The private method _take_offline_after_lost_server has a multi-line docstring with a :param: list. The team's guidelines ask for one-line docstrings on private methods.",
+   "fix": "Use a one-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the Plex provider changes. Inside it, every except block around _run_async that caught RequestException now also catches ProviderUnavailableError. Similar tracks already catches MusicAssistantError, which ProviderUnavailableError is a kind of, so none of these callers sees a new uncaught error.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1091
+  },
+  {
+   "fact": "When the delayed reload runs, it unloads the lost instance first. If the server is still unreachable, setup wraps the ConnectionError in SetupFailedError, so load_provider keeps retrying with backoff instead of stopping.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 438
+  },
+  {
+   "fact": "request_streamdetails catches MusicAssistantError, so the new ProviderUnavailableError makes playback move on to the next copy of the item, as the PR intends.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 490
+  }
+ ],
+ "unread": [],
+ "summary": "The change does what it says: when the Plex server is lost, playback moves to another copy of the item, and the provider reloads with retries. There is one optional point about one-off connection errors taking the provider offline, and one docstring style point.",
+ "request_id": "server-9219-issue-7910638534",
+ "seconds": 165.35624940399998,
+ "credits": 74.90926
+}
