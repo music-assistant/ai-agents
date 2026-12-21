@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "45f49659c0399183a267f466da1b206ac7d4edf8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1349,
+   "explanation": "The output plan no longer applies `input_gain` or `output_gain`. However, `save_dsp_config` and `save_dsp_presets` (via `_save_dsp_config`/`validate`) still accept and store non-zero values for them, so any client that sends them after the one-time migration has its gain dropped without an error. Reject non-zero gains when saving, or convert them into Gain filters there.",
+   "principle": "Never silently swallow errors or anomalous data. Let it propagate or raise, and don't collapse it into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/config/test_dsp.py",
+   "line": 128,
+   "explanation": "This edited assertion compares `get_player_dsp_configs()` with `get_player_dsp_config()`, which builds the same result, so it no longer checks what an unconfigured player's default DSP config is. Assert the expected default directly: disabled, with one 0 dB `GainFilter`.",
+   "principle": "If an existing test is edited so it passes against new behaviour, check that the edit does not hide a regression.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 2770,
+   "explanation": "The multi-line docstrings of the private helpers `_migrate_dsp_gains` and `_move_dsp_gains_to_filters` explain internals, such as the marker guard and where each filter is inserted, rather than what a caller needs. One line each is enough; any detail that is still needed can go in an inline comment.",
+   "principle": "Docstrings tell the caller what a method does, not its internals.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8349-push-45f49659c039",
+ "seconds": 190.93119952499995,
+ "credits": 96.33628
+}
