@@ -6,23 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment above `dsp_config.enabled = False` still says the default DSP config does nothing. The default now has an enabled Safety Limiter, which turns down peaks once DSP is switched on, so the comment is outdated. It's only a comment, so this is minor.",
+    "reason": "The old comment says the default config does nothing. With an enabled Safety Limiter in it, that is no longer quite true once DSP is on. It is only a comment issue.",
     "file": "music_assistant/controllers/config/dsp.py",
     "line": 79
    },
    {
     "ids": [
-     "B2",
-     "C2"
+     "A2",
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private `_migrate_dsp_default_limiter` has a docstring several lines long that explains internals (the guard flag, and that the marker counts as a change). The repository's docstring rules and the team's guidelines want private-method docstrings kept to one line. Style only.",
+    "reason": "This private helper's docstring runs several lines and covers internals such as the guard flag. That goes against the docstring guideline, although it matches the existing _migrate_dsp_gains style.",
     "file": "music_assistant/controllers/config/migrations.py",
     "line": 2881
    },
@@ -30,9 +30,9 @@
     "ids": [
      "B3"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The code that collects stored configs and presets is copied word for word from `_migrate_dsp_gains`. Both copies handle the same storage shapes and both are marked for removal after 2.13, so a shared helper would be nicer but nothing breaks without one.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The shared code is four lines, and both migrations are marked for removal after 2.13. A shared helper for temporary code adds little and goes against the preference for the simplest solution.",
     "file": "music_assistant/controllers/config/migrations.py",
     "line": 2891
    }
@@ -45,7 +45,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. The migration respects users\u2019 choices if they remove the limiter later, and the tests cover the upgrade order and repeat runs.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. The tests cover both skipping the migration on new installs and placing the Safety Limiter after the output Gain filter on upgrade.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "The default limiter and its one-time migration are correct and tested. The only findings are minor comment, docstring and duplication points."
+  "summary": "Only minor comment and docstring points came up, and no changes are requested. The PR adds a default Safety Limiter and a one-time migration, both covered by tests."
  },
- "request_id": "server-8350-push-8046002d8e2f",
- "seconds": 24.59215057900002,
- "credits": 21.76666
+ "request_id": "server-8350-issue-7911330087",
+ "seconds": 26.065263455999997,
+ "credits": 25.41626
 }
