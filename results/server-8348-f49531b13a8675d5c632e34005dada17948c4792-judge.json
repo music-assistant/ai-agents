@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This is a gap in test coverage, not a bug. With `irs={}` the test still convolves at 384 kHz, which is more work than the new production path, where convolution runs at the IR's 48 kHz between two resamplers. The startup queue is still exercised under a heavy load.",
-    "file": "tests/providers/sendspin/test_stream_start_queue.py",
-    "line": 305
-   },
-   {
-    "ids": [
-     "C2"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A maintainer asked for `irs` to be a required keyword so the call can't silently lose it (issue-7801576143). Every caller passes it, and the crossover path passes an empty mapping on purpose.",
+    "reason": "The test is meant to convolve at 384 kHz, the heaviest load on FFmpeg's pipes. With an empty irs it runs the fallback path, which production still uses for records without a sample rate. Using the stored-rate path would move the convolution to 48 kHz and make the test lighter. Nothing goes wrong in normal use.",
+    "file": "tests/providers/sendspin/test_stream_start_queue.py",
+    "line": 284
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A maintainer asked for `irs` to be a required keyword so that a call can't silently drop it (issue-7801576143). The churn in the tests is the intended result.",
     "file": "music_assistant/helpers/dsp.py",
     "line": 77
    }
@@ -28,7 +28,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Make `irs` a required keyword of filter_to_ffmpeg_params and add a test on the output plan.",
+    "point": "Make `irs` a required keyword of filter_to_ffmpeg_params and add a test on the player output plan.",
     "raised_by": [
      "issue-7801576143"
     ],
@@ -36,7 +36,7 @@
     "status": "open"
    },
    {
-    "point": "Both new resampling steps around the convolution used plain aresample (swr) instead of the server's soxr resampler.",
+    "point": "The new resampling steps around the convolution used plain aresample (swr) instead of the server's soxr resampler.",
     "raised_by": [
      "issue-7921611544"
     ],
@@ -54,12 +54,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. The tests confirm that playback volume stays consistent across sample rates, and the earlier resampler issue is fixed: both steps now use the same resampler as the rest of the server. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. The tests confirm that playback volume stays consistent across sample rates, and both resampling steps now use the server's shared resampler. We have no changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "player with a DSP convolution filter enabled",
+   "device": "player with a convolution DSP filter",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -68,9 +68,9 @@
     "draft": null
    }
   },
-  "summary": "The convolution level fix is sound, and the earlier resampler point is fixed. One minor test-coverage finding was downgraded, one design suggestion was rejected because a maintainer asked for that design, and the maintainer's request for a required `irs` keyword hasn't been signed off by them yet."
+  "summary": "Convolution now runs at the impulse response's sample rate, so the level no longer changes with the stream's rate. I rejected both findings; the maintainer's request for a required irs keyword and a plan test is met in the code but not yet accepted by him."
  },
- "request_id": "server-8348-issue-7923022690",
- "seconds": 34.85812751400002,
- "credits": 28.68918
+ "request_id": "server-8348-refresh-f49531b13a86-2612211848",
+ "seconds": 39.30965101800001,
+ "credits": 27.93016
 }
