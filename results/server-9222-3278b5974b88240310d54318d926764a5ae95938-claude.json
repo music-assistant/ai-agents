@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3278b5974b88240310d54318d926764a5ae95938",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new trait defaults to False on PlayerProtocol, so stream_headers returns the unchanged DEFAULT_STREAM_HEADERS for every player except MPD. All other players still get `Accept-Ranges: none`.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 408
+  },
+  {
+   "fact": "stream_headers returns a filtered copy and never changes DEFAULT_STREAM_HEADERS, which still holds `Accept-Ranges: none` for its other user in controller.py.",
+   "file": "music_assistant/controllers/streams/constants.py",
+   "line": 241
+  },
+  {
+   "fact": "The announcement route falls back to the output protocol it already used when the protocol that fetches the announcement is gone, so the headers are never built from None.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1173
+  },
+  {
+   "fact": "The universal group route falls back to the group itself, which keeps the default False, when the member is unknown. Before, it sent the default headers in that case too.",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 901
+  }
+ ],
+ "unread": [],
+ "summary": "I found no problems. Only MPD streams without a length stop sending `Accept-Ranges`. Every other player gets the same headers as before, and the streams README describes the new trait.",
+ "request_id": "server-9222-issue-7912074455",
+ "seconds": 99.393396254,
+ "credits": 62.55172
+}
