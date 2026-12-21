@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a9a98a216c9c628fe9d98ad6cea4346cc67e9076",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 2579,
+   "explanation": "The playlist rules only work if the server reads `included_playlist_uris` and `excluded_playlist_uris`. The PR description still has the placeholder instead of a link to the backend PR. Without that server change, the count and save requests send fields the server ignores or rejects, and that includes playlists saved in seed mode, which can also use this field.",
+   "fix": "Link the server PR in the description so both are reviewed and released together. If the previous stable server would break, raise `MIN_SERVER_SCHEMA_VERSION`."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleRow.vue",
+   "line": 329,
+   "explanation": "This PR adds a new rule field and picker to the UI. Per CLAUDE.md, a UI change needs before and after screenshots, including at phone width. The description still has none, and the 'tested locally' box is unticked.",
+   "fix": "Add before and after screenshots, including one at about 390px wide."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The `RuleField` union gains \"playlist\". Every exhaustive consumer is updated: the `fieldLabel` match uses `.exhaustive()` and has a playlist branch, and `fieldIcon` has one as well, so no existing field mapping changes.",
+   "file": "src/components/smart_playlist/SmartPlaylistRulesList.vue",
+   "line": 168
+  },
+  {
+   "fact": "The `SmartPlaylistRules` changes only add optional fields. Existing playlists without them build empty arrays and maps, and the `hasChanges` snapshot is taken from `buildFinalRules` after load, so opening an existing playlist does not count as an edit.",
+   "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
+   "line": 488
+  }
+ ],
+ "unread": [],
+ "summary": "The playlist filter code is now complete: the picker searches playlists, the helpers live in src/helpers with tests, and saving and reopening is tested. Two problems remain: the backend PR is still not linked, and the screenshots required for UI changes are missing.",
+ "request_id": "frontend-3693-push-a9a98a216c9c",
+ "seconds": 123.751047514,
+ "credits": 71.13682
+}
