@@ -1,0 +1,149 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "700c6a2e4b76f1dd47b4584b2e552d4f4cc0fb18",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A player only loses its volume briefly in rare cases, for example when its volume control goes away. The next stream start calls bass_db, which follows the player again. So only a flow stream that is already playing keeps its old boost until a restart.",
+    "file": "music_assistant/controllers/streams/dsp_loudness.py",
+    "line": 101
+   },
+   {
+    "ids": [
+     "A2",
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "After a handover, the code reads the plan again and publishes it. This can show a newer config only if another save lands during that await. That save starts its own handover, and if it isn't taken the stream restarts and publishes again. So at most the reported details are briefly off; the audio is not affected.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5944
+   },
+   {
+    "ids": [
+     "A4",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers _preset_config and _prepare_loudness have multi-line docstrings with parameter lists. The team guidelines flag this as minor.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 330
+   },
+   {
+    "ids": [
+     "A5",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The one-line docstring of the private _read_pipeline_config became a multi-line docstring with a parameter list. The team guidelines flag this as minor.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2401
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The second paragraph of the bass_db docstring explains how the boost is held between steps, which is internal detail. Style only.",
+    "file": "music_assistant/controllers/streams/dsp_loudness.py",
+    "line": 67
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The description adds a Limitations section that the template doesn't have. The content is useful, so this is minor.",
+    "file": "pr.md",
+    "line": null
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The server now sends the new model field loudness_bass_db to clients, and the comment above the constant asks for a bump in that case. The author says the bump comes once per release window, and the base branch is a feature branch, so this is minor and up to the maintainers.",
+    "file": "music_assistant/constants.py",
+    "line": 74
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Clients on released models can't parse a loudness filter in the playback details. Report the boost outside the filters, or make models tolerate unknown filter types.",
+    "raised_by": [
+     "issue-7801570358"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Is it intended that turning loudness on makes everything 8 dB quieter, with the boost starting only below the switch-on volume?",
+    "raised_by": [
+     "issue-7801574940"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Document in the Sendspin README that loudness is handed over even with the long buffer.",
+    "raised_by": [
+     "review-4976713534"
+    ],
+    "settled_by": [
+     "review-4977809377"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Confirm a test on real hardware over both Sendspin and HTTP.",
+    "raised_by": [
+     "issue-7911910029",
+     "issue-7920836990"
+    ],
+    "settled_by": [
+     "issue-7921179026"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7920733770",
+    "issue-7921179026"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good. We have no changes to request, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player and HTTP-streamed speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes are requested: every confirmed finding is minor, and the author has tested it on real hardware over both HTTP and Sendspin. Both of the maintainer's earlier points got an answer from the author, but the maintainer hasn't replied yet, so they stay open."
+ },
+ "request_id": "server-8355-issue-7921367597",
+ "seconds": 80.211911811,
+ "credits": 47.52348
+}
