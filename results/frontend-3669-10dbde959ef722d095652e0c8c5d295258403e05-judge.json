@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Before this PR the save had no catch at all, so a dropped connection already told the user nothing. The new catch only clears the label and follows the same 'API already surfaced the failure' pattern used elsewhere in this file. Losing the connection is a global app state, not something this change makes worse.",
-    "file": "src/views/settings/EditPlayerDsp.vue",
-    "line": 987
+    "reason": "A dropped connection already shows the global reconnecting toast, so the user is told. Before this PR the save rejection wasn't handled either, so the PR doesn't make this worse.",
+    "file": "src/App.vue",
+    "line": 606
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This needs a successful save followed by a failed one inside the few seconds before the earlier change is heard. Even then it only hides a cosmetic label early, and the failed save already shows an error.",
+    "reason": "Only the Applying label ends early when a save fails right after an earlier one succeeded. The audio and the saved config are unchanged, and save failures are rare.",
     "file": "src/composables/useDSPApplying.ts",
     "line": 51
    }
@@ -28,21 +28,33 @@
   "spec": [],
   "human_points": [
    {
-    "point": "If two saves overlap and the first fails after the second started, markFailed() clears the Applying indicator although the latest change is still applying.",
+    "point": "When two saves overlap and the first fails after the second started, markFailed() clears Applying although the latest change is still applying.",
     "raised_by": [
      "issue-7911917350"
     ],
     "settled_by": [],
     "status": "open"
+   },
+   {
+    "point": "Confirm the change was tested on a real Sendspin or HTTP-streaming player with DSP enabled.",
+    "raised_by": [
+     "issue-7916941137"
+    ],
+    "settled_by": [
+     "issue-7920734442"
+    ],
+    "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7920734442"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. The tests cover how often DSP changes are saved and when the \u201cApplying\u201d label should clear, including when a save fails or another player reports a change.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The code and tests look good. Thanks for confirming that the gain change took effect without restarting playback on your WiiM Pro Plus and that the \u201cApplying\u201d label showed as expected.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -56,9 +68,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested: one finding is rejected and one is downgraded to minor. The maintainer's overlapping-saves point looks fixed in code but he hasn't confirmed it yet."
+  "summary": "No changes requested: one finding was rejected and one lowered to minor. A maintainer's overlapping-saves point is fixed in code but not yet confirmed by that maintainer."
  },
- "request_id": "frontend-3669-refresh-10dbde959ef7-2612211409",
- "seconds": 39.322052168,
- "credits": 31.2589
+ "request_id": "frontend-3669-refresh-10dbde959ef7-2612211729",
+ "seconds": 54.494699978,
+ "credits": 36.52784
 }
