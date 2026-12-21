@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "39ae46e4274e8130bcb56063d6ce912609010a83",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/heos/player.py",
+   "line": 263,
+   "explanation": "The PR's own test notes say the MA entity still showed its old queue as active after Spotify took over. That means the HEOS event handling never moved `active_source` away from the queue, which is the real cause. This change adds a one-off pull of now-playing data only on the lost-stream path, so the player state stays wrong everywhere else. Fix the now-playing/state event handling so `active_source` follows the takeover; the existing `_player_plays_queue` check would then skip the restart without a new hook.",
+   "principle": "Stay event-driven: when state looks stale, fix or add the missing event instead of polling, and fix a problem at its root cause rather than working around it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 343,
+   "explanation": "The streams README describes when a lost stream restarts: poll a polled player, wait for it to settle, then check that it still plays the queue. It does not mention the new `can_restart_lost_stream()` check that every output protocol now gets before a restart. The README needs updating in this PR.",
+   "principle": "A change that makes a controller's README wrong or incomplete must update it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1485,
+   "explanation": "Protocols override this base hook, but its docstring doesn't say what the result means: that returning False skips the restart. It also doesn't say when to override it. Say that it returns whether the queue may restart its lost stream on this device.",
+   "principle": "Docstrings should be written for the caller and say what the method does and returns.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-9226-push-39ae46e4274e",
+ "seconds": 94.16830635900001,
+ "credits": 50.37636
+}
