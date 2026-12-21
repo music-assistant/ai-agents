@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "416e118205d0a91192d9181fc476995c8b0d9234",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 98,
+   "explanation": "Keeping standard Next/Previous advertised on every surface means Android 13+ still assigns them the primary notification slots. Neither the session nor legacy notification action layout changes, so the requested phone layout is not implemented and multiple players can still displace seek-forward."
+  },
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 225,
+   "explanation": "Replacing the carConnection.connected collector removes the only observer that recomputes autoHostActive on projection changes. Connecting without a browser bind can leave the car controlling a remote player, and disconnecting after unbind can leave the phone stuck in local-only mode."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 236,
+   "explanation": "The new refresh writer reads cached playback and error state without synchronization, unlike the other session writers. A concurrent error clear or playback update can be overwritten by stale cached state, and the refresh currently derives no surface-specific layout to justify the extra writer."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 608,
+   "explanation": "Removing the Auto-host guard changes physical headset and Bluetooth skip keys from track navigation to seeking for all long-form playback. This is an unrelated behavioral change to hardware controls, not the requested phone notification layout."
+  }
+ ],
+ "request_id": "mobile-app-1610-push-416e118205d0",
+ "seconds": 26.62238927,
+ "credits": 19.55948
+}
