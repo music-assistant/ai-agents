@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8046002d8e2f6c2b8f7e0c7601545885d81ad3c6",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The default DSP config that now holds a Safety Limiter is still returned with enabled = False. Callers in streams/audio.py and players/config_changes.py only apply filters when DSP is enabled, so players without a stored config play as before.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 80
+  },
+  {
+   "fact": "The limiter migration runs after _migrate_dsp_gains in migrate(), so a migrated output Gain filter comes before the appended Safety Limiter.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 936
+  },
+  {
+   "fact": "New installs set CONF_DSP_LIMITER_MIGRATED when they load, so configs they save without a limiter are never changed by the migration later.",
+   "file": "music_assistant/controllers/config/controller.py",
+   "line": 366
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The default DSP config now ends with an enabled Safety Limiter, and a one-time migration adds a limiter to stored configs and presets that have none. The migration skips malformed entries and won't re-add a limiter the user removes, and no schema bump is needed.",
+ "request_id": "server-8350-push-8046002d8e2f",
+ "seconds": 94.30073379000001,
+ "credits": 72.39774
+}
