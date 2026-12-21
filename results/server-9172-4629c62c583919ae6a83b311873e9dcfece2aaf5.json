@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4629c62c583919ae6a83b311873e9dcfece2aaf5",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 298,
+   "explanation": "The bridge stores stable holds between 100 and 150 ms, but this check refuses to recognize their commanded lead. A 120 ms hold, explicitly covered by the new tests, can therefore trigger a silence insertion and be learned away on the next start, undoing the correction."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1623,
+   "explanation": "This fill-report exclusion is unreachable: `_output_buffer_is_filling` ends 800 ms after `start_us`, but `SyncLoop.on_report` returns no timeline error until 1,000 ms after `start_us`. Align the two windows and test that a fill report actually reaches the exclusion."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1642,
+   "explanation": "A sustained early timeline error now reduces the cached start offset even after the player has played in sync for minutes. A midstream position jump can therefore erase a valid output hold or ordinary start offset, making the restarted stream late; restrict offset reduction to evidence from startup."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 942,
+   "explanation": "The adjustment budget resets only on an external stream-start request, although `_on_role_stream_start` can independently begin a new stream, including after a format change. Such a stream inherits the previous stream's exhausted budget and can be restarted as a failure instead of learning its own hold."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1594,
+   "explanation": "The new private methods use multiline docstrings with parameter lists, and several explain implementation details. Keep private-method docstrings to one line and move necessary algorithm explanations beside the relevant code."
+  }
+ ],
+ "request_id": "server-9172-push-4629c62c5839",
+ "seconds": 31.733543738999998,
+ "credits": 134.12928
+}
