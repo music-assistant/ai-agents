@@ -6,63 +6,63 @@
   "decisions": [
    {
     "ids": [
-     "A2",
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The new included/excluded playlist rule fields need server support. The description still has the `<link to PR>` placeholder, so the server PR can't be checked against this one. This was already requested on this head and is still open.",
-    "file": "src/plugins/api/interfaces.ts",
-    "line": 2580
-   },
-   {
-    "ids": [
-     "A1",
+     "B1",
      "C2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The repo standard requires before and after screenshots for UI changes. This PR adds a new rule field, a picker and view rows, and the description has no screenshots. This was already requested and is still open.",
+    "reason": "The new rule fields need server support, and the description still has the `<link to PR>` placeholder. The bot raised this on an earlier head and the description hasn't changed, so the earlier decision stands. Raising MIN_SERVER_SCHEMA_VERSION is allowed by the repo's standards and isn't a schema_version gate.",
+    "file": "src/plugins/api/interfaces.ts",
+    "line": 2579
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The repo's standards require before and after screenshots for UI changes. The PR adds a new rule field and picker, and the description has no screenshots. The bot raised this before.",
     "file": "src/components/smart_playlist/SmartPlaylistRuleRow.vue",
     "line": 329
    },
    {
     "ids": [
-     "B1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Smart playlists are filtered out after the 20-result search. To return no match, a query would need its first 20 matches to all be smart playlists, which is unlikely in normal use.",
-    "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
-    "line": 209
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Library playlists that hold no tracks are rare, and choosing one only gives a rule that matches nothing. Nothing breaks.",
-    "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
-    "line": 209
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The count preview is debounced, and when the server rejects an over-limit request the catch block just clears the count. Users see no harm.",
-    "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
-    "line": 222
-   },
-   {
-    "ids": [
-     "B4"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The addLabel fallback only affects the test fixture's button text. No folder test depends on it.",
+    "reason": "This needs 20 or more smart playlists whose names match the same typed query of 2+ characters. That isn't realistic in normal use, and the user can narrow the query.",
+    "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+    "line": 212
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A library playlist that holds no tracks is rare. Picking one only gives a rule that matches nothing, and nothing breaks. Filtering on supported_mediatypes, as helpers.ts:343 does, would be a nice extra.",
+    "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+    "line": 212
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The preview request is debounced and its error is caught at lines 233-237, which only clears the count. A rejected preview while the user is over the limit does no harm.",
+    "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
+    "line": 742
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The test fixture's addLabel falls back to 'Playlist' for the folder source too. This is cosmetic and only in the test.",
     "file": "tests/components/smart_playlist/SmartPlaylistRuleValuePicker.test.ts",
     "line": 91
    }
@@ -70,16 +70,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Link the server PR that these playlist rules depend on.",
-    "raised_by": [
-     "issue-7886398994",
-     "review-4992783112"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Actually try the feature and run pnpm lint:check and pnpm test:run before opening the PR.",
+    "point": "The playlist picker never runs the new playlist search. Actually try the feature before marking it tested.",
     "raised_by": [
      "issue-7886398994"
     ],
@@ -87,7 +78,25 @@
     "status": "open"
    },
    {
-    "point": "The playlist picker never searched because isRemote excluded the playlist source.",
+    "point": "Run pnpm lint:check and pnpm test:run before opening the PR; lint and the new test fail in CI.",
+    "raised_by": [
+     "issue-7886398994"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Link the server PR, because the playlist rules can't work without it.",
+    "raised_by": [
+     "issue-7886398994",
+     "review-4992783112",
+     "pullreview-6429984280"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "isRemote excludes playlist, so the playlist search never runs.",
     "raised_by": [
      "review-4992783101"
     ],
@@ -95,7 +104,7 @@
     "status": "addressed"
    },
    {
-    "point": "Fix Prettier formatting in the picker and its test so lint passes.",
+    "point": "Prettier formatting makes pnpm lint:check fail in the picker and its test.",
     "raised_by": [
      "review-4992783107"
     ],
@@ -103,7 +112,7 @@
     "status": "addressed"
    },
    {
-    "point": "Move the playlist URI helpers to src/helpers/ and add tests for them.",
+    "point": "Move the playlist URI helpers to src/helpers/ and test them.",
     "raised_by": [
      "review-4992783117"
     ],
@@ -121,7 +130,8 @@
    {
     "point": "Add before and after screenshots of the UI change, including at phone width.",
     "raised_by": [
-     "pullreview-6429984280"
+     "pullreview-6429984280",
+     "pullreview-6441068069"
     ],
     "settled_by": [],
     "status": "open"
@@ -132,8 +142,8 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @MrNuggelz! The picker now searches library playlists, and the formatting issues are fixed. The playlist URI helpers have moved to `src/helpers/` with their own tests, and the new tests cover saving and reopening playlist rules.\n\n**Requested changes**\n\n1. The rules for including and excluding playlists in `src/plugins/api/interfaces.ts` need server support. Please replace the placeholder in the PR description with a link to the server PR so we can review and release both changes together.\n2. The PR description is still missing the screenshots required for UI changes. Please add before and after screenshots, including at phone width.\n\nReply here if you'd like the technical details on any of these.",
+  "verdict": "not-ready-yet",
+  "review": "Thanks @MrNuggelz! The picker now searches library playlists, the formatting issues are fixed, and the playlist URI helpers are in `src/helpers/` with their own tests. The new tests also cover saving and reopening playlist rules, leaving two earlier requests open.\n\n**Requested changes**\n\n1. [PROBLEM] The new rules for including and excluding playlists in `src/plugins/api/interfaces.ts:2579` need server support, but the backend PR link is still a placeholder. Please link the server PR in the description so we can review and release both changes together, and raise `MIN_SERVER_SCHEMA_VERSION` if the changes would break compatibility with the previous stable server.\n2. [PROBLEM] The PR description is still missing screenshots of the new playlist rule field and picker in `src/components/smart_playlist/SmartPlaylistRuleRow.vue:329`. Please add before and after screenshots, including views at phone width.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -147,9 +157,9 @@
     "draft": null
    }
   },
-  "summary": "The code changes look sound and the earlier code issues are fixed. Two description items are still open: the backend PR link and the UI screenshots."
+  "summary": "The code issues from earlier reviews are fixed. The backend PR link and the UI screenshots are still missing."
  },
- "request_id": "frontend-3693-refresh-a9a98a216c9c-2612211331",
- "seconds": 91.561701424,
- "credits": 42.83294
+ "request_id": "frontend-3693-refresh-a9a98a216c9c-2612211526",
+ "seconds": 104.024185402,
+ "credits": 45.11126
 }
