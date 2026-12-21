@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c5c4cc5b1023cdb90f7aaaceea501c3bf23208fa",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 455,
+   "explanation": "The new private methods `_session_to_hand_over` and `_hand_over_session` have multi-paragraph docstrings with parameter lists and internal detail, which the review guidelines flag for private methods.",
+   "fix": "Cut each to a one-line docstring and move the conditions into inline comments where needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only other caller of `_swap_queues` is `transfer_queue`, which always passes an int position from `_position_to_keep`, so the old stopped-move path is unchanged.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1732
+  },
+  {
+   "fact": "`exchange_fields_of_the_player` keeps `play_state=True` by default, so every existing caller still exchanges the queue's active flag and play state.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 474
+  },
+  {
+   "fact": "`on_player_update` and `on_player_elapsed_time_corrected` skip a queue only while it is in `_queues_changing_hands`. That set is filled only inside `changing_hands`, which always clears it and updates the queue again at the end.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1773
+  },
+  {
+   "fact": "`_transfer_ad_hoc_leadership` is only reached from the TransferLeadership step. It takes playback locks over the leader and the members that stay, and the lock docstring allows a caller that already holds the leader's lock.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 422
+  }
+ ],
+ "unread": [],
+ "summary": "The seamless hand-over is limited to sessions it can safely keep, falls back to the old stop-and-restart path otherwise, and is well covered by tests and README updates. Only a minor docstring style point.",
+ "request_id": "server-9234-issue-7918514910",
+ "seconds": 216.83278585399998,
+ "credits": 123.9077
+}
