@@ -1,0 +1,207 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4629c62c583919ae6a83b311873e9dcfece2aaf5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "This was raised on the previous head and is still open. `_stable_hold_us` saves any steady lateness above 0, but `_is_commanded_lead` returns False when the offset is under `OUTPUT_DELAY_MIN_US` (150 ms). On the next start, a 100\u2013150 ms hold therefore reaches `learn_start_offset`, which takes the early error whole and clears the hold. The 120 ms test locks this in. It is a problem rather than a critical: the hold is learned again and nothing is lost for good.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 298
+   },
+   {
+    "ids": [
+     "A2",
+     "B2",
+     "B3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "This was raised on the previous head and is still open. `SyncLoop.on_report` returns None until `start_us + SETTLE_S` (1.0 s, bridge_sync.py:285). `_output_buffer_is_filling` is true only before `start_us + 0.8 s` (sendspin_bridge.py:1705). The branch can never run, and the test stops before any report reaches it.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1623
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Reducing the offset after a sustained early error is the recovery an earlier review asked for, and that point is settled. A player that stays more than 100 ms early for over 4 s in the middle of a stream is not a normal-use case: a seek starts a new stream.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1642
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`_on_role_stream_start` does call `_begin_session` without resetting `_delay_adjustments`. But a stream that begins without a start request, after a hold was already adopted, rarely needs a third adjustment: the offset it inherits already holds the hold.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 959
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several new docstrings explain how the code works inside, which the repository's docstring standard asks to keep out of docstrings.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1594
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Released code learns late starts at one eighth and only inside the 2 s jump, so the legacy branch for an unflagged offset above the jump covers state that only earlier commits of this PR wrote.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 2157
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Link the issue this PR fixes, or describe the problem it fixes.",
+    "raised_by": [
+     "issue-7874400714"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Don't save a stall during playback as a startup offset; restart the stream instead.",
+    "raised_by": [
+     "review-4988732001"
+    ],
+    "settled_by": [
+     "review-4988874889"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Ignore early readings only while the buffer fills, then let persistent early readings trigger recovery.",
+    "raised_by": [
+     "review-4988732007"
+    ],
+    "settled_by": [
+     "review-4988875000"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Count replacement silence from the audible start, not from the early command.",
+    "raised_by": [
+     "review-4988732011"
+    ],
+    "settled_by": [
+     "review-4988875127"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Restore tests for recovery after a stall and after an offset that is too large.",
+    "raised_by": [
+     "review-4988732014"
+    ],
+    "settled_by": [
+     "review-4988875246"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Ignore early fill readings only for offsets saved from an output hold.",
+    "raised_by": [
+     "review-4989389809"
+    ],
+    "settled_by": [
+     "review-4989612246"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Grow the Sendspin lead time with the saved hold.",
+    "raised_by": [
+     "review-4989471792"
+    ],
+    "settled_by": [
+     "review-4989612338"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Check the whole 800 ms window for stability before saving a hold.",
+    "raised_by": [
+     "review-4989744313"
+    ],
+    "settled_by": [
+     "review-4994197612"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Skip the startup silence when the reading is the requested early start.",
+    "raised_by": [
+     "review-4994238493"
+    ],
+    "settled_by": [
+     "review-5001358968"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Use the same minimum for saving a hold and for recognising it.",
+    "raised_by": [
+     "review-5001464116"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The fill-report check is unreachable, and its test stops too early to reach it.",
+    "raised_by": [
+     "review-5001464125"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @howels! The output hold fix is sound overall, but both changes we requested last time are still open. The maintainer's request to link or describe the issue this PR fixes is also still open.\n\n**Requested changes**\n\n1. [PROBLEM] For a saved output hold between 100 and 150 ms, the bridge mistakes the buffer filling on the next start for an early start, inserts silence and clears the hold, only to learn it again. Use the same minimum delay for saving a hold and recognising it in `sendspin_bridge.py` at lines 283 and 298.\n2. [PROBLEM] The check at `sendspin_bridge.py:1623` can never skip a report because the bridge starts checking reports one second after playback starts, but it considers the buffer full after 0.8 seconds. Either make those periods overlap and extend the test at `test_output_hold.py:314` to cover a report that reaches the check, or remove the unreachable check.\n\nReply here if you'd like the technical details on either of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "squeezelite player in a Sendspin group",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two earlier problems are still open: a hold of 100\u2013150 ms isn't recognised, and the fill-report check can't run. The maintainer's request for an issue description is also open."
+ },
+ "request_id": "server-9172-push-4629c62c5839",
+ "seconds": 97.39677524799998,
+ "credits": 60.09012
+}
