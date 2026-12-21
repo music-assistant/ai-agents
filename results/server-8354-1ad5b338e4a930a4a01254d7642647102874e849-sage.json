@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1ad5b338e4a930a4a01254d7642647102874e849",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 27,
+   "explanation": "The Sendspin provider imports the private `_HANDOVER_LAND_TIMEOUT_SECONDS` from `helpers/filter_handover.py` to limit its own wait for a commit. That ties the provider to an internal of the helper module. A public constant would avoid that, as would a separate Sendspin timeout.",
+   "principle": "A module should not import another module's private names. Expose a public name instead (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/5537#discussion_r4117417643"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 166,
+   "explanation": "`on_player_dsp_change` only wraps the new `_apply_dsp_change`, which returns `float | Future | None`, and turns that into a Future. If the inner code returned a resolved Future directly at each exit, the union type and the extra layer would not be needed.",
+   "principle": "Prefer the simplest solution that works. Avoid needless indirection.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 379,
+   "explanation": "The private `_signal_dsp_applied` has a multi-line docstring with a parameter list. It also describes internal behaviour (\"Nothing is told for a config that a newer one has replaced\"). The new private `_apply_dsp_config` and `_publish_dsp_config` have the same problem.",
+   "principle": "Docstrings serve the caller and do not explain internals. Private-method docstrings stay to one line, with no parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3492,
+   "explanation": "The new private helper `_heard_at` has a long docstring with parameter and return sections. Private-method docstrings should be one line.",
+   "principle": "Docstrings serve the caller and do not explain internals. Private-method docstrings stay to one line, with no parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8354-issue-7920740460",
+ "seconds": 413.83741314700006,
+ "credits": 181.70308
+}
