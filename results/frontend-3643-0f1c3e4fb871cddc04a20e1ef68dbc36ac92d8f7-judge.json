@@ -8,9 +8,9 @@
     "ids": [
      "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This is on purpose. browse() stops the timer while a lyric has keyboard focus and onLineBlur restarts it, so the view doesn't scroll away from the line the user is on.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Deliberate: browse() stops the follow timer only while a lyric has keyboard focus, so content isn't scrolled away from the focused line; blur restarts the timer.",
     "file": "src/composables/lyrics/useLyricsScroll.ts",
     "line": 45
    },
@@ -18,9 +18,9 @@
     "ids": [
      "A2"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The viewport is keyed by item_id, so a track change removes the focused button, and browsers don't reliably fire blur when that happens. resetScroll() never clears focusedLine. Afterwards browse() calls stop() instead of start(), so auto-return stops working, and tabStop can point at a line that doesn't exist.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Needs keyboard focus on a lyric when the track changes and a browser that fires no blur on removal; lines are keyed by index so the button is usually reused. Effect is only a missed auto-follow.",
     "file": "src/composables/lyrics/useLyricsScroll.ts",
     "line": 67
    },
@@ -30,18 +30,18 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The success feedback for a seek is the playback jump and the highlighted lyric. No other seek in the app shows a success toast, and the failure path does show an error toast.",
+    "reason": "Seeks give visible feedback through the moving highlight; existing seek controls (PlayerTimeline) show no success toast either, and a toast on every line tap would be noise.",
     "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
-    "line": 829
+    "line": 825
    },
    {
     "ids": [
      "B1",
      "C1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "This changes the UI, and the description still has no before and after screenshots or video. This was already requested in earlier reviews and is still open.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR description now includes a video of the result (user-attachments asset), which satisfies the screenshots-or-video requirement.",
     "file": "src/components/LyricsViewer.vue",
     "line": null
    },
@@ -51,7 +51,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The mask gradient in .lyrics-fade could be written as an arbitrary Tailwind utility, but it is complex, so this is minor.",
+    "reason": "The mask gradient only uses a CSS variable and calc, so an arbitrary [mask-image:...] utility could express it.",
     "file": "src/components/LyricsViewer.vue",
     "line": 575
    }
@@ -59,7 +59,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Make only one lyric line a tab stop and move between lines with the arrow keys (roving tabindex).",
+    "point": "Every lyric line is a tab stop; use a roving tabindex.",
     "raised_by": [
      "pullreview-6339153069",
      "review-4919867284"
@@ -71,14 +71,16 @@
     "status": "addressed"
    },
    {
-    "point": "Add before and after screenshots or a short video, including one at phone width.",
+    "point": "Add before and after screenshots or a short video, including phone width.",
     "raised_by": [
      "pullreview-6339153069",
      "pullreview-6441479969",
      "issue-7914364446"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-7915603532"
+    ],
+    "status": "addressed"
    }
   ],
   "hardware": {
@@ -87,15 +89,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @pierosavi! The code is solid overall, with one keyboard focus issue left to fix.\n\n**Requested changes**\n\n1. [PROBLEM] If the track changes while a lyric has keyboard focus, the lyrics can stop returning to the current line automatically (see the comment on `useLyricsScroll.ts`).\n\nThe earlier request for before-and-after screenshots or a short video in the PR description is still open. Please include a view at phone width.\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "src/composables/lyrics/useLyricsScroll.ts",
-    "line": 67,
-    "body": "[PROBLEM] When the track changes while a lyric has keyboard focus, the browser can remove that line without telling the viewer it lost focus. After that, scrolling no longer returns to the current lyric automatically, and Tab can point to a line that doesn't exist in the new song. Clear the saved focus when resetting the scroll position for new lyrics.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @pierosavi! This looks good. Both earlier requests are resolved: Tab now stops on just one lyric line, the arrow keys move between lines, and the PR description includes a video showing the result.\n\nA maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -108,9 +103,9 @@
     "draft": null
    }
   },
-  "summary": "There is one confirmed problem: a stale focused line after a track change stops auto-return. The earlier screenshot request is still open."
+  "summary": "No changes requested; earlier keyboard and screenshot points are resolved, remaining findings are minor or rejected."
  },
- "request_id": "frontend-3643-refresh-0f1c3e4fb871-2612211359",
- "seconds": 115.31912137499998,
- "credits": 46.04682
+ "request_id": "frontend-3643-refresh-0f1c3e4fb871-2612211432",
+ "seconds": 118.693042341,
+ "credits": 51.37894
 }
