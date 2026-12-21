@@ -6,24 +6,34 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The migration checks only the last stored filter for a Safety Limiter. A disabled filter after the limiter is a rare setup, and it only matters with a positive output gain. It runs once and the user can move the Gain filter afterwards.",
+    "reason": "Before this PR the output gain always ran after every filter, including the limiter. When disabled filters follow the limiter, the migration puts the gain last, which keeps how it sounded before. It is a rare setup and not a new clipping path.",
     "file": "music_assistant/controllers/config/migrations.py",
     "line": 2819
    },
    {
     "ids": [
-     "A2",
-     "B1"
+     "A1",
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The save paths still store input_gain/output_gain, which are ignored now. The only client that sets them is the frontend that ships with the server, and its companion PR (frontend#3668) removes those stages. So in normal use nothing sends them after the migration.",
+    "reason": "save_dsp_config and save_dsp_presets still store non-zero input_gain and output_gain values that the output plan no longer applies. Only a client that still shows the Input and Output stages can send them, and the linked frontend PR removes those, so the realistic impact is small.",
     "file": "music_assistant/controllers/config/dsp.py",
-    "line": 299
+    "line": 81
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The assertion compares get_player_dsp_configs with get_player_dsp_config, which builds the same value. The default is still checked at test_dsp.py:478.",
+    "file": "tests/controllers/config/test_dsp.py",
+    "line": 128
    },
    {
     "ids": [
@@ -32,25 +42,32 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both private helpers have docstrings that describe internals such as the marker guard and where filters go, which repo-standards rules out. This is a style point only.",
+    "reason": "The private helpers have multi-line docstrings that describe internals. This is a style point.",
     "file": "music_assistant/controllers/config/migrations.py",
     "line": 2770
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The assertion compares get_player_dsp_config with itself, so it no longer checks the default. test_save_dsp_config_rejects_unknown_ir still asserts the default Gain filter, so the default stays covered.",
-    "file": "tests/controllers/config/test_dsp.py",
-    "line": 128
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Confirm this was tested on a real speaker with DSP enabled.",
+    "point": "Answer the two open questions on live HLS pacing and on the Sendspin short buffer versus _announcement_lead_us().",
+    "raised_by": [
+     "issue-7478150549",
+     "issue-7801569625"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Resolve the stack's conflicts with #9065, #8913 and #9074: the mapped player id in websocket_client.py, player_id_for in _resume_queue_after_dsp_change, and pass_live_dsp_through in the new live-source test.",
+    "raised_by": [
+     "issue-7806484781"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Confirm the change was tested on a real speaker with DSP enabled.",
     "raised_by": [
      "issue-7911891051"
     ],
@@ -68,13 +85,13 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. The migration is covered by tests and won't convert the same gains twice. Thanks for confirming that playback worked with DSP enabled on both the WiiM Pro Plus and the Home Assistant Voice PE.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. The migration is covered by tests, and you've confirmed that both speakers played with the converted gain settings.\n\nNo changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "speaker with DSP enabled",
-   "bugfix": true,
+   "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
@@ -82,9 +99,9 @@
     "draft": null
    }
   },
-  "summary": "No confirmed problems: the remaining findings are minor or edge cases. The author tested this on a WiiM Pro Plus and a Home Assistant Voice PE."
+  "summary": "The gain migration and playback changes hold up, and the findings are minor or downgraded. The author tested it on real speakers."
  },
- "request_id": "server-8349-issue-7920737393",
- "seconds": 47.87150577700001,
- "credits": 34.1222
+ "request_id": "server-8349-refresh-45f49659c039-2612211737",
+ "seconds": 51.32541779500001,
+ "credits": 39.45
 }
