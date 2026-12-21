@@ -8,43 +8,43 @@
     "ids": [
      "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Letting any registered name work as a bare label is a deliberate choice, documented in the README and docstring. Reserved labels are refused and unknown ws: labels are still rejected, so nothing plausible goes wrong in normal use. The schema_version argument also runs against the rule frontend-never-gates-on-schema-version.",
-    "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
-    "line": 873
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "The InsufficientPermissions branch closes the channel without logging, while every other refusal logs a warning. This only makes diagnosis harder.",
-    "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
-    "line": 837
+    "reason": "The identity check is defensive. The only removal callback here comes from LiveAnnouncementManager, which sets it to None after use. No code calls webserver.unregister_dynamic_route for a channel route and then registers it again. A regression test would be nice but isn't needed.",
+    "file": "music_assistant/controllers/webserver/controller.py",
+    "line": 643
    },
    {
     "ids": [
      "B1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "Only the metadata image proxy calls unregister_dynamic_route on the webserver, and channel routes are removed through their own callback. The stale-callback case is unlikely in practice, so the missing test is a nice-to-have.",
-    "file": "music_assistant/controllers/webserver/controller.py",
-    "line": 643
+    "reason": "Every registered name is now accepted as a bare label, so milkdrop_visualizer works bare too. Nothing breaks, because the bare label is still checked for sign-in and duplicates. A narrower alias for live_announcement only would be simpler, so this is a nice-to-have.",
+    "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+    "line": 872
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The InsufficientPermissions branch closes the channel without a log line. Every other refusal in _accept_channels logs a warning. This only affects diagnostics.",
+    "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+    "line": 837
    }
   ],
   "spec": [
    {
     "requirement": "Let optional plugins register a WebSocket route for remote access.",
-    "status": "met",
-    "evidence": "music_assistant/controllers/webserver/controller.py:611"
+    "status": "not-applicable",
+    "evidence": "Delivered earlier (#9131). This PR only moves live announcements onto it."
    },
    {
     "requirement": "MilkDrop opens a channel only while someone is using the visualizer.",
     "status": "not-applicable",
-    "evidence": "Delivered earlier in #9131; this PR covers the live announcement migration only."
+    "evidence": "This PR doesn't change the MilkDrop provider."
    },
    {
     "requirement": "Direct connections keep using the existing WebSocket.",
@@ -54,35 +54,33 @@
    {
     "requirement": "Live announcements migrate separately.",
     "status": "met",
-    "evidence": "tests/controllers/webserver/test_webrtc_channel_routes.py:131"
+    "evidence": "music_assistant/controllers/streams/live_announcements.py:194; tests/controllers/webserver/test_webrtc_channel_routes.py test_live_announcements_own_their_webrtc_channel"
    }
   ],
   "human_points": [],
   "hardware": {
-   "needed": true,
-   "evidence": [
-    "body"
-   ]
+   "needed": false,
+   "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This looks good. The gateway no longer needs to know about live announcements, and existing clients can still use them over remote access.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! This looks good. Existing clients can still use live announcements over remote access, and the tests cover sign-in, duplicate and reserved channel names, and registration across reloads.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker receiving a live announcement over remote access",
+   "device": "",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Moves live announcements onto the plugin-registered remote access routes from backlog#692, the migration that item left for later.",
+    "covers": "Moves live announcements onto the registered remote access routes from backlog#692. The plugin route mechanism and MilkDrop were done earlier.",
     "draft": null
    }
   },
-  "summary": "A clean refactor with only minor points; the linked backlog requirements are met or out of scope."
+  "summary": "A clean refactor that moves live announcements onto registered WebRTC channel routes. I found only minor points and requested no changes."
  },
- "request_id": "server-9154-issue-7907452505",
- "seconds": 39.86648661200002,
- "credits": 29.48076
+ "request_id": "server-9154-issue-7907678899",
+ "seconds": 50.927760821999996,
+ "credits": 44.20316
 }
