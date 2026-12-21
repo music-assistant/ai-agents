@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a9a2918d9cdd0d721d9198336875e3c8c41ed3bc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/pandora/provider.py",
+   "line": 201,
+   "explanation": "The comment in the failed-login handler still says it closes \"the proxy session created above\", but that session now exists with or without a SOCKS proxy.",
+   "fix": "Say \"the session created above\" instead of \"the proxy session\"."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/pandora/test_favorite.py",
+   "line": 766,
+   "explanation": "Several tests and the `_ProxySession` helper are still named and documented as SOCKS-proxy-only, but that behavior now applies to every instance.",
+   "fix": "Rename them, or drop \"socks_proxy\" from their names and docstrings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the Pandora provider touches the removed `_socks_proxy` flag and the session it closes. `streaming.py` uses `provider.http_session`, which belongs to that same instance.",
+   "file": "music_assistant/providers/pandora/streaming.py",
+   "line": 197
+  },
+  {
+   "fact": "The new session leaves out the provider-proxy middlewares that the shared session carries. Nothing is lost, because the provider proxy has no Pandora route: no file in `controllers/provider_proxy` mentions Pandora.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 125
+  }
+ ],
+ "unread": [],
+ "summary": "This change only touches the Pandora provider. It gives each instance its own session, which closes on unload and on a failed first login. Only two optional wording fixes remain: a stale comment and SOCKS-only test names.",
+ "request_id": "server-9206-push-a9a2918d9cdd",
+ "seconds": 48.12898060500001,
+ "credits": 28.47774
+}
