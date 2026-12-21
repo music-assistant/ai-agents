@@ -6,33 +6,33 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This only happens when a stored config has a positive output gain and a Safety Limiter followed only by disabled filters, which is rare. In that case the gain still runs after the limiter, which is what happened before this PR, so nothing gets worse. Every other config gets the fix.",
+    "reason": "Only a Safety Limiter in the very last slot is checked, so disabled filters after the limiter put the migrated output gain after it. That is the same order the gain played in before the change, so nothing gets worse. It is a narrow edge case of the improvement, not a critical bug.",
     "file": "music_assistant/controllers/config/migrations.py",
-    "line": 2817
+    "line": 2819
    },
    {
     "ids": [
-     "A2",
+     "B2",
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The save APIs still store input_gain and output_gain, which playback now ignores. But the bundled frontend ships with the server, and its companion PR (frontend#3668) removes those stages. No known client sets these fields, so a dropped gain is unlikely in normal use.",
+    "reason": "save_dsp_config and save_dsp_presets still store the model's input_gain and output_gain, and the output plan no longer reads them. The frontend ships with the server, and the companion frontend PR removes these stages, so in normal use nothing sends nonzero gains. Only a third-party API client could save a gain that does nothing.",
     "file": "music_assistant/controllers/config/dsp.py",
     "line": 297
    },
    {
     "ids": [
-     "A3",
+     "B3",
      "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers have multi-line docstrings that describe internals. The guidelines count this as a minor style point.",
+    "reason": "The private helpers _migrate_dsp_gains and _move_dsp_gains_to_filters have multi-line docstrings that describe internals. That goes against the project's docstring style.",
     "file": "music_assistant/controllers/config/migrations.py",
     "line": 2770
    },
@@ -40,11 +40,11 @@
     "ids": [
      "C2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The assertion compares get_player_dsp_configs with the same getter it calls, so it no longer pins down the default. The default is still checked in test_save_dsp_config_rejects_unknown_ir.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The new default is still checked directly: test_save_dsp_config_rejects_unknown_ir asserts that an unconfigured player's filters are [GainFilter(enabled=True)]. The PR description also explains why this assertion was edited.",
     "file": "tests/controllers/config/test_dsp.py",
-    "line": 128
+    "line": 478
    }
   ],
   "spec": [],
@@ -68,13 +68,13 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. Your confirmation that both speakers played with the migrated gain settings covers the last outstanding check.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. The tests cover the migration, safeguards prevent it from converting the same gains twice, and you've confirmed that both speakers played correctly with the migrated settings.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "speaker with DSP enabled",
-   "bugfix": true,
+   "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
@@ -82,9 +82,9 @@
     "draft": null
    }
   },
-  "summary": "No critical or problem-level issues remain. The remaining points are minor, and the author tested the change on real speakers."
+  "summary": "No confirmed critical bugs or problems. Only minor points remain: docstring style, and two edge cases with legacy gain fields. The author confirmed a test on real hardware."
  },
- "request_id": "server-8349-issue-7921240022",
- "seconds": 64.00566293100002,
- "credits": 41.15382
+ "request_id": "server-8349-refresh-45f49659c039-2612211747",
+ "seconds": 46.864183243000014,
+ "credits": 36.41444
 }
