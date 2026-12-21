@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a9e153e2823b543d63d555c8411024db99690aa0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 2814,
+   "explanation": "The docstrings of the private helpers `_migrate_dsp_gains` and `_move_dsp_gains_to_filters` run to several lines and describe how they work inside. The repo's standards ask for one-line docstrings on private functions, with internals left to inline comments.",
+   "fix": "Shorten each to one line and move the details about the marker and the Safety Limiter into inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The output plan now applies only the enabled filters. Nothing in music_assistant/ still reads DSPConfig.input_gain/output_gain or AudioDSPDetails.input_gain/output_gain, so no caller relied on the removed volume steps.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1350
+  },
+  {
+   "fact": "A 0 dB Gain filter adds no ffmpeg step and is left out of effective_filters. The new default filter therefore doesn't change the bit-perfect result in _is_bit_perfect.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 191
+  },
+  {
+   "fact": "New installs set CONF_DSP_GAINS_MIGRATED when they first start, so the migration never adds a second Gain filter to configs saved with the new default.",
+   "file": "music_assistant/controllers/config/controller.py",
+   "line": 362
+  }
+ ],
+ "unread": [],
+ "summary": "The gains move cleanly into Gain filters: the one-time migration is guarded and handles malformed values, and no remaining code reads the removed gain settings. The only point is an optional one about long private-helper docstrings.",
+ "request_id": "server-8349-push-a9e153e2823b",
+ "seconds": 76.764688688,
+ "credits": 45.3772
+}
