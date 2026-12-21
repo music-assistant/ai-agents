@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ed6d30f28b53a0357f0642084f644e3f14f0a8f1",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of build_authorization_url is get_authorization_url. It builds redirect_uri as the callback base plus '/auth/callback...', and the callback base is exactly webserver.external_url when the sign-in returns to the External URL. So the new startswith(f\"{external_url}/\") check matches those sign-ins and nothing else.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1248
+  },
+  {
+   "fact": "get_auth_callback_base returns external_url or base_url without a trailing slash, and external_url has its trailing slash removed. Sign-ins that return to the base URL still take the old _get_server_target_ha_url path, so they behave as before.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 285
+  },
+  {
+   "fact": "When Home Assistant has no public URL, the new branch uses _get_server_target_ha_url, the same as before. Setups without a public Home Assistant URL get the same URL as before.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 752
+  }
+ ],
+ "unread": [],
+ "summary": "I found no problems. Sign-ins that return to the External URL now open Home Assistant on its public external or Cloud URL, and fall back to the old URL when it has none. The README is updated, the new parametrized test covers each case, and the PR makes no API or schema changes.",
+ "request_id": "server-9221-push-ed6d30f28b53",
+ "seconds": 44.313252093,
+ "credits": 26.8334
+}
