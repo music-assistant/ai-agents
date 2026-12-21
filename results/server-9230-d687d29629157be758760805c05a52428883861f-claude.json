@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d687d29629157be758760805c05a52428883861f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1105,
+   "explanation": "The membership set holds the URIs that `iter_tracks` returns. These are provider URIs: builtin entries are built by `construct_media_item_from_playlist_item` with the provider instance as `provider`, and streaming playlists return provider tracks. The candidate tracks from `library_items` and `_folder_tracks` are `library://track/<id>`, so in library mode an include rule keeps no tracks and an exclude rule drops none for ordinary builtin or Spotify playlists.",
+   "fix": "Match on identity, not on URI. Collect `(provider_instance, item_id)` pairs from each playlist track's `provider_mappings`, or resolve each one to its library item, then test the candidate tracks' `provider_mappings` against that set. Have the test mocks return provider-URI playlist tracks so the tests catch this."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1069,
+   "explanation": "Several private methods (`_resolve_playlist_membership_uris`, `_reject_smart_playlist_refs`, `_is_smart_playlist`, and the extended `_apply_exclusions`) have multi-line docstrings with parameter lists that describe internals. Several inline comments are also long. The guidelines ask for one-line private docstrings and short comments.",
+   "fix": "Cut the private docstrings to one line and shorten the comments to one or two lines."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All changes stay inside the smart_playlist provider apart from translation strings. `_apply_exclusions` gets new keyword arguments with None defaults, and its only caller passes them.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 905
+  },
+  {
+   "fact": "No DB migration is added and both DB_SCHEMA_VERSION values are unchanged. The new rule fields only reach the frontend's smart_playlists commands, so no API_SCHEMA_VERSION bump is needed (https://github.com/music-assistant/server/pull/6816#discussion_r4235399158).",
+   "file": "music_assistant/providers/smart_playlist/helpers.py",
+   "line": 144
+  }
+ ],
+ "unread": [],
+ "summary": "The playlist filter compares library-track URIs with the provider-track URIs a playlist returns, so in library mode include and exclude rules never match ordinary playlists. One optional point on docstring and comment length.",
+ "request_id": "server-9230-push-d687d2962915",
+ "seconds": 133.82496755800003,
+ "credits": 85.2049
+}
