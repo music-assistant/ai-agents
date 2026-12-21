@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "416e118205d0a91192d9181fc476995c8b0d9234",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 223,
+   "explanation": "The diff removes the collector on `carConnection.connected` that called `recomputeAutoHost()`, so a car connection change no longer updates `autoHostActive`. That breaks the fallback for head units that don't bind a known projection package. Worse, if Android Auto unbinds while `connected` is still true, `autoHostActive` stays true after the car is gone, so the phone keeps controlling only the local player, and with no local player the session gets blocked.",
+   "fix": "Keep `managerScope.launch { carConnection.connected.collect { recomputeAutoHost() } }` and add the new `autoHostActive` collector beside it."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 236,
+   "explanation": "`refreshPlaybackState` is built on a false premise: `writePlaybackToSession` takes its actions from `sessionActions(data)`, which depends only on the data, not on the surface. Also, `sourcePlayerData()` already re-emits when `autoHostActive` changes. So this extra path only re-writes the same state, and it does so without `@Synchronized` while `updatePlaybackState` and `liftBlockFromSession` may write at the same time.",
+   "fix": "Drop `refreshPlaybackState` and its collector, or make it `@Synchronized` and fix its docstring if a real dependency on the surface is added."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 608,
+   "explanation": "Headset and Bluetooth Next/Previous keys now seek 30s/10s in podcasts and audiobooks on the phone too, not only in the car, so earbuds can no longer skip to the next episode. Nothing tests this change of behavior.",
+   "fix": "Add a focused test for `wheelSeek` with the car connected and with it disconnected."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`recomputeAutoHost()` now runs only from `bindAutoHost`/`unbindAutoHost`, so a change in `CarConnectionMonitor.connected` alone never updates `autoHostActive`, `currentPlayer()`, `sourcePlayerData()` or `sessionBlocked`.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 245
+  },
+  {
+   "fact": "`AndroidAutoPlaybackService` counts on `CarConnectionMonitor` to cover head units missing from `PROJECTION_HOST_PACKAGES`, and that no longer holds.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/AndroidAutoPlaybackService.kt",
+   "line": 338
+  }
+ ],
+ "unread": [],
+ "summary": "The PR drops the collector that tracks car connection, so the session can stay stuck on the car's local-player view after Android Auto disconnects. The new refresh path also only re-writes the same playback state and isn't synchronized.",
+ "request_id": "mobile-app-1610-push-416e118205d0",
+ "seconds": 102.74689289399998,
+ "credits": 46.06378
+}
