@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ce09af2c1377363e7da50b203754b6717cb7e481",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2963,
+   "explanation": "The scroll margin uses a hard-coded `56px` for the toolbar height. The same value appears as `TOOLBAR_CLEARANCE` in `AlphabetIndexBar.vue` and as the 55px height plus 1px shadow in `Toolbar.vue`, so a change to the toolbar height would leave rows partly hidden under it. CLAUDE.md asks for no magic numbers.",
+   "fix": "Put the toolbar height in one CSS variable and use it in all three places."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`useCurrentLetter` now takes both edges from the bar instead of taking the top from the scroller. It has one caller, which passes the letter bar. That bar is pinned at `contentTop + 56`, just below the sticky toolbar. Without a bar it falls back to the scroller, so the old behavior stays.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 1166
+  },
+  {
+   "fact": "`useListingWindow` now jumps with `scrollIntoView` instead of setting `scrollTop`. `ItemsListing` is its only caller, and its rows get a `scroll-margin-top` that lands the jumped row just below the sticky toolbar. That keeps the `useCurrentLetter` check that the row is still in place true.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 1179
+  },
+  {
+   "fact": "All 19 views that use `ItemsListing` pass `library-toolbar`. The search-row move and the dropped divider therefore only reach listings that are meant to get the sticky header.",
+   "file": "src/views/LibraryAlbums.vue",
+   "line": 11
+  },
+  {
+   "fact": "`--listing-inset` is set only when a phone `DetailHero` is present. Its fixed sticky bar is `h-14` (3.5rem) below the device inset, so the listing toolbar pins right under it.",
+   "file": "src/components/details/DetailHeroStickyBar.vue",
+   "line": 12
+  }
+ ],
+ "unread": [],
+ "summary": "The sticky listing header is sound, and both earlier points are fixed: the reorder scroll margin and the letter-bar test. One optional note remains about the hard-coded 56px toolbar height.",
+ "request_id": "frontend-3702-push-ce09af2c1377",
+ "seconds": 272.365942481,
+ "credits": 105.69514
+}
