@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "01191fc1699d9ee0ad6e0426600c672c3988e7af",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 49,
+   "explanation": "The README's \"Stored data\" table says everything under `room_correction/` is listed there, but it doesn't include the new `calibrations/<calibration id>.json` files. Those files are only mentioned in the new section, and that section's heading follows the edit table at line 399 with no blank line before it.",
+   "fix": "Add a `calibrations/<calibration id>.json` row to the Stored data table and a blank line before `## Microphone calibration files`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_RoomState.load` now uses the stored `mic` instead of always using \"native\". This is safe because the base code only ever passed \"native\" to `_result`, so every stored `room.json` already holds \"native\". Only a new calibrated result stores \"calibrated\".",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 848
+  },
+  {
+   "fact": "`compute_result` gets `calibration` as a keyword-only argument that defaults to None, so every existing caller still gets the native path. The session in result.py:498 and the test fake in common.py were updated to match.",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 524
+  },
+  {
+   "fact": "`_write_json` was renamed to the public `write_json`. Its only callers are `_write_profile`, `rename` and `write` in profiles.py and the monkeypatch in test_profiles.py, and all of them were updated.",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 338
+  },
+  {
+   "fact": "`_read_room` was replaced by the generic `_read_stored`. It is only called inside controller.py (`edit_profile`, `_load_calibration` and `_read_calibrations`), and it catches the same exceptions as before.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1188
+  }
+ ],
+ "unread": [],
+ "summary": "The calibration storage, the per-session copy and the engine changes are consistent, path-safe and keep stored rooms readable. One minor README gap: the Stored data table leaves out the new calibration files.",
+ "request_id": "server-8363-issue-7911212684",
+ "seconds": 147.207361327,
+ "credits": 79.85292
+}
