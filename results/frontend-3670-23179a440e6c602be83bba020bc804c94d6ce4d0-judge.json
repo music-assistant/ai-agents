@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on this PR and waived by a maintainer: the server reports loudness apart from the filter list for compatibility with released clients, so the default position is deliberate.",
+    "reason": "This was already raised on an earlier head and the maintainer waived it: the server reports loudness separately from the filter list so released clients keep working, so the row goes at its default position. That code hasn't changed since.",
     "file": "src/composables/useAudioProcessingDetails.ts",
     "line": 462
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Real: with decimals 0 the editing and formatted strings are equal, so the passive Input model gets no prop change after clearing and blurring and stays blank. The saved value is kept and the slider still shows it, so it is only cosmetic.",
+    "reason": "The saved value stays correct. Only the readout can stay blank after the user clears the field and leaves it, because the passive Input gets the same string back. This is cosmetic.",
     "file": "src/components/dsp/DSPSlider.vue",
     "line": 112
    },
@@ -30,37 +30,37 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Needs another client to add Loudness while this dialog is open with Loudness already selected; not a plausible path in normal use, and the server rejects the duplicate anyway.",
+    "reason": "It needs a second client to add Loudness while this dialog is open with Loudness selected, which won't happen in normal use. The server also rejects a second filter, so nothing is corrupted.",
     "file": "src/views/settings/EditPlayerDsp.vue",
-    "line": 654
+    "line": 527
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The repository standard says the frontend ships with the server and never adds an older-server fallback; servers too old are caught by MIN_SERVER_SCHEMA_VERSION, and the interface types the field as always present.",
+    "reason": "The rule frontend-never-gates-on-schema-version applies: the frontend ships with the server, and CLAUDE.md forbids fallbacks for older servers. The type declares the field as always present (number | null).",
     "file": "src/plugins/api/interfaces.ts",
     "line": 1565
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The automatic row uses @xl:pl-2 while DSPSlider's label uses pl-2, so the labels don't line up on narrow widths.",
+    "reason": "DSPSlider always uses pl-2 on its label, but the 'Set automatically' row uses @xl:pl-2, so the two labels don't line up on narrow widths.",
     "file": "src/components/dsp/DSPLoudness.vue",
     "line": 18
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "apiMock.players holds hand-built partial players instead of the tests/fixtures/player.ts factory; only volume_level is read, so the impact is small.",
+    "reason": "apiMock.players holds hand-built partial player objects instead of objects from the typed player fixture.",
     "file": "tests/components/dsp/DSPLoudness.test.ts",
     "line": 15
    }
@@ -68,9 +68,16 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Signal path always shows Loudness at its default position, not where the user moved it.",
+    "point": "The reference volume should accept only whole numbers: typing 40.7 jumped to 17, and pasting it sent 40.7 to the server.",
     "raised_by": [
-     "pullreview-6412838889",
+     "review-5000844368"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The signal path shows Loudness at its default position, not where the user moved it.",
+    "raised_by": [
      "review-4979216344"
     ],
     "settled_by": [
@@ -79,9 +86,8 @@
     "status": "waived"
    },
    {
-    "point": "Current bass line only matches outputs by the settings page's player ID, missing protocol IDs.",
+    "point": "The current bass line doesn't match outputs listed under a protocol player ID.",
     "raised_by": [
-     "pullreview-6412838889",
      "review-4979216354"
     ],
     "settled_by": [
@@ -90,23 +96,14 @@
     "status": "waived"
    },
    {
-    "point": "Loudness test should use the typed audioOutputDetails/audioDSPDetails fixtures instead of a cast.",
+    "point": "The test should use the typed audioOutputDetails and audioDSPDetails fixtures instead of a double cast.",
     "raised_by": [
-     "pullreview-6412838889",
      "review-4979216367"
     ],
     "settled_by": [
      "review-4998804172"
     ],
     "status": "addressed"
-   },
-   {
-    "point": "Reference volume should only accept whole numbers (typing 40.7 jumped to 17; pasting sent 40.7).",
-    "raised_by": [
-     "review-5000844368"
-    ],
-    "settled_by": [],
-    "status": "open"
    }
   ],
   "hardware": {
@@ -115,7 +112,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good, with no further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The Loudness filter looks good and is well tested. We have no further changes to request, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -129,9 +126,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: two findings were rejected as already waived or against the no-older-server-fallback standard, one as unrealistic, and the rest are minor. A maintainer's whole-number point has a fix in the code and waits for his confirmation."
+  "summary": "No confirmed problems or criticals; only minor points remain. The whole-number fix for the reference volume still waits on the reviewing maintainer to confirm it."
  },
- "request_id": "frontend-3670-push-23179a440e6c",
- "seconds": 138.37720276299999,
- "credits": 57.00704
+ "request_id": "frontend-3670-issue-7911741227",
+ "seconds": 85.22950474100001,
+ "credits": 42.10786
 }
