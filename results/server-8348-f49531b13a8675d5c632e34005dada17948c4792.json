@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f49531b13a8675d5c632e34005dada17948c4792",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/providers/sendspin/test_stream_start_queue.py",
+   "line": 305,
+   "explanation": "Passing `irs={}` makes this test resample the 48 kHz impulse response to 384 kHz instead of exercising the new production path with two stream resamplers. Pass `irs={\"room\": {\"sample_rate\": 48000}}` so the test checks that the actual convolution pipeline can sustain the startup queue without stalling."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 77,
+   "explanation": "Requiring the entire IR metadata mapping forces every unrelated DSP filter caller and dozens of tests to supply `irs={}`. An optional `ir_sample_rate` argument resolved by the output planner would avoid that churn and keep the helper independent of the stored record structure."
+  }
+ ],
+ "request_id": "server-8348-issue-7921891739",
+ "seconds": 26.516246093000007,
+ "credits": 209.42724
+}
