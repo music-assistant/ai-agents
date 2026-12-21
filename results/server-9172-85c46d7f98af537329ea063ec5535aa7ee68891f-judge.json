@@ -1,0 +1,201 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "85c46d7f98af537329ea063ec5535aa7ee68891f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "`_stable_hold_us` can save any steady lateness above the 100 ms timeline limit, but `_is_commanded_lead` ignores offsets below 150 ms. For a 100\u2013150 ms hold, the next start's early fill reading is treated as an early start: silence is inserted, the offset drops to 0 and the hold flag is cleared, so the hold gets learned again on a later start. This only affects a narrow band of hold sizes, so it is a problem rather than a critical.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 283
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "An earlier review asked for exactly this: persistent early readings should reduce the saved offset and restart the stream. A player that stays more than 100 ms early for 4 s after being in sync is not a plausible normal case, and the offset is clamped at 0.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1633
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`SyncLoop.on_report` returns None until `start_us + SETTLE_S` (1.0 s), so `_follow_timeline_error` is never called while `_output_buffer_is_filling` (start + 0.8 s) is true. The exemption can never run, and `test_a_fill_report_does_not_wipe_the_output_hold` stops at start + 0.8 s, so it never reaches the branch.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1614
+   },
+   {
+    "ids": [
+     "A4",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists that explain how they work inside.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 248
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`learn_start_offset` never stores more than 2 s, because late starts past the jump return early. Only the hold path, added with its flag in this PR, can store such a value, so the `held is None` fallback can't trigger on released installs. Its comment also describes history.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 2143
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several overlapping checks and constants are used to recognise a single condition. This is a maintainability point, not a bug.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 208
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Link the issue this PR fixes, or describe the issue it is trying to fix.",
+    "raised_by": [
+     "issue-7874400714"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A stall during playback must not be saved as a startup offset; restart instead.",
+    "raised_by": [
+     "review-4988732001"
+    ],
+    "settled_by": [
+     "review-4988874889"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Ignore early readings only while the buffer fills; persistent early readings should recover and reduce the offset.",
+    "raised_by": [
+     "review-4988732007"
+    ],
+    "settled_by": [
+     "review-4988875000"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Count substitute silence from the audible start, not the early command.",
+    "raised_by": [
+     "review-4988732011"
+    ],
+    "settled_by": [
+     "review-4988875127"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Restore tests for recovery after a stall and from a too-large saved offset.",
+    "raised_by": [
+     "review-4988732014"
+    ],
+    "settled_by": [
+     "review-4988875246"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Only ignore early fill readings when the offset came from an output hold.",
+    "raised_by": [
+     "review-4989389809"
+    ],
+    "settled_by": [
+     "review-4989612246"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Grow the Sendspin lead time with the saved output hold.",
+    "raised_by": [
+     "review-4989471792"
+    ],
+    "settled_by": [
+     "review-4989612338"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Check the full 800 ms interval spread before saving a hold.",
+    "raised_by": [
+     "review-4989744313",
+     "issue-7890324222"
+    ],
+    "settled_by": [
+     "review-4994197612",
+     "issue-7891426234"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't insert silence at startup for the early start the bridge requested after a hold is reduced.",
+    "raised_by": [
+     "review-4994238493"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @howels! The output hold fix is mostly sound, and the earlier issue with unnecessary silence after reducing a saved hold is fixed. Two problems remain with how the bridge recognises a hold, and the maintainer's request for a description of the issue is still open.\n\n**Requested changes**\n\n1. [PROBLEM] The bridge can insert silence and forget a saved output hold between 100 and 150 ms on the next start (see the comment on `sendspin_bridge.py`).\n2. [PROBLEM] The check for reports while the output buffer fills never runs, and its test stops too early to catch that (see the comment on `sendspin_bridge.py`).\n\nReply here if you'd like the technical details on either of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 283,
+    "body": "[PROBLEM] The bridge saves a steady delay above 100 ms as an output hold, but only recognises holds of at least 150 ms on the next start. For a delay between those limits, it mistakes the buffer filling for an early start, inserts silence and clears the hold, only to learn it again later. Use the same minimum delay for saving a hold and recognising it.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1614,
+    "body": "[PROBLEM] The bridge only starts checking timing reports one second after playback starts, but it considers the buffer finished filling after 0.8 seconds, so this check can never skip a report. The test stops at 0.8 seconds, before the bridge checks any reports. Make the two time windows overlap and test a report that reaches this check, or remove the unreachable check.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Squeezelite player on Linux with PulseAudio",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain: a hold-threshold mismatch that can wipe small holds, and an unreachable fill-report exemption whose test never reaches it. The maintainer's request for a description of the issue is still open."
+ },
+ "request_id": "server-9172-push-85c46d7f98af",
+ "seconds": 134.36704232699998,
+ "credits": 71.97328
+}
