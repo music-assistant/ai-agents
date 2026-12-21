@@ -1,0 +1,120 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "01191fc1699d9ee0ad6e0426600c672c3988e7af",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The Stored data table does not list `calibrations/<calibration id>.json`. The path is still documented in the new calibration section, so this is a small gap in the README.",
+    "file": "music_assistant/controllers/room_correction/README.md",
+    "line": 49
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment was rewritten to mention only a calibration, but `RANGE_HI_HZ_BY_MIC` also raises the range for `ignore_mic_limits`.",
+    "file": "music_assistant/controllers/room_correction/engine.py",
+    "line": 97
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only a client that sends an empty string reaches this path, and clients send null to clear. Treating an empty string as an unknown ID would be stricter, but this is unlikely in normal use.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 384
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Users add calibration files by hand, so there are only a few. Each one is a short curve, and building their models is cheap. The files are read in a worker thread.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 421
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A stale list needs two add or remove calls whose directory scans finish out of order. That does not plausibly happen with calibrations managed by hand, and the next change or list call corrects it.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 1096
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_RoomState.load` now restores the stored mic path, so a saved calibrated profile can keep its extended range when edited. No test covers this: there is no `mic` assertion in the room correction tests, and the only calibrated test calls `compute_result` directly.",
+    "file": "music_assistant/controllers/room_correction/engine.py",
+    "line": 848
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "An unknown calibration raises a plain InvalidDataError with no RoomCorrectionErrorCode, and adding or removing a calibration sends no event.",
+    "raised_by": [
+     "issue-7801577347"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Move `write_json` above the private functions in profiles.py.",
+    "raised_by": [
+     "issue-7801581220"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! Calibration storage, the API and the update event look good. The earlier requests about the error code, the event and the placement of `write_json` are all addressed, leaving one test to add.\n\n**Requested changes**\n\n1. [PROBLEM] No test checks that a saved profile keeps its microphone calibration settings when reopened for editing (see the comment on `engine.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/room_correction/engine.py",
+    "line": 848,
+    "body": "[PROBLEM] The current tests wouldn't catch a saved profile reverting to the uncalibrated microphone settings when someone edits it. Add a test that saves a calibrated profile, reloads it for editing and checks that the correction still follows the speaker's natural slope and extends to 16 kHz.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "measurement microphone with its calibration file",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Microphone calibration support looks sound. One problem is left: no test covers a calibrated room's mic path being restored when a saved profile is edited."
+ },
+ "request_id": "server-8363-issue-7911212684",
+ "seconds": 74.29228016099995,
+ "credits": 39.82858
+}
