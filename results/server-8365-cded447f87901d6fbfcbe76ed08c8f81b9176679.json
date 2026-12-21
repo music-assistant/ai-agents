@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "cded447f87901d6fbfcbe76ed08c8f81b9176679",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 116,
+   "explanation": "The player can become grouped while the designs and taps are being prepared. The grouping event then has no new block to drop, and this check allows the blind preview to start on the grouped player; recheck `_require_alone()` before installing the block."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 115,
+   "explanation": "The session-state check comes after writing all four WAV files. If the session is discarded during design, `_blind_stage` recreates its deleted directory after `remove_previews()` has already run, leaving orphaned files; validate before writing and clean up files from aborted starts."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind.py",
+   "line": 104,
+   "explanation": "`now` is the future time when the new filter will be heard, so `_end_stretch(now)` credits the previous label with playback that has not happened yet. If the listener pauses during a buffered switch, that unplayed time remains credited and can satisfy the five-second requirement."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 256,
+   "explanation": "Suppressing the timeout releases the label lock while the previous DSP acknowledgement is still outstanding. A subsequent switch overwrites `_pending_label`, so a late acknowledgement for the first switch can start the second label's listening clock before its filter is heard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 116,
+   "explanation": "A slow blind start checks only the sound, options and session state, so a newer preview or preview-stop command issued during preparation is silently overwritten when the start finishes. Capture and check `_preview_seq` as the existing preview implementation does to let the newer command win."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 219,
+   "explanation": "The private `_play_label` docstring explains the filter-file implementation over multiple lines. Keep it to one line and move the rationale beside the stage selection."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 378,
+   "explanation": "The private `_redesign` override has a multiline docstring with a parameter list; use a one-line description of its blind-block behavior."
+  }
+ ],
+ "request_id": "server-8365-issue-7911214011",
+ "seconds": 38.902920557,
+ "credits": 48.05756
+}
