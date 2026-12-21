@@ -1,0 +1,62 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c77cb1912e29d984d00a8fb85b5649b9a2cfd1c1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "displayedRows passes false while checkingHasPlays is true, so the statistics row is missing on first paint. The page now shows before the plays check ends (onMounted only awaits loadCatalog), so the row appears late and pushes down the rows below it, such as genres or rows the user moved. If an earlier check failed (hasPlays undefined), a fully_played playlog event runs loadHasPlays again and hides the shown row until the answer comes. This breaks the stable-layout standard.",
+    "file": "src/components/HomeWidgetRows.vue",
+    "line": 846
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Both refresh paths already show content: back navigation restores the rowItemsMap snapshot, and the scheduled refresh runs on rows already on screen. Waiting for recently played only delays a background refresh. The first-load path this PR targets no longer waits for it.",
+    "file": "src/components/HomeWidgetRows.vue",
+    "line": 1145
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MarvinSchenkel! The approach is sound and the tests cover the new loading behavior. There's one layout issue to fix before this is ready.\n\n**Requested changes**\n\n1. [PROBLEM] The statistics row appears late on Discover and pushes down the rows below it (see the comment on `HomeWidgetRows.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/HomeWidgetRows.vue",
+    "line": 846,
+    "body": "[PROBLEM] Discover now opens while the listening history check is still running, so the statistics row is missing at first and pushes everything below it down when it appears. If the first check fails, a retry can also make an already visible row disappear and reappear. Reserve the row's space or show a placeholder while the check runs to [keep the layout stable as content loads](https://github.com/music-assistant/frontend/pull/415#issuecomment-1986989514).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the statistics row now appears late and shifts the Discover layout. The slow refresh paths are a minor point. There is no spec, and no test on real hardware is needed."
+ },
+ "request_id": "frontend-3705-issue-7915247991",
+ "seconds": 45.91989190800001,
+ "credits": 29.65692
+}
