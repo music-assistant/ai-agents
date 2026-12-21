@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7562392e561e20eea36b1c3dd4f17cdfc7d11c5b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": ".github/workflows/codspeed.yml",
+   "line": 41,
+   "explanation": "The new workflow references third-party actions by mutable tags: `actions/checkout@v7` here, `actions/setup-python@v7.1.0` on line 47 and `actions/cache@v6` on line 55. Only the CodSpeed action is pinned to a commit SHA. Most workflows in the repo already pin these same actions by SHA, for example `actions/checkout@3d3c42e5\u2026 # v7.0.1`, and this job also has `id-token: write`.",
+   "principle": "MUST pin third-party GitHub Actions to a verified full commit SHA (Dependabot may still bump them).",
+   "citation_url": "https://github.com/music-assistant/support/pull/5911#issuecomment-5080017310"
+  },
+  {
+   "severity": "minor",
+   "file": ".github/workflows/codspeed.yml",
+   "line": 52,
+   "explanation": "The job runs an unpinned `pip install uv` and hand-rolls an `actions/cache` step. The existing jobs in test.yml use the SHA-pinned `astral-sh/setup-uv` with its built-in cache, so this setup is inconsistent with them. It also installs whatever uv version is current on each run, so the toolchain can change between benchmark runs.",
+   "principle": "Review for consistency with the surrounding code; reuse the existing setup instead of reimplementing it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "scripts/perf/README.md",
+   "line": 122,
+   "explanation": "The README says CodSpeed comments on PRs that touch core code. The workflow's path filter only covers `music_assistant/helpers/**` and the benchmark toolchain, so changes to controllers and other core code never trigger it. The README overstates what the checks cover.",
+   "principle": "Docs must describe the code as it is now; a change that makes a README wrong or incomplete is a problem.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9233-issue-7919183176",
+ "seconds": 58.607109640000004,
+ "credits": 38.16844
+}
