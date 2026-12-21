@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a9ee0425f86851fd260bda1c6f0412c14bdc27d5",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The default DSP config that get_player_dsp_config returns now has an enabled Safety Limiter, but it stays disabled. The stream path only applies filters when dsp.enabled is true, so players without a stored config play as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1350
+  },
+  {
+   "fact": "The other callers of the default config (config_changes.py and the Sendspin pipeline) only read its enabled flag, which is still False.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2190
+  },
+  {
+   "fact": "The limiter migration runs after the gains migration in migrate(). That migration puts the output Gain ahead of a final limiter, so upgraded configs end up as Gain, filters, output Gain, Safety Limiter.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 925
+  },
+  {
+   "fact": "Player configs and presets get the limiter in the same pass, so a player that follows a preset still matches it in _dsp_settings_equal and keeps its preset selection.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 2849
+  },
+  {
+   "fact": "No API or database schema changes. Both DB_SCHEMA_VERSION constants are the same on base and merged, so no bump is needed.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 2836
+  }
+ ],
+ "unread": [],
+ "summary": "Every new DSP config now ends with an enabled Safety Limiter, and a one-time migration adds one to stored player configs and presets that have none. The migration is guarded by a flag, handles malformed data, runs after the gains migration and is tested; no issues found.",
+ "request_id": "server-8350-push-a9ee0425f868",
+ "seconds": 41.03158062200001,
+ "credits": 31.50682
+}
