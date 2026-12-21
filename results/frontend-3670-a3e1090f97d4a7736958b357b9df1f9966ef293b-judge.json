@@ -6,32 +6,32 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Raised on the earlier review. The maintainer explained the server keeps loudness out of the filter list because clients on released models can't read the details otherwise. The default spot matches the sound unless the filter is moved below a limiter or compressor, so this is an accepted limitation.",
-    "file": "src/composables/useAudioProcessingDetails.ts",
-    "line": 463
-   },
-   {
-    "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Raised on the earlier review. The maintainer stated the server lists each output under the player's own id, also over AirPlay or another protocol, and reads the DSP settings under that id, so matching the settings page's player id is correct.",
+    "reason": "Already decided on this PR, on code that hasn't changed since. The author (a maintainer) explained that the server lists each output under the parent player's id, even when it plays through AirPlay or another protocol, and reads the DSP settings under that same id. So matching on playerId is correct.",
     "file": "src/components/dsp/DSPLoudness.vue",
     "line": 80
    },
    {
     "ids": [
-     "A2"
+     "A2",
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on this PR. The maintainer waived it: the server reports loudness separately from the filter list so that released clients can still read the playback details. The default position matches the sound unless the filter is moved below a limiter or compressor.",
+    "file": "src/composables/useAudioProcessingDetails.ts",
+    "line": 463
+   },
+   {
+    "ids": [
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The outputs now use the typed factories, but the player entries in the api mock are still hand-built partial objects instead of the `player()` factory from tests/fixtures/player.ts. This only affects tests.",
+    "reason": "The hoisted api mock builds partial player objects by hand instead of using the player() factory in tests/fixtures/player.ts. Only the test is affected, and the earlier cast problem is already fixed with the typed audio fixtures.",
     "file": "tests/components/dsp/DSPLoudness.test.ts",
     "line": 14
    }
@@ -39,9 +39,26 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The signal path guesses Loudness's position; have the server report the real position.",
+    "point": "Only accept whole numbers for the reference volume: typing 40.7 turns it into 17, and pasting 40.7 shows 41 but still sends 40.7 to the server.",
     "raised_by": [
-     "pullreview-6412838889",
+     "review-5000844368"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Build the test's DSP details with the typed audioOutputDetails/audioDSPDetails fixtures instead of an as-unknown-as cast.",
+    "raised_by": [
+     "review-4979216367"
+    ],
+    "settled_by": [
+     "review-4998804172"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The signal path always draws Loudness ahead of the first limiter or compressor, so it can show the wrong order.",
+    "raised_by": [
      "review-4979216344"
     ],
     "settled_by": [
@@ -50,26 +67,14 @@
     "status": "waived"
    },
    {
-    "point": "The current-bass line misses outputs listed under a protocol id; resolve them to the parent player.",
+    "point": "The current-bass line misses outputs that are listed under a protocol id.",
     "raised_by": [
-     "pullreview-6412838889",
      "review-4979216354"
     ],
     "settled_by": [
      "review-4998803276"
     ],
     "status": "waived"
-   },
-   {
-    "point": "The test builds DSP details with an `as unknown as` cast; use the typed audioOutputDetails/audioDSPDetails factories.",
-    "raised_by": [
-     "pullreview-6412838889",
-     "review-4979216367"
-    ],
-    "settled_by": [
-     "review-4998804172"
-    ],
-    "status": "addressed"
    }
   ],
   "hardware": {
@@ -78,7 +83,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The test now uses the shared, type-checked fixtures, and your explanation of how the server reports Loudness and identifies players settles the other two points from the last review. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The earlier review points are settled, and we have no new changes to request. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -92,9 +97,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the earlier test point is fixed, and the maintainer's replies settle the signal path and protocol-id points."
+  "summary": "Nothing new needs changing, and the earlier points are fixed or waived. A maintainer's request to accept only whole numbers for the reference volume is still open."
  },
- "request_id": "frontend-3670-issue-7906666906",
- "seconds": 58.45863433399998,
- "credits": 33.12766
+ "request_id": "frontend-3670-refresh-a3e1090f97d4-2612211156",
+ "seconds": 28.830876571999994,
+ "credits": 27.29682
 }
