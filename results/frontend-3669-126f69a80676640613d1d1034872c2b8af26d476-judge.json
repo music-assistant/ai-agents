@@ -6,41 +6,48 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A stale failed save can clear the indicator while a newer save is in flight, but the newer save's PLAYER_DSP_CONFIG_UPDATED event calls markChanged again and a scheduled save keeps `applying` true through the computed, so it is at most a brief flicker.",
+    "reason": "Real race, but brief: when the newer save lands, the server's PLAYER_DSP_CONFIG_UPDATED event calls markChanged again, so the label only flickers off for a moment. Save failures are rare. A maintainer already raised it on the PR.",
     "file": "src/views/settings/EditPlayerDsp.vue",
     "line": 988
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Losing a save on a dropped connection without a warning is not new: before this PR the save had no catch at all. The PR only adds an indicator reset, and the connection loss is handled app-wide by the API's ConnectionLostError path.",
-    "file": "src/views/settings/EditPlayerDsp.vue",
-    "line": 986
+    "reason": "A lost connection already shows the app-wide reconnecting message, so the user knows. The silent catch with unsaved local values was there before this PR, which only clears the indicator.",
+    "file": "src/App.vue",
+    "line": 612
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "When two saves overlap and the first fails after the second started, markFailed() clears the Applying indicator although the latest change is still applying.",
+    "raised_by": [
+     "issue-7911917350"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
-   "needed": true,
-   "evidence": [
-    "body"
-   ]
+   "needed": false,
+   "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. The tests cover how often changes are saved and how the \u201cApplying\u201d indicator behaves when a save fails, the server takes too long to respond or another player sends an update.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The code and tests look good. The only open point is that if two saves overlap and the first fails, the \u201cApplying\u201d label can disappear while the latest change is still taking effect.\n\nNo new changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Music Assistant player playing music with DSP enabled",
+   "device": "",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -49,9 +56,9 @@
     "draft": null
    }
   },
-  "summary": "No confirmed problems: one finding was downgraded to minor and one rejected as not new. The PR is almost ready, pending a test on a real player and the server PRs it depends on."
+  "summary": "No new requested changes. A maintainer's point that an overlapping failed save clears the Applying indicator is still open."
  },
- "request_id": "frontend-3669-refresh-126f69a80676-2612211156",
- "seconds": 33.641560975000004,
- "credits": 27.26582
+ "request_id": "frontend-3669-refresh-126f69a80676-2612211227",
+ "seconds": 48.65347627999999,
+ "credits": 31.9848
 }
