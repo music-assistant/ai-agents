@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "28b04a43fe8916e5501446a5c0178aeb4d0d4812",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 338,
+   "explanation": "A pending retry can cause an unnecessary third restart. If playback returns after the first follow-up scheduled a retry, a newer save can restart immediately; the old retry then re-enters `on_player_dsp_change` during that restart's settle window and replaces the original change timestamp with the retry time, potentially making a stream that already read the newest config appear stale. Cancel outstanding follow-ups when starting a new DSP restart."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 323,
+   "explanation": "Every deferred save gets a fresh 30-second retry budget rather than the time remaining since the restart. A save 29 seconds into startup can therefore keep retrying until 59 seconds after the restart, beyond the documented limit; use an absolute deadline based on `_dsp_restarted_at`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 162,
+   "explanation": "The unconditional three-second settle branch bypasses `_halted_by_command`, so a save immediately after a queue was stopped or paused still schedules a follow-up despite the requirement that it wait for nothing. Check the halt condition before either settling branch and cover this interval in the existing halted-player test."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 311,
+   "explanation": "The new private `_dsp_change_after_restart` and `_restart_player_after_dsp_change` methods have multiline docstrings with parameter lists; use single-line private-method docstrings."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/players/test_dsp_group_change.py",
+   "line": 34,
+   "explanation": "`player_id_for` is already initialized identically three lines above; remove the duplicate mock assignment."
+  }
+ ],
+ "request_id": "server-8351-issue-7921365539",
+ "seconds": 43.75130889900001,
+ "credits": 414.54316
+}
