@@ -6,45 +6,33 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A live source sent as raw PCM gets no live DSP stage and adds no handler, so hand_over_dsp returns False and the save falls back to the restart. That is the PR's stated limitation for such sources, not broken playback.",
+    "file": "music_assistant/controllers/streams/live_sources.py",
+    "line": 486
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A stream that opens after the save reads the current output plan, and calls _follow_plan again once it has started. So it plays the new DSP even when an old stream that is still running took the change, and no restart is needed.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5869
+   },
+   {
+    "ids": [
+     "C3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A PCM passthrough stream has no handler, so hand_over_dsp returns False and playback falls back to the old restart. That costs at most one extra restart when DSP goes from off to on for a live source sent as raw PCM. The feature misses this case, but nothing breaks.",
-    "file": "music_assistant/controllers/streams/live_sources.py",
-    "line": 490
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A stream that opens after the save reads the current output plan when it starts, and it calls _follow_plan after start() to catch saves it missed. So no restart is needed for it. Item streams are also ordered through _open_item_stages, and _plays_without_stage forces a restart.",
+    "reason": "The snapshot only goes stale when a handover fails without raising, after a pause when the new chain can't catch up within 3 s. A raised failure restarts playback, which publishes the snapshot again. The snapshot is display info only.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 5866
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "When a handover fails, _follow_plan returns False and on_player_dsp_change falls through to the restart. The restarted stream plays the newly published plan, so the snapshot ends up matching what plays.",
-    "file": "music_assistant/controllers/players/config_changes.py",
-    "line": 158
-   },
-   {
-    "ids": [
-     "A4",
-     "A5",
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "New private methods such as _note_stream_stage and _live_dsp_stream have multi-line docstrings with parameter lists. The team guidelines count this as a minor style point.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 5776
+    "line": 1588
    },
    {
     "ids": [
@@ -52,20 +40,51 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "close() first catches the expected CancelledError, BrokenPipeError and ConnectionResetError. Only unexpected errors reach the broad clause, which logs them with a full traceback, so nothing is hidden.",
+    "reason": "The close path logs any unexpected error with logger.exception, so the traceback is kept, and it makes sure ffmpeg.close still runs. Nothing is hidden.",
     "file": "music_assistant/helpers/filter_handover.py",
     "line": 585
+   },
+   {
+    "ids": [
+     "B2",
+     "C4",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private methods such as _note_stream_stage, _live_dsp_stream and _start_newest have multi-line docstrings with parameter lists. The guidelines flag this as minor.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5776
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Whether the streams README is right that a radio stream with the live DSP stage is paced by the encode rather than the server pacer.",
+    "point": "The streams README says a radio stream with the live DSP stage is paced by the encode, but the server pacer does that pacing.",
     "raised_by": [
      "issue-7801579880"
     ],
     "settled_by": [],
     "status": "open"
+   },
+   {
+    "point": "The README sentence on when a single item uses 32-bit float should cover the live DSP stage.",
+    "raised_by": [
+     "pullreview-6409648276"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Test the change on a real player that fetches its stream over HTTP before merge.",
+    "raised_by": [
+     "pullreview-6409648276",
+     "issue-7911899203"
+    ],
+    "settled_by": [
+     "issue-7920731983"
+    ],
+    "status": "addressed"
    }
   ],
   "hardware": {
@@ -76,7 +95,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. DSP changes take effect without interrupting playback while tuning, and streams that can't switch over still restart as expected.\n\nThanks for confirming the test on a WiiM Pro Plus streaming over HTTP. That covers the hardware test we asked for.\n\nThe only open question is whether the streams README correctly describes how radio streams with live DSP are paced. You've answered it, and we're waiting for the maintainer who raised it to follow up.\n\nWe have no code changes to request. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. The results on your WiiM Pro Plus match what we'd expect: uninterrupted playback while tuning DSP on radio and a restart when playing a track as a file.\n\nWe have no changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -90,9 +109,9 @@
     "draft": null
    }
   },
-  "summary": "No code changes needed. The only finding I kept is a minor docstring point, and the author confirmed a test on real hardware. One maintainer's README question is still waiting for their follow-up."
+  "summary": "No confirmed critical issues or problems. Only minor docstring style points and a rare stale display snapshot remain, and the hardware test was confirmed on a WiiM Pro Plus."
  },
- "request_id": "server-8352-push-b2b3a7b700a6",
- "seconds": 77.52093992799996,
- "credits": 40.6565
+ "request_id": "server-8352-issue-7920739257",
+ "seconds": 120.38164587299997,
+ "credits": 60.66142
 }
