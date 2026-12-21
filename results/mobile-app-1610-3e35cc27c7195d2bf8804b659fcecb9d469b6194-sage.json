@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3e35cc27c7195d2bf8804b659fcecb9d469b6194",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 106,
+   "explanation": "Removing ACTION_SKIP_TO_NEXT/PREVIOUS from the phone session also stops headphone and plain Bluetooth (AVRCP) next/previous keys for podcasts and audiobooks. MediaSessionCompat's default onMediaButtonEvent only calls onSkipToNext/onSkipToPrevious when those actions are published, and wheelSeek only handles keys while autoHostActive is true. The PR only changes the notification layout, but this edit to the shared session action set also breaks hardware media keys.",
+   "principle": "Fix a problem in the location that owns it, not with a change to a broadly shared helper that has a wide blast radius.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 118,
+   "explanation": "SEEK_PRIMARY now has the same compactIndices as STANDARD, so the enum's compactIndices parameter no longer tells the layouts apart. The layout is also implied by whether primaryActions is empty, which leaves two sources for the same fact.",
+   "principle": "Prefer the simplest solution that works; avoid unneeded complexity.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "mobile-app-1610-push-3e35cc27c719",
+ "seconds": 159.88958500200002,
+ "credits": 73.21674
+}
