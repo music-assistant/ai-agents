@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0166ed32ec22cf8f7066dc6b5d13949f1da4406c",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "authenticateWithToken no longer sets AUTHENTICATED itself. That is safe because every caller in Login.vue (lines 796, 855, 1077 and 2045) emits \"authenticated\" afterwards. App.vue's handleRemoteAuthenticated then calls publishAuthenticated, and the reconnect path in App.vue at line 638 calls it directly.",
+   "file": "src/views/Login.vue",
+   "line": 796
+  },
+  {
+   "fact": "loginWithCredentials has only one caller, handleRemoteAuthenticated. It stores the token before publishAuthenticated sets AUTHENTICATED, so the AUTHENTICATED watchers (SetupFlowDialog, useDashboardPreferences and App's completeInitialization) still run with the token and user in place.",
+   "file": "src/App.vue",
+   "line": 253
+  },
+  {
+   "fact": "The only place that now sets AUTHENTICATED is publishAuthenticated, which sets store.currentUser first. So completeInitialization(store.currentUser) in the watcher always gets the user that was just verified.",
+   "file": "src/App.vue",
+   "line": 700
+  },
+  {
+   "fact": "No source file still reads the removed store.library*Count fields. Every library view now calls useListingTotal() without a starting value and loads its own count.",
+   "file": "src/plugins/store.ts",
+   "line": null
+  },
+  {
+   "fact": "handleServerInfoMessage sets serverInfo before it signals CONNECTED, and disconnect clears serverInfo. So the event-based waitForServerInfo resolves in the same cases as the polling loop it replaces in Login.vue.",
+   "file": "src/plugins/api/index.ts",
+   "line": 3996
+  },
+  {
+   "fact": "GenreTable still emits data-changed, but GenreManagement only used it to refresh the removed genre count. Dropping the listener has no other effect.",
+   "file": "src/components/genre/GenreTable.vue",
+   "line": 207
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. Library counts now load when their page opens, the user verified at sign-in is reused instead of asked for again, and every caller of the changed auth methods still ends in publishAuthenticated.",
+ "request_id": "frontend-3703-issue-7915248065",
+ "seconds": 164.456605379,
+ "credits": 78.30024
+}
