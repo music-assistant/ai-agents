@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8d191ec986a733c133cc1bb87bb80ab7fe706ba1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/providers/sendspin/test_dsp_channel_alignment.py",
+   "line": 280,
+   "explanation": "The harness now only records the buffer limit and no longer checks it. The existing tests in this file stop confirming that a session with no live DSP still buffers the full 30 s. Only the new tests in test_switching_buffer.py check the limit now.",
+   "fix": "Keep a check that `buffer_limits_us` holds only `_PRODUCER_BUFFER_LIMIT_US` in the tests that don't use the short buffer, for example when `is_dsp_live` returns False."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`FilterHandover.write` now raises before it keeps input once the active process has closed its input. Its only other caller is `_feed` inside `iter_stream`, which already got the same AudioError a few lines later, so the streams controller still sees the same failure.",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 117
+  },
+  {
+   "fact": "`readexactly` is new and only Sendspin's `_BufferedFfmpegProcessor` calls it, the same way it calls `FFMpeg.readexactly`.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 205
+  },
+  {
+   "fact": "`hand_over_dsp` counts a handler that returns None as 'does not play it'. Sendspin returns None when no member plays the config, so players outside Sendspin still restart or switch as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1120
+  }
+ ],
+ "unread": [],
+ "summary": "Live DSP switching for Sendspin looks correct. Earlier points are settled: the README now separates speaker changes from DSP saves, and nothing is kept after a filter process dies. Only one optional test point is left, and no schema bump is needed.",
+ "request_id": "server-8353-issue-7906665326",
+ "seconds": 85.60722178400002,
+ "credits": 67.64572
+}
