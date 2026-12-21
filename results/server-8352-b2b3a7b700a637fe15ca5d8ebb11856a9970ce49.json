@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b2b3a7b700a637fe15ca5d8ebb11856a9970ce49",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 501,
+   "explanation": "The PCM passthrough branch bypasses the live DSP stage even for eligible float stereo sources. If the stream starts with DSP disabled or a neutral chain, enabling a filter on a subsequent save still restarts playback; select the stage before deciding whether passthrough is possible."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5870,
+   "explanation": "A handler matches only the DSP config ID, not the current playback session. An old stream still draining after a track switch or restart can therefore acknowledge a save when the current stream has not opened yet, suppressing the required restart."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5854,
+   "explanation": "Calling get_output_plan publishes the new filters through audio_processing.update_output before the handover succeeds. If a pending handover times out after playback resumes, the old filters keep playing while the processing snapshot reports the new ones; publish the updated snapshot only once the chain takes over."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5779,
+   "explanation": "The new private helpers use multiline docstrings with parameter lists. Keep private-method docstrings to one line, including those on _live_dsp_stream and _pace_live_item_stream."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 267,
+   "explanation": "Several private methods, including _start_newest, _try_hand_over, _start_next and _finish, have multiline docstrings describing implementation details. Reduce these to single-line caller-facing summaries."
+  }
+ ],
+ "request_id": "server-8352-push-b2b3a7b700a6",
+ "seconds": 34.31669496699999,
+ "credits": 67.4272
+}
