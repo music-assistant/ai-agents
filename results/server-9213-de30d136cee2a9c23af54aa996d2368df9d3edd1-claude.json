@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "de30d136cee2a9c23af54aa996d2368df9d3edd1",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The changed helpers and the Deck grids are used only inside the smart_fades planner. Every grid now enters as float64 in build_transition_context, so every downstream caller gets the same dtype. The only outside imports of these modules are constants, camelot_affinity, db_ramp, BAND_RMS_BANDS and model classes, and none of them changed.",
+   "file": "music_assistant/controllers/streams/smart_fades/planner/context.py",
+   "line": 235
+  },
+  {
+   "fact": "detect_groove_entry still accepts float32 downbeats, so the existing tests that pass float32 grids keep working. local_bpm converts its input to float64 internally, so a float32 input still works there too.",
+   "file": "music_assistant/controllers/streams/smart_fades/helpers.py",
+   "line": 407
+  }
+ ],
+ "unread": [],
+ "summary": "Planner beat grids move from float32 to float64, so subtracting the buffer offset no longer pushes the last downbeat past the kick anchor. A regression test covers this. No issues found, and no schema constants change.",
+ "request_id": "server-9213-issue-7906463592",
+ "seconds": 50.19651299499999,
+ "credits": 38.13622
+}
