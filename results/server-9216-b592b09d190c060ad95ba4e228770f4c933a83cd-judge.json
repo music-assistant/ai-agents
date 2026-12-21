@@ -7,34 +7,24 @@
    {
     "ids": [
      "A1",
-     "B1",
-     "A2"
+     "C1",
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The bot already raised this on this head (review-5001217685), and the maintainer waived it in review-5002706648. In an ad-hoc group the controller takes the failed leader out the way an ungroup does, so it stays out, as on the native AirPlay path. A group player keeps it as a member, and there it re-joins. The rejoin that gets scheduled exits harmlessly because the old group no longer plays.",
+    "reason": "Same point raised earlier on this head and waived by a maintainer: by design, a failed leader stays out of an ad-hoc group, as on the native AirPlay path.",
     "file": "music_assistant/providers/airplay/sendspin_bridge.py",
     "line": 1017
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The broad catch is a deliberate fallback that an earlier review asked for, with a noqa justification. Any failure of the hand-over must still take the silent speaker out of the session, or it stays shown as PLAYING. Narrowing it would bring that bug back for unexpected errors. Logging with a traceback would be a nice-to-have.",
+    "reason": "The broad catch is a deliberate, noqa-documented fallback so the speaker still leaves the session and lines up its return when the hand-over fails. That fallback was asked for earlier, and the same file uses the same pattern. Narrowing it or logging a traceback would be nicer but is not a real problem.",
     "file": "music_assistant/providers/airplay/sendspin_bridge.py",
     "line": 1020
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "When the stream restarted, it schedules a rejoin that exits at once because client.group has an active stream. It may also log a misleading 'gave up again' warning. Cosmetic: playback isn't affected.",
-    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
-    "line": 1007
    },
    {
     "ids": [
@@ -42,7 +32,17 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method's docstring is longer than one line and has a :return: entry, which the guidelines flag as minor.",
+    "reason": "Returning True for a restarted stream schedules a re-join that exits at once because the client's group has an active stream again; at worst a misleading log line.",
+    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+    "line": 1007
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Docstring wording only; no effect on behaviour.",
     "file": "music_assistant/providers/airplay/sendspin_bridge.py",
     "line": 985
    }
@@ -50,31 +50,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A failed or timed-out hand-over left the speaker in the session, shown as playing, with no rejoin. It should fall back to leaving the session.",
-    "raised_by": [
-     "review-4999994138"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Check after taking the lock that the group hasn't broken up before handing over.",
-    "raised_by": [
-     "review-4999994155"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Update the README's Transport Loss section to describe the hand-over.",
-    "raised_by": [
-     "pullreview-6438716441"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "After an ad-hoc hand-over, the failed speaker should rejoin the new leader's group.",
+    "point": "In an ad-hoc group the failed speaker never re-joins the group that played on after the hand-over.",
     "raised_by": [
      "review-5001217685"
     ],
@@ -82,6 +58,30 @@
      "review-5002706648"
     ],
     "status": "waived"
+   },
+   {
+    "point": "A failed or timed-out hand-over leaves a silent speaker showing as playing without a re-join; fall back to the usual cleanup.",
+    "raised_by": [
+     "review-4999994138"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Check after taking the lock that the group did not break up before handing over.",
+    "raised_by": [
+     "review-4999994155"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Update the AirPlay README transport-loss section to describe the hand-over.",
+    "raised_by": [
+     "pullreview-6438716441"
+    ],
+    "settled_by": [],
+    "status": "addressed"
    }
   ],
   "hardware": {
@@ -92,12 +92,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The handover looks good, and the tests cover what happens when it can't go ahead. The earlier requests are addressed: failed or timed-out handovers now fall back to the usual cleanup, the bridge checks whether the group broke up while it was waiting, and the README explains the handover.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The handover looks good, and your device check confirms the other speaker keeps playing when the leader fails. The tests also cover the fallback to normal cleanup when the handover can't go ahead.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay speaker leading a Sendspin group",
+   "device": "AirPlay speaker in a Sendspin group",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -106,9 +106,9 @@
     "draft": null
    }
   },
-  "summary": "The earlier points are fixed, and the ad-hoc rejoin point was waived by the maintainer. Only minor findings remain, and the maintainer confirmed the change on a real device."
+  "summary": "No changes requested: the ad-hoc re-join point was waived by a maintainer, and the remaining findings are minor."
  },
- "request_id": "server-9216-issue-7915599290",
- "seconds": 72.17536805,
- "credits": 39.34672
+ "request_id": "server-9216-refresh-b592b09d190c-2612211433",
+ "seconds": 35.065051899000025,
+ "credits": 30.84644
 }
