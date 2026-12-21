@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0172f16e5cca0776ba27a867ddff4cbd182090ef",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The code reads and sets `StreamDetails.needs_pacing`, but the models pin is still 1.1.269 in pyproject.toml and requirements_all.txt. The description says the field needs a models release with models#529. Without the bump, building any live-source stream details or reading the field fails.",
+    "file": "pyproject.toml",
+    "line": 30
+   },
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The Soloist README still says ffmpeg reads the FIFO and is the single pacing owner with -readrate (line 74), and the diagram says the same (line 18). The PR removes those args. Repo standards require a README the change makes wrong to be updated in the same PR.",
+    "file": "music_assistant/providers/spotify_connect/soloist/README.md",
+    "line": 74
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The approach and tests look sound. We need the companion models release before this can merge, and the Soloist documentation needs an update.\n\n**Requested changes**\n\n1. [CRITICAL] Live sources can't play with the version of `music-assistant-models` the server currently requires (see the comment on `audio.py`).\n2. [PROBLEM] The diagram and text in `music_assistant/providers/spotify_connect/soloist/README.md` (lines 18 and 74) still say ffmpeg alone controls the pace with `-readrate`. Update both to show that the streams controller paces the audio coming from the pipe because Soloist sets `needs_pacing`.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4742,
+    "body": "[CRITICAL] `music-assistant-models` 1.1.269 doesn't include `needs_pacing`, so every live source fails when the server checks it here. Spotify Connect, Yandex Music Connect, the Sendspin calibration track and the demo plugin fail even earlier when they try to set it. Please release `music-assistant/models#529` and update the required version in this PR at `pyproject.toml` line 30 (outside the diff) and `requirements_all.txt` line 57.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "player streaming Spotify Connect and AirPlay receiver audio",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The models pin isn't bumped for the new `needs_pacing` field, which is a blocker, and the Soloist README still describes the old ffmpeg pacing."
+ },
+ "request_id": "server-9217-issue-7908834766",
+ "seconds": 38.173582261000035,
+ "credits": 29.86472
+}
