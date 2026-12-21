@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ea0e31e5bfc2209d30be97f7d676091dbd413c9d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "scripts/smart_fades_replay.py",
+   "line": 138,
+   "explanation": "`_cause()` can now return \"segue: short incoming window\", but that label is not in `CAUSES`. The summary's vocal-class table only has columns for `CAUSES`, so these short segues still count in the `<8 s` share but appear in no cause column.",
+   "fix": "Add \"segue: short incoming window\" to `CAUSES` next to the other segue causes."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/planner/policies.py",
+   "line": 338,
+   "explanation": "The private `_drum_blend` sits between the public `aligned_blend_bars` and `overlap_penalty`/`skipped_opening_vocals`. The project standard puts private functions at the bottom of the file.",
+   "fix": "Move `_drum_blend` below the public functions, next to `_vocal_penalty`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/planner/candidates.py",
+   "line": 1480,
+   "explanation": "`_covered_seconds` is now imported by assembly, planner, policies and selection, so it works as a shared helper despite its private name. Its docstring also lists parameters, which the review guidelines don't allow for private helpers.",
+   "fix": "Make it public (for example `covered_seconds`), or give it a one-line docstring if it stays private."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The renderer now raises SmartFadeNotApplicable instead of clamping to a zero-length overlap. Its only production caller, SmartCrossFade.build, is wrapped in a handler that catches it and falls back to the standard crossfade.",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 257
+  },
+  {
+   "fact": "`fade_in_duration` is a new keyword-only, optional parameter of plan() and build_transition_context(). The only production caller passes it. Existing positional callers, including the tests and the replay script, keep working and use the estimate.",
+   "file": "music_assistant/controllers/streams/smart_fades/fades.py",
+   "line": 345
+  },
+  {
+   "fact": "SegueFacts gains two required fields. Production code builds it in one place only, which sets both; the test rig was updated to match.",
+   "file": "music_assistant/controllers/streams/smart_fades/planner/context.py",
+   "line": 703
+  },
+  {
+   "fact": "BASS_BLEND and VOCAL_SEGUE are set only after selection, in finalize(). After that point only the renderer and the plan log check the style, and both handle the new values.",
+   "file": "music_assistant/controllers/streams/smart_fades/renderer.py",
+   "line": 150
+  },
+  {
+   "fact": "An early downbeat no longer raises SmartFadeNotApplicable in the context. The planner raises it later unless a short, clear handover passes, so the fallback to the standard crossfade still happens.",
+   "file": "music_assistant/controllers/streams/smart_fades/planner/planner.py",
+   "line": 188
+  },
+  {
+   "fact": "When the DBN tracker finds no beats, the provider's existing fewer-than-two-beats check reports a handled AudioAnalysisError, not a crash.",
+   "file": "music_assistant/providers/smart_fades/provider.py",
+   "line": 565
+  }
+ ],
+ "unread": [],
+ "summary": "The planner, renderer, DBN and README changes are consistent, and every changed caller still handles the new exceptions, parameters and styles. Only three minor points remain: a missing cause column in the replay script and two small style deviations. The maintainer's own concern about same-genre house transitions is still open.",
+ "request_id": "server-9126-issue-7909209262",
+ "seconds": 633.5629123250001,
+ "credits": 293.30396
+}
