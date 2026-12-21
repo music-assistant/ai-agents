@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "28b04a43fe8916e5501446a5c0178aeb4d0d4812",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 161,
+   "explanation": "Stopping repeated restarts while a slider is dragged takes a 3 s settle window, a 30 s 'not playing yet' window that retries up to 10 times, a check for whether the queue was halted, and a record of each DSP config's first read per session, kept inside the output-plan path. A single debounced restart through `mass.call_later` with a `task_id` would cover most of this with far less state and timing logic.",
+   "principle": "Prefer the simplest solution that works and keep code simple and human-maintainable; use the built-in scheduler/debouncer (`mass.call_later` with a `task_id`) over hand-built timing logic.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/players/test_dsp_group_change.py",
+   "line": 34,
+   "explanation": "The fixture sets `mass.player_queues.player_id_for` again with the same lambda that line 31 already sets, so the added line does nothing.",
+   "principle": "Flag unrelated churn that a PR doesn't need (minimal changes).",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "server-8351-issue-7921365539",
+ "seconds": 151.239192166,
+ "credits": 84.31188
+}
