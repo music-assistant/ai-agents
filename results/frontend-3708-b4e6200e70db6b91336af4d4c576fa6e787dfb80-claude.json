@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b4e6200e70db6b91336af4d4c576fa6e787dfb80",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/useGenreTagsAsIs.ts",
+   "line": 14,
+   "explanation": "A failed read of `use_genre_tags_as_is` is passed on to every caller. In `ItemContextMenu.vue` (line 1566), `getContextMenuItems` then rejects for any library genre selection by an admin, so delete, image and the other genre entries disappear along with merge. In `useGenreTagsAsIs`, the `onMounted` rejection is unhandled and the value stays null, which hides merge, alias and restore missing defaults for good. A server without the new key, such as the previous stable release while the backend PR is still pending, would fail every time. I couldn't confirm from here how the server answers an unknown key.",
+   "fix": "Catch the failure in the composable and in the context menu, then fall back to false with a toast. Or raise MIN_SERVER_SCHEMA_VERSION to the server release that adds the setting."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/genre/PromoteAliasDialog.vue",
+   "line": 57,
+   "explanation": "The fix that moves the success toast out of `finally` has no test. Without one, the old behavior (a success toast after a failed promote) could return unnoticed.",
+   "fix": "Add a test that rejects `promoteGenreAlias` and checks that only `toast.error` is called."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only admins hold LIBRARY_MANAGE, and admins also hold CONFIG_CORE_READ. So when `readGenreTagsAsIs` returns false for a user without CONFIG_CORE_READ, it never shows merge or alias actions to someone who can manage genres while the setting is on.",
+   "file": "src/helpers/roles.ts",
+   "line": 54
+  },
+  {
+   "fact": "`getCoreConfigValue` caches the value, and saving core config clears the cache. So turning the setting on in Library settings updates the gates in this client without a reload.",
+   "file": "src/plugins/api/index.ts",
+   "line": 3583
+  },
+  {
+   "fact": "`GenreManagement` is the only caller of `GenreRestoreDialogs`, and the new `tagsAsIs` prop is optional, so no other caller is affected.",
+   "file": "src/views/settings/GenreManagement.vue",
+   "line": 88
+  }
+ ],
+ "unread": [],
+ "summary": "The gating matches the spec, but a failed read of the new setting breaks the whole genre context menu and leaves the gated actions hidden. One minor point: the promote toast fix has no test.",
+ "request_id": "frontend-3708-push-b4e6200e70db",
+ "seconds": 117.39686919099998,
+ "credits": 56.5756
+}
