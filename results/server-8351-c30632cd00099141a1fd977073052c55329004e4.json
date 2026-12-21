@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c30632cd00099141a1fd977073052c55329004e4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 162,
+   "explanation": "The three-second settling branch ignores `_halted_by_command`, so a save immediately after a queue is stopped or paused still schedules a follow-up. Check for a halted queue before either settling condition so the save waits for nothing as promised."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 323,
+   "explanation": "The retry budget starts afresh for every save rather than expiring 30 seconds after the restart. A save 29 seconds into startup can therefore keep waiting until 59 seconds after the restart and interrupt unrelated playback that begins in that interval; use an absolute deadline based on the original restart."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 318,
+   "explanation": "Sendspin's multichannel provider also calls `on_player_dsp_change` to rebuild playback after channel assignments change. A DSP config read does not establish that the stream picked up those channel assignments, so this early return can suppress a required channel restart; distinguish channel changes from DSP saves."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 311,
+   "explanation": "The new private `_dsp_change_after_restart` method has a multiline docstring with a parameter list, contrary to the private-method documentation guideline. Use a one-line summary."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 383,
+   "explanation": "The new private `_restart_player_after_dsp_change` method should also use a one-line docstring without a parameter list."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/players/test_dsp_group_change.py",
+   "line": 34,
+   "explanation": "The fixture assigns the same `player_id_for` mock twice; remove the duplicate assignment."
+  }
+ ],
+ "request_id": "server-8351-issue-7923656779",
+ "seconds": 29.075108402000012,
+ "credits": 42.60832
+}
