@@ -6,93 +6,93 @@
   "decisions": [
    {
     "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Only audiobooks and podcast episodes can have a playback speed. A crossfade needs a track on both sides, so a level crossfade never runs at a speed other than 1.0.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 3448
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "When only one chunk is buffered, the peek does read just that chunk. But the next track's buffer is normally pre-filled 60 s ahead, so this only happens on a source that buffers very slowly, and the cost is some leftover silence, not lost audio.",
-    "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
-    "line": 488
-   },
-   {
-    "ids": [
      "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This was already raised in an earlier review. The author cut the settings to one preset select, one trigger slider and three advanced sliders, and that review marked the point addressed. The code hasn't changed since.",
-    "file": "music_assistant/controllers/player_queues/config.py",
-    "line": 466
-   },
-   {
-    "ids": [
-     "A1",
-     "A2",
-     "B3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Both calls to from_preset pass only the preset name, so the overrides branch is never used. The wide __all__ list serves only the tests.",
-    "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/config.py",
-    "line": 100
-   },
-   {
-    "ids": [
-     "A3",
-     "B6",
-     "C3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The class and incoming_crossfade_bytes docstrings describe the PRE/OVERLAP/POST phases, the threading and the private ramp helper. That is internals, not what a caller needs.",
-    "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
-    "line": 49
+    "reason": "Playback speed can only be set for audiobooks and podcast episodes, and only carries over between those. Crossfades, level mode included, only run between tracks, because tail_crossfade_mode and crossfade_allowed disable them for anything else. So a level crossfade never sees a speed other than 1.0 in normal use.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 939
    },
    {
     "ids": [
      "B2"
     ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "With crossfade on, a non-realtime buffer only signals ready once it holds 8 seconds, so the peek reads the full 5-chunk prefix. Only realtime sources become ready at 1 second, and they fill at playback pace. A 0.35 s wait can't bring in more seconds of audio without stalling the transition, so the suggested fix doesn't help. At worst, less silence is trimmed than possible.",
+    "file": "music_assistant/controllers/streams/audio_buffer.py",
+    "line": 1092
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is the same settings point raised on an earlier head. The author cut the settings down to a preset and four custom-only sliders, and the point was marked addressed then. That decision stands.",
+    "file": "music_assistant/controllers/player_queues/config.py",
+    "line": 466
+   },
+   {
+    "ids": [
+     "A2"
+    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_prepare_overlap_arrays repeats the fade-in fraction and the anti-click ramp logic next to build_fade_in_curve.",
+    "reason": "_prepare_overlap_arrays repeats the fade-in fraction and the SMOOTH_MS ramp that build_fade_in_curve in dsp.py already has.",
     "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
     "line": 581
    },
    {
     "ids": [
-     "B4"
+     "A3",
+     "C1",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The radio preset hardcodes -25, 8.5, 1.7 and 0, which are also the DEFAULT_LEVEL_CROSSFADE_* values in constants.py:338-341.",
+    "reason": "Nothing passes from_preset's overrides argument; production and tests pass only the preset name. The package's __all__ re-exports about 19 DSP helpers that only the tests use.",
+    "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/config.py",
+    "line": 101
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The radio preset hardcodes -25, 8.5, 1.7 and 0, which repeat the DEFAULT_LEVEL_CROSSFADE_* constants in constants.py lines 338-341.",
     "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/config.py",
     "line": 35
    },
    {
     "ids": [
-     "B5"
+     "A5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring still lists only smart, standard and disabled, but the function now also returns LEVEL_CROSSFADE (line 429).",
+    "reason": "The get_crossfade_mode docstring still lists only smart, standard and disabled, but the method can now return LEVEL_CROSSFADE.",
     "file": "music_assistant/controllers/streams/controller.py",
     "line": 410
+   },
+   {
+    "ids": [
+     "A6",
+     "B3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The LevelCrossFade class docstring describes the PRE/OVERLAP/POST phases and threading. The incoming_crossfade_bytes docstring refers to the private _apply_zero_overlap. Both explain internals instead of what a caller needs.",
+    "file": "music_assistant/controllers/streams/smart_fades/level_crossfade/fade.py",
+    "line": 48
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The PR seems to replicate the existing smart fades system: explain the use case or the problem it solves.",
+    "point": "The new mode seems to replicate or overlap the existing smart fades system. Explain the use case or problem it solves; the PR can't be accepted as-is.",
     "raised_by": [
      "issue-7914725416"
     ],
@@ -100,9 +100,8 @@
     "status": "open"
    },
    {
-    "point": "Flow mode with zero overlap needs audio after the trimmed silence for the anti-click fade-in.",
+    "point": "In flow mode, a zero-overlap transition after a silence trim gets no audio for the anti-click fade-in.",
     "raised_by": [
-     "pullreview-6431247111",
      "review-4993894571"
     ],
     "settled_by": [
@@ -111,7 +110,7 @@
     "status": "addressed"
    },
    {
-    "point": "Document the level-triggered mode and its settings in the player_queues README config table.",
+    "point": "The player_queues README configuration table must document the level-triggered mode and its settings.",
     "raised_by": [
      "pullreview-6431247111"
     ],
@@ -121,7 +120,7 @@
     "status": "addressed"
    },
    {
-    "point": "Too many user-facing sliders and presets; keep sensible defaults and only a few controls.",
+    "point": "Too many user-facing sliders and presets; choose sensible defaults.",
     "raised_by": [
      "review-4993894575"
     ],
@@ -131,7 +130,7 @@
     "status": "addressed"
    },
    {
-    "point": "The streams README is missing the new directory, the 20-second window and the fallback to standard crossfade.",
+    "point": "Streams README must list the new directory, the 20-second window and the standard-crossfade fallback.",
     "raised_by": [
      "review-4994106662"
     ],
@@ -141,7 +140,7 @@
     "status": "addressed"
    },
    {
-    "point": "Make fixed DSP settings constants and drop unused PCM formats.",
+    "point": "Make fixed DSP settings constants and drop PCM formats that are never used.",
     "raised_by": [
      "review-4994106667"
     ],
@@ -151,7 +150,7 @@
     "status": "addressed"
    },
    {
-    "point": "Type the buffer as AudioBuffer and catch only the expected errors while inspecting the incoming head.",
+    "point": "Type the buffer as AudioBuffer and catch only the expected errors when peeking at the incoming head.",
     "raised_by": [
      "review-4994106670"
     ],
@@ -161,7 +160,7 @@
     "status": "addressed"
    },
    {
-    "point": "Avoid copying up to 20 s of outgoing audio before sending it.",
+    "point": "Avoid copying up to 20 seconds of outgoing audio; use iter_pcm_slices.",
     "raised_by": [
      "review-4994106674"
     ],
@@ -171,7 +170,7 @@
     "status": "addressed"
    },
    {
-    "point": "Use one way to measure volume at every sample rate, and decode 24-bit audio without chunking.",
+    "point": "Simplify RMS measurement and 24-bit decoding.",
     "raised_by": [
      "review-4994352133"
     ],
@@ -181,7 +180,7 @@
     "status": "addressed"
    },
    {
-    "point": "Check the peak of only the first four seconds when deciding whether to trim leading silence.",
+    "point": "Base the silence-trim peak check on the first four seconds only.",
     "raised_by": [
      "review-4994602352"
     ],
@@ -191,7 +190,7 @@
     "status": "addressed"
    },
    {
-    "point": "Test the change on real hardware.",
+    "point": "Confirm the change was tested on a real speaker.",
     "raised_by": [
      "issue-7890249730"
     ],
@@ -209,7 +208,7 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @C-i-X-e-l! The code looks good, and we don\u2019t need any further changes to it. Before a maintainer takes it from here, could you explain what problem this mode solves for listeners that the existing smart fades don\u2019t address?",
+  "review": "Thanks @C-i-X-e-l! The code looks good, and all our earlier requests are now addressed. We have no further code changes to request.\n\nThe fade-in prevents clicks in flow mode, there are fewer settings, and the player queue and streams docs are up to date. The audio processing now uses constants for fixed values, catches only expected buffer errors, avoids an extra audio copy and simplifies volume measurement and 24-bit decoding. The silence check now considers only the first four seconds.\n\nThanks for explaining the use case for radio-style transitions. A maintainer will take it from here to resolve whether the overlap with Smart Fades warrants a separate mode before the PR can move forward.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -223,9 +222,9 @@
     "draft": null
    }
   },
-  "summary": "No confirmed critical or problem findings: one was rejected as unrealistic, one was already settled and the rest are minor. A maintainer's question on how this overlaps the existing smart fades is still open, so the PR isn't ready yet."
+  "summary": "Earlier requested changes are fixed and only minor findings remain. The open blocker is the maintainer's question on whether this mode duplicates smart fades."
  },
- "request_id": "server-9188-refresh-ae5fcf14f958-2612211409",
- "seconds": 115.82110302800001,
- "credits": 74.09586
+ "request_id": "server-9188-refresh-ae5fcf14f958-2612211507",
+ "seconds": 197.13778462099998,
+ "credits": 122.64912
 }
