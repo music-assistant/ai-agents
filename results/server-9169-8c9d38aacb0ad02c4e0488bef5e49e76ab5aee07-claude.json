@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8c9d38aacb0ad02c4e0488bef5e49e76ab5aee07",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new network-only ffmpeg whitelist applies only to inputs that start with a URL scheme. The concat demuxer's temp file under /tmp keeps the full whitelist with file, pipe and fd, and so do descriptor paths under /proc/self/fd and /dev/fd.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1234
+  },
+  {
+   "fact": "The concat demuxer input is a plain local path, so dropping the concat protocol from the whitelist does not affect multi-part playback.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1219
+  },
+  {
+   "fact": "Smart fades builds its own ffmpeg command with a pipe:N input and never calls _input_read_args, so the narrower URL whitelist does not reach it.",
+   "file": "music_assistant/controllers/streams/smart_fades/fades.py",
+   "line": 266
+  },
+  {
+   "fact": "The radio resolver now accepts only http, https, rtsp and rtmp URLs. Before, a station with another scheme was streamed directly after the probe failed; those are rare for radio, and rtsp is still covered by a test.",
+   "file": "music_assistant/helpers/uri.py",
+   "line": 21
+  },
+  {
+   "fact": "Plex _run_async now raises ProviderUnavailableError once the server is lost. The callers that must survive that error (resume position, library-change watcher, lyrics) were updated to catch it, and get_similar_tracks already catches MusicAssistantError.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1091
+  },
+  {
+   "fact": "Both DB_SCHEMA_VERSION constants are the same on base and merged, and the backport adds no migration or API command, so no version bump is needed.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "The backport of the 17 cherry-picked commits for 2.11.2 looks consistent: the shared ffmpeg, radio and auth changes keep their callers working, the READMEs are updated, and no schema bump is needed. No findings.",
+ "request_id": "server-9169-push-8c9d38aacb0a",
+ "seconds": 133.71270218400002,
+ "credits": 130.96838
+}
