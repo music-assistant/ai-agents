@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "15080707094ab433d0cc385629e307ad3edd5edd",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "realtime_pcm_pacer keeps its old behavior for the existing caller: the new pace, start_time and catchup default to 1.0, now and None. The added `expected_elapsed > 0` check changes nothing, because actual_elapsed is never negative.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 336
+  },
+  {
+   "fact": "The existing live source caller of realtime_pcm_pacer passes only the burst, so it gets the defaults.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5644
+  },
+  {
+   "fact": "dsp_stage defaults to False in select_pcm_format, so the callers that don't pass it keep the old PCM format choice: the next-item format in audio.py and the live source format.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 525
+  },
+  {
+   "fact": "on_player_dsp_change only tries the handover when after_group_change is False. The group change path passes True and still restarts as before.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 310
+  },
+  {
+   "fact": "hand_over_dsp returns False when no stream with the stage plays the config, so the old restart path runs unchanged.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1140
+  },
+  {
+   "fact": "The new item_delivery call in _plan_item_stream passes no requested_format, so it never settles the delivery choice that the serves_as_file call settles later.",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 126
+  },
+  {
+   "fact": "No code in the server subscribes to PLAYER_DSP_CONFIG_UPDATED, so firing it before the change is applied breaks no caller inside the server.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 315
+  },
+  {
+   "fact": "No schema bump is needed: no DB migration or API command was added, and both DB_SCHEMA_VERSION constants are the same on base and merged.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "No new problems found. Buffered tracks that get the live DSP stage are still paced, now by the server, and keep the comment that guards the pacing. Callers of the changed shared code get their old behavior through the defaults, so a real-player test is the only step left.",
+ "request_id": "server-8352-issue-7908662853",
+ "seconds": 133.568570194,
+ "credits": 112.9009
+}
