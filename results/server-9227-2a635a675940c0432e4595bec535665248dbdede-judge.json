@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2a635a675940c0432e4595bec535665248dbdede",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A listed member outside the session is possible (a refused late join), but members that lose their stream or are taken over by another sender are removed from the group by _leave_group/cmd_ungroup, and the leftover case only shows the session's metadata on a speaker that isn't playing it. That is a display issue, not a playback or data problem.",
+    "file": "music_assistant/providers/airplay/player.py",
+    "line": 1042
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: hand the group over without stopping the stream, per protocol (AirPlay: the speakers that play on keep reporting what the session plays)",
+    "status": "met",
+    "evidence": "music_assistant/providers/airplay/player.py:1040; tests/providers/airplay/test_player.py test_the_members_that_play_on_report_the_media_of_the_session_their_leader_left"
+   },
+   {
+    "requirement": "Server: hand the group over without stopping the stream, for the other protocols and the rest of the item",
+    "status": "not-applicable",
+    "evidence": "The PR says it is only part of backlog#675."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "The speakers that play on should take their media from the session, not from the departing leader, which can clear or change its own media.",
+    "raised_by": [
+     "review-5003041502"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The earlier issue is fixed: the AirPlay speakers that keep playing now get their song information from the group session instead of the departing leader. The tests cover both cases, with and without a handover.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of backlog#675: on an AirPlay leader handover, the speakers that play on keep reporting the session's media, so radio song info keeps updating.",
+    "draft": null
+   }
+  },
+  "summary": "One finding, downgraded to minor (stale media on a listed member that isn't in the session); no requested changes. The AirPlay part of backlog#675 is met, and it still needs a test on a real device."
+ },
+ "request_id": "server-9227-issue-7916712381",
+ "seconds": 97.086073341,
+ "credits": 57.8301
+}
