@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "84d9fb05a61ebd83fff4fe2380ffc8a2e30de99e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only test code changes. `_run_that_got_to` is a private helper in this test file, and every caller in the diff now passes `monkeypatch`. `hold_loop_clock` in tests/common.py is reused without changes.",
+   "file": "tests/common.py",
+   "line": 652
+  },
+  {
+   "fact": "`stop()` works out the outcome before it sets `_stopped`, so `_outcome` reads the held clock. 'ended' is then exactly `waited` after the spawn, which removes the 30.01 flake.",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 983
+  }
+ ],
+ "unread": [],
+ "summary": "This test-only fix holds the loop clock until each run is stopped, so the recorded end time is exact. Calling the hold several times in the diagnostics test nests the clocks correctly, and nothing waits on a timer while the clock is held. No issues found.",
+ "request_id": "server-9224-issue-7913150058",
+ "seconds": 55.888153735,
+ "credits": 28.40866
+}
