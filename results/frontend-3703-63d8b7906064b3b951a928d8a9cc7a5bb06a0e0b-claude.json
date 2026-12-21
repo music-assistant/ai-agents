@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "63d8b7906064b3b951a928d8a9cc7a5bb06a0e0b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/genre/GenreTable.vue",
+   "line": 41,
+   "explanation": "GenreManagement.vue was the only listener for the `data-changed` event. It now ignores the event, so the emit declaration and the two `emit(\"data-changed\")` calls at lines 207 and 222 do nothing.",
+   "fix": "Remove the `data-changed` emit from GenreTable, or keep it on purpose for later use."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No file in the code still reads or writes the removed `store.library*Count` fields. The Library views and About now load their own counts, so removing the fields breaks nothing.",
+   "file": "src/plugins/store.ts",
+   "line": 42
+  },
+  {
+   "fact": "A `loadTotal` that fails now leaves the total unknown instead of rejecting. Errors from server commands are still shown to the user, because the api raises a toast before it rejects.",
+   "file": "src/plugins/api/index.ts",
+   "line": 3965
+  },
+  {
+   "fact": "`api.serverInfo` is a Vue ref, so `until(...).toBeTruthy({ timeout })` responds to changes. When the timeout passes, it returns the current value instead of throwing. Every `waitForApiConnection` caller keeps getting a boolean, as before.",
+   "file": "src/plugins/api/index.ts",
+   "line": 196
+  }
+ ],
+ "unread": [],
+ "summary": "The startup is faster because the library counts no longer load before the app shows, and each page now loads its own count. No problems were found. The only point is an emit in GenreTable that nothing listens to anymore.",
+ "request_id": "frontend-3703-push-63d8b7906064",
+ "seconds": 48.525737182000015,
+ "credits": 29.0676
+}
