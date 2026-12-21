@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e05a57549067efbb0fd3da47ff71f064e53b8ac3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/useListingWindow.ts",
+   "line": 76,
+   "explanation": "`scrollIntoView` scrolls every scrollable ancestor, not just `.content-section`. Elsewhere the codebase avoids it for that reason (see the comment in useTimelinePostPlacementFocus.ts:34, where it slides the top bar away on phones). A letter jump on a phone could move the page chrome too. Reading the code can't settle whether this happens here, because `.main-layout` is `overflow: hidden`.",
+   "fix": "Keep setting `scroller.scrollTop` directly, and subtract the row's computed `scroll-margin-top` so the sticky header offset still applies."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The changed scroll in `useListingWindow` (`scrollTop` replaced by `scrollIntoView`) has one caller, ItemsListing.vue. That component also adds the `scroll-margin-top` the new scroll relies on.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 1179
+  },
+  {
+   "fact": "`useCurrentLetter`'s visible-area top now comes from the letter bar. Its only caller passes the AlphabetIndexBar element, which starts 56px below the scroller (`TOOLBAR_CLEARANCE`), matching the sticky toolbar's height. Without a bar it falls back to the scroller, as before.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 1164
+  },
+  {
+   "fact": "The sticky wrapper and the removed `v-divider` apply only when `libraryToolbar` is set. Other listings get `display: contents`, so their layout stays as it was.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 14
+  }
+ ],
+ "unread": [],
+ "summary": "The sticky listing headers look sound and are limited to `libraryToolbar` listings. One minor point: the new `scrollIntoView` used for letter jumps may also scroll page ancestors on phones.",
+ "request_id": "frontend-3702-push-e05a57549067",
+ "seconds": 88.834633591,
+ "credits": 48.3825
+}
