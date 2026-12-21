@@ -6,72 +6,72 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1",
-     "C6"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The fixture sets `mass.player_queues.player_id_for` on line 31 and again, the same way, on line 34. The second line does nothing.",
-    "file": "tests/controllers/players/test_dsp_group_change.py",
-    "line": 34
-   },
-   {
-    "ids": [
-     "B2"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A plain debounce can't tell whether the restarted stream already picked up the newest config, and avoiding that extra restart is the point of this PR. The read record only writes `_dsp_read_at` and leaves the plan unchanged, so this is a design preference, not a defect.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 1386
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "When the queue was halted, the follow-up sees `_halted_by_command` and stops waiting. It then calls `on_player_dsp_change`, which returns because the player isn't playing, and the queue resume also checks `halted_by_command`. A halted queue is never restarted. The only cost is a timer of up to 3 s that does nothing.",
+    "reason": "A follow-up scheduled inside the 3-second window for a halted queue has no effect. It runs once the window ends. If the player no longer plays, on_player_dsp_change returns at line 175. If it still reports PLAYING, _resume_queue_after_dsp_change skips it because halted_by_command is set. It never waits the stream-start time, and nothing restarts.",
     "file": "music_assistant/controllers/players/config_changes.py",
-    "line": 330
+    "line": 175
    },
    {
     "ids": [
-     "C2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The retry budget is per save, so the wait can last past 30 s after the restart. A stream that starts in that time and reads the DSP config ends the follow-up through `dsp_read_since`. Any restart that still happens only applies the saved DSP, as a save during playback always does. The situation needs a player that hasn't played for about 30 s after a restart, which is rare.",
-    "file": "music_assistant/controllers/players/config_changes.py",
-    "line": 323
-   },
-   {
-    "ids": [
-     "C3"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The early return needs a DSP read recorded after the channel change. Only the first plan of a new session records a read, and Sendspin builds that plan with the channels current at that moment (playback.py:2222). A stream that started after the change therefore already plays the new channels.",
+    "reason": "Before any retry or restart, the follow-up first checks dsp_read_since(changed_at). Playback that starts after the save reads the current DSP config and records that read, so the follow-up returns without interrupting it. Each save waiting from its own moment is the intended behaviour.",
     "file": "music_assistant/controllers/players/config_changes.py",
     "line": 318
    },
    {
     "ids": [
-     "C4",
-     "C5"
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A read is recorded only for the first output plan of a new session, from get_player_output_plan, which also takes the channel. A session whose first plan came after the channel change was built with the current channel assignments, so skipping the restart is correct.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1386
+   },
+   {
+    "ids": [
+     "A4",
+     "A5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private methods `_dsp_change_after_restart` and `_restart_player_after_dsp_change` have multi-line docstrings with parameter lists. The review guidelines flag this as minor.",
+    "reason": "The private methods _dsp_change_after_restart and _restart_player_after_dsp_change have multi-line docstrings with parameter lists. The guidelines treat this as a minor style point.",
     "file": "music_assistant/controllers/players/config_changes.py",
     "line": 311
+   },
+   {
+    "ids": [
+     "A6",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Line 34 repeats the mass.player_queues.player_id_for assignment from line 31.",
+    "file": "tests/controllers/players/test_dsp_group_change.py",
+    "line": 34
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Debouncing alone can't tell whether a restarted stream already picked up the newest config. Recording the read is what avoids the extra restart, and earlier reviews asked for exactly this tracking for live sources and Snapcast. The record only writes _dsp_read_at and leaves the returned plan unchanged.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1386
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Run the stop-and-play DSP restart of a player without a queue in a task of its own, so a later save can't cancel it between stop and play.",
+    "point": "A second DSP save during a slow restart of a player without a queue can cancel that restart between stop and play; run the restart in its own task.",
     "raised_by": [
      "issue-7801574500"
     ],
@@ -79,19 +79,18 @@
     "status": "open"
    },
    {
-    "point": "The DSP config lookup should follow a sync group to its leader, like the stream path.",
+    "point": "The DSP config lookup should follow a sync group to its leader, as the stream path does.",
     "raised_by": [
      "pullreview-6409597864",
      "review-4976710725"
     ],
     "settled_by": [
-     "review-4977775302",
      "review-4977815880"
     ],
     "status": "addressed"
    },
    {
-    "point": "Update the players README for the new locking and the single follow-up restart.",
+    "point": "The players README should describe the new locking, deferral and single follow-up.",
     "raised_by": [
      "pullreview-6409597864"
     ],
@@ -101,42 +100,40 @@
     "status": "addressed"
    },
    {
-    "point": "Skip the queue resume when the queue's halted_by_command is set.",
+    "point": "Resuming a queue after a DSP change should be skipped when halted_by_command is set.",
     "raised_by": [
      "pullreview-6412884400",
      "review-4979252471"
     ],
     "settled_by": [
-     "review-4998802157",
      "review-4998837257"
     ],
     "status": "addressed"
    },
    {
-    "point": "The duplicate scenario ID GROUP-84 in SCENARIOS.md.",
+    "point": "The duplicate GROUP-84 scenario ID in SCENARIOS.md.",
     "raised_by": [
+     "pullreview-6437312073",
      "review-4998893086"
     ],
     "settled_by": [
-     "review-4999631164",
      "review-4999663702"
     ],
     "status": "addressed"
    },
    {
-    "point": "A DSP restart can start a player without a queue again after it was stopped.",
+    "point": "A DSP restart can start a player without a queue again after the user stops it.",
     "raised_by": [
      "pullreview-6437312073",
      "review-4998893104"
     ],
     "settled_by": [
-     "review-4999630497",
      "review-4999663412"
     ],
     "status": "addressed"
    },
    {
-    "point": "A stop during the deferred wait on a player without a queue isn't caught by the follow-up.",
+    "point": "The deferred follow-up records stop_called when it runs rather than when the save was made, so a stop during the wait can be undone on a player without a queue.",
     "raised_by": [
      "pullreview-6438395583",
      "pullreview-6438505076"
@@ -147,34 +144,23 @@
     "status": "waived"
    },
    {
-    "point": "A live source's DSP read is never recorded under its own session.",
+    "point": "A live audio source's DSP read is never recorded, so a save during a restart always restarts it again.",
     "raised_by": [
+     "pullreview-6438395583",
      "review-4999738404"
     ],
     "settled_by": [
-     "review-5000035202",
      "review-5000072727"
     ],
     "status": "addressed"
    },
    {
-    "point": "Snapcast should pass the queue and session IDs to get_player_output_plan.",
+    "point": "Snapcast doesn't pass the queue and session IDs, so a save during a restart always restarts it again.",
     "raised_by": [
      "pullreview-6445447455"
     ],
     "settled_by": [
-     "issue-7921364809",
      "issue-7921449113"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Test this on real hardware with DSP enabled.",
-    "raised_by": [
-     "issue-7911896016"
-    ],
-    "settled_by": [
-     "issue-7920731407"
     ],
     "status": "addressed"
    }
@@ -187,7 +173,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. DSP saves during a restart now cause at most one extra restart, and your tests on a WiiM Pro Plus confirmed that the latest settings took effect.\n\nAll earlier requests have been addressed or waived. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. The approach is well tested, including on your WiiM Pro Plus, and limits DSP saves during a restart to one extra restart only when needed.\n\nThe one open point is @marcelveldt's concern that a second save could leave a player without a queue stopped halfway through a restart. The restart now runs in its own task so a later save can't interrupt it, but @marcelveldt hasn't confirmed the fix yet.\n\nNo code changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -201,9 +187,9 @@
     "draft": null
    }
   },
-  "summary": "No critical or problem findings hold: three are rejected, one is downgraded, and the rest are minor. Earlier points are fixed or waived, and the change was tested on a WiiM Pro Plus."
+  "summary": "No critical or problem findings hold up; only minor style and test-fixture nits remain. It was tested on real hardware, and one maintainer's point is still waiting for his confirmation."
  },
- "request_id": "server-8351-issue-7924243642",
- "seconds": 151.09679926200002,
- "credits": 75.00186
+ "request_id": "server-8351-push-c30632cd0009",
+ "seconds": 90.497911004,
+ "credits": 50.75102
 }
