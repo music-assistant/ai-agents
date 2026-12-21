@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The counts are still awaited one after another, so one rejected request leaves the later rows as '\u2014'. But the old code awaited them the same way, count requests rarely fail in normal use, and the api already shows the error. The page still renders.",
+    "reason": "Real: the five counts are awaited one after another, so a failed request leaves the later rows at the dash. But failures are rare, the api already shows an error toast, and only the About page is affected. A maintainer already raised it as optional.",
     "file": "src/views/settings/About.vue",
     "line": 504
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "GenreManagement no longer listens for data-changed, and nothing else in src does, so the emit declaration and its two calls do nothing.",
+    "reason": "GenreManagement no longer listens for data-changed, so the emit declaration and its two calls in GenreTable do nothing. A maintainer already raised it.",
     "file": "src/components/genre/GenreTable.vue",
     "line": 41
    }
@@ -28,14 +28,44 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Move the new API plugin test out of the source folder into tests/ and use @/plugins/api imports.",
+    "point": "Move the new API plugin test under tests/ and use @/plugins/api imports.",
     "raised_by": [
      "review-5002691072"
     ],
-    "settled_by": [
-     "issue-7917590247"
-    ],
+    "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "Remove getLibraryGenresCount, which no longer has callers in src/, and its mock in tests/App.test.ts.",
+    "raised_by": [
+     "pullreview-6443846753"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Drop the unused data-changed emit declaration and its two emit calls in GenreTable.vue.",
+    "raised_by": [
+     "review-5004088908"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Remove the unused initial parameter of useListingTotal and start total as undefined.",
+    "raised_by": [
+     "review-5004088923"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Load the About page counts in parallel and independently, so one failure doesn't block the others (optional, can be a follow-up).",
+    "raised_by": [
+     "review-5004088937"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -44,7 +74,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! The startup changes look good. The earlier request about test placement is resolved: the standalone API plugin test is gone, and `tests/views/Login.test.ts` now covers signing in as soon as the server is ready.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! The startup and sign-in changes look good. No further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -58,9 +88,9 @@
     "draft": null
    }
   },
-  "summary": "Faster startup from Home Assistant: library counts are now loaded per page, and sign-in waits on server info instead of polling. Only minor findings, and the earlier test-location point is addressed."
+  "summary": "Startup no longer waits for library counts and sign-in starts as soon as the server is ready; only minor cleanups remain, and a maintainer has already raised them."
  },
- "request_id": "frontend-3703-push-63d8b7906064",
- "seconds": 36.56783249399999,
- "credits": 27.70542
+ "request_id": "frontend-3703-refresh-63d8b7906064-2612211608",
+ "seconds": 29.402435901000004,
+ "credits": 22.33676
 }
