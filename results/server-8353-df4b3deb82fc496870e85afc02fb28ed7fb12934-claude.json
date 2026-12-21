@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "df4b3deb82fc496870e85afc02fb28ed7fb12934",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only shared change in behavior is that FilterHandover.write now raises AudioError before it keeps any input once the active process has stopped taking input. Before, it raised the same error after keeping the chunk. The streams controller's caller, _feed in iter_stream, already let that error end the stream, so the only difference is that no input is kept after the process stops.",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 117
+  },
+  {
+   "fact": "The live DSP stage in the streams controller reads the handover through read() inside iter_stream and never calls the new readexactly. Adding readexactly therefore changes nothing for that caller.",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 176
+  },
+  {
+   "fact": "hand_over_dsp counts a handler result of None as 'does not play it' and treats an exception as a failure. The new Sendspin handler only returns None, True or False, so other live DSP streams handle a change the same way as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1099
+  }
+ ],
+ "unread": [],
+ "summary": "I found nothing to fix. The change to the shared FilterHandover is safe for its streams-controller caller, the Sendspin handover and short-buffer logic hold up against the code, and earlier points were resolved in the conversation and the docs updated. A Voice PE test has been reported.",
+ "request_id": "server-8353-issue-7920739939",
+ "seconds": 101.93895463000001,
+ "credits": 79.33764
+}
