@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f985fdd729a465bf81f7a9b8a9a4767926089f2d",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only inputs that start with a URL scheme get the network-only whitelist. Local files opened through a descriptor are passed as /proc/self/fd/N or /dev/fd/N, which has no scheme, so they keep file, pipe and fd.",
+   "file": "music_assistant/helpers/process.py",
+   "line": 64
+  },
+  {
+   "fact": "Multi-file playback opens a local list file with the concat demuxer (-f concat), not the concat protocol. The list file has no scheme, so it keeps the full whitelist after concat is dropped.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1226
+  },
+  {
+   "fact": "Smart fades builds its own ffmpeg argv for its pipe:<fd> input and never uses _input_read_args, so the network-only list never reaches it.",
+   "file": "music_assistant/controllers/streams/smart_fades/fades.py",
+   "line": 266
+  },
+  {
+   "fact": "The convolution impulse response input is a local path built with os.path.join, so it keeps the full whitelist.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 275
+  },
+  {
+   "fact": "The other callers of get_hls_substream already catch every exception, so the new InvalidDataError leaves their behavior unchanged. The two that don't catch it (audio.py:5407 and BBC Sounds) only fail on a variant that has no stream scheme.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1243
+  },
+  {
+   "fact": "_is_stream_url uses the same scheme list the builtin provider accepts for station URLs, so every station the builtin provider takes still passes the new checks.",
+   "file": "music_assistant/helpers/uri.py",
+   "line": 21
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Playlist entries and HLS variants must now have a stream scheme. URL inputs to ffmpeg lose file, pipe, fd and concat, while local paths, descriptor paths and the concat demuxer list keep working. Neither schema version changes and no bump is needed.",
+ "request_id": "server-9218-issue-7911865159",
+ "seconds": 160.78804961100002,
+ "credits": 67.86664
+}
