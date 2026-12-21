@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5e99f32686856f15d8c025ea9b288792c0cd76ee",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_webrtc_channel_route now raises InsufficientPermissions for a session that hasn't signed in. Its only caller is the gateway, through websocket_route_callback, and the gateway catches the error and closes that channel. So the exception can't escape the loop that accepts channels.",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 837
+  },
+  {
+   "fact": "The callback is wired up only in RemoteAccessManager, which passes the webserver's get_webrtc_channel_route.",
+   "file": "music_assistant/controllers/webserver/remote_access/__init__.py",
+   "line": 253
+  },
+  {
+   "fact": "The new reserved-name check refuses only ma-api, sendspin and http_proxy. The only other registration, MilkDrop's relay, uses its own channel name, so it's unaffected.",
+   "file": "music_assistant/providers/milkdrop_visualizer/relay.py",
+   "line": 66
+  },
+  {
+   "fact": "The unregister callback now removes the HTTP route only while its channel entry is still the same registration. If unregister_dynamic_route already ran, it had removed both the route and the entry, so skipping remove_route leaves nothing behind.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 643
+  },
+  {
+   "fact": "ws: labels with an unknown name or no id are still refused and never taken for the API channel. That matches the old behaviour of _accept_websocket_route_channel.",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 855
+  },
+  {
+   "fact": "Clients can now open several ws:live_announcement:<id> channels at once. The manager still caps concurrent recordings in handle_ws.",
+   "file": "music_assistant/controllers/streams/live_announcements.py",
+   "line": 237
+  }
+ ],
+ "unread": [],
+ "summary": "Live announcements now register their own remote access channel, and the gateway no longer imports the streams controller, without breaking existing callers or deployed clients. The README and tests were updated to match, and no changes are requested.",
+ "request_id": "server-9154-issue-7907452505",
+ "seconds": 98.703320392,
+ "credits": 44.408
+}
