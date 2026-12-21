@@ -6,23 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "rtmp is missing from the whitelist, but the old whitelist (file,hls,http,https,tcp,tls,crypto,pipe,data,fd,rtp,udp,concat) didn't have it either. RTMP stations failed in ffmpeg before this PR, so this isn't a regression. rtsp works because it is a demuxer that opens through the tcp, udp and rtp protocols, which are allowed. Adding rtmp would be a separate improvement.",
+    "reason": "The old whitelist didn't include rtmp either, so RTMP stations couldn't open before this PR. The gap is real but already existed and isn't caused by this change. The new scheme checks still accept rtmp:// URLs, so this PR doesn't make RTMP handling any worse.",
     "file": "music_assistant/helpers/ffmpeg.py",
     "line": 60
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The overlay_file_stereo fixture already makes the same 1-second stereo 440 Hz WAV, so the new _write_tone helper repeats it. This only affects test tidiness.",
+    "reason": "The overlay_file_stereo fixture already generates a one-second stereo 440 Hz WAV, so _write_tone mostly duplicates it. This is test tidiness only.",
     "file": "tests/helpers/test_ffmpeg.py",
-    "line": 728
+    "line": 1312
    }
   ],
   "spec": [],
@@ -33,7 +33,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This looks good. The tests cover both the new restrictions on radio streams and continued support for local files, pipes and multi-file playback.\n\nA maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! This looks good. The tests cover which radio URLs to reject and confirm that local files, pipes and multi-file playback still work.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -47,9 +47,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested. The rtmp gap already existed before this PR and the test-helper duplication is minor."
+  "summary": "Tightens radio URL resolution and ffmpeg protocol whitelists for URL inputs, with good tests. Only minor points remain: RTMP was already missing from the whitelist before this PR, and one test helper repeats an existing fixture."
  },
- "request_id": "server-9218-issue-7911865159",
- "seconds": 38.70420647200001,
- "credits": 25.70094
+ "request_id": "server-9218-issue-7912121316",
+ "seconds": 43.263518270000006,
+ "credits": 26.62568
 }
