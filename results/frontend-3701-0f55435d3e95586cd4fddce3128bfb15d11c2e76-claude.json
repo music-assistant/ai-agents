@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0f55435d3e95586cd4fddce3128bfb15d11c2e76",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`max_per_60min` no longer appears anywhere under `repo/src`. The only code that builds or reads `AIRadioOptionalGuards` is `buildOptionalGuards` and `decompileSectionOrder` in `ai_radio.ts`, and both now use `min_gap_minutes`. Removing the field from the interface therefore breaks no other caller.",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 2610
+  },
+  {
+   "fact": "Every segment the editor compiles keeps its `n` intact: `flowItemForBetweenSegment` writes `n` straight into `min_gap_minutes`, and `decompileSectionOrder` reads it back unchanged. Any value of 1 or more now round-trips, where before only intervals that divided 60 cleanly survived.",
+   "file": "src/helpers/ai_radio.ts",
+   "line": 444
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is correct and covered by tests: \"every N minutes\" is now saved as `min_gap_minutes` and reloads with the same N. The only edit to an existing test removes a field the interface no longer has. Nothing needs fixing, but the PR must ship together with server PR 9211.",
+ "request_id": "frontend-3701-issue-7907392402",
+ "seconds": 30.266614739999994,
+ "credits": 19.50678
+}
