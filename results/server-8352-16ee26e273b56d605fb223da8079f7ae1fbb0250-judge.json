@@ -1,0 +1,114 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "16ee26e273b56d605fb223da8079f7ae1fbb0250",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "hand_over only returns early on an ended input once every input frame has been written to the playing chain, so only the last few output frames still play the old DSP. The next stream builds its output plan from the saved config, so the change is not lost.",
+    "file": "music_assistant/helpers/filter_handover.py",
+    "line": 238
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A handover that fails makes _follow_plan return False and playback restarts, so the published plan is right again. A mismatch only stays on a paused stream whose new chain then misses its time to land, a rare case the streams README lists as a limit (the old filters stay until the next change or stream).",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5854
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is cleanup: the error is logged with logger.exception, traceback included, so it is not hidden, and ffmpeg.close() still has to run afterwards.",
+    "file": "music_assistant/helpers/filter_handover.py",
+    "line": 585
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_note_stream_stage and _live_dsp_stream are private and have multi-line docstrings with parameter lists, which the review guidelines flag as minor.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5779
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_pace_live_item_stream is private and has a docstring with a parameter list.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 3426
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_start_newest, _try_hand_over, _start_next and _finish are private and have multi-line docstrings, _start_newest with a parameter list.",
+    "file": "music_assistant/helpers/filter_handover.py",
+    "line": 267
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The streams README says a radio stream with the live DSP stage is paced by the encode; the commenter thinks the server pacer does it.",
+    "raised_by": [
+     "issue-7801579880"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "README line 188 should mention the 32-bit float format picked while the player's DSP is live.",
+    "raised_by": [
+     "pullreview-6409648276"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7920731983"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good. DSP changes take effect without interrupting playback while tuning, and streams that can't apply them live still restart as expected.\n\nYour test on the WiiM Pro Plus covers the hardware check we asked for. The only open question is whether the streams README correctly describes what sets the pace for radio streams with live DSP. You've explained your reasoning, and we're waiting for the maintainer who raised the question to follow up.\n\nWe have no changes to request. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "player that fetches its stream over HTTP",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No critical issues or problems were confirmed. The only findings left are minor ones about docstring style and the audio-processing display, and the real-device test is confirmed."
+ },
+ "request_id": "server-8352-push-16ee26e273b5",
+ "seconds": 145.00592757200002,
+ "credits": 72.0816
+}
