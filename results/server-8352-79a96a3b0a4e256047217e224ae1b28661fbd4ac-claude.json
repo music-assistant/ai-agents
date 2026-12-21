@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "79a96a3b0a4e256047217e224ae1b28661fbd4ac",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "realtime_pcm_pacer's new parameters default to the old behavior (pace 1.0, start now, no catch-up limit), and the added `expected_elapsed > 0` guard changes nothing when the start is now. So the existing caller for live sources, which passes only the burst, paces as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5644
+  },
+  {
+   "fact": "on_player_dsp_change only tries the live handover when the call is not after a group change. The group-change caller passes after_group_change=True, so it still restarts as before.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 158
+  },
+  {
+   "fact": "Providers that build their own stream call select_flow_pcm_format without dsp_stage. The default is False, so their PCM format choice is unchanged.",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 2021
+  },
+  {
+   "fact": "PLAYER_DSP_CONFIG_UPDATED is now sent before the change is applied. Nothing in the server listens for it, as only dsp.py sends it, so the new order only affects clients.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 315
+  },
+  {
+   "fact": "_plan_item_stream calls item_delivery without requested_format, so it never settles the delivery choice early. A wrong guess only means the stream misses the stage and falls back to a restart.",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 126
+  }
+ ],
+ "unread": [],
+ "summary": "No new problems found. The live DSP stage falls back to the old restart wherever a stream can't follow the change, and shared callers keep their old behavior. A test on a real player that fetches its stream over HTTP is still advised before merge.",
+ "request_id": "server-8352-issue-7906664829",
+ "seconds": 358.768166225,
+ "credits": 194.67634
+}
