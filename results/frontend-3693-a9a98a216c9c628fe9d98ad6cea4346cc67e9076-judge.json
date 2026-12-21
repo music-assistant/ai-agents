@@ -6,63 +6,63 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B2"
+     "A2",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The new playlist rule fields need server support, and the PR description still has the backend PR placeholder. The bot raised this earlier and @OzGav asked for it too. The MIN_SERVER_SCHEMA_VERSION part is dropped under the rule frontend-never-gates-on-schema-version.",
+    "reason": "The new included/excluded playlist rule fields need server support. The description still has the `<link to PR>` placeholder, so the server PR can't be checked against this one. This was already requested on this head and is still open.",
     "file": "src/plugins/api/interfaces.ts",
-    "line": 2579
+    "line": 2580
    },
    {
     "ids": [
-     "A2",
-     "B1"
+     "A1",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "This adds a new rule field, a picker and view rows, and the description still has no screenshots. The bot already raised this earlier.",
+    "reason": "The repo standard requires before and after screenshots for UI changes. This PR adds a new rule field, a picker and view rows, and the description has no screenshots. This was already requested and is still open.",
     "file": "src/components/smart_playlist/SmartPlaylistRuleRow.vue",
     "line": 329
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Smart playlists are filtered out after the 20-result page. Only a query that matches mostly smart playlists hides results, and typing a more specific query gets around it.",
+    "reason": "Smart playlists are filtered out after the 20-result search. To return no match, a query would need its first 20 matches to all be smart playlists, which is unlikely in normal use.",
     "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
-    "line": 212
+    "line": 209
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The picker does not check supported_mediatypes. Choosing a podcast- or audiobook-only playlist to filter tracks is an unlikely edge case, and the only result is a rule that matches nothing.",
+    "reason": "Library playlists that hold no tracks are rare, and choosing one only gives a rule that matches nothing. Nothing breaks.",
     "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
-    "line": 212
+    "line": 209
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The count preview still sends over-limit rules, but its catch only clears the count, and saving is blocked by validate(). The cost is an extra rejected request.",
+    "reason": "The count preview is debounced, and when the server rejects an over-limit request the catch block just clears the count. Users see no harm.",
     "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
-    "line": 215
+    "line": 222
    },
    {
     "ids": [
-     "C4"
+     "B4"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Before this PR the folder case already got a wrong label (\"Artist\"), and no assertion depends on it. This is test-fixture cosmetics only.",
+    "reason": "The addLabel fallback only affects the test fixture's button text. No folder test depends on it.",
     "file": "tests/components/smart_playlist/SmartPlaylistRuleValuePicker.test.ts",
     "line": 91
    }
@@ -70,9 +70,10 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The playlist picker never runs a playlist search, so the feature can't have worked locally.",
+    "point": "Link the server PR that these playlist rules depend on.",
     "raised_by": [
-     "issue-7886398994"
+     "issue-7886398994",
+     "review-4992783112"
     ],
     "settled_by": [],
     "status": "open"
@@ -86,16 +87,7 @@
     "status": "open"
    },
    {
-    "point": "Link the server PR, since the playlist rules can't work without it.",
-    "raised_by": [
-     "issue-7886398994",
-     "review-4992783112"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "isRemote excluded the playlist source, so the search never ran.",
+    "point": "The playlist picker never searched because isRemote excluded the playlist source.",
     "raised_by": [
      "review-4992783101"
     ],
@@ -103,7 +95,7 @@
     "status": "addressed"
    },
    {
-    "point": "Prettier formatting in the picker and its test fails lint.",
+    "point": "Fix Prettier formatting in the picker and its test so lint passes.",
     "raised_by": [
      "review-4992783107"
     ],
@@ -111,7 +103,7 @@
     "status": "addressed"
    },
    {
-    "point": "Move the playlist URI helpers to src/helpers and add tests for them.",
+    "point": "Move the playlist URI helpers to src/helpers/ and add tests for them.",
     "raised_by": [
      "review-4992783117"
     ],
@@ -119,12 +111,20 @@
     "status": "addressed"
    },
    {
-    "point": "Add tests showing included and excluded playlists survive saving and reopening the form.",
+    "point": "Add tests that playlist rules survive saving and reopening the form.",
     "raised_by": [
      "review-4992783121"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "Add before and after screenshots of the UI change, including at phone width.",
+    "raised_by": [
+     "pullreview-6429984280"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -132,8 +132,8 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @MrNuggelz! The picker now searches library playlists, and the formatting issues are fixed. The playlist URI helpers are now in `src/helpers/` with their own tests, and the new tests cover saving and reopening playlist rules.\n\n**Requested changes**\n\n1. The playlist rules in `src/plugins/api/interfaces.ts` need server support. Please replace the placeholder in the PR description with a link to the server PR so we can review and release both changes together.\n2. The PR description is still missing screenshots of the UI changes. Please add before and after screenshots, including a view at phone width.\n\nReply here if you'd like the technical details on any of these.",
+  "verdict": "almost-ready",
+  "review": "Thanks @MrNuggelz! The picker now searches library playlists, and the formatting issues are fixed. The playlist URI helpers have moved to `src/helpers/` with their own tests, and the new tests cover saving and reopening playlist rules.\n\n**Requested changes**\n\n1. The rules for including and excluding playlists in `src/plugins/api/interfaces.ts` need server support. Please replace the placeholder in the PR description with a link to the server PR so we can review and release both changes together.\n2. The PR description is still missing the screenshots required for UI changes. Please add before and after screenshots, including at phone width.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -147,9 +147,9 @@
     "draft": null
    }
   },
-  "summary": "The earlier critical picker bug and the requested tests and helper move are fixed. The backend PR link and screenshots are still missing; the other findings are minor or rejected."
+  "summary": "The code changes look sound and the earlier code issues are fixed. Two description items are still open: the backend PR link and the UI screenshots."
  },
- "request_id": "frontend-3693-push-a9a98a216c9c",
- "seconds": 61.28021690700001,
- "credits": 44.0749
+ "request_id": "frontend-3693-refresh-a9a98a216c9c-2612211331",
+ "seconds": 91.561701424,
+ "credits": 42.83294
 }
