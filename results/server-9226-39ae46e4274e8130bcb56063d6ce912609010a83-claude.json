@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "39ae46e4274e8130bcb56063d6ce912609010a83",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/heos/player.py",
+   "line": 263,
+   "explanation": "The check reads the new source from HEOS, then drops it: it never calls `_update_player_current_media()` or `update_state()`, so `active_source` still points at the MA queue. The PR description says the same thing happens in practice. The entity keeps showing the old queue as active, and any other code that trusts `active_source` (for example `_player_plays_queue` in stream_end.py:259) still sees the stale state. The patch blocks one symptom without fixing the stale state behind it.",
+   "fix": "After `refresh_now_playing_media()`, call `self._update_player_current_media()` and `self.update_state()`. A Spotify takeover then updates `active_source`, which already blocks the restart in `_player_plays_queue`. Keep the return value as a backstop."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 343,
+   "explanation": "The README explains when a lost stream restarts but doesn't mention the new protocol check. After this PR, a protocol can block the restart even while the player still plays the queue, so the section no longer covers every case.",
+   "fix": "Add a sentence saying the output protocol's `can_restart_lost_stream()` is asked last, and that HEOS uses it to read its current source."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1484,
+   "explanation": "The docstring of the new public hook doesn't say what the return value means, when it is called, or that an exception also stops the restart. Provider authors need all three to override it.",
+   "fix": "Use a multi-line Sphinx docstring with a `:return:` line, for example: 'Return whether the device still plays the Music Assistant stream, so its lost stream may restart.'"
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The base `can_restart_lost_stream()` returns True, and only HEOS overrides it. For every other provider, the restart decision stays the same as before.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1484
+  },
+  {
+   "fact": "For polled players the order is unchanged: poll, wait `LOST_STREAM_POLL_SETTLE`, check whether the stream reopened. The existing poll tests still pass without edits.",
+   "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+   "line": 447
+  }
+ ],
+ "unread": [],
+ "summary": "The fix stops the queue restart after a Spotify takeover on HEOS. But the source it reads is never written back to the player state, so the entity still shows the old queue as active. The streams README also needs to mention the new check.",
+ "request_id": "server-9226-push-39ae46e4274e",
+ "seconds": 90.605666192,
+ "credits": 43.32792
+}
