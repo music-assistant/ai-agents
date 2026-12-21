@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A switched-off server gives ConnectTimeout, which is a ConnectionError subclass, so the described case is handled. A server that accepts the connection but never replies (ReadTimeout) still fails playback, but it did before this PR too: this is a gap in scope, not a regression.",
+    "reason": "The PR targets a switched-off server, which raises ConnectionError (including ConnectTimeout) and is handled. A server that connects but then hangs (ReadTimeout) failed the same way before this PR, so this is a possible extension, not a bug the PR introduces.",
     "file": "music_assistant/providers/plex/__init__.py",
     "line": 1498
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Any ConnectionError, including a one-off reset, takes the provider offline. The reload is scheduled after 5s and the provider comes back once the server answers, so the impact is limited.",
+    "reason": "Any ConnectionError marks the provider lost and schedules a reload after 5s. How often a live server drops a connection is unknown, and the reload recovers on its own.",
     "file": "music_assistant/providers/plex/__init__.py",
     "line": 1498
    },
@@ -32,7 +32,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method has a multi-line docstring with a :param: list. guidelines.md lists that as a minor finding.",
+    "reason": "The docstring of the private method _take_offline_after_lost_server runs over several lines and has a :param: list, against the team's docstring guidelines.",
     "file": "music_assistant/providers/plex/__init__.py",
     "line": 1507
    }
@@ -45,7 +45,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The focused tests cover switching to another source when Plex is unreachable and reconnecting automatically when it comes back.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover both playing from another source when Plex is offline and reconnecting automatically when the server comes back.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "Clean fix for falling back to another source when the Plex server is unreachable; only minor points remain."
+  "summary": "Clean bugfix for falling back to another source when the Plex server is offline; only minor points remain."
  },
- "request_id": "server-9219-issue-7910638534",
- "seconds": 45.185286002,
- "credits": 26.12822
+ "request_id": "server-9219-issue-7910860107",
+ "seconds": 36.71558381,
+ "credits": 23.71726
 }
