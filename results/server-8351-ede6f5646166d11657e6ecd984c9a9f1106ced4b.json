@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ede6f5646166d11657e6ecd984c9a9f1106ced4b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1388,
+   "explanation": "Snapcast builds its output plans without passing `queue_id` or `session_id`, so its DSP reads are never recorded. A second save during a restart therefore triggers another restart even when Snapcast already picked up the latest settings."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 323,
+   "explanation": "The retry budget starts at the follow-up rather than the original restart. A save 29 seconds after a restart can keep polling until 59 seconds and interrupt playback that started outside the specified 30-second window; use a deadline based on the restart timestamp."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 162,
+   "explanation": "The first three seconds of settling bypass `_halted_by_command`, so a save immediately after a queue is stopped or paused still schedules a follow-up despite the requirement that it wait for nothing. Check whether the queue was halted before scheduling either kind of wait."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 311,
+   "explanation": "The new private method has a multiline docstring with a parameter list; reduce it to a single line describing its purpose."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 383,
+   "explanation": "The new private restart helper also has a multiline docstring with parameter documentation; use a single-line summary instead."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/players/test_dsp_group_change.py",
+   "line": 34,
+   "explanation": "The fixture assigns `player_id_for` twice with the same mock and side effect. Remove the duplicate assignment."
+  }
+ ],
+ "request_id": "server-8351-issue-7909560318",
+ "seconds": 31.140425297000007,
+ "credits": 41.80736
+}
