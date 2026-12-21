@@ -6,40 +6,35 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Only when resolvePlayerQueue returns undefined, which needs a leader with no active source and an inactive own queue. In that case the code falls back to selecting the first member that stays, which is what it did before this PR. Nothing breaks; at worst a speaker the server didn't pick gets selected. Its new behaviour, following the queue's current item, also needs a queue it can resolve, so a stopped leader whose queue resolves is the case that matters, and the tests cover it.",
-    "file": "src/helpers/player_group_playback.ts",
-    "line": 69
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A stopped or finished queue stays active (PlayerQueue.active is false only while an external source has taken the player over), so resolvePlayerQueue still returns the stopped leader's own queue. The case where it returns undefined is an external source, where there is no Music Assistant queue to hand over.",
+    "file": "src/plugins/api/interfaces.ts",
+    "line": 1628
    }
   ],
   "spec": [
    {
     "requirement": "Server: a move swaps the queues",
     "status": "not-applicable",
-    "evidence": "Server work, done in music-assistant/server#9186; this PR is frontend-only."
+    "evidence": "Server part, covered by music-assistant/server#9186; this PR is the frontend part only."
    },
    {
     "requirement": "Server: the queue of a group goes to its new leader the same way",
     "status": "not-applicable",
-    "evidence": "Server work, outside this frontend PR."
+    "evidence": "Server part, covered by the linked server PR."
    },
    {
     "requirement": "Server: Sonos groups that are changed in the Sonos app",
     "status": "not-applicable",
-    "evidence": "Server work, outside this frontend PR."
+    "evidence": "Server part, covered by the linked server PR."
    },
    {
     "requirement": "Frontend: the selection follows a stopped queue to its new leader",
     "status": "met",
-    "evidence": "src/helpers/player_group_playback.ts:36; tests/helpers/player_group_playback.test.ts 'follows a stopped queue that the server hands to %s'"
-   },
-   {
-    "requirement": "A move looks the same as today (powering a leader off keeps its behaviour)",
-    "status": "met",
-    "evidence": "src/helpers/player_group_playback.ts:18 still calls canTransferGroupPlayback without includeStoppedQueue"
+    "evidence": "src/helpers/player_group_playback.ts:36; tests/helpers/player_group_playback.test.ts:224 'follows a stopped queue that the server hands to %s'"
    }
   ],
   "human_points": [],
@@ -49,7 +44,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. It meets the frontend requirements for backlog #673 without changing what happens when you power off the group leader.\n\nNo changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover both selecting the new leader when the queue is stopped and keeping the existing behaviour when the leader is powered off.\n\nNo changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,13 +54,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the frontend part of backlog#673: the selection follows a stopped queue to the speaker that becomes the new leader. The server parts are in server#9186.",
+    "covers": "Covers the frontend item of backlog#673: the selection follows a stopped queue to its new leader. The server items are in the linked server PR.",
     "draft": null
    }
   },
-  "summary": "No requested changes. The one finding is only minor because in that case the code falls back to the old behaviour. The frontend requirement of backlog#673 is met."
+  "summary": "The one finding is rejected because a stopped queue stays active, so it still resolves. The frontend item of the spec is met and no changes are requested."
  },
- "request_id": "frontend-3696-push-85cee4cfb2f4",
- "seconds": 38.39003579299998,
- "credits": 28.17578
+ "request_id": "frontend-3696-issue-7908015046",
+ "seconds": 30.236349118000007,
+ "credits": 22.21346
 }
