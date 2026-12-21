@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b592b09d190c060ad95ba4e228770f4c933a83cd",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 1017,
+   "explanation": "In an ad-hoc group, `_handle_set_members` moves the queue to a new leader and puts the other members into that leader's Sendspin group. The `group` captured before the hand-over keeps only the failed speaker and has no active stream, so `_rejoin_attempts(group)` stops with 'no longer plays' and the speaker never re-joins. The README and the PR description both say it comes back as a member of the group that played on.",
+   "principle": "A change that makes a provider's README wrong or incomplete updates it in the same PR, and the code must do what the PR and the docs describe.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 1020,
+   "explanation": "`except Exception` around the lock, the group-player callback and the controller's set_members also hides programming errors in core code, and it only logs them as a warning without a traceback. Catch the expected errors instead, such as ResourceBusyError and PlayerCommandFailed, which the tests already use.",
+   "principle": "MUST catch specific, expected exception types \u2014 no broad or bare except, which hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 1007,
+   "explanation": "Returning True when a new stream took the speaker back makes `_leave_sendspin_session` treat it as a give-up. It cancels any pending re-join, schedules a re-join that does nothing, and can log the misleading 'gave up again ... leaving it out of the group' warning. Return a separate outcome so this case exits early.",
+   "principle": "MUST never silently swallow errors or anomalous data \u2014 don't collapse different outcomes into a single bool.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  }
+ ],
+ "request_id": "server-9216-issue-7912052717",
+ "seconds": 156.32807672,
+ "credits": 81.58698
+}
