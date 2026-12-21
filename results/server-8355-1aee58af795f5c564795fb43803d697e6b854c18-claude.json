@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1aee58af795f5c564795fb43803d697e6b854c18",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Live DSP handlers are now called with a second `heard_late` argument. There are only two handlers, the stream stage's `_hand_over` and Sendspin's `_hand_over_dsp`, and the PR updates both to take it.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1925
+  },
+  {
+   "fact": "`get_output_plan` is now called with `publish=False`. Every caller passes a partial of `get_player_output_plan`, which now accepts `publish`.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3404
+  },
+  {
+   "fact": "The live source stream also passes a partial of `get_player_output_plan` as `get_output_plan`, so `publish=False` works there too.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 479
+  },
+  {
+   "fact": "`hand_over_dsp` gains a keyword-only `heard_late` that defaults to False. The DSP save path in config_changes.py therefore keeps its old restart rules.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1137
+  },
+  {
+   "fact": "The new bit-perfect rule only adds a condition: an output that plays loudness is not bit perfect. Outputs without loudness are judged as before.",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 869
+  }
+ ],
+ "unread": [],
+ "summary": "This adds a Loudness DSP filter whose bass boost follows each player's volume and switches playing streams to the new boost without a restart. No problems found: callers of the changed shared code are all updated, the boost is reported outside the filter list so older clients can still read it, the earlier Sendspin README point stays fixed, and no schema number needs a bump.",
+ "request_id": "server-8355-issue-7911332099",
+ "seconds": 149.26431159700002,
+ "credits": 104.15988
+}
