@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "55fa6c155c329571a2357c26b47aa8404437edbc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/providers/sendspin/test_stream_start_queue.py",
+   "line": 305,
+   "explanation": "Passing `irs={}` makes this test resample the 48 kHz impulse response to 384 kHz, bypassing the new processing path that production uses. Supply `irs={\"room\": {\"sample_rate\": 48000}}` so the startup queue test exercises both added stream resamplers and their buffering behavior."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 76,
+   "explanation": "Requiring the entire impulse-response registry for every filter forces unrelated callers and dozens of tests to pass `irs={}`. An optional `ir_sample_rate: int | None = None` resolved by the output planner would keep the helper independent of the storage record structure and avoid this churn."
+  }
+ ],
+ "request_id": "server-8348-push-55fa6c155c32",
+ "seconds": 25.255771402999997,
+ "credits": 176.8664
+}
