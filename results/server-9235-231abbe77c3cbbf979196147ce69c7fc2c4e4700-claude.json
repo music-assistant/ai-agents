@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "231abbe77c3cbbf979196147ce69c7fc2c4e4700",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2524,
+   "explanation": "The InvalidDataError has no translation_owner, so clients look up `common.errors.genre_tags_as_is_active` (see tests/controllers/webserver/test_jsonrpc_api.py:410). The PR only adds the text as `core.music.errors.genre_tags_as_is_active`, so the translated refusal never shows and users get the generic message for the error type instead.",
+   "fix": "Pass translation_owner=self.translation_owner, as the other core.music errors do (e.g. controller.py:1817)."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 1389,
+   "explanation": "The public async `rebuild_genre_library` only sets a flag and queues the scan, while the private `_rebuild_genre_library` does the actual wipe. Two methods with nearly the same name doing different things are easy to mix up.",
+   "fix": "Rename the public method to something like `queue_genre_library_rebuild` and make it a plain def."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 478,
+   "explanation": "This setting deletes user genre data (own genres, manual assignments, exclusions, custom images) every time it is switched. The new option also has no documentation PR, since that checklist item is unticked.",
+   "fix": "Raise a documentation PR describing the option and its data loss."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "use_genre_tags_as_is defaults to False and every new branch in the genre lookup, alias writing and seeding only runs when it is True, so behavior for existing installs stays the same.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 433
+  },
+  {
+   "fact": "The fresh-install caller of restore_default_genres() is guarded by the flag, so the new partial-restore refusal can't raise there.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 276
+  },
+  {
+   "fact": "The migration caller of the partial restore catches every exception, so a refusal could not reset the library. It also can't happen there, because the setting is new.",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 1336
+  }
+ ],
+ "unread": [],
+ "summary": "The feature looks sound: the rebuild flag survives restarts and is retried, and nothing changes while the setting is off. One problem: the new refusal error has no translation owner, so its translated text is never found. Three minor points cover naming, user data loss and missing docs.",
+ "request_id": "server-9235-push-231abbe77c3c",
+ "seconds": 202.81847818799997,
+ "credits": 110.11544
+}
