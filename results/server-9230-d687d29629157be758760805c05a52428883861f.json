@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d687d29629157be758760805c05a52428883861f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1024,
+   "explanation": "Playlist membership compares raw URIs, but iter_tracks yields provider tracks while library candidates have library://track/... URIs. The same Spotify track therefore fails inclusion and escapes exclusion; match through provider mappings or batch-resolve the library identities, and test with distinct provider and library URIs."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 428,
+   "explanation": "Playlist membership depends on the caller's playlist permissions, but dynamic samples are keyed by user only for favorites rules. Users sharing the same music sources can receive another user's private-playlist membership results, and background refreshes run without the caller's permissions; include the user identity and restore it for playlist filters too."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/helpers.py",
+   "line": 201,
+   "explanation": "The new playlist URIs and names are returned unconditionally, while _for_current_user only removes inaccessible folders. Sharing a smart playlist consequently exposes private referenced playlist names and IDs through its rules and human-readable summary; redact inaccessible references at the caller boundary."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1105,
+   "explanation": "After cooperatively collecting an entire playlist, this synchronous second pass processes every track without yielding, contrary to the event-loop standard. Accumulate membership directly while iterating with a cooperative yield per item to avoid both the extra list and the uninterrupted pass."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1070,
+   "explanation": "The new private helper docstrings are multiline and include parameter lists, contrary to the review guidelines. Keep the docstrings for _resolve_playlist_membership_uris, _reject_smart_playlist_refs, _is_smart_playlist and _apply_exclusions to one line each."
+  }
+ ],
+ "request_id": "server-9230-push-d687d2962915",
+ "seconds": 38.99799733699999,
+ "credits": 37.77744
+}
