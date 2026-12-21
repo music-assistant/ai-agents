@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7f8d6505f50e0c2aa60062d8a911537534b816af",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 139,
+   "explanation": "Merging two players that both have a profile named \u201cSofa\u201d leaves the kept player with two identically named profiles. Apply the same unique-name logic used by add and rename when moving profiles."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 156,
+   "explanation": "Ignoring all filesystem errors lets deletion report success even when the profile directory remains intact, so a deleted profile can reappear after restart. Ignore only missing directories and surface other deletion failures."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 267,
+   "explanation": "A damaged audio file can have a readable header but fail while decoding its samples. Unlike soundfile.info(), this read does not catch LibsndfileError, so one corrupt profile can abort controller setup instead of being skipped with a warning."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 293,
+   "explanation": "If the WAV disappears after startup or is concurrently deleted, read_bytes raises FileNotFoundError and the download returns 500 instead of the documented 404. Translate that exception to HTTPNotFound."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 101,
+   "explanation": "An empty profile name raises an untranslated InvalidDataError without the room correction error code promised by the command documentation. Use the same translated, coded error mechanism as the other profile validation errors."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5873,
+   "explanation": "The new private _room_correction_plays method has a multiline docstring with a parameter list; reduce it to a single line describing when the correction plays."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 494,
+   "explanation": "The new private _update_player_dsp method has a multiline docstring with parameter descriptions rather than the project's preferred one-line private-method docstring."
+  }
+ ],
+ "request_id": "server-8356-issue-7911206932",
+ "seconds": 26.648364466999993,
+ "credits": 47.01096
+}
