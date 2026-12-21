@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "39c3645bf6d9a8b162b48c072bd8ea29c7f869b6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 163,
+   "explanation": "`session/start`, `get`, `list` and `cancel` never check the user's player access. A user limited to some players gets no events for other players' sessions, but `session/list` still returns those sessions, and that user can start or cancel a session for any player. The README says such a user only sees the sessions of their own players.",
+   "fix": "Filter `list_sessions` with `has_player_access`, and call `mass.players.check_player_access(player_id)` in start, get and cancel."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 144,
+   "explanation": "`get_player` accepts a legacy id, but the session stores the id the caller passed. With a legacy id, the `session_exists` check compares different ids, so a second session can start for the same player. The event filter compares the stored id against canonical ids, so a restricted user doesn't get those events.",
+   "fix": "Use `player_id = player.player_id` after the lookup."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 17,
+   "explanation": "The module docstring says the server cuts an overlap between timestamped frames. `_fill_gap` only fills gaps and slowly follows earlier timestamps; nothing is cut.",
+   "fix": "Remove \"and cuts an overlap\" from the docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The live announcement login moved into `WebsocketHandshake` with the same checks, timeout, close code, reason cut and log level (WARNING). `set_current_user` is still called before the start message, so player restrictions on announcements stay in place.",
+   "file": "music_assistant/controllers/streams/live_announcements.py",
+   "line": 225
+  },
+  {
+   "fact": "`api_error` only gains optional `**data`. Every existing call passes just the type and the code, so their error data stays `{\"code\": ...}`.",
+   "file": "music_assistant/controllers/room_correction/constants.py",
+   "line": 93
+  },
+  {
+   "fact": "The event filter change applies only to the new `ROOM_CORRECTION_SESSION_UPDATED` event, so other events keep their `object_id`.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 620
+  },
+  {
+   "fact": "The only callers of `remove_player_profiles` and `move_player_profiles` are player removal and merging. The session cleanup they now start runs as a tracked background task and doesn't change their return or their synchronous behavior.",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 278
+  }
+ ],
+ "unread": [],
+ "summary": "The sessions and the capture route look correct, and the handshake refactor keeps the live announcement behavior. Three minor points: the session commands skip player access checks, a legacy player id is stored as given, and one docstring describes overlap cutting the code doesn't do.",
+ "request_id": "server-8359-issue-7911209779",
+ "seconds": 217.37504391899998,
+ "credits": 111.7137
+}
