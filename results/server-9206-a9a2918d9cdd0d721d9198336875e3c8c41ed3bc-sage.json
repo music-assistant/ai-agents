@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a9a2918d9cdd0d721d9198336875e3c8c41ed3bc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/pandora/provider.py",
+   "line": 198,
+   "explanation": "Every Pandora instance now gets its own ClientSession, even when no SOCKS proxy is set. The project rule is to reuse `mass.http_session`, and earlier reviews asked first whether per-request cookie handling would work instead. Pandora already sends its CSRF cookie explicitly in each request's headers, so the PR should show that the shared jar cannot be kept, for example by sending the cookies explicitly on the HEAD and login requests too.",
+   "principle": "MUST reuse the shared global aiohttp session (`self.mass.http_session`); never create a new `ClientSession` per request or per provider.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6169#discussion_r3916528172"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/pandora/provider.py",
+   "line": 203,
+   "explanation": "The existing comment in the except block still says unload() will not 'close the proxy session created above'. Since this PR, every instance creates its own session, with or without a proxy, so the comment now describes only part of what the code does.",
+   "principle": "Comments describe the current behavior of the code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/pandora/test_favorite.py",
+   "line": 744,
+   "explanation": "The new test for per-instance sessions is in the test module for likes and dislikes. Nearby tests are still named for a 'socks_proxy_session' that no longer exists separately, even though the PR removed the `_socks_proxy` flag they used. The new test fits better in test_provider.py, and the names should match the new behavior.",
+   "principle": "Give functions, methods, variables and classes names that say what they do or hold.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9206-push-a9a2918d9cdd",
+ "seconds": 78.746362232,
+ "credits": 49.73596
+}
