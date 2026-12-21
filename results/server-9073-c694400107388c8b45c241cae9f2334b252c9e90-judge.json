@@ -6,64 +6,69 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "When a response has no start time (a None response between cuts, or an ad with no `started_at`), the code replaces the whole pending queue and shows it at once. The song the listener still hears is dropped and the station shows up to about 37 s early. That is the early switch this PR sets out to fix.",
-    "file": "music_assistant/providers/siriusxm/streaming.py",
-    "line": 129
-   },
-   {
-    "ids": [
-     "B1",
+     "A1",
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "`fromisoformat` runs outside any try block, so a bad timestamp would raise out of `get_stream_details`. The feed sends well-formed ISO UTC timestamps, though, so this is unlikely in normal use. Catching ValueError, as ard_audiothek does, would make it safer.",
+    "reason": "`datetime.fromisoformat` does run outside the try block, but `started_at` comes from SiriusXM's structured feed as ISO strings ending in `Z`. The maintainer saw every observed cut carry a valid start time, so a malformed or naive timestamp is unlikely in normal use. Catching ValueError would still be a cheap hardening.",
     "file": "music_assistant/providers/siriusxm/streaming.py",
     "line": 199
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "After a failed fetch, the queued song shows at the next successful poll, at most 15 s later. Fetch failures are uncommon, and the effect is only a short delay in the title.",
+    "reason": "A failed refresh only delays an already queued song until the next successful poll, which comes at most 15 s later. This only affects what is displayed while the feed is failing. Playback is not affected.",
     "file": "music_assistant/providers/siriusxm/streaming.py",
     "line": 111
    },
    {
     "ids": [
-     "A2",
-     "B2"
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This point was already raised and waived by a maintainer on this unchanged commit. All observed cuts, ads included, carry a start time, so this fallback branch does not run in practice.",
+    "file": "music_assistant/providers/siriusxm/streaming.py",
+    "line": 129
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`_listener_delay` and `LIVE_EDGE_LATENCY = 7` now exist in siriusxm, ard_audiothek and bbc_sounds. A shared helper would be tidier, but this doesn't block the PR.",
+    "reason": "`_listener_delay` repeats ARD Audiothek's helper, and `LIVE_EDGE_LATENCY = 7` repeats the BBC Sounds constant. A shared helper would be nicer, but this is optional cleanup.",
     "file": "music_assistant/providers/siriusxm/streaming.py",
     "line": 202
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Responses with no start time replace the pending queue and show at once, so the station can appear early.",
+    "raised_by": [
+     "pullreview-6387914854",
+     "review-4959520463"
+    ],
+    "settled_by": [
+     "review-5001046715"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @MarvinSchenkel! This holds each SiriusXM live song back until the listener actually reaches it. It uses the recorded HLS start offset plus the player latency, and re-polls when the next cut is due, the same way ARD and BBC Sounds already do. The timed-cut path looks right and the new tests cover it. One gap is left: responses with no start time still switch at once.\n\n**Requested changes**\n\n1. [PROBLEM] When a response has no `started_at` (a `None` response between cuts, or an ad entry), the code replaces the whole pending queue and shows it immediately (`music_assistant/providers/siriusxm/streaming.py:129`). The song still playing for the listener is dropped and the station appears up to ~37 s early, which is the bug this PR fixes. Queue these entries timed from when they were first seen, so they wait for the listener like a timed cut does.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/siriusxm/streaming.py",
-    "line": 129,
-    "body": "[PROBLEM] A response with no start time (a `None` between cuts, or an ad) wipes the queue and shows right away. The listener is still ~37 s behind, so the station replaces the current song early. Queue it timed from when it was first seen (`time.time()`), so it waits for the listener like a timed cut.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "almost-ready",
+  "review": "Thanks @MarvinSchenkel! The timing looks good, and the new tests cover when song titles should change for the listener. No requested changes remain, so a maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -72,15 +77,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "no",
-    "items": [],
     "covers": "",
     "draft": null
    }
   },
-  "summary": "Delays SiriusXM live metadata to match what the listener hears. One problem remains: entries with no start time (gaps between cuts, ads) still switch early."
+  "summary": "The listener-delayed SiriusXM metadata looks correct and is tested. The earlier missing start time point was waived by a maintainer, and only minor points remain."
  },
- "request_id": "server-9073-issue-7800408789",
- "seconds": 47.46848725000001,
- "credits": 31.29912
+ "request_id": "server-9073-issue-7912056146",
+ "seconds": 31.589915428000012,
+ "credits": 28.9401
 }
