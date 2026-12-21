@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7f8d6505f50e0c2aa60062d8a911537534b816af",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/README.md",
+   "line": 380,
+   "explanation": "The players README is now incomplete. Its merging section lists what moves to the kept player, and its lifecycle table (line 426) lists what a removed player loses, but neither mentions room correction profiles or the room correction setting, which this PR now moves along on a merge and deletes on removal. The repo standards ask for a README that a change makes incomplete to be updated in the same PR.",
+   "fix": "Add the profiles and the setting to the merge paragraph and to the 'The user removes a player' row."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 236,
+   "explanation": "`store_dsp_ir` is split out of `upload_dsp_ir`, but nothing in this PR calls it apart from `upload_dsp_ir`, so it is unused code in this PR.",
+   "fix": "Move the split into the measurement PR that needs it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`player_dsp_active` returns the stored `enabled` value OR whether a room correction profile plays. With no profiles stored (no PR creates one yet), it returns the same as the `get_player_dsp_config(...).enabled` it replaces in `_handle_group_dsp_change`. That is its only caller.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1197
+  },
+  {
+   "fact": "The new `dsp_state` branch in `get_player_output_plan` gives DISABLED_BY_UNSUPPORTED_GROUP under the same conditions as before when no room correction plays: `dsp` is already disabled whenever grouping prevents DSP, and `player_dsp_active` then reduces to the stored `enabled` flag.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1544
+  },
+  {
+   "fact": "`_update_session_dsp_preset` was turned into the generic `_update_session_dsp`. Its only caller, `update_player_dsp_preset`, passes `_set_dsp_preset`, which changes the preset only when it differs and reports that it changed, as the old code did.",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 837
+  },
+  {
+   "fact": "The `_pick_pcm_bit_depth` check that decides whether DSP runs gets an extra OR (`_room_correction_plays`), which is False when no profile plays, so bit depth selection is unchanged for existing players. Sendspin already counts any ComplexFilter in its filter params as a transform.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6096
+  }
+ ],
+ "unread": [],
+ "summary": "The room correction controller, its playback stage and its tests look sound, and for players without profiles the changes to shared code keep the old behavior. The players README should mention that profiles move with a merged player and are deleted with a removed one. One minor point: the new `store_dsp_ir` method is not used in this PR.",
+ "request_id": "server-8356-issue-7911206932",
+ "seconds": 978.051616623,
+ "credits": 364.21102
+}
