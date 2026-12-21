@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4703ee0fd96648e231717aeaa665e26a502d8a31",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "FilterHandover.write now raises AudioError as soon as the active process has stopped taking input. Before, it added the chunk and then raised the same error. Outside Sendspin, the only caller is FilterHandover._feed, used by iter_stream for the streams controller's live DSP stage. It passes the error on just as before, so the only change for that caller is that it no longer keeps input nothing will read.",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 117
+  },
+  {
+   "fact": "FilterHandover.readexactly only adds a method. _BufferedFfmpegProcessor.read_duration_us now calls it with the same contract as FFMpeg.readexactly: it returns less than the size only at the end. The duration reads therefore behave the same for both process types.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 205
+  },
+  {
+   "fact": "The Sendspin session registers its live DSP handler through the existing add_live_dsp_handler and removes it in the finally block of the playback. hand_over_dsp already counts a handler that raises as a failed change, which restarts playback.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1108
+  }
+ ],
+ "unread": [],
+ "summary": "Sendspin groups now take live DSP changes without a restart, and the buffer limit, join catch-up and handover races are well covered by tests. Every earlier point is settled, nothing new needs fixing, and neither schema number changes.",
+ "request_id": "server-8353-push-4703ee0fd966",
+ "seconds": 70.109082223,
+ "credits": 64.24718
+}
