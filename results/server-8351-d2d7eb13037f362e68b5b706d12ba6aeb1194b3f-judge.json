@@ -1,0 +1,181 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d2d7eb13037f362e68b5b706d12ba6aeb1194b3f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The follow-up first checks dsp_read_since: a stream the user started meanwhile reads the newest DSP config, so no restart follows. A restart of a player that still plays on an older config is what a save is meant to do.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 319
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Snapcast's ma_stream.py calls get_player_output_plan without queue_id/session_id, so audio.py never records the read and dsp_read_since is always false. A save during a restart then always restarts once more. That is at most one extra restart, not broken playback, so it counts as a problem, not a critical.",
+    "file": "music_assistant/providers/snapcast/ma_stream.py",
+    "line": 256
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "On a halted player the scheduled follow-up ends in on_player_dsp_change, which returns when the player is not playing. The queue resume also checks halted_by_command, so this timer only runs a no-op.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 175
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods have multiline docstrings with parameter lists, which the guidelines flag as minor.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 308
+   },
+   {
+    "ids": [
+     "A5",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The fixture assigns player_id_for twice with the same side effect.",
+    "file": "tests/controllers/players/test_dsp_group_change.py",
+    "line": 34
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR already uses call_later with a task_id. A plain debounce would delay the first restart of every save and could not skip a restart that the new stream made unneeded. The earlier reviews accepted this approach.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 162
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Run the restart of a player without a queue in its own task so a later save can't cancel it between stop and play.",
+    "raised_by": [
+     "issue-7801574500"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "get_player_dsp_config_id must follow a sync group to its leader like the stream path.",
+    "raised_by": [
+     "pullreview-6409597864",
+     "review-4976710725"
+    ],
+    "settled_by": [
+     "review-4977815880"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Update the players README for the new locking and the deferred follow-up.",
+    "raised_by": [
+     "pullreview-6409597864"
+    ],
+    "settled_by": [
+     "pullreview-6411071213"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Skip the queue resume when halted_by_command is set.",
+    "raised_by": [
+     "pullreview-6412884400",
+     "review-4979252471"
+    ],
+    "settled_by": [
+     "review-4998837257"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Duplicate scenario ID GROUP-84 in SCENARIOS.md.",
+    "raised_by": [
+     "review-4998893086"
+    ],
+    "settled_by": [
+     "review-4999663702"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A DSP restart can start a player without a queue again after a stop.",
+    "raised_by": [
+     "review-4998893104"
+    ],
+    "settled_by": [
+     "review-4999663412"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Carry the stop state of the original save through the deferred wait for players without a queue.",
+    "raised_by": [
+     "pullreview-6438395583",
+     "pullreview-6438505076"
+    ],
+    "settled_by": [
+     "issue-7909559160"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Record DSP reads of live audio sources under their own playback session.",
+    "raised_by": [
+     "review-4999738404"
+    ],
+    "settled_by": [
+     "review-5000072727"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7920731407"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The approach is sound, well tested and documented. One playback issue remains for Snapcast.\n\n**Requested changes**\n\n1. [PROBLEM] Saving DSP settings while Snapcast is restarting always interrupts playback a second time, even if the new stream already has the latest settings. In `music_assistant/providers/snapcast/ma_stream.py` at lines 256 and 361, pass `media.source_id` and `get_media_session_id(media)` as the queue and session IDs, as `_register_output_plan` already does, so Music Assistant can track which settings the stream picked up.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker with DSP enabled",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: Snapcast streams never record their DSP read, so they always get the extra restart. The other findings are minor or rejected, and the author tested the change on a WiiM Pro Plus."
+ },
+ "request_id": "server-8351-push-d2d7eb13037f",
+ "seconds": 149.88598704599997,
+ "credits": 73.08402
+}
