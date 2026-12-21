@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3fddd5e47124b260e2dd5c6d3d7f1fe22d79c974",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".github/scripts/pr-labels.cjs",
+   "line": 58,
+   "explanation": "handSetLabels keeps every type label a person ever added, even after the Apply job strips it, because the bot's own removals are skipped. If maintainers hand-set `enhancement` and then `bugfix`, and one later removes `bugfix` to hand the type back to the ticked box, Apply puts `enhancement` back instead of following the box.",
+   "fix": "When a newer hand-set type label replaces an older one, forget the older one, so the result keeps at most the latest hand-set label."
+  },
+  {
+   "severity": "minor",
+   "file": ".github/scripts/pr-labels.cjs",
+   "line": 30,
+   "explanation": "The rewritten comment says a hand-set label beats the ticked box, but chooseLabel ignores label history. The Verify job calls it directly and still goes by the box alone, so the comment misleads anyone reading the function.",
+   "fix": "Keep the old comment here and note the hand-set override in the Apply job, where it actually happens."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "chooseLabel only gets a reworded comment and returns the same values. Its other caller, the Verify job, still gets the same result.",
+   "file": ".github/workflows/pr-labels.yaml",
+   "line": 67
+  },
+  {
+   "fact": "Without a hand-set label, `label` equals the ticked box. The old early return and the new-provider check become `(label ?? existing) === 'new-provider'`, which behaves the same, so PRs without hand-set labels act as before.",
+   "file": ".github/workflows/pr-labels.yaml",
+   "line": 147
+  },
+  {
+   "fact": "No other workflow adds or removes a type label or `noteworthy-change` on human-authored PRs. The other addLabels calls only add `dependencies-reviewed`, so no automation is mistaken for a hand-set label.",
+   "file": ".github/workflows/dependency-security-report.yml",
+   "line": 533
+  }
+ ],
+ "unread": [],
+ "summary": "The change does what the PR describes: a type label a person set by hand now wins over the ticked box, and `noteworthy-change` isn't re-added after a person removed it. Two minor points: replaced hand-set labels can come back, and the comment in chooseLabel is misleading.",
+ "request_id": "server-9210-issue-7905539486",
+ "seconds": 113.407397362,
+ "credits": 40.97336
+}
