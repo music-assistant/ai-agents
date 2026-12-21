@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "With irs={} the startup-queue test takes the fallback path and convolves at 384 kHz with a resampled IR. That load is heavier than in production, so it doesn't hide a stall. Passing the IR's stored rate would only make the test match production more closely. The production path is covered by the new tests in test_ffmpeg.py and test_dsp.py.",
+    "reason": "With irs={} the filter convolves at the stream's 384 kHz, which is the heaviest FFmpeg load the start-queue test is meant to stress, and still a real path (IR stored at that rate or a record without sample_rate). Testing the two-resampler path here would be nice but is not needed; the plan test covers that path.",
     "file": "tests/providers/sendspin/test_stream_start_queue.py",
     "line": 305
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A maintainer asked for `irs` to be a required keyword (issue-7801576143), so the stacked caller can't silently drop it.",
+    "reason": "A maintainer asked for irs to be a required keyword so a stacked caller can't silently drop it; every caller passes it.",
     "file": "music_assistant/helpers/dsp.py",
     "line": 77
    }
@@ -28,7 +28,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Make `irs` a required keyword of filter_to_ffmpeg_params and add a test on the player's output plan.",
+    "point": "Make `irs` a required keyword of filter_to_ffmpeg_params and add a test on the player output plan.",
     "raised_by": [
      "issue-7801576143"
     ],
@@ -41,7 +41,18 @@
      "issue-7921611544"
     ],
     "settled_by": [
-     "issue-7921890533"
+     "issue-7921890533",
+     "issue-7921968949"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The change needs a test on real hardware.",
+    "raised_by": [
+     "issue-7921611544"
+    ],
+    "settled_by": [
+     "issue-7921891222"
     ],
     "status": "addressed"
    }
@@ -54,12 +65,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. Playback volume stays consistent across sample rates, and both resampling steps now use the same resampler as the rest of the server. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. Playback volume stays consistent across sample rates, and the convolution filter now uses the same resampler as the rest of the server. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "player with a Convolution DSP filter enabled",
+   "device": "player with a DSP convolution filter",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -68,9 +79,9 @@
     "draft": null
    }
   },
-  "summary": "The convolution level fix is sound, and the earlier resampler point is fixed in get_resampler_filter. The only remaining point is a maintainer's request: the code now does it, but he hasn't come back to accept it yet."
+  "summary": "Neither finding needs a change: the test-coverage point is minor and the API-shape point matches what a maintainer asked for. The real-hardware test is confirmed."
  },
- "request_id": "server-8348-issue-7921891739",
- "seconds": 56.16911047899998,
- "credits": 31.41506
+ "request_id": "server-8348-issue-7922395530",
+ "seconds": 44.130859823999984,
+ "credits": 33.90364
 }
