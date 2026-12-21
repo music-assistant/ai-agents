@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cc3fac68eef19e1d69fe3ac81aa38f7e59e41e34",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/providers/snapcast/test_player_set_members.py",
+   "line": 30,
+   "explanation": "`set_members` no longer checks where the stream comes from. Even so, `_leader` still mocks `get_snap_ma_stream`, `get_player` and the queue binding, and its `sync_group` flag changes nothing. As a result, the sync-group test and the ad-hoc test run the same path and make the same assertion.",
+   "fix": "Remove the source mocks and the `sync_group` flag, and keep one test for a leader leaving alone and one for a leader leaving with another client."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the Snapcast provider changes. For an ad-hoc group, the controller never puts the leader's own id in the remove list it sends to the protocol. When it dissolves the group it removes only the other members, and when it hands the group over it removes only the members leaving with the leader. So the new 'others keep the stream' branch can't move clients that should be dissolved.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1596
+  },
+  {
+   "fact": "The default `ungroup` on a leader removes every group member along with itself. With the new code, all of them go to the default stream first, so the old dissolve behavior stays the same.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1707
+  },
+  {
+   "fact": "The sync group removes the members that leave with the old leader through the controller before the handoff. It then calls `set_members` on the session with only the leader's own id. Because of that, dropping the old exception that kept sync group members in place (when they were removed along with the leader) affects no caller.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1869
+  }
+ ],
+ "unread": [],
+ "summary": "The provider change is small and safe: no current caller removes an ad-hoc Snapcast leader on its own, and the sync-group handoff works as before. Only point: the updated tests still set up source lookups the code no longer uses, so the sync-group test duplicates the ad-hoc one.",
+ "request_id": "server-9228-issue-7916036642",
+ "seconds": 134.310400411,
+ "credits": 56.52862
+}
