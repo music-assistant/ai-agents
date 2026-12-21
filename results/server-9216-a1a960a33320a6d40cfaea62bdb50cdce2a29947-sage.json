@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a1a960a33320a6d40cfaea62bdb50cdce2a29947",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 1005,
+   "explanation": "The method checks that this speaker leads other members before it waits for the lock, but checks only `_is_streaming` after it gets the lock. If the group was taken apart while it waited, `_handle_set_members` runs on a player that now plays alone, the method still returns True, and `quiesce_to_solo_stopped` never runs. The silent speaker then keeps showing PLAYING, which is the problem leaving the session is meant to prevent. The same logic in `stream.py` (`_leave_group`) checks again under the lock that the speaker still leads members, and returns early if not.",
+   "principle": "Review for correctness and for consistency with the surrounding code. A speaker that gives up has to leave the session in every case.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 955,
+   "explanation": "Before this change, a failure while leaving was caught and logged, and the speaker stayed registered. Now a `ResourceBusyError` from `get_group_and_player_lock`, or an error from `on_session_leader_lost` or `_handle_set_members`, stops the whole task. The speaker then never leaves its session, no re-join is lined up, and the player keeps showing PLAYING while it is silent. Catch the error and fall back to `quiesce_to_solo_stopped`.",
+   "principle": "Review for correctness: a background give-up path must not leave the player in a broken state when one of its calls fails.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/README.md",
+   "line": 945,
+   "explanation": "The 'Transport Loss' section still says a speaker that gives up just leaves the Sendspin session and the group plays on without it. The PR changes this for a speaker that leads a group: the group player or the player controller now hands the session to a remaining member before the speaker leaves. The README does not mention this, so it is now incomplete.",
+   "principle": "A change that makes a provider's README wrong or incomplete must update it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 986,
+   "explanation": "The new private method `_hand_over_led_session` has a multi-line docstring with a `:return:` field. A one-line docstring is enough for a private method.",
+   "principle": "Docstrings are written for the caller; keep private-method docstrings to one line.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9216-issue-7909206364",
+ "seconds": 156.62711125200002,
+ "credits": 74.75866
+}
