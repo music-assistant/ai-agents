@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f49531b13a8675d5c632e34005dada17948c4792",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`irs` is now a required keyword of filter_to_ffmpeg_params. Every caller in repo/ passes it: the player output plan passes the stored IR records, and the crossover path passes an empty mapping because it builds only high-pass and low-pass sections.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1367
+  },
+  {
+   "fact": "Every stored IR record has `sample_rate`, set at upload from the parsed tags. When a record lacks it, conv_rate falls back to the stream's rate, which keeps the old single-rate path.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 249
+  },
+  {
+   "fact": "get_ffmpeg_resample_filter returns the same strings as before: soxr at precision 30 when libsoxr is present, swr otherwise. The logic only moved into get_resampler_filter.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 687
+  },
+  {
+   "fact": "CACHE_ATTR_LIBSOXR_PRESENT moved to constants.py, and every importer now takes it from there: ffmpeg.py, streams/controller.py and the tests. Nothing in repo/ still imports it from helpers.ffmpeg.",
+   "file": "music_assistant/constants.py",
+   "line": 178
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The stream is resampled to the impulse response's rate, convolved there and resampled back, using the same resampler as the output stage. Every caller passes the new required `irs` argument, and no schema number needs to change.",
+ "request_id": "server-8348-issue-7921891739",
+ "seconds": 53.688523232999984,
+ "credits": 39.7211
+}
