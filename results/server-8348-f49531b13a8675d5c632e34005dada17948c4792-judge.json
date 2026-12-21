@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "With irs={} the test keeps convolving at 384 kHz, the fallback path and the heavier load for FFmpeg. The production path convolves at the IR rate, which is cheaper, so the start-queue check still covers the harder case. Covering the two-resampler path too would be nice but isn't required.",
+    "reason": "This is a gap in test coverage, not a bug. With `irs={}` the test still convolves at 384 kHz, which is more work than the new production path, where convolution runs at the IR's 48 kHz between two resamplers. The startup queue is still exercised under a heavy load.",
     "file": "tests/providers/sendspin/test_stream_start_queue.py",
     "line": 305
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A maintainer asked for irs to be a required keyword so that callers can't silently drop it (issue-7801576143). The churn in the tests is deliberate.",
+    "reason": "A maintainer asked for `irs` to be a required keyword so the call can't silently lose it (issue-7801576143). Every caller passes it, and the crossover path passes an empty mapping on purpose.",
     "file": "music_assistant/helpers/dsp.py",
     "line": 77
    }
@@ -28,7 +28,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Make `irs` a required keyword of filter_to_ffmpeg_params and add a test on the player output plan.",
+    "point": "Make `irs` a required keyword of filter_to_ffmpeg_params and add a test on the output plan.",
     "raised_by": [
      "issue-7801576143"
     ],
@@ -36,13 +36,12 @@
     "status": "open"
    },
    {
-    "point": "The two new resampling steps use plain aresample (swr) instead of the server's resampler (soxr when available).",
+    "point": "Both new resampling steps around the convolution used plain aresample (swr) instead of the server's soxr resampler.",
     "raised_by": [
      "issue-7921611544"
     ],
     "settled_by": [
-     "issue-7921890533",
-     "issue-7921968949"
+     "issue-7921890533"
     ],
     "status": "addressed"
    }
@@ -55,12 +54,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. The tests confirm that playback volume stays consistent across sample rates, and both resampling steps now use the server\u2019s usual resampler. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. The tests confirm that playback volume stays consistent across sample rates, and the earlier resampler issue is fixed: both steps now use the same resampler as the rest of the server. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker with a DSP convolution filter",
+   "device": "player with a DSP convolution filter enabled",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -69,9 +68,9 @@
     "draft": null
    }
   },
-  "summary": "The convolution level fix is correct, and the resampler point is fixed; no requested changes remain. A maintainer's request for a required `irs` and a plan test is done in code but is still waiting for that maintainer to accept it."
+  "summary": "The convolution level fix is sound, and the earlier resampler point is fixed. One minor test-coverage finding was downgraded, one design suggestion was rejected because a maintainer asked for that design, and the maintainer's request for a required `irs` keyword hasn't been signed off by them yet."
  },
- "request_id": "server-8348-push-f49531b13a86",
- "seconds": 33.526612638,
- "credits": 28.3221
+ "request_id": "server-8348-issue-7923022690",
+ "seconds": 34.85812751400002,
+ "credits": 28.68918
 }
