@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "15080707094ab433d0cc385629e307ad3edd5edd",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 501,
+   "explanation": "The PCM passthrough branch bypasses the live DSP stage even for eligible stereo float sources. If a save disables DSP or leaves only neutral filters, the restarted stream takes that branch and the next audible change restarts playback again instead of handing over seamlessly."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5851,
+   "explanation": "A handover that reaches input EOF before switching chains returns normally, so `_follow_plan` reports success even though the old filters play to the end. A save during the final buffered portion of a track can consequently skip the restart without ever applying the change; distinguish an abandoned handover from a successful one."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5772,
+   "explanation": "The new private methods `_note_stream_stage` and `_live_dsp_stream` have multiline docstrings with parameter lists. Keep private-method docstrings to one line and move necessary implementation details into inline comments."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 267,
+   "explanation": "Several new private methods, including `_start_newest`, `_try_hand_over`, `_start_next` and `_finish`, use multiline docstrings describing implementation details. Reduce these to single-line descriptions."
+  }
+ ],
+ "request_id": "server-8352-issue-7908662853",
+ "seconds": 30.44169918,
+ "credits": 67.04368
+}
