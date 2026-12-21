@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "08a2c6a7a738939bf1a1579f01451f94d44c920d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 548,
+   "explanation": "The save command accepts `OFF`, but reopening such a profile leaves `selected` at `PARAMETRIC` and automatically previews an actual correction. Preserve the saved off version when opening the edit so the player hears what the profile stores."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 318,
+   "explanation": "`session.edit()` publishes the result and awaits automatic preview before `_add_session()` registers it. Clients reacting to that event while playback switches get `unknown_session`; register the session before publishing its result and clean it up if opening fails."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 318,
+   "explanation": "The profile is fetched before reading the room, acquiring the player lock and waiting for an earlier save to finish. A concurrent save can therefore complete successfully yet the new edit opens the old sound and options, potentially overwriting the just-saved changes; reload the profile and its room after settling the earlier session."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1082,
+   "explanation": "Checking individual channel names accepts invalid layouts such as duplicate speakers or `ALL` mixed with stereo channels. Validate the complete layout against the two layouts measurement produces and check it agrees with the stored result before designing or saving taps."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 392,
+   "explanation": "The edit documentation omits the `unsaved_result` refusal and the 30-minute expiry that discards edits, while the Result section explicitly says idle results survive. Document both differences so clients know when an edit is refused or lost."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 854,
+   "explanation": "Keep the private `_replace_results` docstring to one line, including its refusal conditions."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 527,
+   "explanation": "The private `_open_room` docstring has a parameter list and multiple paragraphs; reduce it to a single sentence describing its contract."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 342,
+   "explanation": "Replace the private `_correction_filename` helper's multiline parameter documentation with a one-line docstring."
+  }
+ ],
+ "request_id": "server-8362-issue-7911212030",
+ "seconds": 44.314292114,
+ "credits": 234.8814
+}
