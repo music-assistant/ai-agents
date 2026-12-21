@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "126f69a80676640613d1d1034872c2b8af26d476",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "If an older save fails while a newer one is still in flight, the Applying label does go off too early. But a successful newer save makes the server send PLAYER_DSP_CONFIG_UPDATED, which turns the label back on (useDSPApplying subscribes to it), and then PLAYER_DSP_APPLIED ends it. The worst case is a brief flicker after a rare failure.",
+    "file": "src/views/settings/EditPlayerDsp.vue",
+    "line": 988
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Before this PR, a rejected saveDSPConfig was already left unhandled with no toast. The new catch only resets the label, using the same pattern as reloadDSPConfigAfterFailedApply. A dropped connection shows up across the whole app through its connection state, not through this editor, so the PR doesn't cause this.",
+    "file": "src/views/settings/EditPlayerDsp.vue",
+    "line": 986
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good. The tests cover the save timing and how the \u201cApplying\u201d label behaves, including when a save fails or the server doesn't respond.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Neither finding needs a change: one is a minor flicker of the Applying label after a rare failed save, and the other is behaviour that existed before this PR. Almost ready."
+ },
+ "request_id": "frontend-3669-issue-7906666495",
+ "seconds": 48.10652340499999,
+ "credits": 31.5085
+}
