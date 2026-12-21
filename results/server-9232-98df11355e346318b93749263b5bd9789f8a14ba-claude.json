@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "98df11355e346318b93749263b5bd9789f8a14ba",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 391,
+   "explanation": "Provider authors override the new public hooks `pause_for_announcement` and `resume_after_announcement`, but their multi-line docstrings leave out the Sphinx `:param:` lines that the repository's docstring standard and the neighbouring hooks use.",
+   "fix": "Add `:param source_id:` and `:param player_id:` to both docstrings. Add a `:return:` line for the bool to `resume_after_announcement`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Before the new branch in `_handle_cmd_resume`, a live source on a playing player already reached `select_source` through the non-passive branch. The new branch only changes idle or paused players, which used to get a transport play() that cannot restart a stream the server sends. The callers in grouping.py, sync_group, airplay and the cmd_resume API therefore still restart the source.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 822
+  },
+  {
+   "fact": "By default, `pause_for_announcement` does nothing and `resume_after_announcement` returns False. Other live-source providers therefore keep running during the clip and are selected again afterwards. Only Spotify Connect overrides the hooks.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 398
+  },
+  {
+   "fact": "The pause before the clip runs only in the standalone branch, where there is no active queue. The live-source restore runs only in the matching standalone branch. Queue, group and sync restores are unchanged.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 993
+  },
+  {
+   "fact": "`resume_after_announcement` cancels the pause-stop that Spotify's late PAUSED event schedules. That stop waits on the player lock, which the announcement holds, so it cannot silence the resumed stream.",
+   "file": "music_assistant/providers/spotify_connect/provider.py",
+   "line": 661
+  }
+ ],
+ "unread": [],
+ "summary": "The change pauses Spotify Connect during an announcement, resumes the same session afterwards, and selects other live sources again after the clip; the shared-code changes are safe for every caller. The only finding is a minor one: the docstrings of the two new provider hooks are missing their `:param:` lines.",
+ "request_id": "server-9232-issue-7918687272",
+ "seconds": 137.55298621400001,
+ "credits": 71.79084
+}
