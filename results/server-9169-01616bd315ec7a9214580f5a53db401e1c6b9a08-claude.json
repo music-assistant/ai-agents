@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "01616bd315ec7a9214580f5a53db401e1c6b9a08",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The stricter ffmpeg whitelist only applies to inputs that start with a URL scheme. Local inputs are absolute paths, including the descriptor paths from open_local_files, so they still get file, pipe and fd. Smart fades builds its own pipe arguments and never goes through _input_read_args.",
+   "file": "music_assistant/helpers/process.py",
+   "line": 64
+  },
+  {
+   "fact": "The protocol whitelist used before this change already left out rtsp and rtmp as URL protocols. Removing file, pipe, fd and concat from URL inputs therefore takes nothing away from the stream schemes that BUILTIN_URL_SCHEMES accepts.",
+   "file": "music_assistant/helpers/uri.py",
+   "line": 21
+  },
+  {
+   "fact": "radio.py calls resolve_radio_stream from only one place, line 553. That path is where the new stream-scheme check applies, and an rtsp station still falls through to direct streaming.",
+   "file": "music_assistant/controllers/streams/radio.py",
+   "line": 553
+  },
+  {
+   "fact": "While the Plex provider is loading, available is still False. _run_async then re-raises the original ConnectionError, so the setup path still turns it into SetupFailedError.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 438
+  },
+  {
+   "fact": "No DB_SCHEMA_VERSION changes and the backport adds no migration step, so no schema bump is needed.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "I found no problems: the 14 cherry-picked commits for 2.11.2 match their descriptions, and the shared ffmpeg, radio and Plex changes stay safe for their callers. On a real AmpliPi controller, it still needs checking that a room can take over a source held by an idle room.",
+ "request_id": "server-9169-push-01616bd315ec",
+ "seconds": 108.519450659,
+ "credits": 122.26512
+}
