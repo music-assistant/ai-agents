@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7562392e561e20eea36b1c3dd4f17cdfc7d11c5b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/benchmarks/test_bench_helpers.py",
+   "line": 125,
+   "explanation": "parse_title_and_version is wrapped in lru_cache (music_assistant/helpers/util.py:762), so after the first round both of its benchmarks only measure cache hits on the same 10 titles. A slowdown in the parsing code would not show in CodSpeed.",
+   "fix": "Call parse_title_and_version.__wrapped__ in the benchmarks, or clear the cache in each run with parse_title_and_version.cache_clear()."
+  },
+  {
+   "severity": "minor",
+   "file": ".github/workflows/codspeed.yml",
+   "line": 52,
+   "explanation": "The workflow installs the latest uv with a plain pip install, while test.yml uses astral-sh/setup-uv pinned to a commit hash. The toolchain can then change between benchmark runs.",
+   "fix": "Use the same pinned astral-sh/setup-uv step as test.yml."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No shared runtime code changes: the PR only adds benchmarks under tests/, a CI workflow, doc text and the test-only dependency pytest-codspeed in the test extra.",
+   "file": "pyproject.toml",
+   "line": 71
+  }
+ ],
+ "unread": [],
+ "summary": "The PR restores the CodSpeed workflow and its helper benchmarks without touching runtime code. Two minor points: the parse_title_and_version benchmarks only measure lru_cache hits, and uv is installed unpinned.",
+ "request_id": "server-9233-issue-7919183176",
+ "seconds": 50.61996458300001,
+ "credits": 30.32934
+}
