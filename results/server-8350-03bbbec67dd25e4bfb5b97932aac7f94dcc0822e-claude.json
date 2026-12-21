@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "03bbbec67dd25e4bfb5b97932aac7f94dcc0822e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The default DSP config now has a Safety Limiter, but it is still returned with enabled=False. The callers in config_changes.py, sendspin/playback.py and streams/audio.py read only `.enabled`, or build filters only when `dsp.enabled` is true. Players without a stored config play exactly as before.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 80
+  },
+  {
+   "fact": "The limiter migration runs after `_migrate_dsp_gains`, which already puts an output Gain filter ahead of a last Safety Limiter. On upgrade, the new limiter therefore lands after the migrated output gain.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 927
+  },
+  {
+   "fact": "New installs set CONF_DSP_LIMITER_MIGRATED in `_load`, so configs a new install saves itself never get a second limiter, and a limiter the user removes stays removed.",
+   "file": "music_assistant/controllers/config/controller.py",
+   "line": 366
+  }
+ ],
+ "unread": [],
+ "summary": "The PR adds an enabled Safety Limiter to the default DSP config and adds it once, through a migration, to stored configs and presets that have none. The ordering with the gains migration, new installs and malformed entries are handled and tested, and no issues were found.",
+ "request_id": "server-8350-issue-7922597455",
+ "seconds": 69.799165545,
+ "credits": 44.0494
+}
