@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cded447f87901d6fbfcbe76ed08c8f81b9176679",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 120,
+   "explanation": "If the session is discarded while `start_blind` is still designing, `_end_session` has already run `remove_previews` and `delete_folder`. `_blind_stage` then recreates `session_dir` and writes four preview WAVs into it. The state check only comes after that, so these files are left behind: until restart for a normal session, and inside the recordings folder for a kept one.",
+   "fix": "Check `self.state` and `(self.sound, self.options)` again after the designs and before writing the stages, or delete `_blind_files` when the later check raises."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`add_live_dsp_handler` only gains an optional `plays` argument, and the returned callback still removes the handler. Existing callers that pass only a handler keep their behavior and are simply not counted by `has_live_dsp_stage`.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1237
+  },
+  {
+   "fact": "The new websocket filter only matches a PROVIDER_EVENT whose object_id is `room_correction/blind`. Other provider events and the listed player events are filtered as before.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 625
+  },
+  {
+   "fact": "Ending a preview or redesigning first drops the block and then calls the existing Result logic unchanged. Save and end-session callers of `end_preview(follow=False)` still clear the preview as before.",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 198
+  }
+ ],
+ "unread": [],
+ "summary": "The blind comparison looks correct and well tested. The only finding is minor: preview files can be left behind when the session is discarded while a block is still being designed. No schema bump is needed for these new commands, which only the bundled frontend uses.",
+ "request_id": "server-8365-issue-7911214011",
+ "seconds": 829.437208141,
+ "credits": 269.15802
+}
