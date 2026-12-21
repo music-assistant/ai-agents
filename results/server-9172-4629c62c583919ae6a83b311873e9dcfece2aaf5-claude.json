@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4629c62c583919ae6a83b311873e9dcfece2aaf5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 298,
+   "explanation": "Any steady lateness above 100 ms is saved as an output hold, but `_is_commanded_lead` only recognises holds of at least 150 ms (`OUTPUT_DELAY_MIN_US`, line 213). With a hold between 100 and 150 ms, the next start's buffer fill looks like an early start, so the bridge inserts silence and lowers the hold, only to learn it again later.",
+   "fix": "Use one minimum for saving a hold and recognising it, for example by making `_stable_hold_us` return None below `OUTPUT_DELAY_MIN_US`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1623,
+   "explanation": "`SyncLoop.on_report` returns None until 1.0 s after the audible start (`SETTLE_S`), but `_output_buffer_is_filling` ends 0.8 s after it, so this skip never sees a report. `test_a_fill_report_does_not_wipe_the_output_hold` only plays until the 0.8 s mark, so it can't catch this.",
+   "fix": "Make the fill window cover the first reports after settling and test a report that reaches this branch, or remove the branch."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [],
+ "unread": [],
+ "summary": "Two problems from the last review are still open in the current code: a hold between 100 and 150 ms is saved but not recognised on the next start, and the fill-window check never runs. The schema numbers don't change and need no bump.",
+ "request_id": "server-9172-push-4629c62c5839",
+ "seconds": 63.418322434000004,
+ "credits": 57.16618
+}
