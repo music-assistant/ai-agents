@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
+     "A1",
      "B1",
-     "C1",
-     "C2"
+     "A2"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "In an ad-hoc group, `_transfer_ad_hoc_leadership` moves the new leader out of the old Sendspin group and regroups the other members under it. The group captured at line 954 is left holding only the stopped speaker. `_rejoin_attempts` then exits with 'no longer plays', so the speaker never rejoins, although the README says it does. The test mocks the controller and only checks that the rejoin is called with the old group. Real harm is limited, since the group still plays on, so this is a problem rather than critical.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The bot already raised this on this head (review-5001217685), and the maintainer waived it in review-5002706648. In an ad-hoc group the controller takes the failed leader out the way an ungroup does, so it stays out, as on the native AirPlay path. A group player keeps it as a member, and there it re-joins. The rejoin that gets scheduled exits harmlessly because the old group no longer plays.",
     "file": "music_assistant/providers/airplay/sendspin_bridge.py",
     "line": 1017
    },
@@ -22,9 +22,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The broad catch is a deliberate fallback, marked with noqa, so the speaker still leaves the session. It follows the pattern used throughout this file and what the earlier review asked for. Logging without a traceback is a small observability gap.",
+    "reason": "The broad catch is a deliberate fallback that an earlier review asked for, with a noqa justification. Any failure of the hand-over must still take the silent speaker out of the session, or it stays shown as PLAYING. Narrowing it would bring that bug back for unexpected errors. Logging with a traceback would be a nice-to-have.",
     "file": "music_assistant/providers/airplay/sendspin_bridge.py",
-    "line": 1018
+    "line": 1020
    },
    {
     "ids": [
@@ -32,17 +32,17 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "When the stream has restarted, returning True leads to a rejoin that exits at once ('in use again'). Within the guard window it can also log a misleading 'gave up again' warning. The only harm is in the logs.",
+    "reason": "When the stream restarted, it schedules a rejoin that exits at once because client.group has an active stream. It may also log a misleading 'gave up again' warning. Cosmetic: playback isn't affected.",
     "file": "music_assistant/providers/airplay/sendspin_bridge.py",
     "line": 1007
    },
    {
     "ids": [
-     "C3"
+     "A3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The docstring is in the multi-line Sphinx style the repository standards prefer, with a :return: line. It does not explain inner workings.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method's docstring is longer than one line and has a :return: entry, which the guidelines flag as minor.",
     "file": "music_assistant/providers/airplay/sendspin_bridge.py",
     "line": 985
    }
@@ -50,7 +50,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A failed hand-over left a silent speaker showing as playing, with no rejoin; fall back to the usual cleanup.",
+    "point": "A failed or timed-out hand-over left the speaker in the session, shown as playing, with no rejoin. It should fall back to leaving the session.",
     "raised_by": [
      "review-4999994138"
     ],
@@ -58,7 +58,7 @@
     "status": "addressed"
    },
    {
-    "point": "Check after taking the lock that the group did not break up, and return False so the usual cleanup runs.",
+    "point": "Check after taking the lock that the group hasn't broken up before handing over.",
     "raised_by": [
      "review-4999994155"
     ],
@@ -66,33 +66,38 @@
     "status": "addressed"
    },
    {
-    "point": "Update the Transport Loss section of the AirPlay README to describe the hand-over.",
+    "point": "Update the README's Transport Loss section to describe the hand-over.",
     "raised_by": [
      "pullreview-6438716441"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "After an ad-hoc hand-over, the failed speaker should rejoin the new leader's group.",
+    "raised_by": [
+     "review-5001217685"
+    ],
+    "settled_by": [
+     "review-5002706648"
+    ],
+    "status": "waived"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7915598805"
+   ]
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! The handover looks sound, and all three earlier requests are addressed. Failed or timed-out handovers now fall back to leaving the session, the bridge checks whether the group broke up while waiting for the lock, and the README explains the handover.\n\n**Requested changes**\n\n1. [PROBLEM] In an ad-hoc group, the failed speaker never rejoins the others after the handover (see the comment on `sendspin_bridge.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
-    "line": 1017,
-    "body": "[PROBLEM] After an ad-hoc handover, the other speakers keep playing in the new leader's Sendspin group. The failed speaker tries to rejoin the old group saved at line 954, but gives up because that group is no longer playing. Have it rejoin the new leader's group instead, and update the ad-hoc test in `test_sendspin_bridge.py` at line 3829 to cover the move to that group.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The handover looks good, and the tests cover what happens when it can't go ahead. The earlier requests are addressed: failed or timed-out handovers now fall back to the usual cleanup, the bridge checks whether the group broke up while it was waiting, and the README explains the handover.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay speaker in a Sendspin group",
+   "device": "AirPlay speaker leading a Sendspin group",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -101,9 +106,9 @@
     "draft": null
    }
   },
-  "summary": "Earlier points are fixed. One problem remains: after an ad-hoc hand-over, the failed speaker's rejoin targets the old, no longer streaming group, so it never comes back."
+  "summary": "The earlier points are fixed, and the ad-hoc rejoin point was waived by the maintainer. Only minor findings remain, and the maintainer confirmed the change on a real device."
  },
- "request_id": "server-9216-issue-7912052717",
- "seconds": 87.15365178799999,
- "credits": 47.63134
+ "request_id": "server-9216-issue-7915599290",
+ "seconds": 72.17536805,
+ "credits": 39.34672
 }
