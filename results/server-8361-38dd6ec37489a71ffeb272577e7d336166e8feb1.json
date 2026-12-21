@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "38dd6ec37489a71ffeb272577e7d336166e8feb1",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 278,
+   "explanation": "Changing a setting back to its displayed value while an earlier redesign is still running returns without invalidating that redesign. The older request then commits its changes despite the user's newer choice; compare against the pending target and invalidate superseded work."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 361,
+   "explanation": "Saving `off` uses the default loudness reference rather than the selected version's preview gain. When the selected design falls below the reference, saving `off` makes playback louder than its preview; use the same gain calculation for both."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 775,
+   "explanation": "The playback handover runs outside the preview failure handler, after the override has been installed. If `follow_dsp_change` raises, the failed preview remains registered and affects subsequent streams despite the command reporting failure."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 466,
+   "explanation": "While saving awaits playback handover, the session still accepts preview commands because only save and discard acquire its lock. A concurrent preview can reinstall an override after `end_preview`, and `_close_saved` then deletes its WAV without clearing the override, leaving playback pointing at a missing file."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 936,
+   "explanation": "Pair cancel remains available when the player is grouped because `_pair_cancel_refusal` checks only whether cancellable modes exist. Hide the option and reject newly enabling it while grouped, while preserving the ability to save an existing design as documented."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 365,
+   "explanation": "Only queue playback sets `_resumed`; a plugin source restored through `cmd_resume` is never automatically previewed if it is already playing when the result appears. Track successful non-queue resumes too and check the player's playback state rather than requiring an active queue."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 597,
+   "explanation": "Several new private methods, including `_design`, `_run_design`, `_play` and `_redesign`, use multiline docstrings with parameter or implementation details. Keep private-method docstrings to one line and move necessary implementation explanations beside the relevant code."
+  }
+ ],
+ "request_id": "server-8361-issue-7911211352",
+ "seconds": 30.052485676999993,
+ "credits": 98.90464
+}
