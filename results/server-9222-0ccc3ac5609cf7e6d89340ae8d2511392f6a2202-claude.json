@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0ccc3ac5609cf7e6d89340ae8d2511392f6a2202",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/constants.py",
+   "line": 936,
+   "explanation": "Removing `Accept-Ranges: none` from the shared stream headers changes every stream response for every player, not only MPD: flow, radio, live source, announcement and universal group streams. Reading the code can't show whether a player that relied on the explicit `none` (for example a DLNA or Cast receiver) now tries a range on a stream; the lab run only covered core, MPD and a DLNA queue check.",
+   "fix": "Run the stream checks on Sonos, Cast and DLNA players, or confirm they ignore the header, before merging."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Tracks served as files still set `Accept-Ranges: bytes` on their own, so players that fetch files keep seeking. Only streams with no length lose the header, and they already answer a `Range` request with a 416 or a restart.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2212
+  },
+  {
+   "fact": "No code or provider in the repo reads `Accept-Ranges: none` from Music Assistant's own responses. The only other readers check upstream services for `bytes`.",
+   "file": "music_assistant/providers/feiniu_music/client.py",
+   "line": 476
+  }
+ ],
+ "unread": [],
+ "summary": "A small, focused fix that drops `Accept-Ranges: none` from streams with no length and keeps `bytes` on files. The only point is optional: it affects every player, and that was only partly checked in the lab.",
+ "request_id": "server-9222-issue-7915981524",
+ "seconds": 47.85512681399999,
+ "credits": 23.96724
+}
