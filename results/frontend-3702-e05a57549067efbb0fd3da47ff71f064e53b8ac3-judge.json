@@ -6,78 +6,82 @@
   "decisions": [
    {
     "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Playlist detail pages use library-toolbar, and keyboard reordering calls scrollIntoView({block: 'nearest'}) on the drag handle or a temporary slot. Neither gets the row's scroll-margin-top. A handle moved up under the sticky toolbar counts as inside the scrollport, so nothing scrolls and the focused handle stays hidden behind the toolbar.",
-    "file": "src/components/ItemsListing.vue",
-    "line": 2959
-   },
-   {
-    "ids": [
      "A1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The in-view top now comes from the letter bar, but the only test still passes bar: () => undefined, so nothing covers the new top bound. The CLAUDE.md testing rules ask for tests on changed composable behaviour.",
-    "file": "src/composables/useCurrentLetter.ts",
-    "line": 31
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The hard-coded 56px repeats TOOLBAR_CLEARANCE in AlphabetIndexBar.vue:183. This is a small duplicated value.",
-    "file": "src/components/ItemsListing.vue",
-    "line": 2961
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "An arbitrary media variant could express the sticky/top rules. The scoped block is still needed for the :deep() rule, so this is a style nit.",
-    "file": "src/components/ItemsListing.vue",
-    "line": 2954
+    "reason": "Playlist details uses the library toolbar, so its toolbar is sticky. Keyboard reordering calls scrollIntoView({block: 'nearest'}) on the drag handle or on a temporary slot. Neither has the scroll margin that the rows get, so a track moved upward can end up behind the toolbar. This was already raised on this same commit and is still open.",
+    "file": "src/composables/usePlaylistTrackReorder.ts",
+    "line": 255
    },
    {
     "ids": [
      "B1"
     ],
     "decision": "confirmed",
+    "severity": "problem",
+    "reason": "useCurrentLetter.test.ts only passes `bar: () => undefined`, so nothing tests the new top bound taken from the bar. This was already raised on this same commit and is still open.",
+    "file": "tests/composables/useCurrentLetter.test.ts",
+    "line": 41
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "scrollIntoView can also scroll ancestors, but .main-layout is overflow:hidden and sized to the viewport. Any ancestor scroll would only happen at the list's end, so the impact is speculative.",
+    "reason": "`56px` repeats TOOLBAR_CLEARANCE = 56 from AlphabetIndexBar.vue, and `3.5rem` repeats the sticky bar's height, so the copies can drift apart.",
+    "file": "src/components/ItemsListing.vue",
+    "line": 2961
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The sticky rule inside a media query with two alternative conditions could be written as an arbitrary Tailwind variant, but it would be hard to read. Style preference only.",
+    "file": "src/components/ItemsListing.vue",
+    "line": 2954
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "scrollIntoView also scrolls ancestors that have overflow hidden, as the codebase's own comment notes. The effect on phones here is uncertain because .content-section is the scroller.",
     "file": "src/composables/useListingWindow.ts",
     "line": 76
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Keyboard playlist reordering can hide the focused drag handle behind the sticky toolbar; give the handle and the temporary slot the same scroll margin.",
+    "raised_by": [
+     "review-5003065822"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add a useCurrentLetter test where the letter bar starts below the top of the scroller.",
+    "raised_by": [
+     "review-5003065833"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @pierosavi! Keeping the controls visible is a good idea. We\u2019d like to see one keyboard navigation issue fixed and a test added for the new letter highlighting behavior.\n\n**Requested changes**\n\n1. [PROBLEM] Moving a playlist track up with the keyboard can hide the focused drag handle behind the toolbar (see the comment on `ItemsListing.vue`).\n2. [PROBLEM] The tests don\u2019t cover how the letter bar\u2019s position affects which letter is highlighted (see the comment on `useCurrentLetter.ts`).\n\nReply here if you\u2019d like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "src/components/ItemsListing.vue",
-    "line": 2959,
-    "body": "[PROBLEM] When someone moves a playlist track up with the keyboard, the browser can leave the focused drag handle hidden behind the sticky toolbar. Only the listing rows get extra space above them, but keyboard reordering scrolls the handle or a temporary slot into view instead. Give both of those the same scroll margin as the rows so they stay visible below the toolbar.",
-    "suggestion": null
-   },
-   {
-    "file": "src/composables/useCurrentLetter.ts",
-    "line": 31,
-    "body": "[PROBLEM] The current test leaves out the letter bar, so it won\u2019t catch the wrong letter being highlighted when the bar starts below the top of the scrolling area. Add a case in `useCurrentLetter.test.ts` with the bar lower down and check that the highlighted letter comes from the first item visible at the top of the bar.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @pierosavi! Keeping the listing controls visible makes sense. Both requests from our earlier review on this commit are still open, and we have nothing new to add.\n\n**Requested changes**\n\n1. Moving a playlist track up with the keyboard can still hide the focused drag handle behind the toolbar. In `usePlaylistTrackReorder.ts:255`, give the handle and the temporary slot the same scroll margin as the listing rows.\n2. In `useCurrentLetter.test.ts:41`, add a test where the letter bar starts below the top of the scrolling area. Check that the highlighted letter matches the first item visible at the top of the bar.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -90,9 +94,9 @@
     "draft": null
    }
   },
-  "summary": "Sticky listing toolbars, with two problems: keyboard reordering can hide the focused handle under the toolbar, and the changed letter-bar logic has no test."
+  "summary": "Both problems from the earlier review on this commit are still open: the reorder handle can hide behind the sticky toolbar, and there is no letter-bar test. Only minor points are new."
  },
- "request_id": "frontend-3702-issue-7915770820",
- "seconds": 74.34251539599998,
- "credits": 47.76188
+ "request_id": "frontend-3702-push-e05a57549067",
+ "seconds": 60.977943761999995,
+ "credits": 42.73484
 }
