@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f2da324345c838cba53bd0f73fba59059db2fdf0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/useListingWindow.ts",
+   "line": 76,
+   "explanation": "This change replaces the scroll that moved only `.content-section` with `el.scrollIntoView`, which also scrolls every scrollable ancestor. Elsewhere the codebase avoids `scrollIntoView` for this reason: it scrolls the page itself and slides the top bar away on phones (see useTimelinePostPlacementFocus.ts and TimelineDisplay.vue). Letter jumps on phones can now move the whole page as well as the list.",
+   "principle": "New UI must follow the interaction patterns of equivalent existing views and be checked at phone width. Scroll only the area the content sits in, not every ancestor.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/main/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2963,
+   "explanation": "The toolbar height is hardcoded as `56px`, but Toolbar.vue sets it to 55px, and AlphabetIndexBar keeps its own `TOOLBAR_CLEARANCE = 56`. The `--search-height: 3rem` value repeats the search row's `h-12` the same way. If either height changes, the scroll margin will be wrong and nothing will flag it.",
+   "principle": "No magic numbers or strings.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/main/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/View.vue",
+   "line": 155,
+   "explanation": "`--listing-inset: 3.5rem` repeats the height of DetailHeroStickyBar's `h-14` (also `STICKY_BAR_HEIGHT` in useDetailHeroScroll.ts). It is set from the layout by matching DetailHero's internal `.detail-hero--phone` class, so the inset breaks silently if the bar's height or that class changes.",
+   "principle": "No magic numbers or strings.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/main/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2951,
+   "explanation": "Tailwind can express the sticky position, its media-query condition and the scroll margins, for example with `[@media(min-width:769px),(min-height:480px)]:sticky top-[var(--listing-inset,0px)]` and `[&_[data-listing-index]]:scroll-mt-[...]`. A scoped CSS block isn't needed for them.",
+   "principle": "Style with Tailwind utility classes first. A scoped <style> block is for what utilities cannot express.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/main/CLAUDE.md"
+  }
+ ],
+ "request_id": "frontend-3702-push-f2da324345c8",
+ "seconds": 254.66506552000004,
+ "credits": 108.76106
+}
