@@ -1,0 +1,126 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8d191ec986a733c133cc1bb87bb80ab7fe706ba1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only hits a set with DSP off whose save window expired while another member keeps the short buffer, and then a speaker leaves; the outcome is one group restart, the behaviour every DSP change had before this PR.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2335
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "No plausible way for get_player_output_plan to fail in normal use is shown; the broad fallback to no filters already applied at session start before this PR.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2363
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The harness now only records the limit; the 30 s limit is checked only in test_switching_buffer.py.",
+    "file": "tests/providers/sendspin/test_dsp_channel_alignment.py",
+    "line": 280
+   },
+   {
+    "ids": [
+     "B1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods _hand_over_dsp, _hand_over_member and _has_dsp_stage have multi-line docstrings with :param lists, against the docstring style.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 3231
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Sendspin README still says a session always sends 30 s ahead; update it for live DSP.",
+    "raised_by": [
+     "issue-7801579242"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Switching buffer limit leaves out the players' output delay.",
+    "raised_by": [
+     "review-4976679731"
+    ],
+    "settled_by": [
+     "review-4977775954",
+     "review-4977816756"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A member with DSP off gets no filter process, so switching its DSP on restarts the group.",
+    "raised_by": [
+     "review-4977890569"
+    ],
+    "settled_by": [
+     "review-4979106422",
+     "review-4979152699"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "FilterHandover.write keeps adding to its replay history after the filter process died.",
+    "raised_by": [
+     "review-4977890584"
+    ],
+    "settled_by": [
+     "review-4979107072",
+     "review-4979153027"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Sendspin README multi-channel section still says a speaker change restarts the stream as a DSP change does.",
+    "raised_by": [
+     "pullreview-6412653706"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The live DSP changes for Sendspin groups look good. The multi-channel section of the Sendspin README now makes it clear when a speaker change restarts playback and when it doesn't, which resolves the last requested change.\n\nA test on a real Sendspin device is still needed. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes remain; the earlier README point is fixed, and the only findings left are minor. A test on a real Sendspin device is still needed."
+ },
+ "request_id": "server-8353-issue-7906665326",
+ "seconds": 156.05596739600003,
+ "credits": 78.34038
+}
