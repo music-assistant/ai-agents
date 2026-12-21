@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c1322a9d19de61413c6747daeebe9f8c2a39bec7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 161,
+   "explanation": "The fix for repeated DSP restarts is large for the problem it solves. It adds per-player restart times, a 3-second wait, follow-ups that retry up to 10 times, checks for stops and pauses from commands, and a record in the streams audio controller of which session read each DSP config. A simpler fix may work: debounce saves per player with call_later and a task_id, as the sendspin channel change already does, and stop dropping a save that arrives while the player is restarting.",
+   "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1386,
+   "explanation": "get_player_output_plan builds and returns the output plan. It now also records which session first read each DSP config and when, by looking up live sources and queue data. That record exists only for the player controller's restart logic. The docstring does not mention this side effect, so callers that build plans for other reasons cannot tell they update it.",
+   "principle": "Keep logic in its owning location and keep docstrings accurate for callers.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/players/test_dsp_group_change.py",
+   "line": 34,
+   "explanation": "The fixture sets `mass.player_queues.player_id_for` a second time with the same side effect already assigned three lines above. Remove the duplicate line.",
+   "principle": "Keep pull requests free of unneeded churn.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "server-8351-push-c1322a9d19de",
+ "seconds": 258.367237489,
+ "credits": 109.94258
+}
