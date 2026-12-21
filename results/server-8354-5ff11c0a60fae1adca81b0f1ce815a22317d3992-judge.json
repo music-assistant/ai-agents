@@ -1,0 +1,117 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5ff11c0a60fae1adca81b0f1ce815a22317d3992",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Real, but rare: a second save while DSP is disabled, inside the ~10 s a disable is still buffered. It only makes the client's pending hint clear early, which the PR lists as a known limitation and earlier reviews judged non-blocking.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 334
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "_clear_dsp_preset_assignments reports 0 and replaces a pending event, but this only happens when a preset is removed or updated within seconds of being applied. The only effect is that a UI hint clears early.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 404
+   },
+   {
+    "ids": [
+     "A3",
+     "A4",
+     "A5",
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private methods _apply_dsp_config, _signal_dsp_applied, _apply_dsp_change and _heard_at have multi-line docstrings with :param: lists. That is a style nit.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 346
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "In the test helper, _call_later sits above the public get/set/remove methods. That is a test-only ordering nit.",
+    "file": "tests/controllers/config/test_dsp.py",
+    "line": 97
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Sendspin imports the private _HANDOVER_LAND_TIMEOUT_SECONDS, and live_sources.py:505 calls the private StreamsController._heard_at. This is coupling to internals, with no bug.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 27
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The _publish_dsp_config docstring wording is unclear. That is a docstring nit.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 339
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Bump API_SCHEMA_VERSION only once per release window: only the first PR takes 134, and the other bumps go.",
+    "raised_by": [
+     "issue-7801576799"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "API_SCHEMA_VERSION went from 134 to 135 and should stay at 134.",
+    "raised_by": [
+     "pullreview-6412809710"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The changes are clear and well tested. The earlier request to keep `API_SCHEMA_VERSION` at 134 is now resolved.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here. The Sendspin changes still need testing on a real Sendspin player.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes. The flagged timing cases are rare and only affect a UI hint, so they are minor, and the earlier schema-version point is fixed. It still needs a test on a real Sendspin player."
+ },
+ "request_id": "server-8354-issue-7906665750",
+ "seconds": 63.19205041800001,
+ "credits": 34.8911
+}
