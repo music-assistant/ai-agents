@@ -6,33 +6,33 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The PR targets a switched-off server, which raises ConnectionError (including ConnectTimeout) and is handled. A server that connects but then hangs (ReadTimeout) failed the same way before this PR, so this is a possible extension, not a bug the PR introduces.",
+    "reason": "requests' ReadTimeout is not a ConnectionError, so a server that accepts the connection but never answers still gives the old raw error. That is how it behaved before this PR, not a new bug. A switched-off server, which this PR is about, raises a ConnectionError (ConnectTimeout is one too), and that case is handled.",
     "file": "music_assistant/providers/plex/__init__.py",
     "line": 1498
    },
    {
     "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Any ConnectionError marks the provider lost and schedules a reload after 5s. How often a live server drops a connection is unknown, and the reload recovers on its own.",
-    "file": "music_assistant/providers/plex/__init__.py",
-    "line": 1498
-   },
-   {
-    "ids": [
-     "A2",
-     "B2",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of the private method _take_offline_after_lost_server runs over several lines and has a :param: list, against the team's docstring guidelines.",
+    "reason": "Any ConnectionError, including a one-off reset, takes the instance offline. The delayed reload brings it back within seconds when the server is up, so the cost is an aborted sync at most.",
+    "file": "music_assistant/providers/plex/__init__.py",
+    "line": 1504
+   },
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private method with a multi-line docstring and a :param: list, which guidelines.md flags as minor.",
     "file": "music_assistant/providers/plex/__init__.py",
     "line": 1507
    }
@@ -45,7 +45,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover both playing from another source when Plex is offline and reconnecting automatically when the server comes back.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover both switching to another source when Plex is offline and reconnecting automatically when it comes back.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "Clean bugfix for falling back to another source when the Plex server is offline; only minor points remain."
+  "summary": "Only minor points remain: a docstring style nit, and transient resets or read timeouts that are not treated as a lost server. No changes are requested."
  },
- "request_id": "server-9219-issue-7910860107",
- "seconds": 36.71558381,
- "credits": 23.71726
+ "request_id": "server-9219-refresh-cc984a285645-2612211227",
+ "seconds": 37.48536886400001,
+ "credits": 26.41968
 }
