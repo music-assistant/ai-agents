@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "297af1eaafd147d8038925bca92e3c5b8e57041d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 27,
+   "explanation": "The provider imports the private `_HANDOVER_LAND_TIMEOUT_SECONDS` from `helpers/filter_handover.py`. That makes the helper's internal timeout part of the provider's contract.",
+   "fix": "Make the constant public in `filter_handover.py`, or give the Sendspin wait for the commit a constant of its own."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`on_player_dsp_change` now returns a future instead of None. Its only other callers start it as a task or timer and ignore the result: the group change task in `config_changes.py` and the debounced channel change in `multi_channel.py`.",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 1064
+  },
+  {
+   "fact": "`hand_over_dsp` changed from returning a bool to returning a float or None. Its only production caller checks `is not None`, and an event loop time is never None.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 180
+  },
+  {
+   "fact": "`FilterHandover.hand_over` now returns a frame number instead of None. Both callers check `frame is None` or `frame is not None`, so frame 0 is still treated as a real frame.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5908
+  },
+  {
+   "fact": "A pending follow-up future is created with `setdefault` before the follow-up timer that pops it is scheduled. Cancelling the follow-up still resolves the future in its `finally` block, and the 15-second deadline covers a timer that never runs.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 205
+  },
+  {
+   "fact": "No `*SCHEMA_VERSION` constant changes. `API_SCHEMA_VERSION` stays at the base value of 135, as the maintainers agreed. Its comment says a new enum value does not need a bump.",
+   "file": "music_assistant/constants.py",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "The `PLAYER_DSP_APPLIED` flow is consistent across live handovers, restarts, follow-ups and removals, its tests are thorough, and the streams README is updated. The only point is an optional one: the Sendspin provider imports a private constant from `filter_handover.py`.",
+ "request_id": "server-8354-issue-7921367048",
+ "seconds": 378.92510581,
+ "credits": 168.6604
+}
