@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e25f37b6815ef99686ae363e1e85325108d03b46",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 501,
+   "explanation": "The PCM passthrough branch bypasses the live DSP stage even for eligible float stereo sources when DSP is disabled or neutral. Enabling a filter on such a stream therefore restarts playback despite a recent DSP save; select the stage before deciding whether passthrough is possible."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3459,
+   "explanation": "The pacing allowance is recorded only after a track finishes, so a player that starts fetching the next track while the current one still streams gets a separate full head start and both streams can run at playback speed concurrently. Account for outstanding audio across active streams in the same session, not just completed tracks."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5870,
+   "explanation": "A handler accepts changes solely by DSP config ID, even when its playback session has already been replaced. During a restart, a lingering stream from the old session can therefore report success and suppress the follow-up needed by the replacement stream; exclude stale sessions from handover results."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5854,
+   "explanation": "Recomputing the output plan immediately publishes the new DSP details through `audio_processing.update_output`, before the handover succeeds. If a pending change fails after playback resumes, the old filters keep playing while the reported audio processing shows the new ones; publish the effective plan only when the handover lands."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5779,
+   "explanation": "The new private methods `_note_stream_stage` and `_live_dsp_stream` have multiline docstrings with parameter lists. Keep private-method docstrings to one line and move necessary implementation explanations beside the relevant code."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 267,
+   "explanation": "Several new private methods, including `_start_newest`, `_try_hand_over`, `_start_next` and `_finish`, use multiline docstrings describing internal mechanics. Reduce these to single-line descriptions in keeping with the review guidelines."
+  }
+ ],
+ "request_id": "server-8352-issue-7921366024",
+ "seconds": 38.69687549599999,
+ "credits": 68.58024
+}
