@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "08a2c6a7a738939bf1a1579f01451f94d44c920d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 300,
+   "explanation": "After an edit, the taps live in `correction_<N>.wav`, but the startup skip warnings still say `correction.wav is missing`, `correction.wav holds no taps` and so on. Someone reading the log would look for a file that isn't the one that failed.",
+   "fix": "Use `taps_path.name` in these ValueError messages instead of `CORRECTION_FILENAME`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 843,
+   "explanation": "The new `profile_id` branch in `_end_session` and the `rmtree` in `_save_edit` repeat what `session.delete_folder()` already does. It removes `session.session_dir`, which for an edit session is its folder under `edits/`, and `remove_previews` has already cleared `_preview_stages`.",
+   "fix": "Call `session.delete_folder()` for both kinds of session and drop the special cases."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`correction_path` now follows the profile's revision. Both callers, the DSP stage and the `correction.wav` download, want the current taps. For a profile it doesn't know, it still returns `correction.wav`.",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 73
+  },
+  {
+   "fact": "`_write_profile` now deletes taps files it doesn't keep. For a new profile from `add` (revision 0), it keeps `correction.wav`, so saving a new profile loses nothing.",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 349
+  },
+  {
+   "fact": "The global session lock became one lock per player. `start_session` refuses any player that isn't its own DSP owner, so it locks the same key that `edit_profile` gets from `profile.player_id`.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 237
+  },
+  {
+   "fact": "`unsaved` is now False for edit sessions. Its only callers are `_idle_close`, which then closes an idle edit as the README says, and `_replace_results`.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 969
+  }
+ ],
+ "unread": [],
+ "summary": "The edit flow, taps revisions and save in place look sound: the new taps are written before profile.json, and the previous file stays for a stream about to open it. There are two minor points, a misleading log message and redundant folder cleanup, and no schema bump is needed (the DB versions are unchanged, and the shared rule says a frontend-only command needs no API bump).",
+ "request_id": "server-8362-issue-7911212030",
+ "seconds": 272.283400682,
+ "credits": 137.27582
+}
