@@ -6,61 +6,61 @@
   "decisions": [
    {
     "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only a float stereo live source with no filters skips the stage. A later save then finds no handler, so hand_over_dsp returns False and playback restarts once, which is the documented fallback. That is a missed seamless case, not broken playback.",
+    "file": "music_assistant/controllers/streams/live_sources.py",
+    "line": 501
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A stream that hasn't opened yet reads the saved config through get_output_plan when it starts, and _follow_plan runs right after start to catch any change in between. A draining stream that acknowledges the save doesn't leave the next stream on the old DSP.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1083
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "When the handover fails, _follow_plan returns False and on_player_dsp_change restarts playback, which publishes the snapshot again. The stale snapshot only lasts until that restart, and the failure is rare in normal use.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 158
+   },
+   {
+    "ids": [
+     "B4",
+     "B5",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers (_note_stream_stage, _live_dsp_stream, _start_newest and others) have multi-line docstrings with parameter lists. Per the team guidelines this is a minor style point.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5776
+   },
+   {
+    "ids": [
      "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A live source sent as raw PCM gets no live DSP stage and adds no handler, so hand_over_dsp returns False and the save falls back to the restart. That is the PR's stated limitation for such sources, not broken playback.",
-    "file": "music_assistant/controllers/streams/live_sources.py",
-    "line": 486
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A stream that opens after the save reads the current output plan, and calls _follow_plan again once it has started. So it plays the new DSP even when an old stream that is still running took the change, and no restart is needed.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 5869
-   },
-   {
-    "ids": [
-     "C3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The snapshot only goes stale when a handover fails without raising, after a pause when the new chain can't catch up within 3 s. A raised failure restarts playback, which publishes the snapshot again. The snapshot is display info only.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 1588
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The close path logs any unexpected error with logger.exception, so the traceback is kept, and it makes sure ffmpeg.close still runs. Nothing is hidden.",
+    "reason": "The expected write errors are already caught on their own. The broad catch in close() logs the rest with a traceback, so nothing is hidden, and close() still shuts the ffmpeg process down.",
     "file": "music_assistant/helpers/filter_handover.py",
     "line": 585
-   },
-   {
-    "ids": [
-     "B2",
-     "C4",
-     "C5"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Private methods such as _note_stream_stage, _live_dsp_stream and _start_newest have multi-line docstrings with parameter lists. The guidelines flag this as minor.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 5776
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The streams README says a radio stream with the live DSP stage is paced by the encode, but the server pacer does that pacing.",
+    "point": "Is the streams README right that a radio stream with the live DSP stage is paced by the encode rather than by the server pacer?",
     "raised_by": [
      "issue-7801579880"
     ],
@@ -68,7 +68,7 @@
     "status": "open"
    },
    {
-    "point": "The README sentence on when a single item uses 32-bit float should cover the live DSP stage.",
+    "point": "README line 188 should mention that a single item uses 32-bit float while the player's DSP is live, even with DSP disabled.",
     "raised_by": [
      "pullreview-6409648276"
     ],
@@ -76,7 +76,7 @@
     "status": "addressed"
    },
    {
-    "point": "Test the change on a real player that fetches its stream over HTTP before merge.",
+    "point": "Test on a real player that fetches its stream over HTTP before merge.",
     "raised_by": [
      "pullreview-6409648276",
      "issue-7911899203"
@@ -95,7 +95,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. The results on your WiiM Pro Plus match what we'd expect: uninterrupted playback while tuning DSP on radio and a restart when playing a track as a file.\n\nWe have no changes to request. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. Your test on the WiiM Pro Plus confirms that radio playback continues uninterrupted through repeated DSP changes while tuning.\n\nYou've answered the question about how the streams README describes the pacing of radio streams with live DSP. We're waiting for the maintainer who raised it to follow up.\n\nWe have no code changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -109,9 +109,9 @@
     "draft": null
    }
   },
-  "summary": "No confirmed critical issues or problems. Only minor docstring style points and a rare stale display snapshot remain, and the hardware test was confirmed on a WiiM Pro Plus."
+  "summary": "No changes are requested: one finding is downgraded to minor, one docstring-style group is confirmed as minor, and the other three are rejected after checking the code. The hardware test is confirmed, and one maintainer question about the README is still waiting for that maintainer."
  },
- "request_id": "server-8352-issue-7920739257",
- "seconds": 120.38164587299997,
- "credits": 60.66142
+ "request_id": "server-8352-refresh-b2b3a7b700a6-2612211743",
+ "seconds": 120.96839023300001,
+ "credits": 61.22332
 }
