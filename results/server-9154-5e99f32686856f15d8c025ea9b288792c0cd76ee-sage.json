@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5e99f32686856f15d8c025ea9b288792c0cd76ee",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 875,
+   "explanation": "Only `live_announcement` needs the bare label, which deployed frontends open, but `_websocket_route_handler` now accepts the bare name of every route registered with `webrtc_channel`. Each future plugin name therefore also works as an ungated bare label. The webserver README warns that a new label breaks the whole session on older servers unless clients gate on `schema_version`. Keeping a single legacy alias for `live_announcement` and requiring `ws:<name>:<id>` for everything else would be simpler.",
+   "principle": "Prefer the simplest solution that works and avoid speculative flexibility. Don't build a general mechanism when only one consumer needs it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 837,
+   "explanation": "When a registered label arrives before sign-in, the `InsufficientPermissions` branch closes the channel and logs nothing. Every other refusal in `_accept_channels` logs a warning with the label and session. A refused live announcement channel over remote access would be hard to diagnose.",
+   "principle": "Never silently swallow errors or anomalous data. A failure that is handled should still be reported.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  }
+ ],
+ "request_id": "server-9154-issue-7907452505",
+ "seconds": 127.17473519299999,
+ "credits": 63.45576
+}
