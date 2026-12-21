@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c77cb1912e29d984d00a8fb85b5649b9a2cfd1c1",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The refresh paths (the scheduled refresh and the background refresh after a back navigation) still call loadRecommendationRows. It now awaits loadCatalog and loadRecentlyPlayed together, and each one catches and logs its own failure. The old allSettled version behaved the same way, so a failure still leaves the shown rows in place.",
+   "file": "src/components/HomeWidgetRows.vue",
+   "line": 927
+  },
+  {
+   "fact": "isStatisticsRowVisible is unchanged. Passing false while the check runs hides the row until the answer arrives. So a user with no plays never sees the row appear and then vanish, which the old gated spinner used to prevent.",
+   "file": "src/components/HomeWidgetRows.vue",
+   "line": 844
+  },
+  {
+   "fact": "checkingHasPlays is local to the component. Its only readers are loadHasPlays and displayedRows, so making it a ref affects nothing outside this file.",
+   "file": "src/components/HomeWidgetRows.vue",
+   "line": 495
+  }
+ ],
+ "unread": [],
+ "summary": "The first Discover load now shows the page once the catalog arrives, and the plays check and recently played load separately. The statistics row stays hidden until the plays check finishes, so it never appears and then disappears. Top Picks still waits for both the row items and the recently played list. No problems found.",
+ "request_id": "frontend-3705-issue-7915247991",
+ "seconds": 62.430467351999994,
+ "credits": 34.96428
+}
