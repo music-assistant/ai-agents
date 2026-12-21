@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "When the volume is unknown, `_follow_volume` stops following the player. Volume changes are only ignored until the next output plan is built: `bass_db` adds the player back on the next item or stream start. This is a short-lived edge case for a player whose volume is temporarily unknown, not a playback failure.",
+    "reason": "This only happens when the volume briefly becomes unknown, which usually means the player went unavailable and its stream stops anyway. The next output plan (the next stream or track) calls bass_db, which follows the player again. So at worst an old boost plays until then.",
     "file": "music_assistant/controllers/streams/dsp_loudness.py",
     "line": 101
    },
@@ -19,11 +19,11 @@
      "A2",
      "A3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "After the handover, the code reads the config again and publishes it. This only affects what the playback details show. A save that lands during the handover runs its own handover afterwards, which the per-member lock serialises in Sendspin. If that handover fails, the stream restarts and reports its plan again. So the mismatch is brief and fixes itself.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs a second save to land during a handover and then fail. Even then, the playback details are only off for a moment: the newer change runs its own handover, which is serialised by the handover lock on Sendspin. It either publishes its plan or answers not-taken, and the stream restarts with a fresh plan. Republishing after the handover is intended, so the details show a plan once the stream plays it.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 5944
+    "line": 5937
    },
    {
     "ids": [
@@ -31,25 +31,25 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers `_preset_config` and `_prepare_loudness` have multi-line docstrings with parameter lists. The guidelines flag this as minor.",
+    "reason": "The private helpers _preset_config and _prepare_loudness have multi-line docstrings with :param lists, which the team's guidelines count as minor.",
     "file": "music_assistant/controllers/config/dsp.py",
     "line": 330
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The description adds a '# Limitations' section that is not in the PR template. The recorded standard asks for the template as-is. This is only about the description.",
-    "file": "repo/.github/PULL_REQUEST_TEMPLATE.md",
+    "reason": "The description adds a Limitations section that isn't in the PR template. It is description-only, and the streams README already covers the design.",
+    "file": "pr.md",
     "line": null
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Clients on released models cannot parse a `loudness` filter in the playback details. Report the boost outside `filters`, or make models tolerate unknown filter types.",
+    "point": "Clients on released models can't parse a loudness filter in the playback details, which would break the Home Assistant client. Report the boost outside the filters, or make models tolerate unknown filter types.",
     "raised_by": [
      "issue-7801570358"
     ],
@@ -57,7 +57,7 @@
     "status": "open"
    },
    {
-    "point": "Is it intended that turning loudness on makes everything 8 dB quieter, with no boost at the switch-on volume?",
+    "point": "Is it intended that switching loudness on makes everything 8 dB quieter, with the boost starting only below the switch-on volume?",
     "raised_by": [
      "issue-7801574940"
     ],
@@ -65,39 +65,45 @@
     "status": "open"
    },
    {
-    "point": "Document in the Sendspin README that sessions on the long buffer hand loudness steps over without restarting.",
+    "point": "Document in the Sendspin README that loudness steps are handed over on the long buffer instead of restarting.",
     "raised_by": [
      "pullreview-6409600969",
      "review-4976713534"
     ],
     "settled_by": [
+     "review-4977776592",
      "review-4977809377"
     ],
     "status": "addressed"
    },
    {
-    "point": "Was the WiiM Pro Plus test over HTTP or Sendspin, and was the other playback path tested too?",
+    "point": "Test the change on real hardware, over both HTTP and Sendspin.",
     "raised_by": [
+     "issue-7911910029",
      "issue-7920836990"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-7920733770",
+     "issue-7921179026"
+    ],
+    "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
    "evidence": [
-    "issue-7920733770"
+    "issue-7920733770",
+    "issue-7921179026"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. The loudness filter and the way it adjusts the bass during playback over HTTP and Sendspin are well tested. We have no changes to request, and a maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. The loudness filter and the way it adjusts the bass during playback are well tested, including on real hardware over both HTTP and Sendspin. We have no changes to request, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sendspin player and an HTTP-streamed speaker",
+   "device": "Sendspin player and HTTP-streamed speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -106,9 +112,9 @@
     "draft": null
    }
   },
-  "summary": "Three of the findings were downgraded to minor and the rest are minor style points, so there are no requested changes. The author tested it on a WiiM Pro Plus, and some maintainer and bot questions are still open."
+  "summary": "No critical issues or problems were confirmed, only minor style points. The author tested on real hardware over both HTTP and Sendspin. Two of a maintainer's points are still open because that maintainer hasn't come back to accept the answers."
  },
- "request_id": "server-8355-push-9aa739c77354",
- "seconds": 55.273673853999995,
- "credits": 39.13934
+ "request_id": "server-8355-refresh-9aa739c77354-2612211743",
+ "seconds": 78.90588386200001,
+ "credits": 42.4683
 }
