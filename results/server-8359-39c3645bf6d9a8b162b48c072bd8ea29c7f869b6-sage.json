@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "39c3645bf6d9a8b162b48c072bd8ea29c7f869b6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 122,
+   "explanation": "`room_correction/session/start` (and `session/cancel`) never checks player access. A user limited by a player filter can start or replace a measurement on any player, including one they may not use. Call `self.mass.players.check_player_access(player_id)` before opening a session, and check the session's player on cancel.",
+   "principle": "Commands that act on a player must apply the user's player filter, using the same has_player_access/check_player_access check the player and queue commands use.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5626#discussion_r3773717923"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 170,
+   "explanation": "`session/list` and `session/get` return the sessions of every player. The websocket client hides session events from users who may not use the player, and the README says such a user only gets the sessions of their own players, so these two commands leak what the event filter hides. Filter them with `has_player_access` on `session.player_id`.",
+   "principle": "Read paths must honor the user's player filter in the same way as the event and control paths do.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6340#discussion_r4005381572"
+  }
+ ],
+ "request_id": "server-8359-issue-7911209779",
+ "seconds": 218.572449682,
+ "credits": 125.94754
+}
