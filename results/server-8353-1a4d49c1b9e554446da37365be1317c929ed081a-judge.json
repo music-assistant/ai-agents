@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This only happens when the set's own DSP is not live. The Sendspin README says a speaker change in that kind of session restarts the stream, which is what happened before this PR. The live switch is only promised after a DSP save of the set.",
+    "reason": "This is documented behaviour that the PR deliberately keeps. The Sendspin README says speakers switch channels live only in a short-buffer session after a DSP save of the set itself, and that any other session restarts the stream on such a change. A set with DSP off is never in `_live_dsp_ids`, so it restarts once, as every channel change did before this PR. Nothing regresses, and the restart is intended.",
     "file": "music_assistant/providers/sendspin/README.md",
-    "line": 481
+    "line": 482
    },
    {
     "ids": [
@@ -20,19 +20,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "get_player_output_plan rarely fails, and the catch is defensive. Building a new session after such a failure would also use the same empty chain, so the handover does what a restart would do. Because the config then has no DSP config id, the next save matches no pipeline and falls back to a restart.",
+    "reason": "The fallback to an empty chain when the output plan fails was already there (`_get_output_plan` swallows the error) and applies at session start too. `get_player_output_plan` only raises in unusual cases, such as no shared sample rate. A restart would read the same failing plan, so the outcome matches what happened before. The next save of the config then misses the handler and falls back to a restart.",
     "file": "music_assistant/providers/sendspin/playback.py",
-    "line": 2339
-   },
-   {
-    "ids": [
-     "A1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The docstring explains how the method works inside (when a client gets a process and that it keeps it), which the repository standard says belongs in comments.",
-    "file": "music_assistant/providers/sendspin/playback.py",
-    "line": 3231
+    "line": 2346
    },
    {
     "ids": [
@@ -40,17 +30,27 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The repository standard prefers Sphinx-style multi-line docstrings with :param: lines, so removing the parameter lists goes against it. The part about inner workings is already covered by the confirmed docstring point.",
+    "reason": "The repository standard asks for Sphinx-style docstrings with `:param:` lines. The docstrings of `_hand_over_dsp` and `_hand_over_member` describe what the caller gets back, which matches that standard.",
     "file": "music_assistant/providers/sendspin/playback.py",
     "line": 2216
    },
    {
     "ids": [
-     "A2"
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The second paragraph of the `_has_dsp_stage` docstring explains how the method works inside, which the repository standard says belongs in inline comments.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 3231
+   },
+   {
+    "ids": [
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The description is short and specific. A list of known limitations helps reviewers, and no standard forbids it.",
+    "reason": "This is about the PR description, not the code. The Limitations section lists real trade-offs that the code and READMEs also document, and nothing here needs a change.",
     "file": "pr.md",
     "line": null
    }
@@ -58,7 +58,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Update the Sendspin README, which still says a session always sends 30 s ahead.",
+    "point": "The Sendspin README still says a session always sends 30 s ahead; update it for sessions with live DSP.",
     "raised_by": [
      "issue-7801579242"
     ],
@@ -66,7 +66,7 @@
     "status": "open"
    },
    {
-    "point": "The short-buffer limit leaves out the players' output delay.",
+    "point": "The switching buffer limit leaves out the players' output delay.",
     "raised_by": [
      "pullreview-6409561041",
      "review-4976679731"
@@ -75,10 +75,10 @@
      "review-4977775954",
      "review-4977816756"
     ],
-    "status": "addressed"
+    "status": "waived"
    },
    {
-    "point": "A member whose DSP is off gets no filter process, so switching its DSP on restarts the group.",
+    "point": "A member with DSP off gets no filter process, so switching its DSP on restarts the group.",
     "raised_by": [
      "pullreview-6411081916",
      "review-4977890569"
@@ -87,10 +87,10 @@
      "review-4979106422",
      "review-4979152699"
     ],
-    "status": "addressed"
+    "status": "waived"
    },
    {
-    "point": "FilterHandover.write kept growing the replay history after its process died.",
+    "point": "FilterHandover.write keeps adding to its replay history after the filter process dies.",
     "raised_by": [
      "pullreview-6411081916",
      "review-4977890584"
@@ -102,7 +102,7 @@
     "status": "addressed"
    },
    {
-    "point": "The multi-channel section of the Sendspin README still said a speaker change restarts the stream as a DSP change does.",
+    "point": "The multi-channel section of the Sendspin README still says a speaker change restarts the stream as a DSP change does.",
     "raised_by": [
      "pullreview-6412653706"
     ],
@@ -118,12 +118,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The live DSP changes for Sendspin groups look good, and we have no further changes to request.\n\nWe still need a test on a real Sendspin device. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The live DSP changes for Sendspin groups look good. We have no further changes to request.\n\nWe still need a test on a real Sendspin device. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sendspin speaker group",
+   "device": "Sendspin device",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -132,9 +132,9 @@
     "draft": null
    }
   },
-  "summary": "No confirmed problems remain. Earlier points are resolved, but a test on a real Sendspin device is still needed."
+  "summary": "No confirmed critical findings or problems. The Sendspin live DSP handover looks good, and it still needs a test on a real device."
  },
- "request_id": "server-8353-push-1a4d49c1b9e5",
- "seconds": 272.953638288,
- "credits": 154.40166
+ "request_id": "server-8353-issue-7911331110",
+ "seconds": 98.29569969599999,
+ "credits": 55.86854
 }
