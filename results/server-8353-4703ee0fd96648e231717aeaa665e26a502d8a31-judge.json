@@ -1,0 +1,142 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4703ee0fd96648e231717aeaa665e26a502d8a31",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This only happens when another member's DSP save started the short-buffer session. Then `_hand_over_member` returns False and the group restarts once, as every speaker change did before this PR. The README only promises a live channel switch after a DSP save of the set itself, and then `_has_dsp_stage` keeps `requires_transform` true.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2270
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It needs the DSP-save call to be cancelled midway, which is rare, and then the user restoring exactly the old settings. Any other later change has a different signature, hands over again and fixes the state.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2275
+   },
+   {
+    "ids": [
+     "A3",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private methods `_hand_over_dsp`, `_hand_over_member` and `_has_dsp_stage` have multi-line docstrings with parameter lists, which the review guidelines count as a minor style point.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 3231
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring still says it creates a per-member FFMpeg, but in a switching session it returns a FilterHandover.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2581
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The description adds a Limitations section that is not in the PR template. This is a style point only.",
+    "file": "pr.md",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The Sendspin README still says a session always sends 30 s ahead.",
+    "raised_by": [
+     "issue-7801579242"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The short buffer limit leaves out the players' output delay.",
+    "raised_by": [
+     "pullreview-6409561041",
+     "review-4976679731"
+    ],
+    "settled_by": [
+     "review-4977775954",
+     "review-4977816756"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A member that plays without a filter process restarts the group when its DSP is switched on.",
+    "raised_by": [
+     "pullreview-6411081916",
+     "review-4977890569"
+    ],
+    "settled_by": [
+     "review-4979106422"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "FilterHandover.write keeps adding to its replay history after its process has died.",
+    "raised_by": [
+     "pullreview-6411081916",
+     "review-4977890584"
+    ],
+    "settled_by": [
+     "review-4979107072",
+     "review-4979153027"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The multi-channel section of the Sendspin README still says a speaker change restarts the stream as a DSP change does.",
+    "raised_by": [
+     "pullreview-6412653706"
+    ],
+    "settled_by": [
+     "pullreview-6437333070"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7920732461"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The live DSP changes for Sendspin groups look good, and we have no further changes to request. Your test on a Home Assistant Voice PE confirmed that after the first save restarted playback, EQ and convolution changes played without a gap.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin speaker group",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No confirmed critical or problem findings; only minor docstring and description points remain. The author has reported a real-device test on a Home Assistant Voice PE."
+ },
+ "request_id": "server-8353-push-4703ee0fd966",
+ "seconds": 268.837868226,
+ "credits": 156.07012
+}
