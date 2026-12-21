@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1ce95b0d30cce8dae98083504f5c7f78be69725d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 530,
+   "explanation": "With `keep_recordings` on, the live level step reads the whole capture again after the noise stops. If the microphone disconnects at that point, `capture.record` raises `StepError(CAPTURE_LOST)` and the step fails, even though it already has everything it needs. The PR's own test (`test_live_level_of_a_session_that_keeps_nothing_records_nothing_at_its_end`) only checks that this does not happen when nothing is kept. An option meant only to help diagnose a measurement should not change whether the step succeeds; catch the `StepError` and skip storing the recording, or save the audio while the step runs.",
+   "principle": "Fix the problem at its root cause and in the place that owns it. A side feature should not make the core flow fail in a new way.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 992,
+   "explanation": "Several new private helpers have multi-line docstrings with `:param:` lists and notes about how they work inside: `_prune_unsaved`, `_forget_player_sessions`, `_delete_folders_without_profile`, `_prune_unsaved_folders`, and `Measuring._store` in measuring.py. A one-line, caller-facing docstring is enough for each.",
+   "principle": "Write docstrings for the caller, not about internals. Private-method docstrings should be one line, without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8364-issue-7911213354",
+ "seconds": 643.296813078,
+ "credits": 226.64018
+}
