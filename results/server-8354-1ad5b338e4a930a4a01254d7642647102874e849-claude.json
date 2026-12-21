@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1ad5b338e4a930a4a01254d7642647102874e849",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 27,
+   "explanation": "The provider imports the private `_HANDOVER_LAND_TIMEOUT_SECONDS` from `helpers/filter_handover.py`, which ties it to an internal name of the helper.",
+   "fix": "Make the timeout a public constant of the helper, or give the provider its own constant."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`on_player_dsp_change` now returns a future instead of None. Its only caller that uses the result is `_apply_dsp_config`. The group-change caller runs it in a task and ignores the result.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 339
+  },
+  {
+   "fact": "`hand_over_dsp` now returns a float or None instead of a bool. Its only caller checks `is not None`, so the old truthy meaning is kept.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 180
+  },
+  {
+   "fact": "`FilterHandover.hand_over` now returns a frame or None instead of None. Its callers are the live DSP stage and the Sendspin processor, and both handle a None return.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5908
+  },
+  {
+   "fact": "Every path that schedules `_dsp_change_after_restart` first stores a future with setdefault, so the pop in the follow-up always finds one.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 205
+  },
+  {
+   "fact": "Deleting a player still removes its DSP config key, now through `remove_player_dsp_config`. That method also drops the pending event and cancels its timer.",
+   "file": "music_assistant/controllers/players/lifecycle.py",
+   "line": 984
+  }
+ ],
+ "unread": [],
+ "summary": "The PR adds `PLAYER_DSP_APPLIED` cleanly. Every caller of the changed returns is updated, the work is well tested and real-hardware testing is confirmed. Only one optional point, about importing a private constant across modules.",
+ "request_id": "server-8354-issue-7920740460",
+ "seconds": 108.29811588,
+ "credits": 82.14268
+}
