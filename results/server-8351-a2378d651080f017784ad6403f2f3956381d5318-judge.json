@@ -6,21 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "A1",
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Real but narrow race. The deferred follow-up goes back into on_player_dsp_change, which reads stop_called again as the new baseline. If a stop lands while the save is deferred and the player still reports PLAYING, the check at line 397 lets the stop-and-play through. _halted_by_command only covers queues, so a player without a queue has no protection on this path. The stop has to fall inside the few seconds of the deferral, so this is not critical.",
+    "reason": "Confirmed: the deferred follow-up re-enters on_player_dsp_change and records stop_called at that moment, not when the save was made. A stop that lands in the wait, on a player that still reports PLAYING, is therefore not seen at line 397, and the player is started again. The window is narrow and the outcome is an unwanted restart, not data loss, so this is a problem rather than a critical. It was already raised on this commit.",
     "file": "music_assistant/controllers/players/config_changes.py",
-    "line": 220
+    "line": 339
    },
    {
     "ids": [
-     "A2"
+     "A2",
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "live_sources.py:477 passes queue_id=session.player_id and session_id=playback_session_id, a uuid of its own that never equals the queue's session_id. So no read is ever recorded for a live source, dsp_read_since stays False, and a save during a live-source restart always causes one more stop-and-play. It is still at most one extra restart, fewer than before the PR, so this is not critical.",
+    "reason": "Confirmed: live sources pass queue_id=session.player_id and session_id=session.playback_session_id (live_sources.py:482-483). That id is a separate uuid (audio_source_sessions.py:48, 391) and never equals the queue's session_id, so no read is recorded. The cost is one extra restart, which is the behaviour before this PR, so this is a problem rather than a critical. It was already raised on this commit.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 1391
    },
@@ -28,29 +30,40 @@
     "ids": [
      "A3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Each save does reset the retry budget. But a stream that starts later reads the newest config, so dsp_read_since returns True and nothing restarts. A non-playing player at the end of the retries returns at line 177. The harm is small in normal use.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs a save made right at the end of startup and a player that still doesn't report playing for 30 more seconds. A new stream that starts in the meantime records its DSP read, and dsp_read_since then ends the follow-up early. This isn't realistic in normal use.",
     "file": "music_assistant/controllers/players/config_changes.py",
-    "line": 323
+    "line": 318
    },
    {
     "ids": [
      "A4"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "A halted player inside the first 3 seconds still waits until those seconds are over. The follow-up then neither retries (line 325) nor restarts, because on_player_dsp_change returns for a player that isn't playing (line 177). The only effect is a wording gap with the README and description.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "On a halted player the follow-up skips the retry wait (line 328). on_player_dsp_change then returns at the playback_state check (line 177). The timer does nothing, and waiting within 3 seconds of a restart is the documented design.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 177
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A plain debounce would delay every first save. It would also not tell whether the restarted stream already used the newest config, and it would not cover a save dropped while the player reports not playing. Those are the problems the PR solves, so the extra parts serve a stated need.",
     "file": "music_assistant/controllers/players/config_changes.py",
     "line": 162
    },
    {
     "ids": [
-     "A5"
+     "A5",
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "player_id_for is assigned twice in the fixture, at lines 31 and 34.",
+    "reason": "mass.player_queues.player_id_for is assigned the same mock at line 31 and again at line 34.",
     "file": "tests/controllers/players/test_dsp_group_change.py",
     "line": 34
    },
@@ -60,7 +73,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The review guidelines flag private-method docstrings that are longer than one line or list parameters.",
+    "reason": "The new private methods have multi-line docstrings with :param lists, which the review guidelines flag as minor.",
     "file": "music_assistant/controllers/players/config_changes.py",
     "line": 311
    }
@@ -68,7 +81,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Run the stop-and-play restart of a player without a queue in a task of its own, so a second save cannot cancel it between stop and play.",
+    "point": "Run the stop-and-play restart of a player without a queue in a task of its own, so a later save can't cancel it between stop and play.",
     "raised_by": [
      "issue-7801574500"
     ],
@@ -76,32 +89,34 @@
     "status": "open"
    },
    {
-    "point": "get_player_dsp_config_id should follow a sync group to its leader, as the stream path does.",
+    "point": "get_player_dsp_config_id must follow a sync group to its leader, as the stream path does.",
     "raised_by": [
      "pullreview-6409597864",
      "review-4976710725"
     ],
     "settled_by": [
-     "review-4977775302"
+     "review-4977815880"
     ],
     "status": "addressed"
    },
    {
-    "point": "Update the players README for the new locking and the deferred follow-up after a DSP restart.",
+    "point": "Update the players README for the new locking and the deferred single follow-up.",
     "raised_by": [
      "pullreview-6409597864"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6411071213"
+    ],
     "status": "addressed"
    },
    {
-    "point": "The queue resume should skip a queue whose halted_by_command is set.",
+    "point": "The queue resume must skip a queue whose halted_by_command is set.",
     "raised_by": [
      "pullreview-6412884400",
      "review-4979252471"
     ],
     "settled_by": [
-     "review-4998802157"
+     "review-4998837257"
     ],
     "status": "addressed"
    },
@@ -111,15 +126,33 @@
      "review-4998893086"
     ],
     "settled_by": [
-     "review-4999631164"
+     "review-4999663702"
     ],
     "status": "addressed"
    },
    {
-    "point": "A DSP restart can start a player without a queue again after the user stopped it.",
+    "point": "A DSP restart must not start a player without a queue again after the user stopped it.",
     "raised_by": [
-     "pullreview-6437312073",
      "review-4998893104"
+    ],
+    "settled_by": [
+     "review-4999663412"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Carry the stop state through a deferred save on a player without a queue, so a stop during the wait isn't undone.",
+    "raised_by": [
+     "pullreview-6438395583"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Live audio sources never record a DSP read, so a save during their restart always restarts again.",
+    "raised_by": [
+     "pullreview-6438395583",
+     "review-4999738404"
     ],
     "settled_by": [],
     "status": "open"
@@ -131,19 +164,12 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @maximmaxim345! The approach to deferring DSP changes is sound and well tested. Two playback issues remain, and the review isn't finished yet, so more feedback may follow.\n\nThe duplicate scenario ID, the sync-group DSP lookup and the players README are now fixed. A queue also stays stopped or paused when the user halts it while a restart is waiting.\n\n**Requested changes**\n\n1. [PROBLEM] Still open from the last review: if a user stops a player without a queue while a DSP save is deferred, the follow-up can start it again if it still reports playing. In `music_assistant/controllers/players/config_changes.py:220`, carry the stop information from the original save through the wait so the check at line 397 catches stops during that time too.\n2. [PROBLEM] Saving DSP settings while a live audio source is restarting always causes another restart, even when the first one picked up the new settings (see the comment on `audio.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 1391,
-    "body": "[PROBLEM] Live audio sources use their own playback session ID, which never matches the queue's session ID, so Music Assistant never records that the live stream read the DSP settings. Saving during a restart then interrupts playback again even if the stream already has the latest settings. Use the live source's playback session to track which settings it read instead of requiring a match with the queue's session.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! The approach to deferring DSP changes is sound and well tested. The two playback issues from the earlier, unfinished review of this commit are still open, with no new changes to request.\n\n**Requested changes**\n\n1. If a user stops a player without a queue while a DSP save is waiting, the follow-up can start it again if the player still reports playing. In `music_assistant/controllers/players/config_changes.py:339`, keep the stop information from the original save so the follow-up can detect stops during the wait.\n2. Saving DSP settings while a live audio source is restarting always interrupts playback again, even if the stream already picked up the new settings. In `music_assistant/controllers/streams/audio.py:1391`, track which settings the live stream read using its own playback session rather than requiring a match with the queue's session.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker with DSP enabled",
+   "device": "player with DSP enabled",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -152,9 +178,9 @@
     "draft": null
    }
   },
-  "summary": "Two problems remain: a stop on a player without a queue can still be undone through the deferred follow-up, and live sources never record their DSP read, so they always get an extra restart. Two of the three review passes didn't finish."
+  "summary": "Two problems from the earlier review of this commit remain open: a stop lost across a deferred save on a player without a queue, and no DSP read recorded for live sources. Nothing new is requested, and the other findings are rejected or minor."
  },
  "request_id": "server-8351-issue-7908662429",
- "seconds": 292.274494081,
- "credits": 102.37924
+ "seconds": 87.41434945699996,
+ "credits": 48.98452
 }
