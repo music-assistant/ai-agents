@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1ce95b0d30cce8dae98083504f5c7f78be69725d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 952,
+   "explanation": "If writing ended.json fails, for example because the recordings filled the disk, the session has already been removed from the controller but session.cancel() never runs. Ensure cancellation and player restoration run even when persisting the retention marker fails."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 451,
+   "explanation": "Both phone-check recordings are saved only after both analyses succeed, so a level-step analysis failure loses both recordings, and a playback failure loses the completed quiet recording. Store each recording immediately after capture and its analysis separately, as the spot implementation does."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1178,
+   "explanation": "The ZIP enumerates an active session's mutable folder, including temporary JSON files, playing.wav and preview files that can disappear before they are opened, aborting an already-started download. Snapshot completed recording artifacts before streaming and exclude transient files."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1345,
+   "explanation": "Pruning ignores deletion errors and counts the folder as deleted even if microphone recordings remain on disk, while the download route still serves any existing folder. Report deletion failures and arrange a retry rather than silently dropping the folder from retention tracking."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 727,
+   "explanation": "The new private _store method has a multiline docstring with a parameter list; reduce it to a single line following the project's private-method convention."
+  }
+ ],
+ "request_id": "server-8364-issue-7911213354",
+ "seconds": 37.300658084000005,
+ "credits": 136.48084
+}
