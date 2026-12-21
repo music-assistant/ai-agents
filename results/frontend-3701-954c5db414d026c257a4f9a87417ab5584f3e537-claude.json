@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "954c5db414d026c257a4f9a87417ab5584f3e537",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/index.ts",
+   "line": 129,
+   "explanation": "The editor now saves timed segments as min_gap_minutes with max_per_60min set to 0. As the PR description says, a server without the guard then ignores it and plays these segments at every song gap. The bundled frontend always ships with a matching server, so only the public web app can meet an older one. I couldn't tell from the code whether the previous stable server lacks the guard, which is the case where the repo standards say to raise MIN_SERVER_SCHEMA_VERSION.",
+   "fix": "If the previous stable server lacks min_gap_minutes, raise MIN_SERVER_SCHEMA_VERSION to the schema version that server/pull/9211 ships with."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "buildOptionalGuards is a private helper. Its only callers are the three cases in flowItemForBetweenSegment, and each one passes its arguments in the new (songs, minutes) order.",
+   "file": "src/helpers/ai_radio.ts",
+   "line": 198
+  },
+  {
+   "fact": "min_gap_minutes is a new optional field on AIRadioOptionalGuards, and no other code reads the guards. Hosts saved with the old max_per_60min field still decompile through the legacy branch.",
+   "file": "src/helpers/ai_radio.ts",
+   "line": 447
+  }
+ ],
+ "unread": [],
+ "summary": "The fix stores 'every N minutes' as min_gap_minutes and still reads hosts saved in the old shape, with tests for both. One minor point: check whether MIN_SERVER_SCHEMA_VERSION needs raising for public web app users on servers without the new guard.",
+ "request_id": "frontend-3701-issue-7905924349",
+ "seconds": 35.902153010000006,
+ "credits": 21.58518
+}
