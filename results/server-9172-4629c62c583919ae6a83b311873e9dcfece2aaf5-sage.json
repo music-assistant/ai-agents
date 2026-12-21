@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4629c62c583919ae6a83b311873e9dcfece2aaf5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 283,
+   "explanation": "`_stable_hold_us` saves any steady positive lateness above the 100 ms band as an output hold. `_is_commanded_lead` (line 298) only recognises holds of at least `OUTPUT_DELAY_MIN_US` (150 ms). For a hold of 100\u2013150 ms, the buffer-fill reports on the next start are treated as an early start: silence is inserted, the hold is wiped, and later learned again. The test at tests/providers/squeezelite/test_output_hold.py:591 locks in the 120 ms case. This was raised in an earlier review and is still open.",
+   "principle": "Correctness bugs are findings, and earlier review comments that haven't been addressed must be flagged.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1623,
+   "explanation": "`SyncLoop.on_report` returns None until `start_us + SETTLE_S` (1.0 s), but `_output_buffer_is_filling` ends at `start_us + OUTPUT_DELAY_STABLE_US` (0.8 s). This branch can never see a report, so it is dead code. `test_a_fill_report_does_not_wipe_the_output_hold` stops at 0.8 s and passes without reaching it. This was raised in an earlier review and is still open.",
+   "principle": "Correctness bugs are findings, and earlier review comments that haven't been addressed must be flagged.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/squeezelite/test_output_hold.py",
+   "line": 314,
+   "explanation": "The test meant to cover fill reports during the output-buffer fill ends before any report reaches `_follow_timeline_error`. It passes whether or not the fill exception works, so it doesn't test the behaviour this PR adds.",
+   "principle": "Add or update tests under `tests/` for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 2157,
+   "explanation": "This fallback treats a cached offset with no flag and a value above the jump as an output hold, which only covers data written by unreleased earlier commits of this same PR. Released code only learned offsets from starts inside the jump, so this legacy branch adds complexity for a state that users won't have.",
+   "principle": "Prefer the simplest solution that works.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-9172-push-4629c62c5839",
+ "seconds": 282.684212414,
+ "credits": 135.51376
+}
