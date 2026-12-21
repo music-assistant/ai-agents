@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bd6f274818dd450fab7361e92f7127d16ef1c521",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 27,
+   "explanation": "The provider imports `_HANDOVER_LAND_TIMEOUT_SECONDS`, a private constant of `helpers/filter_handover.py`, to limit how long it waits for a commit. The two timeouts are now tied together without that being visible.",
+   "fix": "Make the constant public (drop the underscore), or give the Sendspin wait a constant of its own."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 380,
+   "explanation": "The docstrings of the new private methods `_signal_dsp_applied` and `_apply_dsp_config` run to several lines with `:param:` lists. The guidelines ask for one-line docstrings on private methods.",
+   "fix": "Cut each to a single line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`hand_over_dsp` now returns `float | None` instead of `bool`. Its only production caller tests `heard_at is not None`, so a stream that took the change still skips the restart.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 180
+  },
+  {
+   "fact": "`on_player_dsp_change` now returns a future. Its other production caller, for group changes, runs it in a task and ignores the result. Every restart path resolves the future in a `finally`, and the 15-second deadline covers a timer that never runs.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 339
+  },
+  {
+   "fact": "Only two handlers are registered with `add_live_dsp_handler`: the one in streams `audio.py` and the Sendspin session's `_hand_over_dsp`. Both now return `LiveDspAnswer`.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5923
+  },
+  {
+   "fact": "`FilterHandover.hand_over` now returns a frame instead of None. It has two callers, the live DSP stage and the Sendspin processor, and both use the new value.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5908
+  },
+  {
+   "fact": "Deleting a player now removes its DSP config through `remove_player_dsp_config`. The same key is still removed, and the owed event and its timer are cleared too.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 134
+  }
+ ],
+ "unread": [],
+ "summary": "The new `PLAYER_DSP_APPLIED` timing is consistent across the save, restart, follow-up and Sendspin paths, and every caller of the changed return types was updated. Schema numbers are unchanged, as agreed. Only two minor style points remain.",
+ "request_id": "server-8354-push-bd6f274818dd",
+ "seconds": 392.570607375,
+ "credits": 173.21224
+}
