@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A dropped connection already shows the app-wide reconnecting toast (App.vue), so the user is told. Before this PR, a failed save had no handling at all, so the PR makes nothing worse. Hiding \"Applying\" is right when nothing is being applied.",
-    "file": "src/App.vue",
-    "line": 606
+    "reason": "Not a regression: before this PR the save's rejection went unhandled through `void` with no message either. When the connection drops, the app already shows its own reconnecting message, so the user knows the save didn't reach the server.",
+    "file": "src/views/settings/EditPlayerDsp.vue",
+    "line": 987
    },
    {
     "ids": [
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Real but rare: it needs a save to fail while an earlier successful change is still buffered. The only effect is that the \"Applying\" label hides early. The saved config and playback are not affected.",
+    "reason": "Real but small: when a newer save fails, the label can clear while an earlier successful change is still a few seconds from being heard. It only affects the label, the failed save still shows an error, and PLAYER_DSP_CONFIG_UPDATED events for the earlier save raise latestChange too, so the case is narrow.",
     "file": "src/composables/useDSPApplying.ts",
     "line": 51
    }
@@ -28,7 +28,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "When two saves overlap and the first one fails after the second has started, markFailed() should not clear the Applying indicator while the latest change is still being applied.",
+    "point": "If two saves overlap and the first fails after the second started, markFailed() clears the Applying indicator although the latest change is still being applied.",
     "raised_by": [
      "issue-7911917350"
     ],
@@ -56,9 +56,9 @@
     "draft": null
    }
   },
-  "summary": "No confirmed problems: the connection-drop finding is rejected and the overlapping-save finding is minor. @pierosavi's overlapping-save concern is fixed in code but stays open until he confirms it."
+  "summary": "No changes requested. One edge case in how the Applying label clears after a failed save counts as minor. The maintainer's overlapping-saves point looks fixed in the code, but they haven't confirmed it yet."
  },
- "request_id": "frontend-3669-push-10dbde959ef7",
- "seconds": 62.937754343999984,
- "credits": 36.36428
+ "request_id": "frontend-3669-refresh-10dbde959ef7-2612211357",
+ "seconds": 43.437832632999985,
+ "credits": 34.96498
 }
