@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7757a16686b448adaf7529557c84cc35bd89a614",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the client and the updated test fixture create Config. The client passes itself, and it has the `subscribe` method that `Config.__init__` now calls.",
+   "file": "music_assistant_client/client.py",
+   "line": 99
+  },
+  {
+   "fact": "The new step at connect returns early on servers below schema 27 and catches InsufficientPermissions. Users without the scope and older servers therefore still finish startup.",
+   "file": "music_assistant_client/config.py",
+   "line": 647
+  },
+  {
+   "fact": "`config.fetch_state` runs after `players.fetch_state`, so the per-player fallback for servers below 135 reads a loaded player list.",
+   "file": "music_assistant_client/client.py",
+   "line": 470
+  },
+  {
+   "fact": "`players.players` returns a new list, so players added or removed during the per-player requests don't break the loop.",
+   "file": "music_assistant_client/players.py",
+   "line": 51
+  },
+  {
+   "fact": "The test fixture change only adds a no-op `subscribe`, which the new constructor needs. It doesn't weaken any assertion.",
+   "file": "tests/test_listing_contract.py",
+   "line": 643
+  }
+ ],
+ "unread": [],
+ "summary": "No new issues found. The DSP cache loads at connect, follows server events and has tests for both server paths and for users without the scope. The earlier startup issue on servers below schema 135 is fixed, and the maintainer has settled the race comments.",
+ "request_id": "client-392-issue-7922518613",
+ "seconds": 96.18855169800001,
+ "credits": 45.51666
+}
