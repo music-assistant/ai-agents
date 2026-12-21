@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a2378d651080f017784ad6403f2f3956381d5318",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 339,
+   "explanation": "A deferred change on a player without a queue loses the stop flag captured at save time. If a stop arrives before the follow-up and the player still reports playing, re-entering on_player_dsp_change captures stop_called=True as the baseline and restarts playback despite the user's stop."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1391,
+   "explanation": "Live audio sources use their own playback session IDs rather than the queue's session ID, so their output plans never record a DSP read here. A second save during a live-source restart therefore triggers another stop and play even when the restarted stream already applied the newest settings."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 323,
+   "explanation": "Each deferred save gets a fresh 30-second retry budget regardless of how long ago the restart began. A save 29 seconds into startup can keep retrying until 59 seconds after the restart, potentially interrupting unrelated playback that starts after the documented timeout; use an absolute deadline based on the restart timestamp."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 162,
+   "explanation": "The unconditional three-second settling branch schedules a follow-up even when a stop or pause has already halted the queue, contrary to the stated requirement that such saves wait for nothing. Check the halt before scheduling the follow-up, including inside the initial settling window."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/players/test_dsp_group_change.py",
+   "line": 34,
+   "explanation": "The fixture assigns the identical player_id_for mock twice; remove the duplicate assignment."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 311,
+   "explanation": "The new private methods _dsp_change_after_restart and _restart_player_after_dsp_change have multiline docstrings with parameter lists; keep private-method docstrings to one line."
+  }
+ ],
+ "request_id": "server-8351-issue-7908662429",
+ "seconds": 35.37853319700001,
+ "credits": 521.51356
+}
