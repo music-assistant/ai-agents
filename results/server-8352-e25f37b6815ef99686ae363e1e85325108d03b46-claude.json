@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e25f37b6815ef99686ae363e1e85325108d03b46",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new pacer arguments `pace`, `start_time` and `catchup` all have defaults that keep the old behavior. The existing caller passes none of them, so live source input pacing is unchanged.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5651
+  },
+  {
+   "fact": "Provider callers of `select_flow_pcm_format` (AirPlay, Sendspin) leave `dsp_stage` at its False default. Their PCM format choice is unchanged, which matches the PR's statement that those providers still restart.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1731
+  },
+  {
+   "fact": "`on_player_dsp_change` only tries the handover when it is not called after a group change. The group-change caller passes `after_group_change=True`, so that path still restarts as before.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 310
+  },
+  {
+   "fact": "`AudioOutputPlan` is built in one place only, and the new `dsp_param_count` field defaults to 0. Any other reader of the plan sees the same `filter_params` as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1572
+  },
+  {
+   "fact": "`_player_encode` hands back the original input and the full filter list when the stage is not applied, so streams that start outside the 5 minute window run in one ffmpeg process exactly as before.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3340
+  }
+ ],
+ "unread": [],
+ "summary": "I read the whole diff and every changed source file and found nothing to change. Shared callers keep their old behavior through defaults, no schema constant changes, and the hardware test on an HTTP player that was asked for has been reported.",
+ "request_id": "server-8352-issue-7921366024",
+ "seconds": 108.204472881,
+ "credits": 100.0839
+}
