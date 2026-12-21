@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0172f16e5cca0776ba27a867ddff4cbd182090ef",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "pyproject.toml",
+   "line": 30,
+   "explanation": "The code reads `streamdetails.needs_pacing` and passes `needs_pacing=True` to `StreamDetails`, but the `music-assistant-models` pin is still 1.1.269 in both pyproject.toml and requirements_all.txt. The PR says it needs a models release with models#529. If that field isn't in 1.1.269, building stream details for Spotify Connect, Yandex, the Sendspin calibration track and the demo plugin raises a TypeError, and every live source fails in `_get_media_stream` and `_open_audio_source_generator`.",
+   "fix": "Release models#529 and bump the pin in pyproject.toml and requirements_all.txt to that version in this PR."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify_connect/soloist/README.md",
+   "line": 74,
+   "explanation": "The Soloist README still says ffmpeg reads the FIFO and is the single pacing owner. The backend no longer passes any `-readrate` args, and the streams controller now paces the source because of `needs_pacing`. When the formats match, that pacing happens in Python, not in ffmpeg. Line 18 of the diagram is out of date in the same way.",
+   "fix": "Say that the streams controller paces the FIFO because the provider's stream details set `needs_pacing`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Live sources are now paced only when they set `needs_pacing`. The only other providers that build AUDIO_SOURCE stream details are the AirPlay receiver, VBAN, AriaCast and the Sendspin source, and their senders already push audio at playback pace, so dropping the pacing for them is the intended change.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4742
+  },
+  {
+   "fact": "No provider other than Soloist passed `-re`/`-readrate` in a live source's `extra_input_args`, so removing the override breaks no caller. Apple Music live radio is a RADIO stream and Snapcast's `-re` is on its own ffmpeg, so neither goes through this path.",
+   "file": "music_assistant/providers/apple_music/live_radio.py",
+   "line": 182
+  }
+ ],
+ "unread": [],
+ "summary": "The pacing change is sound and safe for the existing live sources. It can't merge until the models pin is bumped to a release that has `needs_pacing`, and the Soloist README should be updated.",
+ "request_id": "server-9217-issue-7908834766",
+ "seconds": 85.190198173,
+ "credits": 46.37138
+}
