@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "45f49659c0399183a267f466da1b206ac7d4edf8",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 2819,
+   "explanation": "Checking only the last stored filter misses a Safety Limiter followed by disabled filters. Playback skips those filters, so a positive migrated output gain still runs after the limiter and can cause clipping; insert it before the last enabled limiter when no active filters follow it."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1351,
+   "explanation": "The DSP save APIs still accept and persist nonzero input_gain and output_gain values, but playback now silently ignores them after the one-time migration. Convert legacy gains on subsequent config and preset saves as well, or explicitly reject them so existing API clients cannot successfully save ineffective settings."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 2770,
+   "explanation": "The new private migration helpers have multiline docstrings describing implementation details. Keep their docstrings to one line and move any necessary implementation rationale into inline comments."
+  }
+ ],
+ "request_id": "server-8349-push-45f49659c039",
+ "seconds": 26.139177305999965,
+ "credits": 32.3094
+}
