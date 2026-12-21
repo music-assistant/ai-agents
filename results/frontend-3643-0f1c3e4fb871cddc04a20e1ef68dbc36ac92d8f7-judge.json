@@ -8,9 +8,9 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Deliberate: browse() stops the follow timer only while a lyric has keyboard focus, so content isn't scrolled away from the focused line; blur restarts the timer.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Deliberate: while a lyric line has keyboard focus the timer is stopped so the focused line is not scrolled away; it restarts on blur. Normal accessibility behaviour, not a bug.",
     "file": "src/composables/lyrics/useLyricsScroll.ts",
     "line": 45
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Needs keyboard focus on a lyric when the track changes and a browser that fires no blur on removal; lines are keyed by index so the button is usually reused. Effect is only a missed auto-follow.",
+    "reason": "resetScroll does not clear focusedLine, so a stale value can survive a track change if the keyed viewport is removed without a blur. Narrow case (keyboard focus in lyrics at track change) and the Back to current lyric button or refocusing recovers.",
     "file": "src/composables/lyrics/useLyricsScroll.ts",
     "line": 67
    },
@@ -28,9 +28,9 @@
     "ids": [
      "A3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Seeks give visible feedback through the moving highlight; existing seek controls (PlayerTimeline) show no success toast either, and a toast on every line tap would be noise.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Failure toast is present; the jump in playback and lyrics is the visible success feedback, and the existing seek controls (PlayerTimeline) show no success toast either. A toast on every lyric tap would be noise.",
     "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
     "line": 825
    },
@@ -41,7 +41,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The PR description now includes a video of the result (user-attachments asset), which satisfies the screenshots-or-video requirement.",
+    "reason": "The description now includes a short video attachment, which the standard accepts in place of screenshots; this was already raised in earlier feedback on this head.",
     "file": "src/components/LyricsViewer.vue",
     "line": null
    },
@@ -51,7 +51,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The mask gradient only uses a CSS variable and calc, so an arbitrary [mask-image:...] utility could express it.",
+    "reason": "The mask gradient could be an arbitrary Tailwind utility, but with calc and a CSS variable the scoped rule is more readable; optional.",
     "file": "src/components/LyricsViewer.vue",
     "line": 575
    }
@@ -59,27 +59,21 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Every lyric line is a tab stop; use a roving tabindex.",
+    "point": "Every lyric line is a tab stop; use a roving tabindex so keyboard users can reach the playback controls.",
     "raised_by": [
-     "pullreview-6339153069",
      "review-4919867284"
     ],
     "settled_by": [
-     "review-4927188638",
      "review-4927235632"
     ],
     "status": "addressed"
    },
    {
-    "point": "Add before and after screenshots or a short video, including phone width.",
+    "point": "Add before and after screenshots or a short video of the UI change, including phone width.",
     "raised_by": [
-     "pullreview-6339153069",
-     "pullreview-6441479969",
-     "issue-7914364446"
+     "pullreview-6339153069"
     ],
-    "settled_by": [
-     "issue-7915603532"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -89,7 +83,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @pierosavi! This looks good. Both earlier requests are resolved: Tab now stops on just one lyric line, the arrow keys move between lines, and the PR description includes a video showing the result.\n\nA maintainer will take it from here.",
+  "review": "Thanks @pierosavi! This looks good. Keyboard users can now reach the playback controls without tabbing through every lyric, and the video in the PR description addresses the last request.\n\nNothing else to change. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -103,9 +97,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested; earlier keyboard and screenshot points are resolved, remaining findings are minor or rejected."
+  "summary": "Interactive synced lyrics with line seeking; no remaining problems, only minor optional points, and the earlier requests are addressed."
  },
- "request_id": "frontend-3643-refresh-0f1c3e4fb871-2612211432",
- "seconds": 118.693042341,
- "credits": 51.37894
+ "request_id": "frontend-3643-refresh-0f1c3e4fb871-2612211439",
+ "seconds": 68.174211741,
+ "credits": 39.41984
 }
