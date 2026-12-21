@@ -1,0 +1,98 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e05a57549067efbb0fd3da47ff71f064e53b8ac3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Playlist detail pages use library-toolbar, and keyboard reordering calls scrollIntoView({block: 'nearest'}) on the drag handle or a temporary slot. Neither gets the row's scroll-margin-top. A handle moved up under the sticky toolbar counts as inside the scrollport, so nothing scrolls and the focused handle stays hidden behind the toolbar.",
+    "file": "src/components/ItemsListing.vue",
+    "line": 2959
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The in-view top now comes from the letter bar, but the only test still passes bar: () => undefined, so nothing covers the new top bound. The CLAUDE.md testing rules ask for tests on changed composable behaviour.",
+    "file": "src/composables/useCurrentLetter.ts",
+    "line": 31
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The hard-coded 56px repeats TOOLBAR_CLEARANCE in AlphabetIndexBar.vue:183. This is a small duplicated value.",
+    "file": "src/components/ItemsListing.vue",
+    "line": 2961
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An arbitrary media variant could express the sticky/top rules. The scoped block is still needed for the :deep() rule, so this is a style nit.",
+    "file": "src/components/ItemsListing.vue",
+    "line": 2954
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "scrollIntoView can also scroll ancestors, but .main-layout is overflow:hidden and sized to the viewport. Any ancestor scroll would only happen at the list's end, so the impact is speculative.",
+    "file": "src/composables/useListingWindow.ts",
+    "line": 76
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @pierosavi! Keeping the controls visible is a good idea. We\u2019d like to see one keyboard navigation issue fixed and a test added for the new letter highlighting behavior.\n\n**Requested changes**\n\n1. [PROBLEM] Moving a playlist track up with the keyboard can hide the focused drag handle behind the toolbar (see the comment on `ItemsListing.vue`).\n2. [PROBLEM] The tests don\u2019t cover how the letter bar\u2019s position affects which letter is highlighted (see the comment on `useCurrentLetter.ts`).\n\nReply here if you\u2019d like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/ItemsListing.vue",
+    "line": 2959,
+    "body": "[PROBLEM] When someone moves a playlist track up with the keyboard, the browser can leave the focused drag handle hidden behind the sticky toolbar. Only the listing rows get extra space above them, but keyboard reordering scrolls the handle or a temporary slot into view instead. Give both of those the same scroll margin as the rows so they stay visible below the toolbar.",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/useCurrentLetter.ts",
+    "line": 31,
+    "body": "[PROBLEM] The current test leaves out the letter bar, so it won\u2019t catch the wrong letter being highlighted when the bar starts below the top of the scrolling area. Add a case in `useCurrentLetter.test.ts` with the bar lower down and check that the highlighted letter comes from the first item visible at the top of the bar.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Sticky listing toolbars, with two problems: keyboard reordering can hide the focused handle under the toolbar, and the changed letter-bar logic has no test."
+ },
+ "request_id": "frontend-3702-issue-7915770820",
+ "seconds": 74.34251539599998,
+ "credits": 47.76188
+}
