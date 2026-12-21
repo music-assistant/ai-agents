@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3e35cc27c7195d2bf8804b659fcecb9d469b6194",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 106,
+   "explanation": "During podcasts and audiobooks on the phone, the PR removes ACTION_SKIP_TO_NEXT and ACTION_SKIP_TO_PREVIOUS from the session's action mask. MediaSessionCompat's default onMediaButtonEvent only calls onSkipToNext/Previous when the mask includes them, and wheelSeek returns null without an Android Auto host. So the next/previous buttons on Bluetooth headphones, wired headsets and plain Bluetooth (AVRCP) car stereos stop working, and voice hosts that read the mask (see the SESSION_TRANSPORT_ACTIONS doc) reject 'next'.",
+   "fix": "Keep both skip bits in the mask, or handle KEYCODE_MEDIA_NEXT/PREVIOUS explicitly in onMediaButtonEvent for long-form content, so hardware keys and voice still skip."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 60,
+   "explanation": "Next is added before Previous, so with one player the API 33+ card and the pre-33 notification show the track buttons in reverse order: Next to the left of Previous.",
+   "fix": "Add PREVIOUS_TRACK before NEXT_TRACK, unless dropping Previous for multiple players needs this order. If it does, keep that case separate."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 116,
+   "explanation": "STANDARD and SEEK_PRIMARY now have identical compactIndices. In MediaNotificationManager, the long-form branch picks the seek actions with primaryActions.first()/last() and relies on the list holding exactly two items. That is more structure than this needs.",
+   "fix": "Drop compactIndices from the enum and use (0, 1, 2) directly, or model the seek pair as two named fields."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Android Auto always presents the local player with multiplePlayers=false, so for the CAR surface sessionActions still publishes only SEEK_BACK and SEEK_FORWARD, the same as before.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 453
+  },
+  {
+   "fact": "The existing callers of sessionTransportActions that rely on the PHONE default (MediaNotificationDataStationTest) only use non-long-form data, so the new skip-bit removal doesn't affect them.",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/services/MediaNotificationDataStationTest.kt",
+   "line": 77
+  }
+ ],
+ "unread": [],
+ "summary": "On the phone, long-form content no longer advertises the skip-to-next/previous actions. That breaks hardware next/previous keys on headphones and Bluetooth car stereos, and voice 'next'. Two minor points: the Next/Previous order and an over-built layout plan.",
+ "request_id": "mobile-app-1610-push-3e35cc27c719",
+ "seconds": 69.039371419,
+ "credits": 37.65042
+}
