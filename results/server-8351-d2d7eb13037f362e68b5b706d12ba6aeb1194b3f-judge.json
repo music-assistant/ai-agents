@@ -6,15 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B5",
-     "C2"
+     "B2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The fixture sets `player_id_for` twice with the same side effect, on lines 31 and 34. This is harmless churn.",
-    "file": "tests/controllers/players/test_dsp_group_change.py",
-    "line": 34
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "This was already decided on this same head commit. Snapcast calls get_player_output_plan without queue_id or session_id, so the DSP read is never recorded and a save during a restart causes one more restart than needed. The only result is one extra interruption, so it counts as a problem, not a critical.",
+    "file": "music_assistant/providers/snapcast/ma_stream.py",
+    "line": 256
    },
    {
     "ids": [
@@ -22,19 +20,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A late follow-up only restarts a player that is playing a stream that missed the config. A stream the user starts in the meantime reads the DSP config, so `dsp_read_since` returns early, and a player that isn't playing returns at line 177.",
+    "reason": "The follow-up never starts playback by itself. It returns when a newer stream already read the config. Otherwise it restarts only a player that is playing, which is what any DSP save on a playing player does anyway.",
     "file": "music_assistant/controllers/players/config_changes.py",
-    "line": 319
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "This was already decided on this head commit as a problem: Snapcast builds its output plans without `queue_id` or `session_id`, so its reads are never recorded. The code is unchanged since then.",
-    "file": "music_assistant/providers/snapcast/ma_stream.py",
-    "line": 256
+    "line": 323
    },
    {
     "ids": [
@@ -42,9 +30,31 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "On a halted, non-playing player, the follow-up goes back into `on_player_dsp_change`. There, `settling` is false and the playback-state check returns, so nothing restarts. The only cost is one timer that does nothing.",
+    "reason": "For a halted player that does not report playing, the follow-up skips the retry wait. on_player_dsp_change then returns early because the player is not PLAYING. The result is a harmless 3 s no-op, and playback never resumes.",
     "file": "music_assistant/controllers/players/config_changes.py",
-    "line": 177
+    "line": 319
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A plain debounce would still restart after a run of slider saves even when the restarted stream already read the newest config. It also cannot wait for a player that does not report playing yet. The read tracking is what avoids the extra restart, so this complexity is justified.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 162
+   },
+   {
+    "ids": [
+     "A2",
+     "B5",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The fixture assigns player_id_for twice with the same side effect (lines 31 and 34).",
+    "file": "tests/controllers/players/test_dsp_group_change.py",
+    "line": 34
    },
    {
     "ids": [
@@ -52,25 +62,15 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The guidelines flag private-method docstrings that are longer than one line or list parameters as minor.",
+    "reason": "The new private methods have multi-line docstrings with parameter lists, which the team guidelines flag as minor.",
     "file": "music_assistant/controllers/players/config_changes.py",
-    "line": 308
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The PR already uses `call_later` with a `task_id` to debounce. A plain debounce wouldn't cover the restarted stream picking up the config, or a save made while the player reports not playing. The extra state is documented, tested and was checked on hardware, so this is a style preference.",
-    "file": "music_assistant/controllers/players/config_changes.py",
-    "line": 162
+    "line": 311
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A second DSP save during a slow restart of a player without a queue can cancel that restart between stop and play. Run that restart in a task of its own.",
+    "point": "A second DSP save during a slow restart of a player without a queue can cancel that restart between stop and play; run it in a task of its own.",
     "raised_by": [
      "issue-7801574500"
     ],
@@ -78,10 +78,10 @@
     "status": "open"
    },
    {
-    "point": "The DSP config lookup must follow a sync group to its leader, as the stream path does.",
+    "point": "The DSP config lookup should follow a sync group to its leader.",
     "raised_by": [
-     "pullreview-6409597864",
-     "review-4976710725"
+     "review-4976710725",
+     "pullreview-6409597864"
     ],
     "settled_by": [
      "review-4977815880"
@@ -89,7 +89,7 @@
     "status": "addressed"
    },
    {
-    "point": "Update the players README for the new locking and the deferred follow-up.",
+    "point": "Update the players README for the new locking and the deferral of DSP changes.",
     "raised_by": [
      "pullreview-6409597864"
     ],
@@ -99,10 +99,10 @@
     "status": "addressed"
    },
    {
-    "point": "The queue resume must skip a queue whose `halted_by_command` is set.",
+    "point": "Skip the queue resume when halted_by_command is set.",
     "raised_by": [
-     "pullreview-6412884400",
-     "review-4979252471"
+     "review-4979252471",
+     "pullreview-6412884400"
     ],
     "settled_by": [
      "review-4998837257"
@@ -110,9 +110,8 @@
     "status": "addressed"
    },
    {
-    "point": "The scenario ID GROUP-84 is used twice in SCENARIOS.md.",
+    "point": "Duplicate scenario ID GROUP-84.",
     "raised_by": [
-     "pullreview-6437312073",
      "review-4998893086"
     ],
     "settled_by": [
@@ -121,9 +120,8 @@
     "status": "addressed"
    },
    {
-    "point": "A DSP restart can start a player without a queue again after the user stopped it.",
+    "point": "A DSP restart can start a player without a queue again after a stop.",
     "raised_by": [
-     "pullreview-6437312073",
      "review-4998893104"
     ],
     "settled_by": [
@@ -132,7 +130,7 @@
     "status": "addressed"
    },
    {
-    "point": "The deferred follow-up doesn't see a stop made during the wait on a player without a queue.",
+    "point": "Carry stop information through the deferred wait for players without a queue.",
     "raised_by": [
      "pullreview-6438395583",
      "pullreview-6438505076"
@@ -143,9 +141,8 @@
     "status": "waived"
    },
    {
-    "point": "A live source's DSP read is never recorded, so a save during its restart always restarts it again.",
+    "point": "Record DSP reads of live sources in their own playback session.",
     "raised_by": [
-     "pullreview-6438395583",
      "review-4999738404"
     ],
     "settled_by": [
@@ -154,7 +151,7 @@
     "status": "addressed"
    },
    {
-    "point": "Snapcast output plans don't pass the queue and session ids, so a save during a Snapcast restart always restarts it again.",
+    "point": "Snapcast output plans do not pass queue and session IDs, so a save during a restart always restarts again.",
     "raised_by": [
      "pullreview-6445447455"
     ],
@@ -170,13 +167,13 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The approach to deferring DSP changes during a restart is sound, well tested and documented, and you've confirmed it works on a WiiM Pro Plus.\n\n**Requested changes**\n\nNo new changes requested. The Snapcast issue from the last review is still open: saving DSP settings during a restart interrupts playback again even when the stream already has the latest settings. In `music_assistant/providers/snapcast/ma_stream.py` at lines 256 and 361, pass the queue and session IDs so Music Assistant can tell which settings the stream picked up.\n\nReply here if you'd like the technical details on this.",
+  "review": "Thanks @maximmaxim345! The approach to deferring DSP changes is sound, well documented and well tested, including on the WiiM Pro Plus. One issue from the last review remains open.\n\n**Requested changes**\n\n1. [PROBLEM] Saving DSP settings during a Snapcast restart interrupts playback a second time because Music Assistant can't tell that the new stream already picked up the latest settings. In `music_assistant/providers/snapcast/ma_stream.py` at lines 256 and 361, pass `media.source_id` and `get_media_session_id(media)` as the queue and session IDs when building the output plan, just as `_register_output_plan` does.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "player with DSP enabled",
-   "bugfix": true,
+   "device": "speaker with DSP enabled",
+   "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
@@ -184,9 +181,9 @@
     "draft": null
    }
   },
-  "summary": "Only minor findings are new, and the Snapcast point raised earlier on this commit is still open. The author tested the change on real hardware."
+  "summary": "One earlier problem is still open: Snapcast does not record which DSP settings its stream read. The new findings were rejected or are minor, and the change was tested on a WiiM Pro Plus."
  },
- "request_id": "server-8351-issue-7920738729",
- "seconds": 85.592101257,
- "credits": 48.53682
+ "request_id": "server-8351-refresh-d2d7eb13037f-2612211739",
+ "seconds": 86.794295783,
+ "credits": 47.28934
 }
