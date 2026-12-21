@@ -6,53 +6,52 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "`datetime.fromisoformat` does run outside the try block, but `started_at` comes from SiriusXM's structured feed as ISO strings ending in `Z`. The maintainer saw every observed cut carry a valid start time, so a malformed or naive timestamp is unlikely in normal use. Catching ValueError would still be a cheap hardening.",
-    "file": "music_assistant/providers/siriusxm/streaming.py",
-    "line": 199
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "A failed refresh only delays an already queued song until the next successful poll, which comes at most 15 s later. This only affects what is displayed while the feed is failing. Playback is not affected.",
-    "file": "music_assistant/providers/siriusxm/streaming.py",
-    "line": 111
-   },
-   {
-    "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This point was already raised and waived by a maintainer on this unchanged commit. All observed cuts, ads included, carry a start time, so this fallback branch does not run in practice.",
+    "reason": "Raised on this same commit before and waived by the maintainer: the live feed gave a start time for every cut, ads included, so this branch does not run in practice.",
     "file": "music_assistant/providers/siriusxm/streaming.py",
     "line": 129
    },
    {
     "ids": [
-     "B2",
-     "C2"
+     "A2",
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`_listener_delay` repeats ARD Audiothek's helper, and `LIVE_EDGE_LATENCY = 7` repeats the BBC Sounds constant. A shared helper would be nicer, but this is optional cleanup.",
+    "reason": "The listener-delay calculation and LIVE_EDGE_LATENCY repeat what ARD and BBC Sounds already do. A shared helper would be tidier, but nothing goes wrong as it is.",
     "file": "music_assistant/providers/siriusxm/streaming.py",
     "line": 202
+   },
+   {
+    "ids": [
+     "C1",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "fromisoformat runs outside the try block, so a malformed started_at would raise. The feed's validFrom is a structured ISO timestamp and every observed cut had one, so this is unlikely in normal use. Catching ValueError would be a small hardening.",
+    "file": "music_assistant/providers/siriusxm/streaming.py",
+    "line": 199
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs a refresh to fail just at a song boundary. The queued song then shows at the next successful poll, at most about 15 s later. It's a transient, cosmetic delay.",
+    "file": "music_assistant/providers/siriusxm/streaming.py",
+    "line": 111
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Responses with no start time replace the pending queue and show at once, so the station can appear early.",
+    "point": "A response with no start time wipes the pending queue and shows straight away; queue it timed from when it was first seen.",
     "raised_by": [
-     "pullreview-6387914854",
      "review-4959520463"
     ],
     "settled_by": [
@@ -67,7 +66,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! The timing looks good, and the new tests cover when song titles should change for the listener. No requested changes remain, so a maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! The timing looks good, and the tests cover when song titles should change to match what the listener hears. We've waived the earlier request about missing start times after your live feed check confirmed that even ads had start times.\n\nNo requested changes remain. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -81,9 +80,9 @@
     "draft": null
    }
   },
-  "summary": "The listener-delayed SiriusXM metadata looks correct and is tested. The earlier missing start time point was waived by a maintainer, and only minor points remain."
+  "summary": "Only minor points remain (timestamp parsing hardening, a transient late switch after a failed refresh, duplicated delay helper); the earlier missing-start-time point was waived."
  },
- "request_id": "server-9073-issue-7912056146",
- "seconds": 31.589915428000012,
- "credits": 28.9401
+ "request_id": "server-9073-refresh-c69440010738-2612211231",
+ "seconds": 34.522144811000004,
+ "credits": 34.4714
 }
