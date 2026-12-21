@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "39c3645bf6d9a8b162b48c072bd8ea29c7f869b6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 331,
+   "explanation": "Every negative timestamp offset is treated as jitter, even when an entire frame overlaps the previous one. This duplicates audio and shifts the recording timeline instead of trimming overlaps as the wire protocol promises."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 259,
+   "explanation": "The level meter emits at most one message per frame and resets the entire accumulated sample count. Clients sending 200 ms frames therefore receive five updates per second instead of ten; process complete level blocks and retain the remainder."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 173,
+   "explanation": "Cutting an 80-second recording builds millions of integer indices, performs modulo operations and copies the resulting audio twice on the event loop. Use one or two contiguous ring-buffer slices to avoid the large temporary allocations and playback stalls on slower hardware."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 176,
+   "explanation": "The new README promises that every session command returns a RoomCorrectionSession, but cancel_session returns None and immediately removes the session. Return the cancelled snapshot or explicitly document cancellation as an exception."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 321,
+   "explanation": "The private _fill_gap method has a multiline docstring with a parameter list; keep it to one line under the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 324,
+   "explanation": "The private _end_session method has a multiline docstring with a parameter list; use a single-line description instead."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 399,
+   "explanation": "The private _get_session method has a multiline docstring with a parameter list; condense it to one line describing the lookup and optional idle-timer reset."
+  }
+ ],
+ "request_id": "server-8359-issue-7911209779",
+ "seconds": 33.65938325000002,
+ "credits": 47.57136
+}
