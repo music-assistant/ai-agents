@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "55aaa92dbec27462450ebf578b5b067abbbb0128",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+   "line": 395,
+   "explanation": "For a library artist, release and All audiobooks sources now depend on loadedProviders(). If the first providers fetch fails (DataState.Error) or no session is ready (NoData), the list is empty and the rows quietly drop to library-only until the page reloads. Before this change they still asked each mapped provider.",
+   "fix": "Accept this as intended, which matches top tracks, or keep the unfiltered providerGroups() when the provider list is not DataState.Data."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "providerGroups() is unchanged. The new filtering applies only through the private sourceGroups() in ArtistDetailsViewModel, so other callers (topTracksOptions, FetchArtistItemsUseCaseTest) keep their behavior.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistSectionOptions.kt",
+   "line": 14
+  },
+  {
+   "fact": "FakeItemDetailsServiceClient defaults providers to null, so isReadyForCommands stays false and the sort-options answer is unchanged for the existing tests that construct it without arguments.",
+   "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/data/FakeItemDetailsServiceClient.kt",
+   "line": 43
+  }
+ ],
+ "unread": [],
+ "summary": "The change limits a library artist's provider sources to the user's visible providers, with artist_albums required for the release rows, and is well tested. One minor point: if the provider list fails to load, those rows show only library items.",
+ "request_id": "mobile-app-1606-push-55aaa92dbec2",
+ "seconds": 51.339900003,
+ "credits": 29.24976
+}
