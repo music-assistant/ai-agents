@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d2d7eb13037f362e68b5b706d12ba6aeb1194b3f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 162,
+   "explanation": "The fix for repeated DSP restarts adds several moving parts: a restart timestamp per player, a session read log on the streams hot path in `get_player_output_plan`, a follow-up that retries up to 10 times, a new cross-controller helper in the config controller, and two halted-by-command checks. A debounced `mass.call_later` with a `task_id` would group a run of slider saves into one restart and would be much easier to follow.",
+   "principle": "Prefer the simplest solution that works, and use the built-in scheduler/debouncer (`mass.call_later` with a `task_id`) instead of hand-rolled timing logic.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/players/test_dsp_group_change.py",
+   "line": 34,
+   "explanation": "The fixture sets `mass.player_queues.player_id_for` a second time, repeating line 31 word for word. The duplicate line is churn that adds nothing.",
+   "principle": "Keep changes minimal and avoid unneeded churn.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "server-8351-push-d2d7eb13037f",
+ "seconds": 182.92199442000003,
+ "credits": 83.5637
+}
