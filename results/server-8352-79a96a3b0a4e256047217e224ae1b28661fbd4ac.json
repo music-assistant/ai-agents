@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "79a96a3b0a4e256047217e224ae1b28661fbd4ac",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 501,
+   "explanation": "The PCM passthrough branch bypasses the live DSP stage even for float stereo sources when DSP is disabled or neutral. Enabling DSP after such a stream starts still restarts playback; determine stage eligibility before selecting passthrough."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 375,
+   "explanation": "Before any input arrives, the replacement process becomes active and the old one is retired without verifying that the new filter graph works. FFmpeg can start successfully and then reject the graph when it receives audio, terminating playback instead of retaining the working chain."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 168,
+   "explanation": "A successful handover returns the entire 20 ms crossfade regardless of the requested read size, violating `read(size)`'s promise to return at most `size` bytes. Buffer the excess for subsequent reads and add a small-read handover test."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5772,
+   "explanation": "The new private methods `_note_stream_stage` and `_live_dsp_stream` have multiline docstrings with parameter lists. Keep private-method docstrings to one line and move necessary implementation details into comments."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 267,
+   "explanation": "Several new private methods, including `_start_newest`, `_try_hand_over`, `_start_next` and `_finish`, use multiline docstrings with parameter or return sections rather than the project's one-line private-method style."
+  }
+ ],
+ "request_id": "server-8352-issue-7906664829",
+ "seconds": 29.264142614000008,
+ "credits": 65.31792
+}
