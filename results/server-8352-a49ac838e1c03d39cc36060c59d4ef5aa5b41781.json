@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a49ac838e1c03d39cc36060c59d4ef5aa5b41781",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 501,
+   "explanation": "The PCM passthrough branch bypasses live DSP registration even for eligible float stereo sources with a recently saved but neutral DSP configuration. Enabling a filter then restarts playback instead of handing over seamlessly; select the live stage before deciding whether passthrough is possible."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5856,
+   "explanation": "Rebuilding the plan publishes the new filters through audio_processing.update_output before the handover succeeds. If a pending change fails after playback resumes, the old filters continue playing indefinitely while the processing snapshot reports the new ones; publish effective processing only once the replacement actually takes over."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 378,
+   "explanation": "Before the first input arrives, the replacement process takes over and the original is retired without checking whether the replacement can produce audio. An invalid filter graph during stream startup consequently kills playback rather than retaining the original chain as documented."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5778,
+   "explanation": "The new private methods `_note_stream_stage` and `_live_dsp_stream` have multiline docstrings with parameter lists. Keep their docstrings to one line and move necessary implementation details into comments."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/filter_handover.py",
+   "line": 264,
+   "explanation": "Several new private methods, including `_start_newest`, `_try_hand_over`, `_start_next` and `_finish`, use multiline docstrings. Reduce these to one-line descriptions following the project's private-method convention."
+  }
+ ],
+ "request_id": "server-8352-push-a49ac838e1c0",
+ "seconds": 33.158569145,
+ "credits": 67.87792
+}
