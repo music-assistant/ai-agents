@@ -1,0 +1,205 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c1322a9d19de61413c6747daeebe9f8c2a39bec7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B3",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The test fixture sets `player_id_for` again at line 34 with the same side effect as line 31. The repeated line does nothing.",
+    "file": "tests/controllers/players/test_dsp_group_change.py",
+    "line": 34
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A per-player debounce can't tell whether the restarted stream already read the newest config. The requirement is one restart that ends on the last value, so the read tracking and the single follow-up are needed. Earlier reviews covered this design, and the author tested it on hardware.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 161
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`get_player_output_plan` now records `_dsp_read_at` as a side effect, and its docstring doesn't say so. The returned plan is unchanged, so this is only a documentation gap.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1386
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The retry budget starts at the follow-up, so the wait can run past 30 seconds after the restart. A retry only restarts playback when the player plays and `dsp_read_since` is false. Any stream that starts later reads the newest config and records it (audio.py:1386-1404), so new playback isn't interrupted in practice. Only the documented time limit is a little loose.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 323
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "`stop_called` resets when the player leaves idle (models/player.py:2110), and a restart is only planned while the player reports PLAYING. So the flag is normally false when the snapshot is taken. For it to be true on a playing player, a stop must have left the player playing without passing through idle. That isn't normal use, and it sits next to the stop-during-wait limit the maintainer waived.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 397
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The 3-second follow-up on a halted queue does nothing. At that point the player doesn't report PLAYING and `_halted_by_command` is true, so there is no further retry, and `on_player_dsp_change` returns without restarting (lines 324-337 and 177). A play started in the meantime reads the new config. No behaviour goes wrong.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 162
+   },
+   {
+    "ids": [
+     "C5",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods `_dsp_change_after_restart` and `_restart_player_after_dsp_change` have multi-line docstrings with parameter lists. The team guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 311
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A second DSP save during a slow restart of a player without a queue can cancel that restart between stop and play. Run that restart in a task of its own.",
+    "raised_by": [
+     "issue-7801574500"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The DSP config lookup must follow a sync group to its leader, as the stream path does.",
+    "raised_by": [
+     "pullreview-6409597864",
+     "review-4976710725"
+    ],
+    "settled_by": [
+     "review-4977775302"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Update the players README for the new locking and the single follow-up after a DSP restart.",
+    "raised_by": [
+     "pullreview-6409597864"
+    ],
+    "settled_by": [
+     "issue-7841270197"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The queue resume must skip a queue whose `halted_by_command` is set.",
+    "raised_by": [
+     "pullreview-6412884400",
+     "review-4979252471"
+    ],
+    "settled_by": [
+     "review-4998802157"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Duplicate scenario ID GROUP-84 in SCENARIOS.md.",
+    "raised_by": [
+     "pullreview-6437312073",
+     "review-4998893086"
+    ],
+    "settled_by": [
+     "review-4999631164"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A DSP restart can start a player without a queue again after a stop it hasn't reported yet.",
+    "raised_by": [
+     "pullreview-6437312073",
+     "review-4998893104"
+    ],
+    "settled_by": [
+     "review-4999630497"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A stop during the deferred wait on a player without a queue isn't seen, so the follow-up can start the player again.",
+    "raised_by": [
+     "pullreview-6438395583",
+     "pullreview-6438505076"
+    ],
+    "settled_by": [
+     "issue-7909559160"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "The DSP read of a live source was never recorded because it plays in its own session.",
+    "raised_by": [
+     "pullreview-6438395583",
+     "review-4999738404"
+    ],
+    "settled_by": [
+     "review-5000035202"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Snapcast must pass the queue and session IDs so its DSP read is tracked.",
+    "raised_by": [
+     "pullreview-6445447455"
+    ],
+    "settled_by": [
+     "issue-7921364809"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7920731407"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good. The approach to handling DSP changes during a restart is sound, well documented and tested on real hardware.\n\nNo requested changes remain. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker with DSP enabled",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed: the remaining points are minor, and I rejected two suggested criticals and the half-day-old halted-queue claim after reading the code. The author tested the change on a WiiM Pro Plus."
+ },
+ "request_id": "server-8351-push-c1322a9d19de",
+ "seconds": 132.19049089600003,
+ "credits": 64.74802
+}
