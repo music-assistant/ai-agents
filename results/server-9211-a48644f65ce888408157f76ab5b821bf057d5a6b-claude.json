@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a48644f65ce888408157f76ab5b821bf057d5a6b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the ai_radio provider. aired_sections now holds one float per section, and it is only read and written in queue_dj.py (restore, guard seed and stamp), so nothing else relied on the old list shape.",
+   "file": "music_assistant/providers/ai_radio/models.py",
+   "line": 96
+  },
+  {
+   "fact": "Every host goes through _normalize_host, which converts max_per_60min, both when hosts load and when one is saved (provider.py line 344). The runtime guard therefore never sees the old key.",
+   "file": "music_assistant/providers/ai_radio/hosts.py",
+   "line": 443
+  },
+  {
+   "fact": "The schema numbers do not change, and none are needed. The conversion rewrites the provider's own hosts.json, which is not a database migration step.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "Replacing max_per_60min with min_gap_minutes is consistent across hosts, runtime and queue DJ, and the conversion on load and on save keeps untouched preset copies following their preset. The earlier history-cutoff point is fixed and has tests, and no new issues were found.",
+ "request_id": "server-9211-issue-7907391949",
+ "seconds": 112.010807733,
+ "credits": 81.34902
+}
