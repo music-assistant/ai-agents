@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Not realistic: Apply skips bot-authored PRs (pr.user.type === 'Bot'), and the only other automation that labels human-authored PRs adds just `dependencies-reviewed`, which is neither a type label nor noteworthy-change. No other app changes type labels on these PRs.",
+    "reason": "No realistic path: no other workflow or app adds a type label or noteworthy-change to PRs opened by a person (dependency-security-report and dependency-approval-command only add dependencies-reviewed), and Apply returns early for PRs opened by a bot, so other bots' label changes never reach handSetLabels as type overrides.",
     "file": ".github/workflows/pr-labels.yaml",
-    "line": 105
+    "line": 106
    },
    {
     "ids": [
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The repo has no JavaScript test setup and no tests for any .cjs workflow script (pr-event.cjs, pr-labels.cjs). The author checked the logic by replaying the label events of #9124. Tests would help but aren't required for a small CI helper.",
+    "reason": "The repository has no JS test setup and no tests for pr-labels.cjs (chooseLabel had none before), so adding them would mean new tooling for a small CI script. Nice to have, not required.",
     "file": ".github/scripts/pr-labels.cjs",
     "line": 58
    },
@@ -31,7 +31,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The rewritten comment in chooseLabel says a hand-set label beats the ticked box, but chooseLabel ignores label history. The Verify job still goes by the box alone, and only Apply applies the override. This is a comment-only issue.",
+    "reason": "The comment in chooseLabel says a label set by hand beats the box, but chooseLabel ignores label history and Verify calls it directly. The override happens only in Apply. Small wording issue.",
     "file": ".github/scripts/pr-labels.cjs",
     "line": 30
    },
@@ -41,9 +41,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The bot's own removals are skipped, so an older hand-set type label stays in `types`. It comes back if a maintainer removes a newer hand-set label to hand the type back to the box. This needs two successive hand-set types and then a removal, which is rare.",
+    "reason": "The types list keeps an older type label added by hand when Apply's own removal is skipped. If a later label added by hand is then removed by hand, the older one comes back. This needs two overrides and then a removal, so it is rare.",
     "file": ".github/scripts/pr-labels.cjs",
-    "line": 71
+    "line": 70
    }
   ],
   "spec": [],
@@ -54,13 +54,13 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This looks good. The fix addresses what happened on #9124 without changing how PRs are labelled when nobody has adjusted the labels by hand.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! This looks good. It fixes the issue on #9124 while keeping the existing behaviour for PRs where nobody has adjusted the labels by hand.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "",
-   "bugfix": true,
+   "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
@@ -68,9 +68,9 @@
     "draft": null
    }
   },
-  "summary": "No critical or blocking problems; the remaining points are minor (a misleading comment in chooseLabel and a rare case where an older hand-set label comes back). There is no spec, and no hardware test is needed."
+  "summary": "A CI-only change that keeps labels a person set by hand. Only minor findings hold, so no changes are requested."
  },
- "request_id": "server-9210-issue-7905539486",
- "seconds": 38.122333612999995,
- "credits": 26.65586
+ "request_id": "server-9210-issue-7905696038",
+ "seconds": 46.597210601000015,
+ "credits": 28.27704
 }
