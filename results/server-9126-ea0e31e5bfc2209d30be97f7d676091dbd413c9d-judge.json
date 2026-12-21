@@ -7,24 +7,44 @@
    {
     "ids": [
      "A1",
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "_cause() can return 'segue: short incoming window' but CAUSES omits it, so the vocal-class table drops those fades from its cause columns. The by-cause list in _trigger_section still counts them, and this is a developer replay script that doesn't affect playback.",
+    "reason": "The new cause is missing from CAUSES, so short segues drop out of the vocal-class cause columns. This only affects a developer diagnostics script's summary table, not playback.",
     "file": "scripts/smart_fades_replay.py",
     "line": 138
    },
    {
     "ids": [
-     "B2",
-     "C1"
+     "A2",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private _drum_blend (line 338) sits above the public overlap_penalty (398) and skipped_opening_vocals (436). This is a style point only.",
+    "reason": "The private _drum_blend (line 338) sits between the public aligned_blend_bars and overlap_penalty/skipped_opening_vocals. This is a style point only.",
     "file": "music_assistant/controllers/streams/smart_fades/planner/policies.py",
     "line": 338
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_covered_seconds is imported by four sibling modules and its private-helper docstring lists parameters. This is naming and docstring style only.",
+    "file": "music_assistant/controllers/streams/smart_fades/planner/candidates.py",
+    "line": 1480
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The description lists the beat-tracker silence change as part of this feature. It is a small, tested change that serves Smart Fades transition quality, and the provider's existing fewer-than-two-beats check handles the empty result.",
+    "file": "music_assistant/providers/smart_fades/dbn_postprocessor.py",
+    "line": 106
    },
    {
     "ids": [
@@ -32,33 +52,25 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper is imported by four other planner modules, and its docstring lists parameters. That breaks the private-docstring style, but it is only a naming and style point.",
-    "file": "music_assistant/controllers/streams/smart_fades/planner/candidates.py",
-    "line": 1480
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The silence threshold is a small change that the description names and test_dbn_postprocessor covers. It feeds the planner's beat grid directly, and an empty result hits the provider's existing handled fewer-than-two-beats check.",
-    "file": "music_assistant/providers/smart_fades/dbn_postprocessor.py",
-    "line": 106
-   },
-   {
-    "ids": [
-     "C3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The second pass is a focused handover preference that test_selection covers and the described listening tests tuned. Moving it into policies would not clearly be simpler.",
+    "reason": "_choose_overlap adds a second scoring pass with several hand-tuned helpers. That is a maintainability concern, but the logic is covered by selection tests and backed by extensive listening tests, so it is not a defect.",
     "file": "music_assistant/controllers/streams/smart_fades/planner/selection.py",
     "line": 189
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Confirm the change has played on a real speaker before merge.",
+    "raised_by": [
+     "pullreview-6407005146"
+    ],
+    "settled_by": [
+     "issue-7910052398",
+     "issue-7910133149"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": [
@@ -68,7 +80,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The Smart Fades changes look good, and we appreciate the listening tests and confirmation that playback worked on a real speaker. We have no requested changes, and a maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The Smart Fades timing and new transition styles look good, as do the volume limits during overlaps, the fallback to a standard crossfade and how the beat tracker handles silence. We have no requested changes, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -82,9 +94,9 @@
     "draft": null
    }
   },
-  "summary": "No confirmed critical or problem findings: only minor style points and a minor gap in the replay script's summary. The author confirmed a test on a real Home Assistant Voice Preview Edition."
+  "summary": "All findings are minor or rejected and real-device playback is confirmed, so there are no requested changes."
  },
- "request_id": "server-9126-push-ea0e31e5bfc2",
- "seconds": 50.97049784100001,
- "credits": 31.401
+ "request_id": "server-9126-issue-7910056875",
+ "seconds": 46.938075235000014,
+ "credits": 30.41364
 }
