@@ -1,0 +1,84 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7562392e561e20eea36b1c3dd4f17cdfc7d11c5b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The project standard says third-party actions must be pinned to a full commit SHA. codspeed.yml uses actions/checkout@v7, actions/setup-python@v7.1.0 and actions/cache@v6 by tag, while most workflows pin checkout and setup-python by SHA. This job also has id-token: write.",
+    "file": ".github/workflows/codspeed.yml",
+    "line": 41
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An unpinned 'pip install uv' plus a hand-written cache step, while test.yml uses the SHA-pinned astral-sh/setup-uv. This is a consistency nit: the uv version doesn't change the instruction counts of the benchmarked code.",
+    "file": ".github/workflows/codspeed.yml",
+    "line": 52
+   },
+   {
+    "ids": [
+     "A3",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The path filter covers only music_assistant/helpers/** and the toolchain, so 'PRs that touch core code' overstates the coverage. A wording fix.",
+    "file": "scripts/perf/README.md",
+    "line": 122
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "parse_title_and_version is wrapped in lru_cache(maxsize=2048), so after warmup both benchmarks only time cache hits on the same 10 titles.",
+    "file": "music_assistant/helpers/util.py",
+    "line": 762
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @MarvinSchenkel! This is close, with one change needed to bring the workflow in line with our CI security standards.\n\n**Requested changes**\n\n1. [PROBLEM] Three actions use version tags, so the code they run can change without a change to the workflow (see the comment on `codspeed.yml`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": ".github/workflows/codspeed.yml",
+    "line": 41,
+    "body": "[PROBLEM] Version tags can move, so a future benchmark run could execute unreviewed code in a job with `id-token: write` permission. Please pin `actions/checkout` here, `actions/setup-python` on line 47 and `actions/cache` on line 55 to full commit SHAs, as required by [our project standard](https://github.com/music-assistant/support/pull/5911#issuecomment-5080017310).",
+    "suggestion": "        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A CI-only PR that restores CodSpeed benchmarks. One problem: the new workflow doesn't pin third-party actions to commit SHAs."
+ },
+ "request_id": "server-9233-issue-7919183176",
+ "seconds": 40.873859272999994,
+ "credits": 33.77148
+}
