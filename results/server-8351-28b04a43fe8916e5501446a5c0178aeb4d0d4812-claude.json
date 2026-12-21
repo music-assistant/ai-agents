@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "28b04a43fe8916e5501446a5c0178aeb4d0d4812",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/controllers/players/test_dsp_group_change.py",
+   "line": 34,
+   "explanation": "The fixture sets `mass.player_queues.player_id_for` a second time with the same lambda already set at line 31.",
+   "fix": "Drop the duplicate assignment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_resolve_player_dsp_config_id` was only renamed to the public `resolve_player_dsp_config_id` and kept its behavior. No caller of the old name is left in repo/.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1030
+  },
+  {
+   "fact": "The new read tracking in `get_player_output_plan` only writes `_dsp_read_at`. It does not change the filters or the plan it returns, so the other callers of `get_player_output_plan` keep their old behavior. Those callers are airplay, sendspin, universal_group, live_sources, the streams controller and snapcast.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1386
+  },
+  {
+   "fact": "Both callers of `on_player_dsp_change` in dsp.py only await it. A stop-and-play restart that fails is now logged inside its own task instead of being raised to `_save_dsp_config`, so the save itself still completes.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 322
+  }
+ ],
+ "unread": [],
+ "summary": "The Snapcast fix from the last review is in: both output plan calls now pass the queue and session IDs. The only remaining point is a minor duplicate line in a test fixture.",
+ "request_id": "server-8351-issue-7921365539",
+ "seconds": 62.325671142000004,
+ "credits": 55.17628
+}
