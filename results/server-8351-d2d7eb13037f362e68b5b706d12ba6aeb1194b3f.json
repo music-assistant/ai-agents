@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d2d7eb13037f362e68b5b706d12ba6aeb1194b3f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 323,
+   "explanation": "Each save gets a fresh 30-second retry budget rather than the time remaining since the restart. A save 29 seconds into a restart can therefore trigger a restart nearly a minute after the original one, interrupting playback that the user started independently in the meantime."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1388,
+   "explanation": "Snapcast builds its output plans in `providers/snapcast/ma_stream.py` without passing `queue_id` or `session_id`, so its DSP reads are never recorded. A second save during a restart consequently forces another restart even when the new Snapcast stream already picked up the latest filters."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 162,
+   "explanation": "The unconditional three-second settling branch schedules a follow-up even when a stop or pause command has already halted the queue. Check the halted state before scheduling either kind of wait, and cover a halt inside the initial three seconds rather than only after them."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 311,
+   "explanation": "The new private `_dsp_change_after_restart` and `_restart_player_after_dsp_change` methods have multiline docstrings with parameter lists; use one-line private-method docstrings."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/players/test_dsp_group_change.py",
+   "line": 34,
+   "explanation": "The fixture assigns the same `player_id_for` mock twice. Remove the duplicate assignment."
+  }
+ ],
+ "request_id": "server-8351-push-d2d7eb13037f",
+ "seconds": 33.009163015,
+ "credits": 37.18508
+}
