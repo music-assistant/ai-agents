@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b4e6200e70db6b91336af4d4c576fa6e787dfb80",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/useGenreTagsAsIs.ts",
+   "line": 25,
+   "explanation": "The async onMounted callback awaits readGenreTagsAsIs(), which rethrows on purpose, but nothing catches the error. A failed read becomes an unhandled rejection, no toast is shown, and genreTagsAsIs stays null. Because the gated controls require `=== false`, alias, merge and restore-defaults then stay hidden with no explanation.",
+   "principle": "Surface API-call failures to the user with the shared vue-sonner toast (`toast.error`) instead of swallowing them, and guard UI actions against missing state.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1942#discussion_r3448964378"
+  },
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 1566,
+   "explanation": "Building the menu now awaits readGenreTagsAsIs(), which can reject, and it has no catch. One failed config read makes getContextMenuItems reject, so library genres lose their whole context menu (in lists and in DetailHero.buildMenu), not just the merge entry.",
+   "principle": "Guard UI actions against disconnected, empty or missing state so the code handles failures instead of crashing.",
+   "citation_url": "https://github.com/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/settings/GenreManagement.vue",
+   "line": 10,
+   "explanation": "The link is labelled with the Library settings title but goes to the generic `editcore` page for the music domain. The music core settings are shown on the `librarysettings` page. Use `settingsPageRoute('library')`, as EditPlayerQueue.vue does for its settings link, so users land on the page they expect.",
+   "principle": "Keep new UI consistent with equivalent existing views and their interaction patterns.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/genre/PromoteAliasDialog.vue",
+   "line": 57,
+   "explanation": "This fixes the success toast that was also shown when promoting failed, but no test covers it. A test that makes promoteGenreAlias reject and checks that only toast.error is called would catch a regression.",
+   "principle": "Add regression coverage with every bug fix.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2041#discussion_r3556742779"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/useGenreTagsAsIs.ts",
+   "line": 6,
+   "explanation": "The new MUSIC_CORE_DOMAIN = \"music\" duplicates the existing exported MUSIC_DOMAIN in src/helpers/settings_pages.ts. Reuse the existing constant instead.",
+   "principle": "Prefer reusing existing shared helpers over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/settings/GenreManagement.vue",
+   "line": 43,
+   "explanation": "In the usual case, where the setting is off, the restore-missing-defaults block and its separator stay hidden while the value is null and appear once the read resolves. The card grows after it first renders.",
+   "principle": "Keep layout stable while content loads: reserve space or render placeholders instead of letting the UI jump or reflow.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/415#issuecomment-1986989514"
+  }
+ ],
+ "request_id": "frontend-3708-push-b4e6200e70db",
+ "seconds": 120.40739787999999,
+ "credits": 66.40204
+}
