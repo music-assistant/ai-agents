@@ -1,0 +1,88 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5e99f32686856f15d8c025ea9b288792c0cd76ee",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Letting any registered name work as a bare label is a deliberate choice, documented in the README and docstring. Reserved labels are refused and unknown ws: labels are still rejected, so nothing plausible goes wrong in normal use. The schema_version argument also runs against the rule frontend-never-gates-on-schema-version.",
+    "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+    "line": 873
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The InsufficientPermissions branch closes the channel without logging, while every other refusal logs a warning. This only makes diagnosis harder.",
+    "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+    "line": 837
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only the metadata image proxy calls unregister_dynamic_route on the webserver, and channel routes are removed through their own callback. The stale-callback case is unlikely in practice, so the missing test is a nice-to-have.",
+    "file": "music_assistant/controllers/webserver/controller.py",
+    "line": 643
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Let optional plugins register a WebSocket route for remote access.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/controller.py:611"
+   },
+   {
+    "requirement": "MilkDrop opens a channel only while someone is using the visualizer.",
+    "status": "not-applicable",
+    "evidence": "Delivered earlier in #9131; this PR covers the live announcement migration only."
+   },
+   {
+    "requirement": "Direct connections keep using the existing WebSocket.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/live_announcements.py:190"
+   },
+   {
+    "requirement": "Live announcements migrate separately.",
+    "status": "met",
+    "evidence": "tests/controllers/webserver/test_webrtc_channel_routes.py:131"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MarvinSchenkel! This looks good. The gateway no longer needs to know about live announcements, and existing clients can still use them over remote access.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker receiving a live announcement over remote access",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Moves live announcements onto the plugin-registered remote access routes from backlog#692, the migration that item left for later.",
+    "draft": null
+   }
+  },
+  "summary": "A clean refactor with only minor points; the linked backlog requirements are met or out of scope."
+ },
+ "request_id": "server-9154-issue-7907452505",
+ "seconds": 39.86648661200002,
+ "credits": 29.48076
+}
