@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "700c6a2e4b76f1dd47b4584b2e552d4f4cc0fb18",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/dsp_loudness.py",
+   "line": 101,
+   "explanation": "If a player's volume temporarily becomes unknown, `_forget` removes it from `_followed`, so subsequent volume updates are ignored even after the volume becomes available again. Keep following the player while loudness is enabled so the running stream can recover without a restart."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5944,
+   "explanation": "Rebuilding the output plan after awaiting the handover can publish a newer DSP configuration than the one the stream actually accepted. Publish the captured `plan` instead, so a concurrent save whose handover fails cannot leave playback details reporting an unapplied chain."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2373,
+   "explanation": "Reading the pipeline configuration again after the asynchronous handover can report a newer configuration while the member still plays the previously captured one. Retain and publish the output plan associated with the accepted configuration instead."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 330,
+   "explanation": "The new private methods `_preset_config` and `_prepare_loudness` have multiline docstrings with parameter lists. Condense each to a single line following the review guidelines for private methods."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2402,
+   "explanation": "The existing single-line private-method docstring was expanded into a multiline parameter list. Keep it to one line describing the optional publication of the output plan."
+  }
+ ],
+ "request_id": "server-8355-issue-7921367597",
+ "seconds": 31.406893884,
+ "credits": 50.28244
+}
