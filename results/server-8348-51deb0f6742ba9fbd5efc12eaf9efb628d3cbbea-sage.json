@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "51deb0f6742ba9fbd5efc12eaf9efb628d3cbbea",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 290,
+   "explanation": "When the impulse response's rate differs from the stream's, the music is now resampled twice with a bare `aresample=<rate>`, which uses FFmpeg's default swr resampler. Every other rate change in the pipeline goes through `get_ffmpeg_resample_filter`, which picks soxr at precision 30 when it is available. A 96 kHz stream with a 48 kHz impulse response also loses everything above 24 kHz. Use the same resampler settings as the shared helper for both stream resamplers, and say in the PR that hi-res streams lose content above the impulse response's Nyquist frequency.",
+   "principle": "Prefer reusing existing shared helpers in helpers/ over reimplementing the same thing (\"Check `helpers/` for reusable utilities before writing new ones.\")",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8348-push-51deb0f6742b",
+ "seconds": 63.223240382000014,
+ "credits": 52.60772
+}
