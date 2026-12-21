@@ -12,9 +12,39 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Line 34 repeats the `player_id_for` mock from line 31 exactly, so it has no effect.",
+    "reason": "The fixture assigns player_id_for twice with the same mock; the second line is redundant.",
     "file": "tests/controllers/players/test_dsp_group_change.py",
     "line": 34
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Snapcast builds its plan without queue_id/session_id, so its read is never recorded, but the effect is only one bounded extra restart, never more than before the PR, and the latest config still applies.",
+    "file": "music_assistant/providers/snapcast/ma_stream.py",
+    "line": 361
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A late follow-up only restarts when dsp_read_since is false, i.e. the running stream started on an older config, so the restart applies a pending save; it never starts a non-playing player.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 318
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "For a halted player the follow-up skips retries and on_player_dsp_change returns because it isn't playing; it's a harmless no-op check, not a restart.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 326
    },
    {
     "ids": [
@@ -23,7 +53,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`_dsp_change_after_restart` is private but has a multi-line docstring with a parameter list. The team guidelines ask for one line.",
+    "reason": "Private method docstring is multi-line with a parameter list, against the private-docstring guideline.",
     "file": "music_assistant/controllers/players/config_changes.py",
     "line": 308
    },
@@ -34,39 +64,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`_restart_player_after_dsp_change` is private but has a multi-line docstring with a parameter list. The team guidelines ask for one line.",
+    "reason": "Private method docstring is multi-line with a parameter list.",
     "file": "music_assistant/controllers/players/config_changes.py",
     "line": 382
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Snapcast builds its plan without `queue_id`/`session_id` (ma_stream.py:256, 361), so its read is never recorded. The only effect is one extra follow-up restart when a save lands during a restart, as happened on every save before this PR, and later saves still merge into that one follow-up through the shared task id. That is a missed improvement for one provider, not a bug.",
-    "file": "music_assistant/providers/snapcast/ma_stream.py",
-    "line": 256
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The follow-up only restarts when `dsp_read_since` shows that the playing stream did not read the newest config. In that case a restart is what applies the saved change. The wait is bounded by `DSP_RESTART_FOLLOW_UP_RETRIES` and never starts a player that is not playing.",
-    "file": "music_assistant/controllers/players/config_changes.py",
-    "line": 323
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A save on a halted queue in the first 3 s only schedules one follow-up. That follow-up sees `_halted_by_command`, does not retry, and `on_player_dsp_change` then returns because the player is not playing. Nothing restarts, so the requirement holds.",
-    "file": "music_assistant/controllers/players/config_changes.py",
-    "line": 162
    },
    {
     "ids": [
@@ -74,7 +74,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The plan builder now has the side effect of recording a session's DSP read. It works, but moving that bookkeeping out of the builder would be cleaner. That is optional.",
+    "reason": "The plan builder now records DSP reads as a side effect; it works, but the bookkeeping could live where sessions start.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 1386
    }
@@ -82,7 +82,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Run the stop-and-play DSP restart of a player without a queue in a task of its own, so a later save cannot cancel it between stop and play.",
+    "point": "A second DSP save during a slow restart of a player without a queue can cancel that restart between stop and play; run it in its own task.",
     "raised_by": [
      "issue-7801574500"
     ],
@@ -90,7 +90,7 @@
     "status": "open"
    },
    {
-    "point": "The DSP config lookup must follow a sync group to its leader, as the stream path does.",
+    "point": "The DSP config lookup must follow a sync group to its leader like the stream path.",
     "raised_by": [
      "pullreview-6409597864",
      "review-4976710725"
@@ -101,7 +101,7 @@
     "status": "addressed"
    },
    {
-    "point": "Update the players README for the new locking and the single follow-up restart.",
+    "point": "Players README must describe the new locking and the single follow-up after a DSP restart.",
     "raised_by": [
      "pullreview-6409597864"
     ],
@@ -111,7 +111,7 @@
     "status": "addressed"
    },
    {
-    "point": "Skip the queue resume when a stop or pause set `halted_by_command`.",
+    "point": "The queue resume must skip a queue whose halted_by_command is set.",
     "raised_by": [
      "pullreview-6412884400",
      "review-4979252471"
@@ -122,9 +122,8 @@
     "status": "addressed"
    },
    {
-    "point": "A duplicate scenario ID GROUP-84 in SCENARIOS.md breaks the scenario document test.",
+    "point": "Duplicate scenario ID GROUP-84 in SCENARIOS.md.",
     "raised_by": [
-     "pullreview-6437312073",
      "review-4998893086"
     ],
     "settled_by": [
@@ -133,9 +132,8 @@
     "status": "addressed"
    },
    {
-    "point": "A DSP restart can start a player without a queue again after the user stopped it.",
+    "point": "A DSP restart can start a player without a queue again after the user stops it.",
     "raised_by": [
-     "pullreview-6437312073",
      "review-4998893104"
     ],
     "settled_by": [
@@ -144,7 +142,7 @@
     "status": "addressed"
    },
    {
-    "point": "Carry the stop state from the original save through the deferred wait, so a stop during the wait on a player without a queue is not undone.",
+    "point": "Carry the stop state from the original save through the deferred wait for players without a queue.",
     "raised_by": [
      "pullreview-6438395583",
      "pullreview-6438505076"
@@ -155,13 +153,12 @@
     "status": "waived"
    },
    {
-    "point": "Record the DSP read of a live audio source under its own playback session.",
+    "point": "A live source's DSP read was never recorded because its session differs from the queue's.",
     "raised_by": [
-     "pullreview-6438395583",
      "review-4999738404"
     ],
     "settled_by": [
-     "review-5000035202"
+     "review-5000072727"
     ],
     "status": "addressed"
    }
@@ -172,13 +169,13 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The approach to deferring DSP changes during a restart looks good, and it's well tested and documented.\n\nThe live audio issue from the last review is fixed. Music Assistant now tracks which DSP settings a live source picked up in its own playback session, avoiding an unnecessary restart.\n\nWe've accepted one known limitation, documented in the players README: a player without a queue can start again if the user stops it during the wait and it still reports playing when the change takes effect.\n\nNo requested changes remain. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. The approach to handling DSP saves during a restart is well tested and documented.\n\nThe earlier fixes are in place. Sync groups now use their leader\u2019s DSP settings, and live sources correctly track which settings they picked up. A stopped or paused queue stays that way, and stopping a player without a queue after its restart is scheduled prevents that restart. The players README is up to date, and the duplicate scenario ID is fixed.\n\nNo requested changes remain. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "speaker with DSP enabled",
-   "bugfix": true,
+   "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
@@ -186,9 +183,9 @@
     "draft": null
    }
   },
-  "summary": "Nothing left to fix. Only minor findings remain, and the remaining earlier point was waived by a maintainer as a known limit. The change still needs a test on real hardware."
+  "summary": "Only minor findings hold; the earlier points are fixed or waived, and the PR is almost ready pending a test on a real device."
  },
- "request_id": "server-8351-issue-7909560318",
- "seconds": 114.314068867,
- "credits": 66.18802
+ "request_id": "server-8351-refresh-ede6f5646166-2612211156",
+ "seconds": 104.034771343,
+ "credits": 60.45558
 }
