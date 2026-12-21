@@ -6,22 +6,22 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
+     "B1",
+     "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The new stream resamplers use a bare aresample, not soxr. Other code also uses a bare aresample (the impulse response input before this PR, and the overlay input at helpers/ffmpeg.py:1072), so the helper isn't used everywhere. Also, helpers/ffmpeg.py imports helpers/dsp.py, so importing the helper back would loop. An impulse response at 48 kHz has no content above 24 kHz anyway, so convolving at its rate loses nothing that matters. This is a quality nicety, not a defect.",
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "When the IR's rate differs from the stream's, the music goes through two bare `aresample=<rate>` steps, which use FFmpeg's default swr. The format conversion uses `get_ffmpeg_resample_filter`, which picks soxr at precision 30 when it is available. Convolution users are the ones who care most about quality. dsp.py can read CACHE_ATTR_LIBSOXR_PRESENT through `get_global_cache_value` from the models package without a circular import.",
     "file": "music_assistant/helpers/dsp.py",
     "line": 290
    },
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The test change only adds the now-required keyword. With irs={} the test still stress-tests a 384 kHz convolution, which happens for an impulse response record with no sample_rate. Covering the new resample path is a nice-to-have, and the plan test and the ffmpeg level test already cover it.",
+    "reason": "The test is about how heavy a 384 kHz convolution is for the start queue. With `irs={}` it still convolves at 384 kHz, which is the heaviest case and is still reachable with an IR stored at that rate. The new path convolves at 48 kHz, which is lighter, so a stall there is unlikely. Making the IR record match the file would only be tidier.",
     "file": "tests/providers/sendspin/test_stream_start_queue.py",
     "line": 305
    }
@@ -29,7 +29,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Make `irs` a required keyword of filter_to_ffmpeg_params and add a test on the output plan.",
+    "point": "Make `irs` a required keyword so a stacked `filter_to_ffmpeg_params(...)` call can't silently lose it, and add a test on the output plan.",
     "raised_by": [
      "issue-7801576143"
     ],
@@ -43,12 +43,19 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. The fix is focused, and the tests cover the volume change across sample rates. A maintainer will take it from here.",
-  "inline": [],
+  "review": "Thanks @maximmaxim345! The fix is focused and well tested, and it keeps the volume consistent across sample rates. There's one change needed to preserve audio quality.\n\n**Requested changes**\n\n1. [PROBLEM] When the stream and impulse response have different sample rates, the music goes through two lower-quality conversions than Music Assistant normally uses (see the comment on `dsp.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/helpers/dsp.py",
+    "line": 290,
+    "body": "[PROBLEM] When the sample rates differ, both this conversion and the one after convolution on line 293 use FFmpeg's default resampler, even when the higher-quality option is available. Please match the settings in `get_ffmpeg_resample_filter` in `helpers/ffmpeg.py` for both conversions: use soxr at precision 30 when available.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker playing through a convolution DSP filter",
+   "device": "player with a DSP convolution filter",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -57,9 +64,9 @@
     "draft": null
    }
   },
-  "summary": "Convolution now runs at the impulse response's own rate. Only minor points remain on resampler quality and test coverage. Nothing blocks the PR."
+  "summary": "One problem: the two new stream resamplers use FFmpeg's default swr instead of the soxr settings that the shared helper uses. The Sendspin test point is minor, and the maintainer's request about the required `irs` keyword hasn't been confirmed by that maintainer yet."
  },
- "request_id": "server-8348-push-51deb0f6742b",
- "seconds": 50.887849087999996,
- "credits": 42.91066
+ "request_id": "server-8348-issue-7911329090",
+ "seconds": 86.002664646,
+ "credits": 45.47774
 }
