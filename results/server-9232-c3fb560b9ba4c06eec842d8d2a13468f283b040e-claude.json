@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c3fb560b9ba4c06eec842d8d2a13468f283b040e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 391,
+   "explanation": "The new public hooks `pause_for_announcement` and `resume_after_announcement` have multi-line docstrings with no `:param:` entries. The repository asks for Sphinx-style params, and the other hooks in this mixin document theirs.",
+   "fix": "Add `:param source_id:` and `:param player_id:` to both docstrings, and state what the return value of `resume_after_announcement` means."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new branch in `_handle_cmd_resume` only runs when a live-source session on the player matches the requested source. It replaces a native transport `play()` that cannot restart an ended live stream. Without native pause, the old code already called `select_source` for a source that can be started from MA, so queue resumes and player-native inputs behave as before.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 808
+  },
+  {
+   "fact": "The callers that already hold the player's lock and now reach `select_source` (`cmd_resume`, the announcement restore, sync_group `play`) don't deadlock. Player locks are re-entrant within one task, and `_handle_cmd_resume` already called `select_source` before this PR.",
+   "file": "music_assistant/controllers/players/README.md",
+   "line": 1018
+  },
+  {
+   "fact": "Other audio-source providers keep working without changes. By default `pause_for_announcement` does nothing and `resume_after_announcement` returns False, so the controller reselects the source.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 398
+  },
+  {
+   "fact": "The delayed `pause_audio_source` that the Spotify pause starts can't silence the resumed playback. It waits for the lock the announcement holds, and `resume_after_announcement` cancels it, as does the next PLAYING event.",
+   "file": "music_assistant/providers/spotify_connect/provider.py",
+   "line": 660
+  }
+ ],
+ "unread": [],
+ "summary": "The change is sound: Spotify pauses for the clip and resumes unless playback moved elsewhere, and other live sources are reselected. Callers of the changed resume path still work. The only finding is a minor docstring-style point on the two new provider hooks.",
+ "request_id": "server-9232-issue-7918115835",
+ "seconds": 259.651981373,
+ "credits": 116.2387
+}
