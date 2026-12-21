@@ -1,0 +1,71 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "85cee4cfb2f487ea3258a42e1a147f5d268b6d30",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only when resolvePlayerQueue returns undefined, which needs a leader with no active source and an inactive own queue. In that case the code falls back to selecting the first member that stays, which is what it did before this PR. Nothing breaks; at worst a speaker the server didn't pick gets selected. Its new behaviour, following the queue's current item, also needs a queue it can resolve, so a stopped leader whose queue resolves is the case that matters, and the tests cover it.",
+    "file": "src/helpers/player_group_playback.ts",
+    "line": 69
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: a move swaps the queues",
+    "status": "not-applicable",
+    "evidence": "Server work, done in music-assistant/server#9186; this PR is frontend-only."
+   },
+   {
+    "requirement": "Server: the queue of a group goes to its new leader the same way",
+    "status": "not-applicable",
+    "evidence": "Server work, outside this frontend PR."
+   },
+   {
+    "requirement": "Server: Sonos groups that are changed in the Sonos app",
+    "status": "not-applicable",
+    "evidence": "Server work, outside this frontend PR."
+   },
+   {
+    "requirement": "Frontend: the selection follows a stopped queue to its new leader",
+    "status": "met",
+    "evidence": "src/helpers/player_group_playback.ts:36; tests/helpers/player_group_playback.test.ts 'follows a stopped queue that the server hands to %s'"
+   },
+   {
+    "requirement": "A move looks the same as today (powering a leader off keeps its behaviour)",
+    "status": "met",
+    "evidence": "src/helpers/player_group_playback.ts:18 still calls canTransferGroupPlayback without includeStoppedQueue"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. It meets the frontend requirements for backlog #673 without changing what happens when you power off the group leader.\n\nNo changes needed. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the frontend part of backlog#673: the selection follows a stopped queue to the speaker that becomes the new leader. The server parts are in server#9186.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes. The one finding is only minor because in that case the code falls back to the old behaviour. The frontend requirement of backlog#673 is met."
+ },
+ "request_id": "frontend-3696-push-85cee4cfb2f4",
+ "seconds": 38.39003579299998,
+ "credits": 28.17578
+}
