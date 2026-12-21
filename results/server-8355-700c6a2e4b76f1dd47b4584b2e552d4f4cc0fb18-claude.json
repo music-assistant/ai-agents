@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "700c6a2e4b76f1dd47b4584b2e552d4f4cc0fb18",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/constants.py",
+   "line": 74,
+   "explanation": "The server now sends a new model field, `loudness_bass_db`, in the playback details. The comment above `API_SCHEMA_VERSION` says that needs a bump, but the PR leaves it at 135 because it goes up once per release window. `schema.json` doesn't list `API_SCHEMA_VERSION`, so the base branch's number can't be compared from these files.",
+   "fix": "Confirm that a bump in this release window already covers the models release with `loudness_bass_db`. If none does, raise `API_SCHEMA_VERSION` above the base branch's number."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Both production callers of `get_live_dsp_stream` pass a `partial` of `get_player_output_plan`, so the new `publish=False` call works through `get_player_output_plan`, which now takes `publish`.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3404
+  },
+  {
+   "fact": "The live-source caller also passes a `partial` of `get_player_output_plan`, so it takes `publish` too.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 478
+  },
+  {
+   "fact": "The handler signature in `add_live_dsp_handler` changed. The only production handler besides the stream's own `_hand_over` is Sendspin's `_hand_over_dsp`, which now takes `heard_late`.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1925
+  },
+  {
+   "fact": "The players controller still calls `hand_over_dsp` with only the config id, and `heard_late` defaults to False, so DSP saves behave as before.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 180
+  },
+  {
+   "fact": "`get_player_output_plan` handles the loudness filter and skips it before `filter_to_ffmpeg_params`, so no other code path turns a `LoudnessFilter` into ffmpeg params.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1540
+  },
+  {
+   "fact": "Every `_create_member_ffmpeg` call site now passes the `_PipelineConfig`.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2240
+  }
+ ],
+ "unread": [],
+ "summary": "The loudness filter, its volume following and the handover changes look correct, and every caller of the changed shared APIs was updated. One minor point: confirm that this release window's `API_SCHEMA_VERSION` bump covers the new `loudness_bass_db` field.",
+ "request_id": "server-8355-issue-7921367597",
+ "seconds": 201.67262170700002,
+ "credits": 156.47544
+}
