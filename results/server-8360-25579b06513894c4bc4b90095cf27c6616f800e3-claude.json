@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "25579b06513894c4bc4b90095cf27c6616f800e3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 245,
+   "explanation": "The signal codec is taken straight from `protocol.output_codec`, but `_serve_signal` (controller.py:561-575) can only encode FLAC, WAV, MP3 and AAC. An AirPlay player's only playable format is ALAC (airplay/player.py:335), so the URL ends in `.alac` and `get_ffmpeg_stream` hits its `Invalid/unsupported output format specified` error (helpers/ffmpeg.py:846). The player then gets no audio, every step ends as `speaker_not_heard` or failed, and AirPlay players can't be measured. Snapcast with OGG, Opus or PCM has the same gap.",
+   "fix": "Return `protocol.output_codec` only when it is in `SIGNAL_CODECS`, otherwise fall back to FLAC (or WAV). Add a test for a protocol whose codec is ALAC."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_get_dsp_config` only differs from `get_player_dsp_config` for an id in `_dsp_bypassed`, and `get_player_dsp_config` builds a fresh object on every call, so clearing `enabled` changes nothing that is stored. Only a room correction session adds to the set, keyed by its own player id. `start_session` already requires `_owner_id(player_id) == player_id`, so that id is the DSP config id the stream path looks up.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5901
+  },
+  {
+   "fact": "`player_dsp_active` callers in config_changes.py (group membership changes) see False only for a player whose signal is playing. Sessions refuse grouped players and stop a step when the player joins a group, so those callers never meet a bypassed player in a group change.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 330
+  },
+  {
+   "fact": "The new `room_correction_mono` entry is a boolean that defaults to False and is added to `PLAYER_VALUE_KEYS`. Existing player configs read it as off, so no migration is needed.",
+   "file": "music_assistant/constants.py",
+   "line": 543
+  }
+ ],
+ "unread": [],
+ "summary": "One critical problem: the test signal URL takes the player's output codec as it is, so AirPlay players (ALAC) and Snapcast players with other codecs can't be served a signal and can't be measured. Both earlier maintainer points (playback someone starts between spots, and the DSP bypass staying on) are fixed in the current code.",
+ "request_id": "server-8360-issue-7911210712",
+ "seconds": 905.0545623710001,
+ "credits": 405.09374
+}
