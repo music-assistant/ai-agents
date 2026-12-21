@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c33a7d2df93d5c9b5db35372f05bf840197af9ff",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 667,
+   "explanation": "The PR replaces the `# TODO: remove after 2.11 release` tags on five migration steps (lines 667, 683, 689, 695, 702) with \"remove once direct upgrades from 2.9 and earlier are unsupported\". Nothing in the repository defines when that happens, so these steps no longer have a removal date. They also won't be pruned with the other expired steps, which all still use `remove after 2.NN release`.",
+   "principle": "Tag each settings migration step with the release after which it can be deleted (`# TODO: remove after 2.NN release`), choosing the nearest sensible release; expired steps are pruned.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5167#discussion_r3712632224"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/mass.py",
+   "line": 450,
+   "explanation": "The startup one-off migrations at lines 438, 450 and 470 lose their release-based removal tags. They now mix \"2.9 and earlier\" and \"2.10 and earlier\" conditions, while the steps right beside them (lines 444 and 455) still say `remove after 2.13 release`. That leaves two conventions in one block, and nothing says when the new conditions are met.",
+   "principle": "Tag each settings migration step with the release after which it can be deleted (`# TODO: remove after 2.NN release`), choosing the nearest sensible release; expired steps are pruned.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5167#discussion_r3712632224"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/provider_access_migration.py",
+   "line": 14,
+   "explanation": "The module-level removal tag changes from a concrete release to an undefined condition (\"direct upgrades from 2.10 and earlier are unsupported\"). The same change is made in `retired_local_audio.py` line 16. Both modules therefore have no defined removal point, unlike the sibling migration modules such as `playback_method_migration.py` and `filesystem_consolidation.py`.",
+   "principle": "Tag each settings migration step with the release after which it can be deleted (`# TODO: remove after 2.NN release`), choosing the nearest sensible release; expired steps are pruned.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5167#discussion_r3712632224"
+  }
+ ],
+ "request_id": "server-9215-issue-7908636995",
+ "seconds": 50.076934945000005,
+ "credits": 37.3417
+}
