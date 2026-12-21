@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "10dbde959ef722d095652e0c8c5d295258403e05",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Not new: before this PR a save that failed on a lost connection was also dropped without a message. A dropped socket rejects every pending command with ConnectionLostError, and the whole app goes into its reconnect state, so the user can see the save didn't get through. Ending the Applying indicator there is correct.",
+    "file": "src/plugins/api/index.ts",
+    "line": 4472
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This can happen: if a later save fails after an earlier one succeeded, reset() clears the timer for the earlier change, which may still be playing out of the buffer. But it needs a failed save right after a successful one, which is rare, and the only cost is that the label hides a few seconds early. The DSP itself is unaffected.",
+    "file": "src/composables/useDSPApplying.ts",
+    "line": 53
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "When two saves overlap and the first fails after the second started, markFailed() clears Applying even though the latest change is still being applied.",
+    "raised_by": [
+     "issue-7911917350"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The code and tests look good, including how the \u201cApplying\u201d label behaves while DSP changes are being saved.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes requested: one finding rejected (not new behaviour) and one downgraded to minor. A maintainer still needs to accept the fix for the overlapping-save point."
+ },
+ "request_id": "frontend-3669-issue-7914061147",
+ "seconds": 38.75625107699997,
+ "credits": 29.14376
+}
