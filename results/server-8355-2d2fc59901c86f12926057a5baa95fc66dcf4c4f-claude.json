@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2d2fc59901c86f12926057a5baa95fc66dcf4c4f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1617,
+   "explanation": "Playback details now send the new model field `loudness_bass_db` to clients, but `API_SCHEMA_VERSION` stays at 134 (music_assistant/constants.py:74). The comment above that constant asks for a bump in this case. The PR says the number goes up once per release, but these files don't show whether an earlier change already bumped it for an unreleased 134.",
+   "fix": "Confirm that 134 hasn't been released yet. If it has, bump `API_SCHEMA_VERSION` to 135."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The live DSP stage now calls `get_output_plan(publish=False)`. Both production callers pass a `partial` of `get_player_output_plan`, which accepts `publish`, so they keep working.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3404
+  },
+  {
+   "fact": "The second production caller of `get_live_dsp_stream` also passes a `partial` of `get_player_output_plan`, so it accepts the new `publish` keyword.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 478
+  },
+  {
+   "fact": "`hand_over_dsp` gains a keyword-only `heard_late=False`, so the existing DSP save caller keeps the old behavior.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 180
+  },
+  {
+   "fact": "Live DSP handlers are now called with two arguments. The only handlers registered outside tests are the stage's `_hand_over` in audio.py and Sendspin's `_hand_over_dsp`, and both take `heard_late`.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1925
+  },
+  {
+   "fact": "`_create_member_ffmpeg` now takes a `_PipelineConfig`, and both of its callers in playback.py pass one.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2240
+  }
+ ],
+ "unread": [],
+ "summary": "The loudness filter, its volume-following handover and the Sendspin long-buffer exception hold up against the callers, and the tests cover them well. The one open question is whether sending `loudness_bass_db` to clients needs an `API_SCHEMA_VERSION` bump, which depends on whether 134 has been released yet.",
+ "request_id": "server-8355-issue-7906666133",
+ "seconds": 121.923023195,
+ "credits": 85.7776
+}
