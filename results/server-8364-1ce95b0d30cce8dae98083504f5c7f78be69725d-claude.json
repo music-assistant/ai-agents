@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1ce95b0d30cce8dae98083504f5c7f78be69725d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 527,
+   "explanation": "With `keep_recordings`, the live level step reads the whole capture again after the noise stops. If the microphone drops at that moment, `record` raises `CAPTURE_LOST` and the step fails. The same session without the option ends READY, as `test_live_level_of_a_session_that_keeps_nothing_records_nothing_at_its_end` shows. Turning on the debug option should not be able to fail a measurement, and an `OSError` from `_store` on a full disk would fail the step the same way.",
+   "fix": "Wrap the extra record and `_store` call in a try/except that catches `StepError` and `OSError` and logs a warning."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 724,
+   "explanation": "New private helpers such as `_store`, `_prune_unsaved`, `_forget_player_sessions` and `_prune_unsaved_folders` have multi-line docstrings with parameter lists. The team guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten them to one line and move any needed detail into inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_refuse_download` now takes a required scope. Both callers pass one, and the profile download keeps `CONFIG_PLAYERS_READ`, so its access check is unchanged.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1200
+  },
+  {
+   "fact": "`_sessions_dir` now needs `kept`. Every caller passes it, and the cache folder is still cleared at start with `kept=False`.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 169
+  },
+  {
+   "fact": "Both callers of `_forget_player_sessions` were updated to pass the new `session_ids` argument.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 763
+  },
+  {
+   "fact": "`PLAYING_SIGNAL_FILENAME` moved to constants.py. Its only other users, player_control.py and the tests, now import it from there.",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 32
+  },
+  {
+   "fact": "A session started without `keep_recordings` takes the same paths as before: its folder is still in the cache and is deleted when it ends or is saved.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 638
+  }
+ ],
+ "unread": [],
+ "summary": "Recordings are opt-in, cleaned up as described, and the zip route checks scope and session ids. Two minor points: keeping recordings can make the live level step fail, and private docstrings are longer than the guidelines allow.",
+ "request_id": "server-8364-issue-7911213354",
+ "seconds": 185.124684894,
+ "credits": 81.63072
+}
