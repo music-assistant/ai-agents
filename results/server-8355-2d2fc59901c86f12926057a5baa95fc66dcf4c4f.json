@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "2d2fc59901c86f12926057a5baa95fc66dcf4c4f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/dsp_loudness.py",
+   "line": 101,
+   "explanation": "A temporarily unknown volume calls `_forget`, removing the player from `_followed`. When its volume becomes available again, `_on_player_update` ignores it, so an already-playing stream stops following volume changes until another output plan is built."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5937,
+   "explanation": "Rebuilding the output plan after awaiting the handover can publish a newer DSP configuration than the one the stream actually accepted. Publish the captured plan instead, so a subsequent change that fails to apply cannot leave playback details reporting the wrong chain."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2373,
+   "explanation": "Reading the pipeline configuration again after the asynchronous handover can publish a newer configuration than the one just assigned to the pipeline. Publish the accepted plan rather than rereading mutable player settings."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 325,
+   "explanation": "The new `_preset_config` and `_prepare_loudness` private methods have multiline docstrings with parameter lists; use one-line summaries to match the private-method documentation convention."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2402,
+   "explanation": "The expanded `_read_pipeline_config` docstring adds a parameter list to a private method; keep it to a one-line summary."
+  }
+ ],
+ "request_id": "server-8355-issue-7906666133",
+ "seconds": 31.628422744000005,
+ "credits": 50.41228
+}
