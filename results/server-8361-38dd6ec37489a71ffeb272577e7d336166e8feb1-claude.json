@@ -1,0 +1,48 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "38dd6ec37489a71ffeb272577e7d336166e8feb1",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The Parametric EQ refactor sends peak, shelf and notch bands through `biquad_coefficients`, whose formulas match the removed inline ones. High and low pass keep `_pass_biquad_params`, so the FFmpeg biquad strings for stored DSP configs don't change.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 263
+  },
+  {
+   "fact": "`_room_correction_plays` now also returns true while a preview is set. Only a room correction session sets a preview, and only for a player that plays alone. Without a preview, the callers `player_dsp_active`, the output plan and the PCM format choice behave as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5929
+  },
+  {
+   "fact": "`get_player_output_plan` now goes through `_room_correction_filters`. For a stored profile it returns the same params and profile as the old inline code, so `room_correction_name` and the limiter rule stay the same.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5962
+  },
+  {
+   "fact": "`is_dsp_live` only adds a true result while a session holds a hold. Its callers (stage selection, the float PCM choice, the Sendspin short buffer) get the same live-DSP behavior a recent save gives. Every exit path releases the hold: save or end through `_set_state`, idle close, and preview None.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1188
+  },
+  {
+   "fact": "No DB_SCHEMA_VERSION changes and there is no migration. The new commands are for the bundled frontend, so no API_SCHEMA_VERSION bump is needed (https://github.com/music-assistant/server/pull/6816#discussion_r4235399158).",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 358
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/controllers/room_correction/test_engine.py",
+   "why": "New 419-line test file (pr.diff lines 3731-4156). I didn't read it beyond its header because of its size."
+  },
+  {
+   "file": "tests/controllers/room_correction/test_result.py",
+   "why": "New test file of about 2,200 lines (pr.diff lines 4156-6380). I didn't read it because of its size."
+  }
+ ],
+ "summary": "No problems found in the code: the shared streams and DSP changes keep existing behavior for every caller, and no schema bump is needed. I didn't read the two large new test files.",
+ "request_id": "server-8361-issue-7911211352",
+ "seconds": 292.369396586,
+ "credits": 175.30936
+}
