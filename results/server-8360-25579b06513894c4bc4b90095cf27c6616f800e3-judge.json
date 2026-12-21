@@ -1,10 +1,176 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "25579b06513894c4bc4b90095cf27c6616f800e3",
- "error": "timeout",
- "answer": null,
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "`_signal_format` returns `protocol.output_codec` unfiltered. AirPlay only offers ALAC (airplay/player.py:335), so the URL ends in `.alac`. `_serve_signal` falls back to the signal's codec ALAC, and `get_ffmpeg_stream` has no ALAC output branch and raises (helpers/ffmpeg.py:846). AirPlay players get no signal.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 245
+   },
+   {
+    "ids": [
+     "A8"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_signal_sent` checks `signal.playing` when the response finishes. A preliminary full download that began before the play command returned is then counted as the playing fetch and withdraws the URL. That goes against README line 213, which says only requests after the play command count.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 599
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Needs someone to start playback within the 3-second quiet window of the phone check. Noise in that window fails the quiet check anyway, and the music is resumed at the end.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 378
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`_playback_taken` is still recorded in that window, and `_restore_player` leaves the other playback alone. Only the recording runs on, and the analysis would flag that spot. The window is a few seconds.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 183
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only the case of restarting the same item, or playback with no media, stays undetected. Resuming the same item is close to what the session resumes anyway. The broader between-steps case was already raised by a maintainer.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 216
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Needs a volume change during noise generation, or a cancel within the round trip of one volume command. `_change_volume` still records the original user volume first.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 214
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A new session first waits for the mic and a measure command, and the old cleanup finishes within a few seconds. A race needs a restart and a measure within that time.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 614
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only when the phone check is re-run at an unchanged volume and then refused. The kept schedules were built from a passed check at that same volume.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 417
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Needs a refused analysis to arrive after measure_again and the user to then skip. The kept spot stays kept, so the user can just ask again.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 259
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The companion app uses these commands, so constants.py:66 asks for a bump eventually. But this PR targets the feature branch feat/room-correction-capture, not dev, so the bump belongs where the stack lands in dev.",
+    "file": "music_assistant/constants.py",
+    "line": 74
+   },
+   {
+    "ids": [
+     "A9",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several new private methods have multi-line docstrings with parameter lists, which the guidelines flag as minor.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 501
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Other playback between spots isn't noticed on players whose current_media stays the MA queue item, so finish/cancel restores volume and replays the old track over new music.",
+    "raised_by": [
+     "issue-7801571043"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Playback someone starts during a test signal keeps the DSP bypass until it restarts.",
+    "raised_by": [
+     "issue-7801571568"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! There are two issues with test signal playback to fix before merging, one of which prevents measurements on AirPlay altogether.\n\n**Requested changes**\n\n1. [CRITICAL] AirPlay players get no test signal because the server can't produce it in the requested format (see the comment on `player_control.py`).\n2. [PROBLEM] A preliminary download can make the test signal URL unavailable before the player requests it for playback (see the comment on `controller.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 245,
+    "body": "[CRITICAL] AirPlay only offers ALAC, but the server can only produce test signals in FLAC, WAV, MP3 or AAC. Using the player's format here means AirPlay users get no sound and can't measure their speakers. Fall back to FLAC whenever the player requests a format outside those four.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 599,
+    "body": "[PROBLEM] Some players download the signal once before requesting it again for playback. If that first download starts before the play command returns but finishes afterwards, the server counts it as playback and withdraws the URL too soon. Record whether the play command has returned when each request starts, and use that value to decide whether to withdraw the URL.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "AirPlay, Sonos or DLNA speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical bug (AirPlay players get no test signal because ALAC isn't served) and one problem with withdrawing the signal URL; both maintainer points await confirmation."
+ },
  "request_id": "server-8360-issue-7911210712",
- "seconds": 300.074492481,
- "credits": null
+ "seconds": 276.356016726,
+ "credits": 124.54186
 }
