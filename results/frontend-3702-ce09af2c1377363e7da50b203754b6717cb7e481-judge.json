@@ -1,0 +1,99 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ce09af2c1377363e7da50b203754b6717cb7e481",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The scroll margin hard-codes 56px for the toolbar height, the same number as TOOLBAR_CLEARANCE in AlphabetIndexBar.vue. It's a style point with no effect on behavior now.",
+    "file": "src/components/ItemsListing.vue",
+    "line": 2963
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "View.vue sets --listing-inset to 3.5rem, which copies the h-14 height of DetailHeroStickyBar. It's a style point with no bug today.",
+    "file": "src/layouts/default/View.vue",
+    "line": 155
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The 56px auto-scroll zone (EDGE=56) now sits under the sticky toolbar, but pointermove listens on window, so dragging over the toolbar still scrolls. Reordering still works, with only a small hit to usability.",
+    "file": "src/composables/useListDragReorder.ts",
+    "line": 170
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Below 480px height the bar's height is under 300px, so tooShort makes it invisible and no letter jump can start. Even if the jump state clears, the letter falls back to the top row, which is the row jumped to.",
+    "file": "src/components/AlphabetIndexBar.vue",
+    "line": 197
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keyboard reordering can leave the focused drag handle or the temporary scroll slot hidden behind the sticky toolbar.",
+    "raised_by": [
+     "review-5003065822"
+    ],
+    "settled_by": [
+     "review-5003683410",
+     "review-5003730792"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a test where the letter bar starts below the top of the scrolling area.",
+    "raised_by": [
+     "review-5003065833"
+    ],
+    "settled_by": [
+     "review-5003683489",
+     "review-5003731154"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @pierosavi! This looks good. Both points from the last review are fixed: the drag handle and temporary slot now stay visible below the toolbar when reordering tracks with the keyboard, and a new test checks that the right letter stays highlighted when the letter bar starts below the toolbar.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The sticky listing toolbars look sound; the two earlier points are fixed, and what's left is minor or rejected."
+ },
+ "request_id": "frontend-3702-push-ce09af2c1377",
+ "seconds": 94.433708282,
+ "credits": 42.56758
+}
