@@ -1,4 +1,4 @@
-**Everything in this folder is published publicly at https://music-assistant.github.io/pr-triage/ about a minute after it reaches `main`.** Nothing else in this repository is.
+**Everything in this folder is published publicly at https://music-assistant.github.io/pr-triage/ about a minute after it reaches `main`.** Treat the rest of this repository, its pull requests included, as public too.
 
 # Shared maintainer memory
 
@@ -11,7 +11,7 @@ Bot-MArley, the OHF Sage second opinion and maintainers' own agents read it. Age
 
 ## Who can change it
 
-People with the Maintain or Admin role on this repository, and org admins. A push ruleset ("Protect shared memory") rejects anyone else, Bot-MArley included.
+The maintainers. A change needs the approval of a code owner (`.github/CODEOWNERS`), which Bot-MArley isn't.
 
 Changes go through a PR titled `Memory: <summary>`. A maintainer merges it. An agent never does. If you close one without merging it, delete its branch, so nobody merges it later by mistake.
 
@@ -27,4 +27,4 @@ To write one by hand, add `memory/<name>.md`. The format is in `skill/SKILL.md` 
 
 Secrets, unpatched security details, personal information, a person's name, or details of anyone's own setup such as hostnames and addresses.
 
-For an `attested` rule, say who said it, where and when in the PR description. That stays with the team.
+For an `attested` rule, say in the PR description that a maintainer said it, and when. The description is public, so name them only if they agree, and don't quote a private conversation.

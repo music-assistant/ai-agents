@@ -64,15 +64,15 @@ Then:
    Already there and still right: no offer. If what you have contradicts or refines an existing entry, offer to change or remove that entry instead, and show the difference.
 3. Draft the entry in the format below. Take out anything from the person's own setup: hostnames, addresses, account names, names they gave their devices. Never include secrets, unpatched security details or personal information. Never name a person.
 4. Offer once, showing the draft.
-   - A rule: "That sounds like something the other agents should know. It isn't in the shared memory yet. Should I open a PR to add it? It will be public once merged, without your name on it."
-   - A note: "I'd like to save this to the shared memory, so the next agent in this code knows how it works. Should I open a PR? It will be public once merged, without your name on it."
+   - A rule: "That sounds like something the other agents should know. It isn't in the shared memory yet. Should I open a PR to add it? The PR and the entry are public. The entry won't have your name on it."
+   - A note: "I'd like to save this to the shared memory, so the next agent in this code knows how it works. Should I open a PR? The PR and the entry are public. The entry won't have your name on it."
 5. On a no, drop it. Do not offer that point again in this session.
 
 ## Opening the PR
 
 Only after a yes. Use `gh api` only, so it works from any folder. Paths have no leading slash.
 
-Write the entry and the PR description into a new temporary folder, never into the folder you are working in: the description can say who said something, and a working folder is often a public repository. Use LF line endings. Delete the temporary folder when you are done.
+Write the entry and the PR description into a new temporary folder, never into the folder you are working in: they aren't part of that work and could end up in its next commit. Use LF line endings. Delete the temporary folder when you are done.
 
 ```bash
 R=repos/music-assistant/pr-triage
@@ -90,7 +90,7 @@ rm -rf "$T"
 - The branch name carries the time, so it never collides with a branch an earlier PR left behind. Never delete, move or reuse a branch that already exists.
 - If a command fails, stop and tell the person what failed. Do not work around it.
 - One entry file per PR. To change an entry that already exists, get its current sha with `gh api "$R/contents/memory/$NAME.md" --jq .sha` and add `-f sha=<that sha>` to the PUT. To remove one, replace the PUT with `gh api -X DELETE "$R/contents/memory/$NAME.md" -f branch="$BRANCH" -f message="Memory: remove <name>" -f sha=<that sha>`.
-- The PR description is seen by the team only. For an `attested` rule it says who said it, where and when. For a `learned` note it says how you established it: what you ran and what confirmed it.
+- The PR description is public. For an `attested` rule it says that a maintainer said it, and when. Name them only if they agree, and never quote a private conversation. For a `learned` note it says how you established it: what you ran and what confirmed it.
 - No AI attribution in the commit message, the PR title or the PR description.
 - Give the person the PR link and stop. Never merge it. A maintainer does.
 

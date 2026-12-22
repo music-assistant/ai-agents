@@ -24,7 +24,7 @@ You are running as the GitHub user **Bot-MArley**, an automation account for the
   - author association: `gh api repos/music-assistant/{repo}/pulls/{N} --jq .author_association`.
 
 ## State
-All state lives in the private repo `music-assistant/pr-triage`. Read it from `main` at the start of the run. Your pushes go to this session's branch, so at the end, merge that branch into `main` through a PR, using REST:
+All state lives in the repo `music-assistant/pr-triage`. Read it from `main` at the start of the run. Your pushes go to this session's branch, so at the end, merge that branch into `main` through a PR, using REST:
 1. `gh api -X POST repos/music-assistant/pr-triage/pulls -f head={branch} -f base=main -f title="Triage run {date}"`
 2. `gh api -X PUT repos/music-assistant/pr-triage/pulls/{N}/merge -f merge_method=squash`
 
