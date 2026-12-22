@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "01cd559f0f0c4b07dc473ff2b641c5ffe972dba5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 755,
+   "explanation": "On a forced refresh, the old word document is restored whenever the refresh finds no word timings, even if it found different plain or LRC lyrics. Users who refresh to correct wrong lyrics will still see the stale word-synced text and timings. Keep the old document only when the refreshed line lyrics are unchanged; otherwise clear it.",
+   "principle": "Review correctness and bugs: a change must not leave broken functionality (CRITICAL/PROBLEM severity for bugs).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 127,
+   "explanation": "In an enhanced LRC file that mixes word-timed and line-only lines, `parse_enhanced_lrc` drops every line without word tags. Clients that prefer `word_lyrics` would then show the lyrics with those lines missing. Keep timestamped lines with `words=None`, and return None only when the file has no word timings at all.",
+   "principle": "Review correctness and bugs: a change must not leave broken functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/__init__.py",
+   "line": 86,
+   "explanation": "The skip check now looks only at `word_lyrics`, so every track that already has line-synced lyrics from another source now sends an LRCLIB request (1 per 30s). Previously these tracks were skipped. This adds load on a free service for every synced track, mainly to look for word timings, and the 'Synchronized lyrics already exist' log message is now inaccurate.",
+   "principle": "Load on music services is critical: don't add avoidable requests to external services; respect the usage policy.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 482,
+   "explanation": "`metadata/get_track_lyrics` now returns three items instead of two, and this PR is the first to send `MediaItemMetadata.word_lyrics` to clients. `API_SCHEMA_VERSION` is unchanged, so non-bundled clients (the HA integration, companion apps) have no version to gate on, and any client that unpacks two values breaks.",
+   "principle": "MUST bump API_SCHEMA_VERSION for a changed command result or a new shared-model field the server now sends to clients; the bump belongs to the PR that first puts the field on the wire.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 7,
+   "explanation": "The built-in lrclib provider now imports `yaml`, but its manifest still lists no requirements. PyYAML is only declared by the sonic_analysis provider, so lrclib works only because another provider pulls it in.",
+   "principle": "MUST pin exact versions for provider-specific dependencies and declare them in the provider's own manifest.",
+   "citation_url": "https://github.com/music-assistant/support/issues/2054#issuecomment-2016621794"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1488,
+   "explanation": "Adding `PlayerFeature.ACCURATE_TIME` to Sendspin players changes player behaviour and has nothing to do with word-level lyrics. The PR description doesn't mention it. Move it to its own PR.",
+   "principle": "MUST keep pull requests small and single-purpose; move unrelated changes into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "server-9263-issue-7951877639",
+ "seconds": 324.630817299,
+ "credits": 138.45172
+}
