@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "32a7ebe2d1b5c323ae3ee84238091d8727608e40",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new live-source branch in _handle_cmd_resume has two callers. The announcement restore returns earlier through _restore_live_source when it captured a session, and cmd_resume now reselects the source, which opens a fresh stream instead of resuming the closed one.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 780
+  },
+  {
+   "fact": "Removing Accept-Ranges from DEFAULT_STREAM_HEADERS is safe because no server code reads that header from its own responses. The file route still sets Accept-Ranges: bytes itself.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2196
+  },
+  {
+   "fact": "Only inputs that start with a URL scheme lose the file, pipe and fd protocols. The one pipe: input, in the smart fades mixer, builds its own ffmpeg args without the read args, and the concat demuxer opens a local temp file path.",
+   "file": "music_assistant/controllers/streams/smart_fades/fades.py",
+   "line": 266
+  },
+  {
+   "fact": "The narrower radio check in parse_item only affects plain URLs of unknown type. get_radio passes force_radio=True, so radio stations already stored stay radio stations.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 268
+  },
+  {
+   "fact": "The new pause_for_announcement and resume_after_announcement hooks do nothing by default and return False. Providers that don't override them keep the old behavior, where the controller reselects the source.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 391
+  },
+  {
+   "fact": "Plex _run_async now raises ProviderUnavailableError. The callers that caught RequestException were updated to catch it, get_similar_tracks already catches MusicAssistantError, and during setup the raw ConnectionError still reaches the SetupFailedError handler because available is False then.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1092
+  },
+  {
+   "fact": "Both DB_SCHEMA_VERSION constants are unchanged from base and no migration step is added, so no schema bump is needed.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found: the 24 cherry-picked fixes read as consistent with stable's code, and every shared-code change has callers that still work. No schema bump is needed, and on-hardware confirmation of the AmpliPi source reclaim is still pending, as noted in the earlier reviews.",
+ "request_id": "server-9169-push-32a7ebe2d1b5",
+ "seconds": 607.1626734079999,
+ "credits": 400.57886
+}
