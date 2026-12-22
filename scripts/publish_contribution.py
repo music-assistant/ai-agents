@@ -13,13 +13,16 @@ import review_checks as checks  # noqa: E402
 
 TRIAGE = "music-assistant/ai-agents"
 LEDGER = "contribution-checks.json"
-WAITS = "Bot-MArley reviews this PR once this check passes, or when a maintainer asks for it."
-AGAIN = "Edit the PR description to add it. The check looks again within the hour, or right after your next push."
 REQUESTS = "https://github.com/orgs/music-assistant/discussions/categories/feature-requests-and-ideas"
 ISSUES = "https://github.com/music-assistant/support/issues"
-BOARD = "https://github.com/orgs/music-assistant/projects/2"
-INTRO = ("Thanks for your contribution! Every change has to be reviewed and then supported for years, so for a first contribution "
-         "we ask to see that people need it.")
+BOARD = "https://github.com/music-assistant/backlog/issues"
+WHY = ("Thanks for your contribution! We support every change for years after it is merged, so before we review a first contribution "
+       "we ask to see that people need it.")
+ISSUE = (f"**Find the issue this fixes** in our [issue tracker]({ISSUES}). None there? Open one that describes the bug.",
+         "https://github.com/music-assistant/support/issues/123")
+REQUEST = (f"**Find the feature request this is for** in our [feature requests]({REQUESTS}), or its item in our [backlog]({BOARD}). "
+           "None there? Start a feature request, so others can vote for it.", "https://github.com/orgs/music-assistant/discussions/123")
+TYPE = "**Tick exactly one box** under \"Types of changes\" in the PR description."
 
 
 def result(record):
@@ -28,29 +31,51 @@ def result(record):
     if status == "known":
         return None
     if status == "accepted":
-        return "success", "Accepted for review", "This PR has been taken on for review."
+        return "success", "Accepted for review", "This PR has been taken on for review. You don't need to do anything for this check."
     if status == "passed":
-        return "success", "Contribution check passed", "This PR shows why it's needed. Review and approval are separate."
+        return ("success", "Nothing to do: this PR shows why it's needed",
+                "You don't need to do anything for this check. The review follows separately, as a comment on this PR.")
     if status == "decide":
-        return ("neutral", "Maintainer decision needed",
-                f"A maintainer decides whether to take this change on, as its request doesn't have more than {contribution.MIN_VOTES} "
-                f"votes yet or it links only an issue. No action needed.\n\n{WAITS}{reviews(record)}")
+        return "neutral", "Nothing to do now: a maintainer decides if we take this on", undecided(record)
     if kind is None:
-        what, title = ("Tick exactly one box under \"Types of changes\", and link the issue, project board item or feature request "
-                       "this PR is for."), "Type of change and link needed"
-    elif kind == "bugfix":
-        what, title = f"Link the [issue]({ISSUES}) this fixes. If there is none yet, please open one first.", "Issue link needed"
+        title, example = "Action needed: tick one type of change and add a link", ISSUE[1]
+        steps = [TYPE, f"**Find what this PR is for.**\n   - Bug fix: {ISSUE[0]}\n   - New feature, enhancement or refactor: {REQUEST[0]}\n"
+                       "   - Documentation, maintenance, CI or dependencies: no link needed, you're done."]
     else:
-        what, title = (f"Link the [project board item]({BOARD}) or the [feature request]({REQUESTS}) this is for. If there is none yet, "
-                       "please start a feature request first, so others can say whether they need it too."), "Feature request link needed"
-    return "failure", title, f"{INTRO}\n\n- {what}\n\n{AGAIN}\n\n{WAITS}{reviews(record)}"
+        what, title = (ISSUE, "Action needed: link the issue this fixes") if kind == "bugfix" else (
+            REQUEST, "Action needed: link the feature request this is for")
+        steps, example = [what[0]], what[1]
+    steps.append(f"**Edit the PR description** (the first post on this PR) and paste the full link under \"Related issue\", like this:\n"
+                 f"   `{example}`\n   A link in a comment or commit message doesn't count.")
+    steps.append("**That's it.** This check looks again within the hour, so you don't need to push or open a new PR. "
+                 "A draft is reviewed once you mark it as ready.")
+    numbered = "\n".join(f"{i}. {step}" for i, step in enumerate(steps, 1))
+    then = {"bugfix": "Once the issue is linked, this check passes and the review starts by itself.",
+            None: "Once both are there, the review starts by itself, or a maintainer decides first if we take the change on."}.get(
+        kind, f"With a backlog item, or a request with more than {contribution.MIN_VOTES} votes, this check passes and the review starts by "
+              "itself. With fewer votes, a maintainer decides if we take the change on.")
+    return "failure", title, (f"{WHY}\n\n### What to do\n\n{numbered}\n\n### What happens next\n\n{then}\n\nUntil then this PR stays open, "
+                              f"but isn't reviewed.{reviews(record)}{HELP}")
+
+
+HELP = "\n\nNot sure what to link? Ask in a comment on this PR, or in the developers section of our [Discord](https://discord.gg/kaVm8hGpne)."
+
+
+def undecided(record):
+    votes = record.get("votes")
+    why = (f"This PR links a feature request with {votes} vote{'' if votes == 1 else 's'}. With more than {contribution.MIN_VOTES} this check "
+           "passes by itself; below that, a maintainer decides." if votes is not None else
+           "This PR links an issue but isn't marked as a bug fix, so a maintainer decides.")
+    return (f"Thanks for your contribution, and for linking what it's for!\n\n### What to do\n\nNothing for now. {why}\n\n### What happens next\n\n"
+            "A maintainer looks at whether we can take this change on. If so, the review starts and this check passes. Until then this PR "
+            f"stays open, but isn't reviewed.{reviews(record)}{HELP}")
 
 
 def reviews(record):
     if record["kind"] == "bugfix" or record["reviews"] >= contribution.MIN_REVIEWS:
         return ""
-    return (f"\n\nWe also ask new contributors to review at least {contribution.MIN_REVIEWS} other PRs in this repository. "
-            f"Reviewed so far: {record['reviews']}. This doesn't fail the check.")
+    return (f"\n\n### While you wait\n\nWe ask new contributors to review at least {contribution.MIN_REVIEWS} other PRs in this repository. "
+            f"You have reviewed {record['reviews']} so far. That helps everyone's PR along, but this check passes without it.")
 
 
 def publish(key, record, outcome, saved, token):

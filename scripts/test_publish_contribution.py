@@ -79,11 +79,18 @@ def test_nothing_for_someone_known_another_repo_or_while_not_live(hub, monkeypat
 
 def test_what_the_check_asks_for():
     ask = {kind: pub.result(record(kind=kind)) for kind in ("bugfix", "new-feature", None)}
-    assert [ask[kind][1] for kind in ask] == ["Issue link needed", "Feature request link needed", "Type of change and link needed"]
-    assert "review at least 2" not in ask["bugfix"][2] and "Reviewed so far: 0" in ask["new-feature"][2]
-    assert "Reviewed so far" not in pub.result(record(reviews=2))[2]
-    assert "50 votes" in pub.result(record("decide"))[2]
-    assert pub.result(record("accepted"))[0] == "success"
+    for conclusion, title, text in ask.values():
+        assert conclusion == "failure" and title.startswith("Action needed: ") and "### What to do\n\n1. " in text and "### What happens next" in text
+    assert "support/issues/123" in ask["bugfix"][2] and "more than 50" not in ask["bugfix"][2] and "While you wait" not in ask["bugfix"][2]
+    assert "discussions/123" in ask["new-feature"][2] and "You have reviewed 0 so far" in ask["new-feature"][2]
+    assert "Tick exactly one box" in ask[None][2] and "\n4. " in ask[None][2]
+    assert "While you wait" not in pub.result(record(reviews=2))[2]
+
+
+@pytest.mark.parametrize("votes, says", [(1, "with 1 vote."), (14, "with 14 votes."), (0, "with 0 votes."), (None, "isn't marked as a bug fix")])
+def test_a_waiting_author_hears_why_and_that_theres_nothing_to_do(votes, says):
+    conclusion, title, text = pub.result({**record("decide"), "votes": votes})
+    assert conclusion == "neutral" and title.startswith("Nothing to do now") and says in text and "Nothing for now." in text
 
 
 def test_the_bots_own_checks_never_count_as_ci():
