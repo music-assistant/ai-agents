@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3d746b0d7ce23eedc68a18d62baf8a77641ec171",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The tracker's play state for a queue now also needs the queue to play. A queue whose state is unknown still follows the player, so a server that sends no queue state, or a state the client doesn't map such as buffering, keeps the old behavior.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/QueueInfo.kt",
+   "line": 60
+  },
+  {
+   "fact": "The queue state comes straight from the server queue's `state`. Every setAnchor path and the setPlaying collector now use the same rule, so the anchors and the system media rate can't disagree.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/factory/QueueFactory.kt",
+   "line": 40
+  },
+  {
+   "fact": "An external source without a loaded queue keeps following `player.isPlaying` through the `?:` fallback, so the positions of external sources are unchanged.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/PlayerData.kt",
+   "line": 30
+  },
+  {
+   "fact": "The transport's `isPlaying` still reads the player, so the system controls show playing during an announcement. Only the rate drops to 0, which is the intended change.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/NowPlayingChannels.kt",
+   "line": 197
+  }
+ ],
+ "unread": [],
+ "summary": "The position now moves only while both the player and its queue play. Every place that writes the tracker uses the same rule, an unknown queue state falls back to the old behavior, and the new test covers paused, playing and unknown. No issues found.",
+ "request_id": "mobile-app-1641-push-3d746b0d7ce2",
+ "seconds": 102.637848222,
+ "credits": 56.2997
+}
