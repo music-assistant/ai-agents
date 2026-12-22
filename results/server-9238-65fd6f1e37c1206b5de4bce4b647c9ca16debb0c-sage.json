@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "65fd6f1e37c1206b5de4bce4b647c9ca16debb0c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/conftest.py",
+   "line": 88,
+   "explanation": "The autouse fixture is function-scoped, so pytest sets up the class- and module-scoped `music_mass_class` and `music_mass_module` fixtures (lines 159\u2013174) before it. `_minimal_mass_context` builds `ProviderProxyController` there, and its `__init__` already reads the hosted address. Those shared instances end up with the proxy active and middleware pointing at proxy.music-assistant.io, which breaks the PR's claim that the tests never reach the hosted proxy.",
+   "principle": "Fix the problem at its root and in the place that owns it. Turn the hosted proxy off for every fixture scope, for example at session scope or in `_minimal_mass_context`, not only for function-scoped instances.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/provider_proxy/test_switch.py",
+   "line": 70,
+   "explanation": "This test only checks the format of a constant, and its early return for an empty value adds a branch for a case that no longer ships. Documenting the 'bare origin' requirement in `constants.py` would be simpler.",
+   "principle": "Prefer the simplest solution that works. Keep code simple and easy to maintain.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-9238-issue-7925644344",
+ "seconds": 65.07437106299999,
+ "credits": 42.15428
+}
