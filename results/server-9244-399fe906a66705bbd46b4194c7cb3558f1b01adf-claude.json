@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "399fe906a66705bbd46b4194c7cb3558f1b01adf",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 467,
+   "explanation": "When no music folder is set, artist sync now calls get_indexes() where it used to call get_artists(), so every existing user is moved to the folder-browsing API. On servers other than Navidrome that API can return directory IDs instead of ID3 artist IDs, which breaks artist mappings. This is the opposite of what the maintainer asked for.",
+   "fix": "Call self.conn.get_artists() when no folder is set, and get_artists(music_folder_id=...) when one is. Drop the get_indexes() branch."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/opensubsonic/strings.json",
+   "line": 27,
+   "explanation": "This adds a user-facing option, but there is no linked PR against music-assistant.io, which the maintainer asked for. Users also have no way in the app to find out which folder ID to enter.",
+   "fix": "Open the documentation PR and say there how to find a server's music folder IDs."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Outside the opensubsonic provider and its tests, the only change is two new keys in en.json, so no shared code or other provider changes behavior.",
+   "file": "music_assistant/translations/en.json",
+   "line": 2212
+  }
+ ],
+ "unread": [],
+ "summary": "Folder scoping is passed through correctly. But artist sync without a folder now uses get_indexes() instead of get_artists(), which changes behavior for every existing user and goes against the maintainer's request. The new test at tests/providers/opensubsonic/test_provider.py:565 locks that change in.",
+ "request_id": "server-9244-issue-7939203305",
+ "seconds": 47.09830465699997,
+ "credits": 33.05
+}
