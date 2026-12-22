@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "537896713c31d3bce65924432887a06eaf2370f6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 32,
+   "explanation": "`hasWordTimings` checks only whether words exist, although their start times are optional. A document containing untimed words enables word mode, overriding usable LRC lyrics even though none of its words can be highlighted."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 60,
+   "explanation": "The builder discards an entire line when its first word lacks a start time, even if subsequent words are timed. This contradicts `hasWordLineTimings`, which accepts any timed word, and can leave the viewer empty instead of displaying the fallback lyrics."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 34,
+   "explanation": "When a registered clock returns undefined, the viewer continues highlighting individual words using the queue clock. Sendspin registers before connecting, so this can happen during startup or reconnection; word highlighting should fall back to line rendering until a precise position is available."
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 534,
+   "explanation": "The internal clock initializes before this non-immediate watcher is installed. Opening lyrics halfway through a paused track therefore leaves the sheet positioned below the viewport until playback resumes, because no animation frame changes the position."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 69,
+   "explanation": "Dropping the words before calculating instrumental breaks loses the last word's end time when the line has no explicit end. Players without a precise clock consequently miss real instrumental breaks that the same document displays in word mode."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 530,
+   "explanation": "Word mode removes the transition lead from line activation, but `noteProgressState` still subtracts that lead from the break duration. With the default highlight setting, the countdown finishes half a second before the next lyric actually activates."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/components/LyricsViewer.clock.test.ts",
+   "line": 6,
+   "explanation": "The new test hand-rolls player and queue interfaces and mock objects instead of using the repository's typed player and playerQueue fixture factories, contrary to the frontend testing standards."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is an unused alias of `accurateTime`; both production callers consume only `accurateTime`, and the viewer passes its own `wordMode` to the elapsed-time composable. Remove the redundant return value and its misleading comment."
+  }
+ ],
+ "request_id": "frontend-3677-issue-7965111461",
+ "seconds": 44.78230322800002,
+ "credits": 188.71388
+}
