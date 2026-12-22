@@ -2008,7 +2008,7 @@ def test_a_write_that_fails_isnt_tried_again(gh, method, code):
     gh.refused[method] = code
     with pytest.raises(RuntimeError):
         act(gh)
-    assert sum(call.startswith(method) for call in gh.calls) <= (1 if method.startswith("POST") or code != 422 else 5)
+    assert sum(call.startswith(method) for call in gh.calls) <= (1 if method.startswith("POST") or code != 422 else responses.TRIES)
     assert not gh.posted
 
 

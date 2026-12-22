@@ -121,7 +121,6 @@ def gh(monkeypatch):
     monkeypatch.setattr(pr, "notify", gh.take)
     monkeypatch.setattr(pr, "clock", lambda: gh.now)
     monkeypatch.setattr(responses.time, "sleep", lambda seconds: None)
-    monkeypatch.setattr(review_results.time, "sleep", lambda seconds: None)
     return gh
 
 

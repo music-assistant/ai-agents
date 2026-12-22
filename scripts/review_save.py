@@ -26,6 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 import respond_gather as rg  # noqa: E402
+import responses  # noqa: E402
 import review_judge  # noqa: E402
 from poll_replies import ORG, api  # noqa: E402
 from review_answer import judge_errors, without_bad_placement, without_bad_triage  # noqa: E402
@@ -35,7 +36,6 @@ from review_gather import ACTIONS  # noqa: E402
 from sandbox_run import roles_of  # noqa: E402
 
 BRANCH = "gpt-results"
-TRIES = 5
 MAX_FILE = 1_000_000  # bytes; the review job copies nothing larger
 FILES = ("gathered.json", "letters.json", "claude.json", "grok.json", "sage.json", "judge.json", "writer.json")
 TIMES = ("STARTED", "FOLDERS", "REMOVED", "LEGS_DONE", "JUDGE_START", "JUDGE_DONE")
@@ -166,9 +166,9 @@ def files_of(folder):
 
 
 def save(triage, path, value, token):
-    """PUT the file on gpt-results, replacing one that is there; after a conflict read again, five tries in all."""
+    """PUT the file on gpt-results, replacing one that is there; after a conflict read again, responses.TRIES tries in all."""
     content = base64.b64encode(json.dumps(value, indent=1, allow_nan=False).encode()).decode()
-    for attempt in range(1, TRIES + 1):
+    for attempt in range(1, responses.TRIES + 1):
         there = api("GET", f"repos/{triage}/contents/{path}?ref={BRANCH}", token)
         body = {"message": f"Shadow review {path.removeprefix('shadow/').removesuffix('.json')}", "branch": BRANCH, "content": content,
                 **({"sha": there["sha"]} if there else {})}
@@ -177,9 +177,9 @@ def save(triage, path, value, token):
                 raise RuntimeError(f"saving {path}: GitHub answered 404")
             return
         except RuntimeError as err:
-            if getattr(err.__cause__, "code", None) not in (409, 422) or attempt == TRIES:
+            if getattr(err.__cause__, "code", None) not in (409, 422) or attempt == responses.TRIES:
                 raise
-            time.sleep(attempt * 2)
+            responses.wait()
 
 
 def main():

@@ -7,17 +7,16 @@ results/{repo}-{pr}-{head}{suffix}.json, one file per part. Grok's and Sage's ke
 import base64
 import json
 import sys
-import time
 from pathlib import Path
 
 # With -I a script doesn't find the modules beside it
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
+import responses  # noqa: E402
 from poll_replies import api  # noqa: E402
 from review_answer import claude_errors, leg_errors  # noqa: E402
 
 BRANCH = "gpt-results"
-TRIES = 5
 LEGS_SUFFIX = {"grok": "", "sage": "-sage", "claude": "-claude", "judge": "-judge", "writer": "-writer", "posted": "-posted"}
 CLAUDE_KEYS = ("findings", "earlier", "blast_radius", "unread", "summary")
 
@@ -67,9 +66,9 @@ def read(triage, path, token):
 
 
 def save(triage, path, value, token, *, once=False):
-    """PUT the file on gpt-results; after a conflict read again, five tries in all. With once, an existing file is left as it is: False."""
+    """PUT the file on gpt-results; after a conflict read again, responses.TRIES tries in all. With once, an existing file is left as it is: False."""
     content = base64.b64encode(json.dumps(value, indent=1, allow_nan=False).encode()).decode()
-    for attempt in range(1, TRIES + 1):
+    for attempt in range(1, responses.TRIES + 1):
         there = api("GET", f"repos/{triage}/contents/{path}?ref={BRANCH}", token)
         if there and once:
             return False
@@ -80,6 +79,6 @@ def save(triage, path, value, token, *, once=False):
                 raise RuntimeError(f"saving {path}: GitHub answered 404")
             return True
         except RuntimeError as err:
-            if getattr(err.__cause__, "code", None) not in (409, 422) or attempt == TRIES:
+            if getattr(err.__cause__, "code", None) not in (409, 422) or attempt == responses.TRIES:
                 raise
-            time.sleep(attempt * 2)
+            responses.wait()
