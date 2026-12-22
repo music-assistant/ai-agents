@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1a9c4cd3a249386f58fce58fe7b6c7e53f2333b2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/providers/snapcast/test_ma_stream.py",
+   "line": 719,
+   "explanation": "This renamed test sets `_restart_requested` by hand without ending the run, a state the code can no longer reach: `start_stream` now always calls `_end_stopping_run` with it, and `_restart_if_running` sets `_stop_without_drain`. It therefore keeps asserting the old draining behavior for a case that can't occur.",
+   "fix": "Remove it; the two new tests for a start during a stop and for a plain stop cover the real paths."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "An explicit player stop only requests the stream to stop when no Snapcast group is still assigned to it, so ending that run at once on a new start does not cut off another listener.",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 316
+  },
+  {
+   "fact": "The only caller that starts a stream with allow_restart=True is play_media, so only a new play command can end a stopping run early. Announcements call start_stream without it and keep their behavior.",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 417
+  },
+  {
+   "fact": "The early end only sends SIGKILL to a process that has not exited and ignores one that is already gone. The FFMpeg close or kill in the streamer task still does the cleanup and reaping.",
+   "file": "music_assistant/providers/snapcast/ma_stream.py",
+   "line": 547
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: ending the stopping run early is limited to a new play command and leaves process cleanup intact. One minor point about a test that covers a state the code can no longer reach.",
+ "request_id": "server-9278-issue-7967323451",
+ "seconds": 48.654029871000006,
+ "credits": 53.58132
+}
