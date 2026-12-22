@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "eed34c758a210e04d05b19d3b4a5bcc311d4ebd3",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The guest menu builds each label as `settings.theme.options.<value>` from THEME_PREFERENCES, and en.json now has `settings.theme.options.black`, so the new option gets a label there.",
+   "file": "src/layouts/GuestLayout.vue",
+   "line": 63
+  },
+  {
+   "fact": "The label map on the Profile card is typed as Record<ThemePreference, string> and now has a `black` key, so the type check enforces a label for every value.",
+   "file": "src/components/profile/ThemeLanguageCard.vue",
+   "line": 107
+  },
+  {
+   "fact": "`applyResolvedTheme` defaults `black` to false. The Auto system-scheme listener calls it without that argument, so Auto still switches between Light and Dark only and removes the `black` class.",
+   "file": "src/composables/useThemePreference.ts",
+   "line": 98
+  },
+  {
+   "fact": "`currentTheme`, and therefore the shared `isDark`, stays light or dark and resolves to dark for Black. Every `isDark` consumer (MediaItemThumb, ListviewItem, PanelviewItem, Player, PlayerFullscreen, MoveOrJoinOffer, GuestLayout, useProviderIcon, useVisualizerPalette) keeps working unchanged.",
+   "file": "src/composables/useThemePreference.ts",
+   "line": 87
+  },
+  {
+   "fact": "No code in src checks the Vuetify theme name or the `v-theme--dark` class. The only lookup by theme name is the status bar colour, and the new `black` theme in vuetify.ts covers it.",
+   "file": "src/composables/useThemePreference.ts",
+   "line": 90
+  },
+  {
+   "fact": "The `dark` class stays on <html> for Black, so the `useColorMode` instances in the dashboard views and DSPParametricEQ's `classList.contains('dark')` still see dark.",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 529
+  }
+ ],
+ "unread": [],
+ "summary": "This adds a Black (OLED) theme that counts as dark everywhere and makes the background and sidebar pure black on both the Tailwind and Vuetify sides. The earlier points (guest reload losing the dark class, the toolbar border) are fixed, and after the merge with main the change is still clean, with no new problems.",
+ "request_id": "frontend-3180-push-eed34c758a21",
+ "seconds": 43.57909618299999,
+ "credits": 32.3638
+}
