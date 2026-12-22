@@ -8,11 +8,11 @@
     "ids": [
      "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The lookup does check only the immediate predecessor, so a jump over an unplayed track can pick up the album's measured value. It needs the album to cross 90% measured coverage during this play and a jump past a track that never started. The README documents that an item skipped before it started does not count, and the maintainer already declined applying the run-wide check before this lookup because an album on repeat would then keep its first estimate.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on this PR: the point that the album lookup can still return a measured value when tracks play out of order, with the same fix (check the run's gain before the lookup), was waived by the maintainer because an album on repeat would then stay on its first estimate forever. The code since then only changed how a new target loudness is handled. That an item skipped before it started does not hold the album's value back is also existing, documented and tested behaviour.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 4087
+    "line": 4093
    },
    {
     "ids": [
@@ -20,17 +20,17 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The fixed gain is a value the user sets, not an estimate, and the PR documents it as the last fallback. It defaults to -6 dB, so a boost happens only when the user chose a positive value, and a positive gain is followed by a limiter unless the player's DSP owns the limiting.",
+    "reason": "The clamp is for gains guessed from related audio. The fixed gain is a value the user sets, -6 dB by default, so it only turns an album up when someone chose a positive value. The description names it as the last fallback, and a positive gain still gets the limiter unless the player's DSP handles limiting.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 4241
+    "line": 4242
    },
    {
     "ids": [
      "B3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Reused stream details do keep the album's start gain on a switch to repeat-one, but the track does not stay at it: with prefer_album_loudness off it gets a gain stage, and a known measurement triggers the correction from the first chunk, at 0.2 dB per second. The effect is a slow ramp to the right level, in line with the documented rule that an item's gain lives as long as its stream details.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The estimate is not retained. With repeat-one the track no longer prefers its album's loudness, so it goes through the gain stage, and corrected_gain returns the gain for its own measurement at once. The level then moves there at 0.2 dB per second, which is the intended behaviour for an item that already started on an estimate.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 3985
    }
@@ -38,7 +38,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Going back to track 1 after starting at track 2 can switch that track to the measured album volume.",
+    "point": "Going back to the first track after playing the rest of an album can switch it to the measured album loudness.",
     "raised_by": [
      "review-5024040420"
     ],
@@ -48,7 +48,7 @@
     "status": "waived"
    },
    {
-    "point": "Later tracks of an album ignore a change of the target loudness or fixed gain. The target loudness part is fixed; the fixed gain part was waived.",
+    "point": "Later tracks of an album ignore a change to the target loudness or fixed gain. The target loudness part is fixed; the fixed gain part was left out on purpose.",
     "raised_by": [
      "review-5024167363"
     ],
@@ -58,26 +58,30 @@
     "status": "waived"
    },
    {
-    "point": "Seeking or resuming the current track after changing the target loudness can leave the rest of the album at the old level. The target is now saved with each gain and compared, with a test for the resumed case.",
+    "point": "Seeking or resuming the current track after changing the target loudness leaves the rest of the album at the old level.",
     "raised_by": [
      "review-5024322275"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6469176962"
+    ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7969421475"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover playback order, repeat, resuming playback and changes to the target loudness.\n\nThe last requested change is fixed: if someone changes the target loudness and then seeks or resumes the current track, the next track now uses the new target. There's a test for the resume case too.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover playback order, repeat, resuming playback and changes to the target loudness.\n\nThe earlier issue with seeking or resuming is fixed. Music Assistant now remembers which target it used for each volume adjustment, so the next track uses the new target even if someone seeks or resumes the current track after changing it.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "network speaker",
+   "device": "network audio player",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -86,9 +90,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested: two findings are minor and one was rejected. The last open point, about seeking or resuming after a target loudness change, is fixed."
+  "summary": "No changes requested: the three findings did not hold up against the code or were already decided on this PR. The author confirmed a test on a real device at the head commit."
  },
- "request_id": "server-9280-issue-7968866440",
- "seconds": 95.06101624099995,
- "credits": 61.9217
+ "request_id": "server-9280-issue-7969422863",
+ "seconds": 92.48642227600001,
+ "credits": 67.96424
 }
