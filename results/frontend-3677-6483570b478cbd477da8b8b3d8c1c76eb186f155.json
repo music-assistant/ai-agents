@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "6483570b478cbd477da8b8b3d8c1c76eb186f155",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 32,
+   "explanation": "A nonempty words array does not guarantee word timings: the API explicitly permits missing or null start times. Such documents enable word mode and override usable synced LRC, but none of their words can be highlighted."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 61,
+   "explanation": "Lines without a line start or a start on their first word are discarded, even when later words have timestamps. This contradicts hasWordLineTimings, which accepts any timed word, and can leave a word-only track with an empty lyrics sheet."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 69,
+   "explanation": "Dropping the words before calculating instrumental gaps also discards the last word's end time. On players without a precise clock, word-only lyrics with word ends but no line ends consequently keep highlighting the previous lyric throughout long instrumental breaks."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 534,
+   "explanation": "The internal clock obtains its initial position synchronously before this non-immediate watcher is registered. Opening lyrics midway through a paused track leaves the sheet translated below the viewport until playback resumes, because no animation frame changes the position."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 530,
+   "explanation": "Word mode removes the transition lead from line activation, but noteProgressState still subtracts that lead from the break duration. With highlightAhead enabled, the countdown finishes half a second before the next word starts."
+  }
+ ],
+ "request_id": "frontend-3677-issue-7959363229",
+ "seconds": 32.402812960999995,
+ "credits": 50.7722
+}
