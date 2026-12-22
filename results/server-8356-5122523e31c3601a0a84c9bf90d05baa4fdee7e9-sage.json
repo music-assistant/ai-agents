@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5122523e31c3601a0a84c9bf90d05baa4fdee7e9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 542,
+   "explanation": "The PR changed the group DSP checks in config_changes.py to use `player_dsp_active`, but this session handover check still reads only `get_player_dsp_config(new_leader_id).enabled`. A new leader that has room correction on with its DSP off takes over a stream built for the old leader, so its correction does not play until playback restarts.",
+   "principle": "Fix a problem at its root and in every place it applies. A changed concept, here 'DSP active' now including room correction, must reach all callers that decide on it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 242,
+   "explanation": "`_read_profiles` catches a bare `Exception` per profile folder and turns it into a skip reason. Real bugs, such as a missing dependency or a coding error, then look like a damaged profile instead of failing loudly.",
+   "principle": "Catch specific, expected exception types; no broad except that hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 174,
+   "explanation": "`selected_profile` is public, but its only caller is `playing_profile` in the same class. It adds API surface with no external consumer.",
+   "principle": "Don't introduce an abstraction for logic with only one real consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The description adds a 'Limitations' section that is not in the PR template, and its long explanation reads like an essay rather than a short summary of the change.",
+   "principle": "Keep the PR description short and in your own words, and use the PR template as-is without extra sections.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+  }
+ ],
+ "request_id": "server-8356-push-5122523e31c3",
+ "seconds": 750.1552457519999,
+ "credits": 318.03992
+}
