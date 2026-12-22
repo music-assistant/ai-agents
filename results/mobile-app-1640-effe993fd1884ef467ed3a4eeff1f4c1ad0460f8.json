@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "effe993fd1884ef467ed3a4eeff1f4c1ad0460f8",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/PlayerData.kt",
+   "line": 48,
+   "explanation": "Both the server DTO and `PlayerSource` still default `canPlayPause` to false, so an older server that lists the queue but omits `can_play_pause` will now show Stop instead of Pause for ordinary tracks. Preserve the missing flag as unknown through the mapping and fall back to the media default for queues, while retaining Stop for external sources."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/data/model/client/PlayerDataCanPauseContentTest.kt",
+   "line": 55,
+   "explanation": "The new queue tests cover explicit true and false but not a listed queue with an omitted flag. Add a regression test covering that fallback and verify that deserialization and mapping preserve the distinction between missing and false."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/Player.kt",
+   "line": 71,
+   "explanation": "The lookup duplicates the existing `isActive` predicate. Use `sources.firstOrNull(::isActive)` to keep active-source selection consistent with the source menu."
+  }
+ ],
+ "request_id": "mobile-app-1640-push-effe993fd188",
+ "seconds": 18.52702740299999,
+ "credits": 39.96732
+}
