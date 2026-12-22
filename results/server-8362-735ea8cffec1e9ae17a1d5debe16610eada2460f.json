@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "735ea8cffec1e9ae17a1d5debe16610eada2460f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 557,
+   "explanation": "The save API accepts `OFF`, but reopening such a profile silently selects `PARAMETRIC` and immediately previews a correction the user did not save. Preserve the saved off state when opening an edit and cover it with a round-trip test."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 317,
+   "explanation": "Opening another profile discards the current edit before the replacement's engine data has been loaded or its design has succeeded. A corrupt replacement therefore loses the user's pending changes even though the edit command fails; validate and prepare the replacement before ending the existing edit."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 336,
+   "explanation": "The profile is fetched before reading the room and waiting for the previous session to close, so an overlapping save can finish while this command waits and leave the new edit using the previous revision's sound and options. Recheck the profile and load its matching room after the previous save has completed to prevent a subsequent save from reverting those changes."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1163,
+   "explanation": "Checking individual channel names accepts impossible measurements such as `[\"FL\", \"FL\"]` or `[\"ALL\", \"FR\"]`, and does not check that the stored result describes the same speakers. Validate the supported mono and stereo layouts and their consistency with the stored room before allowing an edit."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/room_correction/test_edit.py",
+   "line": 54,
+   "explanation": "The edit tests only save an enabled, selected profile. Add coverage for saving while room correction is disabled and while another profile is selected, verifying that neither the enabled flag nor the selected profile changes."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 170,
+   "explanation": "The new distinction between idle edit sessions and unsaved measurement results has no edit-side regression test. Exercise idle closure with an active edit preview and verify that the session, preview, DSP hold and cached files are removed without changing the saved profile."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 906,
+   "explanation": "Keep the private `_replace_results` docstring to one line without a separate raises section, as required by the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 536,
+   "explanation": "The private `_open_room` docstring unnecessarily lists every parameter and exception; summarize its purpose in one line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 353,
+   "explanation": "The private `_correction_filename` helper should use a one-line docstring rather than a parameter list."
+  }
+ ],
+ "request_id": "server-8362-push-735ea8cffec1",
+ "seconds": 48.23789582799999,
+ "credits": 241.22616
+}
