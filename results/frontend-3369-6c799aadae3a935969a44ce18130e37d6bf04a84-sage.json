@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6c799aadae3a935969a44ce18130e37d6bf04a84",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
+   "line": 787,
+   "explanation": "`watch(sourceFolders, ...)` is shallow, but `SmartPlaylistRulesForm.vue` adds folders with `form.sourceFolders.value.push(folder)`, so the watcher never fires on add. After a failed save with no sources, picking a folder leaves `seedInvalid` true and the sources heading stays red; use `{ deep: true }` or assign a new array.",
+   "principle": "Clear stale error state once the user has corrected the problem.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1942#discussion_r3448964378"
+  },
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 319,
+   "explanation": "`cleanSmartPlaylistMissingSources` is sent without `suppressGlobalError`, so a server error shows the API layer's global toast and then this one. The new `getSmartPlaylistEditRules` and `getLibraryItem` calls have the same problem with the toast on line 288; pass `suppressGlobalError` where the dialog reports the failure itself.",
+   "principle": "Prior project decision: a caller that shows its own error toast passes suppressGlobalError, so a failure is reported only once.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2690#discussion_r4247907827"
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/PlaylistDetails.vue",
+   "line": 284,
+   "explanation": "The PR makes a permission error from `get_rules` an expected state when all sources are hidden, and the edit dialog handles it quietly. This page still calls `getSmartPlaylistRules(itemId)` without the new suppress argument, so opening or reloading such a playlist shows an error toast even though the catch treats the failure as normal.",
+   "principle": "Prior project decision: a lookup whose failure is expected and handled by the caller passes suppressGlobalError.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2889#discussion_r4150030301"
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 209,
+   "explanation": "Source URIs are parsed here with an inline regex and again with separate split logic in `useSmartPlaylistRulesForm.ts` (line 456), both handling the `://` and `:type:` forms. Move this into one tested helper in `src/helpers/` so the two cannot disagree on which sources are playlists.",
+   "principle": "Prefer reusing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 266,
+   "explanation": "The comment \"drops the spinner of a folder still loading\" described `isSearching.value = false`, which this PR moved above the `if`. It now sits on the provider list assignment, which it does not describe; move it along with the reset.",
+   "principle": "Comments must describe the current behavior of the code they sit on.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "frontend-3369-push-6c799aadae3a",
+ "seconds": 96.02116280400001,
+ "credits": 97.0676
+}
