@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "96f52534c4c5c1e8877d7ac661eb5e31173e95c9",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2368,
+   "explanation": "Trackless registrations are deleted before the empty-scan and unavailable-mount safeguards run. If a share goes offline and its lyrics file is removed before it returns, the unchanged track retains stale lyrics indefinitely because the registration needed to detect removal is gone. Defer cleanup until the corresponding track deletion is confirmed."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2378,
+   "explanation": "The walk accepts any casing of the lyrics extension, but an incomplete scan probes only `.lrc` and `.LRC`. A newly discovered `Song.Lrc` can therefore be missed during parsing yet have its token recorded, preventing subsequent complete syncs from retrying it. Use the discovered file path whenever available, even on incomplete scans."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3104,
+   "explanation": "The first successfully stored track consumes the shared lyrics change for its stem. If both `Song.flac` and `Song.mp3` exist and one fails to resolve, parse or store, the successful sibling advances the token and the failed track is not retried on the next sync. Record the change only after all affected tracks succeed."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2344,
+   "explanation": "The set comprehension walks every queued file without yielding on the event loop, potentially the entire library during an initial or forced sync. Build this set cooperatively or in a worker thread as required by the project's event-loop standard."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/filesystem_local/test_lyrics_files.py",
+   "line": 34,
+   "explanation": "The new private test helpers use multiline docstrings with parameter lists despite the review guideline calling for single-line private helper docstrings. Shorten these to describe each helper's purpose."
+  }
+ ],
+ "request_id": "server-8903-issue-7971878557",
+ "seconds": 34.03921643700001,
+ "credits": 121.51
+}
