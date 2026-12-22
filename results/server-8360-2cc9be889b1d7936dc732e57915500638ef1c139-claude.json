@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2cc9be889b1d7936dc732e57915500638ef1c139",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/constants.py",
+   "line": 74,
+   "explanation": "This PR adds API commands (`session/measure`, `set_volume`, `level/start`, `level/stop`, `measure_again`, `skip_spot`, `continue_anyway`) and new `session/start` parameters that the companion app wizard uses, and the comment above `API_SCHEMA_VERSION` says those need a bump. `schema.json` doesn't list `API_SCHEMA_VERSION`, so the review couldn't tell whether this stack already bumps it.",
+   "fix": "Bump API_SCHEMA_VERSION above the base value in this PR, or in the PR of the stack that lands on dev."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 297,
+   "explanation": "If `follow_dsp_change` raises here, `_restore_player` stops early. The exception then passes through the `finally` of `_playing`, so `playing.wav` is never removed and the step ends as an unexpected error that fails the whole session instead of `playback_failed`.",
+   "fix": "Catch MusicAssistantError around follow_dsp_change and log it, as the stop below does."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 630,
+   "explanation": "Several private methods have multi-line docstrings with parameter lists or internal details, which the review guidelines discourage. Examples are `_lower_volume_for_level_check`, `_analyze_spot`, `_playing`, `_stop_player`, `_end_measuring` and `controller._signal_sent`.",
+   "fix": "Cut private-method docstrings to one line and move any needed detail into inline comments."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/room_correction/conftest.py",
+   "line": 59,
+   "explanation": "The `overrides` fixture loops over a one-item tuple and names its wrapper `record_spot`, the same name as a helper in `common.py`, so it reads as if it had something to do with spots.",
+   "fix": "Patch set_dsp_bypass directly with a wrapper named for what it records."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The DSP bypass is keyed by the session's player_id, and streams look it up by `resolve_player_dsp_config_id`, which is the protocol's own player. `start_session` refuses a player whose DSP config belongs to another player, so the two keys always match.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 241
+  },
+  {
+   "fact": "`_get_dsp_config` returns the stored config unchanged unless the player is in `_dsp_bypassed`. Only room correction sets that flag, so `player_dsp_active`, `get_player_output_plan` and `_resolve_player_dsp_config` behave as before for every other caller.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5904
+  },
+  {
+   "fact": "Sendspin reads the stored DSP config directly, but its filters come from the bypassed output plan. During a signal it may set up a transform channel, but it applies no user filters or room correction.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2420
+  },
+  {
+   "fact": "The only callers of `set_dsp_bypass` are the session's `_playing` and `_restore_player`.",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 142
+  }
+ ],
+ "unread": [],
+ "summary": "Both earlier points (AirPlay codec fallback and withdrawing the signal URL after a preliminary download) are fixed. The shared DSP bypass is safe for its callers. Only minor points remain, one of them about whether the new commands need an API schema bump.",
+ "request_id": "server-8360-push-2cc9be889b1d",
+ "seconds": 668.057332236,
+ "credits": 292.65232
+}
