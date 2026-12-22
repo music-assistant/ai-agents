@@ -1,0 +1,60 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e252c10deb26a97924c56168cc82b2252f013cb7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 133,
+   "explanation": "A rate limit or timeout while fetching one source raises `RetriesExhausted`, `ResourceTemporarilyUnavailable` or `TimeoutError`, none of which are caught here. One struggling music service then stops the whole smart playlist from playing, even when the other sources work.",
+   "fix": "Also catch `PROVIDER_FETCH_ERRORS` from `music_assistant/models/music_provider.py` around the source fetch, but keep the source-cycle `InvalidDataError` propagating if that is intended."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 200,
+   "explanation": "Each refill of a dynamic playlist runs with the cache bypassed, and that bypass carries into this call. Every selected streaming album is therefore fetched from its service again on each refill, although its track list is already cached, which the usage policy forbids.",
+   "fix": "Load album sources, including the `get_item_by_uri` call above, inside `async with self.mass.cache.handle_refresh(False)`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 951,
+   "explanation": "Ordered playlists with only album sources are marked dynamic, but nothing in the merged code calls `get_dynamic_playlist_album`. The queue then uses its normal dynamic refill, which re-sorts tracks by play history and spaces out artists, so albums don't play in order.",
+   "fix": "Merge https://github.com/music-assistant/server/pull/9125 first and rebase, or keep these playlists non-dynamic until the album feed is available."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 350,
+   "explanation": "Deleted artists and albums in a filter are now ignored, but a deleted genre is not. Without a stored name this lookup raises and the playlist fails; with one, the stale genre still rejects library tracks that have other genres.",
+   "fix": "Drop missing genre ids with a warning before building the genre filters, as `entity_keys` does for artists and albums."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 976,
+   "explanation": "Creating or updating a playlist accepts source types that can't be used, such as an artist URI. The playlist is saved, but playing it later fails with `InvalidDataError`; only `clean_missing_sources` checks the type.",
+   "fix": "Reject anything other than a track, album or playlist URI in `_validate_source_playlists`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_smart_playlist_rules` can now raise `InsufficientPermissions` when no source is visible. Its only caller outside the provider catches `MusicAssistantError`, so it logs a warning and continues.",
+   "file": "music_assistant/providers/playlist_metadata/ai.py",
+   "line": 707
+  },
+  {
+   "fact": "The only import of the provider package elsewhere in the server is for type checking and uses `SmartPlaylistProvider`, which `__init__.py` still exports after the module split.",
+   "file": "music_assistant/providers/playlist_metadata/ai.py",
+   "line": 128
+  }
+ ],
+ "unread": [],
+ "summary": "Three problems and two minor points. The main risks are one failing music service stopping the whole playlist, repeated album requests on every refill, and ordered album playlists depending on a core change that isn't merged yet.",
+ "request_id": "server-8261-push-e252c10deb26",
+ "seconds": 245.137793634,
+ "credits": 265.6769
+}
