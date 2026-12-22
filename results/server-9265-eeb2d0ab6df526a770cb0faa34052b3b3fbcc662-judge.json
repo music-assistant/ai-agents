@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "eeb2d0ab6df526a770cb0faa34052b3b3fbcc662",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Enrichment, playlist migration and share resolving go through find_provider_match, whose _search_provider_track_matches still builds only 'artist - name' queries. iHeartRadio titles now lose their version in parse_track, so those paths lose the version from the search with no retry, while match_provider gets one.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1435
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "create_track gives both tracks the same ISRC and the artist 'Test Artist', so the ISRC lets the comparison pass. The test still checks the new search order, which is its point. It is a weak test, not a bug.",
+    "file": "tests/controllers/music/helpers.py",
+    "line": 46
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This test file already keeps private helpers next to the tests that use them (e.g. _streaming_provider at line 238), so the new helper follows the file's own layout.",
+    "file": "tests/controllers/music/test_tracks.py",
+    "line": 238
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @OzGav! The title handling and the extra search look good and are well tested. One other search needs the same fix.\n\n**Requested changes**\n\n1. [PROBLEM] Music Assistant can now miss iHeartRadio tracks it used to find when moving playlists, filling in track details or opening shared links (see the comment on `tracks.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1296,
+    "body": "[PROBLEM] The search used when moving playlists, filling in track details or opening shared links still uses only the artist and title. Now that the version is separate from the iHeartRadio title, that search can miss the right recording even when the other service has it. In `_search_provider_track_matches` around line 1435, retry with the version included if the first search finds no match, just as you do here.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the new search that retries with the version only covers match_provider, not the find_provider_match path used by enrichment and playlist migration. Otherwise the change looks sound."
+ },
+ "request_id": "server-9265-issue-7955855868",
+ "seconds": 71.345854315,
+ "credits": 36.5081
+}
