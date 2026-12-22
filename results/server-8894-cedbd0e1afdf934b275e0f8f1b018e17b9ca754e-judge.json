@@ -7,54 +7,54 @@
    {
     "ids": [
      "A1",
+     "A2",
      "B1",
      "B2",
-     "C1",
-     "C2"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Any host in the episode chain that sends a Basic challenge gets the login, including plain-http hosts. The feed retry after a cross-origin redirect does the same. The author's proposed 'never over http' rule is not in the code. The feed and episode hosts come from the publisher's own feed, so this is a problem rather than a critical. A maintainer already raised it on the PR and it is still open.",
+    "reason": "Any host in the episode redirect chain that answers 401 with a Basic challenge gets the login, with no check on scheme or host. That includes plain http, where the password can be read or asked for on the network. The feed fetch does the same: after a cross-origin redirect it resends the login if the new host asks. This is the open maintainer point on which hosts may get the credentials. The author proposed 'never over http' but the code doesn't do that. It is a problem rather than critical because the hosts come from the publisher's own feed or redirects, and an attacker needs to be on the network.",
     "file": "music_assistant/providers/podcastfeed/helpers.py",
-    "line": 92
+    "line": 89
    },
    {
     "ids": [
-     "C3"
+     "A3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A blank password does keep the stored one when the feed URL changes. But the user typed in the new URL and kept the username, so sending that login there is what they asked for in normal use.",
+    "reason": "A blank password keeps the stored one, but the user types the new feed URL and leaves the username filled in. The credentials only go to a host the user picked themselves.",
     "file": "music_assistant/providers/podcastfeed/setup_flow.py",
     "line": 74
    },
    {
     "ids": [
-     "C4"
+     "A4"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Reconfiguring an existing feed is deliberately exempt from the check for a login in the URL. A user adding a password to a feed URL during reconfigure is rare, and that was already possible before this PR.",
+    "reason": "Letting a reconfigure keep a login in the URL is the intended grandfathering. It only matters if a user pastes credentials into the URL while reconfiguring, which is an edge case.",
     "file": "music_assistant/providers/podcastfeed/setup_flow.py",
     "line": 96
    },
    {
     "ids": [
-     "C5"
+     "A5"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Returning the URL on a non-401 error gives the same result as a feed without a login. Then _get_stream_source hands the URL straight to the stream reader, which reports the error. The only cost is one extra request.",
-    "file": "music_assistant/providers/podcastfeed/__init__.py",
-    "line": 319
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "For a non-redirect, non-401 status the URL goes to ffmpeg. ffmpeg then fails on the same status, just as feeds without a login always have. The cost is a less clear error and one more request, not a broken or unsafe path.",
+    "file": "music_assistant/providers/podcastfeed/helpers.py",
+    "line": 94
    },
    {
     "ids": [
-     "C6"
+     "A6"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method's docstring runs over several lines and has a parameter list, which guidelines.md flags as minor.",
+    "reason": "Private method with a multi-line docstring and a parameter list, which the review guidelines flag as minor.",
     "file": "music_assistant/providers/podcastfeed/__init__.py",
     "line": 314
    }
@@ -62,9 +62,11 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The refresh_cached_podcast call added in #8962 must also pass the feed's authorization, so a refresh of a login-protected feed sends the credentials.",
+    "point": "Be explicit about which hosts may receive the configured credentials; a host asking for Basic auth shouldn't automatically be trusted (the author proposed never sending them over plain http, which isn't in the code yet).",
     "raised_by": [
-     "issue-7679160156"
+     "issue-7800074156",
+     "pullreview-6423516021",
+     "pullreview-6463913939"
     ],
     "settled_by": [],
     "status": "open"
@@ -86,7 +88,7 @@
     "status": "open"
    },
    {
-    "point": "Separate the authentication and redirect handling from the user-agent fallback in get_podcastparser_dict.",
+    "point": "Separate the auth and redirect handling from the user-agent fallback in get_podcastparser_dict.",
     "raised_by": [
      "issue-7800074156"
     ],
@@ -94,7 +96,7 @@
     "status": "open"
    },
    {
-    "point": "Be explicit about which hosts may receive the configured credentials. A Basic challenge alone shouldn't mean a host is trusted.",
+    "point": "Changing or removing credentials must force a fresh feed retrieval, so a cached feed can't let reconfiguration pass with invalid credentials.",
     "raised_by": [
      "issue-7800074156"
     ],
@@ -102,17 +104,16 @@
     "status": "open"
    },
    {
-    "point": "Changing or removing the credentials should force a fresh feed retrieval, so a cached feed can't let reconfiguration pass with invalid credentials.",
+    "point": "The refresh_cached_podcast call added by #8962 in get_podcast also needs authorization=self.feed_authorization.",
     "raised_by": [
-     "issue-7800074156"
+     "issue-7679160156"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Wrap episode and redirect URLs in encoded_request_url so percent-escapes are kept.",
+    "point": "Wrap the episode URLs in encoded_request_url so percent-escapes aren't re-encoded.",
     "raised_by": [
-     "pullreview-6291614414",
      "review-4882048149"
     ],
     "settled_by": [
@@ -121,9 +122,8 @@
     "status": "addressed"
    },
    {
-    "point": "A feed that redirects to another origin loses the login and is reported as a wrong password.",
+    "point": "The feed fetch with a login loses the Authorization header on cross-origin redirects and reports a wrong password.",
     "raised_by": [
-     "pullreview-6292658967",
      "review-4882895359"
     ],
     "settled_by": [
@@ -132,9 +132,8 @@
     "status": "addressed"
    },
    {
-    "point": "A redirect that stays on the same protected origin must keep sending the login.",
+    "point": "Keep sending the login on redirects that stay on the same protected origin.",
     "raised_by": [
-     "pullreview-6292658967",
      "review-4882895368"
     ],
     "settled_by": [
@@ -149,7 +148,7 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @OzGav! The feed login works well and has good test coverage. Before merging, we still need to agree on which hosts can receive the login and put that rule into the code. At the moment, any host that asks for the login can receive it, even over plain HTTP.\n\n**Requested changes**\n\nNo new changes requested beyond that open point. This looks good otherwise, and a maintainer will take it from here.",
+  "review": "Thanks @OzGav! The feed login works well and has good test coverage. We're not ready to merge yet because the question of which hosts can receive the login is still open.\n\n**Requested changes**\n\n1. Any host that asks for Basic authentication can still get the user's login, even over plain HTTP, during episode playback (`music_assistant/providers/podcastfeed/helpers.py:89`) or after a feed redirect (`music_assistant/helpers/podcast_parsers.py:845`). We still need to agree on which hosts to trust and enforce that rule in both places. Your proposal to never send the login over plain HTTP is still awaiting a reply and isn't in the code yet.\n\nNo new changes requested beyond that open point. Reply here if you'd like the technical details.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -163,9 +162,9 @@
     "draft": null
    }
   },
-  "summary": "The only real issue is the maintainer's open point about which hosts may receive the login. The code still sends it to any host that asks, including over plain http. No new requested changes; no spec linked."
+  "summary": "The feed login is well built and tested. Its credentials can still reach any host that asks for them, including over plain http; that is the maintainer's open point, and the author's proposed fix isn't in the code yet. The other findings are minor."
  },
- "request_id": "server-8894-issue-7944464744",
- "seconds": 75.96967179299997,
- "credits": 43.20842
+ "request_id": "server-8894-push-cedbd0e1afdf",
+ "seconds": 62.89945319699996,
+ "credits": 34.89368
 }
