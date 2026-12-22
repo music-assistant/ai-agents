@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "eeb2d0ab6df526a770cb0faa34052b3b3fbcc662",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1296,
+   "explanation": "The version fallback only covers `match_provider`; playlist migration and enrichment use `find_provider_match`, whose `_search_provider_track_matches` still searches only the plain title. Splitting the version out of iHeartRadio titles therefore removes it from those searches without the promised retry, potentially losing matches that previously worked."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_tracks.py",
+   "line": 358,
+   "explanation": "Both tracks inherit the same ISRC from `create_track`, so the comparison accepts the candidate despite its artist being `Test Artist` rather than John Fogerty. Use matching artist names and remove the source ISRC to exercise the metadata-based matching that actual iHeartRadio tracks require."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/music/test_tracks.py",
+   "line": 347,
+   "explanation": "Move the new private `_searched_rain_track` helper below the public tests to follow the repository's file-structure convention."
+  }
+ ],
+ "request_id": "server-9265-issue-7955855868",
+ "seconds": 26.516742916,
+ "credits": 86.27868
+}
