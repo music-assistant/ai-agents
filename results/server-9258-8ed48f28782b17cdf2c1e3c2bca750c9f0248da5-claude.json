@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8ed48f28782b17cdf2c1e3c2bca750c9f0248da5",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`first_match_only` is keyword-only and defaults to False. Only source_selection passes it, so the callers at tracks.py 1361 and 2545 and playlists.py 2164 still get every match.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1278
+  },
+  {
+   "fact": "Skipping the fetch for a complete search result is safe for every caller: providers build search results and fetched tracks with the same parser, so the mappings and audio formats added to `matches` are the same, as in Spotify's `parse_track`.",
+   "file": "music_assistant/providers/spotify/parsers.py",
+   "line": 144
+  },
+  {
+   "fact": "With first_match_only, `break` only leaves the inner loop. The outer per-artist loop then stops on `if matches: break`, so no further searches are sent.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1299
+  },
+  {
+   "fact": "A search for better quality (min_tier set) still gets every match, so a lower-quality first match can't hide a better copy.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 356
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The fetch is skipped only when the search result has an Album, a duration, an explicit flag and, if the base track has one, an ISRC. Stopping at the first match applies only when no quality is searched for, and the tests cover both paths.",
+ "request_id": "server-9258-issue-7944464041",
+ "seconds": 122.17467839999999,
+ "credits": 55.86398
+}
