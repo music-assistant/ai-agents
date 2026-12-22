@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "164ed503e17a4130b6fdf7a8c6f9b9541f4b8a66",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1279,
+   "explanation": "`_normalize_name` now ignores a spaced 'and' and `compare_artist` ignores a leading 'The', but the library candidate lookup still uses only `create_safe_string(item.name)` as `search_name`. Strict compare now treats \"Tom Petty and the Heartbreakers\" and \"Tom Petty & The Heartbreakers\" as the same artist, yet adding the second one to the library still creates a duplicate row. This also makes the comment at line 1101 untrue: it says strict compare uses the same normalization as the `search_name` lookup.",
+   "principle": "Fix a problem at its root cause and in the place that owns it; when a change makes a nearby comment or doc wrong, update it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1267,
+   "explanation": "This adds a second private `_without_leading_the` that behaves differently from the existing one in `providers/musicbrainz/provider.py` (line 1699), and `controllers/metadata/radio.py` handles 'The' by hand. Make one public helper in `helpers/compare.py` and have those callers use it, so the rules can't drift apart.",
+   "principle": "Reuse existing shared helpers and move duplicated logic into a helper module instead of writing it again in several places.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The PR is labeled `enhancement` together with `backport-to-stable`. Backporting is reserved for bugfixes of bugs that also exist in stable, and this change alters matching behavior across all providers.",
+   "principle": "PRs labeled bugfix + backport-to-stable are automatically backported to stable; use the label only for bugs also present in stable.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9256-issue-7959270566",
+ "seconds": 184.071136352,
+ "credits": 77.97474
+}
