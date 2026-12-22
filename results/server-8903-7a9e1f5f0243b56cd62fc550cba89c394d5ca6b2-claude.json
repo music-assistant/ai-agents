@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7a9e1f5f0243b56cd62fc550cba89c394d5ca6b2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2386,
+   "explanation": "A failed read of the `.lrc` file (a WebDAV 503, a cloud API error) returns None like a missing file, so the track is stored without those lyrics and `_process_item_async` (line 3100) still records the new token. The next sync then sees the `.lrc` file as handled, so its lyrics stay missing until that file or the track changes.",
+   "fix": "Tell a failed read apart from a missing file, and don't record the token when the read failed, so the next sync tries again."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2362,
+   "explanation": "On WebDAV, `resolve` sends a PROPFIND per track and raises `ProviderUnavailableError` or `SetupFailedError` on a timeout or server error, which this `except` doesn't catch, so one failed request aborts the whole sync before any file is processed. The first sync after the update does this one by one for every unchanged track with a `.lrc` file, and an abort records nothing, so the next sync starts over.",
+   "fix": "Keep the track items the walk already found and queue those instead of resolving each again, or at least also catch `MusicAssistantError` here and skip that track."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Lyrics files now also reach `metadata_files` for podcast sources, but only image files count towards a podcast folder's signature, so a `.lrc` file doesn't cause a reread there.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1891
+  },
+  {
+   "fact": "Audiobook sources also only add image files from `metadata_files` to the folder signature, so a `.lrc` file doesn't change a stored book's signature.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1940
+  },
+  {
+   "fact": "The WebDAV walk filters on the shared `WALK_EXTENSIONS` and passes each file to `_classify_scan_item`, so it picks up `.lrc` files without its own change.",
+   "file": "music_assistant/providers/webdav/provider.py",
+   "line": 354
+  },
+  {
+   "fact": "The cloud walk uses the same `WALK_EXTENSIONS` filter and classifier, so Google Drive, OneDrive and Yandex Disk pick up `.lrc` files too.",
+   "file": "music_assistant/providers/filesystem_cloud/base.py",
+   "line": 369
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: a `.lrc` file that fails to read is still marked as handled, and one failed WebDAV request while queueing tracks aborts the whole sync. The three points raised earlier are fixed in the current code.",
+ "request_id": "server-8903-issue-7970974043",
+ "seconds": 101.83311329099999,
+ "credits": 99.29216
+}
