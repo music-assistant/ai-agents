@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new `_no_content` rebuilds the same event as the `_playback_error` helper in test_player.py, which this file already imports from. Calling that helper with the no-content fields would remove the duplicate. This is optional tidying.",
+    "reason": "The private test helper `_stopped_speaker` has a multi-line docstring with `:param:` and `:return:` lines. The guidelines say private helpers should have a one-line docstring. This is style only.",
     "file": "tests/providers/sonos/test_resume_stopped_queue.py",
-    "line": 63
+    "line": 32
    },
    {
     "ids": [
@@ -20,20 +20,22 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper `_stopped_speaker` has a docstring of several lines with parameter and return lists. The team's guidelines ask for one-line docstrings on private helpers. This is optional.",
-    "file": "tests/providers/sonos/test_resume_stopped_queue.py",
-    "line": 32
+    "reason": "`_playback_error` in test_player.py (line 158) builds the same event through `**fields`, and this test file already imports from that module. `_no_content` could call it instead. This only affects test tidiness.",
+    "file": "tests/providers/sonos/test_player.py",
+    "line": 158
    }
   ],
   "spec": [],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7965270357"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The checks before resuming playback are well covered by the tests, though we still need to try it on a real Sonos speaker.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover when playback should and shouldn't resume, and your test on a Sonos Move 2 confirms that the queue resumes from the right position after a pause timeout.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -47,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "Pressing play on a stopped Sonos speaker now resumes its queue. Only optional cleanups in the test file were found, so no changes are requested, but a test on a real Sonos speaker is still needed."
+  "summary": "Both findings are confirmed but minor test-style points, and no changes are requested. A maintainer confirmed the change works on a real Sonos speaker."
  },
- "request_id": "server-9237-issue-7958554325",
- "seconds": 22.295417639999982,
- "credits": 23.6251
+ "request_id": "server-9237-issue-7965273738",
+ "seconds": 23.711647449999987,
+ "credits": 28.98604
 }
