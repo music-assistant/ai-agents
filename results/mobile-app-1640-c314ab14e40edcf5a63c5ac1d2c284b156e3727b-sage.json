@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c314ab14e40edcf5a63c5ac1d2c284b156e3727b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/Player.kt",
+   "line": 69,
+   "explanation": "The KDoc says `queueSource` is null when another source plays in place of the queue. The getter actually returns the entry whose id equals `activeSource ?: id`, so on an external source it returns that external entry. A caller that trusts the doc would treat an external input's flags as the queue's. `canPauseContent` is only correct because it checks `externalSource` first. Either return null when `externalSource` is set, or fix the doc (and name) to say it is the active source entry.",
+   "principle": "Write caller-facing docstrings that accurately describe what the member does and its current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/Player.kt",
+   "line": 72,
+   "explanation": "`queueSource` repeats the `activeSource ?: id` match that `isActive(source)` already has in the same class. Keeping two copies of the rule lets them drift apart. `sources.firstOrNull(::isActive)` would reuse the existing check.",
+   "principle": "Prefer reusing existing helpers over reimplementing the same logic.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1640-push-c314ab14e40e",
+ "seconds": 50.21894489899999,
+ "credits": 31.39998
+}
