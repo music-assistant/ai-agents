@@ -1,0 +1,92 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7947454c6948ebbad4b29376c278124e2a84c767",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Confirmed, but this is a problem rather than a critical. The leading-'The' handling only runs in compare_artist. The station lookup in get_track_by_name uses loose compare_strings plus compare_artist_credit, and track evidence uses _artist_credit_key. 'The Traveling Wilburys' against 'Traveling Wilburys' has a length difference of 4, its safe strings differ, and its SequenceMatcher ratio is exactly 0.9, which fails the > 0.9 check. The case in the description therefore still fails. Nothing regresses, which is why it is not critical.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 2441
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Confirmed regression, but narrow in practice. 'Rock and Roll' now normalizes to 'rockroll' while 'Rock-and-Roll' stays 'rockandroll'. Both used to match in strict mode, and both share the same search_name, so selection now surfaces candidates that the strict check rejects.",
+    "file": "music_assistant/helpers/compare.py",
+    "line": 1279
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The strict-mode comment still says the fallback uses the same normalization as the search_name lookup, but _normalize_name now also drops a spaced 'and'.",
+    "file": "music_assistant/helpers/compare.py",
+    "line": 1101
+   },
+   {
+    "ids": [
+     "A3",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The MusicBrainz provider already has a slightly different _without_leading_the, so there are now two copies.",
+    "file": "music_assistant/providers/musicbrainz/provider.py",
+    "line": 1699
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @OzGav! Matching across services is better, but one of the examples from the PR still fails and some names that used to match no longer do.\n\n**Requested changes**\n\n1. [PROBLEM] A leading \u201cThe\u201d still prevents Music Assistant from finding the Traveling Wilburys track on Spotify from iHeartRadio (see the comment on `compare.py` at line 233).\n2. [PROBLEM] Strict matching now rejects some names that differ only in punctuation around \u201cand\u201d (see the comment on `compare.py` at line 1279).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/helpers/compare.py",
+    "line": 233,
+    "body": "[PROBLEM] Only the direct artist comparison ignores a leading \u201cThe\u201d here. Radio lookups and track matching compare artist names separately, so iHeartRadio\u2019s \u201cThe Traveling Wilburys\u201d still won\u2019t match Spotify\u2019s \u201cTraveling Wilburys\u201d. Ignore a leading \u201cThe\u201d in both places too, and add a test that exercises the radio lookup or track matching.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/helpers/compare.py",
+    "line": 1279,
+    "body": "[PROBLEM] Removing \u201cand\u201d only when it has spaces on both sides means \u201cRock and Roll\u201d no longer matches \u201cRock-and-Roll\u201d. A search can still find the other spelling, but strict matching now rejects it. Keep the previous comparison as a fallback when the new one finds no match.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The leading-'The' change doesn't reach the radio and track matching paths from the description, and the new 'and' handling breaks hyphenated variants that used to match. Two problems need fixing."
+ },
+ "request_id": "server-9256-issue-7944463159",
+ "seconds": 82.19269774900005,
+ "credits": 39.68176
+}
