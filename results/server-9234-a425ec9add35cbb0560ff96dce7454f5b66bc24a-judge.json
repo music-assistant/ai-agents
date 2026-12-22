@@ -10,33 +10,33 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A Cast-bridged member that already plays in the session has its Cast app serving, so reset_cast_app_ready returns a future that is already resolved and no 30-second wait or rollback happens. The maintainer's lab run also covered the Sendspin handover with real speakers.",
+    "reason": "Adding a client that is already grouped does not cause a 30-second timeout. When the Cast app is already running and connected, `reset_cast_app_ready` returns a future that is already resolved, so the readiness wait finishes at once and nothing is rolled back.",
     "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
-    "line": 343
+    "line": 330
    },
    {
     "ids": [
      "A2",
      "A3",
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers _session_to_hand_over and _hand_over_session have multi-paragraph docstrings with :param: lists, and parts of them describe internals. The guidelines treat this as a minor style point.",
+    "reason": "The new private helpers `_session_to_hand_over` and `_hand_over_session` have docstrings of several paragraphs, with parameter lists and implementation details. The guidelines flag this as minor.",
     "file": "music_assistant/controllers/players/group_commands.py",
-    "line": 479
+    "line": 476
    }
   ],
   "spec": [
    {
-    "requirement": "Server: hand the group over without stopping the stream, per protocol (where the speakers allow it, the music plays on without a stop).",
+    "requirement": "Server: hand the group over without stopping the stream, per protocol",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/group_commands.py:427 (_session_to_hand_over / _hand_over_session); tests/scenarios/test_grouping.py and tests/providers/sendspin/test_hand_over_successor.py; lab check in issue-7955243332"
+    "evidence": "music_assistant/controllers/players/group_commands.py:443 (`_session_to_hand_over` / `_hand_over_session`); tests/providers/sendspin/test_hand_over_successor.py; lab check in issue-7955243332"
    }
   ],
   "human_points": [
    {
-    "point": "Removing the leader of a temporary Snapcast group switches the remaining speakers to the default stream, and the Snapcast handover must keep the music playing.",
+    "point": "When the leader of a temporary Snapcast group leaves, the remaining speakers are switched to the default stream and go silent.",
     "raised_by": [
      "pullreview-6444184449",
      "review-5004354996"
@@ -47,7 +47,7 @@
     "status": "addressed"
    },
    {
-    "point": "Sendspin's step-out may hand the session to a different client than the one the controller elects as the new leader.",
+    "point": "Sendspin's step-out must hand the session to the same member the controller elects as the new leader.",
     "raised_by": [
      "issue-7959254618"
     ],
@@ -63,23 +63,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets [backlog #675](https://github.com/music-assistant/backlog/issues/675). AirPlay, Snapcast and Sendspin groups keep playing when the leader leaves, and playback restarts as before where an uninterrupted handover isn't possible.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets [backlog #675](https://github.com/music-assistant/backlog/issues/675). AirPlay, Snapcast and Sendspin groups keep playing when the leader leaves, and groups that need to restart playback still do so as before.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay, Snapcast or Sendspin speaker group",
+   "device": "group of AirPlay, Snapcast or Sendspin speakers",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers backlog #675: when the leader leaves a playing group, the server hands the group over without stopping the stream on AirPlay, Snapcast and Sendspin.",
+    "covers": "Covers backlog #675: the server hands a playing group to a new leader without stopping the stream on AirPlay, Snapcast and Sendspin, and keeps the old stop-and-start path where that isn't possible.",
     "draft": null
    }
   },
-  "summary": "I rejected the Cast-bridge timeout concern after checking the code. Only minor docstring style points remain, and backlog #675 is met."
+  "summary": "No changes needed: the Cast timeout finding was rejected, and the only confirmed findings are minor docstring-style points. The backlog requirement is met, and the author's lab and device check covers the change."
  },
- "request_id": "server-9234-issue-7960648188",
- "seconds": 62.27293132,
- "credits": 41.23522
+ "request_id": "server-9234-issue-7960986936",
+ "seconds": 48.53748326600001,
+ "credits": 32.91484
 }
