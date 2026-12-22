@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "11c55bec8895adc1dee54bf6b2c91536592144d7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ai_radio/provider.py",
+   "line": 233,
+   "explanation": "Deleting a station removes its uploaded picture, but removing the AI Radio plugin does not. Every station's file then stays in `custom_images/` with nothing pointing to it.",
+   "fix": "In the `is_removed` branch, call `delete_custom_image` for each station that has a picture."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PR changes only files under `music_assistant/providers/ai_radio/` and its tests. It reuses the metadata controller's `store_custom_image` and `delete_custom_image` without changing them, so no shared code behaves differently.",
+   "file": "music_assistant/controllers/metadata/images.py",
+   "line": 327
+  },
+  {
+   "fact": "`DB_SCHEMA_VERSION` is the same on base and merged code, and the PR adds no migration. The new `set_image` and `remove_image` commands are used only by the bundled frontend, so they need no `API_SCHEMA_VERSION` bump (https://github.com/music-assistant/server/pull/6816#discussion_r4235399158).",
+   "file": "music_assistant/providers/ai_radio/provider.py",
+   "line": 152
+  }
+ ],
+ "unread": [],
+ "summary": "The station picture feature works: the upload replaces the old file, a save keeps the picture, a deleted station loses it, and the tests cover these cases. The one minor point is that removing the whole plugin leaves the uploaded pictures on disk.",
+ "request_id": "server-9249-issue-7939202678",
+ "seconds": 74.23493257599999,
+ "credits": 48.6209
+}
