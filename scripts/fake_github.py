@@ -99,7 +99,7 @@ class FakeGitHub:
         self.triage_repo = triage_repo
         self.comments = {repo: [] for repo in pr.REPOS}
         self.review_comments = {repo: [] for repo in pr.REPOS}
-        self.prs = {"server#1": {"number": 1, "state": "open", "user": {"login": "carol"}, "merged_at": None,
+        self.prs = {"server#1": {"number": 1, "state": "open", "created_at": "2026-01-01T00:00:00Z", "user": {"login": "carol"}, "merged_at": None,
                                  "head": {"sha": "a" * 40}, "base": {"ref": "dev"}}}
         self.state = {"last_seen": (pr.NOW - timedelta(minutes=10)).isoformat(), "fires": [], "muted": [],
                       "pending": {}, "seen": [], "author_reviews": []}

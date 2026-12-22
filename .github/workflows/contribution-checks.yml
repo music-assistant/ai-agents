@@ -1,0 +1,50 @@
+# Shows the gate's contribution records as the optional `Bot-MArley / Contribution` check on newcomers' PRs.
+name: Contribution checks
+
+on:
+  workflow_run:
+    workflows: [Triage gate]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+permissions: {}
+
+# Each pass publishes every record, so a newer pending run can replace an older one.
+concurrency:
+  group: contribution-checks
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'music-assistant/ai-agents' && github.ref == 'refs/heads/main'
+      && vars.CONTRIBUTION_CHECKS == 'live' && vars.CONTRIBUTION_CHECK_REPOS != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: write  # only the publisher's ledger on responses
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/
+          sparse-checkout-cone-mode: false
+      - name: Get a Checks token for those repositories
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          client-id: Iv23liiClwbdYraQPAfv  # bot-marley-checks (6216649)
+          private-key: ${{ secrets.MARLEY_CHECKS_PRIVATE_KEY }}
+          owner: music-assistant
+          repositories: ${{ vars.CONTRIBUTION_CHECK_REPOS }}
+          permission-checks: write
+      - name: Publish the checks
+        env:
+          STATE_TOKEN: ${{ github.token }}
+          CHECKS_TOKEN: ${{ steps.app.outputs.token }}
+          CONTRIBUTION_CHECKS: ${{ vars.CONTRIBUTION_CHECKS }}
+          CONTRIBUTION_CHECK_REPOS: ${{ vars.CONTRIBUTION_CHECK_REPOS }}
+        run: python3 -I scripts/publish_contribution.py

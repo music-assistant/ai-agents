@@ -1198,3 +1198,69 @@ def test_write_main_keeps_a_merged_write_when_its_branch_stays(monkeypatch, caps
     nt.write_main("o/r", "tok", {"SUPPORT.md": ("# S\n", "s1")}, "Support dashboard")
     assert any(p.endswith("/merge") for _, p, _ in fake.calls)
     assert "warning: couldn't delete the branch" in capsys.readouterr().out
+
+
+# --- the contribution check -----------------------------------------------------------------------
+
+import contribution  # noqa: E402
+
+
+def newcomer(number=1, **kw):
+    made = dict(author={"__typename": "User", "login": "newbie"}, body="", labels={"nodes": [{"name": "new-feature"}]},
+                createdAt="2999-01-01T00:00:00Z")
+    return new_commit(number, **{**made, **kw})
+
+
+@pytest.fixture
+def first_pr(monkeypatch):
+    gate = Gate()
+    gate.nodes, gate.state["prs"] = [newcomer()], {}
+    gate.facts = {"merged": 0, "reviews": 0, "issues": 0, "board": 0, "votes": []}
+    monkeypatch.setattr(contribution, "look_up", lambda *_: gate.facts)
+    monkeypatch.setenv("CONTRIBUTION_CHECKS", "live")
+    monkeypatch.setenv("CONTRIBUTION_CHECK_REPOS", "server")
+    return gate
+
+
+def pushes_of(gate):
+    return gate.gh.gate.get("pushes", {})
+
+
+def test_a_newcomers_pr_waits_until_it_links_what_its_for(first_pr, monkeypatch):
+    first_pr.run(monkeypatch, triage="github", dashboard="github")
+    assert not pushes_of(first_pr) and first_pr.gh.gate["contribution"]["prs"][KEY]["status"] == "missing"
+    first_pr.facts = {**first_pr.facts, "board": 1}
+    first_pr.nodes = [newcomer(body="music-assistant/backlog#3")]
+    first_pr.run(monkeypatch, "repository_dispatch", triage="github", dashboard="github")
+    assert list(pushes_of(first_pr)) == [RID]
+
+
+def test_a_repository_added_later_counts_from_then(first_pr, monkeypatch):
+    first_pr.run(monkeypatch, triage="github", dashboard="github")
+    start = first_pr.gh.gate["contribution"]["since"]["server"]
+    monkeypatch.setenv("CONTRIBUTION_CHECK_REPOS", "server,frontend")
+    first_pr.gh.now += timedelta(minutes=9)
+    first_pr.run(monkeypatch, triage="github", dashboard="github")
+    since = first_pr.gh.gate["contribution"]["since"]
+    assert since["server"] == start and since["frontend"] == first_pr.gh.now.isoformat()
+
+
+def test_a_maintainers_review_request_ends_the_wait(first_pr, monkeypatch):
+    first_pr.run(monkeypatch, triage="github", dashboard="github")
+    first_pr.gh.responses["server-1"] = [{"action": "review", "outcome": "done", "head_sha": OLD}]
+    first_pr.run(monkeypatch, triage="github", dashboard="github")
+    assert first_pr.gh.gate["contribution"]["prs"][KEY]["status"] == "accepted" and list(pushes_of(first_pr)) == [RID]
+
+
+@pytest.mark.parametrize("mode", [None, "dry-run"])
+def test_nothing_waits_unless_the_check_is_live(first_pr, monkeypatch, capsys, mode):
+    monkeypatch.setenv("CONTRIBUTION_CHECKS", mode or "")
+    first_pr.run(monkeypatch, triage="github", dashboard="github")
+    assert list(pushes_of(first_pr)) == [RID] and "contribution" not in first_pr.gh.gate
+    assert ("[contribution dry run] server#1: missing" in capsys.readouterr().out) == (mode == "dry-run")
+
+
+def test_a_check_that_breaks_holds_no_review(first_pr, monkeypatch, capsys):
+    monkeypatch.setattr(contribution, "update", lambda *_: 1 / 0)
+    first_pr.run(monkeypatch, triage="github", dashboard="github")
+    assert list(pushes_of(first_pr)) == [RID] and "contribution check failed" in capsys.readouterr().out

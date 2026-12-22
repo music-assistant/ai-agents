@@ -4,6 +4,7 @@ import re
 
 APP_ID = 6216649  # music-assistant's bot-marley-checks
 NAME = "Bot-MArley / Review"
+CONTRIBUTION = "Bot-MArley / Contribution"
 NOT_MERGED = "it doesn't merge cleanly onto the base branch yet"
 CHANGES = "a maintainer asked for changes"
 PLACEMENT_HELD = "a maintainer decides whether this new provider belongs in the server or the community catalog"
@@ -22,6 +23,11 @@ def pilot(numbers):
 
 def is_review_check(run):
     return run.get("name") == NAME and (run.get("app") or {}).get("id") == APP_ID
+
+
+def is_ours(run):
+    """Whether it is one of the bot's own checks, which are no part of CI."""
+    return run.get("name") in (NAME, CONTRIBUTION) and (run.get("app") or {}).get("id") == APP_ID
 
 
 def result(request, entry, cancelled, earlier_open):
