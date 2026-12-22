@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f166187a28936ca597951229c48e2ab4833a3032",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 331,
+   "explanation": "Negative timestamp offsets, including entire duplicated frames, are treated as jitter and all overlapping samples are appended. This shifts subsequent audio relative to the server clock; trim significant overlaps as the wire protocol promises and add a regression test."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 290,
+   "explanation": "Cutting a recording runs large NumPy index allocations, modulo operations and copies on the event loop. An 80-second recording at 48 kHz processes 3.84 million indices, so use contiguous ring slices and move expensive processing off the event loop."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 268,
+   "explanation": "Resetting the entire level accumulator discards the samples beyond each reporting interval. With 1024-sample frames at 48 kHz this reports only 9.375 times per second, and larger frames produce at most one report regardless of duration; process complete level blocks and retain the remainder."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 67,
+   "explanation": "The README says every session command returns a RoomCorrectionSession, but cancel returns nothing and list returns a collection. Document the actual response types so clients do not try to deserialize a nonexistent cancellation result."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 321,
+   "explanation": "The private `_fill_gap` method has a multiline docstring with parameter documentation; reduce it to a single line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 375,
+   "explanation": "The private `_end_session` method has a multiline docstring with a parameter list; use a single-line description."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 464,
+   "explanation": "The private `_get_session` method has a multiline docstring with parameter documentation; keep it to one line and explain the non-obvious cancellation permission exception beside the relevant branch."
+  }
+ ],
+ "request_id": "server-8359-push-f166187a2893",
+ "seconds": 41.179756422000025,
+ "credits": 54.5826
+}
