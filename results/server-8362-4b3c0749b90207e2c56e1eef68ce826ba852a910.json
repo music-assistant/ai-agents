@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4b3c0749b90207e2c56e1eef68ce826ba852a910",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 557,
+   "explanation": "Saving `OFF` is supported, but reopening such a profile explicitly skips its saved variant and selects the recommended correction instead. This can immediately apply an unwanted correction to playing music and change the profile on an otherwise unchanged save."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 317,
+   "explanation": "An existing edit is discarded before the new profile's engine state is loaded and its first design succeeds. Opening a profile with a readable room.json but unusable engine data therefore loses the user's pending edits even though the replacement fails with `not_adjustable`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 345,
+   "explanation": "`session.edit()` publishes the result through `_show_result()` before `_add_session()` registers it, and may then await a playback switch. Clients responding to that event can receive `unknown_session` for the advertised session; defer publication until registration."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 366,
+   "explanation": "An error removing obsolete taps propagates after the new profile.json has already been committed, preventing `update()` from updating the in-memory index. Treat obsolete-file cleanup failures as logged warnings so a successful save cannot leave playback and persisted state on different revisions."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 536,
+   "explanation": "The private `_open_room` method has a multiline docstring with a parameter list; shorten it to a single line in keeping with the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 370,
+   "explanation": "The private `_correction_filename` helper has a multiline docstring with a parameter list; a single-line description is sufficient."
+  }
+ ],
+ "request_id": "server-8362-push-4b3c0749b902",
+ "seconds": 37.47397861900001,
+ "credits": 48.79308
+}
