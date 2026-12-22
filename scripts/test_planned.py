@@ -434,7 +434,7 @@ def test_spent_tries_become_a_note():
 
 def run(title, conclusion, status="completed", at=NOW + timedelta(minutes=1)):
     return {"display_title": title, "status": status, "conclusion": conclusion, "created_at": at.isoformat().replace("+00:00", "Z"),
-            "html_url": "https://github.com/music-assistant/pr-triage/actions/runs/9"}
+            "html_url": "https://github.com/music-assistant/ai-agents/actions/runs/9"}
 
 
 def test_queue_run_for_head_ends_queueing():
@@ -453,7 +453,7 @@ def test_failed_board_run_is_a_note():
     linked = {**SETTLED_CASES[2][3], "done": ledger_of(("board link", "5", "dispatched"))}
     [item] = planned.plan(KEY, {**linked, "board_runs": [run(f"Board link {KEY}", "failure")]})
     assert planned.is_note(item) and item["action"] == "board link"
-    assert item["detail"] == "question: the Board link run for backlog#5 failed (https://github.com/music-assistant/pr-triage/actions/runs/9)"
+    assert item["detail"] == "question: the Board link run for backlog#5 failed (https://github.com/music-assistant/ai-agents/actions/runs/9)"
     assert planned.plan(KEY, {**linked, "board_runs": [run(f"Board link {KEY}", "success")]}) == []
     assert planned.plan(KEY, {**linked, "board_runs": [run(f"Board link {KEY}", "failure", at=NOW - timedelta(minutes=1))]}) == []
     assert planned.plan(KEY, {**linked, "board_runs": [run("Board link server#8", "failure")]}) == []

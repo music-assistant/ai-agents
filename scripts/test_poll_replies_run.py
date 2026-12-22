@@ -18,7 +18,7 @@ from fake_github import FakeGitHub, comment  # noqa: E402
 
 @pytest.fixture
 def gh(monkeypatch):
-    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/pr-triage")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/ai-agents")
     monkeypatch.setenv("BOT_TOKEN", "bot")
     monkeypatch.setenv("STATE_TOKEN", "state")
     monkeypatch.delenv("POLL_SINCE", raising=False)
@@ -1328,7 +1328,7 @@ def test_a_state_that_changed_meanwhile_is_not_overwritten(gh, monkeypatch):
 def test_a_save_is_retried_once_unless_github_answers_409(gh, monkeypatch, code, tries):
     with monkeypatch.context() as fake:
         fake.setattr(pr, "api", gh.api)
-        store = pr.StateStore("music-assistant/pr-triage", "state")
+        store = pr.StateStore("music-assistant/ai-agents", "state")
     puts = []
 
     def refuse(req, timeout):

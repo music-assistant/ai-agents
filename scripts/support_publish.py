@@ -15,7 +15,7 @@ Environment:
   GITHUB_RUN_ID       this run, which act's entry must have claimed for replay
   BOT_TOKEN           Bot-MArley's token: writes the branch on server, opens the draft, edits the status and labels
   STATE_TOKEN         reads support.json and the entry, and saves what was published in it
-  GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
+  GITHUB_REPOSITORY   this repo (music-assistant/ai-agents)
   SUPPORT_ISSUES, SUPPORT_REPLAY, SUPPORT_PUBLISH   all on, or nothing happens
   ALARM_WEBHOOK_URL   Discord webhook (optional)
 """

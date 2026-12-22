@@ -312,7 +312,7 @@ class Branch:
 
     def api(self, method, path, token, body=None, **more):
         self.calls.append((method, path, token, body))
-        assert path.startswith("repos/music-assistant/pr-triage/contents/shadow/") and token == "state-token"
+        assert path.startswith("repos/music-assistant/ai-agents/contents/shadow/") and token == "state-token"
         name = path.split("/contents/", 1)[1].split("?", 1)[0]
         if method == "GET":
             assert path.endswith("?ref=gpt-results")
@@ -336,7 +336,7 @@ def env(tmp_path, monkeypatch):
         (folder / name).write_text(value if isinstance(value, str) else json.dumps(value), encoding="utf-8")
     told = {k: REQUEST[k] for k in ("repo", "pr", "action", "head_sha", "requested_by", "comments")}
     values = {"REPO": "server", "PR": "1234", "REQUEST_ID": RID, "ATTEMPT": "1", "REQUEST": base64.b64encode(json.dumps(told).encode()).decode(),
-              "ANSWER": str(folder), "STATE_TOKEN": "state-token", "GITHUB_REPOSITORY": "music-assistant/pr-triage", "GITHUB_RUN_ID": "555", **TIMES}
+              "ANSWER": str(folder), "STATE_TOKEN": "state-token", "GITHUB_REPOSITORY": "music-assistant/ai-agents", "GITHUB_RUN_ID": "555", **TIMES}
     for name, value in values.items():
         monkeypatch.setenv(name, value)
     monkeypatch.setattr(review_save.time, "sleep", lambda seconds: None)

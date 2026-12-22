@@ -298,7 +298,7 @@ def test_approve_request_reads_the_prs_own_repo(monkeypatch, admin_on, accepted)
     monkeypatch.setattr(pr, "api", api)
     monkeypatch.setattr(pr, "paged", lambda path, token: iter(SRC))
     pull_json, files, legs, asked, comment, permission, posted, claude = pc.approval_inputs(
-        "frontend", 5, HEAD, "bot", "state", "music-assistant/pr-triage", False)
+        "frontend", 5, HEAD, "bot", "state", "music-assistant/ai-agents", False)
     assert "repos/music-assistant/frontend/collaborators/carol/permission" in seen
     problems = pc.approval_problems(pull_json, files, legs, asked, comment, permission, BODY, live=False, by_act=False, posted=posted, claude=claude)
     # An approval on request must name who asked: that problem shows the request was taken
@@ -471,7 +471,7 @@ def test_a_failed_draft_conversion_fails_the_step(fake):
 @pytest.fixture
 def env(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
-    for name, value in {"REPO": "server", "PR": "5", "HEAD_SHA": HEAD, "GITHUB_REPOSITORY": "music-assistant/pr-triage",
+    for name, value in {"REPO": "server", "PR": "5", "HEAD_SHA": HEAD, "GITHUB_REPOSITORY": "music-assistant/ai-agents",
                         "GH_TOKEN": "bot", "STATE_TOKEN": "state", "REVIEWS_BY": "github"}.items():
         monkeypatch.setenv(name, value)
     return tmp_path
@@ -575,7 +575,7 @@ def test_main_reads_an_approvals_inputs_with_the_right_tokens(env, monkeypatch):
     assert run("approval", monkeypatch, review(event="APPROVE")) == 0
     tokens = {path: token for path, token in calls}
     assert tokens["repos/music-assistant/server/pulls/5"] == "bot"
-    assert tokens[f"repos/music-assistant/pr-triage/contents/results/server-5-{HEAD}.json?ref=gpt-results"] == "state"
+    assert tokens[f"repos/music-assistant/ai-agents/contents/results/server-5-{HEAD}.json?ref=gpt-results"] == "state"
 
 
 def test_main_reports_a_post_that_was_skipped_as_success(env, monkeypatch, capsys):

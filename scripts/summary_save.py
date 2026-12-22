@@ -10,7 +10,7 @@ Environment:
   REPLIES            the build's replies artifact folder: replies.json, the request
   ANSWER             the summarise job's artifact folder: result.json, which may be missing, as may the folder
   STATE_TOKEN        the workflow's token, which can write this repo's contents
-  GITHUB_REPOSITORY  this repo (music-assistant/pr-triage)
+  GITHUB_REPOSITORY  this repo (music-assistant/ai-agents)
 """
 import json
 import os

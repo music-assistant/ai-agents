@@ -127,9 +127,9 @@ def api_with_state(muted, calls):
 
     def api(method, path, token, body=None, **more):
         calls.append((method, path, token))
-        if path == "repos/music-assistant/pr-triage/branches/support-state":
+        if path == "repos/music-assistant/ai-agents/branches/support-state":
             return {"name": "support-state"}
-        if path == "repos/music-assistant/pr-triage/contents/support.json?ref=support-state":
+        if path == "repos/music-assistant/ai-agents/contents/support.json?ref=support-state":
             return {"sha": "s1", "content": base64.b64encode(json.dumps(state).encode()).decode()}
         raise AssertionError(path)
     return api
@@ -139,7 +139,7 @@ def test_main_sweeps_as_bot_marley_with_the_muted_issues_of_support_json(fake, m
     calls, ran = [], []
     monkeypatch.setattr(pr, "api", api_with_state({2, 3}, calls))
     monkeypatch.setattr(support_sweep, "run", lambda gh, muted: ran.append((gh, muted)) or [])
-    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/pr-triage")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/ai-agents")
     monkeypatch.setenv("SUPPORT_ISSUES", "on")
     monkeypatch.setenv("BOT_TOKEN", "bot-token")
     monkeypatch.setenv("STATE_TOKEN", "state-token")

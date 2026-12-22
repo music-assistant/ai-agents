@@ -15,7 +15,7 @@ import support_status  # noqa: E402
 from test_support_act import NUMBER, act, asked, entry, fake, labels, ok, says, statuses  # noqa: E402, F401
 from test_support_publish import STATE, VISIBLE, tracked, world  # noqa: E402, F401
 
-TRIAGE = "music-assistant/pr-triage"
+TRIAGE = "music-assistant/ai-agents"
 MERGED, RELEASED = "2026-12-15T10:00:00Z", "2026-12-16T04:40:00Z"
 
 

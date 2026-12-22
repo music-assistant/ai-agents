@@ -19,7 +19,7 @@ import review_judge  # noqa: E402
 from test_review_judge import CANDIDATE, RESULTS  # noqa: E402
 from test_review_save import HEAD, LETTERS, NEWER, REQUEST, RID, artifact, ids_of, judged, saved  # noqa: E402
 
-TRIAGE = "music-assistant/pr-triage"
+TRIAGE = "music-assistant/ai-agents"
 BOT = 344840164
 SHADOW = f"repos/{TRIAGE}/contents/shadow?ref=gpt-results"
 # test_review_save's run started at epoch 1000000000, 2001-09-09T01:46:40Z

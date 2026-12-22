@@ -20,7 +20,7 @@ import sandbox_run  # noqa: E402
 
 LEG_NAME = re.compile(r"grok|sage|claude", re.I)
 GROK = {"severity": "problem", "file": "a.py", "line": 3, "explanation": "It breaks."}
-SAGE = {**GROK, "line": 9, "principle": "Keep it simple.", "citation_url": "https://music-assistant.github.io/pr-triage/simple.md"}
+SAGE = {**GROK, "line": 9, "principle": "Keep it simple.", "citation_url": "https://music-assistant.github.io/ai-agents/simple.md"}
 FINDING = {**GROK, "line": None, "fix": "Do this."}
 EARLIER = {"point": "The old point.", "status": "still-open", "file": "a.py", "line": 7}
 FACT = {"fact": "Every provider calls it.", "file": "b.py", "line": None}

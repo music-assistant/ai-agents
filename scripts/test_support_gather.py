@@ -26,7 +26,7 @@ from test_respond import Origin, git  # noqa: E402
 pytestmark = pytest.mark.skipif(not os.environ.get("SUPPORT_SCRIPTS"), reason="SUPPORT_SCRIPTS is unset: there is no ma_triage to gather with")
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures/support"
-TRIAGE = "music-assistant/pr-triage"
+TRIAGE = "music-assistant/ai-agents"
 NUMBER = 7
 TOKEN = "gh" + "p_" + "F4k3" * 9  # made up, and put together here so no file holds a token's shape
 PLANTED = (TOKEN, "alice@example.com", "a4:5e:60:c1:22:9f", "/home/alice", "93.184.216.34")

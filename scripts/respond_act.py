@@ -10,7 +10,7 @@ Environment:
   GATHERED, RESULT    the two files of the write job, which may be missing
   BOT_TOKEN           Bot-MArley's token, to read and post
   STATE_TOKEN         token with contents:write and actions:write on this repo
-  GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
+  GITHUB_REPOSITORY   this repo (music-assistant/ai-agents)
   ALARM_WEBHOOK_URL   Discord webhook (optional)
 """
 import base64

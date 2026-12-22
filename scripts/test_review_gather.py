@@ -24,7 +24,7 @@ from board_update import LINKED  # noqa: E402
 from fake_github import FakeGitHub, comment  # noqa: E402
 from test_respond import Origin, git  # noqa: E402
 
-TRIAGE = "music-assistant/pr-triage"
+TRIAGE = "music-assistant/ai-agents"
 KEY = "server#1"
 OLD, OTHER = "c" * 40, "d" * 40
 BOT = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
@@ -403,7 +403,7 @@ def test_a_backlog_that_cant_be_read_leaves_no_file_and_the_gather_goes_on(box, 
 
 
 def test_a_poller_state_that_cant_be_read_leaves_no_board_request_and_the_gather_goes_on(box, gh):
-    gh.broken.add("GET repos/music-assistant/pr-triage/contents/poller.json")
+    gh.broken.add("GET repos/music-assistant/ai-agents/contents/poller.json")
     gather(box)
     assert not (box / "board-request.md").exists() and (box / "pr.diff").exists()
 
@@ -731,7 +731,7 @@ def test_nothing_earlier_is_none():
 # ---- reuse and forcing a leg out ----
 
 FINDING = {"severity": "problem", "file": "a.py", "line": 3, "explanation": "It breaks."}
-SAGE_FINDING = {**FINDING, "principle": "Keep it simple.", "citation_url": "https://music-assistant.github.io/pr-triage/simple.md"}
+SAGE_FINDING = {**FINDING, "principle": "Keep it simple.", "citation_url": "https://music-assistant.github.io/ai-agents/simple.md"}
 CLAUDE_SAVED = {"findings": [{**FINDING, "line": None, "fix": "Do this."}], "earlier": [], "blast_radius": [], "unread": [], "summary": "One problem."}
 
 
@@ -959,7 +959,7 @@ def test_bench_entry_must_be_a_full_review_of_this_head():
             review_gather.bench_entry(*args)
 
 
-BENCH = "music-assistant/pr-triage/.github/workflows/bench.yml@refs/heads/x"
+BENCH = "music-assistant/ai-agents/.github/workflows/bench.yml@refs/heads/x"
 
 
 def stamp(minutes_ago):
@@ -1001,9 +1001,9 @@ def test_a_live_gather_has_no_bench_and_sees_all_the_talk(command, box, gh, orig
 
 
 @pytest.mark.parametrize("where, action, entry_id", [
-    ("music-assistant/pr-triage/.github/workflows/review.yml@refs/heads/main", "refresh", "server-1-review-x"),
+    ("music-assistant/ai-agents/.github/workflows/review.yml@refs/heads/main", "refresh", "server-1-review-x"),
     ("", "refresh", "server-1-review-x"),
-    ("music-assistant/pr-triage/.github/workflows/review.yml@refs/heads/bench.yml@", "refresh", "server-1-review-x"),
+    ("music-assistant/ai-agents/.github/workflows/review.yml@refs/heads/bench.yml@", "refresh", "server-1-review-x"),
     (BENCH, "push", "server-1-review-x"),
     (BENCH, "refresh", "server-1-review-y")], ids=["live", "unset", "only-the-file-name", "not-a-refresh", "no-such-entry"])
 def test_a_bench_entry_is_refused_outside_the_bench_or_when_it_cant_be_replayed(command, box, gh, origin, capsys, where, action, entry_id):
@@ -1128,9 +1128,9 @@ def test_only_a_manifest_added_in_a_providers_own_folder_is_a_new_provider():
 
 
 def test_only_requests_in_the_public_request_repositories_are_read(box, gh):
-    adds_a_provider(gh, body="See https://github.com/music-assistant/pr-triage/issues/3 and https://github.com/music-assistant/server/issues/4")
-    gh.elsewhere["repos/music-assistant/pr-triage/issues/3"] = {"user": {"login": "secret"}, "created_at": "2026-12-15T10:00:00Z", "comments": 0}
+    adds_a_provider(gh, body="See https://github.com/music-assistant/ai-agents/issues/3 and https://github.com/music-assistant/server/issues/4")
+    gh.elsewhere["repos/music-assistant/ai-agents/issues/3"] = {"user": {"login": "secret"}, "created_at": "2026-12-15T10:00:00Z", "comments": 0}
     gather(box)
     text = read(box, "placement.md")
-    assert "Its description links no feature request or discussion." in text and "pr-triage" not in text and "secret" not in text
-    assert not [call for call in gh.calls if "pr-triage/issues/3" in call or "server/issues/4" in call]
+    assert "Its description links no feature request or discussion." in text and "ai-agents" not in text and "secret" not in text
+    assert not [call for call in gh.calls if "ai-agents/issues/3" in call or "server/issues/4" in call]

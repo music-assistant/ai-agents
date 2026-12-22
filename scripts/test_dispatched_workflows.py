@@ -94,7 +94,7 @@ def check(tmp_path, monkeypatch, repo, merge=None, checks=None, reviews=None, pe
     (tmp_path / "files.jsonl").write_text("")
     (tmp_path / "reviews.jsonl").write_text("\n".join(json.dumps(r) for r in (approved if reviews is None else reviews)))
     monkeypatch.chdir(tmp_path)
-    for name, value in {"REPO": repo, "HEAD_SHA": HEAD, "PR": "7", "GITHUB_REPOSITORY": "music-assistant/pr-triage", "STATE_TOKEN": "t"}.items():
+    for name, value in {"REPO": repo, "HEAD_SHA": HEAD, "PR": "7", "GITHUB_REPOSITORY": "music-assistant/ai-agents", "STATE_TOKEN": "t"}.items():
         monkeypatch.setenv(name, value)
     monkeypatch.setattr(pr, "team_list", lambda repo, token: TEAM)
     try:

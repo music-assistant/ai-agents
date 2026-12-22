@@ -10,7 +10,7 @@ Environment:
   ANSWER              the downloaded artifact's folder, or empty when there is none
   BOT_TOKEN           Bot-MArley's token, to read and post
   STATE_TOKEN         token with contents:write and actions:write on this repo
-  GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
+  GITHUB_REPOSITORY   this repo (music-assistant/ai-agents)
   REVIEWS_BY          "github"; anything else posts nothing
   SERVER_REVIEW_CHECKS  "dry-run" previews in the Actions summary; "live" marks eligible results for the separate publisher
   TRIAGE_BY           "shadow" adds what the hourly routine would decide on bumps and backports to the entry; it posts nothing more.

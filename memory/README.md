@@ -1,4 +1,4 @@
-**Everything in this folder is published publicly at https://music-assistant.github.io/pr-triage/ about a minute after it reaches `main`.** Treat the rest of this repository, its pull requests included, as public too.
+**Everything in this folder is published publicly at https://music-assistant.github.io/ai-agents/ about a minute after it reaches `main`.** Treat the rest of this repository, its pull requests included, as public too.
 
 # Shared maintainer memory
 
@@ -19,7 +19,7 @@ Changes go through a PR titled `Memory: <summary>`. A maintainer merges it. An a
 
 Install the skill and your agent will offer to open the PR when something is worth saving:
 
-    curl -fsSL --create-dirs -o ~/.claude/skills/ma-shared-memory/SKILL.md https://music-assistant.github.io/pr-triage/skill/SKILL.md
+    curl -fsSL --create-dirs -o ~/.claude/skills/ma-shared-memory/SKILL.md https://music-assistant.github.io/ai-agents/skill/SKILL.md
 
 To write one by hand, add `memory/<name>.md`. The format is in `skill/SKILL.md` under "Entry format", and the PR check tells you what is wrong.
 

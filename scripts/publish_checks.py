@@ -13,7 +13,7 @@ import requests_state as rules  # noqa: E402
 import responses  # noqa: E402
 import review_checks as checks  # noqa: E402
 
-TRIAGE = "music-assistant/pr-triage"
+TRIAGE = "music-assistant/ai-agents"
 SERVER = "repos/music-assistant/server"
 LEDGER = "review-checks.json"
 START = ("In progress", "Review in progress", "Bot-MArley is reviewing this commit. No action needed.")

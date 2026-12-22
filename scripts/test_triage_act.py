@@ -21,7 +21,7 @@ import sandbox_check  # noqa: E402
 import triage_act  # noqa: E402
 from fake_github import FakeGitHub, comment  # noqa: E402
 
-TRIAGE = "music-assistant/pr-triage"
+TRIAGE = "music-assistant/ai-agents"
 KEY = "server#1"
 H, OLD = "a" * 40, "c" * 40
 BOT = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}

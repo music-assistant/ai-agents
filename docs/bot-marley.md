@@ -317,7 +317,7 @@ unwanted drafts and delete their `marley/support-*` branches on server by hand.
 
 Relay events accelerate discovery; scheduled scans are a fallback, not a
 response-time guarantee. Times below are UTC. Start with the relevant
-[Actions run](https://github.com/music-assistant/pr-triage/actions), then
+[Actions run](https://github.com/music-assistant/ai-agents/actions), then
 match the PR number and current commit or issue number to its saved record.
 
 | Symptom | Entry point | Evidence in this repository |
@@ -369,7 +369,7 @@ all three reviewer results must be reusable, and the discussion, PR details,
 base and review material must still match. `review again` still forces a
 fresh review. The check itself never runs a model.
 
-To pilot it, use **Settings > Secrets and variables > Actions** in `pr-triage`:
+To pilot it, use **Settings > Secrets and variables > Actions** in `ai-agents`:
 
 1. Leave `SERVER_REVIEW_CHECKS=dry-run` to preview the result in the Review
    run summary without publishing anything. This mode needs no App key.
@@ -412,7 +412,7 @@ not extra stages every Actions review must pass through.
 These are proposed changes, not current behavior.
 
 1. **Keep one unavailable backlog item from delaying unrelated reviews.**
-   In [gate run 49349643723](https://github.com/music-assistant/pr-triage/actions/runs/49349643723),
+   In [gate run 49349643723](https://github.com/music-assistant/ai-agents/actions/runs/49349643723),
    a GitHub 503 in `backlog_reasons` escaped `find_work` before new push
    dispatch. Isolate that read per PR, preserve the affected PR's cutoff for
    retry and report degraded coverage. Test with two PRs and one failed lookup:

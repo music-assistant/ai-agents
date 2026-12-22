@@ -147,7 +147,7 @@ class FakeGitHub:
 def run(fake, action, pr="server#1", data=None):
     saved = bu.api, bu.paged, bu.team_list, dict(os.environ)
     bu.api, bu.paged, bu.team_list = fake.api, fake.paged, lambda *a: {"marcelveldt"}
-    os.environ.update(ACTION=action, PR=pr, ISSUE="5", BOT_TOKEN="t", STATE_TOKEN="t", GITHUB_REPOSITORY="music-assistant/pr-triage",
+    os.environ.update(ACTION=action, PR=pr, ISSUE="5", BOT_TOKEN="t", STATE_TOKEN="t", GITHUB_REPOSITORY="music-assistant/ai-agents",
                       DATA=base64.b64encode(json.dumps(data or {}).encode()).decode())
     try:
         bu.main()

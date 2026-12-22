@@ -98,7 +98,7 @@ def dispatched(monkeypatch, **more):
     sent = []
     monkeypatch.setattr(pr, "api", lambda method, path, token, body: sent.append((path, body)) or {})
     monkeypatch.setattr(support_router, "DRY", False)
-    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/pr-triage")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/ai-agents")
     request = {"issue": 12, "event": "reply", "request_id": "support-12-reply-345", "comments": [{"id": 345, "by": "alice", "role": "reporter"}],
                "requested_by": "alice", "reporter": "alice", "attempt": 1, **more}
     assert support_router.dispatch(request, "token")
@@ -586,4 +586,4 @@ def test_the_relay_sends_only_an_event_type_and_ignores_bots_and_prs():
     assert run["run"].count("-f ") == 1 and "-f event_type=support-wake" in run["run"]
     assert "client_payload" not in run["run"] and "${{" not in run["run"] and "-F" not in run["run"]
     assert run["env"] == {"GH_TOKEN": "${{ steps.token.outputs.token }}"}
-    assert "repos/music-assistant/pr-triage/dispatches" in run["run"]
+    assert "repos/music-assistant/ai-agents/dispatches" in run["run"]

@@ -158,7 +158,7 @@ def dispatched(monkeypatch, **more):
     sent = []
     monkeypatch.setattr(pr, "api", lambda method, path, token, body: sent.append((path, body)) or {})
     monkeypatch.setattr(pr, "DRY", False)
-    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/pr-triage")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/ai-agents")
     request = {"repo": "server", "pr": 1234, "action": "reply", "head_sha": "a" * 40, "requested_by": "alice", "attempt": 1, "tries": 0,
                "comments": [{"kind": "issue", "id": 99, "by": "alice", "thread": None}], **more}
     assert pr.start(request, False, "token")
@@ -731,7 +731,7 @@ BAD = [
     ("GITHUB_TRIGGERING_ACTOR", ["alice", "", "Bot-MArley "]),
     ("GITHUB_REF", ["refs/heads/other", "refs/tags/main", "main", "", "refs/heads/main2"]),
     ("GITHUB_RUN_ATTEMPT", ["2", "10", "11", "0", "01", "", "1\n", "x"]),
-    ("REPO", ["Server", "pr-triage", "", "server ", "server|frontend", "*", "server\nfrontend"]),
+    ("REPO", ["Server", "ai-agents", "", "server ", "server|frontend", "*", "server\nfrontend"]),
     ("PR", ["0", "01234", "-1", "1.5", "1e3", "", "1234 ", "12345", "1234\n", "$(id)"]),
     ("REQUEST_ID", ["server-1234-issue-0", "server-1234-issue-", "server-1234-pullreview-9", "server-1235-issue-99", "frontend-1234-issue-99",
                     "server-1234-issue-99\n", "server-1234-issue-99x", " server-1234-issue-99", "server-1234-issue-09", "", "x",

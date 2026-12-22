@@ -8,7 +8,7 @@ holds no token, no HTML comment and no mention, and nothing of it can open or cl
 Environment:
   STATE_TOKEN        the workflow's token: reads support's issues and comments and the entries, and writes SUPPORT.md on main through a
                      pull request it merges
-  GITHUB_REPOSITORY  this repo (music-assistant/pr-triage)
+  GITHUB_REPOSITORY  this repo (music-assistant/ai-agents)
   SUPPORT_ISSUES     on: build; anything else: do nothing at all
 """
 import os

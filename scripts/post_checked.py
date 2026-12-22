@@ -8,7 +8,7 @@ Environment:
   REPO, PR, HEAD_SHA, REPLY_TO, ALLOW_REPEAT, MARK_DRAFT   the dispatch's inputs
   GH_TOKEN            Bot-MArley's token, to read the PR and to post
   STATE_TOKEN         token that reads this repo's gpt-results and poller-state branches
-  GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
+  GITHUB_REPOSITORY   this repo (music-assistant/ai-agents)
   REVIEWS_BY          "github" when Actions writes the reviews
 """
 import json

@@ -16,7 +16,7 @@ Environment:
   REASON             one line saying why it is worth keeping
   GH_TOKEN           Bot-MArley's token: reads the cited comment
   STATE_TOKEN        the workflow's token: reads this repo's Maintainers list, PRs and branches
-  GITHUB_REPOSITORY  this repo (music-assistant/pr-triage)
+  GITHUB_REPOSITORY  this repo (music-assistant/ai-agents)
 """
 import argparse
 import base64

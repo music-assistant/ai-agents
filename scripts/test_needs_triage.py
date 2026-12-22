@@ -106,10 +106,10 @@ def test_alarm_fields_survive_a_wake_up_and_clear_after_a_saved_run():
     gate = {"fired_at": "2026-11-21T00:50:00+00:00", "misses": 2, "alarm_at": "2026-11-21T00:50:00+00:00",
             "alarm_last_run": RUN.isoformat(), "alarm_issue": None}
     assert nt.after_wake(gate, RUN, True, 3, False)["alarm_at"] == gate["alarm_at"]
-    assert nt.clear_alarm("music-assistant/pr-triage", "t", dict(gate), RUN) is False
+    assert nt.clear_alarm("music-assistant/ai-agents", "t", dict(gate), RUN) is False
     later = datetime(2026, 11, 23, 13, 44, tzinfo=timezone.utc)
     cleared = dict(gate)
-    assert nt.clear_alarm("music-assistant/pr-triage", "t", cleared, later) is True
+    assert nt.clear_alarm("music-assistant/ai-agents", "t", cleared, later) is True
     assert "alarm_at" not in cleared and cleared["misses"] == 0
 
 
@@ -130,7 +130,7 @@ from fake_github import comment as fake_comment  # noqa: E402
 
 KEY, OLD, HEAD = "server#1", "a" * 40, "b" * 40
 RID = rules.push_id("server", 1, HEAD)
-DISPATCHES = "repos/music-assistant/pr-triage/actions/workflows/review.yml/dispatches"
+DISPATCHES = "repos/music-assistant/ai-agents/actions/workflows/review.yml/dispatches"
 
 
 def new_commit(number=1, **kw):
@@ -388,7 +388,7 @@ def test_with_the_switch_off_a_running_push_keeps_its_pr_out_until_it_ends(monke
     assert [(e["outcome"], e["judge"]) for e in gate.gh.gate["ended"]] == [("done", "ok")]
 
 
-GATE_SAVE = "PUT repos/music-assistant/pr-triage/contents/gate.json"
+GATE_SAVE = "PUT repos/music-assistant/ai-agents/contents/gate.json"
 GAVE_UP_LINE = f"{nt.GAVE_UP_PUSH} https://github.com/music-assistant/server/pull/1"
 
 
@@ -457,7 +457,7 @@ def test_a_wake_up_ends_only_the_pushes_handed_back_as_reviewed(monkeypatch, cap
     gate["pushes"][crashed].update(attempt=2, tries=2, judge="crash")
     gate["pushes"][posted].update(attempt=2, tries=2, judge="ok")
     work = {KEY: ["new comment"], "server#2": ["reviewed on Actions"]}
-    gate = nt.wake_routine("music-assistant/pr-triage", "t", {"last_run_at": RUN.isoformat()}, gate, work, RUN)
+    gate = nt.wake_routine("music-assistant/ai-agents", "t", {"last_run_at": RUN.isoformat()}, gate, work, RUN)
     assert list(gate["pushes"]) == [crashed] and gate["pushes"][crashed]["status"] == "pending"
     assert [(e["request"]["pr"], e["outcome"], e["judge"]) for e in gate["ended"]] == [(2, "incomplete", "ok")]
     assert f"{posted} ended: incomplete" in capsys.readouterr().out
@@ -499,7 +499,7 @@ def test_a_give_up_is_told_once_and_only_after_it_was_saved(monkeypatch):
         gate.run(monkeypatch, event="repository_dispatch")
     assert gate.gh.discord == []
     gate.gh.broken.clear()
-    gate.gh.broken.add("repos/music-assistant/pr-triage/contents/CLAUDE.md")  # the run dies after following
+    gate.gh.broken.add("repos/music-assistant/ai-agents/contents/CLAUDE.md")  # the run dies after following
     with pytest.raises(RuntimeError):
         gate.run(monkeypatch, event="repository_dispatch")
     assert gate.gh.discord == [GAVE_UP_LINE] and gate.gh.gate["pushes"] == {}
@@ -903,8 +903,8 @@ def test_after_wake_keeps_handled_and_since():
     assert {k: gate[k] for k in kept} == kept and gate["fired_at"] == nt.NOW.isoformat() and gate["fired_actions"] == "routine"
 
 
-DASHBOARD_RUNNING = "GET repos/music-assistant/pr-triage/actions/workflows/dashboard.yml/runs?status=in_progress&per_page=1"
-BUILD_JOB = "GET repos/music-assistant/pr-triage/actions/runs/7/jobs"
+DASHBOARD_RUNNING = "GET repos/music-assistant/ai-agents/actions/workflows/dashboard.yml/runs?status=in_progress&per_page=1"
+BUILD_JOB = "GET repos/music-assistant/ai-agents/actions/runs/7/jobs"
 
 
 @pytest.mark.parametrize("triage", ["shadow", None])
@@ -933,7 +933,7 @@ def test_a_dashboard_run_whose_build_is_done_or_cant_be_read_holds_no_fire(monke
                                       "daily": False, "misses": 0}, "g0"
     gate.gh.dashboard_runs = [{"id": 7, "status": "in_progress"}]
     if jobs is None:
-        gate.gh.broken.add("repos/music-assistant/pr-triage/actions/runs/7/jobs")  # fails open
+        gate.gh.broken.add("repos/music-assistant/ai-agents/actions/runs/7/jobs")  # fails open
     else:
         gate.gh.dashboard_jobs = {7: jobs}
     gate.run(monkeypatch, triage="shadow")

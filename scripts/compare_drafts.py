@@ -2,8 +2,8 @@
 """Compare the responder's drafts (dry run) with what the Claude responder posted, as Markdown.
 
 Run by a maintainer on their own machine: python3 scripts/compare_drafts.py > compare.md
-Read-only (GET only), standard library. BOT_TOKEN or GITHUB_TOKEN: any token that can read pr-triage and the
-public repos. GITHUB_REPOSITORY defaults to music-assistant/pr-triage.
+Read-only (GET only), standard library. BOT_TOKEN or GITHUB_TOKEN: any token that can read ai-agents and the
+public repos. GITHUB_REPOSITORY defaults to music-assistant/ai-agents.
 Text that comes from GitHub is only ever printed in quoted blocks or code spans, without control characters, so it can't
 break the structure or the terminal.
 """
@@ -337,7 +337,7 @@ def main():
         return 2
     sys.stdout.reconfigure(encoding="utf-8")
     try:
-        print(report(api, os.environ.get("GITHUB_REPOSITORY") or "music-assistant/pr-triage", token))
+        print(report(api, os.environ.get("GITHUB_REPOSITORY") or "music-assistant/ai-agents", token))
     except RuntimeError as err:
         print(f"Can't read the drafts: {err}", file=sys.stderr)
         return 1

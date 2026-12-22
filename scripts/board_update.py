@@ -10,7 +10,7 @@ Run by the `Board update` workflow, which the triage run dispatches. Three actio
   create  create a backlog issue for a PR, add it to the board and link it on the PR: only when a
           maintainer asked with `@Bot-MArley add to board` (a record in poller.json)
 
-Environment: BOT_TOKEN (writes as Bot-MArley), STATE_TOKEN (reads pr-triage), GITHUB_REPOSITORY,
+Environment: BOT_TOKEN (writes as Bot-MArley), STATE_TOKEN (reads ai-agents), GITHUB_REPOSITORY,
 ACTION, PR ("repo#N"), ISSUE (backlog issue number, tick and link), DATA (base64 JSON:
 tick {"items": [requirement text, ...]}, link {"body": text}, create {"title", "body", "labels"}).
 """

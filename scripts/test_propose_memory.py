@@ -61,7 +61,7 @@ class Citations(unittest.TestCase):
         for url in [
             f"{BASE}/server/pull/6523",                              # no comment
             "https://github.com/someone/server/pull/1#discussion_r1",  # another owner
-            f"{BASE}/pr-triage/pull/1#discussion_r1",                # not a monitored repository
+            f"{BASE}/ai-agents/pull/1#discussion_r1",                # not a monitored repository
             f"{BASE}/server/issues/1#discussion_r1",                 # a review comment is never on an issue
             f"{BASE}/server/issues/1#pullrequestreview-1",
             f"{BASE}/server/pull/1?x=1#issuecomment-5",

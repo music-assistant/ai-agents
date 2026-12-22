@@ -95,7 +95,7 @@ class Answer:
 
 
 class FakeGitHub:
-    def __init__(self, triage_repo="music-assistant/pr-triage"):
+    def __init__(self, triage_repo="music-assistant/ai-agents"):
         self.triage_repo = triage_repo
         self.comments = {repo: [] for repo in pr.REPOS}
         self.review_comments = {repo: [] for repo in pr.REPOS}

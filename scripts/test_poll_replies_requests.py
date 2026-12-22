@@ -19,9 +19,9 @@ import poll_replies as pr  # noqa: E402
 import requests_state as rules  # noqa: E402
 from fake_github import FakeGitHub, comment  # noqa: E402
 
-DISPATCH = "POST repos/music-assistant/pr-triage/actions/workflows/respond.yml/dispatches"
-RUNS = "GET repos/music-assistant/pr-triage/actions/workflows/respond.yml/runs"
-ENTRIES = "GET repos/music-assistant/pr-triage/contents/responses/"
+DISPATCH = "POST repos/music-assistant/ai-agents/actions/workflows/respond.yml/dispatches"
+RUNS = "GET repos/music-assistant/ai-agents/actions/workflows/respond.yml/runs"
+ENTRIES = "GET repos/music-assistant/ai-agents/contents/responses/"
 LOST = "I couldn't finish answering this. A maintainer has been told."
 MOVED = "The PR kept changing while I was checking it. Please ask again when it has settled."
 OUT = "Bot-MArley's answers are failing: the last two requests on different PRs got no usable answer. I keep trying."
@@ -31,7 +31,7 @@ HEADS = {n: str(n) * 40 for n in range(1, 8)}
 
 @pytest.fixture
 def gh(monkeypatch):
-    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/pr-triage")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/ai-agents")
     monkeypatch.setenv("BOT_TOKEN", "bot")
     monkeypatch.setenv("STATE_TOKEN", "state")
     monkeypatch.delenv("POLL_SINCE", raising=False)
@@ -186,7 +186,7 @@ def test_a_reply_becomes_a_request_and_starts_respond(gh, monkeypatch):
 @pytest.mark.parametrize("dry_run, tries, inputs", [(False, 0, ("false", "false")), (True, 0, ("true", "false")), (False, 1, ("false", "true"))])
 def test_start_dispatches_from_main_with_the_workflows_own_token(monkeypatch, dry_run, tries, inputs):
     calls = []
-    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/pr-triage")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/ai-agents")
     monkeypatch.setattr(pr, "api", lambda method, path, token, body: calls.append((method, path, token, body)) or {})
     request = {"repo": "server", "pr": 1, "action": "recheck", "head_sha": "a" * 40, "requested_by": "carol", "attempt": 2, "tries": tries,
                "comments": [{"kind": "review", "id": 5, "thread": 4, "by": "carol", "role": "author"}], "queued_at": "not sent"}
@@ -1772,7 +1772,7 @@ def random_story(gh, monkeypatch, seed, modes):
 
 @pytest.mark.parametrize("modes", [["github"], ["claude"], ["claude", "github"], ["claude", "shadow", "github"]], ids="-".join)
 def test_random_stories_keep_the_invariants(monkeypatch, modes):
-    for name, value in (("GITHUB_REPOSITORY", "music-assistant/pr-triage"), ("BOT_TOKEN", "bot"), ("STATE_TOKEN", "state")):
+    for name, value in (("GITHUB_REPOSITORY", "music-assistant/ai-agents"), ("BOT_TOKEN", "bot"), ("STATE_TOKEN", "state")):
         monkeypatch.setenv(name, value)
     monkeypatch.setattr(pr, "log", lambda msg: None)
     monkeypatch.setattr(pr, "REPOS", ["server"])
@@ -1791,7 +1791,7 @@ def test_random_stories_keep_the_invariants(monkeypatch, modes):
 
 # --- shadow reviews --------------------------------------------------------------------------------
 
-REVIEW_DISPATCH = "POST repos/music-assistant/pr-triage/actions/workflows/review.yml/dispatches"
+REVIEW_DISPATCH = "POST repos/music-assistant/ai-agents/actions/workflows/review.yml/dispatches"
 
 
 def ask_review(gh, command="review", id=5):
@@ -2032,12 +2032,12 @@ def test_a_raw_answer_of_odd_bytes_is_an_error_everywhere_else(monkeypatch):
     with pytest.raises(UnicodeDecodeError):
         REAL_API("GET", "x", "token", raw=True)
     with pytest.raises(UnicodeDecodeError):
-        pr.team_list("music-assistant/pr-triage", "token")
+        pr.team_list("music-assistant/ai-agents", "token")
 
 
 # --- reviews and approvals as requests of review.yml -----------------------------------------------
 
-REVIEW_RUNS = "GET repos/music-assistant/pr-triage/actions/workflows/review.yml/runs"
+REVIEW_RUNS = "GET repos/music-assistant/ai-agents/actions/workflows/review.yml/runs"
 APPROVE_MOVED = "The PR changed after you asked me to approve it. Please ask again for the new commit."
 HOUR = timedelta(hours=1)
 
@@ -2832,7 +2832,7 @@ def test_a_gate_json_that_cant_be_read_does_not_stop_the_poll(gh, monkeypatch, c
     pushes_on(monkeypatch)
     poll(gh, monkeypatch)
     assert "couldn't" in capsys.readouterr().out and gh.state["last_seen"] == pr.NOW.isoformat()
-    gh.broken.add("GET repos/music-assistant/pr-triage/contents/gate.json")
+    gh.broken.add("GET repos/music-assistant/ai-agents/contents/gate.json")
     gh.gate = {"attempts": []}
     poll(gh, monkeypatch, minutes=5)
     assert gh.discord == []

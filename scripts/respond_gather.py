@@ -8,7 +8,7 @@ Environment:
   REPO, PR, REQUEST_ID, ATTEMPT, LAST, REQUEST   the dispatch's inputs
   ONLY_DRAFT          "true" for a dry run, which sees the PR as it was when asked; or "false"
   READ_TOKEN          a token that can read the public repos and this one
-  GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
+  GITHUB_REPOSITORY   this repo (music-assistant/ai-agents)
   WRITER_MODEL        the model, for the box's model.txt
   BOT_BOX             the box, an empty folder
   GATHERED            the file for what act needs; not in the box
@@ -51,7 +51,7 @@ STANDARDS = ("CLAUDE.md", "AGENTS.md", ".github/copilot-instructions.md")
 # The files of text gather writes; the code is left to `sandbox_check.py remove`
 TEXTS = ("pr.md", "asked.md", "conversation.md", "bot-feedback.md", "earlier.md", "repo-standards.md", "guidelines.md", "memory-index.md", "memory.md",
          "pr.diff")
-MEMORY = "https://music-assistant.github.io/pr-triage/"
+MEMORY = "https://music-assistant.github.io/ai-agents/"
 CONFLICTS = "The PR has conflicts with its base branch."
 LEFT_OUT = "(The older part was left out: it is too long.)\n"
 ATTRIBUTES = "* -text -ident !filter !working-tree-encoding\n"

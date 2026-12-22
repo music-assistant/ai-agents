@@ -9,7 +9,7 @@ muted in support.json and those whose status waits on the maintainers or on Bot-
 Environment:
   BOT_TOKEN          Bot-MArley's token: reads support's issues, posts, labels and closes
   STATE_TOKEN        reads support.json on this repo's support-state branch
-  GITHUB_REPOSITORY  this repo (music-assistant/pr-triage)
+  GITHUB_REPOSITORY  this repo (music-assistant/ai-agents)
   SUPPORT_SCRIPTS    the folder that holds support's ma_triage
   SUPPORT_ISSUES     on: sweep; anything else: do nothing at all
   DRY_RUN=1          ma_triage's dry run: say what would happen, change nothing

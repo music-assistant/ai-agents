@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Compare the shadow reviews (review.yml, shadow mode) with the Claude routine's own review of the same head, as Markdown.
 
-Run by a maintainer on their own machine, from a pr-triage checkout: python3 scripts/compare_reviews.py > compare-reviews.md
-Read-only (GET only), standard library. BOT_TOKEN or GITHUB_TOKEN: any token that can read pr-triage and the public repos.
-GITHUB_REPOSITORY defaults to music-assistant/pr-triage. The checkout's memory/ folder names the shared-memory rules.
+Run by a maintainer on their own machine, from a ai-agents checkout: python3 scripts/compare_reviews.py > compare-reviews.md
+Read-only (GET only), standard library. BOT_TOKEN or GITHUB_TOKEN: any token that can read ai-agents and the public repos.
+GITHUB_REPOSITORY defaults to music-assistant/ai-agents. The checkout's memory/ folder names the shared-memory rules.
 Text that comes from GitHub or a model is only ever printed in quoted blocks or code spans, so it can't break the structure.
 """
 import base64
@@ -397,7 +397,7 @@ def main():
         print("Set BOT_TOKEN or GITHUB_TOKEN.", file=sys.stderr)
         return 2
     sys.stdout.reconfigure(encoding="utf-8")
-    triage = os.environ.get("GITHUB_REPOSITORY") or "music-assistant/pr-triage"
+    triage = os.environ.get("GITHUB_REPOSITORY") or "music-assistant/ai-agents"
     memory = Path(__file__).resolve().parent.parent / "memory"
     try:
         print(report(api, triage, token, propose_memory.GitHub(triage, token, token, memory), memory))
