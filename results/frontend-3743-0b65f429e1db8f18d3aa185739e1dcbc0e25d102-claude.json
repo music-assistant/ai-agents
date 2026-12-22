@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0b65f429e1db8f18d3aa185739e1dcbc0e25d102",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/MediaItemImages.vue",
+   "line": 47,
+   "explanation": "The source line hides its overflow without an ellipsis, so a longer provider name is cut off mid-letter in the 176px tile. The type line above it uses `truncate`.",
+   "fix": "Replace `overflow-hidden whitespace-nowrap` with `truncate`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/details/DetailAdminCard.vue",
+   "line": 33,
+   "explanation": "The comment still says this rule covers the image tiles, but the `.panel-item` selector was removed and only `.v-list` is left. The two `.v-list` blocks below it now have the same selector.",
+   "fix": "Drop the image tiles from the comment and merge the two `.v-list` blocks."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The artist page renders MediaItemImages inside DetailAdminCard, and the new markup sets the tile width, gap, radius and hover styles itself, so it no longer needs the removed card CSS. The album page uses it the same way.",
+   "file": "src/views/ArtistDetails.vue",
+   "line": 186
+  },
+  {
+   "fact": "ProviderDetails, which most detail pages put in DetailAdminCard, renders its rows with ItemGroup and Item and has no v-row, v-col or panel-item, so removing those rules doesn't affect it.",
+   "file": "src/components/ProviderDetails.vue",
+   "line": 10
+  },
+  {
+   "fact": "GenreAliasManager, the genre page's content in DetailAdminCard, also uses ItemGroup and none of the removed Vuetify grid or panel-item classes.",
+   "file": "src/components/genre/GenreAliasManager.vue",
+   "line": 9
+  },
+  {
+   "fact": "The shared hold helper resets on touchstart and swallows the click after a long press, so opening the menu by touch doesn't also open the image.",
+   "file": "src/composables/useHoldToOpenMenu.ts",
+   "line": 48
+  }
+ ],
+ "unread": [],
+ "summary": "The image grid moves off Vuetify as backlog#246 asks and keeps its grouping, primary-image selection, click-through and touch menu. Only two minor points remain: a clipped source line and a stale CSS comment.",
+ "request_id": "frontend-3743-push-0b65f429e1db",
+ "seconds": 68.02508360200001,
+ "credits": 52.43324
+}
