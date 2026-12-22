@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "223d8e70786087ec79c78507acc87fdad25862c1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/tags.py",
+   "line": 75,
+   "explanation": "The disc subtitle of WMA files is still not read: Picard stores it as `WM/SetSubTitle`, which is missing from this list, while `AudioTags.disc_subtitle` only looks up `discsubtitle` and `tsst`. Named discs therefore work for ID3, MP4, Vorbis and APEv2 files but not for WMA.",
+   "fix": "Add `(\"WM/SetSubTitle\", \"discsubtitle\")` to `_ASF_SINGLE_ATTRIBUTES` and cover it in `test_disc_subtitle_tag_formats`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new ASF parser only runs when mutagen returns ASFTags, after the MP4, Vorbis, APEv2 and ID3 checks, so the other tag formats are parsed as before.",
+   "file": "music_assistant/helpers/tags.py",
+   "line": 1834
+  },
+  {
+   "fact": "The mutagen result is merged over the ffprobe tags, so WMA fields the new parser leaves out, such as title, album, track and a single artist, keep their ffprobe value.",
+   "file": "music_assistant/helpers/tags.py",
+   "line": 998
+  },
+  {
+   "fact": "The list values the ASF parser returns for artists, genres, ids, barcode, ISRC and sort names are safe because split_items accepts lists as well as strings.",
+   "file": "music_assistant/helpers/tags.py",
+   "line": 165
+  },
+  {
+   "fact": "The cloud stream route builds its allowed extensions from TRACK_EXTENSIONS, so .mka files found in a cloud scan can also be streamed.",
+   "file": "music_assistant/providers/filesystem_cloud/base.py",
+   "line": 61
+  },
+  {
+   "fact": "ffmpeg only gets a forced raw input format for PCM content types, so a .mka file is opened by its own container whatever content type its extension maps to.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 754
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: .mka files are picked up by the local, WebDAV and cloud file providers, and the new WMA tag parsing leaves other formats unchanged. One minor point: the WMA disc subtitle is still not read.",
+ "request_id": "server-8902-issue-7969614708",
+ "seconds": 94.682722842,
+ "credits": 102.08678
+}
