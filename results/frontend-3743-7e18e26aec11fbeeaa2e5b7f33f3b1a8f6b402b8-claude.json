@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7e18e26aec11fbeeaa2e5b7f33f3b1a8f6b402b8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "media-images-after-dark.png",
+   "line": null,
+   "explanation": "Eight before/after screenshots (media-images-before-*.png and media-images-after-*.png) are committed to the repository root. Nothing in the code uses them, so merging adds unrelated binaries to the repository and its history.",
+   "fix": "Remove all eight PNGs from the PR and attach the screenshots to the PR description instead."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/MediaItemImages.vue",
+   "line": 19,
+   "explanation": "v-hold keeps the callback from mount, and tiles are keyed by path, so after a save replaces the image objects a long-press still passes the old one. The `x != image` filter in makeImagePrimary then doesn't remove the current copy, so the update sent to the server holds that image twice. The old markup had this too, and whether the server removes the duplicate can't be checked here.",
+   "fix": "In makeImagePrimary, filter by type, provider and path instead of object identity."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/details/DetailAdminCard.vue",
+   "line": 33,
+   "explanation": "The comment still says this rule covers image tiles, but it now only targets .v-list. That also leaves two consecutive rules with the same .v-list selector.",
+   "fix": "Merge the two .v-list rules and drop the image tiles from the comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The removed .v-row, .v-col and .panel-item rules only styled MediaItemImages: the other sections placed in DetailAdminCard are ProviderDetails and GenreAliasManager, and neither uses v-row, v-col or panel-item.",
+   "file": "src/views/GenreDetails.vue",
+   "line": 107
+  },
+  {
+   "fact": "MediaItemImages is only used on the album and artist pages, both times inside DetailAdminCard, so the fixed 176px tiles match the card's old layout and no other page loses the percentage columns.",
+   "file": "src/views/ArtistDetails.vue",
+   "line": 186
+  },
+  {
+   "fact": "Context menu items accept a component as icon, so passing the lucide Star instead of an mdi string is safe.",
+   "file": "src/components/MenuItemIcon.vue",
+   "line": 19
+  }
+ ],
+ "unread": [
+  {
+   "file": "media-images-after-light.png",
+   "why": "a screenshot, not opened"
+  },
+  {
+   "file": "media-images-after-mobile-dark.png",
+   "why": "a screenshot, not opened"
+  },
+  {
+   "file": "media-images-before-light.png",
+   "why": "a screenshot, not opened"
+  },
+  {
+   "file": "media-images-before-mobile-dark.png",
+   "why": "a screenshot, not opened"
+  }
+ ],
+ "summary": "The migration keeps the layout, grouping and click behavior, but the eight screenshots committed to the repository root should be removed. Two minor points cover stale image objects on long-press and leftover CSS.",
+ "request_id": "frontend-3743-push-7e18e26aec11",
+ "seconds": 62.230550948,
+ "credits": 68.4261
+}
