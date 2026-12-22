@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "27f82fa45ad9fb3519a2a0ce034482201935d5f9",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 1040,
+   "explanation": "A mono schedule with two repeats has three marker hits, so `sched[1]` and `sched[-2]` are identical. If timing jitter exceeds 50 microseconds, `_best_hinge` receives an empty grid and raises AssertionError instead of returning a measurement issue; skip the hinge fit when there are insufficient markers."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 978,
+   "explanation": "If the first sweep is muted or lost while its markers remain audible, the direct peak can be at index zero. The negative slice then produces an empty template that cannot be multiplied by the Tukey window, raising ValueError instead of reporting an unusable recording."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 364,
+   "explanation": "Clipping is checked only after clock correction and resampling, which can attenuate isolated full-scale samples or introduce overshoots into an unclipped recording. Check the original captured samples using the fitted sweep boundaries so the clipping decision reflects what the microphone actually recorded."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/stimulus.py",
+   "line": 73,
+   "explanation": "The configurable sweep endpoint breaks `make_sweep` when `f2` is 19 kHz or lower: `n_out` becomes zero or negative, and the fade array cannot broadcast against the sweep slice. Calculate the fade start relative to the requested endpoint or explicitly validate the supported frequency range."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 927,
+   "explanation": "Live level checks on recording chunks shorter than 8192 samples always get \u2212200 dB in every octave, so a normal 100 ms update at 48 kHz reports an audible speaker as not heard. Use a Welch segment sized to the available recording or enforce and document a minimum capture duration."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 1184,
+   "explanation": "The private `_repair_drops` docstring describes the implementation over several paragraphs, contrary to the project's one-line private-helper convention. Keep the return contract concise and move the algorithm explanation beside the relevant code."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 773,
+   "explanation": "The private `_ratio_parts` docstring includes a parameter list and implementation details. Reduce it to a one-line description and keep any necessary explanation in inline comments."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/stimulus.py",
+   "line": 194,
+   "explanation": "The private `_pilot_segments` docstring explains the scheduling algorithm rather than just its contract. Use a one-line docstring and put the timing explanation beside the scheduling logic."
+  }
+ ],
+ "request_id": "server-8357-push-27f82fa45ad9",
+ "seconds": 37.77530898399999,
+ "credits": 84.73992
+}
