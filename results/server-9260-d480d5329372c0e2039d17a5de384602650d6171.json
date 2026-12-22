@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d480d5329372c0e2039d17a5de384602650d6171",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 141,
+   "explanation": "Advancing by raw list index bypasses the queue's repeat and availability rules. With repeat-one enabled, an exhausted tail incorrectly advances to a different track; repeat-all also fails to wrap at the end. Use the controller's next-item logic instead."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 149,
+   "explanation": "The fallback subtracts a following item's seek position when calculating its remaining duration but never adds that offset back to its reported media time. An episode resumed at 60 seconds with 10 seconds of overflow will incorrectly report 10 seconds instead of 70."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 649,
+   "explanation": "Any elapsed time beyond the metadata duration is treated as evidence that playback advanced, even when the current stream is still delivering audio and no subsequent item has been served. An underestimated duration can therefore switch the displayed track prematurely and trigger incorrect playback reports; distinguish a genuinely stale tail from an active stream before extrapolating."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 142,
+   "explanation": "The new synchronous loop can traverse an arbitrarily long playlist on every player update without yielding, contrary to the repository's event-loop requirements. Bound the reconciliation work or make the traversal cooperative."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 102,
+   "explanation": "Both new private helpers precede the public class and have multiline docstrings with parameter lists. Move them below the public code alongside the existing module-level helpers and use single-line docstrings."
+  }
+ ],
+ "request_id": "server-9260-issue-7948144969",
+ "seconds": 25.40337627399998,
+ "credits": 36.50976
+}
