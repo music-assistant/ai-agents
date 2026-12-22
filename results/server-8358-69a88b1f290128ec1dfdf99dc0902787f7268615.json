@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "69a88b1f290128ec1dfdf99dc0902787f7268615",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 121,
+   "explanation": "The union of per-channel outliers can remove every usable spot, particularly when different speakers disagree at different positions. Check that `used` is nonempty and raise the documented ValueError before computing the average."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/advice.py",
+   "line": 95,
+   "explanation": "A single measured spot or two matching spots can produce ringing advice despite the stated three-spot minimum. Require at least three measured spots for the channel before reporting a ringing mode."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/advice.py",
+   "line": 156,
+   "explanation": "`_fall_time` returns infinity for a non-decaying signal, which passes this comparison and can produce an infinite ringing ratio that cannot be represented in JSON. Exclude non-finite decay estimates before accepting peaks."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/fir.py",
+   "line": 148,
+   "explanation": "Subtracting the negative smoothed modal response introduces a boost even where `own_bass` has explicitly limited the desired boost to zero. Outside the narrow modal cut this can lift bass the speaker processes itself; apply the boost restriction to the residual correction too."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/target.py",
+   "line": 163,
+   "explanation": "A detected roll-off at or below 25 Hz is treated as no roll-off because `_low_limit` clamps it to the floor. Use `low_limit_found` to distinguish this case so both filter designs suppress boosts below the detected limit."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/peq.py",
+   "line": 195,
+   "explanation": "The refinement raises the normal 2 dB treble boost ceiling to 3 dB by taking the maximum with `LOW_BOOST_DB`. Overlapping bands can therefore exceed the intended treble limit without incurring the boost penalty; use the frequency-specific limits from `corr.boost_db`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/fir.py",
+   "line": 318,
+   "explanation": "The private `_design_allpass` docstring explains the algorithm and lists parameters rather than giving a one-line description. Move the implementation details beside the relevant calculations and shorten the docstring, including the other multiline private helper docstrings in this file."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/advice.py",
+   "line": 220,
+   "explanation": "The private `_echoes` helper has a multiline docstring with a parameter list. Keep it to one line and move any necessary explanation of reflection grouping into the implementation."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/pair_cancel.py",
+   "line": 291,
+   "explanation": "The private `_ring20` docstring includes a parameter list; reduce it to a one-line description in keeping with the project's style."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/target.py",
+   "line": 447,
+   "explanation": "The private `_low_limit` helper has a multiline docstring with a parameter list. Replace it with a single-line description of its return value."
+  }
+ ],
+ "request_id": "server-8358-push-69a88b1f2901",
+ "seconds": 37.98556982100001,
+ "credits": 80.39836
+}
