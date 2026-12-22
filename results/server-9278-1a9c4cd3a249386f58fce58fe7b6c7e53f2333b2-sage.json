@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1a9c4cd3a249386f58fce58fe7b6c7e53f2333b2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/snapcast/ma_stream.py",
+   "line": 481,
+   "explanation": "This speeds up a sleep loop from 4 to 20 checks per second to notice a status change sooner, while the stream already registers an update callback (`_snap_on_stream_update`). Setting an `asyncio.Event` from that callback and waiting on it, with the existing 10s timeout as fallback, should remove the remaining delay without a tighter poll.",
+   "principle": "Stay event-driven: when state looks stale, add or fix the missing event instead of polling.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/snapcast/test_ma_stream.py",
+   "line": 733,
+   "explanation": "The existing test was renamed and reworded to keep passing, but it now sets up a state the code can no longer reach: `start_stream` is the only place that queues a restart behind a stop, and it now always calls `_end_stopping_run()` as well. The new `test_start_during_a_stop_ends_the_draining_run_at_once` and `test_a_stop_that_no_start_follows_still_drains` cover the real paths, so this test can be removed.",
+   "principle": "Prefer the simplest solution that works, and keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  }
+ ],
+ "request_id": "server-9278-issue-7967323451",
+ "seconds": 60.040779888,
+ "credits": 70.30998
+}
