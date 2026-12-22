@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cedbd0e1afdf934b275e0f8f1b018e17b9ca754e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/podcastfeed/helpers.py",
+   "line": 92,
+   "explanation": "The stored login is sent to any host in the enclosure redirect chain that returns a Basic challenge, including a plain-http host where the password can be read on the network. A maintainer review asked for an explicit rule on which hosts may receive the credentials. The author proposed 'never over http', but the code does not do that, so the review point is still open.",
+   "principle": "Handle secrets carefully and address existing review comments; a host asking for Basic auth should not automatically receive the user's credentials",
+   "citation_url": "https://github.com/music-assistant/server/pull/8894#issuecomment-7800074156"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 845,
+   "explanation": "After a cross-origin redirect, `_read_feed_with_login` resends the login to the new address if it sends a Basic challenge. That host can be on another domain or on plain http, and nothing restricts it. The requested limit on which hosts may receive the credentials is missing here too.",
+   "principle": "Handle secrets carefully: never send user credentials to hosts the user has not explicitly trusted",
+   "citation_url": "https://github.com/music-assistant/server/pull/8894#issuecomment-7800074156"
+  }
+ ],
+ "request_id": "server-8894-issue-7944464744",
+ "seconds": 192.12443528400001,
+ "credits": 94.00744
+}
