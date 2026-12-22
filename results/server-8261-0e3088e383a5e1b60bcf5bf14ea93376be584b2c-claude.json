@@ -1,0 +1,89 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0e3088e383a5e1b60bcf5bf14ea93376be584b2c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 128,
+   "explanation": "With ordered playback on, a source playlist that becomes dynamic raises InvalidDataError (line 217), and this except does not catch it. A smart playlist source becomes dynamic when its owner turns its ordering off or switches it to album-only sources, and from then on the whole ordered playlist fails to load or play instead of skipping that one source.",
+   "fix": "Catch InvalidDataError here too: log it and skip the source, like the other unavailable-source errors."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 289,
+   "explanation": "If an artist or album in the filters or exclusions is later deleted from the library, entity_keys raises MediaNotFoundError. A deleted genre does the same through get_library_item at line 328. Nothing catches either one, so the selected-source playlist stops playing, while the rule-based mode just stops matching that item.",
+   "fix": "Ignore missing filter ids, or log them and skip them, instead of raising."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": null,
+   "explanation": "An earlier review point is still unanswered. The split of the provider into evaluator, source_evaluator, source_filters and folder_sources, and the test moves, come in the same PR as the feature. That makes the behaviour changes hard to review.",
+   "fix": "Move the pure refactor and test moves into their own PR first, or say why they need to stay together."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 341,
+   "explanation": "Nothing in the repo calls has_dynamic_playlist_album_feed or get_dynamic_playlist_album yet. If this merges before #9125, ordered album playlists still become dynamic (line 951, and _reconcile_library promotes existing ones), and each queue refill gets every track of every album again.",
+   "fix": "Merge only after #9125 lands."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every changed file is under music_assistant/providers/smart_playlist/ or tests/. The PR changes no shared code; it only calls existing controller APIs such as get_visible_library_item_by_prov_id.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1038
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/providers/smart_playlist/test_smart_playlist.py",
+   "why": "Not read in full because the diff is large. I only compared test counts (98 removed, 136 added)."
+  },
+  {
+   "file": "tests/providers/smart_playlist/test_sources.py",
+   "why": "Only partly read."
+  },
+  {
+   "file": "tests/providers/smart_playlist/test_descriptions.py",
+   "why": "Test hunks not read, because of the diff size."
+  },
+  {
+   "file": "tests/providers/smart_playlist/test_evaluation.py",
+   "why": "Test hunks not read, because of the diff size."
+  },
+  {
+   "file": "tests/providers/smart_playlist/test_favorites.py",
+   "why": "Test hunks not read, because of the diff size."
+  },
+  {
+   "file": "tests/providers/smart_playlist/test_genres.py",
+   "why": "Test hunks not read, because of the diff size."
+  },
+  {
+   "file": "tests/providers/smart_playlist/test_playback.py",
+   "why": "Test hunks not read, because of the diff size."
+  },
+  {
+   "file": "tests/providers/smart_playlist/test_recommendations.py",
+   "why": "Test hunks not read, because of the diff size."
+  },
+  {
+   "file": "tests/providers/smart_playlist/test_seeds.py",
+   "why": "Test hunks not read, because of the diff size."
+  },
+  {
+   "file": "tests/providers/smart_playlist/helpers.py",
+   "why": "Test hunks not read, because of the diff size."
+  }
+ ],
+ "summary": "Selected sources and ordered playback are mostly solid, and the four earlier fixes hold. Two error paths can still stop a whole playlist from playing: a source playlist that turns dynamic, and a deleted filter item. The earlier request to separate the refactor is still unanswered.",
+ "request_id": "server-8261-push-0e3088e383a5",
+ "seconds": 432.735072002,
+ "credits": 173.19124
+}
