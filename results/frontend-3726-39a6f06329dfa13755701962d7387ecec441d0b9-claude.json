@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "39a6f06329dfa13755701962d7387ecec441d0b9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/ai-radio/ShowCard.vue",
+   "line": 206,
+   "explanation": "With `image` now on `AIRadioStation`, Duplicate deep-clones the whole show, picture included, and sends it to `ai_radio/stations/save`. If the server keeps that field, the copy points at the original show's uploaded file. Removing or replacing the original's picture could then break the copy's artwork. Reading the frontend alone can't settle this.",
+   "fix": "Delete `copy.image` before saving the duplicate, or confirm that the server ignores `image` on save."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ai-radio/CustomizeShow.vue",
+   "line": 325,
+   "explanation": "Save builds the station with `compileShow`, which leaves out `image`. If `ai_radio/stations/save` replaces the stored station as a whole, saving after an upload wipes the picture that was just uploaded. This depends on the backend PR and can't be checked here.",
+   "fix": "Confirm that the server's save keeps an existing image when the field is missing, or pass `showImage` through."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ai-radio/ShowPictureField.vue",
+   "line": 82,
+   "explanation": "The new upload and remove flow has no tests. That flow covers the size limit, showing the server's error inline and updating the model after set or remove.",
+   "fix": "Add a component test that mocks `setShowImage` and `removeShowImage`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only shared changes add things: an optional `image` field on `AIRadioStation` and two new `useShows` functions. Nothing is removed or changed. `ShowCard`'s artwork moved into `ShowArtwork` with the same fallback order, and the removed `show-card__img` and `show-card__fallback` classes aren't used anywhere else.",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 2704
+  }
+ ],
+ "unread": [],
+ "summary": "A clean, small feature that matches the genre-image pattern. The main open questions are how the server's save handles the new `image` field when a show is saved or duplicated, plus missing tests for the picture field.",
+ "request_id": "frontend-3726-push-39a6f06329df",
+ "seconds": 92.93275509499999,
+ "credits": 51.61836
+}
