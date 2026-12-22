@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0c7422d8546db87961eea85eaf4e522ef23fcfde",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 1667,
+   "explanation": "The new private helpers `_random_tracks`, `_random_album_tracks`, `_random_artist_tracks`, `_recently_added_tracks`, `_get_series_collections` and `_library_holds_items_of` have multi-line docstrings with parameter lists. The team's style asks for one-line docstrings on private methods.",
+   "fix": "Shorten them to one line, and keep the note that `without_explicit` only shapes the cache key as an inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`listing_filter` now adds the explicit clause by default. Its existing callers (library_items, get_collection, _library_count, the letter index, genres) all build user-facing listings or counts, which is the documented scope of `_listing_filter_clause`; sync lookups don't use it.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3190
+  },
+  {
+   "fact": "`apply_listing` now drops explicit items for the calling user. Background tasks such as the library sync, including the filesystem album cleanup that calls `albums.tracks`, run with no current user, so they still see every item.",
+   "file": "music_assistant/controllers/tasks/controller.py",
+   "line": 781
+  },
+  {
+   "fact": "`restricts_explicit` is false for no user and for `allow_explicit=True`, the default for every existing and new user. Anonymous, system and allowed users therefore see no change.",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 467
+  },
+  {
+   "fact": "`_visible_search_results` became async, and all three callers in the music controller now await it.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 817
+  },
+  {
+   "fact": "The new `explicit` flag of `get_library_author_narrator_audiobooks` defaults to False, so the Audiobookshelf existence check stays unfiltered.",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 2024
+  },
+  {
+   "fact": "The auth `DB_SCHEMA_VERSION` goes from base 6 to 7. The `allow_explicit` column is added in its own `from_version < 7` step, so databases already at 6 get the column. `API_SCHEMA_VERSION` goes from 135 to 136, which matches the new `User` field and the new command parameters.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2352
+  }
+ ],
+ "unread": [],
+ "summary": "The per-user `allow_explicit` setting is enforced across listings, search, browse, recommendations, playback and refills, and it has tests and correct schema bumps. All earlier points are fixed. Only one optional docstring style point remains.",
+ "request_id": "server-7557-push-0c7422d8546d",
+ "seconds": 1511.125411817,
+ "credits": 721.97948
+}
