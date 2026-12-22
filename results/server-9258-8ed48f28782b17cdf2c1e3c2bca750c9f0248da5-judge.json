@@ -6,23 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Search results already skip unavailable items, and the old code never checked whether a fetched copy was still available either. Stopping early only matters when a provider marks a track playable in search but not when it is fetched, which is unlikely: Spotify sets both from the same parser.",
+    "reason": "Before this PR the fetched track's availability wasn't checked either, and complete search results are no longer fetched at all. The early stop only matters when a result listed as available turns out unavailable once fetched, which is rare and doesn't stop playback in normal use.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 1326
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A search result without disc or track numbers can only match on album plus a duration within 3 seconds, which at worst picks the same recording from another disc. That still plays correctly, and Spotify search results include disc and track numbers.",
+    "reason": "A result with no track number can only pass through the exact-album and duration (\u22643s) fallback, after the name, artists, version and explicit flag already match. In practice that is the same recording, so the risk is a near-identical copy from another disc.",
     "file": "music_assistant/helpers/compare.py",
-    "line": 506
+    "line": 509
    }
   ],
   "spec": [],
@@ -33,13 +33,13 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @OzGav! This looks good. Fewer requests should help prevent songs from being skipped without compromising the search for a better-quality copy. A maintainer will take it from here.",
+  "review": "Thanks @OzGav! This looks good. Fewer requests should help prevent songs from being skipped, while the search for a better-quality copy still checks every result. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "",
-   "bugfix": true,
+   "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
@@ -47,9 +47,9 @@
     "draft": null
    }
   },
-  "summary": "Cuts the provider requests needed to match a track, so fallback playback finds songs within the time limit. Both findings were downgraded to minor, so no changes are requested."
+  "summary": "Fewer provider requests during track matching, with the quality-upgrade search kept the same. The two findings are only minor edge cases, and no changes are requested."
  },
- "request_id": "server-9258-issue-7944464041",
- "seconds": 41.02814008199999,
- "credits": 37.10172
+ "request_id": "server-9258-push-8ed48f28782b",
+ "seconds": 34.94359089000001,
+ "credits": 29.8225
 }
