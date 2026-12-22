@@ -1,0 +1,118 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "399fe906a66705bbd46b4194c7cb3558f1b01adf",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "With no folder set, get_library_artists still calls get_indexes() instead of get_artists(), so every existing install switches to the folder-browsing API, whose IDs can differ from ID3 artist IDs on servers other than Navidrome. The new test at tests/providers/opensubsonic/test_provider.py:563-578 enforces this. A maintainer already raised it and it is still not fixed.",
+    "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+    "line": 467
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "There is no docs PR for the new user-facing option yet. A maintainer already asked for one and the author plans it once the provider owner agrees.",
+    "file": "music_assistant/providers/opensubsonic/strings.json",
+    "line": 27
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The maintainer explicitly asked to use collect_cooperatively in the tests (issue-7935489404), so these rewrites are requested, not churn.",
+    "file": "tests/providers/opensubsonic/test_provider.py",
+    "line": 259
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The use_cache keys are built only from the function name and arguments (controllers/cache/helpers.py:118), so a reconfigured folder can serve stale results. This only happens on reconfigure and clears itself when the 3-hour expiry runs out.",
+    "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+    "line": 391
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep get_artists() for the default path and pass music_folder_id to it instead of switching everyone to get_indexes().",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Reword the option description to say only library sync, search and the starred/newest/most-played rows are scoped.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Use collect_cooperatively in the tests instead of async list comprehensions.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Open a PR against music-assistant.io for the new user-facing option.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Which servers has this been tested on, beyond Navidrome?",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @jdou! The earlier concern about artist sync is still open. Even when no folder is set, `sonic_provider.py:467` still uses folder browsing, which can return folder IDs instead of artist IDs on servers other than Navidrome, and the new test at `test_provider.py:563` expects that behavior. Please keep `get_artists()` for artist sync, pass the optional folder ID to it and update the test to match.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The default artist sync still switches every existing user to get_indexes(), a regression the maintainer already flagged and that remains open. The other points are minor or were requested by the maintainer."
+ },
+ "request_id": "server-9244-issue-7939203305",
+ "seconds": 62.692422109999995,
+ "credits": 36.5638
+}
