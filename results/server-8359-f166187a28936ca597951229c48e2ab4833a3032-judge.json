@@ -1,0 +1,150 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f166187a28936ca597951229c48e2ab4833a3032",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The companion app does use these commands, so a bump is needed eventually. But this PR targets the stacked feature branch feat/room-correction-design, not dev, and the description says the bump comes once per release window. Nothing reaches clients until the stack lands, so this only needs tracking.",
+    "file": "music_assistant/constants.py",
+    "line": 74
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_fill_gap only adds silence for late frames and appends early frames whole, so the module docstring's claim that the server cuts an overlap is wrong.",
+    "file": "music_assistant/controllers/room_correction/capture.py",
+    "line": 17
+   },
+   {
+    "ids": [
+     "A3",
+     "C5",
+     "C6",
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_fill_gap, _end_session and _get_session have multi-line docstrings with parameter lists. The guidelines count that as a minor style point.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 461
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "mass.create_task starts tasks eagerly by default (eager_start=True). So _send_capture checks self.capture and writes the session frame synchronously inside _set_state, before _end_capture sends done and clears capture.",
+    "file": "music_assistant/mass.py",
+    "line": 1028
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The sample-to-server-time mapping comes from arrival anchors, not client timestamps. Early timestamps are deliberate jitter handling, covered by test_jittering_timestamps_neither_pad_nor_cut. A capture pipeline that duplicates whole frames isn't a realistic case. The wrong docstring is handled separately.",
+    "file": "music_assistant/controllers/room_correction/capture.py",
+    "line": 331
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Nothing in this PR calls record(). Cutting about 3.8M samples with arange, modulo and gather costs tens of milliseconds, well below the few-hundred-millisecond stalls the event-loop standard targets. Using contiguous slices would still be cleaner.",
+    "file": "music_assistant/controllers/room_correction/capture.py",
+    "line": 155
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Resetting the accumulator only lowers the rate slightly, to about 9.4 per second with 1024-sample frames. A large frame still gets its own level report. The cosmetic level meter is unaffected in practice.",
+    "file": "music_assistant/controllers/room_correction/capture.py",
+    "line": 268
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The README says every session command returns a RoomCorrectionSession. But cancel_session returns None and list_sessions returns a list. The repo standard counts a README the change makes wrong as a problem.",
+    "file": "music_assistant/controllers/room_correction/README.md",
+    "line": 67
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Session start and cancel must check access to the player, not just the scope.",
+    "raised_by": [
+     "pullreview-6439839099",
+     "review-5000894741"
+    ],
+    "settled_by": [
+     "review-5008758973"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Session get and list must not expose sessions of players the user may not use.",
+    "raised_by": [
+     "review-5000894750"
+    ],
+    "settled_by": [
+     "review-5008759577"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The session commands and microphone capture look solid, with just one README correction left. The earlier access issues are fixed: starting and cancelling a session now check player access, and users can no longer get or list sessions for players they can't use.\n\n**Requested changes**\n\n1. [PROBLEM] The README incorrectly says every session command returns a single session (see the comment on `README.md`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/room_correction/README.md",
+    "line": 67,
+    "body": "[PROBLEM] Anyone following this description would expect a single session back when listing or cancelling sessions. Clarify that starting or fetching a session returns one session, listing returns a list, and cancelling returns nothing.",
+    "suggestion": "`room_correction/session/start` returns the session as a `RoomCorrectionSession` model. `session/get` returns it too, `session/list` returns a list of them and `session/cancel` returns nothing. Every `room_correction_session_updated` event carries it, with the session id as its object id. The start sends the first one. A user who is limited to some players gets the events of the sessions of those players only. The start takes:"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone running the Music Assistant companion app",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: the README states the wrong return types for session commands. The earlier access-control points are fixed, and the other findings are minor or rejected."
+ },
+ "request_id": "server-8359-push-f166187a2893",
+ "seconds": 172.10893831599992,
+ "credits": 76.87858
+}
