@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6483570b478cbd477da8b8b3d8c1c76eb186f155",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is only another name for `accurateTime`, and no view uses it. `LyricsViewer` turns on the player clock through its own `wordMode`. The extra return value and its comment add an API that nothing needs.",
+   "fix": "Return only `accurateTime`, and drop the alias and its test assertions."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new third value from `getTrackLyrics` doesn't affect the only other caller: it destructures just `[lyrics, lrc]`.",
+   "file": "src/components/track/trackData.ts",
+   "line": 52
+  },
+  {
+   "fact": "`useLyricsElapsedTime` keeps its old behaviour for callers that leave out the new optional `usePlayerClock`. Then it reads only the queue position, as before.",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 34
+  },
+  {
+   "fact": "`PlayerFullscreen` and `PartyDashboardView` are the only places that use `LyricsViewer`, and both were updated. Without a `position` prop, the viewer runs its own clock, gated by `active`, so the old visibility gating stays.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 224
+  }
+ ],
+ "unread": [],
+ "summary": "The clock, fallback, rendering and test points from earlier reviews are all handled in the current code. Only one optional point remains: `useWordLyricsClock` returns an alias that nothing uses. This still needs to land together with server PR #9263.",
+ "request_id": "frontend-3677-issue-7959363229",
+ "seconds": 158.97463674300002,
+ "credits": 92.519
+}
