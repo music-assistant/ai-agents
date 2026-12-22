@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c294ba52933d8f83652cf397b431434787554e5d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1495,
+   "explanation": "The docstring of the new base method that providers override doesn't say what the return value means or that the default allows a restart. A provider author has to read the streams controller to find out.",
+   "fix": "Start the docstring with \"Return whether Music Assistant may restart the lost stream of its queue\" and add that the default returns True."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No other protocol defines can_restart_lost_stream. The base default returns True, so for every other provider the only added step is a cheap second _stream_reopened check, and restarts work as before. Polled players are still polled, given LOST_STREAM_POLL_SETTLE and checked for a reopened stream as before.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1495
+  },
+  {
+   "fact": "The wider trusts_reported_source only affects HEOS. Player state counts a source as a takeover only when the reported source is also on the player's own source list. HEOS reports MA's own stream as local music, which still returns False, so MA playback is never taken for a takeover.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 951
+  },
+  {
+   "fact": "A failure in HEOS refresh_now_playing_media is caught by the broad except in the caller. It is logged and the queue isn't restarted, so it can't crash the lost-stream watch.",
+   "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+   "line": 462
+  }
+ ],
+ "unread": [],
+ "summary": "The fix works: HEOS checks its current source before a lost stream restarts, and Spotify Connect now counts as a takeover. The earlier requests about showing the new source and updating the streams README are done. Only one optional docstring point remains.",
+ "request_id": "server-9226-push-c294ba52933d",
+ "seconds": 55.57237741300003,
+ "credits": 34.07988
+}
