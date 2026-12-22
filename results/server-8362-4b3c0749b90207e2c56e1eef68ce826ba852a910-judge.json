@@ -6,63 +6,64 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "`_open_room` never selects `off`, so a profile saved as `off` opens with the recommended version selected. `edit()` then previews that correction straight away on music that is playing, where the description promises the profile's own version. The save still only stores the variant the client sends, so nothing changes for good. That makes this a problem, not a critical.",
+    "reason": "Already decided on this head commit as a problem. `_open_room` never selects a saved `off` version, so an `off` profile opens on the recommended version, and that version is previewed at once if music is playing.",
     "file": "music_assistant/controllers/room_correction/result.py",
     "line": 557
    },
    {
     "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Opening an edit ends any other edit on the same player by design, even when the open succeeds. The rare case where a readable room.json holds unusable engine data loses nothing beyond what that design already drops.",
-    "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 905
-   },
-   {
-    "ids": [
-     "A3"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "`_show_result` does send the session before `_add_session` registers it. Only a second client that acts during the short preview switch would get `unknown_session`. The client that opened the edit gets the session in the command's reply.",
+    "reason": "`_replace_results` ends earlier sessions before `session.edit` can fail. `unsaved` still protects a measurement's result, so only another edit on the same player is lost, and only when a room.json passes the format checks but its engine data doesn't load. That is rare.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 317
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An open edit on the same player ends with `replaced` and loses its changes. Clients get the `replaced` event, and the edit section of the README doesn't mention this.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 916
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`_show_result` and the preview run before `_add_session`, but the client that sent the edit waits for the command's reply, which carries the session. Only another client reacting to the early event could get `unknown_session`, and only during that short window.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 345
    },
    {
     "ids": [
-     "A4"
+     "C4"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "`unlink(missing_ok=True)` runs in the folder the server has just written to. A failure there right after a successful write isn't plausible in normal use.",
+    "reason": "`unlink(missing_ok=True)` on files in the server's own profile folder doesn't fail in normal use. Even if it did, the file of the revision the index points at is in `kept`, so playback still works.",
     "file": "music_assistant/controllers/room_correction/profiles.py",
     "line": 366
    },
    {
     "ids": [
-     "A5"
+     "A2",
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "This private method has a docstring with a parameter list, which guidelines.md flags as minor.",
-    "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 536
-   },
-   {
-    "ids": [
-     "A6"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "This private helper has a docstring with a parameter list, which guidelines.md flags as minor.",
+    "reason": "After a change the taps are `correction_<N>.wav`, but the skip reasons still name `CORRECTION_FILENAME`.",
     "file": "music_assistant/controllers/room_correction/profiles.py",
-    "line": 370
+    "line": 323
    },
    {
     "ids": [
@@ -70,50 +71,40 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`_replace_results` ends an open edit with `replaced`, and the README doesn't mention that case.",
-    "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 905
-   },
-   {
-    "ids": [
-     "B2",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The skip reasons still name `CORRECTION_FILENAME`, but after an edit the checked file is `taps_path`.",
-    "file": "music_assistant/controllers/room_correction/profiles.py",
-    "line": 324
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "`compute_result` always designs with the `native` mic, so every stored room is `native` today. Loading it as `native` matches what was saved. Handling other mics belongs to the PR that adds them.",
+    "reason": "`_RoomState.load` hardcodes `mic=\"native\"` and ignores the stored `mic`. Today every room is computed as native, so this only matters once other mic paths are stored.",
     "file": "music_assistant/controllers/room_correction/engine.py",
-    "line": 528
+    "line": 839
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The README's list of commands leaves out `profiles/edit`, which is only described later under Changing a profile.",
+    "reason": "The README's list of commands doesn't include `room_correction/profiles/edit`. It is only described under 'Changing a profile'.",
     "file": "music_assistant/controllers/room_correction/README.md",
-    "line": 25
+    "line": 31
    },
    {
     "ids": [
-     "C4"
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "minor",
     "reason": "The description adds a Limitations section that isn't in the PR template. This is cosmetic.",
     "file": "pr.md",
     "line": null
+   },
+   {
+    "ids": [
+     "C5",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "These private helpers have docstrings longer than one line, with parameter lists, which the review guidelines flag.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 536
    }
   ],
   "spec": [],
@@ -129,30 +120,45 @@
    {
     "point": "Document that an edit is refused with `unsaved_result` and that an idle edit closes after 30 minutes and loses its changes.",
     "raised_by": [
-     "pullreview-6439826960",
      "review-5000886480"
     ],
     "settled_by": [
-     "review-5008763505"
+     "review-5008763505",
+     "issue-7958294160"
     ],
     "status": "addressed"
    },
    {
-    "point": "Add a test for an edit session that closes when idle while a preview plays.",
+    "point": "Add a test for an edit session that closes when idle.",
     "raised_by": [
-     "pullreview-6465434792",
      "review-5021495960"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Test that saving an edit keeps room correction on or off, and keeps another selected profile.",
+    "point": "Test that saving an edit leaves room correction on or off, and the selected profile, as they were.",
     "raised_by": [
      "pullreview-6466243918"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "Opening a profile saved as `off` previews the recommended version instead.",
+    "raised_by": [
+     "review-5022632056"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Test this change on real hardware.",
+    "raised_by": [
+     "issue-7962568071"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -161,15 +167,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The implementation is sound and well tested, and the earlier README and test requests are now addressed. One preview issue remains.\n\n**Requested changes**\n\n1. [PROBLEM] Opening a profile saved as `off` for editing previews the recommended correction instead (see the comment on `result.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 557,
-    "body": "[PROBLEM] When someone opens a profile saved as `off` for editing while music is playing, they immediately hear the recommended correction even though they haven't changed anything. Select `off` when that's the saved version so the preview starts with the profile's own sound.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! The edit flow is sound and well tested. One earlier request is still open.\n\n**Requested changes**\n\n1. [PROBLEM] Opening a profile saved as `off` previews the recommended correction instead, and saving without making any changes switches the profile to that version. In `music_assistant/controllers/room_correction/result.py:557`, keep `off` selected when that's the saved version.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -182,9 +181,9 @@
     "draft": null
    }
   },
-  "summary": "One problem remains: an edit of a profile saved as `off` previews the recommended correction. Earlier README and test points are fixed; a real-speaker test isn't confirmed yet."
+  "summary": "Apart from the `off` variant preview already raised on this commit, the findings are minor or rejected. That preview bug is still open."
  },
- "request_id": "server-8362-push-4b3c0749b902",
- "seconds": 159.56250659299997,
- "credits": 83.83578
+ "request_id": "server-8362-issue-7963886793",
+ "seconds": 118.78567029700001,
+ "credits": 61.153
 }
