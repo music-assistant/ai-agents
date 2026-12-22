@@ -63,6 +63,8 @@ GAVE_UP = f"Bot-MArley couldn't handle these comments (after {MAX_TRIES} tries o
 DROPPED = "Bot-MArley dropped these requests (held for more than 24 hours, or their PR can't be found):"
 UNANSWERED = "Bot-MArley couldn't tell these people their PR had closed before their request was handled:"
 UNFINISHED = "Bot-MArley couldn't finish answering these comments:"
+NOT_YET = ("I can't review this yet: the `Bot-MArley / Contribution` check on this PR says what's missing. "
+           "I'll review it once that check passes, or when a maintainer asks me to.")
 LOST_LINE = "I couldn't finish answering this. A maintainer has been told."
 MOVED_LINE = "The PR kept changing while I was checking it. Please ask again when it has settled."
 UNREADABLE = (f"Bot-MArley couldn't read the comments of some repos in {MAX_TRIES} polls in a row. "
@@ -719,17 +721,35 @@ def follow_pushes(health, attempts, now):
     return messages
 
 
+def gate_state(repo, token):
+    """gate.json on gate-state, or None when it isn't there yet."""
+    meta = api("GET", f"repos/{repo}/contents/gate.json?ref=gate-state", token)
+    if not meta:
+        return None
+    raw = meta["content"] and base64.b64decode(meta["content"])
+    if not raw:  # a file over 1 MB comes back without its content
+        raw = api("GET", f"repos/{repo}/contents/gate.json?ref=gate-state", token, accept="application/vnd.github.raw", raw=True).encode()
+    return json.loads(raw)
+
+
+def waits_for_contribution(repo, token, key):
+    """Whether the gate holds the PR's review for its contribution check (contribution.py); no when that can't be read."""
+    try:
+        record = ((gate_state(repo, token) or {}).get("contribution") or {}).get("prs", {}).get(key) or {}
+        return record.get("status") in ("missing", "decide")
+    except Exception as err:
+        log(f"warning: couldn't read the contribution check of {key}: {type(err).__name__}")
+        return False
+
+
 def gate_attempts(repo, token):
     """The push attempts the gate has followed, from gate.json on gate-state; None when it isn't there yet or can't be read."""
     try:
-        meta = api("GET", f"repos/{repo}/contents/gate.json?ref=gate-state", token)
-        if not meta:
+        gate = gate_state(repo, token)
+        if gate is None:
             log("no gate.json on gate-state yet; no pushes to count")
             return None
-        raw = meta["content"] and base64.b64decode(meta["content"])
-        if not raw:  # a file over 1 MB comes back without its content
-            raw = api("GET", f"repos/{repo}/contents/gate.json?ref=gate-state", token, accept="application/vnd.github.raw", raw=True).encode()
-        attempts = json.loads(raw).get("attempts", [])
+        attempts = gate.get("attempts", [])
         return attempts if isinstance(attempts, list) else None
     except Exception as err:
         log(f"warning: couldn't read the push attempts the gate followed: {err}")
@@ -1007,6 +1027,8 @@ def main():
                     r["key"] == key and r["head_sha"] == head for r in state["author_reviews"]):
                 answer(bot_token, repo, number, comment, kind,
                        "This commit has already been reviewed on request. Push a new commit, or ask a maintainer.")
+            elif name == "review" and not is_maintainer and waits_for_contribution(triage_repo, state_token, key):
+                answer(bot_token, repo, number, comment, kind, NOT_YET)
             else:
                 queue(repo, number, name, comment, login, kind,
                       thread_root or (comment["id"] if kind == "review" else None), head,

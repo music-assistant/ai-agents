@@ -319,7 +319,7 @@ def versions(files, name):
 
 def ci_green(check_runs):
     # An advisory review must neither block a bump nor count as its only CI evidence.
-    check_runs = [run for run in check_runs if not review_checks.is_review_check(run)]
+    check_runs = [run for run in check_runs if not review_checks.is_ours(run)]
     return bool(check_runs) and all(run.get("status") == "completed" and run.get("conclusion") in GREEN for run in check_runs)
 
 

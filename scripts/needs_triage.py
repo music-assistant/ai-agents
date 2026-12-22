@@ -23,6 +23,9 @@ Environment:
   TRIAGE_FIRE_TOKEN    its token
   ALARM_WEBHOOK_URL    optional Discord webhook, also told when the triage run stops saving its state
   DRY_RUN=1            print what would happen, change nothing
+  CONTRIBUTION_CHECKS  `live`: a newcomer's PR that doesn't show its change is needed gets no review yet (contribution.py);
+                       `dry-run`: each scheduled run only logs which
+  CONTRIBUTION_CHECK_REPOS  the repositories that covers, such as `server,frontend`
   FORCE=1              fire even if nothing changed
   REFRESH              PRs to refresh now though they have no news, such as "server#8449 mobile-app#1548"; refreshes post nothing
 """
@@ -38,6 +41,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import contribution  # noqa: E402
 import poll_replies  # noqa: E402
 import push_requests as pushes  # noqa: E402
 import refresh_requests as refreshes  # noqa: E402
@@ -78,8 +82,9 @@ query($owner: String!, $name: String!, $cursor: String) {
     pullRequests(states: OPEN, first: 50, after: $cursor) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number title isDraft headRefOid lastEditedAt
-        author { login }
+        number title body isDraft headRefOid createdAt lastEditedAt
+        author { __typename login }
+        labels(first: 30) { nodes { name } }
         commits(last: 20) { nodes { commit { oid messageHeadline parents { totalCount } } } }
         editor { __typename login }
         comments(last: 30) { nodes { createdAt author { __typename login } } }
@@ -248,9 +253,9 @@ def read_json(repo, path, ref, token):
     return (None, None) if text is None else (json.loads(text), sha)
 
 
-def find_work(state, poller, bot_token, team, since_of=None):
+def find_work(state, poller, bot_token, team, since_of=None, nodes=None):
     """(work, heads): the reasons of each open PR that needs a look, and {key: {"head", "draft"}} of every open PR.
-    since_of(key): the time from which a PR's activity counts; last_run_at without it."""
+    since_of(key): the time from which a PR's activity counts; last_run_at without it. nodes: a dict that takes each PR as read."""
     last_run = parse_time(state["last_run_at"])
     since_of = since_of or (lambda key: last_run)
     prs = state.get("prs", {})
@@ -258,6 +263,8 @@ def find_work(state, poller, bot_token, team, since_of=None):
     for repo in REPOS:
         for pr in open_prs(repo, bot_token):
             key = f"{repo}#{pr['number']}"
+            if nodes is not None:
+                nodes[key] = pr
             heads[key] = {"head": pr["headRefOid"], "draft": pr["isDraft"]}
             entry, since = prs.get(key), since_of(key)
             reasons = []
@@ -640,6 +647,36 @@ def run_refreshes(gate, work, heads, triage_repo, token, save, since_of, routine
             save(gate)
 
 
+def check_contributions(gate, nodes, state, poller, team, triage_repo, bot_token, state_token):
+    """Judge the newcomers' PRs (contribution.py) and return those whose review waits. Whatever fails here holds nothing new."""
+    mode, scheduled = contribution.mode(), os.environ.get("EVENT") == "schedule"
+    if mode == "off" or mode == "dry-run" and not scheduled:
+        gate.pop("contribution", None)
+        return set()
+    nodes = {key: node for key, node in nodes.items() if key.split("#")[0] in contribution.repos()}
+    released = {key for key, entry in state.get("prs", {}).items() if entry.get("reviewed_head_sha")}
+    released |= {rules.pr_of(r) for r in (poller.get("requests") or {}).values()
+                 if r["action"] in ("review", "review_again") and r["requested_by"].lower() in team}
+
+    def reviewed(key):
+        repo, number = key.split("#")
+        return any(e.get("action") in ("review", "review_again") and e.get("outcome") == "done"
+                   for e in responses.read(api, triage_repo, repo, int(number), state_token))
+
+    store = gate.setdefault("contribution", {"since": NOW.isoformat()}) if mode == "live" else {}
+    contribution.update(store, nodes, team, released if mode == "live" else set(), reviewed, NOW, scheduled, bot_token)
+    if mode == "dry-run":
+        for key, record in store["prs"].items():
+            if record["status"] != "known":
+                log(f"[contribution dry run] {key}: {record['status']} ({record['kind']}, {record['reviews']} reviews)")
+        gate.pop("contribution", None)
+        return set()
+    waiting = contribution.held(gate)
+    if waiting:
+        log(f"no review yet, contribution check: {', '.join(sorted(waiting))}")
+    return waiting
+
+
 def routine_work(gate, work, heads, state, last_run, live, github=False):
     """The routine's share of the work: no PR with a push in flight, whose activity cutoff is kept instead, and, while live, a PR
     whose head a push ended on, or waits to start again on after posting (ended once a wake-up hands the PR back), and that
@@ -752,7 +789,8 @@ def main():
         team = team_list(triage_repo, state_token)
         since_of = ((lambda key: handled_since(gate, key)) if github
                     else (lambda key: pushes.cutoff(gate, key, last_run)) if "cutoffs" in gate else None)
-        work, heads = find_work(state, poller or {}, bot_token, team, since_of)
+        nodes = {}
+        work, heads = find_work(state, poller or {}, bot_token, team, since_of, nodes)
         for key, head in list(gate.get("given_up", {}).items()):  # the PR's head moved, or it closed
             if (heads.get(key) or {}).get("head") != head:
                 del gate["given_up"][key]
@@ -765,9 +803,16 @@ def main():
         for key, reasons in gate.get("held", {}).items():
             work[key] = sorted(set(work.get(key, [])) | set(reasons))
         if live:
+            waiting = set()
+            try:
+                waiting = check_contributions(gate, nodes, state, poller or {}, team, triage_repo, bot_token, state_token)
+            except Exception as err:  # a review never waits on a check that broke
+                log(f"warning: the contribution check failed: {type(err).__name__}: {err}")
+            for rid in pushes.drop_pending(gate, lambda request: rules.pr_of(request) not in waiting):
+                log(f"dropping {rid}: its PR waits for the contribution check")
             adopting = github and os.environ.get("EVENT") == "schedule"
             try:
-                start_pushes(gate, work, heads, state, state_token, save, untold, judge_saved(triage_repo, state_token) if adopting else None)
+                start_pushes(gate, {key: why for key, why in work.items() if key not in waiting}, heads, state, state_token, save, untold, judge_saved(triage_repo, state_token) if adopting else None)
             except Exception as err:  # the routine's hourly wake-up never waits on the pushes
                 log(f"warning: starting pushes failed: {err}")
         if refresh:

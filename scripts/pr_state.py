@@ -11,12 +11,18 @@ import requests_state as rules  # noqa: E402
 BOT = "Bot-MArley"
 SIZES = ((50, "S"), (300, "M"), (1000, "L"))  # below the limit; XL from 1000 up (TRIAGE.md step 7)
 FIRST_TIME_CONTRIBUTOR = ("FIRST_TIME_CONTRIBUTOR", "FIRST_TIMER")
+NEWCOMER_BADGES = {"decide": "newcomer: is this needed?", "missing": "newcomer: no issue or request linked"}  # contribution.py's held PRs
 PLACEMENT_BADGE = "placement: community catalog?"  # a new provider whose review waits for a maintainer to decide where it belongs
 
 
 def current(log, head):
     """The latest entry of the responses log for the head whose judge was ok, whatever its action."""
     return next((e for e in reversed(log) if e.get("head_sha") == head and e.get("judge") == "ok" and not e.get("covered_by")), None)
+
+
+def newcomer(gate, key):
+    """The PR's record of the contribution check, or {}."""
+    return (gate.get("contribution") or {}).get("prs", {}).get(key) or {}
 
 
 def size_of(pull):
@@ -78,6 +84,8 @@ def status_of(entry, pull, reviews, comments, reporter_reply, team, bot, previou
     events = [r["submitted_at"] for r in team_approvals(reviews, entry["head_sha"], team) if r.get("submitted_at")]
     if (entry["verdict"] == "ready to merge" or PLACEMENT_BADGE in entry.get("badges", [])) and entry.get("reviewed_at"):
         events.append(entry["reviewed_at"])
+    if entry.get("undecided_since"):  # a maintainer says whether a newcomer's change is needed
+        events.append(entry["undecided_since"])
     if reporter_reply is not None:
         events.append(reporter_reply["created_at"])
     ours = [t for t, who in ((r.get("submitted_at"), login_of(r)) for r in reviews) if t and (who in (*team, bot) and who != author)]
@@ -103,6 +111,7 @@ def badges_of(key, head, entry, log, reviews, judge, poller, gate, team, associa
         ("no Sage review", entry is not None and legs.get("sage") != "ok"),
         ("open maintainer point", any(p.get("team") for p in (entry or {}).get("open_points", []))),
         (PLACEMENT_BADGE, bool(((entry or {}).get("placement") or {}).get("held"))),
+        *((badge, newcomer(gate, key).get("status") == status) for status, badge in NEWCOMER_BADGES.items()),
         ("maintainer approved", bool(team_approvals(reviews, head, team))),
         ("muted", key in poller.get("muted", [])),
         ("approve requested", poller.get("approve_requests", {}).get(key, {}).get("head_sha") == head),
@@ -147,5 +156,7 @@ def entry_of(key, pull, reviews, log, judge, posted, poller, gate, team, now, co
         "request_id": entry.get("request_id") if entry else None,
         "reviewed_at": entry.get("time") if entry else None,
     }
+    if newcomer(gate, key).get("status") == "decide":
+        built["undecided_since"] = newcomer(gate, key)["at"]
     built["status"], built["attention_since"] = status_of(built, pull, reviews, comments, reporter_reply, team, BOT, previous or {}, commits, now)
     return built

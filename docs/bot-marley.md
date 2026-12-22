@@ -386,6 +386,44 @@ To pilot it, use **Settings > Secrets and variables > Actions** in `ai-agents`:
    on `main`. After it succeeds, switch back to `dry-run` or remove the mode
    variable. Disabling the workflow or removing the key first prevents cleanup.
 
+### Optional contribution check
+
+`Bot-MArley / Contribution` appears on server and frontend PRs from people
+with no merged PR anywhere in the organization. It asks them to show that the
+change is needed. It never blocks merging, closes a PR or comments.
+
+| The PR | Result | What happens |
+| --- | --- | --- |
+| Documentation, maintenance, CI or dependencies | Success | Reviewed as usual. |
+| Links a [backlog](https://github.com/music-assistant/backlog/issues) item, or a feature request with more than 50 votes | Success | Reviewed as usual. |
+| Bug fix that links an issue | Success | Reviewed as usual. |
+| Links a feature request with 50 votes or fewer, or is a feature that links only an issue | Neutral | A maintainer decides. |
+| Anything else | Failure | The check says what to add. |
+
+The type comes from the PR's type label, or else from the one ticked box.
+Only links in the description count. The check also shows how many other PRs
+in the repository the author has reviewed; that never fails it.
+
+While the result is neutral or failure, the bot starts no review, and an
+author's `@Bot-MArley review` gets a short explanation. To take the PR on, a
+maintainer comments `@Bot-MArley review`; the check then passes for good. The
+dashboard shows `newcomer: is this needed?` or `newcomer: no issue or request
+linked`.
+
+The [gate](../scripts/contribution.py) decides on each run and looks at waiting
+PRs again every hour. The
+[publisher](../.github/workflows/contribution-checks.yml) runs after it and
+only shows the outcome. What GitHub can't answer holds nothing.
+
+Two Actions variables control it:
+
+1. `CONTRIBUTION_CHECK_REPOS`: `server`, `frontend` or `server,frontend`. The
+   `bot-marley-checks` App must be installed on each.
+2. `CONTRIBUTION_CHECKS`: `dry-run` makes the hourly gate log what it would say
+   about every open PR and changes nothing. `live` turns it on for PRs opened
+   from the gate's next run on. Anything else turns it off, and waiting PRs
+   are reviewed.
+
 ### Who publishes the PR dashboard?
 
 **Deployment snapshot, 2026-12-14:** The repository listed `COMMANDS_BY`,

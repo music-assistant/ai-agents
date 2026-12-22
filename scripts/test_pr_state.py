@@ -86,6 +86,16 @@ def test_badges_order_and_values():
                              "first-time contributor"]
 
 
+def test_a_newcomers_held_pr_has_a_badge_and_only_an_undecided_one_needs_a_maintainer():
+    def held(status):
+        return build([], g={**gate(), "contribution": {"prs": {KEY: {"status": status, "at": "2026-12-22T18:00:00+00:00"}}}})
+    assert held("missing")["badges"] == ["newcomer: no issue or request linked"] and held("missing")["status"] == "waiting for author"
+    asked = held("decide")
+    assert asked["badges"] == ["newcomer: is this needed?"]
+    assert (asked["status"], asked["attention_since"]) == ("needs maintainer attention", "2026-12-22T18:00:00+00:00")
+    assert held("passed")["badges"] == held("accepted")["badges"] == []
+
+
 def test_no_badges_for_a_clean_pr():
     assert build([entry()])["badges"] == []
 

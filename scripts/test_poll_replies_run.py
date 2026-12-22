@@ -1554,3 +1554,18 @@ def test_what_may_follow_a_command(tail, found):
         assert pr.find_command(f"@Bot-MArley {name}{tail}") == expected
         assert pr.find_command(f"hi\n@Bot-MArley {name}{tail}\nbye") == expected
     assert pr.link_issue(f"@Bot-MArley link to backlog#12{tail}") == (12 if found else None)
+
+
+@pytest.mark.parametrize("status, starts", [("missing", 0), ("decide", 0), ("passed", 1), ("accepted", 1), (None, 1)])
+def test_an_authors_review_waits_for_the_contribution_check(gh, monkeypatch, status, starts):
+    gh.gate, gh.gate_sha = {"contribution": {"prs": {"server#1": {"status": status}} if status else {}}}, "g1"
+    gh.add(comment(5, "server", 1, "@Bot-MArley review", login="carol", minutes_ago=1))
+    gh.run(monkeypatch)
+    assert len(gh.fired) == starts and any("Bot-MArley / Contribution" in body["body"] for _, body in gh.posted) == (not starts)
+
+
+def test_a_maintainers_review_never_waits_for_the_contribution_check(gh, monkeypatch):
+    gh.gate, gh.gate_sha = {"contribution": {"prs": {"server#1": {"status": "missing"}}}}, "g1"
+    gh.add(comment(5, "server", 1, "@Bot-MArley review"))
+    gh.run(monkeypatch)
+    assert len(gh.fired) == 1
