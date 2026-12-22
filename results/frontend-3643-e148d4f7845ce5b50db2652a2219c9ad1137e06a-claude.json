@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e148d4f7845ce5b50db2652a2219c9ad1137e06a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useLyricsScroll.ts",
+   "line": 111,
+   "explanation": "Browsing only exits a pending seek when the active index equals `seekTarget`. With lines at 4.60 and 5.60, clicking 4.60 sends a seek to 5 and keeps that line selected only until 5.1. If the player first reports 5.1 or later, the next line is already active, so the view stops following until the 5-second timeout ends. This case was reported in the PR conversation and is still open.",
+   "fix": "Also clear `seekTarget` when the reported position has passed the selected cue, or take the open follow-up fix for this."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useLyricsScroll.ts",
+   "line": 41,
+   "explanation": "`browse()` starts the 5-second timer on `touchmove`, and nothing stops the timer while a finger stays on the screen. If a user holds a finger still on the lyrics, the view scrolls back under that finger after 5 seconds.",
+   "fix": "Stop the timer on touchstart and start it again on touchend or touchcancel."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`playerCommandSeek` now returns the `playerCommand` promise instead of dropping it, and `options` is optional. Existing callers (SendspinPlayer, PlayerTimeline, NextBtn, PreviousBtn, useFullscreenQueue, PlayerBrowserMediaControls) ignore the return value and pass no options, so their error handling and global toast stay the same.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2572
+  },
+  {
+   "fact": "The new `interactive` and `canSeek` props default to off. The two party-view `LyricsViewer` usages don't pass them, so those views stay non-scrollable and don't seek.",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 236
+  },
+  {
+   "fact": "The new `defineExpose({ canSeek })` only adds a public value; no other behavior in PlayerTimeline changes.",
+   "file": "src/layouts/default/PlayerOSD/PlayerTimeline.vue",
+   "line": 365
+  }
+ ],
+ "unread": [],
+ "summary": "The feature looks solid, and the earlier keyboard and screenshot points are resolved. Two minor timing issues with following the current line are left. Both were reported in the PR conversation and have an open follow-up fix.",
+ "request_id": "frontend-3643-push-e148d4f7845c",
+ "seconds": 733.6404502949999,
+ "credits": 75.15212
+}
