@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "978c04f31d48423d0afd33c7343870381f86faab",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 366,
+   "explanation": "Picture a host on two networks with players on both. The offer looks at only one player, so saving its address moves the single published address to that player's network. The players on the network that was published then go silent. The hint says playback only stops for a moment, so the user is not warned and can flip the setting back and forth from each side.",
+   "fix": "Skip the offer, or add a warning to the hint, when other known players have an IP on the subnet of the current publish_ip and not on the subnet of source_ip."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "may_troubleshoot_players keeps its behavior: caller_has_scope runs the same lazy import and the same check, `user is None or has_scope(user, scope)`. Its callers in flows.py and troubleshoot/__init__.py see no change.",
+   "file": "music_assistant/controllers/config/troubleshoot/helpers.py",
+   "line": 57
+  },
+  {
+   "fact": "_get_problems only gains a parameter. Its only caller is in player.py and passes the new argument. is_on_local_subnet is a new helper and changes no existing util behavior.",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 163
+  },
+  {
+   "fact": "The new save goes through save_core_config. That function validates the value with the entry's validate=_is_valid_publish_ip and rolls the stored config back if update_config fails. CONF_PUBLISH_IP has requires_reload, so only the streams controller reloads.",
+   "file": "music_assistant/controllers/config/core.py",
+   "line": 185
+  }
+ ],
+ "unread": [],
+ "summary": "The new step that offers the Published IP address is guarded and tested well. One problem: on a host with players on more than one network, saving the offered address can silence the players on the network that was published, and the hint does not warn about this. No schema bump is needed: the DB schema versions are unchanged and no API command was added.",
+ "request_id": "server-9268-issue-7956640101",
+ "seconds": 195.62078903800003,
+ "credits": 81.5541
+}
