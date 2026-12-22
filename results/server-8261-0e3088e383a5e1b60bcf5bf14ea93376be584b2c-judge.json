@@ -6,128 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "C3"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "This point was already raised in the earlier review and is still open. The provider is still split into evaluator, source_evaluator, source_filters and folder_sources, and the tests are still moved, in the same PR as the feature.",
-    "file": "music_assistant/providers/smart_playlist/provider.py",
-    "line": null
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The lookups grow with the user's own selection, not with a catalogue. Provider track lookups are cached per user for 3h, and album track listings are cached by the albums controller, so this is not catalogue-walking load.",
-    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
-    "line": 223
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The source path skips the sample cache, but its expensive parts (provider tracks and album tracks) are cached on their own. Queue refills bypass the sample cache anyway, so the cost is mainly extra local work when browsing.",
-    "file": "music_assistant/providers/smart_playlist/provider.py",
-    "line": 770
-   },
-   {
-    "ids": [
-     "A4",
-     "B3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "These are local library DB lookups, bounded by the number of selected sources. That is a small cost, not a correctness or load issue.",
-    "file": "music_assistant/providers/smart_playlist/provider.py",
-    "line": 1026
-   },
-   {
-    "ids": [
-     "A5",
-     "B4"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "ordered_folder_groups is synchronous and runs several passes and sorts over every track in the selected folders, which can be a whole filesystem library. It never suspends, which breaks the event-loop rule in AGENTS.md.",
-    "file": "music_assistant/providers/smart_playlist/folder_sources.py",
-    "line": 24
-   },
-   {
-    "ids": [
-     "B5"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The loop that builds source_ids runs over the whole selected pool with no suspending await. The later filter and dedupe loops now suspend, but this one doesn't.",
-    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
-    "line": 248
-   },
-   {
-    "ids": [
-     "A6",
-     "B1",
-     "C4"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "No core code calls the album-feed hooks yet. The PR states it depends on #9125, though, and without that PR the playlist still plays through _evaluate_rules, which returns the full ordered sequence. That makes this a merge-order question, not broken behaviour.",
-    "file": "music_assistant/providers/smart_playlist/provider.py",
-    "line": 341
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The editor only offers tracks, albums and playlists. Hidden library or provider sources are skipped at evaluation under the user's context, so only a direct API caller could store a bad media type.",
-    "file": "music_assistant/providers/smart_playlist/provider.py",
-    "line": 982
-   },
-   {
-    "ids": [
-     "B6"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "A library match with no genre data is treated as unknown, which keeps the track eligible on purpose. The narrow case of using provider genres instead is a small accuracy gain.",
-    "file": "music_assistant/providers/smart_playlist/source_filters.py",
-    "line": 70
-   },
-   {
-    "ids": [
-     "B7"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "When a cycle refills, the list is reshuffled with no check against the album just played, so that album can repeat at the boundary.",
-    "file": "music_assistant/providers/smart_playlist/provider.py",
-    "line": 1125
-   },
-   {
-    "ids": [
-     "B8"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private method's docstring runs to several lines and lists its parameters.",
-    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
-    "line": 399
-   },
-   {
-    "ids": [
      "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "With ordered playback on, _source_library_playlist raises InvalidDataError for a dynamic source playlist. The except at line 128 doesn't catch InvalidDataError, so one source turning dynamic makes the whole playlist fail instead of skipping that source.",
+    "reason": "The except around _tracks_for_source catches InsufficientPermissions, MediaNotFoundError, ProviderUnavailableError and UnsupportedFeaturedException, but not the InvalidDataError that _source_library_playlist raises for a dynamic playlist under ordered playback. Already raised on this commit and still open.",
     "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
-    "line": 217
+    "line": 128
    },
    {
     "ids": [
@@ -135,15 +20,130 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "entity_keys raises MediaNotFoundError when a filter artist or album has since been removed from the library, and nothing catches it. The rule-based evaluator only uses id sets, and the deletion handler only prunes playlists, so the source playlist stops working.",
+    "reason": "entity_keys raises MediaNotFoundError for any missing filter id, and genres.get_library_item raises for a deleted genre. Neither is caught, so the selected-source playlist fails. Already raised on this commit and still open.",
     "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
-    "line": 291
+    "line": 289
+   },
+   {
+    "ids": [
+     "A4",
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "ordered_folder_groups is synchronous and loops over and sorts every folder track, which can be a whole filesystem library. Already raised on this commit and still open.",
+    "file": "music_assistant/providers/smart_playlist/folder_sources.py",
+    "line": 24
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The loop that collects source_ids never yields, while the later filter and dedupe loops do. Already raised on this commit and still open.",
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 248
+   },
+   {
+    "ids": [
+     "B1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The earlier review asked for the module split and the test moves to go in a separate PR. Nobody answered, and the split is still part of this PR.",
+    "file": "music_assistant/providers/smart_playlist/__init__.py",
+    "line": null
+   },
+   {
+    "ids": [
+     "A1",
+     "B6",
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Nothing calls the album-feed methods yet. Without the hook, _playlist_sample still returns the full ordered evaluation for these playlists, so playback works, just less efficiently. The description already says #9125 must merge first.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 341
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Unsupported media types can only arrive through a hand-made API call. Evaluation runs as the current user, so submitted items they cannot see are skipped (provider.py:1026), not exposed.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 982
+   },
+   {
+    "ids": [
+     "A3",
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The per-source checks are local DB lookups or in-memory provider checks over a hand-picked source list. That is not a service call per item, and the cost stays small at realistic sizes.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 1026
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The sources are tracks and albums the user picked by hand, not a catalogue walk. Track lookups are cached for 3h and album tracks go through cached_listing (albums.py:1092).",
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 123
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The source path skips the sample cache so it can filter by each user's visibility. The heavy lookups inside it (source tracks, album and playlist listings) are cached already.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 770
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only happens when the library track has no genres but its provider track does. That is an edge case, and the track stays eligible instead of breaking anything.",
+    "file": "music_assistant/providers/smart_playlist/source_filters.py",
+    "line": 70
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A new cycle reshuffles every URI and can pick the previous cycle's last album first.",
+    "file": "music_assistant/providers/smart_playlist/provider.py",
+    "line": 1125
+   },
+   {
+    "ids": [
+     "A8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "This private method has a multi-line docstring with a parameter list.",
+    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+    "line": 399
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "An unavailable provider playlist source raised UnsupportedFeaturedException and broke listing and playback.",
+    "point": "Catch UnsupportedFeaturedException for saved provider playlists that left the library, in _for_current_user and _evaluate_sources.",
     "raised_by": [
      "review-4969463733"
     ],
@@ -153,7 +153,7 @@
     "status": "addressed"
    },
    {
-    "point": "Deleted sources were kept as hidden sources on every save.",
+    "point": "Deleted sources are put back as hidden on every save.",
     "raised_by": [
      "review-4969463740"
     ],
@@ -163,7 +163,7 @@
     "status": "addressed"
    },
    {
-    "point": "generate_playlist ignored count with ordered playback.",
+    "point": "generate_playlist ignores count with ordered playback.",
     "raised_by": [
      "review-4969463749"
     ],
@@ -173,7 +173,7 @@
     "status": "addressed"
    },
    {
-    "point": "Filter and dedupe loops over the source pool did not suspend.",
+    "point": "Filter and dedupe loops must yield to the event loop.",
     "raised_by": [
      "review-4969463756"
     ],
@@ -189,6 +189,38 @@
     ],
     "settled_by": [],
     "status": "open"
+   },
+   {
+    "point": "Catch InvalidDataError when a source playlist becomes dynamic under ordered playback.",
+    "raised_by": [
+     "review-5022961013"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Ignore filter or exclusion artists, albums and genres that were deleted from the library.",
+    "raised_by": [
+     "review-5022961055"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Run ordered folder grouping in a thread or yield during it.",
+    "raised_by": [
+     "review-5022961061"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Yield in the loop that collects provider ids.",
+    "raised_by": [
+     "review-5022961068"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -197,33 +229,8 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @dmoo500! The feature is well put together, but two cases can still stop a smart playlist from playing, and processing large selections can make Music Assistant unresponsive. The earlier fixes hold: unavailable playlist sources no longer break listing or playback, users can remove deleted sources, generated playlists respect the requested track count, and filtering and removing duplicates now let other tasks run.\n\n**Requested changes**\n\n1. [PROBLEM] With ordered playback on, one source playlist becoming dynamic stops the whole smart playlist from playing (see the comment on `source_evaluator.py`).\n2. [PROBLEM] Removing an artist or album used in a filter or exclusion from the library breaks the smart playlist (see the comment on `source_evaluator.py`).\n3. [PROBLEM] Grouping tracks for ordered playback can make Music Assistant unresponsive when users select large folders (see the comment on `folder_sources.py`).\n4. [PROBLEM] Collecting provider IDs for a large selection can also hold up playback (see the comment on `source_evaluator.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
-    "line": 129,
-    "body": "[PROBLEM] If a saved source playlist becomes dynamic while ordered playback is on, the error raised at line 217 stops the whole smart playlist from playing. Catch that error here and skip the affected source so the others can still play.",
-    "suggestion": "                InsufficientPermissions,\n                InvalidDataError,"
-   },
-   {
-    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
-    "line": 291,
-    "body": "[PROBLEM] If a user removes an artist or album from the library after adding it to a filter or exclusion, the smart playlist stops working. Log the missing entries and ignore them so the remaining filters still apply.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/smart_playlist/folder_sources.py",
-    "line": 24,
-    "body": "[PROBLEM] Grouping and sorting tracks runs without letting other tasks run, and the selected folders can contain an entire music library. That can make playback stutter while Music Assistant prepares the playlist. Run the grouping in a separate thread with `asyncio.to_thread` or let other tasks run periodically throughout the work.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
-    "line": 248,
-    "body": "[PROBLEM] This loop collects provider IDs for every selected track without letting other tasks run, so a large folder or long playlist can hold up playback. Give other tasks a turn after each track, as the filtering and duplicate removal loops now do.",
-    "suggestion": "        for track in tracks:\n            await asyncio.sleep(0)"
-   }
-  ],
+  "review": "Thanks @dmoo500! The selected-sources mode is well put together, but five earlier requests are still open on this commit, including two that can stop a smart playlist from playing. We have no new concerns to add.\n\n**Requested changes**\n\n1. [PROBLEM] With ordered playback on, a saved source playlist that becomes dynamic stops the whole smart playlist from playing. In `source_evaluator.py:128`, handle that error and skip the affected source so the others can still play.\n2. [PROBLEM] Removing an artist, album or genre used in a filter or exclusion from the library breaks the smart playlist. In `source_evaluator.py:289`, skip missing entries so the remaining filters still apply.\n3. [PROBLEM] Grouping and sorting tracks from large folders for ordered playback can make playback stutter. In `folder_sources.py:24`, run that work in a separate thread or give other tasks a chance to run regularly.\n4. [PROBLEM] Collecting provider IDs for a large selection can hold up playback. In `source_evaluator.py:248`, let other tasks run after each track, as the filtering and duplicate removal loops now do.\n5. [PROBLEM] Splitting up `music_assistant/providers/smart_playlist/__init__.py` and moving the tests alongside the feature makes it hard to tell which changes affect behaviour. Please move the reorganisation into its own PR or explain why it needs to stay with the feature.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -236,9 +243,9 @@
     "draft": null
    }
   },
-  "summary": "The earlier fixes hold, but four problems remain: two unhandled errors that stop selected-source playlists from playing, and two loops that can block the event loop. The earlier request to split out the refactor is still open."
+  "summary": "No new problems. Five points from the earlier reviews on this commit are still open, including two that can stop a smart playlist from playing."
  },
- "request_id": "server-8261-push-0e3088e383a5",
- "seconds": 305.414854075,
- "credits": 122.49692
+ "request_id": "server-8261-refresh-0e3088e383a5-2612221944",
+ "seconds": 177.654083389,
+ "credits": 86.59694
 }
