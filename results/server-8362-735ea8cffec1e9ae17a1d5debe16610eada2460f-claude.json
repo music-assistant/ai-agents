@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "735ea8cffec1e9ae17a1d5debe16610eada2460f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 839,
+   "explanation": "`_RoomState.load` always sets `mic=\"native\"` and ignores the `mic` that `dump` writes to room.json. This is harmless today because `compute_result` always passes `\"native\"`, but once another mic path exists, editing a profile would design against the wrong mic trust.",
+   "fix": "Restore `mic=stored.mic`, or check it against the known mic paths and raise ValueError for an unknown one."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 307,
+   "explanation": "`_read_profile` now checks `correction_<N>.wav` after an edit, but its skip warnings still name `correction.wav`. The startup log then points to a file that isn't the one that failed.",
+   "fix": "Use `taps_path.name` in these messages."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`unsaved` now excludes edit sessions, and its only callers are `_idle_close` and the new `_replace_results`. A measurement result still stays open when idle, and only edit sessions close, as the README says.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1041
+  },
+  {
+   "fact": "`correction_path` now follows the profile's revision. Its only callers are `correction_stage` and the download route, and both look up an indexed profile, so they always get the current taps.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 664
+  },
+  {
+   "fact": "The global session lock became a per-player lock. `start_session` refuses any player whose DSP owner is another player, so a measurement and an edit of the same player always take the same lock.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 256
+  },
+  {
+   "fact": "No database migration was added: both DB_SCHEMA_VERSION constants are unchanged. The new `profiles/edit` command needs no API_SCHEMA_VERSION bump under the shared rule https://github.com/music-assistant/server/pull/6816#discussion_r4235399158.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 291
+  }
+ ],
+ "unread": [],
+ "summary": "The edit flow, the in-place save and the per-revision taps files look correct, and the earlier README point is addressed. Two minor points remain: room.json loading ignores the stored mic path, and the skip warnings name the wrong taps file.",
+ "request_id": "server-8362-push-735ea8cffec1",
+ "seconds": 277.221661911,
+ "credits": 131.19208
+}
