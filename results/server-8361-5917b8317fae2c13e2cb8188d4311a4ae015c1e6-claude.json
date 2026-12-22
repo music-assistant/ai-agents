@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5917b8317fae2c13e2cb8188d4311a4ae015c1e6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 370,
+   "explanation": "A save can fail with a KeyError if the user changes the bass or treble and presses Save before the redesign finishes. `profile()` reads `self._levels[key]` after two awaits (`_correction` and `wav_bytes`). By then the finished redesign's `_forget_stale` can have dropped that key, because it is no longer wanted once its sound is not the current or target one.",
+   "fix": "Read `level_match_gain(key)` right after `await self._design(key)`, as `_play_key` already does, or keep the key in `_asked` until `profile()` returns."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 676,
+   "explanation": "Several private methods have docstrings longer than one line or with parameter lists (`_wanted`, `_design`, `_run_design`, `_play`, `_redesign`, `_stop`). The team's style is a one-line docstring for private methods.",
+   "fix": "Cut them to one line and move any needed reasoning into inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The stored-profile path in `_room_correction_filters` still plays the profile only when `room_correction_params` returns filters, as the inline code it replaces did. The new behavior only applies while a preview is set for that DSP config.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5962
+  },
+  {
+   "fact": "`biquad_coefficients` uses the same cookbook formulas the inline code did, so the FFmpeg biquad strings stay identical. `filter_to_ffmpeg_params` is its only caller outside room correction, and high-pass and low-pass bands still go through `_pass_biquad_params` with the same w_0 and alpha.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 272
+  },
+  {
+   "fact": "`is_dsp_live` now also returns True while a session holds the player. Its callers (the stage decision, the float headroom choice and Sendspin's short buffer) all want exactly that while switches are expected, and holds are released on save, end, failure, idle close and the end of a preview.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3348
+  },
+  {
+   "fact": "`player_dsp_active` now also returns True while a preview plays. This only matters when grouping changes, and grouping ends the preview at once.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 330
+  }
+ ],
+ "unread": [],
+ "summary": "The result flow, preview handover and save/discard locking look sound, and the three earlier points are resolved in the code. One minor race can make a save fail if it overlaps an unfinished sound change, and a few private docstrings are longer than the style allows.",
+ "request_id": "server-8361-push-5917b8317fae",
+ "seconds": 590.147654544,
+ "credits": 287.00106
+}
