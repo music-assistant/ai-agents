@@ -1,0 +1,165 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "03f0e09b0625966ac16c94a5ae34f63c06b6072e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "With keep_recordings, the extra capture.record(begin, stopped) runs after the result is in, and it raises StepError(CAPTURE_LOST) when the client disconnects (capture.py:283). The PR's own test treats a mic that goes as the noise stops as a case that must not fail, but that test only covers a session that keeps nothing.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 530
+   },
+   {
+    "ids": [
+     "B2",
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "These are startup guards that log a full traceback, so a bug is not hidden, and they keep the controller starting (covered by test_room_correction_starts_when_the_kept_recordings_cannot_be_cleaned_up). Narrowing them to OSError is optional.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 192
+   },
+   {
+    "ids": [
+     "A3",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs a failed write of a tiny ended.json in the storage folder, such as a full or read-only disk. That is not a plausible failure in normal use.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 1015
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An OSError from _store does fail the step, but only on a full or broken disk.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 734
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The engine checks report issues and needs_repeat instead of raising, so losing the phone-check recordings needs an unexpected exception or a failed playback. Storing each recording earlier would be nicer, but it is not a bug.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 451
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The cache folder defaults to data_dir/.cache (__main__.py:52). The two folders only match if a user sets --cache-dir to the data folder on purpose, which is not normal use.",
+    "file": "music_assistant/__main__.py",
+    "line": 52
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The download is meant for a measurement that has ended. Downloading while the measurement still runs is an unusual edge case.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 1263
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "_prune_unsaved_folders scans the folder on disk every time, so a folder whose deletion failed is tried again at the next prune or start. A failed rmtree in the storage folder is also unrealistic.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 1444
+   },
+   {
+    "ids": [
+     "C6",
+     "C7"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The cost is negligible: a small list of dicts per live level step, and one snapshot serialization per result.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 516
+   },
+   {
+    "ids": [
+     "A4",
+     "B4",
+     "C8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several new private helpers have multi-line docstrings with :param: lists, against the team's docstring style for private methods.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 727
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "playing.wav stays in every kept recordings folder and nothing removes it.",
+    "raised_by": [
+     "issue-7801573911"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Recordings of a failed measurement are deleted by the next session start, the idle close or a restart. The session model lacks recordings_kept. Startup deletes the kept recordings of a profile it skipped at load.",
+    "raised_by": [
+     "issue-7801575466"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks solid overall, with one issue to fix in the live level step.\n\n**Requested changes**\n\n1. [PROBLEM] With recordings enabled, the live level step can fail after it already has a valid result (see the comment on `measuring.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 530,
+    "body": "[PROBLEM] If the phone disconnects its microphone just as the test noise stops, trying to save the recording makes the whole step fail, even though the level measurement is complete. Catch `StepError` here and skip saving the live level recording so the user can continue with the result.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker with a phone as measurement microphone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: with keep_recordings on, a mic that drops after the live level step can fail that step. The remaining findings are minor or rejected."
+ },
+ "request_id": "server-8364-issue-7939211567",
+ "seconds": 107.60541732799993,
+ "credits": 61.86662
+}
