@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e073cf5ff8ab734c78643f6f15fa1df619864331",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 283,
+   "explanation": "`@functools.lru_cache` keeps the `_fdw_kernels` result for the life of the process. At 48 kHz that is 481 complex kernels of up to 0.5 s each, about 35\u201340 MB, and it stays allocated after one analysis on a long-running server that targets small hardware. Build the kernels for each call, or release them when the analysis ends.",
+   "principle": "Keep in-memory caching where memory use can be tracked; don't hold large hidden lru_caches in the server process.",
+   "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150067239"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/calibration.py",
+   "line": 1,
+   "explanation": "Parsing microphone calibration files is not mentioned in the PR description, which covers analysing recordings, and nothing in this PR uses it. It belongs in the PR that uses it.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated additions into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 169,
+   "explanation": "The `level_step_check` docstring, and those of `compensate_pilots` (line 369) and `fdw_spectrum` in analysis.py, describe the algorithm step by step: thresholds, windows, expander handling. They should tell the caller what the function returns.",
+   "principle": "Write caller-facing docstrings that say what a function does, not its internals.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 767,
+   "explanation": "Several private functions have multi-paragraph docstrings with `:param:` lists, for example `_ratio_parts` here and `_swept_during`, `_direct_lags`, `_repair_drops` and `_detect_impulses` in analysis.py. Private-method docstrings should be one line.",
+   "principle": "Private-method docstrings are one line, without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8357-push-e073cf5ff8ab",
+ "seconds": 248.60286637899992,
+ "credits": 136.72716
+}
