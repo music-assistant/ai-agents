@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d480d5329372c0e2039d17a5de384602650d6171",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 624,
+   "explanation": "The still-streaming tail now ends at its metadata duration. When a track's audio runs longer than that duration and the paced stream is only a few seconds ahead, the queue jumps to the next item before the track ends. It jumps back once the tail entry gets its real `seconds_streamed`, which sends false track-change and progress reports. In repeat-one mode the next track is the same item, but the code still reports the following one.",
+   "principle": "Regular item metadata such as duration may be approximate. Only the bytes actually streamed are exact, so don't use the metadata duration as the item's streamed length.",
+   "citation_url": "https://github.com/music-assistant/server/pull/626#discussion_r1168251023"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 646,
+   "explanation": "This doesn't explain why the tail entry stops growing while the player keeps playing, which points to a play-log bookkeeping problem such as a swapped or abandoned flow log. Instead it guesses the position from the durations of queue items the stream never logged. Fix the stale tail where the stream writes the log, rather than adding a heuristic to the tracker.",
+   "principle": "Fix a problem at its root cause and in the code that owns it, not with a workaround that hides the symptom.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 102,
+   "explanation": "The new private helpers `_flow_item_stream_duration` and `_flow_position_after_entry` sit at the top of the module, but the file's other private helpers are at the bottom. Their docstrings also have multi-line parameter lists, where a one-line docstring is enough for a private helper.",
+   "principle": "Put private functions at the bottom of the file. Keep docstrings for private helpers short and written for the caller.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9260-issue-7948144969",
+ "seconds": 176.086098806,
+ "credits": 74.6366
+}
