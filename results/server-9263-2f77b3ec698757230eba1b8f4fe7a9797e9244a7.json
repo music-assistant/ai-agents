@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "2f77b3ec698757230eba1b8f4fe7a9797e9244a7",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 183,
+   "explanation": "Positive LRC offsets mean lyrics should appear sooner, but this adds the offset, delaying both line and word timestamps. Subtract the offset consistently with the OpenSubsonic implementation and correct the new test expectations."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 125,
+   "explanation": "Only the first timestamp is retained for repeated lines. In a mixed enhanced LRC file, even a line-only chorus such as `[00:20.00][01:20.00]Chorus` disappears on its second occurrence from the word document; expand repeated lines and adjust their word timings where applicable."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 230,
+   "explanation": "Combining the prefix with the first timed word loses the first word's timing in enhanced LRC such as `[00:01.00]Hello <00:02.00>world`. Preserve `Hello ` at the line start and `world` at two seconds instead of highlighting both at two seconds."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 196,
+   "explanation": "Rounding shifted timestamps to the original precision discards fractional offsets for whole-second LRC tags. For example, a 500 ms offset on `[00:12]` can leave the displayed timestamp unchanged while the word document shifts by half a second; retain enough precision to represent the offset."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/__init__.py",
+   "line": 127,
+   "explanation": "Parsing an entire word-level YAML document with the pure-Python SafeLoader runs synchronously on the audio event loop. Offload `parse_lyricsfile` with `asyncio.to_thread` so large lyrics documents cannot stall playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 60,
+   "explanation": "A malformed non-iterable `words` value raises TypeError instead of degrading gracefully, losing even valid synchronized lyrics already returned by LRCLIB. Validate that `words` is a list before iterating and cover malformed values in the parser tests."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 71,
+   "explanation": "The parser accepts documents containing no timed words as word-level lyrics, unlike both other parsers. This makes `has_timed` terminate lookups even for completely untimed documents; require at least one timed word while retaining line-only sections of valid documents."
+  }
+ ],
+ "request_id": "server-9263-issue-7959362339",
+ "seconds": 34.91351101100001,
+ "credits": 52.80792
+}
