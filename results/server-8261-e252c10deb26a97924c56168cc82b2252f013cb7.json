@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e252c10deb26a97924c56168cc82b2252f013cb7",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 341,
+   "explanation": "Neither album-feed method has a caller in the merged server, so continuous complete-album playback cannot work yet. Merge the prerequisite core album feed from #9125 before this PR."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1076,
+   "explanation": "The album-feed eligibility check never requires `preserve_source_order`, so an unfiltered dynamic playlist containing only albums qualifies even when the user disabled ordered playback. Require that setting before advertising the album feed."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 128,
+   "explanation": "The selected-source loop can process a long list of cached tracks without suspending, blocking the event loop during playback. Add `await asyncio.sleep(0)` per source, as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 461,
+   "explanation": "The folder traversal processes an entire unbounded browse result synchronously. Yield cooperatively on each item so large music folders cannot stall playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1026,
+   "explanation": "Checking source visibility performs an individual library lookup for every selected library track or album, and evaluation subsequently fetches those items again. Batch the visibility lookups by media type to avoid hundreds of sequential database queries for large selections."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1126,
+   "explanation": "Reshuffling an exhausted cycle can immediately select the album that finished the preceding cycle, contrary to the method's stated guarantee. Retain the last selection and avoid it at the cycle boundary when multiple albums are available."
+  }
+ ],
+ "request_id": "server-8261-push-e252c10deb26",
+ "seconds": 36.44726041500002,
+ "credits": 37.7002
+}
