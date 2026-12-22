@@ -1235,6 +1235,16 @@ def test_a_newcomers_pr_waits_until_it_links_what_its_for(first_pr, monkeypatch)
     assert list(pushes_of(first_pr)) == [RID]
 
 
+def test_a_repository_added_later_counts_from_then(first_pr, monkeypatch):
+    first_pr.run(monkeypatch, triage="github", dashboard="github")
+    start = first_pr.gh.gate["contribution"]["since"]["server"]
+    monkeypatch.setenv("CONTRIBUTION_CHECK_REPOS", "server,frontend")
+    first_pr.gh.now += timedelta(minutes=9)
+    first_pr.run(monkeypatch, triage="github", dashboard="github")
+    since = first_pr.gh.gate["contribution"]["since"]
+    assert since["server"] == start and since["frontend"] == first_pr.gh.now.isoformat()
+
+
 def test_a_maintainers_review_request_ends_the_wait(first_pr, monkeypatch):
     first_pr.run(monkeypatch, triage="github", dashboard="github")
     first_pr.gh.responses["server-1"] = [{"action": "review", "outcome": "done", "head_sha": OLD}]

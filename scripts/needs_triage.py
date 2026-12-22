@@ -663,7 +663,9 @@ def check_contributions(gate, nodes, state, poller, team, triage_repo, bot_token
         return any(e.get("action") in ("review", "review_again") and e.get("outcome") == "done"
                    for e in responses.read(api, triage_repo, repo, int(number), state_token))
 
-    store = gate.setdefault("contribution", {"since": NOW.isoformat()}) if mode == "live" else {}
+    store = gate.setdefault("contribution", {}) if mode == "live" else {}
+    if mode == "live":  # each repository counts from its own start
+        store["since"] = {repo: store.get("since", {}).get(repo, NOW.isoformat()) for repo in contribution.repos()}
     contribution.update(store, nodes, team, released if mode == "live" else set(), reviewed, NOW, scheduled, bot_token)
     if mode == "dry-run":
         for key, record in store["prs"].items():

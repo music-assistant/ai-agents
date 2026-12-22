@@ -65,6 +65,7 @@ UNANSWERED = "Bot-MArley couldn't tell these people their PR had closed before t
 UNFINISHED = "Bot-MArley couldn't finish answering these comments:"
 NOT_YET = ("I can't review this yet: the `Bot-MArley / Contribution` check on this PR says what's missing. "
            "I'll review it once that check passes, or when a maintainer asks me to.")
+NOT_CHECKED = "I haven't looked at this new PR yet. That happens within the hour, and no command is needed."
 LOST_LINE = "I couldn't finish answering this. A maintainer has been told."
 MOVED_LINE = "The PR kept changing while I was checking it. Please ask again when it has settled."
 UNREADABLE = (f"Bot-MArley couldn't read the comments of some repos in {MAX_TRIES} polls in a row. "
@@ -732,14 +733,19 @@ def gate_state(repo, token):
     return json.loads(raw)
 
 
-def waits_for_contribution(repo, token, key):
-    """Whether the gate holds the PR's review for its contribution check (contribution.py); no when that can't be read."""
+def contribution_wait(repo, token, key, opened):
+    """What to answer an author whose PR's review waits for its contribution check (contribution.py), or None. A PR the check covers
+    waits until the gate has looked at it. Nothing waits when the gate's state can't be read."""
     try:
-        record = ((gate_state(repo, token) or {}).get("contribution") or {}).get("prs", {}).get(key) or {}
-        return record.get("status") in ("missing", "decide")
+        store = (gate_state(repo, token) or {}).get("contribution") or {}
+        since = store.get("since", {}).get(key.split("#")[0])
+        record = store.get("prs", {}).get(key)
+        if record is None:
+            return NOT_CHECKED if since and parse_time(opened) >= parse_time(since) else None
+        return NOT_YET if record["status"] in ("missing", "decide") else None
     except Exception as err:
         log(f"warning: couldn't read the contribution check of {key}: {type(err).__name__}")
-        return False
+        return None
 
 
 def gate_attempts(repo, token):
@@ -1027,8 +1033,9 @@ def main():
                     r["key"] == key and r["head_sha"] == head for r in state["author_reviews"]):
                 answer(bot_token, repo, number, comment, kind,
                        "This commit has already been reviewed on request. Push a new commit, or ask a maintainer.")
-            elif name == "review" and not is_maintainer and waits_for_contribution(triage_repo, state_token, key):
-                answer(bot_token, repo, number, comment, kind, NOT_YET)
+            elif name in ("review", "recheck") and not is_maintainer and (
+                    wait := contribution_wait(triage_repo, state_token, key, pr["created_at"])):
+                answer(bot_token, repo, number, comment, kind, wait)
             else:
                 queue(repo, number, name, comment, login, kind,
                       thread_root or (comment["id"] if kind == "review" else None), head,

@@ -1569,3 +1569,12 @@ def test_a_maintainers_review_never_waits_for_the_contribution_check(gh, monkeyp
     gh.add(comment(5, "server", 1, "@Bot-MArley review"))
     gh.run(monkeypatch)
     assert len(gh.fired) == 1
+
+
+@pytest.mark.parametrize("since, starts", [("2000-01-01T00:00:00+00:00", 0), ("2999-01-01T00:00:00+00:00", 1), (None, 1)])
+@pytest.mark.parametrize("command", ["review", "recheck"])
+def test_an_author_cant_get_ahead_of_the_contribution_check(gh, monkeypatch, command, since, starts):
+    gh.gate, gh.gate_sha = {"contribution": {"since": {"server": since} if since else {"frontend": "2000-01-01T00:00:00+00:00"}, "prs": {}}}, "g1"
+    gh.add(comment(5, "server", 1, f"@Bot-MArley {command}", login="carol", minutes_ago=1))
+    gh.run(monkeypatch)
+    assert len(gh.fired) == starts and any("haven't looked at this new PR" in body["body"] for _, body in gh.posted) == (not starts)

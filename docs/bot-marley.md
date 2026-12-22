@@ -404,8 +404,9 @@ The type comes from the PR's type label, or else from the one ticked box.
 Only links in the description count. The check also shows how many other PRs
 in the repository the author has reviewed; that never fails it.
 
-While the result is neutral or failure, the bot starts no review, and an
-author's `@Bot-MArley review` gets a short explanation. To take the PR on, a
+While the result is neutral or failure, or the gate hasn't looked at a new PR
+yet, the bot starts no review, and an author's `@Bot-MArley review` or
+`recheck` gets a short explanation. To take the PR on, a
 maintainer comments `@Bot-MArley review`; the check then passes for good. The
 dashboard shows `newcomer: is this needed?` or `newcomer: no issue or request
 linked`.
@@ -421,7 +422,7 @@ Two Actions variables control it:
    `bot-marley-checks` App must be installed on each.
 2. `CONTRIBUTION_CHECKS`: `dry-run` makes the hourly gate log what it would say
    about every open PR and changes nothing. `live` turns it on for PRs opened
-   from the gate's next run on. Anything else turns it off, and waiting PRs
+   from the gate's next run on; a repository added later counts from then. Anything else turns it off, and waiting PRs
    are reviewed.
 
 ### Who publishes the PR dashboard?

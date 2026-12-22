@@ -1,6 +1,6 @@
 """Whether a newcomer's PR shows that its change is needed: the rule behind the `Bot-MArley / Contribution` check.
 
-The gate runs it over the open PRs and keeps the outcome in gate.json under `contribution`: {"since": iso, "prs": {key: record}}.
+The gate runs it over the open PRs and keeps the outcome in gate.json under `contribution`: {"since": {repo: iso}, "prs": {key: record}}.
 While a record's status is in HELD, the gate starts no review of the PR. publish_contribution.py shows the outcome on the PR.
 """
 import hashlib
@@ -18,8 +18,7 @@ MIN_REVIEWS = 2  # asked for in the PR form; only shown, never required
 MAX_LINKS = 10
 HELD = ("missing", "decide")
 ISSUE_REPOS = ("support", "server", "frontend")
-COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
-TICKED = re.compile(r"^\s*[-*]\s*\[[xX]\].*`([a-z-]+)`\s*$", re.MULTILINE)
+TICKED = re.compile(r"[-*][ \t]*\[[xX]\].*`([a-z-]+)`")
 LINK = re.compile(r"(?<![\w/.-])(?:https://github\.com/)?(?:orgs/)?music-assistant(?:/(support|server|frontend|backlog))?"
                   r"(?:/(issues|discussions)/|(#))([1-9][0-9]{0,8})\b", re.ASCII)
 
@@ -36,9 +35,19 @@ def repos():
     return [name for name in REPOS if name in named]
 
 
+def visible(body):
+    """The description without its HTML comments. A plain scan: the text is anyone's, and a pattern can be made to take minutes on it."""
+    body, kept, at = body or "", [], 0
+    while (start := body.find("<!--", at)) >= 0 and (end := body.find("-->", start + 4)) >= 0:
+        kept.append(body[at:start])
+        at = end + 3
+    return "".join(kept) + body[at:]
+
+
 def kind_of(node):
     """The PR's type: its one type label, which a maintainer can correct, or else the one ticked box; None when that isn't clear."""
-    for found in ({label["name"] for label in node["labels"]["nodes"]}, set(TICKED.findall(COMMENT.sub("", node.get("body") or "")))):
+    ticked = (TICKED.fullmatch(line.strip()) for line in visible(node.get("body")).splitlines())
+    for found in ({label["name"] for label in node["labels"]["nodes"]}, {match[1] for match in ticked if match}):
         if len(found & KINDS) == 1:
             return next(iter(found & KINDS))
     return None
@@ -47,7 +56,7 @@ def kind_of(node):
 def links_of(body):
     """What the description links, as (repo, "issue" or "discussion", number), in its order and at most MAX_LINKS."""
     found = []
-    for repo, route, _, number in LINK.findall(COMMENT.sub("", body or "")):
+    for repo, route, _, number in LINK.findall(visible(body)):
         what = "discussion" if route == "discussions" else "issue"
         repo = repo or ("support" if what == "discussion" else "")  # the organisation's discussions live in support
         if repo and (what == "issue" or repo == "support"):
@@ -95,17 +104,14 @@ def update(store, nodes, team, released, reviewed, now, recheck, token):
     records = store.setdefault("prs", {})
     for key in [key for key in records if key not in nodes]:
         del records[key]
-    since = store.get("since")
     for key, node in sorted(nodes.items()):
         author, old = node.get("author") or {}, records.get(key)
-        login = author.get("login") or ""
-        if (author.get("__typename") != "User" or login.lower() in team or login.lower() == "bot-marley" or node["isDraft"]
+        login, since = author.get("login") or "", store.get("since", {}).get(key.split("#")[0])
+        if (author.get("__typename") != "User" or login.lower() in team or login.lower() == "bot-marley"
                 or since and poll.parse_time(node["createdAt"]) < poll.parse_time(since)):
             continue
         if old and old["status"] in ("known", "accepted"):
             old["head"] = node["headRefOid"]
-            continue
-        if key in released and not old:
             continue
         mark, moved = digest(node), old and old["head"] != node["headRefOid"]
         if old and old["digest"] == mark and not moved and not (recheck and old["status"] in HELD):
@@ -122,6 +128,8 @@ def update(store, nodes, team, released, reviewed, now, recheck, token):
             continue
         kind = kind_of(node)
         status = decide(kind, facts)
+        if status in HELD and key in released:
+            status = "accepted"
         records[key] = {"head": node["headRefOid"], "digest": mark, "status": status, "kind": kind, "reviews": facts["reviews"],
                         "at": old["at"] if old and old["status"] == status else now.isoformat()}
 

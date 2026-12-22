@@ -1,5 +1,6 @@
 """Tests for the rule behind the Contribution check. Run: python -m pytest scripts/test_contribution.py"""
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -105,13 +106,13 @@ def test_a_pr_is_looked_at_again_only_when_it_changes_or_on_a_recheck(hub):
     assert hub.run(node("linked now"), recheck=True) == "passed" and hub.asked == asked
 
 
-@pytest.mark.parametrize("skipped", [node(login="Boss"), node(kind="Bot"), node(login="Bot-MArley"), node(draft=True), {**node(), "author": None}])
-def test_maintainers_bots_and_drafts_are_left_alone(hub, skipped):
+@pytest.mark.parametrize("skipped", [node(login="Boss"), node(kind="Bot"), node(login="Bot-MArley"), {**node(), "author": None}])
+def test_maintainers_and_bots_are_left_alone(hub, skipped):
     assert hub.run(skipped) is None and hub.asked == 0
 
 
 def test_only_prs_opened_since_it_went_live(hub):
-    hub.store["since"] = NOW.isoformat()
+    hub.store["since"] = {"server": NOW.isoformat(), "frontend": (NOW + timedelta(days=9)).isoformat()}
     assert hub.run(node(made=NOW - timedelta(minutes=1))) is None
     assert hub.run(node(made=NOW + timedelta(minutes=1))) == "missing"
 
@@ -133,7 +134,23 @@ def test_a_review_that_ended_before_the_gate_saw_it_counts_on_the_next_push(hub)
 
 
 def test_a_pr_that_was_reviewed_before_is_never_held(hub):
-    assert hub.run(node(), released=[KEY]) is None
+    assert hub.run(node(), released=[KEY]) == "accepted"
+
+
+def test_a_draft_is_looked_at_too(hub):  # its author can ask for a review of it
+    assert hub.run(node(draft=True)) == "missing"
+
+
+@pytest.mark.parametrize("text", ["\n", " \n", "<!--", "- [x] `", "- [x]", "music-assistant/", "<!-- -->"])
+def test_no_description_takes_long(text):
+    body = (text * 65536)[:65536]
+    start = time.perf_counter()
+    con.kind_of(node(body)), con.links_of(body)
+    assert time.perf_counter() - start < 1
+
+
+def test_only_whole_comments_are_left_out():
+    assert con.visible("a<!-- b --->c<!---->d<!-- e") == "acd<!-- e" and con.visible(None) == ""
 
 
 def test_what_cant_be_read_holds_nothing_and_keeps_what_was_known(hub):
