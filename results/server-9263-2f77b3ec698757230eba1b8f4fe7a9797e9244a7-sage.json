@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2f77b3ec698757230eba1b8f4fe7a9797e9244a7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1488,
+   "explanation": "Adding `PlayerFeature.ACCURATE_TIME` to Sendspin players is unrelated to word-level lyrics, and the PR description does not mention it. It changes player behaviour inside a lyrics feature PR.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 62,
+   "explanation": "`normalize_lrc_lyrics` now applies `[offset:]` tags. It is shared by library writes, migrations, the on-demand lookup, ai_radio and feiniu, but the project decided to ignore LRC offsets by design. The new code adds the offset, while the OpenSubsonic code in this same PR subtracts a positive offset ('appear sooner'), so the two paths shift timings in opposite directions.",
+   "principle": "Fix a problem at its owning location, not with a change to a broadly-shared helper with wide blast radius; prior project decision: MA ignores LRC offsets by design.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6866#discussion_r4239353944"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/helpers/test_lyrics.py",
+   "line": 28,
+   "explanation": "The existing `LRC_CLEAN` expectations and the full-file repeat test were rewritten to the new shifted timestamps. Those edits hide that every existing caller of `normalize_lrc_lyrics` now produces different output for files that carry an offset tag.",
+   "principle": "Changed tests are a warning sign: an existing test edited to pass against new behaviour can hide a regression.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/opensubsonic/parsers.py",
+   "line": 614,
+   "explanation": "This flips the sign of the OpenSubsonic offset for existing line-synced lyrics (and changes the snapshot). That is a separate bug fix to existing behaviour that the PR description does not mention, and it would be better as its own PR.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated fixes into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 180,
+   "explanation": "The new private helpers (`_apply_offset`, `_shift_timestamp_tag`, `_lrc_offset_ms`, `_parse_lrc_words`, `_lrc_word_seconds`) sit above the public `convert_to_lrc_lyrics`.",
+   "principle": "Private methods should be at the bottom of the file, public at the top.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The `parse_enhanced_lrc` docstring describes internal parsing choices (which line timestamp is kept and why, how the offset is applied) rather than what a caller needs.",
+   "principle": "Write caller-facing docstrings (what the method does, not its internals).",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-9263-issue-7959362339",
+ "seconds": 235.058356168,
+ "credits": 123.03816
+}
