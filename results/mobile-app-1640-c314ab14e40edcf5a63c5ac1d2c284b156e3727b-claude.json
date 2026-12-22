@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c314ab14e40edcf5a63c5ac1d2c284b156e3727b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/Player.kt",
+   "line": 72,
+   "explanation": "The KDoc says `queueSource` is null when another source plays instead of the queue. In that case `activeSource` names the external entry, so the getter returns that entry. `canPauseContent` checks the external source first, so nothing breaks, but the doc is wrong for other callers.",
+   "fix": "Use `sources.firstOrNull { it.id == id }` so the code matches the doc, or fix the doc."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`PlayerSource.canPlayPause` is now nullable. The external-source path in `canPauseContent` maps it back with `== true`, so a missing flag still means Stop only, as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/PlayerData.kt",
+   "line": 44
+  },
+  {
+   "fact": "The only other reader of the flag is `transportState`, and it also uses `== true`, so `buttonsEnabled` behaves as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayerControls.kt",
+   "line": 288
+  },
+  {
+   "fact": "`ServerPlayerSource.canPlayPause` is read only by `PlayerFactory`, which passes it through unchanged to the nullable client field.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/factory/PlayerFactory.kt",
+   "line": 64
+  }
+ ],
+ "unread": [],
+ "summary": "The change is small, well tested, and keeps the old behavior for external sources and older servers. One minor point: the `queueSource` KDoc doesn't match what the getter returns while an external source is active.",
+ "request_id": "mobile-app-1640-push-c314ab14e40e",
+ "seconds": 43.28571364,
+ "credits": 24.17966
+}
