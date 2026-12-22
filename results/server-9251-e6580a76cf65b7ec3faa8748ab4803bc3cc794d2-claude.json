@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e6580a76cf65b7ec3faa8748ab4803bc3cc794d2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
+   "line": 1098,
+   "explanation": "Any `playback_changed` sets `_position_announced`, and only the next `position_sync` clears it. If a `playback_changed` comes without its own `position_sync`, for example an options or volume change, the flag stays set. The next bare Mix correction then counts as announced, gets seek detection again, and the 300\u2013400 ms gap comes back.",
+   "fix": "Clear the flag when a `playback_state` snapshot or `track_changed` arrives without a `position_sync` in between. Or set it only for `playback_changed` deltas whose position or status changed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`BackendEvent.correction` defaults to False. Only the Soloist backend sets it, and go-librespot builds its seek POSITION event without it, so seek detection there doesn't change.",
+   "file": "music_assistant/providers/spotify_connect/go_librespot/backend.py",
+   "line": 490
+  },
+  {
+   "fact": "The POSITION event built from the snapshot after activation leaves `correction` at False, so a session moving over is checked as it was before.",
+   "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
+   "line": 1010
+  }
+ ],
+ "unread": [],
+ "summary": "A small fix that stays inside the provider. Corrections skip seek detection and go-librespot is unchanged. One minor point: the announce flag can stay set after a `playback_changed` that has no `position_sync` of its own.",
+ "request_id": "server-9251-issue-7940444016",
+ "seconds": 53.79807176400004,
+ "credits": 26.12588
+}
