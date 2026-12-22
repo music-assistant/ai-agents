@@ -1,0 +1,168 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d00b1e04386ed7a8574953d57d0e59161fe1b215",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The pop only drops a pending change. When the .lrc is unchanged and already registered there is none, so the old token stays valid. If the audio file is read again (new tags, or all files read again) while the .lrc download fails, the track is overwritten without those lyrics and later syncs skip it. This needs a read failure at the wrong moment, so it is a problem rather than critical. The existing test only covers a newly added .lrc.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2387
+   },
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The lyrics index is set whatever scan_complete says, and _read_lyrics_file takes a missing entry as no lyrics file. On a local or mounted share a single file can fail to stat while its audio file is read, so a reread track loses its lyrics and the registered token still matches later. The NFO index in the same sync is left unready after an incomplete scan for this reason. WebDAV lists a folder as a whole, which limits the reach, so not critical.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2328
+   },
+   {
+    "ids": [
+     "A3",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Trackless lyrics files are recorded without checking scan_complete. If the walk listed the .lrc but failed on its unchanged audio file, the token is stored and the next complete sync sees nothing to do. On the first sync after the update every .lrc is new, so one failed audio file is enough. It is limited to partial scan failures, so not critical.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2364
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_lyrics_files_by_stem loops over every metadata file of the library, and the token comparison loops over every lyrics file, both on the event loop without suspending. The event loop standard in AGENTS.md asks for a suspend in every round or a thread. The sleep(0) added earlier only covers the later track loop.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2327
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The difference is real, but it needs both Song.lrc and Song.LRC next to one track, or a mixed-case extension such as .Lrc. Both are very unusual, and the common .lrc and .LRC cases work and are tested.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2375
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Should this go into 2.11 or 2.12?",
+    "raised_by": [
+     "issue-7682087950"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Only update or delete the lyrics registration after the track was stored in the library.",
+    "raised_by": [
+     "review-4887295474",
+     "pullreview-6298107610"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't list the whole parent folder for every track read outside a sync.",
+    "raised_by": [
+     "review-4887295484",
+     "pullreview-6298107610"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Let the loop over the unchanged library files yield to the event loop.",
+    "raised_by": [
+     "review-4887295489",
+     "pullreview-6298107610"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't mark a new or changed .lrc file as processed when reading it failed.",
+    "raised_by": [
+     "review-5025175450",
+     "pullreview-6470128509"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "An error on the extra request for one track must not stop the whole sync; reuse the scan details or skip just that track.",
+    "raised_by": [
+     "review-5025175462",
+     "pullreview-6470128509"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach is sound and well tested, but a temporary read error or an incomplete scan can still leave lyrics missing across future syncs. Two steps in the sync can also make Music Assistant unresponsive on large libraries.\n\nBoth changes requested last time are fixed: Music Assistant retries new or changed `.lrc` files it couldn't read, and an error on one track no longer stops the whole sync.\n\n**Requested changes**\n\n1. [PROBLEM] If an unchanged `.lrc` file can't be read when its track changes, later syncs never retry it (see the comment on `filesystem_local/__init__.py:2387`).\n2. [PROBLEM] An incomplete scan can make Music Assistant treat an existing lyrics file as missing and remove its lyrics from the track (see the comment on `filesystem_local/__init__.py:2328`).\n3. [PROBLEM] If a scan misses the audio file, Music Assistant can mark its lyrics as processed before they ever appear in the library (see the comment on `filesystem_local/__init__.py:2364`).\n4. [PROBLEM] Two passes over the library block other work during sync (see the comment on `filesystem_local/__init__.py:2327`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2387,
+    "body": "[PROBLEM] If someone edits a track's tags and the unchanged `.lrc` file can't be read, Music Assistant saves the track without those lyrics. There's no pending lyrics change to discard, so the previous record still tells later syncs the file is up to date. Clear that record too, and add a test where the audio file changes but reading its previously processed `.lrc` file fails.",
+    "suggestion": "            self._sync_lyrics_changes.pop(stem, None)\n            await self.cache.delete(\n                key=stem, category=CACHE_CATEGORY_LYRICS_FILES, provider=self.instance_id\n            )"
+   },
+   {
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2328,
+    "body": "[PROBLEM] An incomplete scan can leave an existing `.lrc` file out of this list. If Music Assistant reads the track again during that sync, it removes the lyrics and later syncs don't restore them. As with NFO files, leave the list unset after an incomplete scan so Music Assistant checks for the lyrics file directly.",
+    "suggestion": "        self._sync_lyrics_files = lyrics_files if scan_complete else None"
+   },
+   {
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2364,
+    "body": "[PROBLEM] An incomplete scan can find a `.lrc` file but miss its matching audio file because of a read error. Marking the lyrics as processed here means the next complete sync skips them, so they never show up. Only mark unmatched lyrics files as processed after a complete scan.",
+    "suggestion": "        for stem in trackless if scan_complete else ():"
+   },
+   {
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2327,
+    "body": "[PROBLEM] Building the lyrics list here and checking for changes below both go through large parts of the library without giving other work a turn. On large libraries, that can make Music Assistant unresponsive during sync. To follow the event loop standard in `AGENTS.md`, run both passes in a worker thread or yield after each item with `await asyncio.sleep(0)`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Four problems: lyrics can be lost for good after a failed read or an incomplete scan (three cases), and two library-sized passes hold the event loop. The earlier requested changes are fixed."
+ },
+ "request_id": "server-8903-issue-7971488962",
+ "seconds": 106.57396818299998,
+ "credits": 73.70316
+}
