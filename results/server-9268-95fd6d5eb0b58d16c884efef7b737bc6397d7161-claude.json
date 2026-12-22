@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "95fd6d5eb0b58d16c884efef7b737bc6397d7161",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 372,
+   "explanation": "The offer ignores how the player gets its audio. AirPlay is sent its audio from the address already routed to that player, and an auto-detected Published IP is never passed to it (airplay/stream.py lines 1483-1495), so with the setting on auto a silent AirPlay player on a second network gets a fix that changes nothing for it, while all streaming restarts and the address for every other player changes.",
+   "fix": "Only offer this when the playback protocol uses the published address. For AirPlay, that means only when a Published IP is explicitly configured, for example by checking `mass.streams.get_publish_ip(player_ip)`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The scope check moved to caller_has_scope without changing behavior: no user still means allowed, and may_troubleshoot_players still checks CONFIG_PLAYERS_WRITE for both of its callers.",
+   "file": "music_assistant/controllers/config/troubleshoot/helpers.py",
+   "line": 70
+  },
+  {
+   "fact": "_get_problems has a single caller, which passes the new required publish_ip_change argument.",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 163
+  },
+  {
+   "fact": "The offer is skipped when another known player is on the published address's network but not on the new one, so saving it does not cut off those players.",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 391
+  },
+  {
+   "fact": "The change to the shared util module only adds is_on_local_subnet and its private helper; existing address helpers keep their behavior.",
+   "file": "music_assistant/helpers/util.py",
+   "line": 1381
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the Published IP address is also offered to AirPlay players when it cannot help them. Players on the other network are now protected by a check before the offer.",
+ "request_id": "server-9268-issue-7968450610",
+ "seconds": 77.667752613,
+ "credits": 87.22294
+}
