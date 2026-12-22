@@ -1,0 +1,154 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "735ea8cffec1e9ae17a1d5debe16610eada2460f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "load ignores the stored mic and always uses \"native\". That is harmless today because every result uses that mic path.",
+    "file": "music_assistant/controllers/room_correction/engine.py",
+    "line": 839
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The skip messages name CORRECTION_FILENAME while taps_path can be correction_<N>.wav. Only the log text is affected.",
+    "file": "music_assistant/controllers/room_correction/profiles.py",
+    "line": 307
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "selected is never off by design (preview and redesign exclude it too), and save takes the variant explicitly, so nothing is saved silently. The only effect is an auto-preview of an unsaved version on the rare off profile.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 557
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The room's format and channels are checked before the old edit ends. Only corrupt engine data fails after that, and the user was leaving the old edit anyway.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 317
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs a second edit of the same profile to open while that profile's edit is being saved, which takes concurrent clients. It is unlikely in normal use.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 304
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Only the server writes room.json, with the channels start_session chose (FL/FR or ALL). Lists like [FL, FL] only come from hand-edited files.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 1163
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "_save_edit never calls _apply_setting or _store_setting, so it cannot change the enabled flag or the chosen profile. A test would add little.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 847
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "unsaved now leaves out edit sessions, so they close when idle and take the profile_id branch of _end_session. No test covers an idle edit session; the idle tests only cover measurement sessions.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 170
+   },
+   {
+    "ids": [
+     "C7",
+     "C8",
+     "C9"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private-method docstrings with parameter lists are a minor style point under the guidelines.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 906
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The room correction README still calls the taps correction.wav.",
+    "raised_by": [
+     "issue-7801580570"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Document that an edit is refused with unsaved_result and that an idle edit session closes and loses unsaved changes.",
+    "raised_by": [
+     "review-5000886480"
+    ],
+    "settled_by": [
+     "review-5008763505",
+     "issue-7958294160"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The implementation looks sound, with one gap in the tests. The review isn't finished yet, and more feedback may follow.\n\n**Requested changes**\n\n1. [PROBLEM] No test covers what happens when an idle edit session closes (see the comment on `result.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 170,
+    "body": "[PROBLEM] Unlike an unsaved measurement, an edit closes after 30 minutes without a command, but the current tests only cover idle measurements. Add a test that lets an edit time out while a preview is playing. Check that the session ends, the preview stops, the DSP hold is released and the `edits/` folder is removed, while the saved profile stays unchanged.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem holds: no test covers the idle closing of edit sessions. The review isn't finished, so more feedback may follow."
+ },
+ "request_id": "server-8362-push-735ea8cffec1",
+ "seconds": 261.553328073,
+ "credits": 112.90918
+}
