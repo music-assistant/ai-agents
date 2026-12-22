@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "da97154ca573ee0da27aa22afdff73f1d61cace2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 138,
+   "explanation": "If the first label of a new block fails to play, `with suppress(Exception)` discards any error from `end_preview()` and logs nothing. If that call fails, the player can keep the dropped block's preview and nobody will know. Log the second error, for example with `self.logger.exception`, or catch only the errors you expect.",
+   "principle": "MUST never silently swallow errors or anomalous data, and must catch specific, expected exception types instead of broad ones.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 266,
+   "explanation": "`_blind_stage` repeats the steps of `Result._preview_stage`: bump `_preview_files`, build `preview_N.wav`, call `makedirs`, write the taps with `write_wav`, and build a `RoomCorrectionStage`. The only difference is that it doesn't cache the result. Move the shared file writing into one helper that both methods call.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8365-issue-7939212349",
+ "seconds": 327.643361382,
+ "credits": 139.2574
+}
