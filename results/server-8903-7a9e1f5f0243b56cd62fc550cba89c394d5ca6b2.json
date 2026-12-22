@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7a9e1f5f0243b56cd62fc550cba89c394d5ca6b2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3101,
+   "explanation": "A transient failure reading an added or changed lyrics file falls back to embedded lyrics, but the successful track write still records the new file token. Subsequent syncs will never retry the unreadable lyrics file until it changes again; only advance its token after a successful read."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2335,
+   "explanation": "The lyrics index is treated as authoritative even after an incomplete scan. If the walk misses an existing .lrc file while its audio file is reparsed, the stored lyrics are lost and the unchanged registration prevents recovery on the next complete scan; fall back to direct lookup when the index is incomplete."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2367,
+   "explanation": "An incomplete scan that finds a changed lyrics file but misses its audio file records the change as trackless. When the audio file becomes accessible again with its original checksum, neither file triggers a reread, leaving the old lyrics in the library."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2334,
+   "explanation": "Building the lyrics index, comparing every lyrics token and collecting queued tracks all traverse potentially library-sized collections synchronously on the event loop. Move these passes to a worker thread or yield cooperatively per item, as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2377,
+   "explanation": "On-demand lookup prefers Song.lrc over Song.LRC, whereas the sync index chooses Song.LRC lexicographically, and mixed-case extensions such as Song.Lrc are only recognized during sync. Use the same case-insensitive selection rule for both paths so a manual refresh cannot replace synced lyrics with different or missing content."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/filesystem_local/test_lyrics_files.py",
+   "line": 30,
+   "explanation": "The new private test helpers use multiline docstrings with parameter lists. Keep their docstrings to one line in accordance with the review guidelines."
+  }
+ ],
+ "request_id": "server-8903-issue-7970974043",
+ "seconds": 30.233612119,
+ "credits": 112.65148
+}
