@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "27f82fa45ad9fb3519a2a0ce034482201935d5f9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 965,
+   "explanation": "Several private helpers have multi-line docstrings with parameter lists or details about how they work. The team guidelines ask for one-line docstrings on private methods. Examples: `_direct_lags`, `_swept_during`, `_detect_impulses`, `_repair_drops` and `_locate_drop` in analysis.py, and `_ratio_parts`, `_ducking` and `_stitched_trace` in checks.py.",
+   "fix": "Shorten them to one line, and move any needed internals into inline comments."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 169,
+   "explanation": "The public docstrings of `level_step_check` and `compensate_pilots` mostly describe their thresholds and internal logic. The repository standards say a docstring should tell the caller what the function does, not how it works.",
+   "fix": "Keep what the caller needs (inputs, what comes back, when an issue is raised), and move the algorithm notes into comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PR only adds new modules under helpers/room_correction. No code outside that package and its tests imports them yet, so no existing caller's behavior changes.",
+   "file": "music_assistant/helpers/room_correction/__init__.py",
+   "line": 1
+  },
+  {
+   "fact": "The only change to shared code is the new direct pin `scipy==1.18.1`, which matches requirements_all.txt. librosa already pulls scipy into the image.",
+   "file": "pyproject.toml",
+   "line": 50
+  }
+ ],
+ "unread": [],
+ "summary": "I read the whole diff and found no correctness problems. The schema numbers don't change and the PR needs no bump. Only two optional docstring style points remain.",
+ "request_id": "server-8357-push-27f82fa45ad9",
+ "seconds": 389.90672523700005,
+ "credits": 178.46202
+}
