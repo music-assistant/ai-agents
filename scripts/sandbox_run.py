@@ -42,7 +42,7 @@ READ_ONLY = "--available-tools=view,grep,glob"
 LIMITS = ["--no-custom-instructions", READ_ONLY, DENY]
 AGAIN = "\n\nAn earlier answer to this couldn't be used: {errors}. Keep to what is asked for above.\n"
 SECONDS = 480  # for both runs
-JUDGE_SECONDS = 300
+JUDGE_SECONDS = 900
 WRITER_SECONDS = 240
 SUMMARISE_SECONDS = 240
 SUPPORT_SECONDS = 480  # for both runs of the writer, each time it writes

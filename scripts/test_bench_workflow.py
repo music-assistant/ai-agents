@@ -269,7 +269,7 @@ def test_the_judge_job_runs_the_matrix_the_plan_made():
 def test_the_jobs_limit_cuts_no_step_off():
     """With both writers, every step at its limit still ends inside the job's."""
     limits = [s["timeout-minutes"] for s in job_steps("bench")]
-    assert all(type(minutes) is int and 0 < minutes <= 11 for minutes in limits)
+    assert all(type(minutes) is int and 0 < minutes <= 21 for minutes in limits)
     assert sum(limits) <= load("bench")["jobs"]["judge"]["timeout-minutes"]
     plan = load("bench")["jobs"]["plan"]
     assert sum(s["timeout-minutes"] for s in plan["steps"]) <= plan["timeout-minutes"]

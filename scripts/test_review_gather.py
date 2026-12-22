@@ -193,9 +193,9 @@ def test_a_comparison_of_300_files_may_have_left_some_out(compares):
 
 # ---- limits ------------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("lines, attempt, minutes, credits", [(999, 1, 20, 600), (1000, 1, 20, 2000), (999, 2, 30, 600), (1000, 2, 30, 2000)])
-def test_limits(lines, attempt, minutes, credits):
-    assert review_gather.limits_of(lines, attempt) == {"leg_seconds": minutes * 60, "judge_seconds": 300, "leg_credits": credits, "judge_credits": 150}
+@pytest.mark.parametrize("lines, credits", [(999, 600), (1000, 2000)])
+def test_limits(lines, credits):
+    assert review_gather.limits_of(lines) == {"leg_seconds": 2400, "judge_seconds": 900, "leg_credits": credits, "judge_credits": 450}
 
 
 # ---- schema numbers ----------------------------------------------------------------------------------
@@ -277,7 +277,7 @@ def test_the_box_holds_these_files_and_no_git(box, origin, gh, monkeypatch):
     monkeypatch.setattr(pr, "clock", lambda: datetime(2026, 12, 12, 16, 9, 6, tzinfo=timezone.utc))
     gathered = gather(box)
     assert gathered == {"reused": {}, "forced_out": [], "head": origin.head, "merged": True, "conflicts": [], "mode": "full", "reason": "no earlier full review", "lines": 300,
-                        "limits": review_gather.limits_of(300, 1), "sage_standards": True, "comments": [{"id": "issue-5", "role": "maintainer"}], "rule_names": [],
+                        "limits": review_gather.limits_of(300), "sage_standards": True, "comments": [{"id": "issue-5", "role": "maintainer"}], "rule_names": [],
                         "base_only": False, "schema": {}, "backport_applies": None, "talk_at": "2026-12-12T16:09:06Z"}
     assert {path.name for path in box.iterdir()} == FILES
     assert not [path for path in box.rglob(".git")]
@@ -886,13 +886,13 @@ def test_the_command_writes_legs_json_model_txt_gathered_and_the_limits(command,
     assert command() == 0
     legs = json.loads(read(box, "legs.json"))
     assert legs == {"run": [
-        {"leg": "grok", "model": "gpt-sol-6.1", "effort": "high", "prompt_file": "grok.md", "seconds": 1200},
-        {"leg": "sage", "model": "sage-1", "effort": None, "prompt_file": "sage.md", "seconds": 1200},
-        {"leg": "claude", "model": "claude-opus-5.5", "effort": None, "prompt_file": "review.md", "seconds": 1200}]}
+        {"leg": "grok", "model": "gpt-sol-6.1", "effort": "high", "prompt_file": "grok.md", "seconds": 2400},
+        {"leg": "sage", "model": "sage-1", "effort": None, "prompt_file": "sage.md", "seconds": 2400},
+        {"leg": "claude", "model": "claude-opus-5.5", "effort": None, "prompt_file": "review.md", "seconds": 2400}]}
     assert sandbox_run.legs_of(legs) == legs["run"]
     assert read(box, "model.txt") == "claude-opus-5.5" and read(box, "effort.txt") == ""
     assert json.loads((tmp_path / "gathered.json").read_text())["limits"]["leg_credits"] == 2000
-    assert (tmp_path / "output").read_text() == "leg_minutes=20\nleg_credits=2000\nlegs=3\n"
+    assert (tmp_path / "output").read_text() == "leg_minutes=40\nleg_credits=2000\nlegs=3\n"
 
 
 @pytest.mark.parametrize("more", [{"GPT_MODEL": "a b"}, {"SAGE_MODEL": ""}, {"REVIEW_MODEL": "-x"}, {"GPT_EFFORT": "high;x"}, {"WRITER_MODEL": "x\n"},
