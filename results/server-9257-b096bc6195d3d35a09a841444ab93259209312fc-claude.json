@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b096bc6195d3d35a09a841444ab93259209312fc",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "wait() still stores the returncode before it waits for the stderr reader, and asyncio.wait neither raises nor cancels the reader. Callers like filter_handover's returncode check and airplay's _ptp_daemon_monitor still get the exit code, even when the extra reader wait times out or is cancelled.",
+   "file": "music_assistant/helpers/process.py",
+   "line": 641
+  },
+  {
+   "fact": "None of the attached stderr readers calls wait() on its own process. The ffmpeg reader runs close() in a separate task, and librespot terminates its process directly. So the new wait on the reader can't end up waiting on itself.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 263
+  },
+  {
+   "fact": "Every attached reader stops at stderr EOF or exits early (airplay _stderr_reader breaks on status, librespot returns after terminate). The added wait is limited to STREAM_RELEASE_TIMEOUT and in practice ends right after the process exits, so wait_with_timeout(5) in streams/audio.py stays within its budget.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5082
+  },
+  {
+   "fact": "Loudness analysis parses log_history right after ffmpeg.wait(), so it now sees the complete ebur128 summary. This is the fix the PR is after.",
+   "file": "music_assistant/providers/loudness_analysis/provider.py",
+   "line": 266
+  }
+ ],
+ "unread": [],
+ "summary": "AsyncProcess.wait() now also waits, for a limited time, for the attached stderr reader, so callers that read the log right after wait() get every line. I checked every caller and attached reader and found nothing that breaks, and the schema numbers are unchanged.",
+ "request_id": "server-9257-issue-7942647427",
+ "seconds": 200.053608836,
+ "credits": 107.20842
+}
