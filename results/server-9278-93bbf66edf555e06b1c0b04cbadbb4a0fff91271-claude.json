@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "93bbf66edf555e06b1c0b04cbadbb4a0fff91271",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Player.stop() moves its group to the default stream and only requests a stop when no other group plays the stream, so killing the old run on a new start cuts off no listener.",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 313
+  },
+  {
+   "fact": "play_media is the only caller that passes allow_restart=True, so it is the only path that can end a stopping run early. The announcement path calls start_stream() without it and is unchanged.",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 417
+  },
+  {
+   "fact": "close() loops until the process has a return code, so a kill from outside while it drains only makes it finish sooner, and the process is still reaped.",
+   "file": "music_assistant/helpers/process.py",
+   "line": 511
+  },
+  {
+   "fact": "The run still waits for snapserver to report the stream idle after the kill, so the group is not put back on the stream while old audio plays, unless the existing 10 second timeout expires.",
+   "file": "music_assistant/providers/snapcast/ma_stream.py",
+   "line": 445
+  },
+  {
+   "fact": "request_stop_stream resets the no-drain flag and _on_streamer_done clears it after each run, so a later plain stop still drains.",
+   "file": "music_assistant/providers/snapcast/ma_stream.py",
+   "line": 285
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. A start during a stop now ends the old run at once, while a plain stop still drains and the wait for snapserver to go idle is kept.",
+ "request_id": "server-9278-issue-7968326721",
+ "seconds": 62.13738682300004,
+ "credits": 62.2146
+}
