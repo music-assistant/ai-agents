@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bc731b8a08e373c8408fc59797a9c87c38f69a9c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 518,
+   "explanation": "The suggestion is based on the protocol the player last played through, not on the saved preference. After the user saves DLNA and opens the troubleshooter again before playback starts, `last_output_protocol` still points to the old protocol, so the card suggests DLNA again, which is already saved. The same happens when the saved choice was skipped because it was unavailable.",
+   "fix": "Also skip the option equal to the entry's current value, or don't show the card when the only other choice is already saved."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `output_protocol` field of `_PlaybackSettings` has a default of None, and both constructors are in this file, so no other caller has to change.",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 119
+  },
+  {
+   "fact": "`get_group_leader_values`, which `flows.py` also uses to save values to the group leader, only matches keys in the leader's playback setting entries. Those never include `preferred_output_protocol`, so the leader's own output choice stays unchanged.",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 276
+  },
+  {
+   "fact": "The suggested values come from the options of the existing preferred-output entry (\"native\", or the id of a protocol), and output selection reads that same setting, so the saved value is one it already handles.",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 1623
+  }
+ ],
+ "unread": [],
+ "summary": "The new output-protocol card is small, matches how the entry and output selection already work, and has tests. There is one minor point: right after a save, the card can suggest the protocol that is already saved.",
+ "request_id": "server-9267-issue-7956560797",
+ "seconds": 194.36218427499998,
+ "credits": 81.19032
+}
