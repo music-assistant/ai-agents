@@ -6,13 +6,33 @@
   "decisions": [
    {
     "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Sendspin's set_members self-removal hands the playback session to the client that _group_leader_id picks from the group's client order (sendspin/player.py:1975). The member that elect_ad_hoc_leader picks comes from the player's group_members order, so the two can differ. The sync-group handover checks for exactly this with _session_holder after stepping out (sync_group/player.py:2013). _hand_over_session has no such check, so the queue and the other members can go to a player that does not hold the session.",
+    "file": "music_assistant/controllers/players/group_commands.py",
+    "line": 593
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The step-out and take-over sequence repeats SyncGroupPlayer._move_session (sync_group/player.py:2007-2036) without its holder check. A shared helper would stop the two copies from drifting apart.",
+    "file": "music_assistant/controllers/players/group_commands.py",
+    "line": 587
+   },
+   {
+    "ids": [
      "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "No normal-use path makes Sendspin pick a different member. The elected leader and Sendspin's choice both take the first audio player in the same order: the player's group_members keep the protocol's [leader, *followers] order (player_state.py:1100-1111). A member Sendspin holds but the controller skipped breaks the exact live-session match check, so the handover isn't used. The lab check passed with two and three Sendspin speakers.",
-    "file": "music_assistant/controllers/players/group_commands.py",
-    "line": 538
+    "reason": "Every registered player gets its queue in on_player_register (lifecycle.py:838, controller.py:1846). The new leader is an available, grouped member, so its queue exists. A missing queue would need a registration race that doesn't happen in normal use.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1846
    },
    {
     "ids": [
@@ -20,46 +40,26 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The protocol step-out and take-over here repeat SyncGroupPlayer._move_session (sync_group/player.py:2008-2035). A shared helper would keep the two the same.",
-    "file": "music_assistant/controllers/players/group_commands.py",
-    "line": 593
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "_swap_queues would raise KeyError for a target with no queue. But the new leader is a registered member of a playing group, and every player gets its queue when it registers (lifecycle.py:838), so this only fits a very narrow registration race. A cheap guard is still nice to have.",
-    "file": "music_assistant/controllers/players/group_commands.py",
-    "line": 546
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helpers have multi-line docstrings with parameter lists, which the team's guidelines flag as minor.",
+    "reason": "The private helpers have multi-line docstrings with parameter lists. The team guidelines flag this as minor.",
     "file": "music_assistant/controllers/players/group_commands.py",
     "line": 479
    },
    {
     "ids": [
-     "C3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The _swap_queues docstring describes internals and lists parameters for a private method. That is minor under the docstring guidelines.",
+    "reason": "The _swap_queues docstring describes internals and lists parameters for a private method. This is minor style.",
     "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 4141
+    "line": 4140
    }
   ],
   "spec": [
    {
-    "requirement": "Server: hand the group over without stopping the stream, per protocol",
+    "requirement": "Server: hand the group over without stopping the stream, per protocol (where the speakers allow it, the music plays on without a stop).",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/group_commands.py:443 (_session_to_hand_over / _hand_over_session for AirPlay, Snapcast and Sendspin; others keep the stop-and-restart path), tests/scenarios/test_grouping.py:653"
+    "evidence": "music_assistant/controllers/players/group_commands.py:443 (_session_to_hand_over / _hand_over_session for AirPlay, Snapcast and Sendspin); Snapcast keeps the others on the current stream at music_assistant/providers/snapcast/player.py:372; lab check in issue-7955243332"
    }
   ],
   "human_points": [
@@ -70,6 +70,7 @@
      "review-5004354996"
     ],
     "settled_by": [
+     "review-5004369349",
      "issue-7958363580"
     ],
     "status": "addressed"
@@ -93,23 +94,30 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Both earlier requests are now addressed: the remaining Snapcast speakers stay on their current stream when the leader leaves, and playback continues without a gap as required by [backlog #675](https://github.com/music-assistant/backlog/issues/675).\n\nNo further changes needed. A maintainer will take it from here.",
-  "inline": [],
+  "review": "Thanks @marcelveldt! Both earlier Snapcast issues are fixed, and the handover meets [backlog #675](https://github.com/music-assistant/backlog/issues/675). One issue remains with how Sendspin groups change leaders.\n\n**Requested changes**\n\n1. [PROBLEM] The queue and the remaining speakers can move to a different leader than the one Sendspin chose for playback (see the comment on `group_commands.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/players/group_commands.py",
+    "line": 593,
+    "body": "[PROBLEM] When the leader leaves a temporary group, Sendspin chooses its own successor based on the order of its speakers, which can differ from the order Music Assistant uses. That can leave the queue and the other speakers with a leader that doesn't control playback. Check which speaker actually took over playback, as the sync-group handover does, before moving the queue and adding the other speakers.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "group of AirPlay, Snapcast or Sendspin speakers",
+   "device": "group of AirPlay, Sendspin or Snapcast speakers",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers backlog #675 for AirPlay, Snapcast and Sendspin: a playing temporary group is handed to a member without stopping the stream; Sonos and other cases still stop and restart.",
+    "covers": "Implements the server-side handover without stopping the stream for AirPlay, Snapcast and Sendspin groups when the leader leaves (backlog #675).",
     "draft": null
    }
   },
-  "summary": "Nothing to change: the earlier Snapcast points are fixed, the remaining findings are minor or rejected, and the device check on real hardware is reported."
+  "summary": "Backlog #675 is met and both earlier Snapcast points are fixed. One problem is left: the new Sendspin leader isn't checked against the client that actually holds the session after the handover."
  },
- "request_id": "server-9234-issue-7958467770",
- "seconds": 153.7465364159999,
- "credits": 72.16638
+ "request_id": "server-9234-issue-7959026121",
+ "seconds": 201.46504880199996,
+ "credits": 105.63194
 }
