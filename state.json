@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-12-22T19:16:59.971697+00:00",
+ "last_run_at": "2026-12-22T20:17:28.222003+00:00",
  "prs": {
   "frontend#2615": {
    "repo": "frontend",
@@ -499,12 +499,12 @@
    "number": 3369,
    "title": "Add selected sources to smart playlists",
    "author": "dmoo500",
-   "draft": true,
+   "draft": false,
    "head_sha": "34e25e091936fac1245b25ce9553d724015e8b53",
    "base": "main",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "34e25e091936fac1245b25ce9553d724015e8b53",
+   "verdict": "not ready yet",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
@@ -513,16 +513,17 @@
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
-   ],
+   "badges": [],
    "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
+   "posted": "https://github.com/music-assistant/frontend/pull/3369#pullrequestreview-6467244404",
+   "request_id": "frontend-3369-push-34e25e091936",
+   "reviewed_at": "2026-12-22T19:41:05Z",
+   "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
    "backlog": [],
@@ -781,7 +782,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -827,7 +828,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -859,28 +860,131 @@
    "head_sha": "0c7422d8546db87961eea85eaf4e522ef23fcfde",
    "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "0c7422d8546db87961eea85eaf4e522ef23fcfde",
+   "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
-   "no_sage_review": false,
+   "no_sage_review": true,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {
+    "DB_SCHEMA_VERSION@music_assistant/controllers/webserver/auth.py": 7
+   },
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head",
+    "no Sage review",
+    "open maintainer point",
+    "spec 15/15",
     "first-time contributor"
    ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-22T13:36:43Z",
+   "open_points": [
+    {
+     "point": "Gaps in local file tag reading (MP4 rtng, album and podcast flags) should be fixed in a separate PR.",
+     "raised_by": [
+      "OzGav"
+     ],
+     "team": true
+    },
+    {
+     "point": "Respect an episode's own explicit flag, not only its podcast's.",
+     "raised_by": [
+      "OzGav"
+     ],
+     "team": true
+    }
+   ],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [
+    {
+     "requirement": "backlog#422: User management gets a per-user 'Allow explicit content' switch. Admins set it, members can't change their own, and existing and new users default to allowed.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/webserver/auth.py:1860; tests/controllers/webserver/test_allow_explicit.py:113"
+    },
+    {
+     "requirement": "backlog#422: For a restricted member, explicit tracks, albums, podcasts and audiobooks disappear from search, browse, library, recommendations, recently played and home. Episodes follow their podcast.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/music/recommendations/controller.py:85; tests/controllers/music/test_explicit_content_filter.py"
+    },
+    {
+     "requirement": "backlog#422: Playback refuses an explicit item with a clear message, container play enqueues only allowed tracks, and radio mode and autoplay never fill the queue with explicit tracks.",
+     "status": "met",
+     "evidence": "music_assistant/helpers/provider_access.py:540; music_assistant/controllers/player_queues/media_resolver.py:995; tests/controllers/player_queues/test_explicit_content_queue.py"
+    },
+    {
+     "requirement": "backlog#422: Unflagged items stay visible and playable, and the docs say filtering is only as good as the flags.",
+     "status": "met",
+     "evidence": "music_assistant/helpers/provider_access.py:740 (_flagged_explicit requires explicit is True); docs PR music-assistant.io#1224 linked in issue-6927221788"
+    },
+    {
+     "requirement": "backlog#422: Providers only set the flag. No provider filters on its own.",
+     "status": "met",
+     "evidence": "music_assistant/providers/audiobookshelf/__init__.py:877 (series come from the core library_items listing filter)"
+    },
+    {
+     "requirement": "backlog#422 What stays: allowed users see and play what they do today, the badge and smart playlist rule are unchanged, and the HA system account isn't restricted.",
+     "status": "met",
+     "evidence": "music_assistant/helpers/provider_access.py:467; shared caches keyed per explicit setting (tests/controllers/music/test_explicit_content_filter.py:350,386)"
+    },
+    {
+     "requirement": "backlog#422 Out of scope: shared queue ownership changes.",
+     "status": "not-applicable",
+     "evidence": "Listed as a follow-up in the epic."
+    },
+    {
+     "requirement": "backlog#424: Auth DB users.allow_explicit column, default 1, idempotent migration (takes v7 after #186's v6).",
+     "status": "met",
+     "evidence": "music_assistant/controllers/webserver/auth.py:91,2351; tests/controllers/webserver/test_allow_explicit.py:75"
+    },
+    {
+     "requirement": "backlog#424: auth/user/create and auth/user/update accept allow_explicit under users.manage, and a member can't set their own.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/webserver/auth.py:1404,1860; tests/controllers/webserver/test_allow_explicit.py:113,142"
+    },
+    {
+     "requirement": "backlog#424: The setting takes effect in open sessions right away.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/webserver/controller.py:733; tests/controllers/webserver/test_allow_explicit.py:155"
+    },
+    {
+     "requirement": "backlog#424: One predicate for whether an item is allowed, with None counting as allowed.",
+     "status": "met",
+     "evidence": "music_assistant/helpers/provider_access.py:487; tests/helpers/test_provider_access_explicit.py"
+    },
+    {
+     "requirement": "backlog#424: Listings filtered: search, browse, library SQL, container track/episode lists, recommendations, recently played, in-progress, similar/top tracks, home widgets.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/music/media/base.py:3204; music_assistant/controllers/music/listing_cache.py:214; tests/controllers/music/test_explicit_content_filter.py"
+    },
+    {
+     "requirement": "backlog#424: Playback refuses an explicit item with a clear error, and album, playlist and artist play enqueue only allowed tracks.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/player_queues/queue_loader.py:1460; tests/controllers/player_queues/test_explicit_content_queue.py:186,235"
+    },
+    {
+     "requirement": "backlog#424: Refills (radio mode, autoplay, AI Radio, managed pool) drop explicit tracks for the queue owner.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/player_queues/managed_pool.py:386; music_assistant/providers/ai_radio/runtime.py:150; tests/controllers/player_queues/test_explicit_content_queue.py:321-428"
+    },
+    {
+     "requirement": "backlog#424: Docs PR on music-assistant.io.",
+     "status": "met",
+     "evidence": "music-assistant.io#1224 linked in issue-6927221788"
+    },
+    {
+     "requirement": "backlog#424: Tests for the predicate, SQL filter, search and browse, cached listing, play_media refusal, container play, refills and migration run twice.",
+     "status": "met",
+     "evidence": "tests/helpers/test_provider_access_explicit.py; tests/controllers/music/test_explicit_content_filter.py; tests/controllers/player_queues/test_explicit_content_queue.py; tests/controllers/webserver/test_allow_explicit.py:75"
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/7557#pullrequestreview-6467552828",
+   "request_id": "server-7557-push-0c7422d8546d",
+   "reviewed_at": "2026-12-22T20:02:11Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "support_issues": [],
    "backlog": [
     422,
@@ -1861,30 +1965,67 @@
    "number": 8261,
    "title": "Add selected sources and ordered playback to smart playlists",
    "author": "dmoo500",
-   "draft": true,
+   "draft": false,
    "head_sha": "0e3088e383a5e1b60bcf5bf14ea93376be584b2c",
    "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "0e3088e383a5e1b60bcf5bf14ea93376be584b2c",
+   "verdict": "not ready yet",
    "review_incomplete": true,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
+   "badges": [],
+   "open_points": [
+    {
+     "point": "Move the module split and test moves into their own PR.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Catch InvalidDataError when a source playlist becomes dynamic under ordered playback.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Ignore filter or exclusion artists, albums and genres that were deleted from the library.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Run ordered folder grouping in a thread or yield during it.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Yield in the loop that collects provider ids.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    }
    ],
-   "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
+   "posted": "https://github.com/music-assistant/server/pull/8261#pullrequestreview-6467299978",
+   "request_id": "server-8261-refresh-0e3088e383a5-2612221944",
+   "reviewed_at": "2026-12-22T19:50:50Z",
+   "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
    "backlog": [],
@@ -1965,27 +2106,36 @@
    "head_sha": "5122523e31c3601a0a84c9bf90d05baa4fdee7e9",
    "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "5122523e31c3601a0a84c9bf90d05baa4fdee7e9",
+   "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
+   "badges": [],
+   "open_points": [
+    {
+     "point": "Use player_dsp_active in the session handover check in group_commands.py, as config_changes.py does.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    }
    ],
-   "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": true,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-22T19:03:56Z",
+   "posted": "https://github.com/music-assistant/server/pull/8356#pullrequestreview-6466956555",
+   "request_id": "server-8356-issue-7963882754",
+   "reviewed_at": "2026-12-22T19:28:13Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -2020,7 +2170,7 @@
    ],
    "open_points": [
     {
-     "point": "A bass mode close to a low pilot bin gets no modal cut; keep pilot picking off narrow peaks or model the pilot's ringing.",
+     "point": "A bass mode next to a low pilot bin gets no modal cut; keep pilots off narrow peaks.",
      "raised_by": [
       "marcelveldt"
      ],
@@ -2039,11 +2189,11 @@
     "ok": true
    },
    "spec": [],
-   "posted": null,
-   "request_id": "server-8357-push-27f82fa45ad9",
-   "reviewed_at": "2026-12-22T19:18:13Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-22T19:03:58Z",
+   "posted": "https://github.com/music-assistant/server/pull/8357#pullrequestreview-6466947410",
+   "request_id": "server-8357-issue-7963883535",
+   "reviewed_at": "2026-12-22T19:23:33Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -2059,27 +2209,36 @@
    "head_sha": "69a88b1f290128ec1dfdf99dc0902787f7268615",
    "base": "feat/room-correction-analysis",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "69a88b1f290128ec1dfdf99dc0902787f7268615",
+   "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
+   "badges": [],
+   "open_points": [
+    {
+     "point": "The detailed and timing versions can boost bass where the speaker processes its own bass; apply the 0 dB boost limit wherever own_bass is set.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    }
    ],
-   "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-22T19:03:59Z",
+   "posted": "https://github.com/music-assistant/server/pull/8358#pullrequestreview-6466919640",
+   "request_id": "server-8358-issue-7963884244",
+   "reviewed_at": "2026-12-22T19:27:31Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -2106,22 +2265,50 @@
    "schema": {},
    "auto_approved_at": null,
    "badges": [],
-   "open_points": [],
+   "open_points": [
+    {
+     "point": "Check minimum hardware requirements before starting a room correction session.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Add helpers/ws_handshake.py to the webserver README file tree and helper list.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    }
+   ],
    "hardware": {
     "needed": true,
-    "ok": true
+    "ok": false
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/server/pull/8359#pullrequestreview-6466873170",
-   "request_id": "server-8359-push-e40a4d772382",
-   "reviewed_at": "2026-12-22T19:18:28Z",
+   "request_id": "server-8359-issue-7963884863",
+   "reviewed_at": "2026-12-22T19:23:21Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
    "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
+   "planned": [
+    {
+     "action": "ask hardware",
+     "detail": "the author hasn't said whether it was tested on real hardware",
+     "text": "@maximmaxim345 Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real phone running the Music Assistant companion app? If so, please say what you tested. If you have a phone running the Music Assistant companion app, the Music Assistant DEV SERVER app is an easy way to try this PR with it: stop your Music Assistant app, install the DEV app, set its server_repo option to pr-8359 and start it (see [its README](https://github.com/music-assistant/home-assistant-addon/blob/main/music_assistant_dev/README.md)).",
+     "outcome": "posted https://github.com/music-assistant/server/pull/8359#issuecomment-7966260335"
+    }
+   ],
+   "if_undone": [
+    "ask hardware"
+   ],
+   "backport": false,
+   "hardware_test": {
+    "value": "asked",
+    "at": "2026-12-22T20:17:28.222003+00:00"
+   }
   },
   "server#8360": {
    "repo": "server",
@@ -2132,32 +2319,77 @@
    "head_sha": "2cc9be889b1d7936dc732e57915500638ef1c139",
    "base": "feat/room-correction-capture",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "2cc9be889b1d7936dc732e57915500638ef1c139",
+   "verdict": "not ready yet",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head"
+    "open maintainer point"
    ],
-   "open_points": [],
-   "hardware": null,
+   "open_points": [
+    {
+     "point": "Between steps, other playback goes unnoticed on players whose current_media is the MA queue item, so finish, cancel or idle close restores volume and power and replays the old track over the new music.",
+     "raised_by": [
+      "marcelveldt"
+     ],
+     "team": true
+    },
+    {
+     "point": "Playback someone starts during a test signal keeps the DSP bypass, because _restore_player returns early when _playback_taken.",
+     "raised_by": [
+      "marcelveldt"
+     ],
+     "team": true
+    },
+    {
+     "point": "The signal's sample rate and bit depth are chosen across all codecs, not for the chosen codec.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "The final progress update after an analysis counts that same analysis as still pending.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    }
+   ],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-22T19:04:01Z",
+   "posted": "https://github.com/music-assistant/server/pull/8360#pullrequestreview-6466993961",
+   "request_id": "server-8360-issue-7963885495",
+   "reviewed_at": "2026-12-22T19:36:18Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "support_issues": [],
    "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
+   "planned": [
+    {
+     "action": "ask hardware",
+     "detail": "can't draft it (Maintainers' and bots' PRs are never moved to draft; the PR doesn't say it wasn't tested on real hardware)",
+     "text": "@maximmaxim345 Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real network speaker such as Sonos, DLNA or AirPlay? If so, please say what you tested. If you have a network speaker such as Sonos, DLNA or AirPlay, the Music Assistant DEV SERVER app is an easy way to try this PR with it: stop your Music Assistant app, install the DEV app, set its server_repo option to pr-8360 and start it (see [its README](https://github.com/music-assistant/home-assistant-addon/blob/main/music_assistant_dev/README.md)).",
+     "outcome": "posted https://github.com/music-assistant/server/pull/8360#issuecomment-7966264750"
+    }
+   ],
+   "if_undone": [
+    "ask hardware"
+   ],
+   "backport": false,
+   "hardware_test": {
+    "value": "asked",
+    "at": "2026-12-22T20:17:28.222003+00:00"
+   }
   },
   "server#8361": {
    "repo": "server",
@@ -2168,32 +2400,55 @@
    "head_sha": "5917b8317fae2c13e2cb8188d4311a4ae015c1e6",
    "base": "feat/room-correction-measuring",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
-   "review_incomplete": true,
+   "reviewed_head_sha": "5917b8317fae2c13e2cb8188d4311a4ae015c1e6",
+   "verdict": "almost ready",
+   "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
+   "badges": [],
+   "open_points": [
+    {
+     "point": "Finishing a step normally clears an error the step set itself, so `TOO_FEW_SPOTS` and `GROUPED_PLAYER` set while computing are lost.",
+     "raised_by": [
+      "Bot-MArley",
+      "Bot-MArley"
+     ],
+     "team": false
+    }
    ],
-   "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-22T19:04:03Z",
+   "posted": "https://github.com/music-assistant/server/pull/8361#pullrequestreview-6466962359",
+   "request_id": "server-8361-issue-7963886144",
+   "reviewed_at": "2026-12-22T19:31:06Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "support_issues": [],
    "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
+   "planned": [
+    {
+     "action": "ask hardware",
+     "detail": "the author hasn't said whether it was tested on real hardware",
+     "text": "@maximmaxim345 Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real speaker with a phone as measurement mic? If so, please say what you tested. If you have a speaker with a phone as measurement mic, the Music Assistant DEV SERVER app is an easy way to try this PR with it: stop your Music Assistant app, install the DEV app, set its server_repo option to pr-8361 and start it (see [its README](https://github.com/music-assistant/home-assistant-addon/blob/main/music_assistant_dev/README.md)).",
+     "outcome": "posted https://github.com/music-assistant/server/pull/8361#issuecomment-7966268775"
+    }
+   ],
+   "if_undone": [
+    "ask hardware"
+   ],
+   "backport": false,
+   "hardware_test": {
+    "value": "asked",
+    "at": "2026-12-22T20:17:28.222003+00:00"
+   }
   },
   "server#8362": {
    "repo": "server",
@@ -2204,27 +2459,52 @@
    "head_sha": "4b3c0749b90207e2c56e1eef68ce826ba852a910",
    "base": "feat/room-correction-result",
    "size": "L",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "4b3c0749b90207e2c56e1eef68ce826ba852a910",
+   "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head"
+    "open maintainer point"
    ],
-   "open_points": [],
-   "hardware": null,
+   "open_points": [
+    {
+     "point": "The room correction README still calls the taps `correction.wav`.",
+     "raised_by": [
+      "marcelveldt"
+     ],
+     "team": true
+    },
+    {
+     "point": "Opening a profile saved as `off` previews the recommended version instead.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Test this change on real hardware.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    }
+   ],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-22T19:04:04Z",
+   "posted": "https://github.com/music-assistant/server/pull/8362#pullrequestreview-6466887452",
+   "request_id": "server-8362-issue-7963886793",
+   "reviewed_at": "2026-12-22T19:24:34Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -2302,27 +2582,67 @@
    "head_sha": "66036b3969b199617b831354f443ca0d7959aea1",
    "base": "feat/room-correction-mic-calibration",
    "size": "L",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "66036b3969b199617b831354f443ca0d7959aea1",
+   "verdict": "not ready yet",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head"
+    "open maintainer point"
    ],
-   "open_points": [],
-   "hardware": null,
+   "open_points": [
+    {
+     "point": "playing.wav, the last test signal at several MB, stays in every kept recordings folder.",
+     "raised_by": [
+      "marcelveldt"
+     ],
+     "team": true
+    },
+    {
+     "point": "Recordings of a failed measurement are deleted by the next session start, the idle close or a restart. The session model doesn't expose recordings_kept. Startup deletes the kept recordings of profiles it skipped while loading.",
+     "raised_by": [
+      "marcelveldt"
+     ],
+     "team": true
+    },
+    {
+     "point": "A failed ended.json write skips stopping the session, releasing the player and closing the microphone.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "A failed level step or analysis loses the recordings of steps that already finished.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "The startup cleanup blocks catch every Exception instead of OSError.",
+     "raised_by": [
+      "Bot-MArley",
+      "Bot-MArley"
+     ],
+     "team": false
+    }
+   ],
+   "hardware": {
+    "needed": true,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-22T19:04:06Z",
+   "posted": "https://github.com/music-assistant/server/pull/8364#pullrequestreview-6466899119",
+   "request_id": "server-8364-issue-7963888029",
+   "reviewed_at": "2026-12-22T19:24:56Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -2342,27 +2662,38 @@
    "head_sha": "2474024caa06b0f28079fd0daf33ff404b05656c",
    "base": "feat/room-correction-kept-recordings",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "2474024caa06b0f28079fd0daf33ff404b05656c",
+   "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head"
+    "open maintainer point"
    ],
-   "open_points": [],
-   "hardware": null,
+   "open_points": [
+    {
+     "point": "An unknown variant name raises a bare ValueError (code 999) instead of unknown_variant.",
+     "raised_by": [
+      "marcelveldt"
+     ],
+     "team": true
+    }
+   ],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-22T19:04:08Z",
+   "posted": "https://github.com/music-assistant/server/pull/8365#pullrequestreview-6467017587",
+   "request_id": "server-8365-issue-7963888668",
+   "reviewed_at": "2026-12-22T19:36:09Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -4533,7 +4864,7 @@
    "title": "Render word-level lyrics when the player has a precise clock",
    "author": "Schnurzel700",
    "draft": false,
-   "head_sha": "6483570b478cbd477da8b8b3d8c1c76eb186f155",
+   "head_sha": "537896713c31d3bce65924432887a06eaf2370f6",
    "base": "main",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -5740,7 +6071,7 @@
    "base": "dev",
    "size": "XL",
    "reviewed_head_sha": "670506167f9f84292e9dbbae8ecb51460ed46ee3",
-   "verdict": "not ready yet",
+   "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
@@ -5755,35 +6086,35 @@
    ],
    "open_points": [
     {
-     "point": "Describe the issue this PR fixes or link it.",
+     "point": "Describe or link the issue this PR fixes.",
      "raised_by": [
       "marcelveldt"
      ],
      "team": true
     },
     {
-     "point": "Check whether raising the required lead mid-stream (_apply_sendspin_lead) can cause an audible gap for other healthy players in a mixed group.",
+     "point": "Can raising the required lead mid-stream make Sendspin introduce an audible gap for the other players in a mixed group?",
      "raised_by": [
       "chrisuthe"
      ],
      "team": true
     },
     {
-     "point": "Check whether a brief stall at startup that leaves the player steadily behind can be saved as an output hold by _stable_hold_us.",
+     "point": "Can a brief startup stall that leaves the player steadily behind be saved as an incorrect output hold?",
      "raised_by": [
       "chrisuthe"
      ],
      "team": true
     },
     {
-     "point": "Check whether live sources, where aiosendspin uses min_buffer_ms instead of required_lead_time_ms, deliver audio early enough for a learned hold above 2 s.",
+     "point": "For live sources Sendspin uses min_buffer_ms rather than the required lead: can a learned hold over 2 s still get its audio in time?",
      "raised_by": [
       "chrisuthe"
      ],
      "team": true
     },
     {
-     "point": "Show how to test this on an end-to-end setup, including a mixed-group test that verifies the core issue.",
+     "point": "Show how to run an end-to-end mixed-group test locally that verifies the core issue.",
      "raised_by": [
       "chrisuthe"
      ],
@@ -5796,8 +6127,8 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/server/pull/9172#pullrequestreview-6443949072",
-   "request_id": "server-9172-refresh-670506167f9f-2612221839",
-   "reviewed_at": "2026-12-22T18:46:28Z",
+   "request_id": "server-9172-refresh-670506167f9f-2612221924",
+   "reviewed_at": "2026-12-22T19:32:03Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-22T19:17:41Z",
    "support_issues": [],
@@ -6458,33 +6789,31 @@
    "title": "Keep HEOS on Spotify after a stream disconnect",
    "author": "realholgi",
    "draft": false,
-   "head_sha": "39ae46e4274e8130bcb56063d6ce912609010a83",
+   "head_sha": "c294ba52933d8f83652cf397b431434787554e5d",
    "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "39ae46e4274e8130bcb56063d6ce912609010a83",
-   "verdict": "almost ready",
+   "reviewed_head_sha": null,
+   "verdict": null,
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": {},
+   "schema": null,
    "auto_approved_at": null,
    "badges": [
+    "not reviewed on this head",
     "first-time contributor"
    ],
    "open_points": [],
-   "hardware": {
-    "needed": true,
-    "ok": true
-   },
+   "hardware": null,
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9226#pullrequestreview-6442582336",
-   "request_id": "server-9226-push-39ae46e4274e",
-   "reviewed_at": "2026-12-21T14:55:55Z",
-   "status": "waiting for author",
-   "attention_since": null,
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-22T19:57:39Z",
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -7407,30 +7736,32 @@
    "number": 9237,
    "title": "Press play on a Sonos speaker to resume a stopped queue",
    "author": "marcelveldt",
-   "draft": true,
+   "draft": false,
    "head_sha": "d407b1c506193b0e9be84446aa5ffcd0efeebd51",
    "base": "dev",
    "size": "M",
    "reviewed_head_sha": "d407b1c506193b0e9be84446aa5ffcd0efeebd51",
-   "verdict": "almost ready",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": null,
+   "approval_blocked": "provider sonos is excluded from auto-approval",
    "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
+   "auto_approved_at": "2026-12-22T19:51:35Z",
+   "badges": [
+    "approve requested"
+   ],
    "open_points": [],
    "hardware": {
     "needed": true,
-    "ok": false
+    "ok": true
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/server/pull/9237#pullrequestreview-6464050903",
-   "request_id": "server-9237-issue-7958554325",
-   "reviewed_at": "2026-12-22T16:28:17Z",
+   "request_id": "server-9237-refresh-d407b1c50619-2612221948",
+   "reviewed_at": "2026-12-22T19:54:50Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-21T19:59:20Z",
    "support_issues": [
@@ -7530,68 +7861,29 @@
    "title": "Add OpenSubsonic music folder scoping",
    "author": "jdou",
    "draft": true,
-   "head_sha": "399fe906a66705bbd46b4194c7cb3558f1b01adf",
+   "head_sha": "5b88dffd5e58946187163cca0ed7595cf6319617",
    "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "399fe906a66705bbd46b4194c7cb3558f1b01adf",
-   "verdict": "not ready yet",
+   "reviewed_head_sha": null,
+   "verdict": null,
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": {},
+   "schema": null,
    "auto_approved_at": null,
    "badges": [
-    "open maintainer point",
+    "not reviewed on this head",
     "first-time contributor"
    ],
-   "open_points": [
-    {
-     "point": "Keep get_artists() for the default path and pass music_folder_id to it instead of switching everyone to get_indexes().",
-     "raised_by": [
-      "OzGav"
-     ],
-     "team": true
-    },
-    {
-     "point": "Reword the option description to say only library sync, search and the starred/newest/most-played rows are scoped.",
-     "raised_by": [
-      "OzGav"
-     ],
-     "team": true
-    },
-    {
-     "point": "Use collect_cooperatively in the tests instead of async list comprehensions.",
-     "raised_by": [
-      "OzGav"
-     ],
-     "team": true
-    },
-    {
-     "point": "Open a PR against music-assistant.io for the new user-facing option.",
-     "raised_by": [
-      "OzGav"
-     ],
-     "team": true
-    },
-    {
-     "point": "Which servers has this been tested on, beyond Navidrome?",
-     "raised_by": [
-      "OzGav"
-     ],
-     "team": true
-    }
-   ],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
+   "open_points": [],
+   "hardware": null,
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9244#pullrequestreview-6463824582",
-   "request_id": "server-9244-issue-7939203305",
-   "reviewed_at": "2026-12-22T16:17:03Z",
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
    "status": "draft",
    "attention_since": null,
    "support_issues": [],
@@ -8032,33 +8324,48 @@
    "head_sha": "ad920737ac578d947e8cc6e51a6c71179732afce",
    "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "ad920737ac578d947e8cc6e51a6c71179732afce",
+   "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head",
     "first-time contributor"
    ],
    "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-22T17:49:09Z",
+   "posted": "https://github.com/music-assistant/server/pull/9263#pullrequestreview-6467240994",
+   "request_id": "server-9263-issue-7961509332",
+   "reviewed_at": "2026-12-22T19:41:02Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "support_issues": [],
    "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
+   "planned": [
+    {
+     "action": "ask hardware",
+     "detail": "the author hasn't said whether it was tested on real hardware",
+     "text": "@Schnurzel700 Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real Sendspin player? If so, please say what you tested. If you have a Sendspin player, the Music Assistant DEV SERVER app is an easy way to try this PR with it: stop your Music Assistant app, install the DEV app, set its server_repo option to pr-9263 and start it (see [its README](https://github.com/music-assistant/home-assistant-addon/blob/main/music_assistant_dev/README.md)).",
+     "outcome": "posted https://github.com/music-assistant/server/pull/9263#issuecomment-7966316056"
+    }
+   ],
+   "if_undone": [
+    "ask hardware"
+   ],
+   "backport": false,
+   "hardware_test": {
+    "value": "asked",
+    "at": "2026-12-22T20:17:28.222003+00:00"
+   }
   },
   "server#9265": {
    "repo": "server",
@@ -8292,43 +8599,6 @@
    "reviewed_at": null,
    "status": "draft",
    "attention_since": null,
-   "support_issues": [],
-   "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "server#9272": {
-   "repo": "server",
-   "number": 9272,
-   "title": "Ask in the pull request form for the issue or request a change is for",
-   "author": "chrisuthe",
-   "draft": false,
-   "head_sha": "11e388d22c1866480860ee6e8d153f0e21d2164e",
-   "base": "dev",
-   "size": "S",
-   "reviewed_head_sha": "11e388d22c1866480860ee6e8d153f0e21d2164e",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": ".github/PULL_REQUEST_TEMPLATE.md is outside providers; must touch exactly one provider, touches []",
-   "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9272#pullrequestreview-6466090306",
-   "request_id": "server-9272-push-11e388d22c18",
-   "reviewed_at": "2026-12-22T18:28:43Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-22T18:28:43Z",
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -9096,24 +9366,31 @@
    "repo": "server",
    "number": 9274,
    "title": "Test the Sendspin leader hand-over with every kind of follower",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "7e09a16e942b1af9fd0600f14544b9e9fc4c981a",
-   "base": "dev",
    "size": "S",
-   "reviewed_head_sha": "7e09a16e942b1af9fd0600f14544b9e9fc4c981a",
+   "auto_approved_at": "2026-12-22T19:01:28Z",
+   "closed": true
+  },
+  "frontend#3742": {
+   "repo": "frontend",
+   "number": 3742,
+   "title": "Remove Vuetify from thumbnail cards",
+   "author": "dmoo500",
+   "draft": false,
+   "head_sha": "200a817476bfcb3415ce66790b249acab237a8c9",
+   "base": "main",
+   "size": "M",
+   "reviewed_head_sha": "200a817476bfcb3415ce66790b249acab237a8c9",
    "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": "provider sendspin is excluded from auto-approval",
-   "schema": {},
-   "auto_approved_at": "2026-12-22T19:01:28Z",
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": "2026-12-22T20:12:12Z",
    "badges": [
-    "approve requested",
-    "spec 1/1"
+    "spec 3/3"
    ],
    "open_points": [],
    "hardware": {
@@ -9122,27 +9399,77 @@
    },
    "spec": [
     {
-     "requirement": "Server: hand the group over without stopping the stream, per protocol (delivered in music-assistant/server#9234; this PR only widens its test).",
+     "requirement": "backlog#246: PanelviewItem.vue drops v-tooltip and v-btn.",
      "status": "met",
-     "evidence": "tests/providers/sendspin/test_hand_over_successor.py:120"
+     "evidence": "src/components/PanelviewItem.vue:32"
+    },
+    {
+     "requirement": "backlog#246: keep the thumbnail card looking and behaving the same (track/disc number, position, hi-res badge, actions).",
+     "status": "met",
+     "evidence": "src/components/PanelviewItem.vue:157; tests/components/PanelviewItem.test.ts"
+    },
+    {
+     "requirement": "backlog#246 Done when: no <v-*> remains in PanelviewItem.vue.",
+     "status": "met",
+     "evidence": "src/components/PanelviewItem.vue:1"
+    },
+    {
+     "requirement": "backlog#246: MediaItemThumb.vue port.",
+     "status": "not-applicable",
+     "evidence": "Separate PR in the item; not in this PR's scope."
+    },
+    {
+     "requirement": "backlog#246: MediaItemImages.vue and DetailAdminCard.vue CSS.",
+     "status": "not-applicable",
+     "evidence": "Separate PR in the item; not in this PR's scope."
+    },
+    {
+     "requirement": "backlog#246: Chapters.vue to ui/item rows.",
+     "status": "not-applicable",
+     "evidence": "Separate PR in the item; not in this PR's scope."
+    },
+    {
+     "requirement": "backlog#246: ListviewItem.vue port.",
+     "status": "not-applicable",
+     "evidence": "Separate PR in the item; not in this PR's scope."
+    },
+    {
+     "requirement": "backlog#246: ItemsListing.vue port over 3 PRs (grid/dividers, infinite scroll, virtual scroll).",
+     "status": "not-applicable",
+     "evidence": "Separate PRs in the item; not in this PR's scope."
+    },
+    {
+     "requirement": "backlog#123: onboarding wizard page at /onboarding.",
+     "status": "not-applicable",
+     "evidence": "The PR doesn't link backlog#123, and this refactor doesn't touch onboarding."
     }
    ],
-   "posted": "https://github.com/music-assistant/server/pull/9274#pullrequestreview-6466204026",
-   "request_id": "server-9274-refresh-7e09a16e942b-2612221858",
-   "reviewed_at": "2026-12-22T19:04:40Z",
+   "posted": "https://github.com/music-assistant/frontend/pull/3742#pullrequestreview-6467691652",
+   "request_id": "frontend-3742-push-200a817476bf",
+   "reviewed_at": "2026-12-22T20:12:14Z",
    "status": "needs maintainer attention",
-   "attention_since": "2026-12-22T19:04:40Z",
+   "attention_since": "2026-12-22T20:12:14Z",
    "support_issues": [],
    "backlog": [
-    675
+    123,
+    246
    ],
    "planned": [
     {
      "action": "board link",
-     "detail": "backlog#675",
-     "issue": 675,
+     "detail": "backlog#123",
+     "issue": 123,
      "data": {
-      "body": "Adds test coverage for every kind of Sendspin follower in the leader hand-over from backlog#675, which #9234 delivered."
+      "body": "Covers the PanelviewItem.vue entry of backlog#246: replaces v-tooltip, v-icon and v-spacer with shadcn/Tailwind/lucide and drops the scoped Vuetify CSS."
+     },
+     "outcome": "dispatched"
+    },
+    {
+     "action": "board link",
+     "detail": "backlog#246",
+     "issue": 246,
+     "data": {
+      "body": "Covers the PanelviewItem.vue entry of backlog#246: replaces v-tooltip, v-icon and v-spacer with shadcn/Tailwind/lucide and drops the scoped Vuetify CSS."
      },
      "outcome": "dispatched"
     }
@@ -9152,8 +9479,119 @@
    ],
    "backport": false,
    "board_linked": [
-    675
+    123,
+    246
    ]
+  },
+  "mobile-app#1640": {
+   "repo": "mobile-app",
+   "number": 1640,
+   "title": "Show Stop on a player whose queue cannot pause",
+   "author": "MF1DD",
+   "draft": false,
+   "head_sha": "316c845a652bde88432d1c1158b9c1743fe274d2",
+   "base": "main",
+   "size": "M",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-22T20:03:47Z",
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "mobile-app#1641": {
+   "repo": "mobile-app",
+   "number": 1641,
+   "title": "Hold the position while the queue does not play",
+   "author": "formatBCE",
+   "draft": false,
+   "head_sha": "3d746b0d7ce23eedc68a18d62baf8a77641ec171",
+   "base": "main",
+   "size": "S",
+   "reviewed_head_sha": "3d746b0d7ce23eedc68a18d62baf8a77641ec171",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": "dependency bumps and PRs outside server, frontend and models are approved by the hourly review; outside server, frontend and models, only dependency bumps by dependabot/renovate/musicassistant-bot are approved",
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/mobile-app/pull/1641#pullrequestreview-6467772482",
+   "request_id": "mobile-app-1641-push-3d746b0d7ce2",
+   "reviewed_at": "2026-12-22T20:17:57Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-22T20:17:57Z",
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "server#9275": {
+   "repo": "server",
+   "number": 9275,
+   "title": "Keep player polling running when one poll is cancelled",
+   "author": "sacredserengeti",
+   "draft": false,
+   "head_sha": "cbc93b67a26865090482f4834ebeb5aeedc9355c",
+   "base": "dev",
+   "size": "M",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head",
+    "first-time contributor"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
   }
  }
 }
