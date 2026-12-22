@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "699d5039536550c20c80dbe8e047abc75c058cd7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 987,
+   "explanation": "In an ad-hoc group, this call moves the queue by ungrouping the new leader and regrouping the other members under it, so the failed speaker stays alone in its old Sendspin group. `_rejoin_attempts` still gets that old group, finds no active stream and stops, so the speaker never comes back, although the README says it re-joins the group that played on.",
+   "fix": "After an ad-hoc hand-over, pass the new leader's current Sendspin group to `_rejoin_attempts`, and test the re-join with the group that really plays on."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The network-only ffmpeg whitelist applies only to inputs with a URL scheme. Local files are opened by plain path or descriptor path, so they keep file access.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1234
+  },
+  {
+   "fact": "Dropping Accept-Ranges from the default stream headers is safe for seekable files, because the file response sets Accept-Ranges: bytes itself.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2196
+  },
+  {
+   "fact": "The exact-length flag defaults to False, so a length that ffmpeg read from a header still gets a safety margin.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 224
+  },
+  {
+   "fact": "Live source providers without the new announcement hook return False, so the controller selects their source again after the clip.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 404
+  },
+  {
+   "fact": "The deprecated stage aborts only the setup of a new instance in the setup flow; reconfiguring an existing Alexa instance does not check it.",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 211
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: an AirPlay speaker that fails while leading an ad-hoc Sendspin group does not re-join after the hand-over. The other backported changes look fine, and no schema bump is needed.",
+ "request_id": "server-9169-push-699d50395365",
+ "seconds": 355.18736834000003,
+ "credits": 296.2595
+}
