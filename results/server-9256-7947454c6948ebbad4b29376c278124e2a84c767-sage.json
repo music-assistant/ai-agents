@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7947454c6948ebbad4b29376c278124e2a84c767",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 233,
+   "explanation": "The leading-'The' handling is only in `compare_artist`, but the two paths that match a radio song across providers never call it. `get_track_by_name` uses `compare_strings(artist_name, artist.name, False)` or `compare_artist_credit` (controller.py:2441-2445). `compare_track_evidence` uses `_artist_credit_key` (compare.py:1458). So 'The Traveling Wilburys' still fails to match 'Traveling Wilburys' in the iHeart\u2192Spotify case the PR description gives. In the loose comparison, the similarity ratio is exactly 0.9, which does not pass the `> 0.9` check.",
+   "principle": "A problem must be fixed at its root cause and in the place that owns it. A fix that leaves the reported case unaddressed, or sits at the wrong layer, should be corrected.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1101,
+   "explanation": "`_normalize_name` now drops a spaced 'and', and `compare_artist` now drops a leading 'The'. The `search_name` candidate lookup (`create_safe_string(item.name, True, True)`) does neither. This comment says the strict fallback uses 'the same normalization the (search_name) candidate lookup uses', which is no longer true. Library deduplication by name will also still not find the 'and' or 'The' variant as a candidate.",
+   "principle": "Comments must describe the current behavior of the code. A change that makes a comment wrong must update it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1267,
+   "explanation": "The MusicBrainz provider already has its own `_without_leading_the` (providers/musicbrainz/provider.py:1699), and it behaves slightly differently. This PR adds a second private copy to the shared compare helper instead of adding one shared helper that both places use.",
+   "principle": "Prefer reusing existing shared helpers, and move duplicated logic into a helper module instead of reimplementing it in each place.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  }
+ ],
+ "request_id": "server-9256-issue-7944463159",
+ "seconds": 271.216012061,
+ "credits": 138.19286
+}
