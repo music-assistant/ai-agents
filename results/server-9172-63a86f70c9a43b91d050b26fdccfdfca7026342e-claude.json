@@ -1,0 +1,79 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "63a86f70c9a43b91d050b26fdccfdfca7026342e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1783,
+   "explanation": "Until a hold is stored, every live source reserves the 5 s maximum, so the minimum buffer goes from 2 s to 7 s. A player without an output hold never stores one, so radio, line-in and plugin sources stay about 5 s later for its whole group, and joining a group that is already playing live can open a gap on every member.",
+   "fix": "Keep the 2 s buffer until a hold is measured, or remember that a player held its timeline past the reveal interval and stop reserving for it."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1844,
+   "explanation": "A short stall in the first seconds is still stored as a hold: a 500 ms freeze polled every 250 ms reads 0, 250, 500, 500, which is one step plus one allowed move. The stream then restarts 500 ms early, stays out of sync for almost 6 s and restarts again as a quick failure, which also switches a FLAC player to PCM.",
+   "fix": "Require the same lateness to show again after a restart before storing it, or use the reported output buffer fullness to tell a full buffer from a stall. Add a test with a 500 ms freeze that then resumes."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1905,
+   "explanation": "A WiiM that corrects its position after the start can now be taken for an output hold. The logged WiiM Amp (234 ms step, 103.5 ms late at a 163 ms offset) would, with no stored offset, first read about +32 ms and then +266 ms, so its in-place correction is dropped, a hold is stored and the stream restarts.",
+   "fix": "Leave steps of the size a WiiM makes to the in-place correction, and add the logged WiiM start with a zero offset as a test."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1755,
+   "explanation": "Storing a hold raises the required lead for the whole group in the middle of a stream. If less audio than the new lead is already scheduled, such as the 3 s buffer after a recent DSP save against a 4.17 s lead, every member could hear a gap; this depends on aiosendspin's scheduling, which is not in the checkout.",
+   "fix": "Apply the longer lead from the next Sendspin stream on, or confirm with a mixed-group test that the other players hear no gap."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 166,
+   "explanation": "This set is a copy of `_LIVE_MEDIA_TYPES` in `sendspin/playback.py`. If only one of them changes, the bridge and the push stream disagree on which sources are live.",
+   "fix": "Share one constant from the Sendspin provider."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 2376,
+   "explanation": "The bridge manager calls the bridge's private `_apply_sendspin_lead`, while it uses public methods such as `update_name` for the same kind of update.",
+   "fix": "Give the bridge a public method for updating its lead."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/bridge_sync.py",
+   "line": 67,
+   "explanation": "The added comment describes what an earlier, wider margin did instead of what the current value is for.",
+   "fix": "Say only that the bridge uses the same margin to recognise an output hold."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The group's lead is the longest minimum buffer or required lead of any member, so what this bridge reports affects every player in its group. This is not safe for live sources, see the finding on the 5 s reserve.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3415
+  },
+  {
+   "fact": "Silence for missing audio is still counted from the audible start, so pacing the stream from the earlier command does not replace live audio with silence.",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1339
+  },
+  {
+   "fact": "learn_start_offset keeps its calculation and return value and only moves the storing into set_start_offset_us, so its callers get the same result as before.",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 2277
+  }
+ ],
+ "unread": [],
+ "summary": "Three problems: live sources play about 5 s later on players without a hold, and short stalls and WiiM position steps can still be stored as output holds. The four minor points include a possible group gap when a hold is stored mid-stream.",
+ "request_id": "server-9172-push-63a86f70c9a4",
+ "seconds": 132.03653161699998,
+ "credits": 118.29718
+}
