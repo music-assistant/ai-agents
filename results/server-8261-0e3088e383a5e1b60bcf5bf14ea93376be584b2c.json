@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0e3088e383a5e1b60bcf5bf14ea93376be584b2c",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 341,
+   "explanation": "The merged server has no callers of either album-feed method. Until the prerequisite core PR is merged, compatible playlists are marked dynamic but the queue still requests track samples, so continuous complete-album playback does not work."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 982,
+   "explanation": "Creation and updates validate only playlist URIs, accepting unsupported media types and newly submitted tracks or albums that the caller cannot see. Apply the same media-type and visibility checks as cleanup before persisting rules, particularly when enabling ordered playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1026,
+   "explanation": "Every album-feed request resolves every selected library album individually to determine visibility, then resolves the chosen album again. Batch the library visibility lookup so each refill does not issue a database query per selected album."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 149,
+   "explanation": "Ordered folder grouping performs multiple synchronous passes and sorts over an uncapped collection of tracks on the audio event loop. Move this CPU-heavy grouping to a worker thread so selecting a large filesystem folder cannot stall playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 248,
+   "explanation": "This loop builds provider mappings for the entire selected track pool without yielding, contrary to the repository's event-loop requirement for potentially large listings. Suspend cooperatively on each iteration."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_filters.py",
+   "line": 70,
+   "explanation": "A provider track with a library equivalent that has no genre information ignores its known provider genres and is treated as unknown. Fall back to provider metadata when the library has no genre assignment, including for genre exclusions."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1125,
+   "explanation": "Starting a new shuffled cycle can immediately repeat the last album of the preceding cycle, despite the method's stated guarantee. Retain the previous selection and avoid drawing it first when multiple albums are available."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 399,
+   "explanation": "The private `_folder_tracks` method has a multiline docstring with a parameter list. Reduce it to a single-line description in accordance with the review guidelines."
+  }
+ ],
+ "request_id": "server-8261-push-0e3088e383a5",
+ "seconds": 34.287710105,
+ "credits": 160.16148
+}
