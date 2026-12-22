@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ae46ab9e68cd801a6a2679f287bf3b092e61fd20",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The mode change only affects streams with prefer_album_loudness set. The queue sets it only for items played as part of an album and never under repeat-one, so playlists, single tracks, radio and podcasts keep their behavior.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 585
+  },
+  {
+   "fact": "Album tracks with a loudness of their own now resolve to DYNAMIC until the album's value is known. Normalization details report DYNAMIC as a fallback without a measured value, so the track's own loudness is not shown as the applied measurement.",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 701
+  },
+  {
+   "fact": "The correcting gain stage is skipped only for streams that prefer their album's loudness. They get a static volume filter instead, and all other items on an estimate keep the gain stage and its limiter.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3985
+  },
+  {
+   "fact": "_get_album_run_tracks was replaced by _get_album_run_items. The album loudness lookup still passes only the unique Track items of the run, so an album enqueued twice in a row still counts once.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4101
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: tracks of an unmeasured album share one gain in any play order, and items outside an album keep their behavior. The earlier point about going back to the first track was settled by the maintainer as intended, and tests now cover the album starting over.",
+ "request_id": "server-9280-issue-7968118353",
+ "seconds": 104.52548620799999,
+ "credits": 92.18858
+}
