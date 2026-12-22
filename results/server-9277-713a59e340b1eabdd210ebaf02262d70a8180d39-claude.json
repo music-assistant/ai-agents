@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "713a59e340b1eabdd210ebaf02262d70a8180d39",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`api_command` only sets attributes on the function, so direct Python callers of `refresh_item` in tests and controllers behave as before. Only API dispatch reads the new flag.",
+   "file": "music_assistant/helpers/api.py",
+   "line": 239
+  },
+  {
+   "fact": "`refresh_item` takes only `media_item`, with no `user` or `username` argument. The impersonation guard in `APICommandHandler.parse` therefore doesn't raise when the command is registered.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2038
+  },
+  {
+   "fact": "Dispatch passes the command's `required_scope` (`LIBRARY_WRITE`) when it resolves the impersonated user. A caller therefore can't use impersonation to refresh items as a user who lacks library write access.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 380
+  },
+  {
+   "fact": "Both `DB_SCHEMA_VERSION` constants are the same on base and merged (9 and 6), and the PR adds no migration.",
+   "file": "music_assistant/constants.py",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The change lets the Home Assistant integration pass a new `user` parameter to `music/refresh_item`, so bumping `API_SCHEMA_VERSION` to 136 is justified. Impersonation still requires the user to have library write access.",
+ "request_id": "server-9277-issue-7966771003",
+ "seconds": 46.128159219,
+ "credits": 30.28792
+}
