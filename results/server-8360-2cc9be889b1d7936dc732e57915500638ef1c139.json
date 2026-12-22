@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "2cc9be889b1d7936dc732e57915500638ef1c139",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 214,
+   "explanation": "Live volume changes run as independent tasks even while the noise is still being generated, before the session has stopped or taken over the player. This can change the volume of existing music and leave it changed if the session is cancelled before takeover; defer updates until takeover and track them through cancellation."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 260,
+   "explanation": "The phone check calls `_stop_player` twice, before recording silence and again before playing the level signal. If someone starts music during the silence, the second call forgets the detected takeover and stops their music instead of ending the step with `playback_failed`; only allow a fresh takeover at the beginning of a new step."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 176,
+   "explanation": "The interruption watcher is armed only after `play_media` returns and the signal fetch wait finishes. A playback takeover, grouping or player disappearance reported during those awaits will not interrupt the recording unless another update arrives; check the current state when arming the watcher."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 419,
+   "explanation": "After a successful phone check, users can start live level again and request another phone check without changing volume. If that check is refused, `_phone_checked` remains true, so the next measure starts a spot with the old schedules instead of requiring a retry or explicit continuation; invalidate the previous acceptance when starting the check."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 662,
+   "explanation": "Cancellation removes the session from the registry before awaiting player restoration, without taking the lock used by `start_session`. Another client can start a new session on that player while the old one is still stopping playback, restoring volume or resuming music; serialize teardown and replacement for the same player."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 802,
+   "explanation": "The final analysis notification counts its own task as pending even though `_analysis_started` has already been cleared. This adds another full analysis duration to the reported remaining time, and the progress ticker stops without sending a corrected snapshot; exclude the completed analysis before notifying clients."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 259,
+   "explanation": "Skipping a refused spot also clears an outstanding request to remeasure a different kept spot. Clear `_again` only when the skipped spot is itself the requested remeasurement, so a temporarily higher-priority repeat does not discard the user's selection."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 507,
+   "explanation": "The private `_analyze_spot` method has a multiline docstring with a parameter list, contrary to the review guidelines. Reduce it to a single sentence describing its purpose."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 637,
+   "explanation": "The private `_signal_sent` docstring explains implementation details and lists parameters. Keep the docstring to one line and move the non-obvious request timing rationale into an inline comment."
+  }
+ ],
+ "request_id": "server-8360-push-2cc9be889b1d",
+ "seconds": 44.67677143999998,
+ "credits": 79.7878
+}
