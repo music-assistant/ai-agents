@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "446fe6d9cc66f0a0b97ce5d8898c70e2f0399cbe",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 26,
+   "explanation": "`usePlayerClock` is just another name for `accurateTime`, and only tests read it. Both views use `accurateTime` only, and `LyricsViewer` passes its own `wordMode` to `useLyricsElapsedTime`. The comment saying the elapsed-time composable reads this switch is no longer true.",
+   "fix": "Return only `accurateTime` and drop the alias and its comment."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 438,
+   "explanation": "In word mode a break row turns active at its own time, with no lead. The note fill still subtracts the 0.5 s `highlightLeadTime`, so with `highlightAhead` on (the default) the notes fill up half a second before the next line arrives.",
+   "fix": "Use the same lead as `highlightPosition`: 0 when `wordMode` is on."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only PlayerFullscreen and PartyDashboardView render `LyricsViewer`. Both now leave out `position` and pass `active`, so the viewer runs its own clock under the same visibility gate the parents used.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 223
+  },
+  {
+   "fact": "The `usePlayerClock` argument added to `useLyricsElapsedTime` is optional. When it is false or missing, `syncPosition` still uses `resolveQueueElapsedTime`, so line-synced lyrics keep the old clock.",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 33
+  },
+  {
+   "fact": "`getTrackLyrics` gains a third tuple value. The other caller, `loadTrackLyrics`, destructures only the first two, so it is unaffected.",
+   "file": "src/components/track/trackData.ts",
+   "line": 52
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier points are handled: the clock now runs inside the viewer, the word spans use Tailwind, and the logic moved to tested helpers. Two minor points remain, an unused alias with a stale comment and the break notes filling early in word mode.",
+ "request_id": "frontend-3677-issue-7959363229",
+ "seconds": 176.75831139800002,
+ "credits": 88.99196
+}
