@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "da0acbfab1795f585be9b357be86a54ad9ef6771",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 296,
+   "explanation": "This PR adds API commands (`session/measure`, `set_volume`, `level/start`, `level/stop`, `measure_again`, `skip_spot`, `continue_anyway`) and new `volume`/`mono` parameters on `session/start`, but it does not bump `API_SCHEMA_VERSION`. The room correction README says the companion app sends these session commands. The companion app is not bundled with the server, so it needs a schema version to check before using them.",
+   "principle": "Bump `API_SCHEMA_VERSION` for a client-facing addition that a non-bundled client could check for: a new API command, or a new or changed parameter on an existing command.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 897,
+   "explanation": "`_validate_volume` (and the new invalid-mode check at line 222) raises a plain `InvalidDataError` with no `RoomCorrectionErrorCode`. The README says every command error carries its code in the error data, and these errors break that.",
+   "principle": "Prior project decision: room correction command errors carry a `RoomCorrectionErrorCode` and should not be plain `InvalidDataError`s.",
+   "citation_url": "https://github.com/music-assistant/server/pull/8363#issuecomment-7801577347"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/room_correction/conftest.py",
+   "line": 62,
+   "explanation": "The wrapper that records `set_dsp_bypass` calls is named `record_spot`, which says nothing about what it does. The `for` loop around it runs over a one-item tuple, which adds indirection for no reason.",
+   "principle": "Give functions names that say what they do, and keep code as simple as the problem needs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-8360-push-da0acbfab179",
+ "seconds": 668.9409279609999,
+ "credits": 284.15112
+}
