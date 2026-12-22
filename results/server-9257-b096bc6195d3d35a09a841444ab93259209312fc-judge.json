@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring says wait() returns after the stderr reader finishes, but asyncio.wait stops after STREAM_RELEASE_TIMEOUT. This is a wording issue only: every attached reader ends at stderr EOF.",
+    "reason": "The docstring says wait() waits for the stderr reader to finish, but asyncio.wait gives up after STREAM_RELEASE_TIMEOUT and leaves the reader running. It's only wording: the wait is bounded on purpose, like close().",
     "file": "music_assistant/helpers/process.py",
     "line": 638
    }
@@ -25,12 +25,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This looks good. The fix keeps the wait for the last lines of the ffmpeg log time-limited, and the tests cover both a slow log reader and a timeout.\n\nA maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! This looks good. The fix gives the log reader time to catch up without waiting indefinitely, and the tests cover both a slow reader and a timeout.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay speaker",
+   "device": "player streaming through ffmpeg",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -39,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "The wait() fix is correct, has a time limit and is covered by tests. The only finding is a minor docstring wording point, and no changes are requested."
+  "summary": "A small, time-limited fix so wait() also waits for the ffmpeg stderr reader, with tests. Only a minor docstring nit remains, and the author reports the core, streams and players lab runs green."
  },
  "request_id": "server-9257-issue-7942647427",
- "seconds": 19.478791295999997,
- "credits": 15.90866
+ "seconds": 18.904555623999997,
+ "credits": 21.51006
 }
