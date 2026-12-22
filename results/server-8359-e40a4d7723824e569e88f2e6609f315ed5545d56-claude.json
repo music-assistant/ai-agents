@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e40a4d7723824e569e88f2e6609f315ed5545d56",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 17,
+   "explanation": "The module docstring says that with timestamps the server cuts an overlap, but `_fill_gap` only follows a frame that arrives early by a fraction of its offset and never drops samples. The test `test_jittering_timestamps_neither_pad_nor_cut` also checks that nothing is cut.",
+   "fix": "Drop 'and cuts an overlap' from the docstring, or add the cut and a test for it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 471,
+   "explanation": "Several private methods have multi-line docstrings with parameter lists: `_get_session`, `_end_session` (line 370, which also leaves out `session`) and `CaptureConnection._fill_gap` in capture.py. The team's review guidelines discourage this.",
+   "fix": "Cut these to one-line docstrings and move any reasoning that is needed into inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`api_error` only gains an optional `**data` that is merged after `code`, so the existing callers that pass no extra data still build the same error.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 229
+  },
+  {
+   "fact": "Live announcements still set the current user straight after the shared handshake logs the client in, so the announcement task still applies the user's player limits.",
+   "file": "music_assistant/controllers/streams/live_announcements.py",
+   "line": 235
+  },
+  {
+   "fact": "`MAX_CLOSE_REASON_BYTES` and `HANDSHAKE_TIMEOUT` moved to ws_handshake.py. The only outside user of either is the live announcements test, which now imports it from the new place.",
+   "file": "tests/controllers/streams/test_live_announcements.py",
+   "line": 33
+  },
+  {
+   "fact": "The event filter maps the object id to the session's player only for `ROOM_CORRECTION_SESSION_UPDATED`, so other events are filtered as before.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 620
+  }
+ ],
+ "unread": [],
+ "summary": "The sessions, the capture route and the shared WebSocket handshake look correct, and the earlier access and README points are handled. Only two minor docstring points are left.",
+ "request_id": "server-8359-push-e40a4d772382",
+ "seconds": 280.424117451,
+ "credits": 122.8998
+}
