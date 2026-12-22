@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c294ba52933d8f83652cf397b431434787554e5d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1484,
+   "explanation": "The new hook does two jobs: it refreshes the device and it decides whether to restart. After the HEOS refresh, `_player_plays_queue` in the core already refuses a restart, because the active source becomes the Spotify source, which is now trusted and listed. The HEOS `source_id == LOCAL_MUSIC` return value repeats that check inside the provider. A hook that only refreshes the device state before the core decides would be simpler.",
+   "principle": "Prefer the simplest solution that works, and keep shared player logic in its controller rather than duplicating the decision in a provider.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1485,
+   "explanation": "The docstring of this public extension point doesn't say what True and False mean, or that the default allows the restart. Provider authors need that to override it correctly.",
+   "principle": "Write caller-facing docstrings that say what the method does and returns, not its internals.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-9226-push-c294ba52933d",
+ "seconds": 121.37512196700004,
+ "credits": 61.31454
+}
