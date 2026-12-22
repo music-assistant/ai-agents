@@ -9,18 +9,8 @@
      "B1"
     ],
     "decision": "downgraded",
-    "severity": "problem",
-    "reason": "The mismatch is real: `_learn_start` lowers the minimum buffer during the session, while `_next_block` still paces silence from the old `command_us`. After a drop from 1.9 s to 0, silence can go 2.4 s ahead of audible playback against a 2 s buffer. Lowering the minimum does not by itself shorten what is already scheduled, so live audio is only lost if the source then stalls long enough to use up the old lead. That makes it narrower than a critical.",
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1519
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "`_learn_start` applies a longer minimum buffer at once, also when the start is corrected without a restart. The existing 400 ms test shows the lead going to 2150 ms in the same session. The Sendspin README says audio closer than the longest member lead moves the timeline for every player, which is heard as a gap. A maintainer already raised this on the PR, so it is not raised again.",
+    "severity": "minor",
+    "reason": "Lowering the buffer does not shorten the lead of the running stream: Sendspin schedules new audio at least the minimum lead ahead and only moves the timeline on when audio comes later than that, so live audio stays about 3.65 s ahead, beyond the 2.4 s silence limit. Audio would only be lost if the source also stalled for over a second in the one session after the player moved to a smaller output.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 1519
    },
@@ -30,9 +20,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "`bridge.start()` does replace the client set by `rig.grouped()`, so the last assertion checks an unused mock. The behaviour is still covered: giving up closes the session before leaving the group, so `rig.session is restarted` and the play count of 2 would fail.",
+    "reason": "bridge.start() does replace the client set by rig.grouped(), so the last assertion checks an unused mock. The test still covers the behaviour: giving up closes the session, which would fail the checks that the restarted session is still current and that only two streams were requested.",
     "file": "tests/providers/squeezelite/test_sendspin_bridge.py",
-    "line": 4133
+    "line": 4106
    },
    {
     "ids": [
@@ -40,9 +30,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both new private methods have multi-line docstrings with parameter lists, which the team's review guidelines list as a minor style point.",
+    "reason": "Both new private methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 1462
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The raise does happen mid-stream without a restart, but for such an output it is a short gap, about 150 ms for a 400 ms hold, on a live source when the offset is first learned. The offset is remembered, changes under 100 ms are skipped, the code comment states the trade-off, and a maintainer already described the one-time live gap on the PR.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1519
    },
    {
     "ids": [
@@ -50,7 +50,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "From an offset of 250 ms, with 1.5 s undecoded, the silence limit equals the minimum buffer, so the earlier 250 ms margin is gone. It only matters for extremely quiet live FLAC audio on a player with such an offset, so the practical effect is small.",
+    "reason": "With an offset of 250 ms or more and 1.5 s undecoded, the silence limit is 2.0 s plus the offset less 250 ms, which equals the minimum buffer, so the margin is gone. It only matters for the quietest live audio that still goes out compressed; ordinary audio leaves far less undecoded.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 1203
    }
@@ -58,15 +58,17 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Link the issue this PR fixes, or describe what it is trying to fix.",
+    "point": "Describe the issue this PR is trying to fix.",
     "raised_by": [
      "issue-7874400714"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-7971055786"
+    ],
+    "status": "addressed"
    },
    {
-    "point": "Check whether raising the lead mid-stream causes an audible gap for the other players in a mixed group.",
+    "point": "Could raising the required lead mid-stream cause an audible gap for the other players in a mixed group?",
     "raised_by": [
      "issue-7962748565"
     ],
@@ -74,7 +76,7 @@
     "status": "open"
    },
    {
-    "point": "Check whether a brief stall during startup can be saved as an output hold.",
+    "point": "Could a brief stall during startup be mistaken for an output hold and save an incorrect offset?",
     "raised_by": [
      "issue-7962748565"
     ],
@@ -82,7 +84,7 @@
     "status": "open"
    },
    {
-    "point": "Check whether live sources deliver audio early enough for a player with a hold longer than the minimum buffer.",
+    "point": "Can the bridge receive live audio early enough when the learned hold is longer than the minimum buffer?",
     "raised_by": [
      "issue-7962748565"
     ],
@@ -90,9 +92,17 @@
     "status": "open"
    },
    {
-    "point": "Show how to run an end-to-end test with a mixed group that verifies the core issue.",
+    "point": "Show how to run an end-to-end mixed-group test locally that verifies the core issue.",
     "raised_by": [
      "issue-7962748565"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Try the reworked branch on the author's own mixed group.",
+    "raised_by": [
+     "issue-7971055786"
     ],
     "settled_by": [],
     "status": "open"
@@ -108,7 +118,7 @@
     "status": "addressed"
    },
    {
-    "point": "A player that starts early because of a too large saved offset must recover and have the offset reduced.",
+    "point": "A player that starts early because its saved offset is too large must recover and have the offset reduced.",
     "raised_by": [
      "review-4988732007"
     ],
@@ -118,7 +128,7 @@
     "status": "addressed"
    },
    {
-    "point": "Silence counted from the early start command must not replace live audio that arrives on time.",
+    "point": "Silence must not replace live audio that arrives on time when the player is told to start early.",
     "raised_by": [
      "review-4988732011"
     ],
@@ -128,7 +138,7 @@
     "status": "addressed"
    },
    {
-    "point": "Restore tests for recovery after a stall and from a too large saved offset.",
+    "point": "Test recovery after a stall and from a saved offset that is too large.",
     "raised_by": [
      "review-4988732014"
     ],
@@ -138,7 +148,7 @@
     "status": "addressed"
    },
    {
-    "point": "Reduce a saved offset learned from ordinary late starts when the player starts early.",
+    "point": "Reduce an offset learned from ordinary late starts when the player starts early.",
     "raised_by": [
      "review-4989389809"
     ],
@@ -158,17 +168,19 @@
     "status": "addressed"
    },
    {
-    "point": "Do not save a steadily growing delay as an output hold.",
+    "point": "Do not save a steadily growing delay as a fixed output hold.",
     "raised_by": [
-     "review-4989744313"
+     "review-4989744313",
+     "issue-7890324222"
     ],
     "settled_by": [
-     "review-4994197612"
+     "review-4994197612",
+     "issue-7891426234"
     ],
     "status": "addressed"
    },
    {
-    "point": "Do not insert silence at startup for the early start the bridge asked for.",
+    "point": "Do not insert silence at startup when early readings only reflect the requested early start.",
     "raised_by": [
      "review-4994238493"
     ],
@@ -178,7 +190,7 @@
     "status": "addressed"
    },
    {
-    "point": "Use the same minimum delay for saving and recognising a hold.",
+    "point": "Use the same minimum delay for saving and recognising an output hold.",
     "raised_by": [
      "review-5001464116"
     ],
@@ -188,7 +200,7 @@
     "status": "addressed"
    },
    {
-    "point": "The check for reports while the output buffer fills never ran, and its test did not catch that.",
+    "point": "Remove or fix the buffer-fill check that never runs.",
     "raised_by": [
      "review-5001464125"
     ],
@@ -198,7 +210,7 @@
     "status": "addressed"
    },
    {
-    "point": "Do not raise the live buffer to seven seconds for players without a known hold.",
+    "point": "Do not raise the live buffer to seven seconds for players without a saved output hold.",
     "raised_by": [
      "review-5024200958"
     ],
@@ -206,7 +218,7 @@
     "status": "addressed"
    },
    {
-    "point": "Correct the WiiM's position step on a first start without a restart, and test it with no saved offset.",
+    "point": "Correct the normal position step of a WiiM on its first start without a restart, and test it with no saved offset.",
     "raised_by": [
      "review-5024200969"
     ],
@@ -216,23 +228,18 @@
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7971055786"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @howels! The approach looks sound, and both changes we asked for last time are in place: live audio no longer waits five extra seconds when the player's output delay is unknown, and the WiiM's first start is corrected without a restart, with a test covering that case. The bridge still increases the buffer during playback, so the maintainer's question about whether that causes a gap for other players in the group remains open.\n\n**Requested changes**\n\n1. [PROBLEM] Reducing the buffer during playback can cause listeners to miss live audio after the source stalls (see the comment on `sendspin_bridge.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1519,
-    "body": "[PROBLEM] When the player turns out to hold less audio than expected, the bridge reduces the live buffer immediately but still sends silence based on the original start time. If the saved delay drops from 1.9 seconds to zero, the bridge can send silence 2.4 seconds ahead while Sendspin only needs to deliver audio two seconds ahead, so after a long enough stall the bridge can discard returning audio because it has already sent silence in its place. Wait until the next stream to apply a smaller buffer.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @howels! The reworked fix looks good, and both changes we requested last time are now in place.\n\nLive audio keeps the usual two-second minimum buffer until Music Assistant learns that a player needs more time. A WiiM's normal change in reported playback position on its first start is now corrected without restarting playback, and a new test covers the startup seen in the logs with no saved delay.\n\nWe have no further changes to request. A maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "squeezelite player on PulseAudio in a mixed Sendspin group",
+   "device": "squeezelite player with a large audio buffer in a mixed Sendspin group",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -241,9 +248,9 @@
     "draft": null
    }
   },
-  "summary": "One new problem: a lower live buffer is applied while the current stream still uses the old start command. The maintainer's question about gaps for other group members is still open, and a test of this version on real hardware is not confirmed."
+  "summary": "The reworked output buffer fix looks sound, with only minor points left and both latest requested changes fixed. A maintainer's questions about mixed groups, stalls and live sources still await that maintainer's confirmation."
  },
- "request_id": "server-9172-push-ddb807212795",
- "seconds": 164.768990584,
- "credits": 114.8578
+ "request_id": "server-9172-push-f8ee91aada33",
+ "seconds": 91.72953888899998,
+ "credits": 81.67694
 }
