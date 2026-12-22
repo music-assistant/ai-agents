@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "63768f06fbfd99b6b39ef3999b0bf6b43e587aa9",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Loading the next item checks up to 10 items after the current one (idx 0\u20139), and the lookup now checks the same 10 (skip 0\u20139). Both use `_get_next_index` on the same indexes, so every `get_next_item` caller now finds the playable item that the load settled on. Before, those callers got None once 5 or more unavailable items were in the way. No caller depended on that None.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2551
+  },
+  {
+   "fact": "The new `current_next is None` branch in the handover only adds a debug log. Before, that case called `update_next_item_on_player`, which got None from the same `get_next_item` lookup and returned without doing anything. So the only change is the log line.",
+   "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+   "line": 215
+  },
+  {
+   "fact": "Starting playback still uses its own `_MAX_LOAD_ATTEMPTS` limit of 5, so the start path doesn't change.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3747
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Loading and looking up the next item now share one limit, so the loaded track is handed to the player. The README section and the new boundary tests match the code, and no schema numbers are involved.",
+ "request_id": "server-9259-issue-7946354969",
+ "seconds": 47.433238626000005,
+ "credits": 33.02976
+}
