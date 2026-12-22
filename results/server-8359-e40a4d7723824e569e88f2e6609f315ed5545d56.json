@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e40a4d7723824e569e88f2e6609f315ed5545d56",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 331,
+   "explanation": "Every negative timestamp offset is treated as jitter, so overlapping frames are appended in full rather than trimmed as the wire protocol promises. Trim substantial overlaps before appending and add a test that verifies duplicated samples do not shift the recording timeline."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 173,
+   "explanation": "Cutting an 80-second recording constructs millions of integer indexes, performs a modulo for each, and copies the resulting audio twice on the event loop. Use one or two contiguous ring-buffer slices to avoid the large temporary allocations and playback stalls on slower hardware."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 268,
+   "explanation": "Resetting the entire level accumulator after one message discards any samples beyond the reporting boundary, so the advertised ten updates per second depend on frame size. Process complete level blocks and retain the remainder for the next frame."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 321,
+   "explanation": "The private `_fill_gap` method has a multiline docstring with parameter descriptions; shorten it to a single line following the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 375,
+   "explanation": "The private `_end_session` method has a multiline docstring with a parameter description; use a single-line docstring instead."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 474,
+   "explanation": "The private `_get_session` method has a multiline docstring with parameter descriptions; shorten it to one line and keep the non-obvious cancellation permission rationale beside the access check."
+  }
+ ],
+ "request_id": "server-8359-push-e40a4d772382",
+ "seconds": 32.162077236000016,
+ "credits": 47.86848
+}
