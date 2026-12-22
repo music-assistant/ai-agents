@@ -484,6 +484,12 @@ def test_a_refused_answer_on_an_issue_muted_meanwhile_changes_nothing(fake):
     assert fake.posted == [] and fake.labelled == [] and entry(fake)["outcome"] == "muted"
 
 
+def test_a_reply_with_the_earlier_wording_still_counts():
+    old = support_act.body("Hi.", "support-1", "reply").replace("written with AI", "written by Claude")
+    assert "by Claude" in old
+    assert support_act.posted([{"body": old, "user": {"id": pr.BOT_ID}, "html_url": "link"}], "support-1", "reply") == "link"
+
+
 def test_a_marker_someone_else_posted_doesnt_stop_the_reply(fake):
     fake.add(comment(502, "support", NUMBER, f"{NOTE}\n\nNo.\n\n{pr.marker(RID, 'issue', 'reply')}", login="mallory", on="issues"))
     assert act(fake)["outcome"] == "done" and len(replies(fake)) == 1

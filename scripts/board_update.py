@@ -26,7 +26,7 @@ from poll_replies import BOT_ID, ORG, REPOS, api, paged, team_list  # noqa: E402
 
 BOARD = 2  # https://github.com/orgs/music-assistant/projects/2
 LABELS = {"feature", "enhancement", "chore", "server", "frontend"}
-NOTE = "> [!NOTE]\n> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.\n\n"
+NOTE = "> [!NOTE]\n> This comment was written with AI and posted by Bot-MArley on behalf of the Music Assistant maintainers.\n\n"
 TASK = re.compile(r"^(\s*[-*] )\[( |x|X)\] (.+?)\s*$")
 # Bot-MArley's own PR comments count as linking a backlog issue only with this marker, so an offer or a
 # reply that names an issue doesn't link it

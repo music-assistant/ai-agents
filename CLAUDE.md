@@ -41,7 +41,7 @@ apophisnow, arturpragacz, balloob, chrisuthe, felipetoffolo1, fmunkes, formatBCE
 - Keep anything you write short and human: 3–4 sentences is usually enough.
 - Every comment or review body you post, or prepare for a maintainer to post, starts with:
   > [!NOTE]
-  > This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+  > This comment was written with AI and posted by Bot-MArley on behalf of the Music Assistant maintainers.
 - No "Generated with Claude Code" footers or Co-Authored-By trailers in comments, commits or PRs, including the state commits and PRs in `music-assistant/pr-triage`.
 
 ## When unsure

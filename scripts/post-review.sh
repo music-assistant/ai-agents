@@ -34,7 +34,7 @@ if not re.fullmatch(r"[0-9a-f]{40}", sha):
 
 note = (
     "> [!NOTE]\n"
-    "> This comment was written by Claude and posted by Bot-MArley "
+    "> This comment was written with AI and posted by Bot-MArley "
     "on behalf of the Music Assistant maintainers."
 )
 footer = re.compile(r"generated (by|with)\s.*claude|co-authored-by:|🤖", re.IGNORECASE)

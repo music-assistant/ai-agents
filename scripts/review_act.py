@@ -464,7 +464,7 @@ def marked(item, head):
     """(request ID, part) of a post by Bot-MArley whose last line is the marker for this head, or None."""
     text = (item.get("body") or "").replace("\r\n", "\n").strip()
     found = MARKED.fullmatch(text.rsplit("\n", 1)[-1])
-    if (item.get("user") or {}).get("id") != pr.BOT_ID or not text.startswith(f"{NOTE}\n\n") or not found or found[2] != head:
+    if (item.get("user") or {}).get("id") != pr.BOT_ID or not text.startswith(pr.WRITER_STARTS) or not found or found[2] != head:
         return None
     return found[1], found[3]
 
@@ -474,7 +474,7 @@ def placement_asked(issue_comments):
     for item in issue_comments:
         text = (item.get("body") or "").replace("\r\n", "\n").strip()
         found = MARKED.fullmatch(text.rsplit("\n", 1)[-1])
-        if (item.get("user") or {}).get("id") == pr.BOT_ID and text.startswith(f"{NOTE}\n\n") and found and found[3] == "placement":
+        if (item.get("user") or {}).get("id") == pr.BOT_ID and text.startswith(pr.WRITER_STARTS) and found and found[3] == "placement":
             return True
     return False
 
