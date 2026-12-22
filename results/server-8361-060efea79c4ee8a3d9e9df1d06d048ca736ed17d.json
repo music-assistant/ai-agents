@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "060efea79c4ee8a3d9e9df1d06d048ca736ed17d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 510,
+   "explanation": "Automatic preview only handles resumed queue playback. A plugin source resumed through `cmd_resume` never sets `_resumed`, and if it is already playing when the result appears, `_was_playing` prevents the playback event handler from starting its preview either."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 370,
+   "explanation": "Saving `off` stores the reference attenuation rather than the gain used by its preview, which follows the selected version when that version is quieter than the reference. This can cause an audible volume jump on save, and `quieter_db` incorrectly reports zero attenuation for the saved profile."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 785,
+   "explanation": "If `follow_dsp_change` raises, the preview has already been installed in the streams controller and remains active despite the failed command. Roll back the override and preview state on failure so subsequent playback does not unexpectedly use the failed preview."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 791,
+   "explanation": "Discarding a running preview can raise when playback fails to follow the restored DSP. The session has already been removed from the controller, so the exception skips the terminal state, DSP hold release and file cleanup, with no way to retry the discard."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 314,
+   "explanation": "Comparing only the variant does not distinguish consecutive preview requests for the same variant. A slow plain preview overtaken by a preview with option overrides can still change `selected`, even though the newer request must leave the selection alone."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 851,
+   "explanation": "The private `_redesign` method has a multi-line parameter docstring, as do several other new private methods. Keep private-method docstrings to one line without parameter lists."
+  }
+ ],
+ "request_id": "server-8361-push-060efea79c4e",
+ "seconds": 38.037072018,
+ "credits": 105.84488
+}
