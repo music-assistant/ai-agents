@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "537896713c31d3bce65924432887a06eaf2370f6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 449,
+   "explanation": "In word mode the next line now activates at its own timestamp, with no 0.5 s lead. The break-note fill still subtracts that lead, so the notes are full about 0.5 s before an instrumental break ends.",
+   "fix": "Subtract the lead only when word mode is off, as `highlightPosition` does."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is only another name for `accurateTime`, and no caller reads it. Both views use only `accurateTime`, and `LyricsViewer` builds its own `wordMode`.",
+   "fix": "Return only `accurateTime`, or return the boolean computed directly."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`useLyricsElapsedTime` only reads the player clock when the new optional `usePlayerClock` ref is true. It falls back to the queue clock otherwise, so callers that don't pass it keep the old behaviour. The only caller now is `LyricsViewer`.",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 34
+  },
+  {
+   "fact": "`getTrackLyrics` now returns a 3-tuple. The other caller only takes the first two items, so it is unaffected.",
+   "file": "src/components/track/trackData.ts",
+   "line": 52
+  },
+  {
+   "fact": "`LyricsViewer` still accepts an outside `position` and only runs its own clock when none is passed. Callers that pass a position keep their old behaviour.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 224
+  }
+ ],
+ "unread": [],
+ "summary": "Earlier points look addressed and the shared-code changes are backward-compatible. Two minor points remain: the break-note fill timing in word mode and an unused alias returned by the composable.",
+ "request_id": "frontend-3677-issue-7965111461",
+ "seconds": 200.32591426899998,
+ "credits": 108.37372
+}
