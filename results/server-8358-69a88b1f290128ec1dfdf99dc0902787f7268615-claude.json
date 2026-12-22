@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "69a88b1f290128ec1dfdf99dc0902787f7268615",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/models.py",
+   "line": 396,
+   "explanation": "The comment says `irnorm_gain_db` undoes FFmpeg's `afir=irnorm=1` normalization. The room correction stage runs with `afir=irnorm=-1` (helpers/dsp.py line 131), so nothing is normalized there and the next caller may apply a gain that isn't needed.",
+   "fix": "Say what the value is for with the `irnorm=-1` stage, or drop it until a caller needs it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/fir.py",
+   "line": 315,
+   "explanation": "Several private helpers have multi-line docstrings with parameter lists that describe internals, which the project standards advise against. Examples are `_design_allpass` here, `_fdw` (line 259) and `_echoes` in advice.py (line 219).",
+   "fix": "Cut them to one line and move the details into inline comments where they help."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 82,
+   "explanation": "The `combine_spots` docstring walks through the algorithm: trimming, SNR skipping and how the seat is weighted. The standards ask docstrings to tell the caller what they need, not how the code works inside.",
+   "fix": "Keep the caller-facing summary in the docstring and move the details to comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only change to shared code adds new types and dataclasses to models.py and removes nothing. No code outside helpers/room_correction and its tests imports the new modules yet.",
+   "file": "music_assistant/helpers/room_correction/models.py",
+   "line": 36
+  },
+  {
+   "fact": "The earlier point about boost below the low limit is fixed: the FIR versions now hold the desired correction at or below 0 dB below `f_lo`, as peq.py does.",
+   "file": "music_assistant/helpers/room_correction/fir.py",
+   "line": 150
+  }
+ ],
+ "unread": [],
+ "summary": "I read the whole diff and found no blocking issues. The earlier bass-boost point is fixed in `fir.py`, so only three optional comment and docstring points remain.",
+ "request_id": "server-8358-push-69a88b1f2901",
+ "seconds": 98.33365595600003,
+ "credits": 94.60206
+}
