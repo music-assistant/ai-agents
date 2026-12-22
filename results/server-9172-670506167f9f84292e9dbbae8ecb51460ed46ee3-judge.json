@@ -6,44 +6,24 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "A1",
+     "B5"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Not a realistic case. An output hold only shows once the buffer has filled, which takes about as long as the hold itself. A 200 ms lateness that appears after 4 s on time is a stall, so restarting is the intended behaviour. For large holds the level fit catches up within a few reports.",
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1735
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new comment on START_TOLERANCE_MS describes an earlier iteration rather than what the margin is for now.",
+    "file": "music_assistant/providers/squeezelite/bridge_sync.py",
+    "line": 67
    },
    {
     "ids": [
      "A2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The role stream start path does not reset the budget. But the hold learned on the earlier stream is already stored and is used on the next start. Only a hold that still needs a third adjustment is affected, which is rare.",
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 985
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "learn_start_offset adds 1/8 of a late start between 100 ms and 2 s without the 5 s cap. This only matters for a player whose hold is already at the cap, so the creep is small and rare.",
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 2144
-   },
-   {
-    "ids": [
-     "A4",
-     "B6"
-    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers have docstrings of several paragraphs that explain internals. The repo standards say docstrings should not explain inner workings.",
+    "reason": "An early reading after MAX_OFF_TIMELINE_US reduces the offset whether or not _heard_timeline is set, so a mid-playback early drift trims a correct hold. A player running early mid-stream is unusual, and the next start relearns the hold at the cost of one restart.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1735
+    "line": 1669
    },
    {
     "ids": [
@@ -51,7 +31,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Until _heard_timeline is set, any steady lateness held for 800 ms is stored as a permanent hold, including a startup stall. Undoing it costs at least one off-timeline restart on a later stream. A maintainer already raised this on the PR.",
+    "reason": "Until _heard_timeline is set, any lateness of at least 100 ms that stays within 80 ms for 800 ms is adopted and cached as a hold of up to 5 s. Nothing tells a stall that left a steady deficit apart from a buffer. The next stream then starts early and needs another restart to reduce it. The maintainer has already raised this.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 1663
    },
@@ -61,7 +41,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The design is complex, but each helper covers a case found in earlier rounds. No simpler design has been shown to handle those cases. This is a maintainability note, not a defect.",
+    "reason": "The machinery is large, but each piece answers a concrete corner case raised in earlier rounds. No simpler design is shown to cover them, so this is a refactor suggestion rather than a defect.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 218
    },
@@ -71,7 +51,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "_stable_hold_us and _is_commanded_lead sit above the public get_bridge_client_id. Private-above-public placement is a style point the team grades as minor.",
+    "reason": "Two private module functions sit above the public get_bridge_client_id. That breaks the ordering standard, but the team's guidelines class it as minor.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 267
    },
@@ -81,30 +61,50 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The restore path treats an offset over 2 s with no flag as a hold. That handles data no released version wrote, and the comment describes history.",
+    "reason": "The restore fallback treats an unflagged offset over 2 s as a hold, and its comment describes history. It is a small compatibility path with little effect.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 2214
    },
    {
     "ids": [
-     "B5",
-     "C1"
+     "B6",
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment on START_TOLERANCE_MS describes what an earlier version did instead of what the margin is for now.",
-    "file": "music_assistant/providers/squeezelite/bridge_sync.py",
-    "line": 67
+    "reason": "The new private helpers have multi-paragraph docstrings with parameter lists that explain internals.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1735
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A buffer shows within about the time of its hold (OUTPUT_DELAY_REVEAL_US reasoning), not after 4 s of on-time reports for a 200 ms hold. With larger lateness, the filtered prediction leaves the band after one or two reports. The worst case is the pre-PR recovery restart.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1754
    },
    {
     "ids": [
      "C2"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "A negative off-timeline error is learned whatever _heard_timeline says, so an early drift in mid-playback reduces a correct hold. The cost is one extra restart on the next start.",
+    "reason": "_on_role_stream_start only starts a session without a request on a format change inside the same stream. The budget runs out only after two adoptions, and the stored hold already applies to the new session, so at worst the old recovery path runs.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1669
+    "line": 985
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A held offset skips learning for residuals within 100 ms. A larger late start adds only error//8, so the overshoot past 5 s is tens of milliseconds of extra lead and nothing breaks.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 2158
    }
   ],
   "spec": [],
@@ -118,7 +118,7 @@
     "status": "open"
    },
    {
-    "point": "Can raising the bridge's required lead mid-stream cause an audible gap for healthy players in a mixed Sendspin group?",
+    "point": "Can raising the required lead mid-stream make Sendspin introduce an audible gap for the other players in a mixed group?",
     "raised_by": [
      "issue-7962748565"
     ],
@@ -126,7 +126,7 @@
     "status": "open"
    },
    {
-    "point": "Can a short stall at startup that leaves the player steadily behind be stored as an incorrect output hold?",
+    "point": "Can a brief startup stall that leaves the player steadily behind be saved as an incorrect output hold?",
     "raised_by": [
      "issue-7962748565"
     ],
@@ -134,7 +134,7 @@
     "status": "open"
    },
    {
-    "point": "For live sources, aiosendspin uses min_buffer_ms rather than required_lead_time_ms. Can a learned hold above 2 s still receive audio early enough?",
+    "point": "For live sources Sendspin uses min_buffer_ms rather than the required lead: can a learned hold over 2 s still get its audio in time?",
     "raised_by": [
      "issue-7962748565"
     ],
@@ -142,7 +142,7 @@
     "status": "open"
    },
    {
-    "point": "Show how to run an end-to-end test with a mixed group locally, to verify the core issue.",
+    "point": "Show how to run an end-to-end mixed-group test locally that verifies the core issue.",
     "raised_by": [
      "issue-7962748565"
     ],
@@ -150,7 +150,7 @@
     "status": "open"
    },
    {
-    "point": "A stall during playback was saved as a startup delay.",
+    "point": "A stall during playback must not be saved as a startup delay.",
     "raised_by": [
      "review-4988732001"
     ],
@@ -160,7 +160,7 @@
     "status": "addressed"
    },
    {
-    "point": "Early readings were ignored as buffer fill indefinitely.",
+    "point": "Ignore early readings only while the buffer fills, and let persistent early readings trigger recovery.",
     "raised_by": [
      "review-4988732007"
     ],
@@ -170,7 +170,7 @@
     "status": "addressed"
    },
    {
-    "point": "Silence was counted from the early command instead of the audible start.",
+    "point": "Count substituted silence from the audible start, not the command.",
     "raised_by": [
      "review-4988732011"
     ],
@@ -180,7 +180,7 @@
     "status": "addressed"
    },
    {
-    "point": "The tests dropped the recovery-after-stall case.",
+    "point": "Restore tests for recovery after a stall and from an overly large offset.",
     "raised_by": [
      "review-4988732014"
     ],
@@ -190,7 +190,7 @@
     "status": "addressed"
    },
    {
-    "point": "Early readings were ignored for offsets that did not come from a hold.",
+    "point": "Ignore early fill readings only for offsets stored from an output hold.",
     "raised_by": [
      "review-4989389809"
     ],
@@ -200,7 +200,7 @@
     "status": "addressed"
    },
    {
-    "point": "The Sendspin lead did not grow with the saved hold.",
+    "point": "Grow the Sendspin lead with the stored hold.",
     "raised_by": [
      "review-4989471792"
     ],
@@ -210,7 +210,7 @@
     "status": "addressed"
    },
    {
-    "point": "A steadily growing delay could be saved as a hold.",
+    "point": "Check the full interval's spread before saving a hold.",
     "raised_by": [
      "review-4989744313"
     ],
@@ -220,7 +220,7 @@
     "status": "addressed"
    },
    {
-    "point": "Unneeded silence was inserted after a saved hold was reduced.",
+    "point": "Skip the startup silence correction when the reading is the requested early start.",
     "raised_by": [
      "review-4994238493"
     ],
@@ -230,7 +230,7 @@
     "status": "addressed"
    },
    {
-    "point": "Different thresholds were used to save and to recognise a hold.",
+    "point": "Use the same threshold for saving and recognising a hold.",
     "raised_by": [
      "review-5001464116"
     ],
@@ -240,7 +240,7 @@
     "status": "addressed"
    },
    {
-    "point": "The buffer-fill check could never be reached.",
+    "point": "Make the buffer-fill check reachable and test it.",
     "raised_by": [
      "review-5001464125"
     ],
@@ -258,12 +258,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @howels! The output hold fix looks good, and we have no further code changes to request.\n\nBefore a maintainer takes it from here, we still need answers on whether other players in a mixed group can hear a gap, whether a brief startup stall can be mistaken for an output hold, and whether live audio arrives early enough for holds over two seconds. Please also explain how to run an end-to-end test with a mixed group locally.",
+  "review": "Thanks @howels! The output hold fix looks good, and we have no further code changes to request.\n\nThe questions about gaps for other players in a mixed group, brief stalls at startup and whether live audio arrives in time are still open. We\u2019re also still looking for a description of the issue or a link to it, and instructions for running an end-to-end mixed-group test locally.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "squeezelite player in a mixed Sendspin group",
+   "device": "Squeezelite player in a mixed Sendspin group",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -272,9 +272,9 @@
     "draft": null
    }
   },
-  "summary": "No new requested changes. The only real problem, a startup stall being stored as a hold, was already raised by a maintainer, whose questions remain open."
+  "summary": "No new code changes are requested; the one real problem, a startup stall saved as a hold, is already raised by a maintainer. The maintainer's scenario questions, the end-to-end test request and the issue description remain open."
  },
- "request_id": "server-9172-refresh-670506167f9f-2612221917",
- "seconds": 138.81273464600002,
- "credits": 76.09004
+ "request_id": "server-9172-refresh-670506167f9f-2612221924",
+ "seconds": 231.20752536199998,
+ "credits": 104.77692
 }
