@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f166187a28936ca597951229c48e2ab4833a3032",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/constants.py",
+   "line": 74,
+   "explanation": "The PR adds four API commands (`room_correction/session/*`) that the companion app uses. The companion app ships apart from the server. The comment above `API_SCHEMA_VERSION` says new commands for such clients need a bump, but the value stays 135. Without the bump, the app can't tell whether a server supports sessions. The once-per-release-window policy only works if some PR in this stack makes the bump before it lands on dev.",
+   "fix": "Raise `API_SCHEMA_VERSION` to 136 in this PR, or record that the last PR of the stack makes the bump when it merges to dev."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 17,
+   "explanation": "The module docstring says the server cuts an overlap between timestamped frames. `_fill_gap` never cuts anything: an early frame only nudges the expected time and is appended whole.",
+   "fix": "Remove \"and cuts an overlap\" from the docstring."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 461,
+   "explanation": "Several private methods have multi-line docstrings with parameter lists, against the one-line rule for private methods. Examples are `_get_session`, `_end_session`, and `_fill_gap` in capture.py.",
+   "fix": "Cut these docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Live announcements still calls `set_current_user(user)` right after the shared handshake logs the user in, so the dispatched announcement task still inherits the user's player restrictions.",
+   "file": "music_assistant/controllers/streams/live_announcements.py",
+   "line": 228
+  },
+  {
+   "fact": "The live announcements helpers that were removed (`_authenticate`, `_read_message`, `_reject`, `HANDSHAKE_TIMEOUT`, `MAX_CLOSE_REASON_BYTES`) are referenced nowhere else. The only outside import, in the live announcements tests, now reads from `ws_handshake`. The milkdrop relay and the sendspin proxy keep their own `_authenticate`.",
+   "file": "music_assistant/controllers/webserver/helpers/ws_handshake.py",
+   "line": 30
+  },
+  {
+   "fact": "`api_error` only gains an optional `**data`. Every existing caller passes two positional arguments and gets the same `{\"code\": ...}` data as before.",
+   "file": "music_assistant/controllers/room_correction/constants.py",
+   "line": 95
+  },
+  {
+   "fact": "The websocket event filter reads `event.data.player_id` only for `ROOM_CORRECTION_SESSION_UPDATED`. Both senders of that event pass a `RoomCorrectionSession` model as the data, so no other event's filtering changes.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 620
+  }
+ ],
+ "unread": [],
+ "summary": "Sessions and the capture route look sound, and both earlier access-control points are fixed. The new commands for the companion app still need an `API_SCHEMA_VERSION` bump, and there are two small docstring points.",
+ "request_id": "server-8359-push-f166187a2893",
+ "seconds": 249.87745983199994,
+ "credits": 105.01282
+}
