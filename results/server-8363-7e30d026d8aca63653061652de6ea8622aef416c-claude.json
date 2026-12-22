@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7e30d026d8aca63653061652de6ea8622aef416c",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The rename of `profiles._write_json` to `write_json` leaves no caller behind. The only other reference is the test that patches the module attribute, and it was updated too.",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 261
+  },
+  {
+   "fact": "The new `calibration` argument of `compute_result` is keyword-only and defaults to None. Its one production caller, in result.py, and the test fake both match the new signature.",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 507
+  },
+  {
+   "fact": "On the base branch, `compute_result` always passed the mic path \"native\", so every stored room.json holds `mic: \"native\"`. That value is still a valid `MicPath`, so typing `StoredRoomState.mic` and loading it with `stored.mic` instead of a hardcoded \"native\" still reads existing profiles.",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 848
+  },
+  {
+   "fact": "`_read_stored` is a generic version of `_read_room` and catches the same errors. Its only callers are `edit_profile` and the new calibration readers.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 313
+  }
+ ],
+ "unread": [],
+ "summary": "I found nothing that needs fixing. Calibration storage, parsing off the event loop, path checks, the update event and saving the calibrated mic with an edited profile all look sound, and the earlier request for a regression test was met. Neither DB_SCHEMA_VERSION changes, and the PR adds no migration step.",
+ "request_id": "server-8363-push-7e30d026d8ac",
+ "seconds": 76.264073085,
+ "credits": 54.49786
+}
