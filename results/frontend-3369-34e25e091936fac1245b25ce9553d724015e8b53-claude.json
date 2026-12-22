@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "34e25e091936fac1245b25ce9553d724015e8b53",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 228,
+   "explanation": "The fallback to `get_edit_rules` depends on the bare error code `22`. CLAUDE.md forbids magic numbers, and other files name their codes, for example `AUTHENTICATION_FAILED_ERROR_CODE` in `src/plugins/api/index.ts:133`.",
+   "fix": "Put the code in a named constant, such as `INSUFFICIENT_PERMISSIONS_ERROR_CODE`, and compare against that."
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 169,
+   "explanation": "Every time the editor opens, `loadSourcePlaylistDynamics` pages through the user's whole playlist library and matches URIs against provider mappings, just to learn `is_dynamic` for each source playlist. The server already resolves these sources, so it could return this state with the rules and the client-side matching would not be needed.",
+   "fix": "Have `get_rules`/`get_edit_rules` return each source playlist's dynamic and availability state, and drop the library scan."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`useSmartPlaylistSeedItems` gains `similarOnly = true` and `preserveSourceOrder = false` defaults, so the existing seed caller (`useSmartPlaylistRulesForm.ts:132`) keeps the old URI building, the old `SEED_MAX` cap and the old search behavior.",
+   "file": "src/composables/smart-playlist/useSmartPlaylistSeedItems.ts",
+   "line": 80
+  },
+  {
+   "fact": "`openFolder` now clears the options, offset and spinner before each navigation, so the existing folder rule picker still shows only the opened folder's listing. A failed first page leaves it empty, as before.",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 257
+  },
+  {
+   "fact": "`mode !== 'seed'` matches the old `mode === 'library'` for both existing modes, so library and seed rule lists render as before.",
+   "file": "src/components/smart_playlist/SmartPlaylistRulesList.vue",
+   "line": 4
+  },
+  {
+   "fact": "`canEditRules` no longer needs loaded rules. The edit dialog now handles a failed rules load itself (toast and close at lines 300-304), so showing the edit button for every editable smart playlist is safe.",
+   "file": "src/views/PlaylistDetails.vue",
+   "line": 207
+  }
+ ],
+ "unread": [],
+ "summary": "The new source mode, folder paging and editor changes look correct and are well tested, and the earlier critical point about deleted source playlists is fixed. Two minor points remain: a bare error code, and a client-side library scan that the server could replace.",
+ "request_id": "frontend-3369-push-34e25e091936",
+ "seconds": 259.615651356,
+ "credits": 122.22978
+}
