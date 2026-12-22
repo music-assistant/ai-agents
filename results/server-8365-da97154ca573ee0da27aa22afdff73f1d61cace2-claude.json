@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "da97154ca573ee0da27aa22afdff73f1d61cace2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 266,
+   "explanation": "`_blind_stage` repeats the code in `Result._preview_stage` that writes taps to a WAV file and builds the stage: the counter, the path, makedirs and write_wav. The two can drift apart.",
+   "fix": "Move the WAV writing into one private helper in result.py and call it from both."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 214,
+   "explanation": "The `_play_label` docstring spans several lines and explains how it works inside. The project wants private-method docstrings to be one line, with internal details kept out.",
+   "fix": "Keep the first line and move the reason for handing over to another file into an inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`add_live_dsp_handler` gets an optional `plays` argument that defaults to None, so callers that pass only the handler still register as before. Removing a handler still discards it, and also drops its `plays` entry.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1237
+  },
+  {
+   "fact": "Both handlers that real streams register pass `plays`: the live DSP stage stream in audio.py and Sendspin. Without them `has_live_dsp_stage` would be False on every player.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6120
+  },
+  {
+   "fact": "The websocket player filter changes only for PROVIDER_EVENTs whose object id is `room_correction/blind`. Every other event keeps the same object_id and the same list of filtered event types.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 625
+  },
+  {
+   "fact": "RoomCorrectionSession now inherits from BlindCompare. Its overrides of end_preview, _redesign, _on_player_event, _notify and set_preview only add work when a block exists, because `_drop_block` returns early without one. set_preview repeats the base class checks before it drops the block.",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 305
+  }
+ ],
+ "unread": [],
+ "summary": "The blind comparison looks correct. Hidden labels, file handover, listening-time gating and per-player event filtering all hold up when read against the base session code. There are two minor points: duplicated code that writes the taps files, and a long private docstring. No schema number changes.",
+ "request_id": "server-8365-issue-7939212349",
+ "seconds": 1103.292008273,
+ "credits": 348.5083
+}
