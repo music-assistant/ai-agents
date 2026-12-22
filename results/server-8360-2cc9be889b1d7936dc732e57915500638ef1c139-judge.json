@@ -6,93 +6,93 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "`_signal_format` calls `get_supported_sample_rates()` with no codec, so it gets every rate the player plays in any codec. For a Squeezebox on Logitech firmware, WAV is limited to 44.1 kHz/16 bit but FLAC goes higher. If the player's quality is set to uncompressed, the signal is written at a rate that WAV can't play there, and `_serve_signal` sends it without converting it.",
+    "reason": "This was already raised on this head and the code hasn't changed. `_signal_format` calls `get_supported_sample_rates()` without a codec, so the rate and bit depth can come from a codec other than the one `_signal_codec` picks.",
     "file": "music_assistant/controllers/room_correction/player_control.py",
     "line": 243
    },
    {
     "ids": [
-     "B1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Volume can change before takeover only while the noise is being built, a short `to_thread` call. Once the session takes over, `_change_volume` has already saved the user volume and restores it. A cancel inside that window is unlikely.",
-    "file": "music_assistant/controllers/room_correction/measuring.py",
-    "line": 214
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Real but narrow: playback has to start during the 3-second quiet recording. If it does, the music is stopped and kept as the resume target, then played again when measuring ends, so nothing is lost.",
-    "file": "music_assistant/controllers/room_correction/player_control.py",
-    "line": 257
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The subscription from takeover already sets `_playback_taken` during the fetch wait, and `_restore_player` then leaves that playback alone. The only gap is that the recording isn't cut short, within a window of at most 5 seconds.",
-    "file": "music_assistant/controllers/room_correction/player_control.py",
-    "line": 176
-   },
-   {
-    "ids": [
-     "B4"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This needs a second phone check at the same volume, because `set_volume` resets `_phone_checked`. The old schedules were made at that same volume and are still valid, so the result is a confusing state, not a bad measurement.",
-    "file": "music_assistant/controllers/room_correction/measuring.py",
-    "line": 419
-   },
-   {
-    "ids": [
-     "B5"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "A new session only touches the player after a mic connects and a step command comes in. By then the old teardown, which takes a few seconds at most, has normally finished. `replace=True` ends the old session inside the lock.",
-    "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 662
-   },
-   {
-    "ids": [
-     "B6"
+     "A6"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "`_analyze` clears `_analysis_started` before `_analyze_spot` sends its final `_notify` while the task is still running. `_analyses_end` then counts that task as waiting and adds a full analysis time. In an idle state `_progress()` is None, so no ticker corrects `measurement_seconds_left`.",
+    "reason": "This was already raised on this head and is still open. `_analyze` clears `_analysis_started` in its `finally`, but `_analyze_spot` then calls `_notify()` while its own task is still running. `_analyses_end` counts that task as waiting and adds one more analysis time.",
     "file": "music_assistant/controllers/room_correction/measuring.py",
     "line": 802
    },
    {
     "ids": [
-     "B7"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "`measure_again` refuses while a spot waits for a repeat. This only happens when a background analysis refuses a spot after the user picked a kept spot. The user can just pick it again.",
+    "reason": "The window is short: it only runs while the noise is built, before `_stop_player`. A volume set then is saved as the user's volume and restored after takeover. The volume stays changed only if the session is cancelled in that window, which is unlikely in normal use.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 214
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is real, but it needs someone to start music during the 3-second quiet window. When it happens, that music is stopped and resumed at the end, not lost. The quiet recording would also flag the noise.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 260
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`_on_player_update` already sets `_playback_taken` before the watcher is armed, and `_restore_player` checks `_plays_other` and `_playback_taken`. So the other playback is still left alone. Only the step's error code and when it ends are affected.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 176
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`set_volume` is the only way to change the volume, and it resets `_phone_checked`. So the kept schedules were rendered at the same volume an accepted check validated. The refused re-check's issues stay visible, and a spot's own analysis still catches a noisy room.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 419
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A new session only takes the player when it measures or starts level, and both need a connected microphone first. The old session's restore normally finishes long before that. Replacing a session through `start_session` awaits the old one under the lock.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 662
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`measure_again` refuses while a repeat is pending, so this needs a late analysis to ask for a repeat after the user picked a spot, and then a skip. The user can simply pick the spot again.",
     "file": "music_assistant/controllers/room_correction/measuring.py",
     "line": 259
    },
    {
     "ids": [
-     "B8",
-     "B9",
+     "A8",
+     "A9",
      "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Several private methods have docstrings with more than one line and parameter lists, which the review guidelines discourage.",
+    "reason": "Several private methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
     "file": "music_assistant/controllers/room_correction/measuring.py",
     "line": 507
    },
@@ -102,7 +102,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The companion app uses these new commands, so the frontend-only rule doesn't apply. `API_SCHEMA_VERSION` is still 135 and this PR doesn't change it, but the bump can land with the PR of the stack that goes into dev.",
+    "reason": "The commands are also used by the companion app, which isn't bundled with the server, so the frontend-only rule doesn't cover them. This PR targets a stacked feature branch, so the bump can land in the PR that reaches dev.",
     "file": "music_assistant/constants.py",
     "line": 74
    },
@@ -112,7 +112,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Nothing guards `follow_dsp_change` inside the `finally` of `_playing`. It is unlikely to raise, but if it does, `playing.wav` is left behind.",
+    "reason": "`follow_dsp_change` can raise when it applies the config. That would skip removing `playing.wav` and end the step as an unexpected error, but it is unlikely.",
     "file": "music_assistant/controllers/room_correction/player_control.py",
     "line": 297
    },
@@ -122,7 +122,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The fixture loops over a one-item tuple, and its wrapper is named `record_spot`. It is only a readability issue.",
+    "reason": "The fixture loops over a one-item tuple, and its wrapper is named `record_spot`, which reads misleadingly.",
     "file": "tests/controllers/room_correction/conftest.py",
     "line": 59
    }
@@ -130,7 +130,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Players whose current_media is the MA queue item don't notice other playback between spots, so restore and resume overwrite new music or announcements.",
+    "point": "Between steps, other playback goes unnoticed on players whose current_media is the MA queue item, so finish, cancel or idle close restores volume and power and replays the old track over the new music.",
     "raised_by": [
      "issue-7801571043"
     ],
@@ -138,7 +138,7 @@
     "status": "open"
    },
    {
-    "point": "Playback someone starts during a test signal keeps the DSP bypass until it restarts.",
+    "point": "Playback someone starts during a test signal keeps the DSP bypass, because _restore_player returns early when _playback_taken.",
     "raised_by": [
      "issue-7801571568"
     ],
@@ -146,13 +146,11 @@
     "status": "open"
    },
    {
-    "point": "AirPlay offers only ALAC, which the test signal can't be sent in; fall back to a supported codec.",
+    "point": "AirPlay gets no test signal, because the player's codec (ALAC) isn't one the signal can be sent in.",
     "raised_by": [
      "review-5003044494"
     ],
-    "settled_by": [
-     "review-5008760349"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
@@ -160,10 +158,24 @@
     "raised_by": [
      "review-5003044500"
     ],
-    "settled_by": [
-     "review-5008760889"
-    ],
+    "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "The signal's sample rate and bit depth are chosen across all codecs, not for the chosen codec.",
+    "raised_by": [
+     "review-5022721211"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The final progress update after an analysis counts that same analysis as still pending.",
+    "raised_by": [
+     "review-5022721221"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -171,26 +183,13 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The measuring steps look solid overall. There are two issues left to fix with test signal playback and the time estimate.\n\n**Requested changes**\n\n1. [PROBLEM] Some players can receive a test signal at a sample rate or bit depth they can't play in the chosen format (see the comment on `player_control.py`).\n2. [PROBLEM] The app can still show time remaining after the last spot has been analyzed (see the comment on `measuring.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/room_correction/player_control.py",
-    "line": 243,
-    "body": "[PROBLEM] The sample rate and bit depth are chosen from everything the player supports, even if it only supports those settings in a different format. For example, a Squeezebox running Logitech firmware set to uncompressed playback gets a 48 kHz/24-bit WAV, but it can only play WAV at 44.1 kHz/16-bit. Choose the codec first, then use `get_supported_sample_rates(codec)` to get the settings it supports.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/controllers/room_correction/measuring.py",
-    "line": 802,
-    "body": "[PROBLEM] When a spot finishes analysis, the final progress update counts that same spot as waiting for analysis and adds a full analysis time to the estimate. After the last spot, the session sits idle, so nothing updates the estimate to zero. Exclude the finished spot from the remaining work before sending its final progress update.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! The measuring steps are well put together and well tested. The two issues we raised earlier on this commit are still open.\n\n**Requested changes**\n\n1. [PROBLEM] A player can get a test signal at a sample rate and bit depth it supports only in another format, so a Squeezebox running Logitech firmware with uncompressed playback gets a 48 kHz/24-bit WAV it can't play. In `player_control.py:243`, choose the codec first, then use `get_supported_sample_rates(codec)` to pick settings the player supports for that format.\n2. [PROBLEM] The final progress update counts the spot just analyzed as still waiting, so the app shows a full spot's worth of time remaining even after the last spot is done. In `measuring.py:802`, exclude the finished spot from the estimate before sending that update.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": true,
-   "device": "Sonos, AirPlay or DLNA speaker",
+   "device": "network speaker such as Sonos, DLNA or AirPlay",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -199,9 +198,9 @@
     "draft": null
    }
   },
-  "summary": "Two confirmed problems: the test signal format ignores per-codec limits, and the time left is overstated after the last analysis. The other findings are minor."
+  "summary": "Two problems are still open: the signal format can be wrong for the chosen codec, and the progress estimate stays high after an analysis finishes. The other findings are minor or were downgraded."
  },
- "request_id": "server-8360-push-2cc9be889b1d",
- "seconds": 410.27635316499993,
- "credits": 148.9402
+ "request_id": "server-8360-issue-7963885495",
+ "seconds": 387.79753849099995,
+ "credits": 120.28032
 }
