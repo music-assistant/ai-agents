@@ -1,10 +1,44 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "da0acbfab1795f585be9b357be86a54ad9ef6771",
- "error": "timeout",
- "findings": [],
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/constants.py",
+   "line": 74,
+   "explanation": "The PR adds new API commands (`room_correction/session/measure`, `set_volume`, `level/start`, `level/stop`, `measure_again`, `skip_spot`, `continue_anyway`), new `volume` and `mono` parameters on `session/start`, and new session model fields. The companion app also drives sessions and ships separately from the server, so the comment above `API_SCHEMA_VERSION` asks for a bump, but the constant stays at 135.",
+   "fix": "Raise API_SCHEMA_VERSION to 136, or to one above dev's value when the room correction stack lands."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 637,
+   "explanation": "Several private methods have multi-line docstrings with parameter lists, which the review guidelines discourage. Examples are `_signal_sent` here and `_analyze_spot`, `_lower_volume_for_level_check` and `_start` in measuring.py.",
+   "fix": "Shorten private-method docstrings to one line and move any needed detail into inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_get_dsp_config` and `_room_correction_plays` change only for ids in `_dsp_bypassed`. Only a room correction session sets one, for its own player while a step runs, so every other caller of `player_dsp_active` and `_resolve_player_dsp_config` sees the stored config as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5899
+  },
+  {
+   "fact": "The bypass is keyed by the session's player_id, which equals the DSP config id that streams resolve. `start_session` refuses a player whose DSP belongs to another player, and a step refuses to play on a grouped player. So the group-change callers in config_changes.py never see a bypassed player that should keep its DSP.",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 291
+  },
+  {
+   "fact": "`get_player_dsp_config` builds a new DSPConfig on every call, so turning `enabled` off in `_get_dsp_config` never changes the stored config.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 79
+  }
+ ],
+ "unread": [],
+ "summary": "Both earlier points (the AirPlay codec and the early URL withdrawal) are fixed, and the DSP bypass in the shared stream code only affects the session's own player. The new commands and parameters, which the companion app also uses, need an API_SCHEMA_VERSION bump.",
  "request_id": "server-8360-push-da0acbfab179",
- "seconds": 1200.1057390600001,
- "credits": null
+ "seconds": 778.668712078,
+ "credits": 295.41796
 }
