@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e252c10deb26a97924c56168cc82b2252f013cb7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 200,
+   "explanation": "A queue refill of a dynamic playlist calls `get_playlist_tracks` inside `cache.handle_refresh(True)`, and that bypass carries into `albums.tracks`, so every selected album is fetched from its music service again on each refill even when its listing is cached. Wrap the source lookups in `self.mass.cache.handle_refresh(False)`, as `radio_playlist.get_dynamic_tracks` does; the random sampling already keeps the mix fresh.",
+   "principle": "Do not call a music service again for what the cache already holds; external lookups go through MA's cache.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 133,
+   "explanation": "Temporary service failures such as `ResourceTemporarilyUnavailable`, `RetriesExhausted`, `TimeoutError` and aiohttp connection errors are not caught here, so one throttled or unreachable source stops the whole smart playlist even when the other sources work. Also catch the shared `PROVIDER_FETCH_ERRORS` from `models/music_provider.py`, so the failing source is logged and skipped.",
+   "principle": "Correctness: one failing source must not take down the others; reuse the project's existing shared definitions instead of a narrower hand-written list.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": null,
+   "explanation": "The PR still combines the split of the provider into modules and the move of its tests with the new feature, about 12,800 changed lines, which hides the behaviour changes among moved code. Move the pure refactor into its own PR first, as the earlier review asked.",
+   "principle": "Keep pull requests small and single-purpose; move refactors into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 350,
+   "explanation": "If a genre used in a filter was deleted and the rules hold no stored name for it, `get_library_item` raises `MediaNotFoundError` and the smart playlist stops playing. Log and ignore the missing genre, as this method now does for missing artists and albums.",
+   "principle": "Correctness: handle a deleted filter entry consistently with the surrounding code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1032,
+   "explanation": "This loads each library source with its own database query, and `list_smart_playlists` repeats that for every playlist, so one listing runs a query per selected source. Collect the library ids per media type and check their visibility in one batched query.",
+   "principle": "Avoid issuing a query per item in a loop.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/evaluator.py",
+   "line": 676,
+   "explanation": "Moving this code brought back an outdated comment: a batch no longer reaches ~55 tracks, since `DYNAMIC_RADIO_DYNAMIC_TARGET` is 25, and the base branch already had the corrected text. Restore the base branch's comment, and the matching ~30-track docstring in `test_seeds.py`.",
+   "principle": "Comments describe current behavior, and existing comments are not rewritten without a reason.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8261-push-e252c10deb26",
+ "seconds": 129.51170592900007,
+ "credits": 229.31718
+}
