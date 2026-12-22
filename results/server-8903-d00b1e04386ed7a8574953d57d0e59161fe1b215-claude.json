@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d00b1e04386ed7a8574953d57d0e59161fe1b215",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2387,
+   "explanation": "A failed read only drops a pending change, so an unchanged `.lrc` file that is already registered keeps its matching token. If its track is read again (new tags, or \"read all files again\") while the `.lrc` download fails, the track is stored without those lyrics and later syncs never retry.",
+   "fix": "When the read fails, also delete the stored registration for this stem, so the next sync sees the file as changed. Add a test where the audio file changes while its already registered `.lrc` file fails to read."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "WebDAV filters its walk with the shared WALK_EXTENSIONS and routes files through _classify_scan_item, so .lrc files are collected there without a separate change.",
+   "file": "music_assistant/providers/webdav/provider.py",
+   "line": 354
+  },
+  {
+   "fact": "The cloud sources filter their walk with the same WALK_EXTENSIONS, so .lrc files are collected there too.",
+   "file": "music_assistant/providers/filesystem_cloud/base.py",
+   "line": 369
+  },
+  {
+   "fact": "Lyrics files go into metadata_files and return before cur_filenames is touched, so they are never imported and can't make an otherwise empty scan look non-empty.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1789
+  },
+  {
+   "fact": "Podcast folder signatures only take images from metadata_files, so .lrc files don't make podcasts look changed.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1884
+  },
+  {
+   "fact": "Audiobook folder signatures only take images from metadata_files, so .lrc files don't make audiobooks look changed.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1938
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a temporary read error on an already registered `.lrc` file can still remove a track's lyrics without a retry. Track lookup errors no longer stop the sync.",
+ "request_id": "server-8903-issue-7971488962",
+ "seconds": 81.31102364399999,
+ "credits": 81.68508
+}
