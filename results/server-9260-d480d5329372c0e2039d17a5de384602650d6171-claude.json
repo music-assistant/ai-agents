@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d480d5329372c0e2039d17a5de384602650d6171",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 645,
+   "explanation": "This guesses the playing track from the listed durations, even though no log entry confirms that the next item is streaming. If a track's audio runs longer than its rounded duration, or the producer runs at realtime pace, the queue jumps to the next item early and then jumps back once that item's log entry is added. With repeat-one, or after a queue edit, the item after the tail is not what plays next. A maintainer traced the reported freeze to the player poll loop stopping, not to this mapping, and asked for that fix in a new PR instead.",
+   "fix": "Drop this change and fix the poll loop so it survives one player's poll being cancelled, as the maintainer asked."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 102,
+   "explanation": "The docstrings of the new private helpers `_flow_item_stream_duration` and `_flow_position_after_entry` span several lines and list parameters. The team prefers a one-line docstring for private functions.",
+   "fix": "Use one-line docstrings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "_get_flow_queue_stream_index is called only from _get_flow_position. A tail item with no known duration (radio, live sources) still gets the old seven-day placeholder, so only tracks with a duration are affected.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 691
+  }
+ ],
+ "unread": [],
+ "summary": "Guessing the queue position from listed durations can move the display to the next track too early, and per the maintainers the reported freeze comes from the poll loop, not this code. Fixing the poll loop in a new PR, as the maintainers asked, is the better route.",
+ "request_id": "server-9260-issue-7948144969",
+ "seconds": 106.15233053099999,
+ "credits": 42.66336
+}
