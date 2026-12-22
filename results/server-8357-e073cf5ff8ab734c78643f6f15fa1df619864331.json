@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e073cf5ff8ab734c78643f6f15fa1df619864331",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 1040,
+   "explanation": "A single speaker with two repeats has exactly three marker hits, so `sched[1]` and `sched[-2]` are identical. If timing jitter exceeds 50 \u00b5s, the empty breakpoint grid makes `_best_hinge` raise an AssertionError instead of returning a measurement issue; skip hinge fitting when there are insufficient hits."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 978,
+   "explanation": "When markers are audible but the first sweep is digitally silent, `direct_center` returns zero and the negative `lo` produces an empty slice that cannot be multiplied by the Tukey window. Reject unusable sweeps or bound the alignment window so a capture dropout returns an issue rather than a broadcasting exception."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/stimulus.py",
+   "line": 74,
+   "explanation": "The configurable sweep endpoint breaks rendering at or below 19 kHz: `n_out` becomes zero or negative, leaving an empty fade array multiplied against a nonempty sweep. Derive the fade start from `spec.f2` so lower-bandwidth sweeps can be rendered."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 927,
+   "explanation": "Every live recording shorter than 8192 samples receives fabricated \u2212200 dB band levels, so a normal 100 ms live update at 48 kHz reports an audible, unclipped signal as not heard. Use a shorter Welch window for live samples or explicitly require and enforce a minimum capture duration."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 1181,
+   "explanation": "The private `_repair_drops` docstring describes the fitting and placement algorithm in detail. Keep its contract to one line and move necessary implementation explanations alongside the relevant code, following the repository's docstring convention."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 767,
+   "explanation": "The private `_ratio_parts` helper has a multiline docstring with a parameter list and implementation details. Reduce it to a one-line description and keep the algorithm explanation near the calculation."
+  }
+ ],
+ "request_id": "server-8357-push-e073cf5ff8ab",
+ "seconds": 31.363340215999983,
+ "credits": 83.13316
+}
