@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d00b1e04386ed7a8574953d57d0e59161fe1b215",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2387,
+   "explanation": "If an audio file changes while its previously registered `.lrc` file is unchanged but temporarily unreadable, the track is overwritten with fallback lyrics and the cached lyrics token remains valid. Invalidate that registration on read failure so the next sync retries the file even when its token has not changed."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2328,
+   "explanation": "An incomplete scan still installs its partial lyrics index as authoritative. If the walk misses a registered `.lrc` but finds its changed audio file, parsing drops the lyrics and the next complete scan sees an unchanged token, so it never restores them."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2364,
+   "explanation": "An incomplete scan that finds a changed `.lrc` but fails to stat its audio file records the new token as trackless. The next successful scan then skips the unchanged audio file and loses the lyrics update; defer trackless registrations until the scan is complete."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2327,
+   "explanation": "Building the lyrics index and comparing every lyrics token synchronously walks potentially library-sized collections on the event loop. Move these passes to a worker thread or yield cooperatively per item, as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2375,
+   "explanation": "On-demand lookup prefers `Song.lrc` over `Song.LRC`, whereas the sync's lexicographic selection prefers `Song.LRC`, and mixed-case extensions such as `.Lrc` are only recognized during sync. Use consistent case-insensitive matching and precedence so refreshing a track returns the same lyrics as syncing it."
+  }
+ ],
+ "request_id": "server-8903-issue-7971488962",
+ "seconds": 31.15901842800001,
+ "credits": 117.97676
+}
