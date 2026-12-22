@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "da0acbfab1795f585be9b357be86a54ad9ef6771",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 260,
+   "explanation": "If someone starts playback during the phone check's three seconds of silence, the second `_stop_player()` forgets the takeover and stops their playback instead of failing the step. Only a new user-initiated step should be allowed to take the player over again."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 176,
+   "explanation": "Playback changes, grouping or player loss during `play_media()` or the subsequent fetch wait occur before `_signal_ended` is installed. Without another player update, the recording proceeds despite the interruption, and the quieter sweep can even change someone else's playback volume; recheck ownership and availability before yielding."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 214,
+   "explanation": "Live volume changes run as untracked tasks, so a slider adjustment while the noise is still being prepared can change the volume before `_stop_player()` takes ownership. Cancelling then leaves the changed volume behind because `_end_measuring()` returns immediately when `_taken` is false; defer physical volume changes until takeover and serialize them with cleanup."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 474,
+   "explanation": "Starting live level after a successful phone check and continuing with `measure` reruns the check without clearing `_phone_checked`. If the new check is refused, the session still allows spots using the old schedules and does not offer `continue_anyway`; invalidate the previous acceptance before rerunning the check."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 350,
+   "explanation": "Volume, mute and power restoration share one exception handler, so a failed volume command skips both mute and power restoration and can still resume music on a player that was originally muted. Attempt each restoration independently and avoid resuming audibly when restoring mute failed."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 663,
+   "explanation": "Removing the session from the registry before awaiting player restoration allows a concurrent start for the same player to succeed while the previous session is still restoring volume, power or music. Serialize session teardown with creation for that player so the old session cannot interfere with the new measurement."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 637,
+   "explanation": "The private `_signal_sent` docstring includes a parameter list and implementation details. Keep it to one line and move the explanation of probe requests to an inline comment."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 501,
+   "explanation": "The private `_analyze_spot` docstring repeats the parameter names and explains scheduling internals. A single-line description of the method's purpose is sufficient."
+  }
+ ],
+ "request_id": "server-8360-push-da0acbfab179",
+ "seconds": 35.456279189000014,
+ "credits": 72.2256
+}
