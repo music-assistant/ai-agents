@@ -1,0 +1,104 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ae46ab9e68cd801a6a2679f287bf3b092e61fd20",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The lookup does check only the direct predecessor, so jumping past a track that never started can bring in the measured album value. That needs 90% of the run's playing time to be measured already without the skipped track, so it is a narrow case. The README documents that a skipped item does not count, an existing test covers it, and the maintainer already declined the same check before this lookup because an album on repeat would then stay on its first estimate.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4087
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The no-boost rule covers estimates. This branch has no estimate and applies the fixed gain the user configured, as the description and README say. The default is -6 dB, so it only turns an album up when the user set a positive value, and a limiter follows a positive gain unless the player's DSP handles limiting.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4239
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Reused stream details do keep their gain when the flag is updated in place. Turning repeat-one off is not enough, because the track keeps its false flag and is skipped as a source. The track must first start under repeat-one on an unmeasured album, then be loaded again by a seek or resume after repeat-one is off. That is a narrow sequence, and it affects only that play.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4494
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Each track start reads the current target loudness, but the run gain is returned as a stored dB value with no check of the target or fixed gain it came from. The gain registry is created once with the controller, so a settings reload does not clear it. A changed setting therefore no longer applies to later tracks that take over the run's gain, while the reported target is the new one.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4127
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The general bullet still says replaced stream details always lead to a newly chosen gain, which is not true for a track that takes over its album run's gain. A later bullet in the same section describes that takeover, so this is a small wording gap.",
+    "file": "music_assistant/controllers/streams/README.md",
+    "line": 585
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Check for the album's estimated gain before looking up its measured loudness, so going back to an earlier track does not switch the level, and add a test for it.",
+    "raised_by": [
+     "review-5024040420",
+     "pullreview-6468599831"
+    ],
+    "settled_by": [
+     "review-5024073285"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach is sound and the tests cover it well. There's one case left to handle when someone changes their settings during playback.\n\n**Requested changes**\n\n1. [PROBLEM] Later tracks on an album can ignore changes to the target loudness or fixed gain (see the comment on `audio.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4127,
+    "body": "[PROBLEM] If someone changes the target loudness or fixed gain while playing an album whose loudness isn't known yet, later tracks keep using the old volume adjustment. The processing details can then show the new target alongside an adjustment calculated for the old one. Store the setting used to choose the album's adjustment, recalculate it when that setting changes, and add a test for this case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "network speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a changed target loudness or fixed gain does not reach later tracks that take over the gain of an unmeasured album. The earlier requested change was waived by the maintainer."
+ },
+ "request_id": "server-9280-issue-7968118353",
+ "seconds": 163.03429051100002,
+ "credits": 84.86894
+}
