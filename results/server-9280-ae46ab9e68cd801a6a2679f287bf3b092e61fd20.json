@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ae46ab9e68cd801a6a2679f287bf3b092e61fd20",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3980,
+   "explanation": "The shared gain is consulted only after normalization resolves to DYNAMIC. If a track is skipped and the album reaches sufficient measurement coverage before the next track starts, `_get_album_loudness` checks only the immediate predecessor, allowing the new measurement to override the run's estimate and reintroduce a volume jump."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4248,
+   "explanation": "The fixed-gain fallback returns before the album gain is capped at zero. Since the configured fallback allows up to +10 dB, Automatic can amplify an entire unmeasured album when no related loudness is available, contrary to the no-boost requirement."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4124,
+   "explanation": "The current `prefer_album_loudness` flag does not establish that the cached gain was created during album playback: `_get_stream_details` reuses stream details and updates that flag in place. Switching from repeat-one back to album playback can therefore propagate a standalone track's gain, including a positive estimate, to the remaining album tracks."
+  }
+ ],
+ "request_id": "server-9280-issue-7968118353",
+ "seconds": 27.207900314,
+ "credits": 249.01028
+}
