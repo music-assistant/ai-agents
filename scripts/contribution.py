@@ -131,6 +131,7 @@ def update(store, nodes, team, released, reviewed, now, recheck, token):
         if status in HELD and key in released:
             status = "accepted"
         records[key] = {"head": node["headRefOid"], "digest": mark, "status": status, "kind": kind, "reviews": facts["reviews"],
+                        "votes": max(facts["votes"], default=None),
                         "at": old["at"] if old and old["status"] == status else now.isoformat()}
 
 

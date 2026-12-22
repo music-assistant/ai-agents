@@ -92,7 +92,9 @@ def status_of(entry, pull, reviews, comments, reporter_reply, team, bot, previou
     ours += [c["created_at"] for c in comments if login_of(c) in (*team, bot) and login_of(c) != author]
     theirs = [r["submitted_at"] for r in reviews if login_of(r) == author and r.get("submitted_at")]
     theirs += [c["created_at"] for c in comments if login_of(c) == author]
-    own = [c for c in commits if ((c.get("author") or {}).get("login") or "").lower() == author]
+    # A push doesn't add the link a newcomer's PR waits for; their comment may be a question
+    own = [] if NEWCOMER_BADGES["missing"] in entry.get("badges", []) else [
+        c for c in commits if ((c.get("author") or {}).get("login") or "").lower() == author]
     theirs += [d for d in (c["commit"]["committer"]["date"] for c in own) if now is None or when(d) <= now]
     if ours and theirs and when(max(theirs, key=when)) > when(max(ours, key=when)):
         events.append(max(theirs, key=when))

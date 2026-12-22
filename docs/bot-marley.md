@@ -390,7 +390,7 @@ To pilot it, use **Settings > Secrets and variables > Actions** in `ai-agents`:
 
 `Bot-MArley / Contribution` appears on server and frontend PRs from people
 with no merged PR anywhere in the organization. It asks them to show that the
-change is needed. It never blocks merging, closes a PR or comments.
+change is needed. It never blocks merging or closes a PR.
 
 | The PR | Result | What happens |
 | --- | --- | --- |
@@ -404,6 +404,12 @@ The type comes from the PR's type label, or else from the one ticked box.
 Only links in the description count. The check also shows how many other PRs
 in the repository the author has reviewed; that never fails it.
 
+When the result is neutral or failure, Bot-MArley also posts it as one comment,
+so the author is notified, and edits that comment when the result changes. It
+doesn't post it again if somebody deletes it. A question the author asks after
+it is for a maintainer: the dashboard shows the PR as needing attention, and
+the bot answers only when mentioned.
+
 While the result is neutral or failure, or the gate hasn't looked at a new PR
 yet, the bot starts no review, and an author's `@Bot-MArley review` or
 `recheck` gets a short explanation. To take the PR on, a
@@ -414,7 +420,7 @@ linked`.
 The [gate](../scripts/contribution.py) decides on each run and looks at waiting
 PRs again every hour. The
 [publisher](../.github/workflows/contribution-checks.yml) runs after it and
-only shows the outcome. What GitHub can't answer holds nothing.
+only shows and posts the outcome. What GitHub can't answer holds nothing.
 
 Two Actions variables control it:
 

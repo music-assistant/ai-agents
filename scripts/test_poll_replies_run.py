@@ -1578,3 +1578,13 @@ def test_an_author_cant_get_ahead_of_the_contribution_check(gh, monkeypatch, com
     gh.add(comment(5, "server", 1, f"@Bot-MArley {command}", login="carol", minutes_ago=1))
     gh.run(monkeypatch)
     assert len(gh.fired) == starts and any("haven't looked at this new PR" in body["body"] for _, body in gh.posted) == (not starts)
+
+
+@pytest.mark.parametrize("text, starts", [("Which issue do I link?", 0), ("@Bot-MArley which issue do I link?", 1)])
+def test_a_question_after_the_contribution_comment_is_for_a_maintainer(gh, monkeypatch, text, starts):
+    note = comment(4, "server", 1, f"{pr.NOTE}\n\nAction needed\n\n{pr.CONTRIBUTION_MARK}", login="Bot-MArley", minutes_ago=5)
+    note["user"]["id"] = pr.BOT_ID
+    gh.add(note)
+    gh.add(comment(5, "server", 1, text, login="carol", minutes_ago=1))
+    gh.run(monkeypatch)
+    assert len(gh.fired) == starts
