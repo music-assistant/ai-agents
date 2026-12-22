@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "27c443f94b719b7d583d4f2294e5373f2400f288",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 121,
+   "explanation": "The outlier checks can collectively reject every spot, particularly when different speakers flag different spots. Guard the empty `used` list and raise the documented `ValueError` before averaging, rather than failing later on an empty array."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/target.py",
+   "line": 428,
+   "explanation": "The taper still permits positive correction for a third of an octave below the detected speaker cutoff. For example, a fully trusted response one sixth of an octave below the cutoff can receive a 1.5 dB boost in the detailed FIR, contrary to the stated no-boost requirement."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/advice.py",
+   "line": 95,
+   "explanation": "Ringing advice can be generated from a single spot because the required share rounds up to one. Enforce the stated three-spot minimum before reporting a ringing mode, as the modal filter designer already does."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/advice.py",
+   "line": 156,
+   "explanation": "A non-decaying tone gets an infinite fall time from `_fall_time`, which passes this threshold and can produce an infinite `ratio` in the advice. Exclude non-finite decay estimates before reporting ringing so the result remains JSON-safe."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/peq.py",
+   "line": 196,
+   "explanation": "Taking the maximum with `LOW_BOOST_DB` raises the aggregate boost allowance above 300 Hz from 2 to 3 dB even with normal correction. Overlapping bands can therefore exceed the treble limit without incurring any boost penalty; use the frequency-specific limits in `corr.boost_db`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/fir.py",
+   "line": 313,
+   "explanation": "The private `_design_allpass` docstring describes the implementation and lists parameters, contrary to the project's private-helper docstring convention. Keep a one-line summary and move necessary algorithm explanations beside the relevant calculations."
+  }
+ ],
+ "request_id": "server-8358-issue-7939207190",
+ "seconds": 26.27191148899999,
+ "credits": 73.56324
+}
