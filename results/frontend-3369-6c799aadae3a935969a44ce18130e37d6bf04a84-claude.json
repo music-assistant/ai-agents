@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6c799aadae3a935969a44ce18130e37d6bf04a84",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 212,
+   "explanation": "If any one playlist lookup is rejected, `Promise.all` fails and the dialog closes, so the user can't remove the source that caused it. The \"unavailable\" path only works if the server returns null for a deleted `library://` playlist; the new test mocks that, but this repository can't confirm it, and a not-found error would bring back the earlier lockout.",
+   "fix": "Catch failures per lookup and leave that source's dynamic state unset, at least for not-found errors. Suppress the global toast for these lookups and add a test with a rejected lookup."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/PlaylistDetails.vue",
+   "line": 284,
+   "explanation": "When all sources are hidden, `get_rules` fails with the permission error the editor now handles, but this call doesn't suppress the global toast. Users therefore see an error each time they open the playlist page or it reloads after a save, even though the failure is caught here and editing still works.",
+   "fix": "Pass `true` for `suppressGlobalError` here, and show a toast in the catch for errors other than the permission error."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
+   "line": 787,
+   "explanation": "This watcher isn't deep, but `SmartPlaylistRulesForm.vue` adds folders with `push`, so it never fires on an add. After a failed save with no sources, adding a folder leaves the heading red until the next validation.",
+   "fix": "Assign a new array when adding a folder, or make the watcher deep."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 306,
+   "explanation": "\"Load more\" only appears when a page holds exactly 500 items, while the shared listing allows a difference of 10 (`useItemsListing.ts:16-19`). If the server adds the \"..\" entry on top of the limit, a full page has 501 items and later folders can't be reached; the server's page size can't be confirmed from this repository.",
+   "fix": "Confirm that \"..\" counts towards the limit, or use the same tolerance and advance the offset by the page size."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 266,
+   "explanation": "The comment about dropping the spinner now sits above the list of music sources, because the `isSearching` reset it describes moved further up.",
+   "fix": "Move the comment to the `isSearching.value = false` line in `openFolder`, or remove it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The existing seed picker calls the composable without arguments, so `similarOnly` stays true and its provider check, URI building and limit of 10 are unchanged.",
+   "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
+   "line": 132
+  },
+  {
+   "fact": "The new `suppressGlobalError` parameter defaults to false, so the other caller, `PlaylistDetails.vue`, keeps the global error toast it had before.",
+   "file": "src/plugins/api/index.ts",
+   "line": 1403
+  },
+  {
+   "fact": "The folder rule row uses the same picker, so it now also loads folders in pages of 500 with a \"Load more\" button.",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleRow.vue",
+   "line": 237
+  },
+  {
+   "fact": "The edit action no longer needs loaded rules, but it is still limited to playlists with a `smart_playlist` mapping that the user may edit.",
+   "file": "src/views/PlaylistDetails.vue",
+   "line": 212
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: one failed playlist lookup closes the editor, and the playlist page still shows an error when all sources are hidden. There are also three minor points.",
+ "request_id": "frontend-3369-push-6c799aadae3a",
+ "seconds": 153.209473635,
+ "credits": 129.36214
+}
