@@ -1,0 +1,102 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "65fd6f1e37c1206b5de4bce4b647c9ca16debb0c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Only the aggregate forwards BYPASS_CACHE as refresh=1. Routed requests send just the proxied URL and the Accept and Accept-Language headers, so with the proxy on for every install, Refresh item can get the proxy's cached copy back. A maintainer already raised this on the PR and it has no answer yet.",
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 286
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Pytest sets up module- and class-scoped fixtures before function-scoped autouse ones. So music_mass_module and music_mass_class build ProviderProxyController through _minimal_mass_context while PROXY_BASE_URL still holds the hosted address. __init__ reads the address once, which leaves those shared instances active, and their lazily created sessions get the proxy middleware. Many test modules use these fixtures.",
+    "file": "tests/conftest.py",
+    "line": 88
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An empty MASS_PROVIDER_PROXY_URL falls back to the default through `or`, so an install can't turn the proxy off. The README says this is by design, so an opt-out is only a nice-to-have.",
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 106
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Pinning the constant to its exact value only restates the implementation. The test that matters, that a set address turns the proxy on, already exists.",
+    "file": "tests/controllers/provider_proxy/test_switch.py",
+    "line": 73
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The early return covers an empty value that no longer ships. The format check itself is small and guards the bare-origin rule that the README documents, so this is optional.",
+    "file": "tests/controllers/provider_proxy/test_switch.py",
+    "line": 73
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Refresh item doesn't tell the proxy to fetch a fresh copy for routed lookups (fanart.tv, TheAudioDB, Last.fm). How long does the proxy keep answers, and could Refresh item force a fresh fetch?",
+    "raised_by": [
+     "issue-7936459881"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This is close, with one test isolation issue left to fix. The question about how long the proxy keeps cached results and whether Refresh item can request a fresh copy is still open.\n\n**Requested changes**\n\n1. [PROBLEM] Tests that share a Music Assistant instance can still send requests to the hosted proxy (see the comment on `tests/conftest.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "tests/conftest.py",
+    "line": 88,
+    "body": "[PROBLEM] Tests that share a Music Assistant instance across a module or class create it before this fixture turns off the proxy. Those instances remember the hosted address and can still send lookups there during tests. Make this fixture session-scoped so it turns off the proxy before any of those instances are created.",
+    "suggestion": "@pytest.fixture(autouse=True, scope=\"session\")"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the test fixture doesn't keep the hosted proxy off for module- and class-scoped instances. A maintainer's question on Refresh item and the proxy cache is still open."
+ },
+ "request_id": "server-9238-issue-7925644344",
+ "seconds": 68.643793354,
+ "credits": 36.89274
+}
