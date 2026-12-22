@@ -61,6 +61,8 @@ MINE = pull(user={"login": "Alice"})
     ({"gate": GAVE_UP, "log": []}, "check-review", ["maintainers"], 9),
     ({"log": [entry(judge="timeout", outcome="incomplete")]}, "check-review", ["maintainers"], 8),
     ({"log": READY, "reviews": [review("bob", 12, "APPROVED"), review("Bot-MArley", 9, "APPROVED")], "mergers": ["bob"]}, "merge", ["bob"], 9),
+    ({"reviews": [review("Bot-MArley", 8), review("bob", 12, "APPROVED")]}, "merge", ["admins"], 12),
+    ({"log": [], "reviews": [review("bob", 12, "APPROVED")]}, "merge", ["admins"], 12),
     ({"log": READY}, "approve", ["maintainers"], 8),
     ({"pull": MINE}, "address-feedback", ["Alice"], 8),
     ({"pull": MINE, "comments": [said("bob", 13)]}, "address-feedback", ["Alice"], 13),

@@ -20,7 +20,7 @@ WHY = {
     "answer-reporter": "The reporter replied on a support issue this PR is about.",
     "answer-author": "The author wrote something that nobody has answered yet.",
     "check-review": "The bot couldn't finish its review of the latest commit.",
-    "merge": "Reviewed and approved: it can be merged once its checks are green.",
+    "merge": "Approved: it can be merged once its checks are green.",
     "approve": "The bot found nothing left to fix: it needs an approval.",
     "address-feedback": "A maintainer's own PR has feedback to work on.",
 }
@@ -52,6 +52,11 @@ def mergers(pull, files, base_manifest, head_manifest, team):
     return sorted(allowed) or ADMINS
 
 
+def approvals(reviews, head, team):
+    """The approvals of the head that stand, the bot's or a maintainer's: the bot's merge command takes either, whatever its verdict."""
+    return pr_state.team_approvals(reviews, head, team | {pr_state.BOT.lower()})
+
+
 def _need(key, facts):
     """(need, who, since) of the first need that applies, or None."""
     pull, team, reply = facts.pull, facts.team, facts.reporter_reply
@@ -73,10 +78,10 @@ def _need(key, facts):
     if pr_state.review_failed(facts.log, head, facts.gate, key):
         return "check-review", MAINTAINERS, facts.log[-1]["time"] if facts.log else pull["updated_at"]
     asked = poll.changes_requested(facts.reviews, team)
+    given = approvals(facts.reviews, head, team)
+    if given and not asked:
+        return "merge", facts.mergers, min((r["submitted_at"] for r in given), key=pr_state.when)
     if entry.get("verdict") == "ready-to-merge" and not asked:
-        approvals = [r["submitted_at"] for r in pr_state.team_approvals(facts.reviews, head, us)]
-        if approvals:
-            return "merge", facts.mergers, min(approvals, key=pr_state.when)
         return "approve", MAINTAINERS, entry["time"]
     if own and (asked or entry):
         return "address-feedback", [author], ours or entry["time"]

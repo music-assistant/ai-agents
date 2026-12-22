@@ -31,6 +31,7 @@ itself, only the automation that helps maintain it.
 
 The [PR dashboard](DASHBOARD.md) and the [support dashboard](SUPPORT.md) show
 what is open and who it's waiting on. The bot updates both.
+Maintainers can point their own dashboards at the [to-do file](docs/todo-file.md).
 
 ## How it works
 

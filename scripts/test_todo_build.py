@@ -221,6 +221,52 @@ def test_who_may_merge_comes_from_the_providers_manifest(gh, monkeypatch):
     assert (found["needs"], found["who"]) == ("merge", ["alice"])
 
 
+def test_the_file_names_the_prs_that_couldnt_be_read(gh):
+    run(gh)
+    assert gh.todo()["unread"] == []
+    gh.prs["server#3"]["updated_at"] = LATER
+    gh.broken.add(f"GET repos/{pr.ORG}/server/pulls/3/reviews")
+    run(gh, 5)
+    assert gh.todo()["unread"] == ["server#3"]
+    gh.broken.clear()
+    run(gh, 5)
+    assert gh.todo()["unread"] == []
+
+
+def test_a_manifest_that_is_no_json_leaves_the_merge_to_the_admins(gh, monkeypatch):
+    gh.files["server#1"] = ["music_assistant/providers/spotify/manifest.json"]
+    gh.reviews["server#1"] = [{"user": {"login": "bob"}, "submitted_at": LATER, "state": "APPROVED", "commit_id": "a" * 40}]
+    monkeypatch.setattr(pr, "manifest_at", lambda name, ref, token: {"codeowners": ["@alice"]} if ref == "dev" else json.loads("{"))
+    run(gh)
+    found = next(i for i in gh.todo()["items"] if i["pr"] == "server#1")
+    assert (found["needs"], found["who"]) == ("merge", ["admins"])
+
+
+def support_reads(calls):
+    return [int(m.group(1)) for c in calls if (m := re.search(r"/support/issues/(\d+)/comments", c))]
+
+
+def test_support_links_count_only_from_the_author_and_the_maintainers(gh):
+    link = "https://github.com/music-assistant/support/issues/{}"
+    gh.prs["server#4"] = pull(4, user={"login": "alice", "type": "User"}, body=link.format(50))
+    gh.comments["server"] += [comment(7, "server", 4, link.format(51), login="mallory"), comment(8, "server", 4, link.format(52), login="bob")]
+    assert support_reads(run(gh)[0]) == [50, 52]
+
+
+def test_only_so_many_support_issues_are_read(gh):
+    links = " ".join(f"https://github.com/music-assistant/support/issues/{n}" for n in range(1, 100))
+    gh.prs["server#4"] = pull(4, user={"login": "alice", "type": "User"}, body=links)
+    assert len(support_reads(run(gh)[0])) == build.MAX_SUPPORT
+
+
+def test_a_maintainers_approval_is_enough_to_read_who_may_merge(gh, monkeypatch):
+    gh.files["server#3"] = ["music_assistant/providers/spotify/api.py"]
+    gh.reviews["server#3"] = [{"user": {"login": "bob"}, "submitted_at": LATER, "state": "APPROVED", "commit_id": "a" * 40}]
+    monkeypatch.setattr(pr, "manifest_at", lambda name, ref, token: {"codeowners": ["@alice"]})
+    run(gh)
+    assert next(i["who"] for i in gh.todo()["items"] if i["pr"] == "server#3") == ["alice"]
+
+
 def test_a_deleted_author_stops_nothing(gh):
     gh.prs["server#1"]["user"] = None
     run(gh)
