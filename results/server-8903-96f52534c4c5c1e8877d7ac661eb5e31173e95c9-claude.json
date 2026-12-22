@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "96f52534c4c5c1e8877d7ac661eb5e31173e95c9",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Lyrics files now also reach metadata_files for podcast sources, but only image files are added to a podcast folder's signature, so a .lrc file does not make a podcast look changed.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1885
+  },
+  {
+   "fact": "Audiobook folder signatures also take only image files from metadata_files, so a .lrc file does not cause an audiobook to be read again.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1934
+  },
+  {
+   "fact": "The metadata file check skips any file without a registration in its own cache category. Lyrics files are registered in a separate category, so that check ignores them.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2180
+  },
+  {
+   "fact": "The WebDAV walk filters on the shared WALK_EXTENSIONS and routes files through _classify_scan_item, so it collects lyrics files without its own change.",
+   "file": "music_assistant/providers/webdav/provider.py",
+   "line": 354
+  },
+  {
+   "fact": "The cloud walk uses the same shared extension set and classifier, so Google Drive, OneDrive and Yandex Disk collect lyrics files too.",
+   "file": "music_assistant/providers/filesystem_cloud/base.py",
+   "line": 369
+  },
+  {
+   "fact": "A track queued for a lyrics change is resolved without a creation time, and a library update leaves the stored added date alone when the new item has none, so the reread keeps the date.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1995
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: lyrics changes are only recorded after the track is stored, and failed reads and incomplete scans are left for a later sync. The points raised in earlier reviews are addressed in the current code.",
+ "request_id": "server-8903-issue-7971878557",
+ "seconds": 116.261185972,
+ "credits": 95.00986
+}
