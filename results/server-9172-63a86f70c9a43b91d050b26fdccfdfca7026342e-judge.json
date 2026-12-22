@@ -10,9 +10,9 @@
      "B1",
      "C1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "problem",
-    "reason": "With no stored hold, a live source always reserves the 5 s maximum, so the minimum buffer goes from 2 s to 7 s. Nothing records that a player has no hold, so unaffected players and their groups get this on every live start. It adds delay but does not break playback, so it is a problem rather than critical.",
+    "reason": "With no stored hold, every live source gets a 7 s minimum buffer instead of 2 s, and nothing records that a player has no hold, so the group-wide delay repeats on every live start. Playback still works, so this is a problem, not a critical. It was already requested on this head.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 1783
    },
@@ -22,18 +22,39 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A stalled player's elapsed time freezes at its last value; it does not return to zero, so the reply after a mid-stream gap is not ignored for that reason. For a gap that ends inside the one-second settling period, the start is normally not measured yet, so the ordinary start jump corrects the lateness and the in-flight check keeps it from being stored.",
+    "reason": "No plausible route in normal use. on_report ignores zero elapsed time, but a player that stalls after it started repeats its last non-zero position. A gap that ends inside the ignored first second leaves a lateness below the 2 s jump limit, which the start correction takes out.",
     "file": "music_assistant/providers/squeezelite/bridge_sync.py",
-    "line": 419
+    "line": 433
+   },
+   {
+    "ids": [
+     "B2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "With no stored offset, the logged WiiM start reads about +32 ms and then +266 ms. That passes every check in _drop_revealed_buffer, so the in-place jump is dropped and the steady lateness is stored as a hold. The existing test only covers a 163 ms offset. It was already requested on this head.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1909
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A 500 ms freeze that reads 0, 250, 500, 500 opens as a step and makes only one further move, so _hold_from_step stays true and 500 ms is stored. The next start is early until the off-timeline check restarts it. The tests only cover longer climbs. A maintainer already raised this scenario.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1844
    },
    {
     "ids": [
      "A3",
-     "C5"
+     "B5"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The detector state is spread over bridge attributes and its reset is repeated, but _begin_session resets all of it for each session and no stale state was shown. This is a maintainability refactor.",
+    "reason": "The detector fields live on the bridge and the same reset lines are repeated in _begin_session and twice in _follow_timeline_error. No reset is missing today, so this is an optional cleanup.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 1084
    },
@@ -43,87 +64,66 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private methods have multiline docstrings with parameter lists and internals, which the review guidelines list as a minor style point.",
+    "reason": "Several new private methods have multi-line docstrings with parameter lists and internals, which the team's review guidelines treat as a minor style point.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 1660
    },
    {
     "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "A 500 ms freeze seen as 0, 250, 500, 500 counts as one opening step and one move, and only a second move rejects it. If the player then stays 500 ms late for the stable interval within the first seconds, that is stored as a hold. A maintainer already raised this scenario and it remains open.",
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1844
-   },
-   {
-    "ids": [
-     "B3",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Without the 163 ms offset, the logged WiiM start would read about +32 ms and then +266 ms. That passes every condition here, so the in-place jump is dropped and the steady lateness is stored as a hold with a restart. The existing WiiM test first measures -130.5 ms and misses this case.",
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1909
-   },
-   {
-    "ids": [
-     "B4"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The lead is raised on the shared group in the middle of a stream, so a gap is plausible when little audio is queued. It depends on aiosendspin scheduling that is not in the checkout, and a maintainer already raised it.",
+    "reason": "The flag and the hold storage both arrive in this PR, so the branch for a hold stored before the flag existed serves no released version.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1755
+    "line": 2348
    },
    {
     "ids": [
-     "B5",
-     "C4"
+     "B4",
+     "C5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The set is an exact copy of the one in the Sendspin provider that decides whether a source is scheduled as live.",
+    "reason": "The set is identical to _LIVE_MEDIA_TYPES in the Sendspin provider's playback.py, and the two must stay in step. They match today.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 166
    },
    {
     "ids": [
-     "B6"
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The manager calls a private method of the bridge at two places, next to the public update_name call.",
+    "reason": "The longer lead is applied to the role in the middle of a stream, before the session restarts. Whether other members hear a gap depends on aiosendspin, which is not in the checkout, so the effect is unproven. A maintainer already raised it.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1755
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The manager calls the bridge's private _apply_sendspin_lead, while it uses the public update_name for a similar update just above.",
     "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
     "line": 2376
    },
    {
     "ids": [
-     "B7"
+     "C7"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The added comment describes what a wider margin did instead of only what the current value is for.",
+    "reason": "The added comment explains what a wider margin used to do instead of what the current value is for.",
     "file": "music_assistant/providers/squeezelite/bridge_sync.py",
     "line": 67
-   },
-   {
-    "ids": [
-     "C3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "This PR introduces both hold storage and its flag, so the fallback for a hold stored before the flag serves only earlier revisions of this PR.",
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 2348
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Describe or link the issue this PR is actually trying to fix.",
+    "point": "Link the issue this PR fixes, or describe what it is actually trying to fix.",
     "raised_by": [
      "issue-7874400714"
     ],
@@ -131,7 +131,7 @@
     "status": "open"
    },
    {
-    "point": "Confirm or dismiss whether raising the required lead mid-stream can cause an audible gap for other players in a mixed group.",
+    "point": "Could raising the required lead in the middle of a stream cause an audible gap for healthy players in a mixed group?",
     "raised_by": [
      "issue-7962748565"
     ],
@@ -139,7 +139,7 @@
     "status": "open"
    },
    {
-    "point": "Confirm or dismiss whether a brief startup stall that leaves the player behind can be stored as an output hold.",
+    "point": "Could a brief stall during startup be mistaken for an output hold and store a wrong offset?",
     "raised_by": [
      "issue-7962748565"
     ],
@@ -147,7 +147,7 @@
     "status": "open"
    },
    {
-    "point": "Confirm or dismiss whether live sources deliver audio early enough for a learned hold, given that they use the minimum buffer.",
+    "point": "Can the bridge receive live audio early enough when the learned hold is longer than the minimum buffer?",
     "raised_by": [
      "issue-7962748565"
     ],
@@ -155,7 +155,7 @@
     "status": "open"
    },
    {
-    "point": "Show how to run an end-to-end test with a mixed group to verify the core issue.",
+    "point": "Show how to test this end to end, including a mixed-group test that verifies the core issue.",
     "raised_by": [
      "issue-7962748565"
     ],
@@ -163,7 +163,7 @@
     "status": "open"
    },
    {
-    "point": "Do not save a stall during later playback as a startup delay.",
+    "point": "A stall later in playback was saved as a startup delay.",
     "raised_by": [
      "review-4988732001"
     ],
@@ -174,7 +174,7 @@
     "status": "addressed"
    },
    {
-    "point": "Ignore early readings only while the buffer fills, and reduce a saved offset that is too large.",
+    "point": "A player that starts too early because of a wrong saved offset stayed out of sync.",
     "raised_by": [
      "review-4988732007"
     ],
@@ -185,7 +185,7 @@
     "status": "addressed"
    },
    {
-    "point": "Count replacement silence from the audible start so that live audio is not discarded.",
+    "point": "Silence could take the place of live audio that arrives on time.",
     "raised_by": [
      "review-4988732011"
     ],
@@ -196,7 +196,7 @@
     "status": "addressed"
    },
    {
-    "point": "Restore the stall recovery test and add one for a saved offset that is too large.",
+    "point": "Restore the test for recovery after a stall and add one for a saved offset that is too large.",
     "raised_by": [
      "review-4988732014"
     ],
@@ -207,7 +207,7 @@
     "status": "addressed"
    },
    {
-    "point": "Ignore early fill readings only when the offset came from an output hold.",
+    "point": "An offset learned from ordinary late starts was never reduced after an early start.",
     "raised_by": [
      "review-4989389809"
     ],
@@ -218,7 +218,7 @@
     "status": "addressed"
    },
    {
-    "point": "Ask Sendspin for more lead time as the saved hold grows.",
+    "point": "The startup lead did not grow with the saved output hold.",
     "raised_by": [
      "review-4989471792"
     ],
@@ -229,7 +229,7 @@
     "status": "addressed"
    },
    {
-    "point": "Check the full spread of delays before saving a hold, so that a growing delay is not saved.",
+    "point": "A steadily growing delay could be saved as a fixed output hold.",
     "raised_by": [
      "review-4989744313",
      "issue-7890324222"
@@ -243,7 +243,7 @@
     "status": "addressed"
    },
    {
-    "point": "Skip the silence correction when early readings reflect the requested early start.",
+    "point": "Unnecessary silence was inserted at startup for a hold below two seconds.",
     "raised_by": [
      "review-4994238493"
     ],
@@ -254,7 +254,7 @@
     "status": "addressed"
    },
    {
-    "point": "Use the same minimum delay for saving and recognising a hold.",
+    "point": "Holds between 100 and 150 ms were saved but not recognised on the next start.",
     "raised_by": [
      "review-5001464116"
     ],
@@ -265,7 +265,7 @@
     "status": "addressed"
    },
    {
-    "point": "Make the buffer-fill check overlap the period in which reports are checked, and test it.",
+    "point": "The check for reports while the output buffer fills could never run.",
     "raised_by": [
      "review-5001464125"
     ],
@@ -274,6 +274,22 @@
      "review-5002268732"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Live audio starts about five seconds later for the whole group when no hold is saved.",
+    "raised_by": [
+     "review-5024200958"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A WiiM's normal position change on a first start is mistaken for an output hold.",
+    "raised_by": [
+     "review-5024200969"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -282,25 +298,12 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @howels! The fix addresses the restart loop you reproduced, but two startup issues remain. The question about whether the bridge can mistake a brief startup stall for an output hold is also still open.\n\n**Requested changes**\n\n1. [PROBLEM] Live audio starts about five seconds later for the whole group, even when the player needs no extra time (see the comment on `sendspin_bridge.py`).\n2. [PROBLEM] A WiiM can restart unnecessarily on its first playback because the bridge mistakes a normal change in its reported position for an output hold (see the comment on `sendspin_bridge.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1783,
-    "body": "[PROBLEM] When a player has no saved output hold, the bridge raises the minimum buffer for live audio from two to seven seconds for the whole group. Since it never remembers that a player needs no extra time, users get that extra five-second delay every time they start radio, line-in or another live source. Keep the normal buffer until the bridge measures a hold, or remember when it finds none.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1909,
-    "body": "[PROBLEM] On a first start without a saved offset, the WiiM Amp in the logs would report about 32 ms late and then 266 ms late. The bridge treats that normal change in reported position as an output hold, saves it and restarts the stream instead of correcting playback without interruption. Let the usual playback correction handle this case and add a test using the logged WiiM start with no saved offset.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @howels! The fix addresses the restart loop caused by a full output buffer, but the earlier concerns are still open. We have no new changes to request.\n\nThe two issues from the last review remain in `sendspin_bridge.py`: live audio starts five seconds later for the whole group when no output delay is saved (line 1783), and the bridge mistakes a WiiM\u2019s normal change in reported position on first playback for an output delay (line 1909).\n\nThe bridge can also still save a brief startup stall as an output delay. The questions about gaps in mixed groups, whether live audio arrives early enough, how to test the fix end to end with a mixed group, and which issue this PR fixes are still open.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "squeezelite player grouped with another Sendspin player",
+   "device": "squeezelite player in a mixed Sendspin group",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -309,9 +312,9 @@
     "draft": null
    }
   },
-  "summary": "Two changes are requested: live sources get about 5 seconds of extra delay on players without a hold, and a WiiM's first start can be mistaken for a hold. The maintainer's points on startup stalls, mixed groups, live sources and end-to-end testing are still open."
+  "summary": "No new requested changes, but the live-source delay and the WiiM first start are still open from the last review. A maintainer's concern about short startup stalls also holds up in the code."
  },
- "request_id": "server-9172-push-63a86f70c9a4",
- "seconds": 163.34685683699996,
- "credits": 117.6514
+ "request_id": "server-9172-refresh-63a86f70c9a4-2612222132",
+ "seconds": 150.12791433799998,
+ "credits": 109.60646
 }
