@@ -6,23 +6,54 @@
   "decisions": [
    {
     "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "load ignores the stored mic and always uses \"native\". That is harmless today because every result uses that mic path.",
-    "file": "music_assistant/controllers/room_correction/engine.py",
-    "line": 839
-   },
-   {
-    "ids": [
+     "A1",
      "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The skip messages name CORRECTION_FILENAME while taps_path can be correction_<N>.wav. Only the log text is affected.",
+    "reason": "After an edit, `_read_profile` checks `correction_<N>.wav`, but its skip messages still name `CORRECTION_FILENAME`.",
     "file": "music_assistant/controllers/room_correction/profiles.py",
     "line": 307
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`_end_session` and `_save_edit` call `shutil.rmtree` on the session folder directly. `Result.delete_folder` already does that and also clears the preview stages.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 895
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`profile_id` and `_edited` are set together in `edit()` and have the same comment. One could be derived from the other.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 127
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The short comment explains why an edit session notifies once its selected design is ready, which isn't obvious from `_notify()` alone.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 720
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`load` hardcodes `mic=\"native\"`. That is harmless today because `compute_result` always uses \"native\", but it would go wrong once another mic path exists.",
+    "file": "music_assistant/controllers/room_correction/engine.py",
+    "line": 839
    },
    {
     "ids": [
@@ -30,7 +61,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "selected is never off by design (preview and redesign exclude it too), and save takes the variant explicitly, so nothing is saved silently. The only effect is an auto-preview of an unsaved version on the rare off profile.",
+    "reason": "`_open_room` leaves out OFF on purpose and falls back to the recommended version. A saved Off profile is an unusual case, the effect is only a preview, and the save command takes the variant explicitly, so nothing changes unless the user saves.",
     "file": "music_assistant/controllers/room_correction/result.py",
     "line": 557
    },
@@ -38,9 +69,9 @@
     "ids": [
      "C2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The room's format and channels are checked before the old edit ends. Only corrupt engine data fails after that, and the user was leaving the old edit anyway.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "By design, opening another profile replaces the current edit even when the new one opens fine. A room.json that passes the format and channel checks but then fails in the engine is not a plausible normal-use case.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 317
    },
@@ -50,9 +81,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This needs a second edit of the same profile to open while that profile's edit is being saved, which takes concurrent clients. It is unlikely in normal use.",
+    "reason": "This needs the same profile to be opened again while its own edit is being saved. `_end_session` then waits on the session lock. The window is real but narrow, and a user would rarely hit it.",
     "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 304
+    "line": 336
    },
    {
     "ids": [
@@ -60,7 +91,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Only the server writes room.json, with the channels start_session chose (FL/FR or ALL). Lists like [FL, FL] only come from hand-edited files.",
+    "reason": "The server writes room.json itself from the session's channels, which `start_session` limits to [\"FL\",\"FR\"] or [\"ALL\"]. Impossible layouts would only come from a hand-edited file.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 1163
    },
@@ -68,11 +99,11 @@
     "ids": [
      "C5"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "_save_edit never calls _apply_setting or _store_setting, so it cannot change the enabled flag or the chosen profile. A test would add little.",
-    "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 847
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR and README promise that an edit keeps room correction on or off as it was, and `_save_edit` doesn't touch the setting. No test in test_edit.py saves an edit while correction is disabled or while another profile is selected.",
+    "file": "tests/controllers/room_correction/test_edit.py",
+    "line": 58
    },
    {
     "ids": [
@@ -80,7 +111,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "unsaved now leaves out edit sessions, so they close when idle and take the profile_id branch of _end_session. No test covers an idle edit session; the idle tests only cover measurement sessions.",
+    "reason": "This was already requested on this head. The idle-close tests in test_result.py only cover unsaved measurement results, so the edit branch of `_idle_close` (session end, preview stop, DSP release, folder removal) is still untested.",
     "file": "music_assistant/controllers/room_correction/result.py",
     "line": 170
    },
@@ -92,15 +123,15 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Private-method docstrings with parameter lists are a minor style point under the guidelines.",
-    "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 906
+    "reason": "The private-method docstrings for `_replace_results`, `_open_room` and `_correction_filename` have parameter or raises lists, which the review guidelines flag.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 536
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The room correction README still calls the taps correction.wav.",
+    "point": "The room correction README still calls the taps `correction.wav`.",
     "raised_by": [
      "issue-7801580570"
     ],
@@ -108,15 +139,22 @@
     "status": "open"
    },
    {
-    "point": "Document that an edit is refused with unsaved_result and that an idle edit session closes and loses unsaved changes.",
+    "point": "Document in the README that an edit is refused with `unsaved_result` and that an idle edit session closes and loses its changes.",
     "raised_by": [
      "review-5000886480"
     ],
     "settled_by": [
-     "review-5008763505",
-     "issue-7958294160"
+     "review-5008763505"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Add a test where an edit session times out while a preview plays, checking that the session, preview, DSP hold and edits folder are cleaned up and the profile stays unchanged.",
+    "raised_by": [
+     "review-5021495960"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -125,12 +163,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The implementation looks sound, with one gap in the tests. The review isn't finished yet, and more feedback may follow.\n\n**Requested changes**\n\n1. [PROBLEM] No test covers what happens when an idle edit session closes (see the comment on `result.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @maximmaxim345! The edit flow looks sound, with two gaps left in the tests. The README now explains when an unsaved measurement blocks editing and when an idle edit closes and loses its changes.\n\n**Requested changes**\n\n1. [PROBLEM] The tests don't check that saving an edit preserves the player's room correction settings and selected profile (see the comment on `test_edit.py`).\n2. [PROBLEM] Still open from the last review: add a test for the timeout in `result.py` at line 170 while an edit preview is playing. Check that the session ends, the preview stops, the DSP hold is released and the `edits/` folder is removed, while the saved profile stays unchanged.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [
    {
-    "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 170,
-    "body": "[PROBLEM] Unlike an unsaved measurement, an edit closes after 30 minutes without a command, but the current tests only cover idle measurements. Add a test that lets an edit time out while a preview is playing. Check that the session ends, the preview stops, the DSP hold is released and the `edits/` folder is removed, while the saved profile stays unchanged.",
+    "file": "tests/controllers/room_correction/test_edit.py",
+    "line": 58,
+    "body": "[PROBLEM] Saving an edit shouldn't turn room correction back on or switch the player away from another profile, but the tests don't cover either case. Add tests that save an edit with room correction off and with another profile selected. In both cases, check that the on/off setting and the selected profile stay the same.",
     "suggestion": null
    }
   ],
@@ -146,9 +184,9 @@
     "draft": null
    }
   },
-  "summary": "One problem holds: no test covers the idle closing of edit sessions. The review isn't finished, so more feedback may follow."
+  "summary": "The profile edit feature is sound. Two test gaps remain: whether the on/off and selected-profile setting survives an edit save, and the idle close of an edit session (still open)."
  },
  "request_id": "server-8362-push-735ea8cffec1",
- "seconds": 261.553328073,
- "credits": 112.90918
+ "seconds": 180.37783172500002,
+ "credits": 77.10174
 }
