@@ -259,7 +259,7 @@ def posted(comments, rid, part):
     """The link of the bot's comment for this part of the request, or None."""
     for c in comments:
         text = (c.get("body") or "").replace("\r\n", "\n").strip()
-        if (c.get("user") or {}).get("id") == pr.BOT_ID and text.startswith(f"{pr.WRITER_NOTE}\n\n") and text.endswith(f"\n\n{pr.marker(rid, 'issue', part)}"):
+        if (c.get("user") or {}).get("id") == pr.BOT_ID and text.startswith(pr.WRITER_STARTS) and text.endswith(f"\n\n{pr.marker(rid, 'issue', part)}"):
             return c["html_url"]
     return None
 

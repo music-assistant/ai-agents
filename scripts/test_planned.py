@@ -76,7 +76,7 @@ def test_asked_before_is_not_asked_again():
 
 
 def refusal(login):
-    return ("> [!NOTE]\n> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.\n\n"
+    return ("> [!NOTE]\n> This comment was written with AI and posted by Bot-MArley on behalf of the Music Assistant maintainers.\n\n"
             f"@{login} I can't approve this commit: the review doesn't find it ready to merge; {planned.REFUSED_HARDWARE}.")
 
 

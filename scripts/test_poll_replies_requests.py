@@ -1898,7 +1898,8 @@ def test_the_headers_say_what_commands_by_does():
 
 BOT = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
 REAL_API = pr.api
-WRITTEN = "> [!NOTE]\n> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers."
+WRITTEN = "> [!NOTE]\n> This comment was written with AI and posted by Bot-MArley on behalf of the Music Assistant maintainers."
+WRITTEN_BEFORE = WRITTEN.replace("with AI", "by Claude")
 
 
 def give_up(gh, monkeypatch, outcome=None, kind="issue"):
@@ -1922,6 +1923,15 @@ def test_no_line_when_an_answer_to_the_request_is_there(gh, monkeypatch, part, k
     bot_post(gh, part, kind, head=head)
     assert give_up(gh, monkeypatch, outcome) == [(UNFINISHED, "https://github.com/music-assistant/server/pull/1#issuecomment-5")]
     assert not gh.posted
+
+
+def test_a_post_with_the_earlier_wording_still_counts(gh, monkeypatch):
+    assert WRITTEN_BEFORE == "> [!NOTE]\n> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers."
+    bot_post(gh, "conversation", start=WRITTEN_BEFORE)
+    assert give_up(gh, monkeypatch) == [(UNFINISHED, "https://github.com/music-assistant/server/pull/1#issuecomment-5")]
+    assert not gh.posted
+    text = f"{WRITTEN_BEFORE}\n\nBecause.\n\n{pr.marker('server-1-issue-5', 'b' * 40, 'review')}"
+    assert pr.acted("server-1-issue-5", "b" * 40, [{"body": text, "user": dict(BOT)}])
 
 
 @pytest.mark.parametrize("more", [

@@ -82,7 +82,9 @@ PRIORITY = {"review_again": 5, "review": 4, "approve": 3, "recheck": 2, "reply":
 
 NOTE = "> [!NOTE]\n> This comment was posted by Bot-MArley on behalf of the Music Assistant maintainers."
 # The one of post-review.sh, above what the writer answers
-WRITER_NOTE = "> [!NOTE]\n> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers."
+WRITER_NOTE = "> [!NOTE]\n> This comment was written with AI and posted by Bot-MArley on behalf of the Music Assistant maintainers."
+# How a post the writer wrote starts, with the wording of the posts before 2026-12-22 too
+WRITER_STARTS = (f"{WRITER_NOTE}\n\n", f"{WRITER_NOTE.replace('with AI', 'by Claude')}\n\n")
 HELP = """Commands (on a line of their own):
 
 - `@Bot-MArley review` runs a full review of this PR now.
@@ -432,7 +434,7 @@ def posts_of(rid, issue_comments, review_comments):
     for c in [*issue_comments, *review_comments]:
         text = (c.get("body") or "").replace("\r\n", "\n").strip()
         match = last.fullmatch(text.rsplit("\n", 1)[-1])
-        if not match or (c.get("user") or {}).get("id") != BOT_ID or not text.startswith(f"{WRITER_NOTE}\n\n"):
+        if not match or (c.get("user") or {}).get("id") != BOT_ID or not text.startswith(WRITER_STARTS):
             continue
         # A part counts only in its own place
         root = c.get("in_reply_to_id")
@@ -447,7 +449,7 @@ def acted(rid, head, items):
     last = re.compile(rf"<!-- marley {re.escape(rid)} {re.escape(head)} (?:review|approval|followup-\d+|line|link|approval-waits|approval-refused) -->")
     for c in items:
         text = (c.get("body") or "").replace("\r\n", "\n").strip()
-        if (c.get("user") or {}).get("id") == BOT_ID and text.startswith(f"{WRITER_NOTE}\n\n") and last.fullmatch(text.rsplit("\n", 1)[-1]):
+        if (c.get("user") or {}).get("id") == BOT_ID and text.startswith(WRITER_STARTS) and last.fullmatch(text.rsplit("\n", 1)[-1]):
             return True
     return False
 
