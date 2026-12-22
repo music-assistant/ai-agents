@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "01cd559f0f0c4b07dc473ff2b641c5ffe972dba5",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 756,
+   "explanation": "Restoring the previous word document after a successful refresh can pair stale word lyrics with newly corrected plain or line-synced lyrics, including when a local file replaces online lyrics. Keep the previous document only when the refresh found no lyrics at all."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 127,
+   "explanation": "Dropping every line without word tags loses lyrics from mixed enhanced LRC files when clients display the word document. Preserve line-only entries with their timestamps and return None only when the entire document lacks word timings."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 183,
+   "explanation": "For `[00:01.00]Hello <00:02.00>world`, this assigns both words to 2 seconds instead of starting `Hello` at the line timestamp. Preserve the prefix as a separate slice starting at the line timestamp."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/__init__.py",
+   "line": 127,
+   "explanation": "Parsing a complete word-level YAML document with PyYAML's pure-Python SafeLoader runs synchronously on the audio event loop. Offload `parse_lyricsfile` with `asyncio.to_thread` so large lyrics documents cannot stall playback."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 60,
+   "explanation": "A malformed non-iterable `words` value raises TypeError and discards even valid synchronized lyrics from the same response. Validate that `words` is a list before iterating, as already done for `lines`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 71,
+   "explanation": "A document containing only line text is accepted as word-level lyrics, causing subsequent LRCLIB lookups to be skipped despite having no word timings. Require at least one usable timed word while retaining line-only entries in otherwise valid documents."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 164,
+   "explanation": "The new private helpers precede the public `convert_to_lrc_lyrics` function. Keep public functions together above private helpers as required by the repository's file structure convention."
+  }
+ ],
+ "request_id": "server-9263-issue-7951877639",
+ "seconds": 29.55925202799999,
+ "credits": 42.60636
+}
