@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0e3088e383a5e1b60bcf5bf14ea93376be584b2c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1,
+   "explanation": "This PR moves about 1,500 lines from `__init__.py` into new modules (`provider.py`, `evaluator.py`, `source_evaluator.py`) and moves or merges a large part of `test_smart_playlist.py` into new test files, all alongside the new selected-sources feature. That mix makes the behaviour change hard to review. The pure restructure should land in its own PR first.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated refactors into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/source_evaluator.py",
+   "line": 123,
+   "explanation": "Each selected source is resolved with its own request: a provider track source makes one `get_item_by_uri` call per track (cached for only 3h and per user), and each album makes its own album-tracks call. `validate_rules` puts no cap on `source_uris`, so the number of music-service requests per evaluation grows with the selection and is repeated for every user. Cap the number of sources, or batch the lookups and prefer library items.",
+   "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 770,
+   "explanation": "Dynamic playlists with selected sources skip `_cached_dynamic_sample`. Every `get_playlist_tracks` call (browse, recommendations, queue refill) therefore runs the full evaluation again: recursive folder browsing, album and playlist track listings, and the source lookups. The cached sample keeps this snappy for other dynamic playlists; route the source path through the same cache.",
+   "principle": "Route lookups through MA's cache (`mass.cache` / `@use_cache`) instead of re-fetching on every call.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072695809"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 1026,
+   "explanation": "`_for_current_user` runs a separate library lookup (`get_item_by_uri` or `_source_library_playlist`) for every source URI. It is called for every playlist in `list_smart_playlists` and on every sample or album-feed request, so listings issue a query per source per playlist. Batch the library-visibility check.",
+   "principle": "Use indexed joins and lookups; avoid issuing a query per item in a loop.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/folder_sources.py",
+   "line": 24,
+   "explanation": "`ordered_folder_groups` is synchronous. It loops over every track found in the selected folders, scans the folder paths for each one, then groups and sorts them, all without suspending. A folder source can be a whole filesystem library, so this can hold the event loop long enough to make playback stutter. Make it cooperative with `await asyncio.sleep(0)` per item, or run it in a thread.",
+   "principle": "A loop over a listing that can grow large must suspend in every round; heavy CPU work runs in a thread.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/provider.py",
+   "line": 341,
+   "explanation": "Nothing in the merged code calls `has_dynamic_playlist_album_feed` or `get_dynamic_playlist_album`; the core album feed lives in the unmerged server#9125. Meanwhile `_build_playlist` and `_reconcile_library` already mark album-only ordered playlists as dynamic. Merged on its own, this PR ships the complete-album behaviour half-wired, so it should wait until the core hook lands.",
+   "principle": "Fix problems at the correct owning location; don't ship provider logic that depends on core behaviour that isn't there yet.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  }
+ ],
+ "request_id": "server-8261-push-0e3088e383a5",
+ "seconds": 462.066839695,
+ "credits": 194.65276
+}
