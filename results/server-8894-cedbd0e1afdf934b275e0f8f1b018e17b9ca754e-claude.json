@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cedbd0e1afdf934b275e0f8f1b018e17b9ca754e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/podcastfeed/helpers.py",
+   "line": 89,
+   "explanation": "The question of which hosts may receive the login is still open. The author proposed never sending it over plain http, but the code still sends the Basic login to any http host in the episode redirect chain that asks for it. The feed fetch in podcast_parsers.py line 845 does the same, so anyone on the network can read or request the password.",
+   "fix": "Only set login_sent when the current URL uses https (and do the same before the retry in _read_feed_with_login), or settle the trust rule with the maintainer before merging."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "authorization defaults to None, and that path still does the old plain session.get with raise_for_status. So the overcast, gpodder and itunes_podcasts callers, which never pass it, keep their old behaviour.",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 124
+  }
+ ],
+ "unread": [],
+ "summary": "The feed login is well built and well tested, and the earlier points stay fixed. One point is left before merge: the login is still sent over plain http, which is the open question in the maintainer discussion about which hosts may receive it.",
+ "request_id": "server-8894-issue-7944464744",
+ "seconds": 153.02947219000004,
+ "credits": 81.6308
+}
