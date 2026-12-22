@@ -1,0 +1,111 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "39a6f06329dfa13755701962d7387ecec441d0b9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "setShowImage/removeShowImage have no tests in useShows.test.ts (which only covers startShow, refreshDjStatus, stopShow), and nothing tests ShowPictureField's upload, size guard, inline error or remove flow; the recorded standard requires Vitest tests for new composables.",
+    "file": "src/composables/ai-radio/useShows.ts",
+    "line": 163
+   },
+   {
+    "ids": [
+     "A2",
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "CLAUDE.md requires reusing the typed factories in tests/fixtures/; tests/fixtures/playlist.ts accepts metadata overrides, yet the new test hand-rolls a partial object cast through unknown.",
+    "file": "tests/components/ai-radio/ShowArtwork.test.ts",
+    "line": 72
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "saveShow and deleteShow already await loadShows the same way; a list refresh failing right after a successful command is unlikely in normal use.",
+    "file": "src/composables/ai-radio/useShows.ts",
+    "line": 174
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This follows the existing genre-image pattern (setGenreImage suppresses the global error and the dialog shows it inline); leaving the editor in the middle of a short upload is an unrealistic edge case.",
+    "file": "src/components/ai-radio/ShowPictureField.vue",
+    "line": 104
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "onDuplicate deep-clones the full station, image included, and saves it; whether the server keeps that field depends on the backend PR.",
+    "file": "src/components/ai-radio/ShowCard.vue",
+    "line": 206
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "compileShow builds the station without image; the interface comment says the image is managed only by its own commands, but whether save keeps it depends on the backend.",
+    "file": "src/components/ai-radio/CustomizeShow.vue",
+    "line": 325
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @OzGav! The picture handling and fallback to the playlist cover or icon look sound. We have two changes to the tests before this is ready.\n\n**Requested changes**\n\n1. [PROBLEM] Uploading and removing a show picture have no test coverage (see the comment on `useShows.ts`).\n2. [PROBLEM] The artwork test bypasses type checking instead of using the shared playlist fixture (see the comment on `ShowArtwork.test.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/composables/ai-radio/useShows.ts",
+    "line": 163,
+    "body": "[PROBLEM] There are no tests for what happens when someone uploads or removes a show picture. Add tests in `tests/composables/ai-radio/useShows.test.ts` to check that both commands send the right data to the server. Following `GenreImageDialog.test.ts`, add a `ShowPictureField` test that checks oversized files are rejected, server errors appear in the field, and the editor updates the picture after a successful upload or removal.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/components/ai-radio/ShowArtwork.test.ts",
+    "line": 72,
+    "body": "[PROBLEM] Casting an incomplete playlist through `unknown` means the test can pass even if its playlist data no longer matches what Music Assistant expects when showing the playlist cover. Use `playlist()` from `tests/fixtures/playlist.ts` and override the metadata to supply the cover.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The show-picture feature looks correct, but the new composable functions and the upload flow have no tests, and the new test skips the typed playlist fixture."
+ },
+ "request_id": "frontend-3726-push-39a6f06329df",
+ "seconds": 62.31213410000001,
+ "credits": 37.99854
+}
