@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "96d94f7c0ce1fc306b19e10a26735b82a81a066a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".github/release-drafter.yml",
+   "line": 1,
+   "explanation": "The new template uses `$CHANGE_AUTHOR`, but the only variable names in the repo or the PR thread are `$CHANGE_TITLE`, `$CHANGE_REFERENCE` and `$CHANGE_AUTHORS`. The repo can't confirm `$CHANGE_AUTHOR`. If v8 doesn't support it, v8 rejects the config, and every non-.post release fails at the Release Drafter step.",
+   "fix": "Check the variable list in the v8 docs and use the author variable they name, such as `$CHANGE_AUTHORS`, without the extra `@` if it already adds one. Update the matching `.replace` in stable_release_notes.py."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The `change-template` config is read in only two places: the Release Drafter step and `_change()` in stable_release_notes.py. The PR changes `_change()` to substitute the new placeholders, so `.post` release notes stay in step with the config.",
+   "file": ".github/scripts/stable_release_notes.py",
+   "line": 108
+  },
+  {
+   "fact": "`category-template` isn't set in release-drafter.yml, so the `$TITLE` fallback used for category headings in the script isn't affected by the v8 change-template rename.",
+   "file": ".github/scripts/stable_release_notes.py",
+   "line": 100
+  }
+ ],
+ "unread": [],
+ "summary": "This bumps Release Drafter to v8 and moves the change template and the stable-notes script to the `$CHANGE_*` placeholders. The only open point, which reading the repo can't settle, is whether v8 supports `$CHANGE_AUTHOR`.",
+ "request_id": "frontend-3730-push-96d94f7c0ce1",
+ "seconds": 29.299960784999996,
+ "credits": 21.31486
+}
