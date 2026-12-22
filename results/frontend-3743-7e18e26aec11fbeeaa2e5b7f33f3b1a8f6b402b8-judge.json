@@ -12,7 +12,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "All eight before/after PNGs are added at the repository root and nothing in the app or its tests refers to them. The project asks for screenshots in the PR, not in the source tree, so merging would add unused binaries to the repository and its history.",
+    "reason": "All eight screenshots are still in the repository root and nothing in the code refers to them. This was already requested on this same head commit and is still open, so that decision stands.",
     "file": "media-images-after-dark.png",
     "line": null
    },
@@ -20,9 +20,9 @@
     "ids": [
      "B2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Not a regression: the PR's own before and after desktop screenshots show the source text cut off at the same place without an ellipsis. The new classes keep the look the backlog item asks to preserve.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The old ma-line-clamp-1 class set text-overflow: ellipsis. The new classes only hide the overflow, so a long provider name is cut off without an ellipsis. This is cosmetic.",
     "file": "src/components/MediaItemImages.vue",
     "line": 47
    },
@@ -33,7 +33,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment still mentions image tiles, but the rule below it now only targets .v-list, and a second .v-list rule follows it. This has no effect on behaviour.",
+    "reason": "The comment still mentions image tiles, but the rule below it now only targets .v-list, and a second .v-list rule follows directly.",
     "file": "src/components/details/DetailAdminCard.vue",
     "line": 33
    },
@@ -43,106 +43,100 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The hold directive only has a mounted hook and keeps its first callback, while tiles are keyed by path and the parent replaces the item after a save. A later long-press can therefore pass an old image object that the identity filter doesn't remove. The old markup had the same behaviour, and the effect on the server can't be confirmed here.",
+    "reason": "The hold directive captures its callback on mount, tiles are keyed by path, and a save replaces the item with the server's response. A later long-press can therefore pass a stale image object that the identity filter doesn't remove. The old markup had the same behaviour, so this PR doesn't introduce it.",
     "file": "src/components/MediaItemImages.vue",
-    "line": 19
+    "line": 152
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#246: Migrate MediaItemImages.vue, using a CSS grid instead of v-row/v-col and dropping v-hover.",
+    "requirement": "backlog#246: Move MediaItemImages.vue and the DetailAdminCard.vue CSS that targets its Vuetify classes, using a CSS grid instead of v-row/v-col and dropping v-hover.",
     "status": "met",
-    "evidence": "src/components/MediaItemImages.vue:10 uses a CSS grid with plain buttons and Tailwind hover styles; no v-row, v-col or v-hover remains."
+    "evidence": "src/components/MediaItemImages.vue:13 uses a CSS grid and v-hover is gone. The v-row, v-col and panel-item rules are removed from src/components/details/DetailAdminCard.vue."
    },
    {
-    "requirement": "backlog#246: Migrate the CSS in DetailAdminCard.vue that targets Vuetify classes.",
+    "requirement": "backlog#246: Keep the components looking and behaving the same.",
     "status": "met",
-    "evidence": "src/components/details/DetailAdminCard.vue:28: the row, column, card and image rules for these tiles are gone. The toolbar title rule is still needed by the shared Toolbar; the remaining .v-list and .v-divider selectors are harmless leftovers."
-   },
-   {
-    "requirement": "backlog#246: Keep the media images looking and behaving the same.",
-    "status": "met",
-    "evidence": "tests/components/MediaItemImages.test.ts:70 covers grouping, primary selection and touch hold. The desktop dark before/after screenshots show the same layout."
+    "evidence": "tests/components/MediaItemImages.test.ts:70 covers grouping, the primary marker, the context menu and touch hold. The 176px tiles are kept at src/components/MediaItemImages.vue:13. The only difference found is a minor one: a missing ellipsis on long provider names."
    },
    {
     "requirement": "backlog#246: No <v-*> remains in the migrated file.",
     "status": "met",
-    "evidence": "src/components/MediaItemImages.vue:1: the template has no Vuetify components."
+    "evidence": "src/components/MediaItemImages.vue:1-66 has no Vuetify components."
    },
    {
     "requirement": "backlog#246: InfoHeader isn't ported.",
     "status": "met",
-    "evidence": "pr.diff: InfoHeader is not changed."
+    "evidence": "pr.diff doesn't touch InfoHeader."
    },
    {
     "requirement": "backlog#246: Migrate MediaItemThumb.vue, keeping lazy loading, placeholders, square sizing and fallbacks.",
     "status": "not-applicable",
-    "evidence": "This PR covers only MediaItemImages and its card CSS."
+    "evidence": "The PR covers only MediaItemImages."
    },
    {
     "requirement": "backlog#246: Migrate Chapters.vue to ui/item rows.",
     "status": "not-applicable",
-    "evidence": "This PR covers only MediaItemImages and its card CSS."
+    "evidence": "The PR covers only MediaItemImages."
    },
    {
     "requirement": "backlog#246: Migrate PanelviewItem.vue.",
     "status": "not-applicable",
-    "evidence": "This PR covers only MediaItemImages and its card CSS."
+    "evidence": "The PR covers only MediaItemImages."
    },
    {
     "requirement": "backlog#246: Migrate ListviewItem.vue.",
     "status": "not-applicable",
-    "evidence": "This PR covers only MediaItemImages and its card CSS."
+    "evidence": "The PR covers only MediaItemImages."
    },
    {
-    "requirement": "backlog#246: Migrate the ItemsListing.vue grid and dividers.",
+    "requirement": "backlog#246: Migrate the ItemsListing.vue grid and dividers, infinite scroll and virtual scroll.",
     "status": "not-applicable",
-    "evidence": "This PR covers only MediaItemImages and its card CSS."
-   },
-   {
-    "requirement": "backlog#246: Replace v-infinite-scroll in ItemsListing.vue.",
-    "status": "not-applicable",
-    "evidence": "This PR covers only MediaItemImages and its card CSS."
-   },
-   {
-    "requirement": "backlog#246: Replace v-virtual-scroll in ItemsListing.vue.",
-    "status": "not-applicable",
-    "evidence": "This PR covers only MediaItemImages and its card CSS."
+    "evidence": "The PR covers only MediaItemImages."
    },
    {
     "requirement": "backlog#246: Paging, retry and end states, selection, scroll restoration and long-list performance still work.",
     "status": "not-applicable",
-    "evidence": "These concern the listing components, which this PR doesn't change."
+    "evidence": "These belong to the listing components, which this PR doesn't change."
    },
    {
-    "requirement": "backlog#123: Add the onboarding route and send the App.vue trigger to it.",
+    "requirement": "backlog#123: Add an admin-only onboarding route at /onboarding and point the App.vue trigger to it.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template; this PR is for backlog#246."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment."
    },
    {
-    "requirement": "backlog#123: Render the current onboarding step inline with navigation, progress and step deep links.",
+    "requirement": "backlog#123: Render the current step inline with back, next, skip and progress, without KeepAlive, and with ?step= deep links.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template; this PR is for backlog#246."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment."
    },
    {
-    "requirement": "backlog#123: A step that adds a provider opens the existing AddProviderDialog, with at most one dialog open.",
+    "requirement": "backlog#123: Provider steps open AddProviderDialog, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template; this PR is for backlog#246."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment."
    },
    {
     "requirement": "backlog#123: Build the onboarding page with shadcn/Tailwind only and no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template; this PR is for backlog#246."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment."
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Remove the eight before/after screenshots from the repository root and attach them to the PR description.",
+    "raised_by": [
+     "pullreview-6468854680"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! This meets the requirements for the image grid in backlog#246 and preserves the existing behaviour. There's just one cleanup left.\n\n**Requested changes**\n\n1. [PROBLEM] Neither the app nor its tests use the eight screenshots committed to the repository root. Please remove all `media-images-before-*.png` and `media-images-after-*.png` files from the branch and attach them directly to the PR description instead.\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @dmoo500! The image grid meets its part of backlog#246 and keeps the existing behaviour. The cleanup from our previous review is still open, with no new changes requested.\n\n**Requested changes**\n\n1. [PROBLEM] The eight screenshots in the repository root are only used in the PR description. Please remove `media-images-before-*.png` and `media-images-after-*.png` from the branch and upload them directly to the PR description instead.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -152,13 +146,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the MediaItemImages.vue part of backlog#246 and the related CSS in DetailAdminCard.vue; the other components in that item are not included.",
+    "covers": "Covers the MediaItemImages.vue part of backlog#246, including the related CSS in DetailAdminCard.vue. The other components in that item are not part of this PR.",
     "draft": null
    }
   },
-  "summary": "The migration meets its part of the backlog item. One problem remains: eight review screenshots are committed to the repository root and should be removed."
+  "summary": "The migration meets its part of backlog#246. One earlier request is still open: removing the eight screenshots from the repository root."
  },
- "request_id": "frontend-3743-push-7e18e26aec11",
- "seconds": 67.2516464,
- "credits": 78.47672
+ "request_id": "frontend-3743-refresh-7e18e26aec11-2612222134",
+ "seconds": 71.535995327,
+ "credits": 42.21756
 }
