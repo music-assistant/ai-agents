@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "19c5bdb41476fa0e3c21fb366697ce489770905a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/constants.py",
+   "line": 749,
+   "explanation": "The new comment says community providers use these ICY entries, yet the PR deletes `CONF_ENTRY_ICY_METADATA_HIDDEN_DISABLED`, `CONF_ENTRY_ICY_METADATA_DEFAULT_FULL` and `PlayerProtocol.shows_stream_titles` outright. A community provider that imports either constant would fail to load, and one that overrides `shows_stream_titles` would silently stop sending titles. Community providers are not in `repo/`, so this can't be confirmed by reading.",
+   "fix": "Keep the two constants as deprecated aliases for a release, or name the removal in the PR description so community authors can switch to `default_icy_metadata`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No code left in repo/ uses `CONF_ENTRY_ICY_METADATA_HIDDEN_DISABLED`, `CONF_ENTRY_ICY_METADATA_DEFAULT_FULL`, `shows_stream_titles`, `_icy_title_framing` or `_icy_metadata_block`. The in-tree users (Bluesound, MusicCast, Samsung WAM, Home Assistant players, Raumfeld, Sonos and the stream routes) were all moved over in this PR.",
+   "file": "music_assistant/constants.py",
+   "line": 750
+  },
+  {
+   "fact": "Every remaining call to `_icy_framing` passes the new `player` argument and a callback that returns a (title, image URL) pair: the radio route, the flow stream and the live-source stream.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2036
+  },
+  {
+   "fact": "`icy_metadata` falls back to the protocol's `default_icy_metadata` when no value is stored. That makes the removed Raumfeld `_ensure_icy_default` write unnecessary, and it fixes the old stream-side read that always fell back to \"disabled\".",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 427
+  },
+  {
+   "fact": "The `StreamPositionCounter` is started again on every new load of a stream without an end, in both Sonos providers. Positions from an earlier load or from another app's stream are not counted on.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3094
+  },
+  {
+   "fact": "Sonos S1 only adjusts the reported position while the URL the speaker reports matches the radio stream MA started. Other apps' stations keep their own position.",
+   "file": "music_assistant/providers/sonos_s1/player.py",
+   "line": 965
+  }
+ ],
+ "unread": [],
+ "summary": "The single ICY setting now covers flow, radio and live streams. The per-player defaults and the Sonos position correction match the description. One minor point: constants removed from shared code may still be used by community providers.",
+ "request_id": "server-9271-issue-7960041381",
+ "seconds": 399.820236928,
+ "credits": 200.06112
+}
