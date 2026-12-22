@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Any playback_changed sets the flag, and only the next position_sync clears it. If a playback_changed delta comes without its own position_sync, the flag stays set, and a later Mix correction would be treated as a seek again. This is an edge case. The main path, where Soloist announces seeks before the position_sync, is handled and tested.",
+    "reason": "Every playback_changed sets the flag, and only a position_sync clears it. If a delta comes without a position_sync, the next bare correction counts as announced. The result is only the old seek check, the gap this PR removes, and it needs an unusual event order to happen.",
     "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
     "line": 1097
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This test module already defines its private helper functions next to the tests that use them (for example _session_state at line 1418 and _prefs_backend at line 2038). The rule about ordering public and private members applies to class methods, so the new helper follows the file's existing layout.",
+    "reason": "The test file already keeps its module-level helpers next to the tests that use them (_session_state at 1418, _prefs_backend at 2038). The private-at-the-bottom rule is about class methods, so a helper among the test functions breaks no standard.",
     "file": "tests/providers/spotify_connect/test_soloist_backend.py",
     "line": 658
    }
@@ -33,12 +33,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This looks good. The fix is focused, the tests cover the difference between a position correction and a real seek, and go-librespot is unaffected.\n\nA maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! This looks good. The fix is focused, and the tests cover both how Soloist identifies position corrections and how Spotify Connect handles them without interrupting playback. The go-librespot backend stays unchanged.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay speaker playing a Spotify Connect stream",
+   "device": "AirPlay speaker",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -47,9 +47,9 @@
     "draft": null
    }
   },
-  "summary": "Narrow bugfix that stops Soloist's Mix-transition position corrections from triggering a seek re-sync. No changes requested. It still needs a test on a real speaker, which nothing on the PR confirms yet."
+  "summary": "A focused bug fix with good tests. The only finding left is a minor edge case in clearing the announced flag, so no changes are requested."
  },
  "request_id": "server-9251-issue-7940444016",
- "seconds": 28.804186615999924,
- "credits": 22.06306
+ "seconds": 36.77995392800001,
+ "credits": 24.28134
 }
