@@ -102,17 +102,17 @@ def test_a_save_keeps_what_another_writer_added_meanwhile(gh):
     assert [e.get("action") or e["request_id"] for e in gh.responses["server-1"]] == ["review", "recheck", "r1"]
 
 
-def test_five_conflicts_in_a_row_raise(gh):
-    gh.conflicts = 5
+def test_conflicts_on_every_try_raise(gh):
+    gh.conflicts = rs.TRIES
     with pytest.raises(RuntimeError):
         save(gh, {"request_id": "r1"})
-    assert gh.response_puts == 5
+    assert gh.response_puts == rs.TRIES
 
 
-def test_the_fifth_try_can_still_win(gh):
-    gh.conflicts = 4
+def test_the_last_try_can_still_win(gh):
+    gh.conflicts = rs.TRIES - 1
     save(gh, {"request_id": "r1"})
-    assert gh.response_puts == 5 and gh.responses["server-1"] == [{"request_id": "r1"}]
+    assert gh.response_puts == rs.TRIES and gh.responses["server-1"] == [{"request_id": "r1"}]
 
 
 def test_another_error_of_the_put_is_not_retried(gh):
@@ -350,3 +350,12 @@ def test_only_a_line_that_begins_so_is_a_waiver(line):
 @pytest.mark.parametrize("lines", [None, "Waived by @alice (issue-6): x", {}, 5])
 def test_an_entry_without_lines_records_no_waiver(lines):
     assert rs.waivers({"outcome": "done", "still_open": lines}) == [] == rs.waivers({})
+
+
+def test_conflicts_leave_a_posting_step_time_for_two_saves(gh, monkeypatch):
+    waits = []
+    monkeypatch.setattr(rs.time, "sleep", waits.append)
+    monkeypatch.setattr(rs.random, "uniform", lambda low, high: high)
+    gh.conflicts = rs.TRIES - 1
+    save(gh, {"request_id": "r1"})
+    assert len(waits) == rs.TRIES - 1 and 2 * sum(waits) < 150  # the step has 3 minutes

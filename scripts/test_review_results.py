@@ -11,6 +11,7 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import responses  # noqa: E402
 import review_judge  # noqa: E402
 import review_results  # noqa: E402
 from review_results import read, reusable, result_path, save, to_saved  # noqa: E402
@@ -56,7 +57,7 @@ def branch(monkeypatch):
         fake = Branch(**more)
         monkeypatch.setattr(review_results, "api", fake.api)
         return fake
-    monkeypatch.setattr(review_results.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(responses.time, "sleep", lambda seconds: None)
     return make
 
 
@@ -123,6 +124,13 @@ def test_save_replaces_a_file_and_retries_a_conflict(branch):
     fake = branch(there={f"results/server-1-{H}.json": {"old": 1}}, conflicts=2)
     assert save(TRIAGE, f"results/server-1-{H}.json", {"new": 1}, "t") is True
     assert fake.files[f"results/server-1-{H}.json"][1] == {"new": 1} and fake.puts == 3
+
+
+def test_save_gives_up_when_every_try_conflicts(branch):
+    fake = branch(conflicts=99)
+    with pytest.raises(RuntimeError):
+        save(TRIAGE, f"results/server-1-{H}.json", {"new": 1}, "t")
+    assert fake.puts == responses.TRIES
 
 
 def test_a_posted_file_is_never_overwritten(branch):

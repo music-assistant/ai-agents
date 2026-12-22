@@ -14,6 +14,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import propose_memory  # noqa: E402
+import responses  # noqa: E402
 import review_answer  # noqa: E402
 import review_judge  # noqa: E402
 import review_save  # noqa: E402
@@ -394,9 +395,9 @@ def test_main_fails_on_anything_else(env, monkeypatch, capsys, code):
     assert capsys.readouterr().out == f"saving failed: RuntimeError {code}\n"
 
 
-def test_main_gives_up_after_five_conflicts(env, monkeypatch):
-    branch = Branch(conflicts=9)
-    assert run(monkeypatch, branch) == 1 and len(branch.calls) == 10
+def test_main_gives_up_when_every_try_conflicts(env, monkeypatch):
+    branch = Branch(conflicts=99)
+    assert run(monkeypatch, branch) == 1 and len(branch.calls) == 2 * responses.TRIES
 
 
 @pytest.mark.parametrize("name, value", [("REQUEST_ID", "server-1234-issue-98"), ("REPO", "frontend"), ("PR", "1235"), ("ATTEMPT", "0"),

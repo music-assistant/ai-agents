@@ -6,13 +6,19 @@ GitHub API function (poll_replies.api, or the fake in tests) so this module impo
 """
 import base64
 import json
+import random
 import re
 import time
 
 BRANCH = "responses"
 KEEP = 50  # entries kept per PR; record-response.yml keeps the same number
 MAX_CHARS = 80000  # the file as written; the oldest entries go first, never the one being saved
-TRIES = 5
+TRIES = 10
+
+
+def wait():
+    """Wait after a save that conflicted, before the next try. Any two saves made on a branch at the same moment conflict, whatever their files."""
+    time.sleep(random.uniform(2, 8))
 
 
 def upsert(log, entry):
@@ -73,7 +79,7 @@ def read(api, triage_repo, repo, pr, token, folder="responses"):
 
 
 def save(api, triage_repo, repo, pr, entry, token, folder="responses"):
-    """Upsert and return the saved entry for this request ID. Retry a conflict up to five tries in all; anything else raises."""
+    """Upsert and return the saved entry for this request ID. Retry a conflict, up to TRIES tries in all; anything else raises."""
     path = f"repos/{triage_repo}/contents/{folder}/{repo}-{pr}.json"
     for attempt in range(1, TRIES + 1):
         log, sha = _load(api, triage_repo, repo, pr, token, folder)
@@ -91,4 +97,4 @@ def save(api, triage_repo, repo, pr, entry, token, folder="responses"):
             # 409: the file changed under us. 422 without a sha: it was made after we read "not there".
             if not (code == 409 or (code == 422 and not sha)) or attempt == TRIES:
                 raise
-            time.sleep(attempt * 2)
+            wait()
