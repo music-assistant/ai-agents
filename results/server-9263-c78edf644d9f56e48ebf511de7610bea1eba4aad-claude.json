@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c78edf644d9f56e48ebf511de7610bea1eba4aad",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1488,
+   "explanation": "This adds `PlayerFeature.ACCURATE_TIME` to every Sendspin player, including legacy clients that aren't fully compliant. The description doesn't mention it, and it isn't part of parsing or storing word-level lyrics, so the reason and the risk aren't recorded.",
+   "fix": "Explain in the description why every Sendspin player can claim accurate timing, or move this change to its own PR."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring still says a line with several timestamps keeps only the first one. The parser now creates one line per timestamp and shifts the word timings to match.",
+   "fix": "Say that each timestamp gets its own line, with the word timings shifted by the difference from the first timestamp."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`normalize_lrc_lyrics` now applies `[offset:]`. FeiNiu passes it LRC text that `_shift_timestamps` has already shifted, and that function drops the offset lines, so the offset isn't applied twice.",
+   "file": "music_assistant/providers/feiniu_music/lyrics.py",
+   "line": 83
+  },
+  {
+   "fact": "Re-normalizing stored LRC is idempotent: normalization removes the offset tag, so rows normalized earlier and the migration pass aren't shifted again.",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 957
+  },
+  {
+   "fact": "`get_track_lyrics` now returns three values. The AI radio caller unpacks all three.",
+   "file": "music_assistant/providers/ai_radio/rendering.py",
+   "line": 806
+  },
+  {
+   "fact": "Music Quiz only prefetches lyrics and ignores the return value, so the new three-value result doesn't affect it.",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 1574
+  },
+  {
+   "fact": "`TrackLyrics` is a tuple, so `get_serializable_value` still sends the API result as a list, and `MediaItemLyrics` serializes through `to_dict`.",
+   "file": "music_assistant/helpers/json.py",
+   "line": 33
+  },
+  {
+   "fact": "`API_SCHEMA_VERSION` is now 136, one above base. That covers the new `word_lyrics` field the server now sends to clients.",
+   "file": "music_assistant/constants.py",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier points are addressed: the LRC offset now moves lyrics in the right direction, repeated lines get their own word timings, LRCLIB parsing runs in a thread, and the schema bump and PyYAML requirement are in place. What's left is minor: an unexplained Sendspin accurate-time change and a docstring that no longer matches the parser.",
+ "request_id": "server-9263-push-c78edf644d9f",
+ "seconds": 540.4646198940001,
+ "credits": 204.22572
+}
