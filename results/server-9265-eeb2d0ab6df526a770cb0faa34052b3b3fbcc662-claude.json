@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "eeb2d0ab6df526a770cb0faa34052b3b3fbcc662",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "match_provider still runs the same per-artist searches first, in the same order. It only adds one more search when the track has a version and nothing matched yet, and it still stops at the first match. Callers get the same return type and only gain matches.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1296
+  },
+  {
+   "fact": "The playback source search calls match_provider inside its own timeout and catches any error from it. The extra search can only add time within that budget, so it cannot break playback.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 350
+  },
+  {
+   "fact": "The base track must still pass compare_track (strict, with its albums) for anything the extra search finds to be linked, so a looser search string cannot link the wrong track.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1316
+  },
+  {
+   "fact": "The parser calls parse_title_and_version with the payload's own version, which keeps that version first and skips duplicates. A version already sent by iHeartRadio is not lost or repeated.",
+   "file": "music_assistant/helpers/util.py",
+   "line": 776
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. Splitting the version out of iHeartRadio titles uses the shared helper. The extra search with the version runs once per track, only when the track has a version and nothing was found, and both paths have tests. No schema numbers change.",
+ "request_id": "server-9265-issue-7955855868",
+ "seconds": 46.752967342000005,
+ "credits": 31.24184
+}
