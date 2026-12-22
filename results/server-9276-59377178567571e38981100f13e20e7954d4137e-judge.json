@@ -8,9 +8,9 @@
     "ids": [
      "C1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Under the one-api-schema-bump-per-release rule, the current release is still on 133 and dev was already raised to 135 since then. That bump already covers the new user argument, so a second bump isn't needed.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Per the one-api-schema-bump-per-release rule a nightly counts as a release; the maintainer states the nightly 2.12.0.dev2026122203 already shipped 135, so a client seeing 135 cannot tell the favorite commands accept `user`, and 136 is needed.",
     "file": "music_assistant/constants.py",
     "line": 74
    },
@@ -20,59 +20,63 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new test only checks the decorator flag. Impersonation is tested for reads (test_favorites_follow_the_impersonated_user) but not for writing a favorite.",
+    "reason": "The new test only checks the decorator flag; no test sets a favorite while impersonating and checks the row lands on the impersonated user (the existing impersonation test covers listing only).",
     "file": "tests/controllers/music/test_favorites.py",
     "line": 415
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#8: Home Assistant can mark an item as favorite or unfavourite (server side: the favorite commands accept a user to act as)",
+    "requirement": "backlog#8: Home Assistant can mark an item as favorite/unfavourite for its users (server side: favorite commands accept a user).",
     "status": "met",
-    "evidence": "music_assistant/controllers/music/controller.py:1795"
+    "evidence": "music_assistant/controllers/music/controller.py:1795, 1882, 1892"
    },
    {
-    "requirement": "backlog#8: the Home Assistant action itself",
+    "requirement": "backlog#8: the Home Assistant action itself.",
     "status": "not-applicable",
-    "evidence": "This belongs in the Home Assistant integration, not in this server PR."
+    "evidence": "Lives in the Home Assistant integration, outside this server PR."
    },
    {
-    "requirement": "backlog#123: route onboarding at /onboarding",
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, requiresAdmin, trigger in App.vue routes there.",
     "status": "not-applicable",
-    "evidence": "Frontend backlog item. The PR doesn't link it or touch the frontend."
+    "evidence": "Frontend item, not linked by or in scope of this server PR."
    },
    {
-    "requirement": "backlog#123: wizard page renders steps inline with back, next, skip and progress",
+    "requirement": "backlog#123: page renders steps inline with back/next/skip/progress, no KeepAlive, `?step=` deep-link.",
     "status": "not-applicable",
-    "evidence": "Frontend backlog item, outside this PR."
+    "evidence": "Frontend item, not in scope of this PR."
    },
    {
-    "requirement": "backlog#123: provider steps open AddProviderDialog, at most one dialog",
+    "requirement": "backlog#123: provider step opens AddProviderDialog handing over to SetupFlowDialog; at most one dialog open.",
     "status": "not-applicable",
-    "evidence": "Frontend backlog item, outside this PR."
+    "evidence": "Frontend item, not in scope of this PR."
    },
    {
-    "requirement": "backlog#123: shadcn/Tailwind only, no new Vuetify",
+    "requirement": "backlog#123: shadcn/Tailwind only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend backlog item, outside this PR."
+    "evidence": "Frontend item, not in scope of this PR."
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Keep API_SCHEMA_VERSION at 135 instead of raising it to 136.",
+    "raised_by": [
+     "review-5023603487"
+    ],
+    "settled_by": [
+     "review-5023659766"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @fmunkes! The change to the favorite commands looks sound and covers the server side of backlog #8. There's just one versioning change to make.\n\n**Requested changes**\n\n1. [PROBLEM] This raises the API schema version a second time for the same release (see the comment on `constants.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/constants.py",
-    "line": 74,
-    "body": "[PROBLEM] The last release used version 133, and `dev` is already at 135. We [raise the schema version once per release](https://github.com/music-assistant/server/pull/7930#issuecomment-6993863191), so 135 already covers the new user argument, including in nightly builds. Please keep it at 135.",
-    "suggestion": "API_SCHEMA_VERSION: Final[int] = 135"
-   }
-  ],
+  "review": "Thanks @fmunkes! This looks good. Music Assistant still checks the permissions of the user Home Assistant acts on behalf of, and existing clients are unaffected. You're right that the nightly already shipped schema version 135, so 136 is correct.\n\nA maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -81,13 +85,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Server side of backlog#8: the favorite set/add/remove commands accept a user, so a Home Assistant favorite action can act as one of its users.",
+    "covers": "Server side of backlog#8: the favorite commands accept a `user` argument so Home Assistant can set favorites as one of its users.",
     "draft": null
    }
   },
-  "summary": "One problem remains: the API_SCHEMA_VERSION bump isn't needed because dev is already past the last release. The impersonation change itself is sound and meets the server side of backlog#8."
+  "summary": "Small, sound change enabling impersonation on the favorite commands; the earlier schema-bump point was waived by the maintainer since the nightly already shipped 135."
  },
- "request_id": "server-9276-issue-7966646724",
- "seconds": 77.77750768300001,
- "credits": 53.10282
+ "request_id": "server-9276-push-593771785675",
+ "seconds": 54.93965318899998,
+ "credits": 40.752
 }
