@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3147b66bdbd49cfe2289557a399b67443e85561b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only touches the Local files provider's own _add_track_to_library and a new test file. It imports the existing compare_track helper and leaves it unchanged, so no shared code changes behavior.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3071
+  },
+  {
+   "fact": "An overwrite replaces every mapping of the updating provider instance, which is why this source's other files were dropped. The carried mappings bring that set back up to the full one.",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 355
+  },
+  {
+   "fact": "Deletions run after the changed files are processed. A deleted copy carried along in the same sync still has its mapping removed afterwards.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 941
+  },
+  {
+   "fact": "_drop_stale_album_links already returns early when the prior track had more than one file of this source, so carrying the other files along doesn't change how album links are dropped.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3090
+  }
+ ],
+ "unread": [],
+ "summary": "A small, targeted fix: the other files of a changed track are carried through the overwrite only while the file still matches that track, and tests cover both cases. I found no issues, and no schema bump is needed for this provider-only change.",
+ "request_id": "server-9252-issue-7940487777",
+ "seconds": 73.765885476,
+ "credits": 32.36696
+}
