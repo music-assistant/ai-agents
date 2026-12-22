@@ -1,0 +1,160 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5122523e31c3601a0a84c9bf90d05baa4fdee7e9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR made 'DSP active' include room correction and switched the group-change checks in config_changes.py to `player_dsp_active`. The handover check still reads only `get_player_dsp_config(new_leader_id).enabled`. If the new leader ends up alone with room correction on and its DSP off, it keeps the old leader's stream, which has no correction. Nothing restarts that stream, so the correction stays silent until playback restarts.",
+    "file": "music_assistant/controllers/players/group_commands.py",
+    "line": 542
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The broad catch is deliberate and commented. One unreadable profile folder must not stop the server, and the reason is still logged as a warning at startup.",
+    "file": "music_assistant/controllers/room_correction/profiles.py",
+    "line": 241
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Only `playing_profile` in the same class calls `selected_profile`. This is a small nit.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 174
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A short list of known limitations helps reviewers and is not a code issue.",
+    "file": "pr.md",
+    "line": null
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`move` does not make names unique. This only matters when two merged players both hold a profile with the same name, which is rare, and the profiles still differ by created_at and can be renamed.",
+    "file": "music_assistant/controllers/room_correction/profiles.py",
+    "line": 141
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Deleting a profile drops it from the index before its files go, so the download route returns 404 first. The file disappearing by other means while the server runs is outside normal use and is listed as a known limitation.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 136
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs a failed background write during a merge followed by a restart. Even then, the kept player plays the profile that was handed to it on purpose. This is not plausible in normal use.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 281
+   },
+   {
+    "ids": [
+     "C4",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers `_check_player_access`, `_delete_folder` and `_read_profile` have multi-line docstrings with parameter lists. The team guidelines ask for one line.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 298
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The players README should say what happens to room correction profiles when a player is merged or removed.",
+    "raised_by": [
+     "pullreview-6439985640"
+    ],
+    "settled_by": [
+     "issue-7928519936",
+     "issue-7958278997"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A damaged correction.wav that fails while its audio is read should skip only that profile, not stop room correction from loading.",
+    "raised_by": [
+     "review-5001009513"
+    ],
+    "settled_by": [
+     "review-5008755738",
+     "issue-7958278997"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A failed folder removal on delete was reported as success without logging, so the profile came back after a restart.",
+    "raised_by": [
+     "review-5021324384"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Has the change been tested on a real speaker?",
+    "raised_by": [
+     "issue-7962554674"
+    ],
+    "settled_by": [
+     "issue-7963880516"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7963880516"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This is a solid, well-tested foundation for room correction, with one change still needed for group playback. All three earlier requests are fixed: the players README covers merging and removing players, a damaged `correction.wav` no longer stops other profiles from loading, and the server now logs failures to delete profile folders.\n\n**Requested changes**\n\n1. [PROBLEM] When a new group leader ends up playing alone with room correction on and DSP off, it keeps the previous leader's stream without its own correction until playback restarts. In `music_assistant/controllers/players/group_commands.py` at line 542, use `player_dsp_active` for the handover check, as `config_changes.py` does for other group changes.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem is confirmed: the group handover check ignores room correction. All earlier requested changes are fixed, and the author has tested on real hardware."
+ },
+ "request_id": "server-8356-push-5122523e31c3",
+ "seconds": 191.12877637100019,
+ "credits": 103.94764
+}
