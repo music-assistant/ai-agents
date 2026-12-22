@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "5917b8317fae2c13e2cb8188d4311a4ae015c1e6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 472,
+   "explanation": "When every spot is skipped or refused, `_compute` sets `TOO_FEW_SPOTS` and returns normally, so `Measuring._run_step` immediately clears the error. The failed session then loses the reason clients need to display."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 538,
+   "explanation": "If the player becomes grouped during computation, `_run_step` clears this `GROUPED_PLAYER` error when `_compute` returns. Since `_grouped` is already true, subsequent player updates do not restore the error, leaving clients unaware of why previews are unavailable."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 510,
+   "explanation": "Automatic preview only recognizes resumed queues. A plugin source resumed through `cmd_resume` never sets `_resumed`, and if it is already playing when `_show_result` subscribes, no playback-start transition will trigger the selected correction."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 785,
+   "explanation": "If `follow_dsp_change` fails, the preview has already been installed in the streams controller and remains reported as active despite the command failing. Roll back the override and session state on playback failure so subsequent streams do not unexpectedly play the failed preview."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 442,
+   "explanation": "If restoring playback through `end_preview()` raises, cancellation exits before releasing the DSP hold, publishing the cancelled state or deleting the session files. The controller has already removed the session, so the user cannot retry cleanup."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 370,
+   "explanation": "Saving `off` stores the default loudness-reference attenuation even though `quieter_db` reports zero and its preview follows the selected version's loudness. With a selected design below the reference, saving changes the audible level; use a consistent gain policy for saved and previewed `off`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 606,
+   "explanation": "Several new private methods, including `_design`, `_run_design`, `_wanted`, `_play` and `_redesign`, have multiline docstrings or parameter lists. Keep private-method docstrings to one line and move necessary implementation explanations into focused inline comments."
+  }
+ ],
+ "request_id": "server-8361-push-5917b8317fae",
+ "seconds": 40.64539005200001,
+ "credits": 113.63352
+}
