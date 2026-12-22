@@ -1351,5 +1351,97 @@
    "provider squeezelite is excluded from auto-approval"
   ],
   "backport_applies": true
+ },
+ {
+  "request_id": "server-9172-refresh-63a86f70c9a4-2612222132",
+  "attempt": 1,
+  "time": "2026-12-22T21:37:53Z",
+  "talk_at": "2026-12-22T21:33:23Z",
+  "action": "refresh",
+  "requested_by": "",
+  "head_sha": "63a86f70c9a43b91d050b26fdccfdfca7026342e",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "63a86f70c9a43b91d050b26fdccfdfca7026342e",
+   "mode": "full"
+  },
+  "still_open": [
+   "[problem] music_assistant/providers/squeezelite/sendspin_bridge.py:1783: With no stored hold, every live source gets a 7 s minimum buffer instead of 2 s, and nothing records that a player has no hold, so the group-wide delay repeats on every live start. Playback still works, so this is a problem, no",
+   "[problem] music_assistant/providers/squeezelite/sendspin_bridge.py:1909: With no stored offset, the logged WiiM start reads about +32 ms and then +266 ms. That passes every check in _drop_revealed_buffer, so the in-place jump is dropped and the steady lateness is stored as a hold. The existing test",
+   "[problem] music_assistant/providers/squeezelite/sendspin_bridge.py:1844: A 500 ms freeze that reads 0, 250, 500, 500 opens as a step and makes only one further move, so _hold_from_step stays true and 500 ms is stored. The next start is early until the off-timeline check restarts it. The tests only c"
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "schema": {},
+  "hardware": {
+   "needed": true,
+   "ok": false
+  },
+  "open_points": [
+   {
+    "point": "Link the issue this PR fixes, or describe what it is actually trying to fix.",
+    "raised_by": [
+     "marcelveldt"
+    ],
+    "team": true
+   },
+   {
+    "point": "Could raising the required lead in the middle of a stream cause an audible gap for healthy players in a mixed group?",
+    "raised_by": [
+     "chrisuthe"
+    ],
+    "team": true
+   },
+   {
+    "point": "Could a brief stall during startup be mistaken for an output hold and store a wrong offset?",
+    "raised_by": [
+     "chrisuthe"
+    ],
+    "team": true
+   },
+   {
+    "point": "Can the bridge receive live audio early enough when the learned hold is longer than the minimum buffer?",
+    "raised_by": [
+     "chrisuthe"
+    ],
+    "team": true
+   },
+   {
+    "point": "Show how to test this end to end, including a mixed-group test that verifies the core issue.",
+    "raised_by": [
+     "chrisuthe"
+    ],
+    "team": true
+   },
+   {
+    "point": "Live audio starts about five seconds later for the whole group when no hold is saved.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "A WiiM's normal position change on a first start is mistaken for an output hold.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
+  "reused": [
+   "claude",
+   "grok",
+   "sage"
+  ]
  }
 ]
