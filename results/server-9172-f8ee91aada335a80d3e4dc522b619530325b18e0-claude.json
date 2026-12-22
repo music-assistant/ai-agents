@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f8ee91aada335a80d3e4dc522b619530325b18e0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1519,
+   "explanation": "Learning a start offset raises the minimum buffer mid-stream, even when the start is corrected without a restart. With live radio, a first start on an output that holds 400 ms raises it from 2000 to 2150 ms, so Sendspin moves the timeline on and every player in the group gets a gap that the current stream didn't need.",
+   "fix": "When the session isn't restarted, save the offset but apply a longer lead and buffer only from the next stream. Raise them at once only when the player is restarted for a long hold."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1203,
+   "explanation": "The silence limit now counts from the earlier start command, but the first 250 ms of the offset adds no buffer. For very quiet live audio sent as FLAC, up to 1.5 s can stay undecoded, so from a 250 ms offset the limit equals the minimum buffer and silence can replace audio that arrives on time.",
+   "fix": "Keep some margin for this case, for example by adding the whole offset to the minimum buffer, and run the quiet live FLAC test with a saved offset of 250 ms or more."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The start offset is still never negative: learn_start_offset now goes through set_start_offset, which clamps it at zero for both ways of learning.",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1870
+  },
+  {
+   "fact": "The push stream schedules audio for the whole group at least the longest lead or minimum buffer of any member ahead, so a longer buffer on this bridge affects every player in the group.",
+   "file": "music_assistant/providers/sendspin/README.md",
+   "line": 237
+  }
+ ],
+ "unread": [],
+ "summary": "One problem and one minor point: a newly learned offset can cause an avoidable gap for the whole group on live audio, and very quiet live FLAC audio has no margin left before silence replaces it. The two points from the last review, the longer live delay and the WiiM restart, are fixed.",
+ "request_id": "server-9172-push-ddb807212795",
+ "seconds": 198.27721749900002,
+ "credits": 121.6624
+}
