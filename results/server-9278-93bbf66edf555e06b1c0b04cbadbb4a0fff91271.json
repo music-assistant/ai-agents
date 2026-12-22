@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "93bbf66edf555e06b1c0b04cbadbb4a0fff91271",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/snapcast/ma_stream.py",
+   "line": 548,
+   "explanation": "Killing the subprocess directly before the streamer enters its shutdown path can bypass FFmpeg cleanup: if the process exits before `await ffmpeg_proc.kill()`, that helper marks itself closed and returns, and the subsequent `close()` also skips cancelling the input feeder. Restrict the direct signal to an already-draining run and let the existing asynchronous kill path handle earlier stops."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/snapcast/test_ma_stream.py",
+   "line": 738,
+   "explanation": "The private helper has a multiline docstring with a return-value description, contrary to the project's one-line private-helper docstring convention. Condense it to a single line."
+  }
+ ],
+ "request_id": "server-9278-issue-7968326721",
+ "seconds": 21.891464240000005,
+ "credits": 39.15176
+}
