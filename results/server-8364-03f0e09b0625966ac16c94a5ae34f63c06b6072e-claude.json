@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "03f0e09b0625966ac16c94a5ae34f63c06b6072e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 527,
+   "explanation": "With `keep_recordings`, the live level step reads the whole recording again after the noise stops. If the phone drops the microphone right then, that read raises `capture_lost` and a step that already had its result reports an error. The new test covers this case only for a session that keeps nothing.",
+   "fix": "Wrap the extra `capture.record` in a suppress of StepError and skip storing it, or keep the floor and windows already read."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 734,
+   "explanation": "`_store` lets an OSError such as a full disk escape into `_run_step`, which then fails the whole session as `analysis_failed`. An option meant for debugging can then end a measurement that was otherwise fine.",
+   "fix": "Catch OSError in `_store` and log a warning instead of raising."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1015,
+   "explanation": "`_mark_ended` runs after the session is popped and before `session.cancel`. If that write fails, `_end_session` raises and the player's volume, DSP and music are never put back.",
+   "fix": "Suppress and log OSError around `_mark_ended` so the cancel still runs."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1282,
+   "explanation": "Several new private helpers have multi-line docstrings with `:param:` lists, against the private-docstring style in the guidelines. Examples are `_may_download_recordings`, `_forget_player_sessions`, `_prune_unsaved`, `_prune_unsaved_folders` and `_store`.",
+   "fix": "Cut them to one-line docstrings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_refuse_download` gained a required scope argument. Its only two callers pass it, and the profile route keeps `CONFIG_PLAYERS_READ`.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1307
+  },
+  {
+   "fact": "`_forget_player_sessions` gained a `session_ids` argument. Both callers, `remove_player_profiles` and `move_player_profiles`, pass it. The player lifecycle and merging code reach it only through those public methods, whose signatures did not change.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 811
+  },
+  {
+   "fact": "Without `keep_recordings`, sessions still use the cache folder, and setup still wipes it. Only kept sessions move to storage, so the old cleanup is unchanged.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 183
+  },
+  {
+   "fact": "`PLAYING_SIGNAL_FILENAME` moved to constants. `player_control.py` is the only production user and imports it from there.",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 127
+  },
+  {
+   "fact": "An edit save keeps the profile's original `session_id`, so the link between a profile and its kept folder survives edits.",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 373
+  }
+ ],
+ "unread": [],
+ "summary": "The feature is well guarded on access, cleanup and paths. Four minor points: two cases where keeping recordings can fail a step or a session, one write failure that can skip restoring the player, and docstring style.",
+ "request_id": "server-8364-issue-7939211567",
+ "seconds": 422.18020700499994,
+ "credits": 176.13064
+}
