@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9cb95e29ce5d578fd9ffc998b7d15fced2d50207",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 53,
+   "explanation": "The \"Stored data\" table still lists only the profile files. The new `calibrations/<calibration id>.json` files under `room_correction/` in the storage folder are only mentioned in passing in the new calibration section, so a reader of the table won't know they exist.",
+   "fix": "Add a `calibrations/<calibration id>.json` row to the Stored data table."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Before this PR, `_RoomState` was always built with mic \"native\", so every existing room.json holds \"native\". Loading `stored.mic` instead of hardcoding \"native\" therefore reads old profiles the same way.",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 848
+  },
+  {
+   "fact": "`compute_result` gains only a keyword-only `calibration` argument with a default of None. The Protocol, the real engine and the test fake all take it, and the only production caller passes it.",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 507
+  },
+  {
+   "fact": "Renaming `_write_json` to `write_json` leaves no caller behind. Its only users are in profiles.py, the controller and the test monkeypatch, and all of them are updated.",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 264
+  },
+  {
+   "fact": "The calibration id is checked with `isalnum()` before any path is built, so ids like `../profiles` can't reach files outside the calibrations folder.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1180
+  }
+ ],
+ "unread": [],
+ "summary": "The calibration storage, API, event, engine handling and saved-profile reload look correct and are tested. One minor README gap: the Stored data table doesn't list the new calibrations folder.",
+ "request_id": "server-8363-push-9cb95e29ce5d",
+ "seconds": 131.50503494,
+ "credits": 76.03484
+}
