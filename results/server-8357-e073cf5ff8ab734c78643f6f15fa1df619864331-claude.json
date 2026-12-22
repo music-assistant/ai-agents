@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e073cf5ff8ab734c78643f6f15fa1df619864331",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 965,
+   "explanation": "Several private helpers have docstrings longer than one line, and some list their parameters. Examples are `_direct_lags` and `_swept_during` here, and `_ratio_parts`, `_ducking` and `_stitched_trace` in checks.py, which the review guidelines ask to avoid.",
+   "fix": "Cut private-function docstrings to one line. Where a detail needs explaining, move it to an inline comment."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 173,
+   "explanation": "Some public docstrings describe how the code works rather than what a caller needs. Examples are `level_step_check` here, `compensate_pilots`, and `fdw_spectrum` in analysis.py, which explains its window shape. CLAUDE.md asks docstrings to stay with the caller's view.",
+   "fix": "Keep what the function returns and its parameters in the docstring. Move the method notes to comments next to the code."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/calibration.py",
+   "line": 1,
+   "explanation": "The microphone calibration parser isn't mentioned in the PR description, and nothing calls it. The analysis in this PR never applies a calibration, so it falls outside the PR's stated scope.",
+   "fix": "Move it to the PR that applies calibrations, or mention it in the description."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PR only adds new modules under music_assistant/helpers/room_correction/. Outside that package, only the new tests import them, so no existing caller's behavior changes.",
+   "file": "music_assistant/helpers/room_correction/__init__.py",
+   "line": 1
+  },
+  {
+   "fact": "scipy becomes a direct pinned dependency. Before this PR, no server code imported scipy directly, so the pin only affects the new package and librosa's existing dependency on scipy.",
+   "file": "pyproject.toml",
+   "line": 50
+  },
+  {
+   "fact": "No *SCHEMA_VERSION constant changes and the PR adds no API command or database migration, so no version bump is needed.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "Pure numpy/scipy analysis code that nothing calls yet, with no blast radius and nothing blocking merge. The three earlier points are fixed in the current code; the only new findings are minor docstring-style issues and a calibration parser outside the PR's stated scope.",
+ "request_id": "server-8357-push-e073cf5ff8ab",
+ "seconds": 388.49931939699997,
+ "credits": 167.31038
+}
