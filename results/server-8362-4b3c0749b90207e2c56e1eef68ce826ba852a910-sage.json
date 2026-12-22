@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4b3c0749b90207e2c56e1eef68ce826ba852a910",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 839,
+   "explanation": "`_RoomState.load` always sets `mic=\"native\"` and ignores the `mic` stored in `room.json`. Once a calibrated microphone path is saved, as the next PR plans, an edit would reopen that room with the wrong microphone trust without any warning. Use `stored.mic` and refuse values it does not know with a ValueError, as the other checks do.",
+   "principle": "Never silently swallow anomalous data or replace it with a silent default; let it propagate or raise.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 324,
+   "explanation": "`_read_profile` now checks `correction_<N>.wav` after an edit, but every skip reason still says `correction.wav`. The startup warning then names the wrong file. Use `taps_path.name` in these messages.",
+   "principle": "Comments and messages describe the current behaviour of the code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 31,
+   "explanation": "The README's \"The commands\" list of profile commands now misses the new `room_correction/profiles/edit`. It is only described further down under \"Changing a profile\". Add a line for it to the list.",
+   "principle": "A change that makes a controller README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The description adds a \"# Limitations\" section that is not in the PR template. The project uses the template as-is with a short description.",
+   "principle": "Keep the PR description short and use the PR template as-is, without extra sections.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ ],
+ "request_id": "server-8362-push-4b3c0749b902",
+ "seconds": 494.982515592,
+ "credits": 249.14544
+}
