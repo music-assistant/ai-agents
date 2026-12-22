@@ -8,62 +8,62 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The rewritten comment mentions only a calibration. The dict also raises the top of the range for `ignore_mic_limits`, so the old, more general wording was more accurate.",
-    "file": "music_assistant/controllers/room_correction/engine.py",
-    "line": 97
-   },
-   {
-    "ids": [
-     "A2",
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The Stored data table lists only the profile files. The new `calibrations/<id>.json` files appear only in a sentence of the calibration section.",
-    "file": "music_assistant/controllers/room_correction/README.md",
-    "line": 53
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This only happens when a client sends an empty string instead of null. The bundled clients send null for 'no calibration', and the result is the same harmless uncalibrated state.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Clients pick 'no calibration' with null. An empty-string id is not something a client sends in normal use, and it would only clear the session's own selection.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 408
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The text is capped at CALIBRATION_MAX_CHARS (1,000,000), and adding a calibration is a rare user action. Running `to_dict` on the loop is a brief one-off cost, not a realistic stall.",
+    "reason": "Files are capped at CALIBRATION_MAX_CHARS, and real calibration files hold a few hundred to a few thousand points. The to_dict call runs once per upload, so the blocking time is small. Moving it into the worker is a nice-to-have.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 436
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The files are read and parsed in a worker thread. The comprehension on the loop only builds models with two fields (`to_model` at models.py:130), which costs next to nothing even for many files.",
-    "file": "music_assistant/controllers/room_correction/models.py",
-    "line": 130
+    "reason": "to_model only builds a small id-and-name object per stored calibration, and a server holds a handful of them. The file reading already runs in a thread.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 445
    },
    {
     "ids": [
-     "B4"
+     "A4"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Adding or removing calibration files at the same moment is not a realistic case. Each event carries the full list, so the next change or list call corrects anything stale.",
+    "reason": "Calibrations are added or removed one at a time by a user. Two overlapping scans that finish out of order are not a plausible case in normal use, and the next list call or event corrects it.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 1187
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new comment mentions only a calibration, but the dict also raises the range for ignore_mic_limits. The old wording covered both.",
+    "file": "music_assistant/controllers/room_correction/engine.py",
+    "line": 97
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The Stored data table leaves out calibrations/<calibration id>.json. The README does document the file at line 409, so this is a small completeness fix.",
+    "file": "music_assistant/controllers/room_correction/README.md",
+    "line": 53
    }
   ],
   "spec": [],
@@ -77,7 +77,7 @@
     "status": "open"
    },
    {
-    "point": "Move `write_json` above the private functions in profiles.py.",
+    "point": "Move write_json above the private functions in profiles.py.",
     "raised_by": [
      "issue-7801581220"
     ],
@@ -103,7 +103,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! Calibration storage, the API, update notifications and how calibration is applied to measurements all look good. Thanks for confirming you tested this with a real measurement microphone and its calibration file.\n\nA maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The calibration API, file storage, update notifications and how measurements use the calibration all look good. No changes needed.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -117,9 +117,9 @@
     "draft": null
    }
   },
-  "summary": "Full review: no critical issues or problems remain, only minor comment and README gaps. The author reports a test on real hardware with a calibrated measurement microphone."
+  "summary": "No changes are needed. The only confirmed findings are minor: a reworded engine comment and a missing row in the README's Stored data table. The author tested the change on real hardware."
  },
- "request_id": "server-8363-push-9cb95e29ce5d",
- "seconds": 57.63154632800001,
- "credits": 40.83712
+ "request_id": "server-8363-issue-7963887411",
+ "seconds": 95.073500344,
+ "credits": 45.41624
 }
