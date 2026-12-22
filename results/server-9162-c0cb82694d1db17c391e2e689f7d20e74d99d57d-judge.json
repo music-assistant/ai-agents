@@ -7,36 +7,45 @@
    {
     "ids": [
      "A1",
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The helper turns any AuthenticationFailed into False, so the cause is lost from the refusal warning. A first sign-in without a username also re-fetches config/auth/list to read the role. This only happens on a first sign-in of a username-less account and the refusal is still safe, so it is a minor issue.",
+    "reason": "The extra config/auth/list lookup happens only on the first sign-in of an unlinked account without a username, and the refusal is still logged; losing the exact cause in the warning is a nicety, not a malfunction.",
     "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
-    "line": 694
+    "line": 695
    },
    {
     "ids": [
      "A2",
-     "B2",
-     "C1"
+     "B1",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper's docstring is longer than one line and has a parameter list, which the guidelines flag as minor.",
+    "reason": "The private helper has a multi-line docstring with a parameter list, which the guidelines flag as a minor style point.",
     "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
     "line": 681
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The change feels like a workaround: either Home Assistant should send the username header, or proper OIDC support (planned for 2027) should handle this.",
+    "raised_by": [
+     "issue-7954931140"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @Shioku1337! This looks good. The fix safely handles accounts without a username, and the tests cover the new sign-in behavior. A maintainer will take it from here.",
+  "review": "Thanks @Shioku1337! The code looks good, and the tests cover the new sign-in behavior. A maintainer will take it from here, as there's still an open question about whether to handle missing usernames this way or leave that to Home Assistant or the planned OIDC support.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -50,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "Ingress sign-in fix for HA accounts without a username; only minor points found, no requested changes."
+  "summary": "Only minor findings: a docstring style point and a redundant role lookup on first sign-in. A maintainer's concern that this is a workaround for missing OIDC support remains open."
  },
- "request_id": "server-9162-push-c0cb82694d1d",
- "seconds": 27.073633390000026,
- "credits": 28.3955
+ "request_id": "server-9162-refresh-c0cb82694d1d-2612221610",
+ "seconds": 38.121486503,
+ "credits": 25.01966
 }
