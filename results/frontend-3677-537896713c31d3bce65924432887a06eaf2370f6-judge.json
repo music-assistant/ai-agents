@@ -1,0 +1,274 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "537896713c31d3bce65924432887a06eaf2370f6",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "hasWordTimings only checks that words exist, but a word-level document whose words all lack start times is unusual in practice. Line rows still render from line.start. The only effect is that no word highlights, so the lyrics still show.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 32
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A line is dropped only when both line.start and the first word's start are missing while later words are timed. That is an unusual shape for provider data, so it is an edge case and not a normal-use failure.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 60
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Falling back to the queue clock while the Sendspin clock returns undefined is a deliberate degradation. It only lasts until the player connects and reports progress, so word timing is briefly less precise but nothing breaks.",
+    "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+    "line": 34
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The position watcher was already non-immediate before this PR, and the old parent-driven position arrived at mount the same way. A paused track opened mid-way behaved like this before, so this PR did not introduce it.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 532
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Confirmed: with includeWords false the words are nulled before the gap check, so only line.end can create a break. The only effect is that break notes are missed in the line-mode fallback, which is cosmetic.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 69
+   },
+   {
+    "ids": [
+     "A6",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Confirmed: noteProgressState still subtracts highlightLeadTime while word mode activates lines without the lead. The notes fill about 0.5 s early, which is a cosmetic difference.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 449
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The new test hand-rolls MockQueue and MockPlayer instead of using tests/fixtures. It mirrors the existing useLyricsElapsedTime test, which needs the same partial reactive store mock, so this is test hygiene only.",
+    "file": "tests/components/LyricsViewer.clock.test.ts",
+    "line": 6
+   },
+   {
+    "ids": [
+     "A8",
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "usePlayerClock is just an alias of accurateTime and no production caller reads it.",
+    "file": "src/composables/lyrics/useWordLyricsClock.ts",
+    "line": 27
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The header still says the position always comes from the queue, but the composable can now read the player clock.",
+    "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+    "line": 1
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The component-size point was raised in an earlier review and fixed by moving the line-building and active-word logic into src/helpers/wordLyrics.ts. That earlier decision stands.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Reply on each review thread with what was done to fix it, then resolve the conversations.",
+    "raised_by": [
+     "issue-7929701576"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Word-only lyrics without a precise clock should fall back to line-synced rows.",
+    "raised_by": [
+     "review-4964296844"
+    ],
+    "settled_by": [
+     "review-5020229512"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep lines without word timings, plus the intro and break entries, in word mode.",
+    "raised_by": [
+     "review-4964296853"
+    ],
+    "settled_by": [
+     "review-5020229945"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The highlight lead cuts the last word of each line short.",
+    "raised_by": [
+     "review-4964296868"
+    ],
+    "settled_by": [
+     "review-5020230263"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Gate word mode on a registered player clock, not only on ACCURATE_TIME.",
+    "raised_by": [
+     "review-4964296878"
+    ],
+    "settled_by": [
+     "review-5020230604"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Avoid re-rendering the whole lyrics sheet on every frame.",
+    "raised_by": [
+     "review-4965312135",
+     "review-5020279215"
+    ],
+    "settled_by": [
+     "review-5021960401"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move the duplicated accurateTime logic into a shared composable.",
+    "raised_by": [
+     "review-4965312145"
+    ],
+    "settled_by": [
+     "review-5020231335"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Only insert a gap break when a real end time is known.",
+    "raised_by": [
+     "review-4965312155"
+    ],
+    "settled_by": [
+     "review-5020231726"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Prefer timed word-document lines over untimed plain text.",
+    "raised_by": [
+     "review-4965312158"
+    ],
+    "settled_by": [
+     "review-5020232103"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Land together with the paired server PR after the models release.",
+    "raised_by": [
+     "review-4965312176"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Use Tailwind utilities for the word highlight instead of custom CSS.",
+    "raised_by": [
+     "review-5020279231"
+    ],
+    "settled_by": [
+     "review-5021051974"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move line building and active-word logic out of the viewer into a helper.",
+    "raised_by": [
+     "review-5020279242"
+    ],
+    "settled_by": [
+     "review-5021052280"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add direct tests for the word lyrics helper.",
+    "raised_by": [
+     "review-5020279265"
+    ],
+    "settled_by": [
+     "review-5021052607"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a test that the viewer clock stops when active is false.",
+    "raised_by": [
+     "review-5022857965"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @Schnurzel700! This looks good. All the earlier requested changes are now addressed, including the new test that checks the lyrics clock stops when someone hides the lyrics and restarts when they show them again.\n\nA maintainer will take it from here. This still needs to land together with [server PR #9263](https://github.com/music-assistant/server/pull/9263).",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "All findings are minor or rejected and every earlier requested change is fixed; the PR still has to land with server PR #9263."
+ },
+ "request_id": "frontend-3677-issue-7965111461",
+ "seconds": 168.07979718700005,
+ "credits": 94.76816
+}
