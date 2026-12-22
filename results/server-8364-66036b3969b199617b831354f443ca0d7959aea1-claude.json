@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "66036b3969b199617b831354f443ca0d7959aea1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1293,
+   "explanation": "Several new private helpers have multi-line docstrings with parameter lists, which the review guidelines ask to keep to one line. These include `_may_download_recordings`, `_prune_unsaved`, `_forget_player_sessions`, `_prune_unsaved_folders`, `_delete_folders_without_profile` and `_store` in measuring.py.",
+   "fix": "Cut these private docstrings to one line each."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_sessions_dir` now requires `kept`, and every caller passes it: setup, start_session, the zip route and the tests.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1234
+  },
+  {
+   "fact": "`_refuse_download` now takes a scope. Its only other caller, the profile file route, passes `CONFIG_PLAYERS_READ`, so that route still checks the same scope as before.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1317
+  },
+  {
+   "fact": "`_forget_player_sessions` gained a parameter, and both of its callers (removing a player and merging one) pass it.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 811
+  },
+  {
+   "fact": "`PLAYING_SIGNAL_FILENAME` moved to constants.py with the same value. player_control.py and the tests now import it from there.",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 32
+  },
+  {
+   "fact": "A session without `keep_recordings` still uses the cache folder and is still deleted at its end and at startup, so the default behaviour is unchanged.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1032
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier live level point is fixed: a phone that disconnects after the live level step now only skips saving that recording, and the step still succeeds. The kept recordings, their cleanup and the download route look correct and are tested. One optional docstring point remains, and no schema bump is needed.",
+ "request_id": "server-8364-push-66036b3969b1",
+ "seconds": 126.39949749099999,
+ "credits": 74.2946
+}
