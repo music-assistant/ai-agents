@@ -7,48 +7,48 @@
    {
     "ids": [
      "A1",
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Keeps the earlier open decision. The overlay uses bg-black/[0.565] and a text-primary spinner. Every other settings overlay on main (EditCoreConfig, EditPlayerQueue, EditPlayerControls, EditPlayerOutputs) uses bg-background/80 with a plain size-16 spinner. Already raised and left for a maintainer to decide while #3695 is still open.",
+    "severity": "minor",
+    "reason": "The overlay uses bg-black/[0.565] and text-primary, while the other settings overlays use bg-background/80. This was already raised on the PR and left for a maintainer to decide alongside #3695.",
     "file": "src/views/settings/EditProvider.vue",
     "line": 282
    },
    {
     "ids": [
      "A2",
-     "B1",
-     "C2"
+     "B2",
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Reading the z-index scale from the global.css comment block is how the project already works: tests/styles/zIndexScale.test.ts does the same on purpose. The overlay value 2100 is a documented band above 2000 and 2001. The extra assertion is redundant, but harmless.",
+    "reason": "The comment table in global.css is the documented z-index scale that tests/styles/zIndexScale.test.ts already parses, so it isn't fragile prose. The extra z-index assertions only restate that check. The overlay show/hide checks are useful.",
     "file": "tests/views/EditProvider.test.ts",
-    "line": 1924
+    "line": 1923
    },
    {
     "ids": [
      "A3",
-     "C3"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "PlayerStatusBanner now serves provider settings too, but it still lives under settings/players/. Only its existing props and action event are used, so this is a naming nicety for a later change.",
+    "reason": "PlayerStatusBanner is now shared with provider settings but stays under settings/players/. That is a naming and location nicety only.",
     "file": "src/views/settings/EditProvider.vue",
     "line": 310
    }
   ],
   "spec": [
    {
-    "requirement": "EditProvider.vue: replace its Vuetify loading overlay (and remaining Vuetify controls) with shared components.",
+    "requirement": "EditProvider.vue: replace the dialog and loading overlay with shadcn-vue (first of 2 PRs).",
     "status": "met",
-    "evidence": "src/views/settings/EditProvider.vue:4 and :279-285; no <v-*> elements remain in the file"
+    "evidence": "src/views/settings/EditProvider.vue:279"
    },
    {
-    "requirement": "EditProvider.vue: split it into sub-components along the way.",
+    "requirement": "EditProvider.vue: the rest of the migration, splitting it into sub-components.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the warning and loading controls (pr.md description)."
+    "evidence": "This PR covers only the warning and loading controls."
    },
    {
     "requirement": "IconPicker.vue migration.",
@@ -61,16 +61,20 @@
     "evidence": "Not touched by this PR."
    },
    {
-    "requirement": "Done when: config form behaviours (required/disabled/read-only fields, values and lists, clearing, stored-secret placeholder, unsaved-changes prompt) still work without Vuetify.",
+    "requirement": "Validation, unsaved changes dialog, ConfigEntryField, ConfigEntryRow, EditConfig, AddPlayerGroup.",
     "status": "not-applicable",
-    "evidence": "This PR doesn't change EditConfig or the field components."
+    "evidence": "Already done in earlier PRs; not touched here."
+   },
+   {
+    "requirement": "Done when: required/disabled/read-only fields, values, clearing, secret placeholder and the unsaved-changes prompt still work without Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Config form fields are not changed by this PR."
    }
   ],
   "human_points": [
    {
-    "point": "The loading overlay and spinner use different colours from the other settings pages; match bg-background/80 and a plain spinner.",
+    "point": "The loading overlay and spinner use different colours from the other settings pages.",
     "raised_by": [
-     "pullreview-6431156230",
      "review-4993818939"
     ],
     "settled_by": [],
@@ -79,7 +83,6 @@
    {
     "point": "The disabled-provider warning should use the same spacing as player settings and leave the layout to the shared banner.",
     "raised_by": [
-     "pullreview-6431156230",
      "review-4993818949"
     ],
     "settled_by": [
@@ -95,7 +98,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! This looks good. The warning now matches player settings, and the tests cover the loading overlay appearing and clearing on both success and failure.\n\nA maintainer will take it from here and decide which overlay colors to use alongside #3695.",
+  "review": "Thanks @dmoo500! This looks good. The warning now matches player settings, and the tests cover the loading overlay clearing whether the action succeeds or fails.\n\nA maintainer will take it from here and decide on the overlay colors alongside #3695.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -105,13 +108,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Replaces the last Vuetify warning banner and loading overlay in EditProvider.vue for backlog#244; splitting the file into sub-components isn't part of this PR.",
+    "covers": "Replaces the last Vuetify warning banner and loading overlay in EditProvider.vue, part of backlog#244's EditProvider item.",
     "draft": null
    }
   },
-  "summary": "Clean Vuetify removal on the provider settings page. The only open point is the overlay colour choice already raised earlier, which waits on a maintainer."
+  "summary": "No new requested changes. All findings are minor, and the overlay colour point is already with a maintainer."
  },
- "request_id": "frontend-3698-push-ea4b6717fba1",
- "seconds": 59.714930338000016,
- "credits": 34.39698
+ "request_id": "frontend-3698-refresh-ea4b6717fba1-2612221743",
+ "seconds": 49.41258386,
+ "credits": 31.70924
 }
