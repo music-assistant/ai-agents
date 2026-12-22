@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "cedbd0e1afdf934b275e0f8f1b018e17b9ca754e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 851,
+   "explanation": "The retry forwards the feed's credentials to an unrelated redirect destination based solely on its Basic authentication challenge. Restrict credential forwarding to explicitly trusted origins and never forward credentials across an HTTPS-to-HTTP downgrade."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/podcastfeed/helpers.py",
+   "line": 92,
+   "explanation": "Any enclosure host or intermediate tracker that requests Basic authentication receives the feed's credentials, regardless of its relationship to the configured feed. Pass the trusted feed origin into the resolver and require explicit authorization for additional origins."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 74,
+   "explanation": "A blank password retains the stored password even when reconfiguration changes the feed to a different origin, causing the provider to send the old credentials to the new server. Require fresh credentials or clear the saved login when the origin changes."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 96,
+   "explanation": "The URL credential restriction applies only to new setups, so reconfiguring an existing public feed can introduce a password into its podcast ID and cache key. Grandfather only an unchanged legacy URL containing credentials."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/podcastfeed/helpers.py",
+   "line": 94,
+   "explanation": "The resolver treats HTTP errors such as 403, 404, 429 and 503 as successful resolutions and hands the rejected URL to FFmpeg for another request, even when the host has requested a retry delay. Handle unsuccessful responses explicitly before returning a playable URL."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/__init__.py",
+   "line": 314,
+   "explanation": "The private `_get_stream_source` method has a multiline docstring with a parameter list; use a single-line summary consistent with the review guidelines."
+  }
+ ],
+ "request_id": "server-8894-issue-7944464744",
+ "seconds": 30.341609294999955,
+ "credits": 146.16128
+}
