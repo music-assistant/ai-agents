@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "da97154ca573ee0da27aa22afdff73f1d61cace2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 116,
+   "explanation": "The player can become grouped while the designs and taps are being prepared. The grouping event then finds no block to drop, and this check still allows the blind preview to start on the grouped player; recheck `_require_alone()` before installing the block."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 258,
+   "explanation": "If the DSP acknowledgement times out, `_pending_label` remains set, but the lock is released and another switch can overwrite it. A late acknowledgement for the first switch can then start the second label's listening clock before it is heard; abort the block on timeout or correlate acknowledgements with switches."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 262,
+   "explanation": "A failed switch after the first label clears the pending label but leaves the new DSP preview installed and the block tracking the previous label. End the block and clear its preview on failure, or restore the previous filter and listening state, so answers cannot be credited to the wrong sound."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 115,
+   "explanation": "The block writes four WAV files before checking whether the session or design is still valid. If the session was discarded during design, cleanup may already have finished, so these writes can recreate the discarded session directory and leave orphaned files; validate before writing and clean up partial preparation on failure."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 219,
+   "explanation": "Keep the private `_play_label` docstring to one line and move the explanation of alternating taps files beside the stage selection."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 379,
+   "explanation": "The private `_redesign` override repeats the parent method's parameter documentation. Use a one-line docstring describing the blind-block lifecycle instead."
+  }
+ ],
+ "request_id": "server-8365-issue-7939212349",
+ "seconds": 28.59013784700001,
+ "credits": 43.31048
+}
