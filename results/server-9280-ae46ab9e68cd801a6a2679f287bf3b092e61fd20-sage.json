@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ae46ab9e68cd801a6a2679f287bf3b092e61fd20",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4127,
+   "explanation": "The run gain is reused as an absolute dB value without checking that the target loudness (or fixed gain) it was computed from still applies. If a user changes either setting during an unmeasured album, every remaining track keeps the old gain, where each new track used to pick up the change, and the processing details report the new `target_lufs` next to a gain made for the old one; store the target or fixed gain with the run gain and re-derive it when that changes.",
+   "principle": "Review for correctness and bugs: a change must not break existing behavior, here a changed normalization setting taking effect from the next track.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 585,
+   "explanation": "This bullet still says that when an item's stream details are replaced, \"the next stream chooses a gain again, from what is known by then\". That is now wrong for album tracks, which take over the gain of their album run (as `test_a_track_of_an_album_resolved_again_keeps_the_gain_of_the_album` asserts), so add that exception here.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9280-issue-7968118353",
+ "seconds": 96.803807876,
+ "credits": 78.89248
+}
