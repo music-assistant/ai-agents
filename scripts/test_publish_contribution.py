@@ -91,6 +91,7 @@ def test_what_the_check_asks_for():
 def test_a_waiting_author_hears_why_and_that_theres_nothing_to_do(votes, says):
     conclusion, title, text = pub.result({**record("decide"), "votes": votes})
     assert conclusion == "neutral" and title.startswith("Nothing to do now") and says in text and "Nothing for now." in text
+    assert "Questions? Ask in" in text and "what to link" not in text
 
 
 def test_the_bots_own_checks_never_count_as_ci():

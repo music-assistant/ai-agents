@@ -55,10 +55,10 @@ def result(record):
         kind, f"With a backlog item, or a request with more than {contribution.MIN_VOTES} votes, this check passes and the review starts by "
               "itself. With fewer votes, a maintainer decides if we take the change on.")
     return "failure", title, (f"{WHY}\n\n### What to do\n\n{numbered}\n\n### What happens next\n\n{then}\n\nUntil then this PR stays open, "
-                              f"but isn't reviewed.{reviews(record)}{HELP}")
+                              f"but isn't reviewed.{reviews(record)}\n\nNot sure what to link? {HELP}")
 
 
-HELP = "\n\nNot sure what to link? Ask in a comment on this PR, or in the developers section of our [Discord](https://discord.gg/kaVm8hGpne)."
+HELP = "Ask in a comment on this PR, or in the developers section of our [Discord](https://discord.gg/kaVm8hGpne)."
 
 
 def undecided(record):
@@ -68,7 +68,7 @@ def undecided(record):
            "This PR links an issue but isn't marked as a bug fix, so a maintainer decides.")
     return (f"Thanks for your contribution, and for linking what it's for!\n\n### What to do\n\nNothing for now. {why}\n\n### What happens next\n\n"
             "A maintainer looks at whether we can take this change on. If so, the review starts and this check passes. Until then this PR "
-            f"stays open, but isn't reviewed.{reviews(record)}{HELP}")
+            f"stays open, but isn't reviewed.{reviews(record)}\n\nQuestions? {HELP}")
 
 
 def reviews(record):
