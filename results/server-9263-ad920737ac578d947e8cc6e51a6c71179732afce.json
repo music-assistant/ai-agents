@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ad920737ac578d947e8cc6e51a6c71179732afce",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 60,
+   "explanation": "A malformed non-iterable `words` value raises TypeError, discarding even valid synchronized lyrics from the same response. Validate that `words` is a list before iterating, as the parser already does for `lines`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 71,
+   "explanation": "The parser returns a word-level document even when no line contains timed words. This makes `has_timed` stop further lookups for documents containing only untimed text; require at least one timed word, consistently with the other parsers."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 215,
+   "explanation": "Rounding to the original timestamp's precision loses fractional offsets. For example, `[offset:+500]` with `[00:10]` produces `[00:10]` rather than `[00:09.50]`, leaving the line fallback out of sync with the word document."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 160,
+   "explanation": "Applying the repeat delta after clamping the first timestamp to zero shifts subsequent repetitions incorrectly. With `[offset:+500]` and `[00:00.00][00:30.00]<00:00.00>Hello`, the second line and word start at 30 seconds instead of 29.5; apply the offset and clamp independently for each repetition."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says only the first timestamp is retained, but the implementation and its regression test explicitly produce a shifted copy for every timestamp."
+  }
+ ],
+ "request_id": "server-9263-issue-7961509332",
+ "seconds": 38.89806192500001,
+ "credits": 55.44696
+}
