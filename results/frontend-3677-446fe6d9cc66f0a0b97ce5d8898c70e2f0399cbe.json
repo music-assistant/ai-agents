@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "446fe6d9cc66f0a0b97ce5d8898c70e2f0399cbe",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 32,
+   "explanation": "`hasWordTimings` checks only whether words exist, although their start times are optional. A document containing untimed words enables word mode and overrides valid synced LRC, leaving every word permanently dimmed because `isWordActiveAt` rejects missing starts."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 61,
+   "explanation": "Rows without a line start or first-word start are discarded, even when a later word has a valid timestamp. This contradicts `hasWordLineTimings`, which accepts any timed word, and can cause the viewer to replace available plain lyrics with an empty sheet."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 69,
+   "explanation": "The line-only fallback discards words before calculating instrumental gaps. When the provider supplies the final word's end but no line end, players without a precise clock lose the break countdown and keep highlighting the previous lyric throughout the instrumental."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 531,
+   "explanation": "Word mode removes the transition lead from line activation, but `noteProgressState` still subtracts that lead from the break duration. With the default highlight-ahead setting, the countdown finishes half a second before the next lyric actually activates."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 535,
+   "explanation": "The internal clock initializes its position before this non-immediate watcher is registered. Opening lyrics while playback is paused mid-track leaves the sheet positioned offscreen until the position changes, since no animation frame runs to trigger synchronization."
+  }
+ ],
+ "request_id": "frontend-3677-issue-7959363229",
+ "seconds": 33.200032418000006,
+ "credits": 43.342
+}
