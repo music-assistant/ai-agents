@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6f0a443d9502e4caecc0c099b7c26e2abf88d283",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useLyricsScroll.ts",
+   "line": 78,
+   "explanation": "The range check also covers a backward seek. If the user clicks the line just before the current one, the current index already falls inside [target, last], so seekTo resumes following at once. The view then stays on the current line, and the clicked line stays dimmed until the player reports back. Before, the clicked line stayed in view while waiting.",
+   "fix": "Resume at once only when index.value === target. Use the [target, last] range only in the index watcher."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 538,
+   "explanation": "The 1-second margin for a late player report is a bare number. The repo's CLAUDE.md says no magic numbers.",
+   "fix": "Move it into a named constant such as SEEK_REPORT_SLACK, next to LINE_TRANSITION_DURATION."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "LyricsViewer is the only user of useLyricsScroll, and this is the only seekTo call. It passes the new second argument, so the signature change is safe.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 539
+  }
+ ],
+ "unread": [],
+ "summary": "The touch hold and the late-report following work as described. Two minor points: a backward seek to the line just before the current one no longer keeps the clicked line in view, and the 1-second margin is a bare number.",
+ "request_id": "frontend-3731-push-6f0a443d9502",
+ "seconds": 85.820878532,
+ "credits": 34.50098
+}
