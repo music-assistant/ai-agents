@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ad920737ac578d947e8cc6e51a6c71179732afce",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The `parse_enhanced_lrc` docstring says a line with several timestamps keeps only the first one. The code now creates one line per timestamp and shifts its word timings, so the docstring is wrong.",
+   "fix": "Say that each leading timestamp becomes its own line, with word timings shifted to match."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 1052,
+   "explanation": "No test covers the new `get_track_lyrics` logic: picking the `main` entry for LRC or plain text, collecting word lyrics from every entry, and asking for enhanced lyrics only when the server reports songLyrics version 2. The parser tests don't reach this code.",
+   "fix": "Add a provider test with a mocked `get_lyrics_by_song_id` that returns a translation entry before the main one."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_track_lyrics` now returns three items. The only in-repo caller that unpacks the result, AI radio, unpacks all three. Music quiz ignores the result.",
+   "file": "music_assistant/providers/ai_radio/rendering.py",
+   "line": 806
+  },
+  {
+   "fact": "`normalize_lrc_lyrics` now applies `[offset:]`. Re-normalizing stored lyrics on a library update doesn't shift them twice, because the first pass strips the offset tag as an ID tag.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1978
+  },
+  {
+   "fact": "FeiNiu doesn't get a double offset. `_shift_timestamps` drops `[offset:]` lines before the second `normalize_lrc_lyrics` call, and the first call only produces the plain text, where timestamps are stripped.",
+   "file": "music_assistant/providers/feiniu_music/lyrics.py",
+   "line": 85
+  },
+  {
+   "fact": "Every `parse_track` call that passes lyrics gets them from `get_track_lyrics`, which now returns `TrackLyrics | None`. No caller still passes the old `(str, bool)` tuple.",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 643
+  }
+ ],
+ "unread": [],
+ "summary": "Word-level lyrics parsing, storage and lookup look correct, and the API schema bump to 136 is in place. Two minor points remain: a stale docstring in `lyrics.py` and no test for the OpenSubsonic lyrics selection.",
+ "request_id": "server-9263-issue-7961509332",
+ "seconds": 578.516305032,
+ "credits": 228.1982
+}
