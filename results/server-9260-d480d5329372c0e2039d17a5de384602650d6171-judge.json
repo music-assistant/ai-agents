@@ -1,0 +1,158 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d480d5329372c0e2039d17a5de384602650d6171",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "A3",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The still-streaming tail now ends at its metadata duration. The fallback then works out the track by walking the next queue items by list index. Nothing in the log confirms that the next item has started, so if a track's audio runs past its rounded duration the queue can jump ahead early and then jump back. Repeat-one is also ignored: queue_loader.py:732 replays the same item, but the tracker reports the next one.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 645
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The change works around the symptom inside the tracker. Per the PR thread, the likely root cause is a player poll loop that dies when one speaker's poll is cancelled. The stream writer sets seconds_streamed in audio.py:3466-3468 and does not leave the tail stale.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 646
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is a real inconsistency: the remaining duration subtracts the seek position, but the reported elapsed time never adds it back. It only matters when a later item that hasn't streamed yet already has stream details with a seek position. That is rare, because those details are usually filled in only when the item loads.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 149
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The loop is cheap arithmetic with no I/O. It stops as soon as the overflow fits inside an item, or at the first item without a duration, so in practice it runs only a few steps and doesn't block the event loop in any meaningful way.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 142
+   },
+   {
+    "ids": [
+     "A5",
+     "B3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The two new private helpers sit above the public class and have multi-line docstrings with parameter lists. The module's other private helpers are at the bottom, for example _last_playing_elapsed_time.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 102
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "This change doesn't fix the reported problem. It guesses the song from track lengths, which can switch the display to the next song too early on other players.",
+    "raised_by": [
+     "issue-7948707312"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Confirm the change was run on your own server with the Echo Show playing, not just the unit tests.",
+    "raised_by": [
+     "issue-7948707312"
+    ],
+    "settled_by": [
+     "issue-7950523413"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "How is the VACA app installed on the Echo Show 8, given the log says it doesn't follow the Sendspin protocol?",
+    "raised_by": [
+     "issue-7948707312"
+    ],
+    "settled_by": [
+     "issue-7955628620"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Reproduce on a supported Sendspin player, or with the diagnostics tool disconnected, on the latest beta, and attach debug logs with and without this change.",
+    "raised_by": [
+     "issue-7948707312"
+    ],
+    "settled_by": [
+     "issue-7955628620"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "When the display gets stuck, check whether another playing player also stops updating and whether restarting Music Assistant clears it.",
+    "raised_by": [
+     "issue-7950523413"
+    ],
+    "settled_by": [
+     "issue-7955628620"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "After a restart, does the display follow the songs again, and does it stay right until a Sonos speaker next drops off?",
+    "raised_by": [
+     "issue-7955628620"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Close this PR and open a new one that only keeps the player poll loop running when one speaker's poll is cancelled, without separating queue updates from polling. Then run it at home for a day or two and report back.",
+    "raised_by": [
+     "issue-7950523413",
+     "issue-7955628620"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7950265658"
+   ]
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @sacredserengeti! This PR isn't ready to merge. As discussed, please close it and open a new one with just the fix that keeps Music Assistant checking all players when a check on one speaker is cancelled. We have no new requests beyond what's already in the discussion.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "flow-mode player such as a Sendspin or Sonos speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The duration-based advance past an unfinished flow-log tail can switch tracks early, ignores repeat-one, and works around the symptom instead of the root cause. A maintainer has asked for a separate poll-loop fix instead of this PR."
+ },
+ "request_id": "server-9260-issue-7948144969",
+ "seconds": 163.44539493000002,
+ "credits": 67.64006
+}
