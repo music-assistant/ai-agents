@@ -579,7 +579,7 @@ def test_the_judge_is_asked_with_its_prompt_limit_and_check(judge_box, monkeypat
     monkeypatch.setattr(sandbox_run, "run", run)
     assert sandbox_run.main(["judge"]) == 0
     [(prompt, box, out, model, seconds, name, there, check)] = calls
-    assert (prompt, box, out, model, seconds, name) == ("THE JUDGE é", (judge_box / "box").resolve(), judge_box / "out/judge", "claude-opus-5.5", 300, "judge")
+    assert (prompt, box, out, model, seconds, name) == ("THE JUDGE é", (judge_box / "box").resolve(), judge_box / "out/judge", "claude-opus-5.5", 900, "judge")
     assert there == (["result.json"], {"status": "crash", "error": None})
     good = judged(("decisions",), [{"ids": ["A1", "A2", "C1"], "decision": "confirmed", "severity": "minor", "reason": "r", "file": "a.py", "line": 1}])
     assert check(good) == []

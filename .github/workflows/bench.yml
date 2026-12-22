@@ -73,7 +73,7 @@ jobs:
     name: Judge ${{ matrix.repo }}#${{ matrix.pr }} with ${{ matrix.judge }}
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 85
+    timeout-minutes: 95
     permissions:
       contents: read
       actions: read
@@ -207,7 +207,7 @@ jobs:
         id: judge
         if: steps.judge-input.outputs.judge == 'true'
         continue-on-error: true
-        timeout-minutes: 11
+        timeout-minutes: 21
         env:
           IMAGE_TAG: ${{ steps.sandbox.outputs.image-tag }}
           COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
@@ -216,7 +216,7 @@ jobs:
           export GITHUB_WORKSPACE=$BOT_BOX
           export GITHUB_ENV=/dev/null GITHUB_OUTPUT=/dev/null GITHUB_STEP_SUMMARY=/dev/null GITHUB_PATH=/dev/null GITHUB_STATE=/dev/null
           exec awf --allow-domains api.githubcopilot.com --image-tag "$IMAGE_TAG" --home "$BOT_JUDGE_HOME" --container-workdir "$BOT_BOX" \
-            --agent-timeout 7 --max-ai-credits 150 --no-steering-budget --proxy-logs-dir "$BOT_LOGS/judge-proxy" --audit-dir "$BOT_LOGS/judge-audit" \
+            --agent-timeout 17 --max-ai-credits 450 --no-steering-budget --proxy-logs-dir "$BOT_LOGS/judge-proxy" --audit-dir "$BOT_LOGS/judge-audit" \
             --session-state-dir "$BOT_LOGS/judge-session" --mount "$BOT_JUDGE_OUT:$BOT_JUDGE_OUT:rw" --env "BOT_OUT=$BOT_JUDGE_OUT" \
             -- python3 -I /opt/bot/sandbox_run.py judge > "$BOT_LOGS/judge-stdout" 2> "$BOT_LOGS/judge-stderr"
 

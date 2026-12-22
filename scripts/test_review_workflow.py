@@ -42,8 +42,8 @@ GUARD = ("${{ always() && github.ref == 'refs/heads/main' "
          "&& contains(fromJSON('[\"github-actions[bot]\", \"Bot-MArley\"]'), github.triggering_actor) "
          "&& github.run_attempt == 1 && %sinputs.shadow%s }}")
 CLEANING = "${{ always() && steps.sandbox.outcome == 'success' }}"
-LEGS_MINUTES = sorted({review_gather.limits_of(lines, attempt)["leg_seconds"] // 60 for lines in (0, 999, 1000, 10 ** 6) for attempt in (1, 2, 9)})
-LEGS_CREDITS = sorted({review_gather.limits_of(lines, attempt)["leg_credits"] for lines in (0, 999, 1000, 10 ** 6) for attempt in (1, 2, 9)})
+LEGS_MINUTES = sorted({review_gather.limits_of(lines)["leg_seconds"] // 60 for lines in (0, 999, 1000, 10 ** 6)})
+LEGS_CREDITS = sorted({review_gather.limits_of(lines)["leg_credits"] for lines in (0, 999, 1000, 10 ** 6)})
 CHECK_RUN = r"""echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
 refuse() { echo "::error::$1"; exit 1; }
 for actor in "$GITHUB_ACTOR" "$GITHUB_TRIGGERING_ACTOR"; do
@@ -71,7 +71,7 @@ echo "checked=true" >> "$GITHUB_OUTPUT"
 FOLDERS_RUN = """mkdir -m 700 "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$BOT_WRITER_HOME" "$BOT_WRITER_OUT"
 echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
 """
-LIMITS_RUN = r"""[[ $LEG_MINUTES =~ ^(20|30)$ ]] || { echo "::error::the legs' minutes aren't one of the limits"; exit 1; }
+LIMITS_RUN = r"""[[ $LEG_MINUTES =~ ^40$ ]] || { echo "::error::the legs' minutes aren't the limit"; exit 1; }
 [[ $LEG_CREDITS =~ ^(600|2000)$ ]] || { echo "::error::the legs' credits aren't one of the limits"; exit 1; }
 {
   echo "agent_minutes=$((LEG_MINUTES + 2))"
@@ -113,7 +113,7 @@ LEGS_RUN = TOKEN_CHECK + r"""exec awf --allow-domains api.githubcopilot.com --im
   -- python3 -I /opt/bot/sandbox_run.py legs > "$BOT_LOGS/stdout" 2> "$BOT_LOGS/stderr"
 """
 JUDGE_RUN = TOKEN_CHECK + r"""exec awf --allow-domains api.githubcopilot.com --image-tag "$IMAGE_TAG" --home "$BOT_JUDGE_HOME" --container-workdir "$BOT_BOX" \
-  --agent-timeout 7 --max-ai-credits 150 --no-steering-budget --proxy-logs-dir "$BOT_LOGS/judge-proxy" --audit-dir "$BOT_LOGS/judge-audit" \
+  --agent-timeout 17 --max-ai-credits 450 --no-steering-budget --proxy-logs-dir "$BOT_LOGS/judge-proxy" --audit-dir "$BOT_LOGS/judge-audit" \
   --session-state-dir "$BOT_LOGS/judge-session" --mount "$BOT_JUDGE_OUT:$BOT_JUDGE_OUT:rw" --env "BOT_OUT=$BOT_JUDGE_OUT" \
   -- python3 -I /opt/bot/sandbox_run.py judge > "$BOT_LOGS/judge-stdout" 2> "$BOT_LOGS/judge-stderr"
 """
@@ -233,7 +233,7 @@ def test_the_jobs_have_nothing_unknown():
     assert set(review) == {"name", "runs-on", "timeout-minutes", "permissions", "env", "outputs", "steps"}
     assert set(save) == {"name", "needs", "if", "runs-on", "timeout-minutes", "permissions", "steps"}
     assert review["runs-on"] == save["runs-on"] == "ubuntu-latest"
-    assert (review["timeout-minutes"], save["timeout-minutes"], save["needs"]) == (105, 5, "review")
+    assert (review["timeout-minutes"], save["timeout-minutes"], save["needs"]) == (125, 5, "review")
     assert review["env"] == {**DIRS, **FILES}
     # When each part began or ended, which the save job keeps
     assert review["outputs"] == {**{name.lower(): f"${{{{ steps.{at}.outputs.at }}}}" for name, at in TIMES.items()},
@@ -272,16 +272,15 @@ def limit(s, minutes):
 @pytest.mark.parametrize("job", ORDER)
 def test_every_step_has_a_limit(job):
     for s in steps(job):
-        assert s["timeout-minutes"] == LEGS_LIMIT if key(s) == "legs" else type(s["timeout-minutes"]) is int and 0 < s["timeout-minutes"] <= 11
+        assert s["timeout-minutes"] == LEGS_LIMIT if key(s) == "legs" else type(s["timeout-minutes"]) is int and 0 < s["timeout-minutes"] <= 21
 
 
 def test_the_legs_limits_are_these():
-    assert LEGS_MINUTES == [20, 30] and LEGS_CREDITS == [600, 2000]
+    assert LEGS_MINUTES == [40] and LEGS_CREDITS == [600, 2000]
 
 
 @pytest.mark.parametrize("minutes", LEGS_MINUTES)
 def test_the_jobs_limit_cuts_no_step_off(minutes):
-    """At the 20-minute legs and at the 30 of a later attempt."""
     assert sum(limit(s, minutes) for s in steps("review")) <= flow()["jobs"]["review"]["timeout-minutes"]
     assert sum(s["timeout-minutes"] for s in steps("save")) <= flow()["jobs"]["save"]["timeout-minutes"]
     assert sum(s["timeout-minutes"] for s in steps("act")) <= flow()["jobs"]["act"]["timeout-minutes"]
@@ -295,23 +294,21 @@ def test_each_limit_is_above_the_one_inside_it(minutes):
     assert "step_minutes=$((LEG_MINUTES + 4))" in LIMITS_RUN and limit(step("review", "legs"), minutes) == step_minutes
     assert minutes * 60 < agent * 60 < step_minutes * 60
     judge = step("review", "judge")
-    assert sandbox_run.JUDGE_SECONDS < 7 * 60 < judge["timeout-minutes"] * 60 and "--agent-timeout 7 " in judge["run"]
+    assert sandbox_run.JUDGE_SECONDS < 17 * 60 < judge["timeout-minutes"] * 60 and "--agent-timeout 17 " in judge["run"]
 
 
 def test_the_judges_limits_are_one_in_gather_the_sandbox_and_awf():
     minutes, credits = map(int, re.search(r"--agent-timeout (\d+) --max-ai-credits (\d+) ", step("review", "judge")["run"]).groups())
     for lines in (0, 999, 1000, 10 ** 6):
-        for attempt in (1, 2, 9):
-            limits = review_gather.limits_of(lines, attempt)
-            assert limits["judge_seconds"] == sandbox_run.JUDGE_SECONDS and limits["judge_credits"] == credits
+        limits = review_gather.limits_of(lines)
+        assert limits["judge_seconds"] == sandbox_run.JUDGE_SECONDS and limits["judge_credits"] == credits
     assert minutes == sandbox_run.JUDGE_SECONDS // 60 + 2  # AWF's minutes are the CLI's and two, as for the legs
 
 
 def test_the_legs_seconds_are_the_minutes_the_limits_step_checks():
     for lines in (0, 999, 1000):
-        for attempt in (1, 2):
-            limits = review_gather.limits_of(lines, attempt)
-            assert limits["leg_seconds"] // 60 in LEGS_MINUTES and limits["leg_seconds"] % 60 == 0 and limits["leg_credits"] in LEGS_CREDITS
+        limits = review_gather.limits_of(lines)
+        assert limits["leg_seconds"] // 60 in LEGS_MINUTES and limits["leg_seconds"] % 60 == 0 and limits["leg_credits"] in LEGS_CREDITS
 
 
 def test_only_the_token_steps_and_the_download_may_fail():
@@ -452,7 +449,7 @@ def test_the_token_steps_are_the_reviewed_ones():
                 "AGENT_MINUTES": "${{ steps.limits.outputs.agent_minutes }}", "LEG_CREDITS": "${{ steps.limits.outputs.leg_credits }}"},
         "run": LEGS_RUN}
     assert step("review", "judge") == {
-        "name": "Run the judge", "id": "judge", "if": "steps.judge-input.outputs.judge == 'true'", "continue-on-error": True, "timeout-minutes": 11,
+        "name": "Run the judge", "id": "judge", "if": "steps.judge-input.outputs.judge == 'true'", "continue-on-error": True, "timeout-minutes": 21,
         "env": {"IMAGE_TAG": "${{ steps.sandbox.outputs.image-tag }}", "COPILOT_GITHUB_TOKEN": "${{ secrets.COPILOT_GITHUB_TOKEN }}"},
         "run": JUDGE_RUN}
 
@@ -482,11 +479,11 @@ def test_awf_has_no_way_to_what_later_steps_get(tmp_path, name):
     channels = {n: str(tmp_path / n) for n in CHANNELS}
     done = bash(step("review", name)["run"], tmp_path, **channels, PATH=f"{tmp_path / 'bin'}:{os.environ['PATH']}", COPILOT_GITHUB_TOKEN="github_pat_" + "a" * 40,
                 BOT_BOX=str(tmp_path), BOT_HOME="h", BOT_OUT="o", BOT_JUDGE_HOME="jh", BOT_JUDGE_OUT="jo", BOT_WRITER_HOME="wh", BOT_WRITER_OUT="wo",
-                BOT_LOGS=str(tmp_path / "logs"), IMAGE_TAG="t", AGENT_MINUTES="22", LEG_CREDITS="2000")
+                BOT_LOGS=str(tmp_path / "logs"), IMAGE_TAG="t", AGENT_MINUTES="42", LEG_CREDITS="2000")
     lines = (tmp_path / "logs" / {"legs": "stdout", "judge": "judge-stdout", "writer": "writer-stdout"}[name]).read_text().splitlines()
     seen = dict(line.split("=", 1) for line in lines if "=" in line)
     assert done.returncode == 0 and {n: seen[n] for n in CHANNELS} == dict.fromkeys(CHANNELS, "/dev/null")
-    limits = {"legs": "--agent-timeout 22 --max-ai-credits 2000 ", "judge": "--agent-timeout 7 --max-ai-credits 150 ",
+    limits = {"legs": "--agent-timeout 42 --max-ai-credits 2000 ", "judge": "--agent-timeout 17 --max-ai-credits 450 ",
               "writer": "--agent-timeout 5 --max-ai-credits 100 "}
     assert limits[name] in seen["ARGS"]
 
@@ -991,10 +988,10 @@ def test_the_limits_step_passes_the_limits_on(tmp_path, minutes, credits):
 
 
 @linux
-@pytest.mark.parametrize("name, value", [("LEG_MINUTES", v) for v in ("", "5", "10", "020", "20 ", "20\n", "2e1", "$(id)", "100")]
+@pytest.mark.parametrize("name, value", [("LEG_MINUTES", v) for v in ("", "5", "20", "040", "40 ", "40\n", "4e1", "$(id)", "400")]
                          + [("LEG_CREDITS", v) for v in ("", "60", "6000", "600 ", "2000\n", "-600")])
 def test_the_limits_step_refuses_anything_else(tmp_path, name, value):
-    done = bash(step("review", "limits")["run"], tmp_path, **{"LEG_MINUTES": "20", "LEG_CREDITS": "600", name: value})
+    done = bash(step("review", "limits")["run"], tmp_path, **{"LEG_MINUTES": "40", "LEG_CREDITS": "600", name: value})
     assert done.returncode == 1 and re.fullmatch(r"::error::[A-Za-z0-9 _']+\n", done.stdout) and not (tmp_path / "output").exists()
 
 

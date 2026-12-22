@@ -179,7 +179,7 @@ def gather(request, box, token, shadow=False, forced=frozenset(), bench=None):
                 coverage["covered_by"] = source
                 coverage["discussion"] = discussion_digest(talk)
     return {"head": head, "merged": merged, "conflicts": conflicts, "mode": mode, "reason": reason, "lines": lines,
-            "limits": limits_of(lines, request["attempt"]), "sage_standards": bool(standards.strip()),
+            "limits": limits_of(lines), "sage_standards": bool(standards.strip()),
             # What the judge's answer is checked against, kept where no sandbox can change it
             "comments": comments, "rule_names": rule_names, "reused": reused, "forced_out": sorted(forced),
             **({"schema": schema} if repo == "server" else {}), **({"new_provider": new_provider} if new_provider else {}),
@@ -571,11 +571,9 @@ def mode_text(mode, reason, earlier, change):
         "Each was open at the last review. Mark it fixed, still open or no longer applies.", "", rg.quoted(points), ""])
 
 
-def limits_of(lines, attempt):
-    """The legs' and the judge's limits, by the PR's changed lines and the attempt."""
-    big = lines >= BIG
-    minutes = 30 if attempt > 1 else 20
-    return {"leg_seconds": minutes * 60, "judge_seconds": 300, "leg_credits": 2000 if big else 600, "judge_credits": 150}
+def limits_of(lines):
+    """The legs' and the judge's limits, by the PR's changed lines."""
+    return {"leg_seconds": 2400, "judge_seconds": 900, "leg_credits": 2000 if lines >= BIG else 600, "judge_credits": 450}
 
 
 # --- the schema numbers ---------------------------------------------------------------------------
