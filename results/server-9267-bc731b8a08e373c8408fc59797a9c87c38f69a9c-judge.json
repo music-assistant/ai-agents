@@ -1,6 +1,6 @@
 {
  "status": "ok",
- "model": "claude-opus-5.5",
+ "model": "claude-opus-5.6",
  "head_sha": "bc731b8a08e373c8408fc59797a9c87c38f69a9c",
  "answer": {
   "decisions": [
@@ -10,9 +10,9 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Output selection checks for a grouped protocol before it reads the preferred output protocol. A player synced through one protocol keeps using it after the user saves another one, so the hint's promise that the pick applies from the next playback is wrong for grouped players.",
-    "file": "music_assistant/controllers/players/outputs.py",
-    "line": 222
+    "reason": "Already raised on this same head commit and still open: the hint is unchanged. Output selection returns a currently grouped protocol before it looks at the saved preference, so a player grouped through another protocol does not switch the next time playback starts.",
+    "file": "music_assistant/controllers/config/strings.json",
+    "line": 67
    },
    {
     "ids": [
@@ -20,9 +20,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "get_playback_protocol uses last_output_protocol before the saved preference, so until playback starts again the card can suggest the value that is already saved. The user can still pick another option, so the impact is small.",
-    "file": "music_assistant/controllers/players/outputs.py",
-    "line": 71
+    "reason": "The suggestion skips only the protocol in use, and for an idle player that is the one it played through last. Reopening the troubleshooter before playback starts can therefore suggest the choice that was just saved. This is harmless: the user can still pick any other protocol, and it corrects itself after the next playback.",
+    "file": "music_assistant/controllers/config/troubleshoot/player.py",
+    "line": 518
    },
    {
     "ids": [
@@ -30,28 +30,31 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper's docstring runs over several lines and lists a parameter. The guidelines flag this as minor.",
+    "reason": "The private helper has a multi-line docstring with a parameter list, which the review guidelines flag as minor. It does match the neighbouring helpers in this file.",
     "file": "music_assistant/controllers/config/troubleshoot/player.py",
     "line": 507
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Clarify in the hint that a player grouped through a different protocol only uses the new preference once it leaves the group.",
+    "raised_by": [
+     "review-5020294816",
+     "pullreview-6463907260"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The new troubleshooter card is well scoped and well tested. There's just one detail to clarify in the hint.\n\n**Requested changes**\n\n1. [PROBLEM] The hint promises a switch on the next playback, but that isn't always true for grouped players (see the comment on `strings.json`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/config/strings.json",
-    "line": 67,
-    "body": "[PROBLEM] If a player is grouped through a different protocol, it keeps using the group's protocol even after the user saves a new preference. Please clarify in the hint that in this case the new preference only takes effect once the player leaves the group.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! The troubleshooter card is well scoped and well tested. The earlier request to clarify the hint is still open, with no new changes requested.\n\n**Requested changes**\n\n1. [PROBLEM] The hint says the new protocol will be used the next time playback starts, but a player grouped through a different protocol keeps using the group's protocol. Please clarify in `music_assistant/controllers/config/strings.json:67` that in this case the new preference only takes effect once the player leaves the group.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -64,9 +67,9 @@
     "draft": null
    }
   },
-  "summary": "Adds a troubleshooter card to switch a player's preferred output protocol. One problem: the hint promises the switch on the next playback, which doesn't hold for grouped players."
+  "summary": "No new requested changes. The earlier request to clarify the hint for grouped players is still open, as the code has not changed since that review."
  },
- "request_id": "server-9267-issue-7956560797",
- "seconds": 71.27887213500003,
- "credits": 36.93488
+ "request_id": "server-9267-issue-7968233735",
+ "seconds": 35.275665692000004,
+ "credits": 37.5349
 }
