@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "03f0e09b0625966ac16c94a5ae34f63c06b6072e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1013,
+   "explanation": "If writing ended.json fails, for example because the recordings filled the disk, the session has already been removed from the controller but session.cancel() never runs. Ensure cancellation and player restoration still happen when writing the retention marker fails."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 451,
+   "explanation": "Both phone-check recordings are saved only after both analyses succeed, so a level analysis failure loses both recordings and a playback failure loses the completed quiet recording. Store each recording immediately after capture and its analysis separately, as the spot implementation does."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 183,
+   "explanation": "The configurable cache and storage directories can be the same, in which case this unconditional cache cleanup deletes every kept recording at startup, including those belonging to saved profiles. Give temporary sessions a distinct directory name or guard against overlapping paths."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1263,
+   "explanation": "The ZIP takes a snapshot of filenames but opens them later while an active measurement can remove playing.wav, rotate attempts or replace temporary JSON files. A disappearing file after response preparation aborts the download with an incomplete archive; exclude transient files and coordinate access to the remaining files."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1460,
+   "explanation": "Ignoring deletion errors and reporting the folder as deleted can leave expired microphone recordings on disk and downloadable, without scheduling another cleanup attempt. Log failed deletions and retain them for retry."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 506,
+   "explanation": "The live-level curve is collected even when keep_recordings is false. Gate the player lookup and curve construction behind the option to avoid unnecessary work in default sessions."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 516,
+   "explanation": "The entire session snapshot is constructed and serialized before _store checks whether recordings are enabled. Guard this serialization with self.keep_recordings."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 727,
+   "explanation": "The new private _store method has a multiline docstring with parameter documentation; the review guidelines call for a single-line private-method docstring."
+  }
+ ],
+ "request_id": "server-8364-issue-7939211567",
+ "seconds": 41.79657926200002,
+ "credits": 144.18036
+}
