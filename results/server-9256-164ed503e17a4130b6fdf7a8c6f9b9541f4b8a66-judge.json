@@ -10,56 +10,56 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Library lookup keys never treated '&' and 'and' as equal, so this duplicate already happened before the PR. Only the comment saying strict compare uses the same normalization as the search_name lookup is now inaccurate.",
+    "reason": "This case already failed before the PR, so it is a remaining gap, not a regression. It also needs both variations in the same name. Strict compare_artist handles the pair through _without_leading_the and _normalize_name. Only the non-strict station lookup misses it, because compare_artist_credit splits the station credit on '&' while the provider's name is split on commas only.",
     "file": "music_assistant/helpers/compare.py",
-    "line": 1101
+    "line": 1135
    },
    {
     "ids": [
-     "A2",
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The hyphenated 'and' case was already raised on this PR. The author, a maintainer, waived it because no real artist is spelled both ways across services.",
+    "file": "music_assistant/helpers/compare.py",
+    "line": 1279
+   },
+   {
+    "ids": [
      "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is not a regression. Before the PR, strict compare also rejected '&' against 'and', so the library could already hold both rows. The comment at line 1101 still holds: strict compare is now looser than the search_name lookup, so nothing the lookup finds gets rejected on formatting. Changing the stored search_name keys would need a migration, which is outside this PR's scope. The citation is a PR comment, not a recorded rule.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 2557
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A second private _without_leading_the duplicates the MusicBrainz helper with slightly different whitespace handling; a cleanup, not a defect.",
+    "reason": "The MusicBrainz provider already has a private _without_leading_the with slightly different stripping rules. Sharing one helper would be a small cleanup.",
     "file": "music_assistant/providers/musicbrainz/provider.py",
     "line": 1699
    },
    {
     "ids": [
-     "A3"
+     "B3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The label is a maintainer's decision, made here by the maintainer who wrote the PR, and the change fixes failed matches that also happen in stable. It is not a code problem.",
-    "file": "music_assistant/helpers/compare.py",
-    "line": 233
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The usual '&' vs 'and' credit still matches through the non-strict compare_strings fallback in get_track_by_name, which maps '&' to 'and'. Only a credit that differs in both a leading 'The' and '&'/'and' at once fails, which is rare.",
-    "file": "music_assistant/controllers/music/controller.py",
-    "line": 2464
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Already raised on this PR and waived by the maintainer who wrote it (hyphenated 'and' is not worth extra code).",
-    "file": "music_assistant/helpers/compare.py",
-    "line": 1279
+    "reason": "The backport workflow keys only on the backport-to-stable label. The author, a maintainer, chose to backport a fix for tracks that fail to match, which also happens on stable. Whether to backport is a maintainer's call, not a code problem.",
+    "file": ".github/workflows/backport-to-stable.yml",
+    "line": 48
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A leading 'The' must also be ignored in the station credit and track matching checks, with a test.",
+    "point": "A leading 'The' should also be ignored in radio credit lookups and track matching, with a test.",
     "raised_by": [
      "review-5020310081"
     ],
@@ -69,7 +69,7 @@
     "status": "addressed"
    },
    {
-    "point": "Keep the old comparison as a fallback so 'Rock-and-Roll' still matches 'Rock and Roll'.",
+    "point": "Strict matching no longer matches 'Rock and Roll' with 'Rock-and-Roll'; keep the old comparison as a fallback.",
     "raised_by": [
      "review-5020310099"
     ],
@@ -85,13 +85,13 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @OzGav! This looks good. Both radio station credits and track matching now ignore a leading \u201cThe\u201d, and the new test covers the Traveling Wilburys example.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @OzGav! This looks good. The Traveling Wilburys example now works for both radio lookups and track matching, and we agreed to leave the hyphenated \u201cand\u201d case as is.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "",
-   "bugfix": false,
+   "bugfix": true,
    "breaking": false,
    "held": false,
    "board": {
@@ -99,9 +99,9 @@
     "draft": null
    }
   },
-  "summary": "Only minor cleanup points remain. The earlier 'The' issue is fixed and the hyphenated 'and' case was waived by a maintainer."
+  "summary": "No changes are needed. The remaining points are minor: a duplicated helper, and the '&'/'and' plus leading 'The' combination in station lookups. The earlier hyphenated 'and' point was waived by a maintainer."
  },
- "request_id": "server-9256-issue-7959270566",
- "seconds": 62.115871377000005,
- "credits": 46.97036
+ "request_id": "server-9256-refresh-164ed503e17a-2612222053",
+ "seconds": 87.001641734,
+ "credits": 50.5392
 }
