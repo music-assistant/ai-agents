@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bcdf59e3bf4a15bc56e1b868321ebe030f9a79b8",
+ "findings": [],
+ "earlier": [
+  {
+   "point": "Removing the leader of a temporary Snapcast group switched the remaining speakers to the default stream while the queue moved without a restart.",
+   "status": "fixed",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 372
+  },
+  {
+   "point": "Backlog #675 was only partly met: the Snapcast handover had to keep the music playing without interruption.",
+   "status": "fixed",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 443
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "transfer_queue, the only caller of _swap_queues apart from the new move_playing_queue, still passes a position, so the stopped-move path of _swap_queues keeps its old behavior.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1732
+  },
+  {
+   "fact": "exchange_fields_of_the_player defaults to play_state=True, so callers that don't pass it still exchange queue.active and queue.state as before.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 474
+  },
+  {
+   "fact": "on_player_update and on_player_elapsed_time_corrected return early only for queue ids in _queues_changing_hands, which is filled only inside changing_hands. Its finally block re-applies the current player report, so normal updates are unchanged.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1873
+  },
+  {
+   "fact": "The only caller of _transfer_ad_hoc_leadership is the TransferLeadership step. It holds the leader's lock, and the leader is one of the players get_playback_locks takes, which that method allows.",
+   "file": "music_assistant/controllers/players/grouping.py",
+   "line": 443
+  },
+  {
+   "fact": "The Snapcast leader's self-removal now keeps the other clients on the current stream (others_stream_id=curr_stream_id), so the stream keeps playing while the queue moves.",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 375
+  }
+ ],
+ "unread": [],
+ "summary": "No new issues. Both earlier Snapcast points are fixed now that the PR is rebased onto #9228: the remaining speakers stay on the playing stream when the leader leaves. No schema bump is needed.",
+ "request_id": "server-9234-issue-7958467770",
+ "seconds": 108.32689858800003,
+ "credits": 78.32272
+}
