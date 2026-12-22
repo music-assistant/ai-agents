@@ -6,14 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B2"
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "asyncio.wait does count a failed task as done, so an exception from start_stream would not fail this assertion. But after the kill, start_stream only waits for the old task, and the test also asserts the kill, the idle wait and the next run. Awaiting the result would be slightly stricter, but no realistic regression is hidden.",
+    "file": "tests/providers/snapcast/test_ma_stream.py",
+    "line": 793
+   },
+   {
+    "ids": [
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "start_stream now always calls _end_stopping_run when it queues a restart behind a stop, and _restart_if_running sets _stop_without_drain, so the state this test sets by hand can't be reached. The two new tests cover the real paths, so this is optional cleanup and hides no regression.",
+    "reason": "The private test helper has a multi-line docstring with a return description, while the team's review guidelines ask for one line on private helpers. Style only.",
     "file": "tests/providers/snapcast/test_ma_stream.py",
-    "line": 719
+    "line": 759
    },
    {
     "ids": [
@@ -21,71 +30,62 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The stream registers an update callback that could wake this wait, so an event would fit the event-driven standard better. The polling loop already existed, only reads local state, lasts at most 10 seconds and runs only while a run ends, so the shorter interval does no practical harm.",
+    "reason": "The stream already registers an update callback that could wake this wait, and the project standard prefers events over polling. The loop existed before this PR, only reads local state, runs only while a run ends and is capped at 10 seconds, so the shorter interval is harmless and an event is an optional improvement.",
     "file": "music_assistant/providers/snapcast/ma_stream.py",
     "line": 481
    },
    {
     "ids": [
+     "B2",
      "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "asyncio.wait does count a failed task as done, so awaiting the start would be stricter. But after the kill, start_stream only waits for the old task with asyncio.wait, which doesn't raise that task's error, and the test also checks the kill, the idle wait and the next run. A missed failure here is unlikely.",
-    "file": "tests/providers/snapcast/test_ma_stream.py",
-    "line": 793
-   },
-   {
-    "ids": [
-     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a return description, while the review guidelines ask for one line on private helpers. This is style only.",
+    "reason": "The renamed test sets the restart flag by hand after a stop. In the code, start_stream always ends the stopping run when it sets that flag, and _restart_if_running returns early once a stop is in flight, so this state is no longer reachable. The new tests cover the real paths; the leftover test is redundant but hides no regression.",
     "file": "tests/providers/snapcast/test_ma_stream.py",
-    "line": 759
+    "line": 719
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+    "requirement": "backlog#666: A queue gets an id of its own inside the server and is attached to a player, so it can change player without a copy.",
     "status": "not-applicable",
-    "evidence": "The number only appears as an example in the PR template's comment; this PR changes only the Snapcast stream code and its tests."
+    "evidence": "The PR lists this item only as related and covers only the Snapcast restart delay; the diff touches only music_assistant/providers/snapcast/ma_stream.py and its tests."
    },
    {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "requirement": "backlog#666: The leader leaves a group like any other speaker, in the end without a gap in the music.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the PR template's example number; not part of this PR."
+    "evidence": "Outside the scope the PR describes; no group membership code is changed."
    },
    {
-    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open.",
+    "requirement": "backlog#666: Apps keep seeing a queue under the id of its player.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the PR template's example number; not part of this PR."
+    "evidence": "The diff changes no queue ids or API code."
+   },
+   {
+    "requirement": "backlog#666: A move keeps replacing what the other player had.",
+    "status": "not-applicable",
+    "evidence": "The diff changes no queue transfer code, only how fast a stopping Snapcast stream ends."
+   },
+   {
+    "requirement": "backlog#123: Route `onboarding` at `/onboarding`, requiring admin for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only in the PR template's example comment; this PR does not cover it."
+   },
+   {
+    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only in the PR template's example comment; this PR does not cover it."
+   },
+   {
+    "requirement": "backlog#123: A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only in the PR template's example comment; this PR does not cover it."
    },
    {
     "requirement": "backlog#123: shadcn/Tailwind components only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the PR template's example number; not part of this PR."
-   },
-   {
-    "requirement": "backlog#666: a queue gets an id of its own and is attached to a player, so it can change player without a copy.",
-    "status": "not-applicable",
-    "evidence": "The PR lists the item as related and only covers the Snapcast delay after a stop or a move; queue ownership is outside its described scope."
-   },
-   {
-    "requirement": "backlog#666: the leader leaves a group like any other speaker, in the end without a gap in the music.",
-    "status": "not-applicable",
-    "evidence": "Outside the PR's described scope; the diff doesn't change how a leader leaves a group."
-   },
-   {
-    "requirement": "backlog#666: apps keep seeing a queue under the id of its player.",
-    "status": "not-applicable",
-    "evidence": "The diff doesn't touch queue ids or the API; it only changes music_assistant/providers/snapcast/ma_stream.py and its tests."
-   },
-   {
-    "requirement": "backlog#666: a move keeps replacing what the other player had.",
-    "status": "not-applicable",
-    "evidence": "The diff doesn't touch the queue move logic; it only changes how a stopping Snapcast run ends."
+    "evidence": "backlog#123 appears only in the PR template's example comment; this PR does not cover it."
    }
   ],
   "human_points": [],
@@ -95,7 +95,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The new tests cover both a quick restart, which cuts the old stream short, and a normal stop, which still lets the remaining audio play out.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover both restarting playback right away and letting the remaining audio play out on a normal stop.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -105,13 +105,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Supports music-assistant/backlog#666 by shortening the silence when music moves between Snapcast speakers; queue ids and moving a queue without a copy are not part of it.",
+    "covers": "backlog#666: shortens the silence when music moves between Snapcast speakers or restarts right after a stop; the queue changes themselves are not part of this PR.",
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems were confirmed, only four minor points. A test on a real Snapcast device is still unconfirmed: the author's lab check used virtual players."
+  "summary": "No critical bugs or problems, only optional minor points. The author's lab check used virtual Snapcast players and states that a real Snapcast device was not covered, so a hardware test is still unconfirmed."
  },
- "request_id": "server-9278-issue-7968041309",
- "seconds": 53.68910867700001,
- "credits": 44.22558
+ "request_id": "server-9278-push-1a9c4cd3a249",
+ "seconds": 52.11430919200001,
+ "credits": 44.74638
 }
