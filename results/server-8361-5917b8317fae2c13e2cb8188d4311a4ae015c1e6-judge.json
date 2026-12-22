@@ -6,77 +6,54 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "A2"
+     "B1",
+     "B2"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "problem",
-    "reason": "`_run_step` sets `self.error = None` whenever a step returns normally. `_compute` sets `TOO_FEW_SPOTS` (FAILED state) or `GROUPED_PLAYER` (via `_show_result`) and then returns normally, so the error is wiped and clients lose the reason. This is a real bug, but the state stays correct and preview commands still refuse with the right code, so it counts as a problem rather than a critical.",
+    "reason": "This was already raised on this same head commit and the code hasn't changed. After a step returns normally, `_run_step` still clears any error that step set, so `TOO_FEW_SPOTS` and a `GROUPED_PLAYER` set while computing are both lost.",
     "file": "music_assistant/controllers/room_correction/measuring.py",
     "line": 348
    },
    {
     "ids": [
-     "A3"
+     "B3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Only queue resumes set `_resumed`, so a plugin source resumed with `cmd_resume` plays without the selected version until playback restarts. The session then reports no preview, so its state stays consistent. This is a small gap, not broken behaviour.",
-    "file": "music_assistant/controllers/room_correction/player_control.py",
-    "line": 370
+    "reason": "Only music resumed through `cmd_resume` misses the automatic preview. The README says such sources often have nothing to resume, and the user can still start a preview by hand, so nothing breaks.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 506
    },
    {
     "ids": [
-     "A4"
+     "B4"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "`follow_dsp_change` mostly schedules its work with `call_later` and rarely raises. If it does, the preview stays both installed and reported, so the session and the streams still agree.",
-    "file": "music_assistant/controllers/config/dsp.py",
-    "line": 141
+    "decision": "rejected",
+    "severity": null,
+    "reason": "If following fails, the installed preview and the session state still agree on what the next stream plays. This matches a stored DSP change, which also stays in place when playback fails to follow (config/dsp.py:448). The error reaches the caller.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 792
    },
    {
     "ids": [
-     "A5"
+     "B5"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "`end_preview` can only raise through `follow_dsp_change`, which rarely does, so a cleanup that stops partway through cancel is unlikely in normal use.",
+    "reason": "Cleanup is skipped only if `follow_dsp_change` raises during cancel. That path mostly schedules work and rarely raises, so this is an unlikely robustness gap, not a bug users will hit in normal use.",
     "file": "music_assistant/controllers/room_correction/result.py",
     "line": 442
    },
    {
     "ids": [
-     "A6"
+     "B6"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Saved and previewed `off` differ only when the selected design is quieter than the reference, which logs a warning as rare. The README documents `quieter_db` as 0 for `off`.",
+    "reason": "The saved gain for `off` and its preview level differ only when the selected design plays below the loudness reference, which already logs a warning. Saving `off` as a profile is also an unusual choice.",
     "file": "music_assistant/controllers/room_correction/result.py",
     "line": 370
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "`profile()` reads `self._levels[key]` after awaiting `_correction` and `wav_bytes`. A redesign that finishes in that short window runs `_forget_stale` and drops the key. The window is narrow.",
-    "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 370
-   },
-   {
-    "ids": [
-     "A7",
-     "B2",
-     "C2",
-     "C3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Several private methods have multi-line docstrings with `:param:` lists, including `_design`, `_run_design`, `_wanted`, `_play`, `_redesign`, `_stop` and `_room_correction_filters`. Team style keeps private docstrings to one line.",
-    "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 606
    },
    {
     "ids": [
@@ -84,42 +61,80 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
+    "reason": "`profile()` reads `_levels[key]` after two awaits. A redesign that finishes in that window can drop the key through `_forget_stale`, and this only happens in a narrow timing window.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 370
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
     "reason": "`_open_result` has one caller, `_set_result`, and only sets two attributes.",
     "file": "music_assistant/controllers/room_correction/result.py",
     "line": 527
+   },
+   {
+    "ids": [
+     "A2",
+     "A3",
+     "B7",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several private methods have multi-line docstrings with parameter lists. The team style calls for one line on private methods.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 851
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Undoing a design change before it finishes could leave the undone setting in effect.",
+    "point": "Undoing a design change before it finished could leave the undone setting in effect.",
     "raised_by": [
+     "pullreview-6440057509",
      "review-5001066883"
     ],
     "settled_by": [
-     "review-5008761699"
+     "review-5008761699",
+     "issue-7958299579"
     ],
     "status": "addressed"
    },
    {
     "point": "A preview started during a save could leave playback pointing at a deleted file.",
     "raised_by": [
+     "pullreview-6440057509",
      "review-5001066895"
     ],
     "settled_by": [
-     "review-5008762338"
+     "review-5008762338",
+     "issue-7958299579"
     ],
     "status": "addressed"
    },
    {
-    "point": "The README said `pair_cancel` is unavailable on grouped players, but the code allows it.",
+    "point": "The `pair_cancel` availability on grouped players didn't match the README.",
     "raised_by": [
+     "pullreview-6440057509",
      "review-5001066908"
     ],
     "settled_by": [
-     "review-5008762937"
+     "review-5008762937",
+     "issue-7958299579"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Finishing a step normally clears an error the step set itself, so `TOO_FEW_SPOTS` and `GROUPED_PLAYER` set while computing are lost.",
+    "raised_by": [
+     "pullreview-6466962359",
+     "review-5022694464"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -128,19 +143,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The room correction flow is solid and well tested, with one issue left to fix.\n\nAll three earlier requests are fixed: design changes now build on pending settings, new previews are blocked once saving starts, and the README now correctly describes how `pair_cancel` works on grouped players.\n\n**Requested changes**\n\n1. [PROBLEM] Users can lose the explanation for a failed measurement or an unavailable preview (see the comment on `result.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 471,
-    "body": "[PROBLEM] If the user skips every measurement spot, the session fails without showing why. If the player joins a group while the result is being calculated, the explanation for why previews are unavailable is lost too (line 538). Change `measuring.py:348` so that finishing a step normally doesn't clear an error the step itself has set.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! The room correction flow is well structured and well tested. We have no new requests on this commit.\n\nAll three requests from the first review are fixed: design changes build on pending settings, previews are blocked once saving starts, and the README now explains when `pair_cancel` is available.\n\nThe earlier request about missing error messages is still open. Users lose the explanation when they skip every measurement spot or when the player joins a group while the result is being calculated. In `measuring.py:348`, keep any error the step itself reported when it finishes normally.\n\nReply here if you'd like the technical details.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker measured with a phone microphone",
+   "device": "speaker with a phone as measurement mic",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -149,9 +157,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: `_run_step` clears errors that `_compute` sets on purpose. All other findings are minor, and all three earlier points are fixed."
+  "summary": "Nothing new needs fixing; the remaining findings are minor or rejected. The earlier point about lost session errors (measuring.py:348) is still open, and a test on real hardware is still needed."
  },
- "request_id": "server-8361-push-5917b8317fae",
- "seconds": 330.853587104,
- "credits": 130.61026
+ "request_id": "server-8361-issue-7963886144",
+ "seconds": 211.66643566599998,
+ "credits": 89.78062
 }
