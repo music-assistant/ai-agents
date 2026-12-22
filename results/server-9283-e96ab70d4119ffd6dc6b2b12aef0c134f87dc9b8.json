@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e96ab70d4119ffd6dc6b2b12aef0c134f87dc9b8",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3118,
+   "explanation": "Compressed flow, radio and live-source queue playback bypasses `_retire_other_holders`. If the previous speaker missed its stop and the destination uses compressed playback, the previous speaker's tagged cloud queue remains accessible, defeating the single-holder guarantee."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 2596,
+   "explanation": "Retirement clears the tag but leaves `cloud_queue_id` intact, so `enqueue_next_media` and the provider's queue-update listener still accept the retired speaker as a holder. Gate both refresh paths on active ownership so queue edits and delayed enqueues cannot refresh a retired session."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonos/cloud_queue.py",
+   "line": 292,
+   "explanation": "The private `_speaker_for` docstring includes a multiline parameter list. Reduce it to a single line describing how tagged and untagged paths resolve."
+  }
+ ],
+ "request_id": "server-9283-issue-7971740922",
+ "seconds": 29.149225829999992,
+ "credits": 107.26048
+}
