@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The worker only reads, and its result is discarded when the caller is cancelled, so a reused descriptor number can't return a wrong cover to anyone. A failed read is caught inside the helper. The existing file check and APEv2 cover read in the same function use the descriptor path in the same way.",
+    "reason": "Only a cancelled caller closes the descriptor early, and then the worker's result is discarded, so bytes from a reused descriptor never reach anyone. The worker only reads, and _get_mp4_image catches a failed open. Once mutagen has opened the descriptor path it holds its own handle. The window is tiny, and the existing APEv2 cover read just above works the same way.",
     "file": "music_assistant/helpers/tags.py",
     "line": 1879
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The descriptor variant calls async_parse_tags without the opener, so it covers cover detection only by path. The risk is low: MP4 tags go through the same parser either way, and another test covers reading tags through a descriptor.",
+    "reason": "The descriptor case passes the opener only to get_embedded_image, while async_parse_tags reads by path. The gap is small: both routes use the same _parse_mp4_tags code, and test_parse_tags_mutagen_through_a_descriptor_keeps_the_format already covers mutagen reading through a descriptor.",
     "file": "tests/helpers/test_tags.py",
     "line": 1940
    }
@@ -33,7 +33,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good, and we have no changes to request. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The fix for missing audiobook covers looks good. We have no changes to request, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -47,9 +47,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: MP4 covers without an image type are now detected and read with mutagen, with FFmpeg as the fallback. One minor test coverage gap was confirmed."
+  "summary": "The cover fix for MP4 audiobooks holds up against the code, with no changes to request. One minor test coverage gap remains."
  },
- "request_id": "server-8901-issue-7968168001",
- "seconds": 34.198420010999996,
- "credits": 33.59204
+ "request_id": "server-8901-push-4be2080ef808",
+ "seconds": 35.811496389,
+ "credits": 36.80712
 }
