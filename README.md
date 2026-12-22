@@ -23,6 +23,7 @@ itself, only the automation that helps maintain it.
 
 | Job | What happens |
 | --- | --- |
+| Contribution check | A first pull request in `server` has to show that its change is needed before it is reviewed. |
 | Reviews | Several AI reviewers read a pull request separately. A judge weighs their findings, and one review is posted. |
 | Replies | The author or a maintainer can reply to the bot, or give it commands such as `@Bot-MArley recheck`. |
 | Support | New issues in [support](https://github.com/music-assistant/support) get a drafted answer that a second model checks before it's posted. |
@@ -33,6 +34,40 @@ The [PR dashboard](DASHBOARD.md) and the [support dashboard](SUPPORT.md) show
 what is open and who it's waiting on. The bot updates both.
 Maintainers can point their own dashboards at the [to-do file](docs/todo-file.md).
 
+## The check and the review
+
+They answer two different questions about a pull request.
+
+| | Contribution check | Review |
+| --- | --- | --- |
+| **Question** | Is this change needed? | Is this change done well? |
+| **Who gets it** | People without a merged pull request in Music Assistant, in `server` for now | Everyone, once the pull request is ready for review |
+| **Looks at** | The type of change and the links in the description | The code, the discussion and the project's rules |
+| **Decided by** | Fixed rules, no AI, or a maintainer | AI reviewers and a judge |
+| **Result** | Passed, waiting for a maintainer, or what to add | Comments on the code and a verdict |
+
+**The check comes first.** Every change that is merged has to be supported for
+years, so a new contributor first shows that people need it:
+
+- a bug fix links the issue it fixes;
+- a feature or other change links its item on our
+  [backlog](https://github.com/music-assistant/backlog/issues), or a
+  [feature request](https://github.com/orgs/music-assistant/discussions/categories/feature-requests-and-ideas)
+  with more than 50 votes. With fewer votes, or only an issue, a maintainer
+  decides;
+- documentation, maintenance, CI and dependency updates need no link.
+
+**What it stops:** the review, until the link is there or a maintainer takes
+the change on. That keeps contributors from polishing something that won't be
+merged, and maintainers from reading it.
+
+**What it doesn't stop:** it never closes a pull request or blocks merging, and
+it says nothing about the quality of the code. Passing it means that the review
+can start, not that the change will be merged.
+
+**The review comes second** and looks at the code itself. It is advice too:
+people decide what gets merged.
+
 ## How it works
 
 Everything runs on GitHub Actions. There is no server or database: the bot
@@ -42,8 +77,8 @@ keeps its state in files in this repository.
 flowchart LR
     Event[New commit, comment or issue] --> Gather[Gather<br>code, discussion, rules]
     Gather --> Model[AI models<br>in a sandbox]
-    Model --> Check[Check<br>plain code, no AI]
-    Check --> Post[Post on GitHub<br>as Bot-MArley]
+    Model --> Verify[Verify<br>plain code, no AI]
+    Verify --> Post[Post on GitHub<br>as Bot-MArley]
 ```
 
 **The AI never acts on GitHub itself.** Pull requests and issues can contain
@@ -80,6 +115,9 @@ development branches. They hold the bot's saved results and state.
 - **On your pull request:** reply to it like you would to a person, or comment
   `@Bot-MArley help` for the commands. If it's wrong, say so. A maintainer can
   overrule it.
+- **If the `Bot-MArley / Contribution` check asks for something:** add it to the
+  description of your pull request. The check looks again within the hour, so
+  you don't need to push or open a new one.
 - **On your support issue:** reply on the issue as usual.
 
 Its comments say that they were written with AI. For using AI in your own
