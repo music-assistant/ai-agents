@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2f77b3ec698757230eba1b8f4fe7a9797e9244a7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 180,
+   "explanation": "`_apply_offset` adds the LRC `[offset:]` value, but by the LRC convention a positive offset makes lyrics appear sooner, so it should be subtracted. This PR already subtracts the OpenSubsonic offset for that same reason. Files that carry an offset tag used to be off by the offset, since it was ignored; now both the word document and the stored line lyrics are off by twice the offset, and the updated tests (`LRC_CLEAN`, `test_normalize_full_file_with_repeats`, `test_parse_enhanced_lrc_words`) expect the wrong direction.",
+   "fix": "Use `seconds - offset_ms / 1000` and update the expected test values to match."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1488,
+   "explanation": "Every Sendspin player now gets `PlayerFeature.ACCURATE_TIME`. The PR description doesn't mention this, no test covers it, and it changes player behavior outside lyrics parsing.",
+   "fix": "Move it to its own PR, or explain in the description why word lyrics need it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only other caller of `get_track_lyrics` ignores its result, so changing the 2-item tuple to the 3-item `TrackLyrics` is safe there. The `ai_radio` caller was updated to unpack three items.",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 1574
+  },
+  {
+   "fact": "FeiNiu applies the `[offset:]` tag itself and drops it before calling `normalize_lrc_lyrics`, so the new offset handling doesn't shift its lyrics twice.",
+   "file": "music_assistant/providers/feiniu_music/lyrics.py",
+   "line": 83
+  },
+  {
+   "fact": "The vocal-onset lookup reads its timestamps from `normalize_lrc_lyrics`, so it picks up the offset-shifted times. It doesn't depend on the old unshifted output.",
+   "file": "music_assistant/providers/ai_radio/post_window.py",
+   "line": 83
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier review points look fixed in the code. Two problems remain: the LRC offset is applied in the wrong direction, so tagged files now drift by twice the offset, and the Sendspin `ACCURATE_TIME` feature is an unrelated change.",
+ "request_id": "server-9263-issue-7959362339",
+ "seconds": 394.625719341,
+ "credits": 158.4531
+}
