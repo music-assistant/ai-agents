@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "01ec046e87c73da55696f82ae0ac923a1dbc2aad",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 208,
+   "explanation": "`EQUALIZER_APO_TYPES` maps only peak and the two shelves, but loading accepts every `ParametricEQBandType`. `_listed` calls `equalizer_apo` for every profile, so one stored band of another type (high_pass, low_pass, notch) raises `KeyError`. That breaks `profiles/list`, rename, delete and the profiles event for the whole player.",
+   "fix": "Return None from `equalizer_apo` when a band type has no mapping, or reject such bands when a profile is loaded."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 284,
+   "explanation": "Several private methods have multi-line docstrings with parameter lists, which the review guidelines discourage: `_check_player_access`, `_room_correction_plays` in audio.py, `_update_player_dsp` in audio_processing.py and `_read_profile` in profiles.py.",
+   "fix": "Shorten these to one-line docstrings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`player_dsp_active` is True whenever the old `get_player_dsp_config(...).enabled` was, so `_handle_group_dsp_change` only adds restarts for players whose room correction plays.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1199
+  },
+  {
+   "fact": "`update_player_dsp_preset` still updates the preset on both outputs and templates through `_set_dsp_preset`, so preset callers in config/dsp.py work as before.",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 837
+  },
+  {
+   "fact": "`upload_dsp_ir` hands the decoded bytes to `store_dsp_ir`, which keeps the same size check and storage, so the existing command works as before.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 242
+  },
+  {
+   "fact": "`_pick_pcm_bit_depth` only adds a term to the `or`, so streams without room correction keep their bit depth. Every test double that calls it was given `room_correction.playing_profile` or `_room_correction_plays`.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6094
+  },
+  {
+   "fact": "Sendspin reads the raw `dsp_config.enabled` but also checks for a custom filter graph, so room correction params alone still force the transform.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2428
+  }
+ ],
+ "unread": [],
+ "summary": "The design holds up, and both earlier points (README coverage and skipping a damaged profile on load) are fixed. Two minor points remain: an Equalizer APO type lookup that can break listing a player's profiles, and docstring style on private methods.",
+ "request_id": "server-8356-push-01ec046e87c7",
+ "seconds": 597.574710444,
+ "credits": 257.76372
+}
