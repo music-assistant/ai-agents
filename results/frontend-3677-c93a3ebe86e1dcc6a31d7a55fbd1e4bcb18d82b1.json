@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c93a3ebe86e1dcc6a31d7a55fbd1e4bcb18d82b1",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 17,
+   "explanation": "A nonempty words array does not imply word timings: `MediaItemLyricsWord.start` is optional. Untimed words enable word mode, overriding valid LRC lyrics with rows that cannot highlight any words or are discarded entirely."
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 306,
+   "explanation": "`hasWordLineTimings` accepts a timestamp on any word, but the renderer only considers the first word. A line with an untimed introductory token and subsequent timed words is dropped, even when it caused the viewer to choose this document over plain lyrics."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 530,
+   "explanation": "When a word has no end and the immediately following token has no start, the highlight lasts until the line ends. This prevents subsequent timed words from becoming active because the search returns the first matching word; use the next available word start instead."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 20,
+   "explanation": "Registration alone does not establish that a precise position is available. Sendspin registers before connecting and can return undefined, causing `useLyricsElapsedTime` to fall back to the queue while the viewer still highlights individual words."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 612,
+   "explanation": "Word mode removes the transition lead from line activation, but `noteProgressState` still subtracts that lead from the break duration. With the default highlight-ahead setting, the countdown finishes half a second before the next lyric starts."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 758,
+   "explanation": "The new opacity and transition rules are directly expressible with Tailwind utilities. The frontend standards require utilities first and reserve scoped CSS for styling they cannot express."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 337,
+   "explanation": "The consecutive comments repeat the explanation about instrumental gaps, and the first is inaccurate because the last word's end also qualifies. Keep one concise explanation of why an explicit end is required."
+  }
+ ],
+ "request_id": "frontend-3677-push-c93a3ebe86e1",
+ "seconds": 40.776966970000004,
+ "credits": 161.52216
+}
