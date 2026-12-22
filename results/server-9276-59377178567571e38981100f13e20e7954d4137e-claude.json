@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "59377178567571e38981100f13e20e7954d4137e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/controllers/music/test_favorites.py",
+   "line": 412,
+   "explanation": "The new test only checks that the decorator set `api_allow_impersonation`, which repeats the implementation. It would not catch a favorite still landing on the service account, for example if `acting_user_ids` or `_write_target_mappings` stopped reading the impersonated user.",
+   "fix": "Set `impersonated_user` to USER_A while `current_user` is a service user, call `set_item_favorite`, and check that the favorite row belongs to USER_A only. The file already does this for `current_user`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Impersonation only applies when the command carries a `user` or `username` argument. Without one, `resolve_command_impersonation` returns None, so existing callers of the three favorite commands behave as before.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 348
+  },
+  {
+   "fact": "The impersonated user must hold LIBRARY_WRITE itself. Acting as someone else needs `users.impersonate`, so the change grants no extra rights.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 318
+  },
+  {
+   "fact": "The favorite write and the provider write-through both resolve the user through `get_current_user()`, which returns the impersonated user. The like is stored for that user and only reaches their own music sources.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3446
+  }
+ ],
+ "unread": [],
+ "summary": "A small, correct change. The bump to API_SCHEMA_VERSION 136 fits the constant's rule for a new parameter on existing commands, and no DB schema changed. The only point is a minor one: the test checks a decorator flag rather than who the favorite is stored for.",
+ "request_id": "server-9276-issue-7966646724",
+ "seconds": 52.04401139599999,
+ "credits": 31.47884
+}
