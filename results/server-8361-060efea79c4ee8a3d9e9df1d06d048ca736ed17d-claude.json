@@ -1,10 +1,37 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "060efea79c4ee8a3d9e9df1d06d048ca736ed17d",
- "error": "timeout",
- "findings": [],
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 396,
+   "explanation": "`quieter_db` always reports 0 for `off`, but a saved `off` profile still gets `level_match_db = level_match_gain(key)` (line 370). That gain brings it down to the loudness reference, so a saved `off` profile plays a few dB quieter than the player without room correction while the result says it loses nothing.",
+   "fix": "Report `off` like every other version, as `off_db - level - level_match_gain(key)`. Otherwise store `off` with no gain and change the README's claim that every version plays at the same level once saved."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `biquad_coefficients` returns the same Audio EQ Cookbook terms the inline code computed for peak, shelf and notch bands. High-pass and low-pass still go through `_pass_biquad_params` with the same `w_0` and `alpha`, so the FFmpeg biquad strings `filter_to_ffmpeg_params` emits don't change.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 271
+  },
+  {
+   "fact": "`is_dsp_live` returns True only while a room correction session holds the player's DSP live. Its callers are the live DSP stage choice, the float headroom choice and Sendspin's short buffer, and each one wants exactly that during a session. Every session lets go of its hold through `_set_state` when it ends or is saved.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1188
+  },
+  {
+   "fact": "`_room_correction_plays` changes only when a preview is set, and only a session sets one. For a stored profile, `_room_correction_filters` returns None exactly when the old code added no params. So `player_dsp_active`, `needs_headroom` and the limiter or DSP state in the output plan behave as before when no preview is set.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5962
+  }
+ ],
+ "unread": [],
+ "summary": "The three earlier points are fixed: a design change builds on the pending one, a save refuses new previews, and the README is corrected about grouped players. One minor inconsistency is left: `quieter_db` reports 0 for `off`, though a saved `off` profile plays at the reference gain.",
  "request_id": "server-8361-push-060efea79c4e",
- "seconds": 1200.058286352,
- "credits": null
+ "seconds": 1199.662352525,
+ "credits": 473.55312
 }
