@@ -46,7 +46,7 @@ An item has the first of these needs that applies:
 | --- | --- |
 | `decide-newcomer` | Decide whether a new contributor's change is wanted; comment `@Bot-MArley review` to go ahead |
 | `decide-placement` | Decide whether a new provider belongs here or in the community catalog |
-| `answer-reporter` | Your pull request's support issue has a reply from its reporter |
+| `answer-reporter` | Someone replied on your pull request's support issue since you opened it or last wrote there |
 | `answer-author` | The author wrote after the last word of a maintainer or the bot |
 | `check-review` | The bot couldn't finish its review of the latest commit. It may still be trying |
 | `merge` | Approved by a maintainer or the bot: merge it once its checks are green |

@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import dashboard_build  # noqa: E402
 import needs_triage  # noqa: E402
 import poll_replies as pr  # noqa: E402
 import todo_build as build  # noqa: E402
@@ -173,7 +174,7 @@ def test_a_failed_pr_keeps_its_item_and_is_tried_again(gh):
 
 
 def test_every_hour_the_listed_ones_are_read_again(gh):
-    gh.prs["server#4"] = pull(4, user={"login": "alice", "type": "User"}, body="https://github.com/music-assistant/support/issues/50")
+    gh.prs["server#4"] = pull(4, created_at="2026-12-05T06:00:00Z", **SUPPORT_PR)
     run(gh)
     assert "server#4" not in gh.needs()
     gh.prs["server#1"]["mergeable_state"] = "dirty"
@@ -248,14 +249,14 @@ def support_reads(calls):
 
 def test_support_links_count_only_from_the_author_and_the_maintainers(gh):
     link = "https://github.com/music-assistant/support/issues/{}"
-    gh.prs["server#4"] = pull(4, user={"login": "alice", "type": "User"}, body=link.format(50))
+    gh.prs["server#4"] = pull(4, created_at=LATER, user={"login": "alice", "type": "User"}, body=link.format(50))
     gh.comments["server"] += [comment(7, "server", 4, link.format(51), login="mallory"), comment(8, "server", 4, link.format(52), login="bob")]
     assert support_reads(run(gh)[0]) == [50, 52]
 
 
 def test_only_so_many_support_issues_are_read(gh):
     links = " ".join(f"https://github.com/music-assistant/support/issues/{n}" for n in range(1, 100))
-    gh.prs["server#4"] = pull(4, user={"login": "alice", "type": "User"}, body=links)
+    gh.prs["server#4"] = pull(4, created_at=LATER, user={"login": "alice", "type": "User"}, body=links)
     assert len(support_reads(run(gh)[0])) == build.MAX_SUPPORT
 
 
@@ -265,6 +266,51 @@ def test_a_maintainers_approval_is_enough_to_read_who_may_merge(gh, monkeypatch)
     monkeypatch.setattr(pr, "manifest_at", lambda name, ref, token: {"codeowners": ["@alice"]})
     run(gh)
     assert next(i["who"] for i in gh.todo()["items"] if i["pr"] == "server#3") == ["alice"]
+
+
+SUPPORT_PR = {"user": {"login": "alice", "type": "User"}, "body": "https://github.com/music-assistant/support/issues/50"}
+
+
+def on_support(gh, *comments):
+    """alice's PR of 08:00 on support issue 50, with these (login, time) comments there: what it needs."""
+    gh.prs["server#4"] = pull(4, created_at="2026-12-05T08:00:00Z", **SUPPORT_PR)
+    gh.comments["support"] += [{**comment(20 + n, "support", 50, "Hi", login=login), "created_at": time} for n, (login, time) in enumerate(comments)]
+    run(gh)
+    return gh.needs().get("server#4")
+
+
+def test_a_support_comment_from_before_the_pr_is_no_reply(gh):
+    assert on_support(gh, ("dave", "2026-12-04T08:00:00Z")) is None
+
+
+def test_a_maintainers_support_comment_is_no_reply(gh):
+    assert on_support(gh, ("bob", LATER)) is None
+
+
+def test_an_old_comment_doesnt_hide_a_new_reply(gh):
+    assert on_support(gh, ("dave", "2026-12-04T08:00:00Z"), ("bob", "2026-12-05T08:30:00Z"), ("dave", LATER)) == "answer-reporter"
+    assert next(i["since"] for i in gh.todo()["items"] if i["pr"] == "server#4") == "2026-12-05T09:00:00+00:00"
+
+
+def test_a_push_the_gate_gives_up_on_rebuilds(gh, monkeypatch):
+    del gh.responses["server-3"]
+    run(gh)
+    real = needs_triage.read_json
+    monkeypatch.setattr(needs_triage, "read_json", lambda repo, path, ref, token: ({"given_up": {"server#3": "a" * 40}}, "g1")
+                        if path == needs_triage.GATE_PATH else real(repo, path, ref, token))
+    calls, _ = run(gh, 5)
+    assert read(calls) == {3} and gh.needs()["server#3"] == "check-review"
+
+
+def test_few_actions_calls_left_leave_the_rest_to_the_other_workflows(gh):
+    run(gh)
+    looked = gh.todo()["checked_at"]
+    gh.prs["server#3"]["updated_at"] = LATER
+    pr.CALLS_LEFT["state"] = str(dashboard_build.CALLS_FLOOR - 1)
+    calls, _ = run(gh, 90)
+    assert read(calls) == set() and gh.todo()["checked_at"] == looked
+    pr.CALLS_LEFT["state"] = str(dashboard_build.CALLS_FLOOR)
+    assert read(run(gh, 5)[0]) == {1, 2, 3}
 
 
 def test_a_deleted_author_stops_nothing(gh):

@@ -3,6 +3,8 @@
 docs/todo-file.md explains the file to its readers.
 """
 
+import re
+import unicodedata
 from datetime import timezone
 
 import clean_text
@@ -17,7 +19,7 @@ MAINTAINERS, ADMINS = ["maintainers"], ["admins"]
 WHY = {
     "decide-newcomer": "A new contributor's change needs a maintainer's go-ahead before it is reviewed.",
     "decide-placement": "A maintainer has to decide whether this new provider belongs here or in the community catalog.",
-    "answer-reporter": "The reporter replied on a support issue this PR is about.",
+    "answer-reporter": "Someone replied on a support issue this PR is about.",
     "answer-author": "The author wrote something that nobody has answered yet.",
     "check-review": "The bot couldn't finish its review of the latest commit.",
     "merge": "Approved: it can be merged once its checks are green.",
@@ -57,6 +59,11 @@ def approvals(reviews, head, team):
     return pr_state.team_approvals(reviews, head, team | {pr_state.BOT.lower()})
 
 
+def gave_up(gate, key, head):
+    """Whether the gate starts no more reviews of this head. It remembers this for as long as it holds, unlike its list of ended runs."""
+    return gate.get("given_up", {}).get(key) == head
+
+
 def _need(key, facts):
     """(need, who, since) of the first need that applies, or None."""
     pull, team, reply = facts.pull, facts.team, facts.reporter_reply
@@ -75,8 +82,8 @@ def _need(key, facts):
     ours, theirs = _last_word(facts, us - {author.lower()}), _last_word(facts, {author.lower()})
     if not own and ours and theirs and pr_state.when(theirs) > pr_state.when(ours):
         return "answer-author", MAINTAINERS, theirs
-    if pr_state.review_failed(facts.log, head, facts.gate, key):
-        return "check-review", MAINTAINERS, facts.log[-1]["time"] if facts.log else pull["updated_at"]
+    if pr_state.review_failed(facts.log, head, facts.gate, key) or not entry and gave_up(facts.gate, key, head):
+        return "check-review", MAINTAINERS, next((e["time"] for e in reversed(facts.log) if e.get("head_sha") == head), pull["updated_at"])
     asked = poll.changes_requested(facts.reviews, team)
     given = approvals(facts.reviews, head, team)
     if given and not asked:
@@ -109,8 +116,9 @@ def _author(pull):
 
 
 def _title(title):
-    """The title as one cleaned line of at most TITLE_LIMIT characters."""
+    """The title as one cleaned line of at most TITLE_LIMIT characters, without any that a person can't see but an AI can read."""
     line = " ".join((title or "").split())
+    line = "".join(c for c in re.sub(f"[{clean_text.UNSEEN}]", "", line) if unicodedata.category(c) not in ("Cc", "Cf", "Cs", "Co"))
     try:
         text = clean_text.clean(line, set()).strip()
     except clean_text.Refused:

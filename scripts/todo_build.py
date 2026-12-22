@@ -36,11 +36,16 @@ FLOOR = 1000  # of the bot token's hourly calls, left for the rest of the bot
 
 
 def support_reply(pull, comments, team, token):
-    """(the earliest reporter's reply on the support issues that a maintainer's PR links to, or None, and whether it links to any)."""
+    """(the earliest reply on the support issues that a maintainer's PR links to, or None, and whether it links to any). A reply is by
+    somebody from outside the team, and newer than the PR and its author's last comment there."""
     author = pr_state.login_of(pull)
     ours = [c for c in comments if pr_state.login_of(c) in team | {pr_state.BOT.lower()}]  # a stranger's links would cost calls
     links = dashboard_summary.support_links(pull, ours)[:MAX_SUPPORT] if author in team else []
-    replies = [dashboard_summary.reporter_reply(list(pr.paged(f"repos/{pr.ORG}/support/issues/{issue}/comments", token)), author) for issue in links]
+    opened, replies = pr_state.when(pull["created_at"]) if links else None, []
+    for issue in links:
+        thread = [c for c in pr.paged(f"repos/{pr.ORG}/support/issues/{issue}/comments", token)
+                  if pr_state.login_of(c) == author or pr_state.login_of(c) not in team and pr_state.when(c["created_at"]) > opened]
+        replies.append(dashboard_summary.reporter_reply(thread, author))
     return min(filter(None, replies), key=lambda reply: pr_state.when(reply["created_at"]), default=None), bool(links)
 
 
@@ -86,14 +91,15 @@ def refresh(listed, failed, old, run):
     unread = []
     for key, pull in sorted(listed.items()):
         had = old.get(key)
-        fingerprint = [*dashboard_build.fingerprint_of(key, pull, shas, run.poller, run.gate, team), pr_state.newcomer(run.gate, key).get("status")]
+        fingerprint = [*dashboard_build.fingerprint_of(key, pull, shas, run.poller, run.gate, team),
+                       pr_state.newcomer(run.gate, key).get("status"), todo.gave_up(run.gate, key, pull["head"]["sha"])]
         if had:
             records[key] = had
             due = (had["item"] or had["support"]) and run.now - pr.parse_time(had["read_at"]) >= EVERY
             if had["fingerprint"] == fingerprint and not due:
                 continue
-        left = dashboard_build.calls_left(run.bot)
-        if left is not None and left < FLOOR:
+        floors = ((run.bot, FLOOR), (run.token, dashboard_build.CALLS_FLOOR))  # the bot's other workflows share both tokens
+        if any((left := dashboard_build.calls_left(token)) is not None and left < floor for token, floor in floors):
             complete = False
             continue
         try:

@@ -18,7 +18,7 @@ def test_the_workflow():
     assert set(after) <= {yaml.load(path.read_text(encoding="utf-8"), Loader)["name"] for path in WORKFLOWS.glob("*.yml")}
     assert flow["permissions"] == {} and flow["concurrency"] == {"group": "todo", "cancel-in-progress": False}
     (job,) = flow["jobs"].values()
-    assert job["permissions"] == {"contents": "write"} and job["timeout-minutes"] == 10
+    assert job["permissions"] == {"contents": "write"} and job["timeout-minutes"] == 20
     assert " ".join(job["if"].split()) == ("github.repository == 'music-assistant/ai-agents' && github.ref == 'refs/heads/main' "
                                            "&& vars.TODO_FILE == 'on' && github.event.workflow_run.conclusion != 'cancelled'")
     checkout, build = job["steps"]
