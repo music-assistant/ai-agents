@@ -1,10 +1,266 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "446fe6d9cc66f0a0b97ce5d8898c70e2f0399cbe",
- "error": "timeout",
- "answer": null,
- "request_id": "frontend-3677-issue-7959363229",
- "seconds": 300.106453937,
- "credits": null
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "True that `hasWordTimings` only checks that words exist. A document with words but no start times would turn on word mode and leave every word dim. But lines still highlight from `line.start`, and nothing shows that real providers send word lists without times. It is an edge case, not a critical bug.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 32
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A line with no `start` and no time on its first word is skipped even if a later word has a time. That only matters for a malformed document with no line starts and an untimed first word on every line. Normal documents carry line or first-word starts.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 61
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Confirmed: with `includeWords` false the row's `words` is null, so the gap check can't use the last word's `end`, and a break shows only when `line.end` is set. The only effect is that the fallback view has no break countdown, the same as LRC without break markers.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 89
+   },
+   {
+    "ids": [
+     "A3",
+     "B4",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Confirmed: `noteProgressState` still subtracts `highlightLeadTime`, while in word mode `highlightPosition` adds no lead. The break notes fill about 0.5 s early. That is cosmetic.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 449
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is not new. Before the PR the parent also set the position before the viewer mounted, and `watch(effectivePosition)` was not immediate either, so opening the panel while paused behaved the same.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 534
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The composable tests already check that the loop stops when `enabled` turns false (tests/composables/useLyricsElapsedTime.test.ts:279), and the layout test checks that `active` is passed. The only untested part is the one-line `runClock` wiring.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 224
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`usePlayerClock` is an alias that no source file uses, and the docstring wrongly says LyricsViewer shares the check. Small cleanup only.",
+    "file": "src/composables/lyrics/useWordLyricsClock.ts",
+    "line": 27
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The component size was raised earlier. The logic was then moved into `src/helpers/wordLyrics.ts` and the point was accepted as fixed, so it isn't raised again.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": null
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The repository standards ask for colocated `src/helpers/*.test.ts`, and the new helper tests live under `tests/helpers/`. Some helper tests already live there too, so this is minor.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": null
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment describes history (\"have always used\") rather than current behaviour. Wording only.",
+    "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+    "line": 859
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Reply in each review thread with what was changed to fix it, then resolve the conversations.",
+    "raised_by": [
+     "issue-7929701576"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Word-only lyrics on a player without a precise clock should fall back to line-synced rows.",
+    "raised_by": [
+     "review-4964296844"
+    ],
+    "settled_by": [
+     "review-5020229512"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep lines without word timings, plus the intro and gap breaks, in word mode.",
+    "raised_by": [
+     "review-4964296853"
+    ],
+    "settled_by": [
+     "review-5020229945"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The highlight lead cuts the last word of a line short.",
+    "raised_by": [
+     "review-4964296868"
+    ],
+    "settled_by": [
+     "review-5020230263"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Turn word mode on only when a player clock is registered.",
+    "raised_by": [
+     "review-4964296878"
+    ],
+    "settled_by": [
+     "review-5020230604"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Stop the lyrics sheet from re-rendering on every animation frame.",
+    "raised_by": [
+     "review-4965312135",
+     "review-5020279215"
+    ],
+    "settled_by": [
+     "review-5021960401"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move the duplicated clock logic into a shared composable.",
+    "raised_by": [
+     "review-4965312145"
+    ],
+    "settled_by": [
+     "review-5020231335"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a gap break only when a real end time is known.",
+    "raised_by": [
+     "review-4965312155"
+    ],
+    "settled_by": [
+     "review-5020231726"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Prefer timed word-document lines over untimed plain text.",
+    "raised_by": [
+     "review-4965312158"
+    ],
+    "settled_by": [
+     "review-5020232103"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Land this together with the models release and the paired server PR #9263.",
+    "raised_by": [
+     "review-4965312176"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Use Tailwind utilities for the word highlight instead of custom CSS.",
+    "raised_by": [
+     "review-5020279231"
+    ],
+    "settled_by": [
+     "review-5021051974"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move line building and active-word logic out of LyricsViewer.",
+    "raised_by": [
+     "review-5020279242"
+    ],
+    "settled_by": [
+     "review-5021052280"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add direct tests for the word lyrics helper.",
+    "raised_by": [
+     "review-5020279265"
+    ],
+    "settled_by": [
+     "review-5021052607"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @Schnurzel700! This looks good. The lyrics viewer now runs its own clock, so the whole sheet no longer re-renders on every frame while the same word is highlighted.\n\nA maintainer will take it from here. This still needs to land together with [server PR #9263](https://github.com/music-assistant/server/pull/9263).",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No critical or problem-level findings remain. Only small cleanups are left, and the earlier per-frame rendering issue is fixed. The PR should still land together with the paired server PR."
+ },
+ "request_id": "frontend-3677-push-446fe6d9cc66",
+ "seconds": 235.3992326030001,
+ "credits": 100.37214
 }
