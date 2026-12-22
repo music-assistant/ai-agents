@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4b3c0749b90207e2c56e1eef68ce826ba852a910",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 916,
+   "explanation": "When an edit opens, `_replace_results` quietly ends any other edit session on the same player with `replaced`, and that edit's unsaved changes are lost. This happens, for example, when the same profile is opened on a phone and then on a desktop. A new measurement gets `session_exists` and an unsaved measurement gets `unsaved_result` in the same situation, and the README doesn't mention this case.",
+   "fix": "Refuse with `session_exists` while another edit is open, or document in the README that a new edit replaces an open one."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 324,
+   "explanation": "The skip reasons still say `correction.wav` when the profile's taps are in `correction_<N>.wav`. After a change, the startup warning names a file that may not be the missing or broken one.",
+   "fix": "Use `taps_path.name` in these messages."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Changing the single `_sessions_lock` to per-player locks is safe: both users, `start_session` and `edit_profile`, only look at and end sessions of the same `player_id`.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 261
+  },
+  {
+   "fact": "`correction_path` now returns the current revision's file. Its only non-test callers are the DSP stage and the `correction.wav` download, and both should get the current taps.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 664
+  },
+  {
+   "fact": "`unsaved` is now false for edit sessions. Its only callers are `_replace_results` and `_idle_close`, and both should treat an edit as closable.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1051
+  },
+  {
+   "fact": "The new cleanup in `_write_profile` keeps `correction.wav` for a new profile, because at revision 0 both kept names are `correction.wav`. So `add` keeps working as before.",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 376
+  },
+  {
+   "fact": "The new `revision` field defaults to 0, so existing profile.json files still load and point at `correction.wav`.",
+   "file": "music_assistant/controllers/room_correction/models.py",
+   "line": 34
+  }
+ ],
+ "unread": [],
+ "summary": "The edit flow, the files with a revision number in their name and the tests look sound, and the earlier requests for tests are covered. Two minor points: opening an edit quietly replaces an open edit on the same player, and the skip warnings still name `correction.wav`.",
+ "request_id": "server-8362-push-4b3c0749b902",
+ "seconds": 335.081995104,
+ "credits": 170.65878
+}
