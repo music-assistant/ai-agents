@@ -22,9 +22,9 @@ def record(status="missing", kind="new-feature", reviews=0, head=HEAD):
 
 @pytest.fixture
 def hub(monkeypatch):
-    for key, value in {"STATE_TOKEN": "state", "CHECKS_TOKEN": "app", "CONTRIBUTION_CHECKS": "live", "CONTRIBUTION_CHECK_REPOS": "server"}.items():
+    for key, value in {"STATE_TOKEN": "state", "CHECKS_TOKEN": "app", "BOT_TOKEN": "bot", "CONTRIBUTION_CHECKS": "live", "CONTRIBUTION_CHECK_REPOS": "server"}.items():
         monkeypatch.setenv(key, value)
-    h = SimpleNamespace(records={KEY: record()}, ledger=None, checks={}, calls=[], saves=0, lose=False)
+    h = SimpleNamespace(records={KEY: record()}, ledger=None, checks={}, calls=[], saves=0, lose=False, notes={}, told=[], quiet=False)
 
     def read(repo, path, branch, token):
         assert (path, branch) in ((pub.LEDGER, "responses"), ("gate.json", "gate-state")) and token == "state"
@@ -35,7 +35,20 @@ def hub(monkeypatch):
         h.ledger, h.saves = json.loads(text), h.saves + 1
 
     def api(method, path, token, body=None):
-        assert token == "app" and path.startswith("repos/music-assistant/server/")
+        assert path.startswith("repos/music-assistant/server/")
+        if "/issues/" in path:
+            assert token == "bot"
+            if h.quiet:
+                raise RuntimeError("down")
+            ident = len(h.told) + 100 if method == "POST" else int(path.split("/")[-1])
+            h.told.append(method)
+            if method == "PATCH" and ident not in h.notes:
+                return None
+            h.notes[ident] = {"id": ident, "user": {"id": pub.pr.BOT_ID}, "body": body["body"]}
+            if h.lose:
+                raise RuntimeError("answer lost")
+            return h.notes[ident]
+        assert token == "app"
         if method == "GET":
             return {"check_runs": [c for c in h.checks.values() if c["head_sha"] in path]}
         ident = len(h.checks) + 1 if method == "POST" else int(path.split("/")[-1])
@@ -48,6 +61,7 @@ def hub(monkeypatch):
     monkeypatch.setattr(pub.state, "read_json", read)
     monkeypatch.setattr(pub.state, "write_text", write)
     monkeypatch.setattr(pub.pr, "api", api)
+    monkeypatch.setattr(pub.pr, "paged", lambda path, token: iter(list(h.notes.values())))
     return h
 
 
@@ -107,7 +121,70 @@ def test_the_workflow():
     app, publish = job["steps"][1:]
     assert flow[True]["workflow_run"]["workflows"] == ["Triage gate"] and flow["permissions"] == {} and job["permissions"] == {"contents": "write"}
     assert "vars.CONTRIBUTION_CHECKS == 'live'" in job["if"] and "refs/heads/main" in job["if"]
+    assert publish["env"]["BOT_TOKEN"] == "${{ secrets.BOT_GITHUB_TOKEN }}"
     assert {k: v for k, v in app["with"].items() if k.startswith("permission-")} == {"permission-checks": "write"}
     gate = yaml.safe_load((flows / "triage-gate.yml").read_text(encoding="utf-8"))["jobs"]["gate"]["steps"][-1]["env"]
     for name in ("CONTRIBUTION_CHECKS", "CONTRIBUTION_CHECK_REPOS"):
         assert publish["env"][name] == gate[name] == "${{ vars." + name + " }}"
+
+
+def test_a_waiting_author_gets_one_comment_that_is_kept_up_to_date(hub):
+    assert pub.main() == pub.main() == 0
+    assert hub.told == ["POST"]
+    (note,) = hub.notes.values()
+    assert note["body"].startswith(pub.pr.NOTE) and "Action needed: link the feature request" in note["body"] and "### What to do" in note["body"]
+    assert pub.pr.is_contribution_note(note) and not pub.pr.find_command(note["body"])
+    hub.records[KEY] = record(head="b" * 40)  # a push changes nothing for the author
+    assert pub.main() == 0 and hub.told == ["POST"]
+    hub.records[KEY] = record("accepted")
+    assert pub.main() == 0 and hub.told == ["POST", "PATCH"] and "taken on for review" in hub.notes[100]["body"]
+
+
+@pytest.mark.parametrize("status", ["passed", "accepted", "known"])
+def test_no_comment_when_nothing_waits(hub, status):
+    hub.records[KEY] = record(status)
+    assert pub.main() == 0 and not hub.told
+    hub.records[KEY] = record("decide")  # until it does
+    assert pub.main() == 0 and hub.told == ["POST"]
+
+
+def test_a_comment_is_never_posted_twice(hub):
+    hub.lose = True
+    assert pub.main() == 1
+    hub.lose = False
+    assert pub.main() == 0 and hub.told == ["POST"]  # the answer was lost, not the comment
+    hub.records.clear()
+    assert pub.main() == 0 and hub.ledger == {}
+    hub.records[KEY] = record("passed")  # closed, reopened with a link
+    assert pub.main() == 0 and hub.told == ["POST", "PATCH"] and "Nothing to do" in hub.notes[100]["body"]
+
+
+def test_a_lost_comment_on_a_pr_that_passed_before_isnt_posted_twice(hub):
+    hub.records[KEY] = record("passed")
+    pub.main()
+    hub.records[KEY], hub.lose = record("missing"), True
+    assert pub.main() == 1
+    hub.lose = False
+    assert pub.main() == 0 and hub.told == ["POST"]
+
+
+def test_a_deleted_comment_stays_deleted(hub):
+    pub.main()
+    hub.notes.clear()
+    hub.records[KEY] = record("decide")
+    assert pub.main() == pub.main() == 0 and hub.told == ["POST", "PATCH"] and not hub.notes
+
+
+def test_a_comment_that_fails_doesnt_cost_the_check(hub):
+    hub.quiet = True
+    assert pub.main() == 1 and hub.calls == ["POST"] and "check" in hub.ledger[KEY]
+    hub.quiet = False
+    assert pub.main() == 0 and hub.calls == ["POST"] and hub.told == ["POST"]
+
+
+def test_only_the_bots_own_comment_is_edited(hub):
+    pub.main()
+    body = hub.notes.pop(100)["body"]
+    hub.notes[5] = {"id": 5, "user": {"id": 1}, "body": body}  # somebody copied it
+    hub.ledger = None
+    assert pub.main() == 0 and hub.told == ["POST", "POST"] and hub.notes[5]["body"] == body

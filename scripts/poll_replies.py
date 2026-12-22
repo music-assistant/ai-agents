@@ -84,6 +84,8 @@ AUTHOR_COMMANDS = {"review", "recheck", "help"}
 PRIORITY = {"review_again": 5, "review": 4, "approve": 3, "recheck": 2, "reply": 1}
 
 NOTE = "> [!NOTE]\n> This comment was posted by Bot-MArley on behalf of the Music Assistant maintainers."
+# The last line of the comment that tells a newcomer what their PR needs (publish_contribution.py)
+CONTRIBUTION_MARK = "<!-- marley-contribution -->"
 # The one of post-review.sh, above what the writer answers
 WRITER_NOTE = "> [!NOTE]\n> This comment was written with AI and posted by Bot-MArley on behalf of the Music Assistant maintainers."
 # How a post the writer wrote starts, with the wording of the posts before 2026-12-22 too
@@ -192,6 +194,12 @@ def is_bot(user):
     if not user:
         return True  # deleted account
     return user.get("id") == BOT_ID or user.get("type") == "Bot" or user.get("login", "").endswith("[bot]")
+
+
+def is_contribution_note(comment):
+    """Whether this is the bot's comment about the contribution check, not an answer or review of its own."""
+    text = (comment.get("body") or "").replace("\r\n", "\n").strip()
+    return (comment.get("user") or {}).get("id") == BOT_ID and text.startswith(f"{NOTE}\n\n") and text.endswith(f"\n{CONTRIBUTION_MARK}")
 
 
 def find_command(body):
@@ -880,13 +888,14 @@ def main():
         return merge_targets[key]
 
     def first_bot_post(repo, number):
-        """When the bot first reviewed or commented in the PR conversation (a draft-for-testing ask is only a comment)."""
+        """When the bot first reviewed or commented in the PR conversation (a draft-for-testing ask is only a comment). What it says
+        about the contribution check doesn't count: a question after that is for a maintainer."""
         key = (repo, number)
         if key not in bot_post_times:
             times = [parse_time(r["submitted_at"]) for r in paged(f"repos/{ORG}/{repo}/pulls/{number}/reviews", bot_token)
                      if (r.get("user") or {}).get("id") == BOT_ID and r.get("submitted_at")]
             times += [parse_time(c["created_at"]) for c in paged(f"repos/{ORG}/{repo}/issues/{number}/comments", bot_token)
-                      if (c.get("user") or {}).get("id") == BOT_ID]
+                      if (c.get("user") or {}).get("id") == BOT_ID and not is_contribution_note(c)]
             bot_post_times[key] = min(times) if times else None
         return bot_post_times[key]
 

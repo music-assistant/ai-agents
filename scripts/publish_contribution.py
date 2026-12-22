@@ -1,4 +1,5 @@
-"""Show the gate's contribution records (contribution.py) as the optional `Bot-MArley / Contribution` check. Decides nothing itself."""
+"""Show the gate's contribution records (contribution.py) as the optional `Bot-MArley / Contribution` check, and what a
+waiting author has to do as one comment on the PR. Decides nothing itself."""
 import json
 import os
 import sys
@@ -97,23 +98,52 @@ def publish(key, record, outcome, saved, token):
     return {"head": head, "id": made["id"], "said": list(outcome)}
 
 
+def tell(key, record, outcome, saved, token):
+    """Put what the check says in the bot's one comment on the PR, and return what the ledger keeps of it. Only a PR that waits gets a
+    comment; an existing one is brought up to date whatever the status. One that somebody deleted isn't posted again."""
+    repo, number = key.split("#")
+    base, (_, title, summary) = f"repos/{pr.ORG}/{repo}/issues", outcome
+    text = f"{pr.NOTE}\n\n**{title}** (`{checks.CONTRIBUTION}` check)\n\n{summary}\n\n{pr.CONTRIBUTION_MARK}"
+    ident, said = saved and saved["comment"], None
+    if not ident:  # a comment whose answer was lost, or from before the PR was closed and reopened
+        found = next((c for c in pr.paged(f"{base}/{number}/comments", token) if pr.is_contribution_note(c)), None)
+        ident, said = (found["id"], found["body"].replace("\r\n", "\n").strip()) if found else (None, None)
+    if ident:
+        if said != text:
+            pr.api("PATCH", f"{base}/comments/{ident}", token, {"body": text})
+    elif record["status"] in contribution.HELD:
+        made = pr.api("POST", f"{base}/{number}/comments", token, {"body": text})
+        if not made:
+            raise RuntimeError("the PR is gone")
+        ident = made["id"]
+    return {"comment": ident, "said": [title, summary]}
+
+
 def main():
     if contribution.mode() != "live":
         return 0
-    token, app = os.environ["STATE_TOKEN"], os.environ["CHECKS_TOKEN"]
+    token, app, bot = os.environ["STATE_TOKEN"], os.environ["CHECKS_TOKEN"], os.environ["BOT_TOKEN"]
     gate = state.read_json(TRIAGE, state.GATE_PATH, state.GATE_BRANCH, token)[0] or {}
     records = {key: record for key, record in (gate.get("contribution") or {}).get("prs", {}).items()
                if key.split("#")[0] in contribution.repos()}
     before, sha = state.read_json(TRIAGE, LEDGER, responses.BRANCH, token)
     ledger, failed = {key: item for key, item in (before or {}).items() if key in records}, False
     for key, record in sorted(records.items()):
-        outcome, saved = result(record), ledger.get(key)
-        if outcome is None or saved and saved["head"] == record["head"] and saved["said"] == list(outcome):
+        outcome, saved = result(record), ledger.get(key, {})
+        if outcome is None:
             continue
+        check, note = saved.get("check"), saved.get("note")
         try:
-            ledger[key] = publish(key, record, outcome, saved, app)
+            if not check or check["head"] != record["head"] or check["said"] != list(outcome):
+                ledger[key] = {**ledger.get(key, {}), "check": publish(key, record, outcome, check, app)}
         except Exception as err:
             print(f"::warning::Could not publish the contribution check of {key}: {type(err).__name__}")
+            failed = True
+        try:
+            if not note or note["said"] != list(outcome[1:]):
+                ledger[key] = {**ledger.get(key, {}), "note": tell(key, record, outcome, note, bot)}
+        except Exception as err:
+            print(f"::warning::Could not comment on {key}: {type(err).__name__}")
             failed = True
     if ledger != (before or {}):
         state.write_text(TRIAGE, token, responses.BRANCH, LEDGER, json.dumps(ledger, sort_keys=True), sha, "Track contribution checks")

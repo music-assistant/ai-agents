@@ -96,6 +96,17 @@ def test_a_newcomers_held_pr_has_a_badge_and_only_an_undecided_one_needs_a_maint
     assert held("passed")["badges"] == held("accepted")["badges"] == []
 
 
+def test_a_question_on_a_newcomers_held_pr_needs_a_maintainer_but_a_push_doesnt():
+    p, g = pull(), {**gate(), "contribution": {"prs": {KEY: {"status": "missing", "at": "2026-12-22T18:00:00+00:00"}}}}
+    author = p["user"]["login"]
+    note = {"user": {"login": "Bot-MArley"}, "created_at": "2026-09-01T10:00:00Z"}
+    push = {"author": {"login": author}, "commit": {"committer": {"date": "2026-09-01T11:00:00Z"}}}
+    asked = {"user": {"login": author}, "created_at": "2026-09-01T12:00:00Z"}
+    assert build([], p, g=g, comments=[note], commits=[push])["status"] == "waiting for author"
+    assert build([], p, g=g, comments=[note, asked], commits=[push])["status"] == "needs maintainer attention"
+    assert build([], p, comments=[note], commits=[push])["status"] == "needs maintainer attention"
+
+
 def test_no_badges_for_a_clean_pr():
     assert build([entry()])["badges"] == []
 
