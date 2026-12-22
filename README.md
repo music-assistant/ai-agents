@@ -35,3 +35,7 @@ boundary prevent matching Actions creation counts one-to-one with saves.
 Monthly organization AI credit rows do not isolate these bot calls over an
 exact rolling interval; neither unrelated usage nor empty billing results are
 treated as billed credits or subtracted from the total.
+
+## License
+
+[Apache License 2.0](LICENSE).
