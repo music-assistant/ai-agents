@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "312c208fd18c830dc1b1c4b7650d5918562e3112",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3979,
+   "explanation": "The run's shared gain is only consulted once the mode is still DYNAMIC, but `_get_album_loudness()` runs first and only holds back when the directly preceding item has started. If you start at track 2, play to the end and go back to track 1 (or play a track after a skipped one) once 90% of the album is measured, that track gets the album value while the rest played at the estimate, so the level jumps despite the promise of one gain \"in whatever order\"; check `_get_album_run_gain()` before the album lookup too (the new order test misses this because its album lookup always returns None).",
+   "principle": "Review for correctness and bugs: a change must actually resolve the problem it sets out to fix, without leaving part of it unaddressed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 585,
+   "explanation": "This bullet still says that when stream details are replaced \"the next stream chooses a gain again, from what is known by then\". That is no longer true for a track of an album run, which now takes over the gain from another track of the run, so the bullet needs that exception.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9280-issue-7967787723",
+ "seconds": 88.13843121300002,
+ "credits": 81.45328
+}
