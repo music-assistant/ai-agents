@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "355e412c54041e4a0f64835c34d138598e645d2a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change is confined to the Plex Connect provider and its tests. The lock is only taken in _setup_player_instance and _teardown_player_instance, and neither calls the other while holding it. _restart_player_instance calls them one after the other, so the lock is never taken twice and cannot deadlock.",
+   "file": "music_assistant/providers/plex_connect/__init__.py",
+   "line": 555
+  },
+  {
+   "fact": "unload sets _stop_called before it waits for the lock. A setup that is already running finishes and is then stopped. A setup that gets the lock after unload returns at the new _stop_called check, so no instance is left running at shutdown.",
+   "file": "music_assistant/providers/plex_connect/__init__.py",
+   "line": 499
+  },
+  {
+   "fact": "Stopping twice stays safe: PlexGDMAdvertiser.stop returns early when it is not running, so a teardown that overlaps another one cannot fail.",
+   "file": "music_assistant/providers/plex_connect/gdm.py",
+   "line": 97
+  }
+ ],
+ "unread": [],
+ "summary": "The lock around setting up and tearing down the player instance, plus skipping setup once unload has started, stops a second instance from starting and being left running. The new tests would fail without the fix, and there are no findings.",
+ "request_id": "server-9250-issue-7940224569",
+ "seconds": 55.127666014,
+ "credits": 30.97526
+}
