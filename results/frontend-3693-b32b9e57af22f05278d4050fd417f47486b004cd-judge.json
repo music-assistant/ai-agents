@@ -1,0 +1,146 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b32b9e57af22f05278d4050fd417f47486b004cd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR adds a new Playlist rule field, a picker and rule tags to the UI, but the description still has no screenshots. The repository standards require them for any UI change. This was already requested on an earlier commit and is still open.",
+    "file": "src/components/smart_playlist/SmartPlaylistRuleRow.vue",
+    "line": 329
+   },
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Smart playlists are removed after the server returns its 20 results, because getLibraryPlaylists has no type filter. The list only comes back short or empty when many smart playlists match one search, which is rare since most libraries have few of them. Typing a more specific search still finds the playlist, and the server rejects smart-playlist rules anyway.",
+    "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+    "line": 210
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The debounced count call catches the server's rejection and just clears the count (useSmartPlaylistRulesForm.ts:222-225). Saving is still blocked by validate() with a translated message, so the only effect is one extra rejected request.",
+    "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
+    "line": 742
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Artist and album rules already fall back to the ID in the same way. hasChanges compares against a snapshot taken after loading, so the placeholder name is only saved if the user edits something else after a failed lookup. A deleted playlist would fail the lookup in any case.",
+    "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+    "line": 172
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Actually try the feature, and make sure pnpm lint:check and pnpm test:run pass before opening the PR.",
+    "raised_by": [
+     "issue-7886398994"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Link the server PR, because the playlist rules can't work without it.",
+    "raised_by": [
+     "issue-7886398994"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The playlist picker never searched playlists because isRemote excluded the playlist source.",
+    "raised_by": [
+     "pullreview-6429984280",
+     "review-4992783101"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Prettier formatting in the picker and its test made lint:check fail.",
+    "raised_by": [
+     "review-4992783107"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Replace the placeholder with a link to the server PR.",
+    "raised_by": [
+     "review-4992783112",
+     "pullreview-6441068069"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Move the playlist URI helpers to src/helpers/ and give them their own tests.",
+    "raised_by": [
+     "review-4992783117"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Add tests showing that included and excluded playlist rules survive saving and reopening the form.",
+    "raised_by": [
+     "review-4992783121"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Add before and after screenshots of the UI change, including one at phone width.",
+    "raised_by": [
+     "pullreview-6429984280",
+     "pullreview-6441068069",
+     "issue-7958366213"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MrNuggelz! The code looks good, and the screenshots are the only outstanding request. The picker now searches library playlists, lint passes, the playlist URI helpers are in `src/helpers/` with their own tests, saving and reopening playlist rules is covered by tests, and the server PR is linked.\n\n**Requested changes**\n\n1. The PR description is still missing the [screenshots required for UI changes](https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327). Please add before and after screenshots showing the new Playlist rule in both the editor and the rules view, including a view at phone width.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The code holds up and the four new findings were downgraded to minor. The only open request is the screenshots that were already asked for, and the maintainer's points still wait for their reply."
+ },
+ "request_id": "frontend-3693-push-b32b9e57af22",
+ "seconds": 76.39072200000004,
+ "credits": 41.04558
+}
