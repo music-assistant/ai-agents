@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "65fd6f1e37c1206b5de4bce4b647c9ca16debb0c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 289,
+   "explanation": "Only the aggregate sends a forced refresh to the proxy (refresh=1 at line 190). Routed requests like fanart.tv, TheAudioDB and Last.fm send only the URL and forwarded headers, so with the proxy now on for everyone, Refresh item can get the proxy's cached artwork back instead of asking the service. This is the open maintainer question in the conversation, and it has no answer yet.",
+   "fix": "Forward BYPASS_CACHE on routed requests, for example as a refresh parameter or header the proxy honours, or state the proxy's cache lifetime and agree that it is short enough."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/conftest.py",
+   "line": 89,
+   "explanation": "Pytest sets up module- and class-scoped fixtures before function-scoped autouse ones. So `music_mass_module` and `music_mass_class` (conftest.py lines 159-174) build `ProviderProxyController` while `PROXY_BASE_URL` still holds the hosted address. Those instances are active and their http sessions get the proxy middleware, which goes against the fixture's promise that no test reaches the proxy.",
+   "fix": "Make the fixture session-scoped (`MonkeyPatch.context()` works there), or patch the constant in `pytest_configure`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 106,
+   "explanation": "With the address now always set, an install can't turn the proxy off. An empty MASS_PROVIDER_PROXY_URL falls back to the default through `or`, and there is no config entry.",
+   "fix": "If an opt-out is wanted, let a set-but-empty or 'off' environment value turn the proxy off."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A routed request the proxy can't answer falls back to the provider's own request unchanged, so turning the proxy on for every install keeps lookups working when the proxy fails.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 244
+  },
+  {
+   "fact": "The controller module imports PROXY_BASE_URL by name, so the test fixture patches the right target (controller module, not constants), and `default_address` in the diagnostics compares against that same patched name.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 156
+  },
+  {
+   "fact": "Code that branches on `provider_proxy.active` (albums.py, source_selection.py, radiobrowser, spotify session, musicbrainz) already handled the active case under the developer environment variable. The default only changes which branch production takes.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1515
+  }
+ ],
+ "unread": [],
+ "summary": "A small switch-on change with sound fallback behaviour. Forced refresh isn't sent to the proxy for routed metadata requests, and the test guard doesn't cover module- and class-scoped fixtures.",
+ "request_id": "server-9238-issue-7925644344",
+ "seconds": 111.660182404,
+ "credits": 60.65104
+}
