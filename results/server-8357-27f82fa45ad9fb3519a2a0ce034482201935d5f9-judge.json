@@ -6,94 +6,94 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The empty hinge grid needs a single heard channel with at most three marker hits and a clock residual over 50 us. The default schedule (3 repeats) gives at least four hits per channel, and no caller sets fewer repeats yet.",
+    "reason": "The hinge search only gets an empty grid with a one-speaker schedule of two or fewer repeats and no level check. The default is 3 repeats, which gives 4 marker hits and a non-empty range. Nothing in the server sets this up yet.",
     "file": "music_assistant/helpers/room_correction/analysis.py",
     "line": 1040
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The empty template needs the first IR's direct-sound peak within 1 ms of the segment start. The direct sound sits about PRE_S (0.1 s) in, so this only happens if a lost sweep's noise peaks in the first 48 of about 7200 samples. That is rare and not normal use.",
+    "reason": "Each segment starts 100 ms (PRE_S) before the expected direct sound. The window only runs past the start if the first IR's peak lands in the first few ms of the segment. That takes a first sweep that is lost while its marker is clearly heard, which is unlikely in normal use.",
     "file": "music_assistant/helpers/room_correction/analysis.py",
     "line": 978
    },
    {
     "ids": [
-     "A3"
+     "B3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Resampling only corrects a few ppm of clock drift. Clipped audio is a flat top that stays at or above CLIP_LEVEL after that, and a marginal overshoot at worst asks for one extra repeat. There is no plausible wrong measurement.",
+    "reason": "The resample only corrects clock drift of a few tens of ppm, so it barely changes the samples. Real clipping stays at or above 0.99 after it, and it can't push a recording that wasn't already near full scale over the line.",
     "file": "music_assistant/helpers/room_correction/analysis.py",
-    "line": 1094
+    "line": 1088
    },
    {
     "ids": [
-     "A4"
+     "B4"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The fade does break for f2 at or below 19 kHz, but f2 defaults to 20 kHz and nothing in the PR or its tests sets it. This is a latent issue for a future caller.",
+    "reason": "f2 defaults to 20 kHz and nothing in the repository sets it lower, so the fade-out length is always positive. A check on f2 would only guard future callers.",
     "file": "music_assistant/helpers/room_correction/stimulus.py",
     "line": 73
    },
    {
     "ids": [
-     "A5"
+     "B5"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "_band_levels does give -200 dB below 8192 samples, so the check reports not_heard. But there is no caller yet, the tests pass 2 s windows, and it fails safe rather than crashing. A documented minimum length would do.",
+    "reason": "Nothing calls live_level_check in this PR, and the tests pass it 2 s of audio. The chunk length the measuring PR will use is unknown, so a 100 ms update isn't shown. Stating a minimum length in the docstring would be enough.",
     "file": "music_assistant/helpers/room_correction/checks.py",
-    "line": 927
+    "line": 926
    },
    {
     "ids": [
-     "A6",
-     "A7",
-     "A8",
-     "B1",
-     "C3"
+     "A1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "Several private helpers (for example _direct_lags and _repair_drops) have multi-line docstrings with parameter lists, against the docstring style.",
-    "file": "music_assistant/helpers/room_correction/analysis.py",
-    "line": 965
+    "reason": "The calibration parser is small, has its own tests and belongs to the same room correction feature in a stacked series. It isn't unrelated churn. The description should just mention it.",
+    "file": "music_assistant/helpers/room_correction/calibration.py",
+    "line": 19
    },
    {
     "ids": [
-     "B2",
+     "A2",
      "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The level_step_check and compensate_pilots docstrings describe internal thresholds more than what the caller gets back. Style only.",
+    "reason": "The public docstrings of level_step_check and compensate_pilots mostly describe thresholds and internal logic instead of what the caller gets back.",
     "file": "music_assistant/helpers/room_correction/checks.py",
     "line": 169
    },
    {
     "ids": [
+     "A3",
+     "B6",
+     "B7",
+     "B8",
      "C1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "parse_calibration is unused and not in the description, but it is a small, tested, self-contained helper. The PR targets the room-correction feature branch, so carrying it here costs little.",
-    "file": "music_assistant/helpers/room_correction/calibration.py",
-    "line": 19
+    "reason": "Several private helpers have multi-line docstrings with :param: lists or internals, for example _direct_lags at line 965.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 965
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A bass mode close to a low pilot bin gets no modal cut; keep pilot picking off narrow peaks or model the pilot's ringing.",
+    "point": "A bass mode next to a low pilot bin gets no modal cut; keep pilots off narrow peaks.",
     "raised_by": [
      "issue-7801573235"
     ],
@@ -109,33 +109,35 @@
     "status": "open"
    },
    {
-    "point": "A recording that ends during the final quieter level-check sweep should be measured again.",
+    "point": "A recording that ends during the final quieter sweep should be measured again.",
     "raised_by": [
-     "pullreview-6439837142",
      "review-5000893322"
     ],
     "settled_by": [
-     "review-5008757139"
+     "review-5008757139",
+     "issue-7958288999"
     ],
     "status": "addressed"
    },
    {
-    "point": "With only one clean repeat at a frequency, the noise reads as zero and the SNR looks too high.",
+    "point": "One clean repeat makes the SNR look too high; estimate the noise another way.",
     "raised_by": [
      "review-5000893335"
     ],
     "settled_by": [
-     "review-5008757807"
+     "review-5008757807",
+     "issue-7958288999"
     ],
     "status": "addressed"
    },
    {
-    "point": "At 44.1 kHz the pilot phase grid and the timestamp/noise grid differ.",
+    "point": "At 44.1 kHz the pilot phase and its timestamps are sampled on different grids.",
     "raised_by": [
      "review-5000893340"
     ],
     "settled_by": [
-     "review-5008758365"
+     "review-5008758365",
+     "issue-7958288999"
     ],
     "status": "addressed"
    }
@@ -146,7 +148,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The room correction analysis looks good. We have no further changes to request, and a maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The analysis handles bad recordings well, and the PR looks good. We have no further changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -160,9 +162,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the remaining findings are minor or rejected, and the earlier bot points are fixed in the code. Two maintainer points are fixed in code but stay open until the maintainer confirms."
+  "summary": "No confirmed problems: the critical findings are rare edge cases or don't hold up, and the rest are docstring style. The two points a maintainer raised are fixed in the code but still wait for that maintainer to accept them."
  },
- "request_id": "server-8357-push-27f82fa45ad9",
- "seconds": 203.14270272800002,
- "credits": 82.78336
+ "request_id": "server-8357-issue-7963883535",
+ "seconds": 135.503073354,
+ "credits": 74.17648
 }
