@@ -789,6 +789,19 @@ def marked(rid=RID, head=H, part="review"):
     return f"{NOTE}\n\nText.\n\n{pr.marker(rid, head, part)}"
 
 
+def test_a_post_with_the_earlier_wording_still_counts():
+    def old(part):
+        body = marked(part=part).replace("written with AI", "written by Claude")
+        assert "by Claude" in body
+        return {"body": body, "user": dict(BOT), "html_url": "u"}
+
+    assert review_act.marked(old("review"), H) == (RID, "review")
+    assert review_act.placement_asked([old("placement")])
+    # A run that died after posting recorded nothing it said
+    log = [{"request_id": RID, "head_sha": H, "still_open": ["[critical] a.py:1: It leaks."]}]
+    assert review_act.said_on(H, log, [old("review")]) == {"a.py:1"}
+
+
 def test_bot_posts_reads_only_the_bots_markers_of_this_request_and_head():
     def item(body, user=BOT, url="u"):
         return {"body": body, "user": dict(user), "html_url": url}
