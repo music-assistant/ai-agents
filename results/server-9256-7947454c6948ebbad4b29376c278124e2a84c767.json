@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7947454c6948ebbad4b29376c278124e2a84c767",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 233,
+   "explanation": "The station track lookup in controllers/music/controller.py uses fuzzy compare_strings and compare_artist_credit, neither of which calls compare_artist. Consequently, 'The Traveling Wilburys' still fails to match 'Traveling Wilburys' in the reported use case; apply the artist-name normalization to that lookup too."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 233,
+   "explanation": "Cross-provider compare_track_evidence uses _artist_credit_key rather than compare_artist, so otherwise identical tracks credited to 'The Traveling Wilburys' and 'Traveling Wilburys' still receive NO_MATCH without shared recording identifiers. Reuse the leading-article normalization in the credit keys and cover this path with a track-level test."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1279,
+   "explanation": "Removing spaced 'and' before punctuation normalization breaks existing strict matches such as 'Rock and Roll' versus 'Rock-and-Roll': the former now normalizes to 'rockroll' and the latter to 'rockandroll'. Preserve the original normalized comparison as a fallback or normalize standalone conjunctions consistently across punctuation variants."
+  }
+ ],
+ "request_id": "server-9256-issue-7944463159",
+ "seconds": 27.439083388,
+ "credits": 56.47804
+}
