@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c78edf644d9f56e48ebf511de7610bea1eba4aad",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 246,
+   "explanation": "For enhanced LRC such as `[00:01.00]Hello <00:02.00>world`, this combines both words and assigns them the second word's timestamp. Preserve the prefix separately using the line timestamp so the first word is highlighted at the correct time."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 248,
+   "explanation": "Whitespace between a closing timestamp and the next opening timestamp is discarded, so `<00:01.00>Hello<00:01.50> <00:02.00>world` becomes `Helloworld`. Preserve the separator when setting the preceding word's end time."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 214,
+   "explanation": "Rounding to the original timestamp's precision loses fractional offsets. For example, `[offset:+500]` with `[00:12]` produces `[00:12]` rather than `[00:11.500]`, leaving the line-level fallback out of sync with the word document."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 71,
+   "explanation": "The parser returns a word document even when no line contains timed words, causing line-only or untimed documents to be treated as word-synchronized lyrics and suppressing subsequent lookups. Require at least one timed word while retaining line-only passages within otherwise valid documents."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 60,
+   "explanation": "A malformed YAML `words` value such as a nonzero integer raises TypeError during iteration, losing even valid synchronized lyrics from the same response. Validate that the value is a list before iterating, as already done for `lines`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says a line with multiple timestamps keeps only the first, but the implementation and tests expand every timestamp with shifted word timings. Update the docstring to describe the actual behavior."
+  }
+ ],
+ "request_id": "server-9263-push-c78edf644d9f",
+ "seconds": 38.082079912,
+ "credits": 47.76236
+}
