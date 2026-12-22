@@ -6,73 +6,63 @@
   "decisions": [
    {
     "ids": [
-     "C4"
+     "B4"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Subtracting the smoothed modal cut lifts rest_db wherever the smoothed cut is wider than the narrow cut. Line 150 clamps that lift only below the low limit, not where own_bass set the boost limit to 0. The detailed and timing versions can therefore lift bass the speaker processes itself, which the parametric version avoids (peq.py:196-197). This makes the versions inconsistent but breaks nothing, so it is a problem, not a critical.",
+    "reason": "This was already raised on this head and is still open. The modal offset in rest_db can add a boost where own_bass holds desired_db at 0 dB. fir.py:150 only clamps below the low limit, while peq.py:196-197 also holds 0 dB where own_bass is set. It is a consistency problem rather than a critical bug.",
     "file": "music_assistant/helpers/room_correction/fir.py",
     "line": 150
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Each channel flags outliers only relative to its own median, so with stereo and 3 or more spots it is unlikely that every spot gets flagged. If it did happen, the call still fails loudly, with an IndexError instead of the documented ValueError.",
+    "reason": "_outliers only drops spots that stray from the per-channel median, so every spot being dropped across all channels needs channels that disagree at different spots. That is unlikely. If it happens, the call ends in an IndexError instead of the documented ValueError, and the measurement fails either way.",
     "file": "music_assistant/helpers/room_correction/combine.py",
     "line": 121
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This only affects advice text, not a filter. The three-spot minimum in the description applies to the mode cuts (modes.py:98) and the pair cancel (pair_cancel.py:58), which do enforce it.",
+    "reason": "The 3-spot minimum in the description applies to the mode cuts (modes.py:98 MIN_SPOTS) and the pair cancel. The ringing advice is text only and filters nothing. Requiring several spots there is optional.",
     "file": "music_assistant/helpers/room_correction/advice.py",
     "line": 95
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "It needs a bin with a peak at least 6 dB over the bass median whose fitted decay slope is not negative over the whole IR, which is unlikely in a real room. If it happens, orjson writes inf as null instead of raising.",
+    "reason": "The reported ratio is a median over the spots, so it only becomes inf when most spots show a bass bin that never decays. That is unlikely in a deconvolved room IR. Filtering out non-finite values is a cheap hardening.",
     "file": "music_assistant/helpers/room_correction/advice.py",
     "line": 156
    },
    {
     "ids": [
-     "C5"
+     "B5"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The taper at target.py:403 already fades the correction to almost nothing at 20-25 Hz, the bottom of the grid (models.py:40). The boost left for a roll-off at or below 25 Hz is only about 1 dB, and only on subwoofer-class speakers.",
+    "reason": "This only affects the 20-25 Hz bins of a speaker that rolls off at or below 25 Hz. The taper already fades the correction there, so the leftover boost is small and lands where few speakers play.",
     "file": "music_assistant/helpers/room_correction/target.py",
     "line": 163
    },
    {
     "ids": [
-     "C6"
+     "B6"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Each band's gain is still capped at the 2 dB treble limit (peq.py:248). The fit error pulls the sum of bands toward a desired_db that is already clipped to 2 dB, so any overshoot from overlapping bands is small.",
+    "reason": "Each band's gain is bounded by gain_limits in _refine_bounds (peq.py:247-248). The fit error pulls the response toward a target already clipped to the treble limit, so any overshoot from overlapping bands stays small.",
     "file": "music_assistant/helpers/room_correction/peq.py",
     "line": 195
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The room correction stage runs afir=irnorm=-1 (dsp.py:131), so the comment on irnorm_gain_db describes a normalization that stage doesn't apply. Nothing reads the field yet.",
-    "file": "music_assistant/helpers/room_correction/models.py",
-    "line": 396
    },
    {
     "ids": [
@@ -80,33 +70,33 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Nothing in the repository uses SEAT_SPOT or QUICK_RESULT_HI_HZ.",
+    "reason": "SEAT_SPOT and QUICK_RESULT_HI_HZ are not referenced anywhere in the repository.",
     "file": "music_assistant/helpers/room_correction/combine.py",
     "line": 27
    },
    {
     "ids": [
      "A2",
-     "B3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The combine_spots docstring walks through internals, against the docstring rule in repo standards.",
+    "reason": "The combine_spots docstring walks through the algorithm's internals instead of describing what the caller gets.",
     "file": "music_assistant/helpers/room_correction/combine.py",
     "line": 80
    },
    {
     "ids": [
      "A3",
-     "B2",
-     "C7",
-     "C8",
-     "C9",
-     "C10"
+     "B7",
+     "B8",
+     "B9",
+     "B10",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Several private helpers have multi-line docstrings with :param: lists.",
+    "reason": "Private helpers such as _design_allpass, _fdw, _echoes, _ring20 and _low_limit have multi-line docstrings with parameter lists.",
     "file": "music_assistant/helpers/room_correction/fir.py",
     "line": 315
    },
@@ -116,21 +106,38 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The description adds a Limitations section that the PR template does not have.",
+    "reason": "The description adds a Limitations section that is not in the PR template, although its content is specific.",
     "file": "pr.md",
     "line": null
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment on irnorm_gain_db refers to afir=irnorm=1, but the room correction stage uses irnorm=-1 (dsp.py:131).",
+    "file": "music_assistant/helpers/room_correction/models.py",
+    "line": 396
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The detailed and timing versions could boost bass below the speaker's low limit.",
+    "point": "The detailed and timing versions can boost bass below the speaker's low limit; hold the boost at 0 dB below f_lo as peq.py does.",
     "raised_by": [
-     "pullreview-6464124394",
      "review-5020439822"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "The detailed and timing versions can boost bass where the speaker processes its own bass; apply the 0 dB boost limit wherever own_bass is set.",
+    "raised_by": [
+     "review-5022658674"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -139,15 +146,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The correction calculations are well tested and nicely separated from the rest of the server. You've fixed the boost below the speaker's low limit, but one other difference in bass limits remains.\n\n**Requested changes**\n\n1. [PROBLEM] The detailed and both timing versions can boost bass that the speaker already processes itself (see the comment on `fir.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/helpers/room_correction/fir.py",
-    "line": 150,
-    "body": "[PROBLEM] Cutting a ringing bass frequency can also boost the frequencies just beside it. The detailed and both timing versions prevent that boost below the speaker's low limit, but unlike the parametric version, they still allow it where the speaker handles its own bass. Apply the same 0 dB boost limit wherever `corr.own_bass` is set.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! The correction calculations are well tested and separate from the rest of the server, which doesn't use them yet. You've fixed the boost below the speaker's low limit, but one difference in bass limits from the last review remains.\n\n**Requested changes**\n\n1. [PROBLEM] When cutting a ringing frequency, the detailed and both timing versions can still boost nearby frequencies where the speaker handles its own bass. In `fir.py` at line 150, apply the same 0 dB boost limit as the parametric version wherever the speaker handles its own bass.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -160,9 +160,9 @@
     "draft": null
    }
   },
-  "summary": "One problem remains: the FIR versions can still boost bass where the speaker processes its own bass. The earlier point about boosting below the low limit is fixed."
+  "summary": "One earlier problem is still open: the FIR versions can boost bass where the speaker processes its own bass. Everything else is minor or downgraded, and the boost below the low limit is now fixed."
  },
- "request_id": "server-8358-push-69a88b1f2901",
- "seconds": 603.6583687779998,
- "credits": 204.94736
+ "request_id": "server-8358-issue-7963884244",
+ "seconds": 188.837606106,
+ "credits": 87.70004
 }
