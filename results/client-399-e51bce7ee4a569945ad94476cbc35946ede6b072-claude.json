@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e51bce7ee4a569945ad94476cbc35946ede6b072",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Config.fetch_state is only called from fetch_initial_state, which runs after _listening is set to True. Concurrent send_command calls each get their own result future, keyed by message_id, so the gathered requests can't receive each other's responses.",
+   "file": "music_assistant_client/client.py",
+   "line": 470
+  },
+  {
+   "fact": "Concurrent results are routed by message_id through _result_futures, so a reply that arrives out of order still reaches the right request.",
+   "file": "music_assistant_client/client.py",
+   "line": 400
+  },
+  {
+   "fact": "The players list is loaded before the config state, and player_ids is copied before the gather. The zip with strict=True pairs each id with its own config, just as the old dict comprehension did.",
+   "file": "music_assistant_client/config.py",
+   "line": 657
+  },
+  {
+   "fact": "InsufficientPermissions raised by any gathered request still reaches the existing except clause, so fetch_state returns without loading DSP state, as before.",
+   "file": "music_assistant_client/config.py",
+   "line": 662
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. Requesting the per-player DSP configs together on servers before schema 135 is safe, because responses are matched by message_id. The new barrier test would time out if the requests were sent one at a time.",
+ "request_id": "client-399-issue-7963799669",
+ "seconds": 39.154615574000005,
+ "credits": 21.45174
+}
