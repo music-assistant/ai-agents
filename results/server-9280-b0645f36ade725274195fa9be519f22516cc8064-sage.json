@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b0645f36ade725274195fa9be519f22516cc8064",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4126,
+   "explanation": "This check misses a changed target when the track that holds the gain is loaded again: `_get_stream_details()` reuses unexpired stream details and overwrites `target_loudness` in place, while `item_gains` keeps the gain chosen for the old target. If the user changes the target and then seeks or resumes that track, the targets match and every following album track inherits the outdated gain; store the target with the `ItemGain` and compare against that, and add a test that reuses the same stream details.",
+   "principle": "Review for correctness and bugs: the code must do what its comment and the streams README state, here that a run's gain is not taken over once the target loudness has changed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9280-issue-7968565715",
+ "seconds": 129.42580223399997,
+ "credits": 109.02354
+}
