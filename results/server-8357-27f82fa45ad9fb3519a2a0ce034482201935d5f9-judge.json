@@ -1,0 +1,168 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "27f82fa45ad9fb3519a2a0ce034482201935d5f9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The empty hinge grid needs a single heard channel with at most three marker hits and a clock residual over 50 us. The default schedule (3 repeats) gives at least four hits per channel, and no caller sets fewer repeats yet.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 1040
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The empty template needs the first IR's direct-sound peak within 1 ms of the segment start. The direct sound sits about PRE_S (0.1 s) in, so this only happens if a lost sweep's noise peaks in the first 48 of about 7200 samples. That is rare and not normal use.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 978
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Resampling only corrects a few ppm of clock drift. Clipped audio is a flat top that stays at or above CLIP_LEVEL after that, and a marginal overshoot at worst asks for one extra repeat. There is no plausible wrong measurement.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 1094
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The fade does break for f2 at or below 19 kHz, but f2 defaults to 20 kHz and nothing in the PR or its tests sets it. This is a latent issue for a future caller.",
+    "file": "music_assistant/helpers/room_correction/stimulus.py",
+    "line": 73
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "_band_levels does give -200 dB below 8192 samples, so the check reports not_heard. But there is no caller yet, the tests pass 2 s windows, and it fails safe rather than crashing. A documented minimum length would do.",
+    "file": "music_assistant/helpers/room_correction/checks.py",
+    "line": 927
+   },
+   {
+    "ids": [
+     "A6",
+     "A7",
+     "A8",
+     "B1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several private helpers (for example _direct_lags and _repair_drops) have multi-line docstrings with parameter lists, against the docstring style.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 965
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The level_step_check and compensate_pilots docstrings describe internal thresholds more than what the caller gets back. Style only.",
+    "file": "music_assistant/helpers/room_correction/checks.py",
+    "line": 169
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "parse_calibration is unused and not in the description, but it is a small, tested, self-contained helper. The PR targets the room-correction feature branch, so carrying it here costs little.",
+    "file": "music_assistant/helpers/room_correction/calibration.py",
+    "line": 19
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A bass mode close to a low pilot bin gets no modal cut; keep pilot picking off narrow peaks or model the pilot's ringing.",
+    "raised_by": [
+     "issue-7801573235"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Cache _fdw_kernels instead of rebuilding it on every fdw_spectrum call.",
+    "raised_by": [
+     "issue-7801578625"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A recording that ends during the final quieter level-check sweep should be measured again.",
+    "raised_by": [
+     "pullreview-6439837142",
+     "review-5000893322"
+    ],
+    "settled_by": [
+     "review-5008757139"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "With only one clean repeat at a frequency, the noise reads as zero and the SNR looks too high.",
+    "raised_by": [
+     "review-5000893335"
+    ],
+    "settled_by": [
+     "review-5008757807"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "At 44.1 kHz the pilot phase grid and the timestamp/noise grid differ.",
+    "raised_by": [
+     "review-5000893340"
+    ],
+    "settled_by": [
+     "review-5008758365"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The room correction analysis looks good. We have no further changes to request, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the remaining findings are minor or rejected, and the earlier bot points are fixed in the code. Two maintainer points are fixed in code but stay open until the maintainer confirms."
+ },
+ "request_id": "server-8357-push-27f82fa45ad9",
+ "seconds": 203.14270272800002,
+ "credits": 82.78336
+}
