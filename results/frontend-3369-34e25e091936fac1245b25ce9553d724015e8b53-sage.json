@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "34e25e091936fac1245b25ce9553d724015e8b53",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 169,
+   "explanation": "Each time the dialog opens, `loadSourcePlaylistDynamics` parses source URIs with a regex and pages through the user's whole playlist library in 500-item pages to find each source's `is_dynamic` flag. The server owns the rules and resolves these sources, so it should return this state with the rules instead of making the client scan the library.",
+   "principle": "Logic every API client needs belongs in the server, not in a frontend workaround.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2140#discussion_r3582143735"
+  },
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
+   "line": 228,
+   "explanation": "`error.error_code !== 22` uses an unnamed server error code to decide when to fall back to `get_edit_rules`. Other code names these codes with constants such as `MEDIA_NOT_FOUND_ERROR_CODE` and `INVALID_DATA_ERROR_CODE`, so this should use a named constant too.",
+   "principle": "No magic numbers or strings (repository CLAUDE.md).",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 281,
+   "explanation": "The XL feature PR also includes a separate fix for folder-picker pagination (the screenshots call it 'the pagination fix') and renames the Seed picker and section components to Items. Both should be separate PRs so each can be reviewed and merged on its own.",
+   "principle": "Keep PRs small and single-purpose: one functional change per PR.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistRulesForm.vue",
+   "line": 31,
+   "explanation": "The `@remove-folder` handler is a multi-line inline assignment and filter in the template. It should be a named function in the script.",
+   "principle": "Move complex template expressions out of the template (repository CLAUDE.md).",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/376#discussion_r1491212728"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
+   "line": 456,
+   "explanation": "The watcher parses the media type out of source URIs inline, and `EditSmartPlaylistDialog.vue` parses the same URIs again with its own regex. This pure parsing should be one shared helper in `src/helpers/` with a colocated test.",
+   "principle": "Put pure functions in src/helpers/, one file per concern, with a colocated test; reuse shared helpers instead of duplicating logic.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
+   "line": 266,
+   "explanation": "The comment about dropping the spinner of a folder still loading now sits under `if (path === null)`. The `isSearching` reset it describes moved above the branch and now runs for every path, so the comment no longer matches the code below it.",
+   "principle": "Comments must describe the current code accurately.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "frontend-3369-push-34e25e091936",
+ "seconds": 174.886827323,
+ "credits": 108.0783
+}
