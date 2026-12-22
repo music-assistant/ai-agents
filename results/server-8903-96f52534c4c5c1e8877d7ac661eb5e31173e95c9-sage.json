@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "96f52534c4c5c1e8877d7ac661eb5e31173e95c9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2356,
+   "explanation": "Every unchanged track with a new, changed or removed `.lrc` file is resolved one by one here, and on WebDAV each `resolve()` is a separate PROPFIND, so the first sync after this update sends one sequential request per track that has lyrics before any processing starts. The walk already built a `FileSystemItem` for each of these tracks, so keep those items (e.g. by path in `_classify_scan_item`) and queue them directly instead of requesting them again.",
+   "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1); batch the calls or reuse already-fetched data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  }
+ ],
+ "request_id": "server-8903-issue-7971878557",
+ "seconds": 90.29199813,
+ "credits": 103.0284
+}
