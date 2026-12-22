@@ -6,73 +6,73 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "The session is removed from the registry before `_mark_ended` runs. That call is not guarded, so an OSError such as a full disk skips `session.cancel()`. The player is then not given back and the capture stays open, with no session left to stop. A failed write of a small file is uncommon, so this counts as a problem rather than a critical.",
+    "reason": "The session is removed from the registry before ended.json is written. If _mark_ended raises an OSError, cancel() and remove_previews() never run. This needs a failed disk write, so it is a problem, not a critical. The bot already raised it on this same head commit.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 1014
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Both phone check recordings are stored only after the level recording and both analyses succeed. If the level step's capture fails, the quiet recording is lost. If an analysis fails, both recordings are lost. The description says each step writes its recording as it ends.",
+    "reason": "Both recordings are stored only after both analyses finish. A failed level capture or analysis loses the quiet recording that already finished. The bot already raised this on this same head commit.",
     "file": "music_assistant/controllers/room_correction/measuring.py",
     "line": 451
    },
    {
     "ids": [
-     "A3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This race only happens if someone downloads while a step is running. The feature is for looking into a measurement after it went wrong, so that is not normal use.",
-    "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 1273
-   },
-   {
-    "ids": [
-     "A4",
-     "A5",
      "C1"
     ],
     "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The new private helpers have multi-line docstrings with parameter lists, which the review style flags as minor.",
-    "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 1293
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
     "severity": "problem",
-    "reason": "The startup cleanup catches `Exception`, but the code it guards (iterdir, rmtree, reading ended.json) only raises OSError. The project standard requires catching specific exception types.",
+    "reason": "Both startup cleanup blocks catch every Exception, but only filesystem errors (OSError) are expected there. The bot already raised this on this same head commit.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 192
    },
    {
     "ids": [
-     "B2"
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only goes wrong when someone downloads a session's recordings while its measurement is still running, and the step's temporary playing.wav is removed or an attempt is renamed during the download. The recordings are meant to be downloaded after the measurement ends, so this is an edge case.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 1265
+   },
+   {
+    "ids": [
+     "A1",
+     "B4",
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers (_prune_unsaved, _forget_player_sessions, _may_download_recordings, _store) have multi-line docstrings with :param: lists, which the guidelines flag as minor.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 735
+   },
+   {
+    "ids": [
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Building the curve only when recordings are kept would add branches to save a small list append per update. That is not simpler.",
+    "reason": "Building a small list and looking up a player once per live-level update costs almost nothing, and nothing can go wrong because of it.",
     "file": "music_assistant/controllers/room_correction/measuring.py",
     "line": 512
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The snapshot is serialized once per computed result. The cost is negligible.",
+    "reason": "The snapshot is serialised once per result, which costs almost nothing and cannot go wrong in normal use.",
     "file": "music_assistant/controllers/room_correction/result.py",
     "line": 516
    }
@@ -80,7 +80,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "playing.wav stays in every kept recordings folder and nothing removes it.",
+    "point": "playing.wav, the last test signal at several MB, stays in every kept recordings folder.",
     "raised_by": [
      "issue-7801573911"
     ],
@@ -88,7 +88,7 @@
     "status": "open"
    },
    {
-    "point": "Recordings of a failed measurement are deleted by the next start, the idle close or a restart. The session model has no recordings_kept. Startup deletes the kept recordings of a profile it skipped at load.",
+    "point": "Recordings of a failed measurement are deleted by the next session start, the idle close or a restart. The session model doesn't expose recordings_kept. Startup deletes the kept recordings of profiles it skipped while loading.",
     "raised_by": [
      "issue-7801575466"
     ],
@@ -96,23 +96,37 @@
     "status": "open"
    },
    {
-    "point": "The live level step fails if storing its recording raises StepError after the level result is complete.",
+    "point": "The live level step fails while saving its recording if the phone disconnects as the noise stops.",
     "raised_by": [
-     "pullreview-6463970238",
      "review-5020336333"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Confirm a test on real hardware: a speaker with a phone as the measurement microphone.",
+    "point": "A failed ended.json write skips stopping the session, releasing the player and closing the microphone.",
     "raised_by": [
-     "issue-7960519183"
+     "review-5022641601"
     ],
-    "settled_by": [
-     "issue-7963881951"
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A failed level step or analysis loses the recordings of steps that already finished.",
+    "raised_by": [
+     "review-5022641612"
     ],
-    "status": "addressed"
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The startup cleanup blocks catch every Exception instead of OSError.",
+    "raised_by": [
+     "review-5022641618",
+     "review-5022641660"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -123,33 +137,8 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @maximmaxim345! This is well put together and tested, with three issues to address. The earlier issue where the live level step failed if the phone disconnected while saving the recording is now fixed.\n\n**Requested changes**\n\n1. [PROBLEM] A full disk can leave the player unavailable and the microphone recording after a session ends (see the comment on `controller.py`).\n2. [PROBLEM] A failed phone check can lose recordings from steps that already finished (see the comment on `measuring.py`).\n3. [PROBLEM] Both startup cleanup steps can hide programming errors (see the comments on `controller.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 1014,
-    "body": "[PROBLEM] If the disk is full and Music Assistant can't write `ended.json`, it skips releasing the player and stopping the microphone. The session is already off the list of active sessions, so there's no way to stop it again. Log the write error and continue shutting down the session.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/controllers/room_correction/measuring.py",
-    "line": 451,
-    "body": "[PROBLEM] If the level recording fails, the quiet check recording is lost, and if either analysis fails, both recordings are lost. Save each recording as soon as the phone finishes capturing it, then save its analysis separately once it's ready.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 192,
-    "body": "[PROBLEM] Catching every error during startup cleanup can hide programming mistakes. Only file operations are expected to fail here, so catch just those errors, in line with the [project standard](https://github.com/music-assistant/server/pull/3096#discussion_r2768368356).",
-    "suggestion": "            except OSError:"
-   },
-   {
-    "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 199,
-    "body": "[PROBLEM] This startup cleanup step can also hide programming mistakes. Limit it to catching file errors here too.",
-    "suggestion": "        except OSError:"
-   }
-  ],
+  "review": "Thanks @maximmaxim345! The code hasn't changed since the last review, so the same three requests remain open, with no new ones. The earlier issue where the live level step failed if the phone disconnected while saving the recording is fixed.\n\n**Requested changes**\n\n1. [PROBLEM] If the disk is full and Music Assistant can't write `ended.json`, the session disappears from the active list but the player stays unavailable and the microphone keeps recording. In `controller.py:1014`, log the write error and finish shutting down the session.\n2. [PROBLEM] If the level check or either analysis fails, recordings the phone already finished are lost. In `measuring.py:451`, save each recording as soon as it finishes, then save its analysis separately when it's ready.\n3. [PROBLEM] Both startup cleanup steps in `controller.py:192` and `controller.py:199` catch every error, which can hide programming mistakes. Catch only file errors in both places, in line with the [project standard](https://github.com/music-assistant/server/pull/3096#discussion_r2768368356).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -162,9 +151,9 @@
     "draft": null
    }
   },
-  "summary": "Three problems are confirmed: the ended.json write can stop a session from ending, the phone check recordings can be lost, and the startup cleanup catches every Exception. The earlier live level issue is fixed, and the author confirmed a test on real hardware."
+  "summary": "Three problems from the last review on this same commit are still open: the session can fail to shut down when the ended.json write fails, finished recordings are lost when a later step fails, and the startup cleanup catches every exception. The new findings are minor or rejected, and the author has tested the change on real hardware."
  },
- "request_id": "server-8364-push-66036b3969b1",
- "seconds": 144.93035752100002,
- "credits": 64.33952
+ "request_id": "server-8364-issue-7963888029",
+ "seconds": 75.64463791,
+ "credits": 52.4665
 }
