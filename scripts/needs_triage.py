@@ -11,14 +11,14 @@ them back afterwards. A `bot-push` event wakes it for that alone: only the sched
 
 Environment:
   BOT_TOKEN            reads the monitored repositories (Bot-MArley's token)
-  STATE_TOKEN          reads and writes pr-triage (state.json on main, poller.json, gate.json on gate-state), starts review.yml
+  STATE_TOKEN          reads and writes ai-agents (state.json on main, poller.json, gate.json on gate-state), starts review.yml
   EVENT                what started the run; only schedule or workflow_dispatch may wake the routine
   PUSHES_BY, REVIEWS_BY  `github` both: pushes are reviewed on Actions
   TRIAGE_BY            `github`: Actions takes the hourly actions, so the routine is told not to, and each PR's news counts from its
                        latest push, refresh or wake-up; `shadow`: the routine takes them
   DASHBOARD_BY         `github`, with TRIAGE_BY github: the dashboard writes state.json on main, so the routine is never woken, and the
                        alarm is raised when state.json hasn't been saved for STALE_AFTER
-  GITHUB_REPOSITORY    music-assistant/pr-triage
+  GITHUB_REPOSITORY    music-assistant/ai-agents
   TRIAGE_FIRE_URL      the pr-review routine's API trigger URL (without it, nothing is fired: a dry run)
   TRIAGE_FIRE_TOKEN    its token
   ALARM_WEBHOOK_URL    optional Discord webhook, also told when the triage run stops saving its state

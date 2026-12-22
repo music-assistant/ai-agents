@@ -25,7 +25,7 @@ CLOSED_LINE = "support#{}: the reporter commented on it while it was closed. Reo
 
 @pytest.fixture
 def fake(monkeypatch):
-    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/pr-triage")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/ai-agents")
     monkeypatch.setenv("BOT_TOKEN", "bot")
     monkeypatch.setenv("STATE_TOKEN", "state")
     monkeypatch.setenv("SUPPORT_ISSUES", "on")

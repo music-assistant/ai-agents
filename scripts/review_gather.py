@@ -8,7 +8,7 @@ schema numbers (server), and the legs' models and limits. Only git touches the P
 Environment:
   REPO, PR, REQUEST_ID, ATTEMPT, REQUEST   the dispatch's inputs
   READ_TOKEN          a token that can read the public repos and this one
-  GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
+  GITHUB_REPOSITORY   this repo (music-assistant/ai-agents)
   GPT_MODEL, SAGE_MODEL, REVIEW_MODEL   the legs' models; GPT_EFFORT and SAGE_EFFORT their efforts, empty for the model's own
   JUDGE_MODEL         the judge's model, for the box's model.txt; empty for WRITER_MODEL's
   JUDGE_EFFORT        the judge's effort, for the box's effort.txt; empty for the model's own

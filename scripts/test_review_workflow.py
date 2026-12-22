@@ -193,7 +193,7 @@ def test_the_inputs_are_those_the_router_sends_for_a_shadow_review(monkeypatch):
     sent = []
     monkeypatch.setattr(pr, "api", lambda method, path, token, body: sent.append((path, body)) or {})
     monkeypatch.setattr(pr, "DRY", False)
-    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/pr-triage")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/ai-agents")
     request = {"repo": "server", "pr": 1234, "action": "review", "head_sha": "a" * 40, "requested_by": "alice",
                "comments": [{"kind": "issue", "id": 99, "by": "alice", "thread": None}]}
     assert pr.start_review(request, "token")
@@ -206,7 +206,7 @@ def test_the_inputs_are_those_the_router_sends_for_a_shadow_review(monkeypatch):
 
 def test_the_inputs_are_those_the_router_sends_for_a_live_review_or_approve(monkeypatch):
     monkeypatch.setattr(pr, "DRY", False)
-    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/pr-triage")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/ai-agents")
     given = flow()[True]["workflow_dispatch"]["inputs"]
     for action, tries in (("review", 0), ("review_again", 1), ("approve", 0)):
         sent = []
@@ -948,7 +948,7 @@ BAD = [
     ("LAST", ["", "True", "1", "false\n", "yes"]),
     ("HEAD_SHA", ["", "0123", "0123456789ABCDEF0123456789ABCDEF01234567", "0123456789abcdef0123456789abcdef0123456", "0123456789abcdef0123456789abcdef012345678",
                   "0123456789abcdef0123456789abcdef01234567\n", "g123456789abcdef0123456789abcdef01234567"]),
-    ("REPO", ["Server", "pr-triage", "", "server|frontend", "*"]),
+    ("REPO", ["Server", "ai-agents", "", "server|frontend", "*"]),
     ("PR", ["0", "01234", "-1", "", "1234 ", "12345", "$(id)"]),
     ("ACTION", ["reply", "", "review ", "Review", "review\n", "review|approve"]),
     ("REQUEST_ID", ["server-1234-issue-0", "server-1234-pullreview-9", "server-1235-issue-99", "server-1234-issue-99\n", ""]),

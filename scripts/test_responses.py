@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import responses as rs  # noqa: E402
 from fake_github import FakeGitHub  # noqa: E402
 
-TRIAGE = "music-assistant/pr-triage"
+TRIAGE = "music-assistant/ai-agents"
 
 
 @pytest.fixture
@@ -119,7 +119,7 @@ def test_another_error_of_the_put_is_not_retried(gh):
     gh.broken.add("PUT")
     with pytest.raises(RuntimeError):
         save(gh, {"request_id": "r1"})
-    assert gh.calls.count("PUT repos/music-assistant/pr-triage/contents/responses/server-1.json") == 1
+    assert gh.calls.count("PUT repos/music-assistant/ai-agents/contents/responses/server-1.json") == 1
 
 
 def test_a_failed_read_is_not_an_empty_log(gh):
@@ -164,7 +164,7 @@ def test_a_put_answered_404_is_not_saved(gh):
     gh.missing.add("PUT ")
     with pytest.raises(RuntimeError):
         save(gh, {"request_id": "r1"})
-    assert gh.responses == {} and gh.calls.count("PUT repos/music-assistant/pr-triage/contents/responses/server-1.json") == 1
+    assert gh.responses == {} and gh.calls.count("PUT repos/music-assistant/ai-agents/contents/responses/server-1.json") == 1
 
 
 def test_the_files_live_on_the_responses_branch_only(gh):

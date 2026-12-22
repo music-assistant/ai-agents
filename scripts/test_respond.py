@@ -32,7 +32,7 @@ import fake_github  # noqa: E402
 from fake_github import FakeGitHub, comment  # noqa: E402
 from test_clean_text import BREAKS, SAMPLES, unsafe  # noqa: E402
 
-TRIAGE = "music-assistant/pr-triage"
+TRIAGE = "music-assistant/ai-agents"
 KEY = "server#1"
 URL = "https://github.com/music-assistant/server/pull/1"
 HEAD, NEW, OLD = "a" * 40, "b" * 40, "c" * 40
@@ -3355,7 +3355,7 @@ def test_the_memory_is_fetched_without_a_token(monkeypatch):
             return "é".encode()
     monkeypatch.setattr(respond_gather.urllib.request, "urlopen", lambda url, timeout: asked_for.append((url, timeout)) or Answer())
     assert respond_gather.public("memory.md") == "é"
-    assert asked_for == [("https://music-assistant.github.io/pr-triage/memory.md", 30)]
+    assert asked_for == [("https://music-assistant.github.io/ai-agents/memory.md", 30)]
 
 
 @pytest.mark.parametrize("error", [urllib.error.URLError("no"), TimeoutError(), http.client.IncompleteRead(b""), http.client.BadStatusLine("x"), http.client.InvalidURL("x"), ValueError("x"),

@@ -9,7 +9,7 @@ IDs and fixed words. Requests go pending, then started, and end by their entry i
 Environment:
   BOT_TOKEN          Bot-MArley's token: reads support's issues and comments, adds reactions, reopens auto-closed issues
   STATE_TOKEN        token with contents:write and actions:write on this repo, for the support-state branch and support.yml
-  GITHUB_REPOSITORY  this repo (music-assistant/pr-triage)
+  GITHUB_REPOSITORY  this repo (music-assistant/ai-agents)
   ALARM_WEBHOOK_URL  Discord webhook for alarms (optional: without it nothing is sent)
   SUPPORT_ISSUES     on: route; anything else: do nothing at all
   SUPPORT_SINCE      ISO time with its zone; issues created before it are only taken over on their next comment (unset or not

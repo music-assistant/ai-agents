@@ -16,7 +16,7 @@ Environment:
   SUPPORT_SCRIPTS    the folder that holds support's ma_triage
   WRITER_MODEL       the writer's model, for the box's model.txt
   SUPPORT_CHECK_MODEL  the check's model, for the box's check-model.txt
-  GITHUB_REPOSITORY  this repo (music-assistant/pr-triage)
+  GITHUB_REPOSITORY  this repo (music-assistant/ai-agents)
   BOT_BOX            the box, an empty folder
   GATHERED           the file for what act needs; not in the box
   GITHUB_OUTPUT      gets write=true, or write=false when the issue is closed, muted, skipped or a translation and the box stays empty

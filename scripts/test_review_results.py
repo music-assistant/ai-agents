@@ -19,7 +19,7 @@ H = "a" * 40
 OTHER = "b" * 40
 RID = "server-8507-issue-1"
 REQ = {"action": "review", "request_id": RID}
-TRIAGE = "music-assistant/pr-triage"
+TRIAGE = "music-assistant/ai-agents"
 F = {"severity": "problem", "file": "a.py", "line": 3, "explanation": "It breaks."}
 CLAUDE = {"findings": [{**F, "line": None, "fix": "Do this."}], "earlier": [], "blast_radius": [], "unread": [], "summary": "One problem."}
 

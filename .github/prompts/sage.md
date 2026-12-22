@@ -16,7 +16,7 @@ repository this PR is in. Never read memory.md whole: grep it as follows, read e
 to the next line that starts with "## ", and grep again with a larger -A if a result stops short of
 one. Under "Rules", for each rule whose scope lists that repository or "all" and whose description
 bears on the diff, grep -A 30 "^## rule: <name>$" memory.md and apply it as a project standard;
-cite its citation link, or https://music-assistant.github.io/pr-triage/<name>.md when it has none.
+cite its citation link, or https://music-assistant.github.io/ai-agents/<name>.md when it has none.
 Under "Areas with notes", for each area of that repository that contains a file the diff touches,
 grep -A 60 "^## area: <area>$" memory.md and use those notes as background on how the code
 behaves; check them against the diff, and never cite a note as a standard.

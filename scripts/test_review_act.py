@@ -24,7 +24,7 @@ import review_save  # noqa: E402
 import sandbox_check  # noqa: E402
 from fake_github import FakeGitHub, comment  # noqa: E402
 
-TRIAGE = "music-assistant/pr-triage"
+TRIAGE = "music-assistant/ai-agents"
 KEY = "server#1"
 H, NEW, OLD = "a" * 40, "b" * 40, "c" * 40
 RID = "server-1-issue-5"
@@ -34,7 +34,7 @@ BOT = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
 P = "music_assistant/providers/demo/a.py"
 DIFF = f"diff --git a/{P} b/{P}\n--- a/{P}\n+++ b/{P}\n@@ -1,2 +1,4 @@\n one\n+two\n+three\n four\n"
 GROK = {"severity": "minor", "file": P, "line": 2, "explanation": "A nit."}
-SAGE = {**GROK, "principle": "Keep it simple.", "citation_url": "https://music-assistant.github.io/pr-triage/simple.md"}
+SAGE = {**GROK, "principle": "Keep it simple.", "citation_url": "https://music-assistant.github.io/ai-agents/simple.md"}
 CLAUDE = {"findings": [{**GROK, "fix": None}], "earlier": [], "blast_radius": [], "unread": [], "summary": "Fine."}
 POLLER = f"POST repos/{TRIAGE}/actions/workflows/reply-poller.yml/dispatches"
 CHECKS = f"POST repos/{TRIAGE}/actions/workflows/review-checks.yml/dispatches"

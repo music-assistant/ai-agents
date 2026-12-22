@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 UTC = timezone.utc
-REPO = "music-assistant/pr-triage"
+REPO = "music-assistant/ai-agents"
 STORES = {
     "gpt-results": ("results", "shadow"),
     "responses": ("responses", "drafts"),

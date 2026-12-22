@@ -20,7 +20,7 @@ import support_gather  # noqa: E402
 import support_status  # noqa: E402
 from fake_github import FakeGitHub, comment, issue  # noqa: E402
 
-TRIAGE = "music-assistant/pr-triage"
+TRIAGE = "music-assistant/ai-agents"
 NUMBER = 7
 RID = "support-7-reply-501"
 TOKENS = {"bot": "bot", "state": "state"}

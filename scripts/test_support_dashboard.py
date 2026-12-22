@@ -19,7 +19,7 @@ from sandbox_check import token_shapes  # noqa: E402
 NOW = datetime(2026, 12, 8, 12, 0, tzinfo=timezone.utc)
 TOKEN = "gh" + "p_" + "F4k3" * 9  # made up, and put together here so no file holds a token's shape
 URL = "https://github.com/music-assistant/support/issues/{}"
-TRIAGE = "music-assistant/pr-triage"
+TRIAGE = "music-assistant/ai-agents"
 
 
 def at(hours):

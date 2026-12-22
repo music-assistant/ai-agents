@@ -10,7 +10,7 @@ and nothing closes an issue or a PR.
 Environment:
   BOT_TOKEN          Bot-MArley's token: reads support and server, posts the test request, edits the status and labels
   STATE_TOKEN        reads support.json and the entries on this repo
-  GITHUB_REPOSITORY  this repo (music-assistant/pr-triage)
+  GITHUB_REPOSITORY  this repo (music-assistant/ai-agents)
   SUPPORT_ISSUES, SUPPORT_PUBLISH   both on, or nothing happens
 """
 import os

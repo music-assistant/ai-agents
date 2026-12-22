@@ -22,7 +22,7 @@ import review_results  # noqa: E402
 from fake_github import comment  # noqa: E402
 from test_triage_act import Fake as ActingFake  # noqa: E402
 
-TRIAGE = "music-assistant/pr-triage"
+TRIAGE = "music-assistant/ai-agents"
 SHADOW = "dashboard-shadow"
 H, OLD = "a" * 40, "c" * 40
 URL = "https://github.com/music-assistant/server/pull/{}"
@@ -36,14 +36,14 @@ def b64(text):
 
 
 class Fake(ActingFake):
-    """fake_github with the open PRs listed, the responses tree, gpt-results and the files of pr-triage's branches, and test_triage_act's
+    """fake_github with the open PRs listed, the responses tree, gpt-results and the files of ai-agents's branches, and test_triage_act's
     timeline, workflow runs and dispatches."""
 
     def __init__(self):
         super().__init__()
         self.prs = {}
         self.results = {}  # "results/...json": its value on gpt-results
-        self.texts = {}  # (branch, path): a file's text on pr-triage
+        self.texts = {}  # (branch, path): a file's text on ai-agents
         self.text_shas = {}
         self.branches = {"main"}
         self.puts = []  # the body of every PUT

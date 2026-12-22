@@ -20,9 +20,9 @@ Environment:
   TRIAGE_BY, PUSHES_BY, REVIEWS_BY  `shadow` or `github`, `github` and `github`; with anything else the run does nothing
   DASHBOARD_BY    `github`, with TRIAGE_BY github: the build owns main's state.json and DASHBOARD.md
   BOT_TOKEN       reads the monitored repositories, and posts as Bot-MArley with TRIAGE_BY=github
-  STATE_TOKEN     reads pr-triage and writes its dashboard-shadow branch (and main while it owns it), and dispatches its workflows with
+  STATE_TOKEN     reads ai-agents and writes its dashboard-shadow branch (and main while it owns it), and dispatches its workflows with
                   TRIAGE_BY=github
-  GITHUB_REPOSITORY  music-assistant/pr-triage, set by Actions
+  GITHUB_REPOSITORY  music-assistant/ai-agents, set by Actions
   GITHUB_OUTPUT, RUNNER_TEMP  set by Actions: summarise=true goes to the first, and replies.json, the replies to summarise, to the second
   DRY_RUN=1       build everything, write nothing
 """

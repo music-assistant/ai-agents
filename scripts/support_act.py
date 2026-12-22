@@ -10,7 +10,7 @@ Environment:
   GATHERED, RESULT    the two files of the answer job, which may be missing
   BOT_TOKEN           Bot-MArley's token, to read and post
   STATE_TOKEN         token with contents:write on this repo, for support.json and the entry
-  GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
+  GITHUB_REPOSITORY   this repo (music-assistant/ai-agents)
   SUPPORT_ISSUES      on: post; anything else: post nothing
   SUPPORT_REPLAY      on: claim an eligible request and emit its fixed recipe after saving
   ALARM_WEBHOOK_URL   Discord webhook (optional)

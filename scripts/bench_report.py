@@ -39,7 +39,7 @@ import review_decide  # noqa: E402
 from pr_state import BOT, size_of  # noqa: E402
 from review_judge import LEGS  # noqa: E402
 
-TRIAGE = f"{pr.ORG}/pr-triage"
+TRIAGE = f"{pr.ORG}/ai-agents"
 REPOS = ("server", "frontend")
 ACTIONS = ("review", "review_again", "push")
 MARCEL = "marcelveldt"  # the first run compares reviews of other people's PRs

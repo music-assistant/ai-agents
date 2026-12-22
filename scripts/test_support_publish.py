@@ -105,7 +105,7 @@ def test_the_body_is_servers_template_attributed_with_sanitized_evidence_and_no_
     assert body.startswith(pr.WRITER_NOTE + "\n\n# What does this implement/fix?")
     assert "- related issue https://github.com/music-assistant/support/issues/7" in body and not CLOSING.search(body)
     assert "- [x] Bugfix" in body and body.count("- [x]") == 1
-    assert f"https://github.com/music-assistant/pr-triage/actions/runs/{RUN}" in body and world.server.head in body
+    assert f"https://github.com/music-assistant/ai-agents/actions/runs/{RUN}" in body and world.server.head in body
     assert hashlib.sha256(replay.REGRESSION.encode()).hexdigest() in body
     # Nothing the issue or a model wrote: no reporter, no comment, no summary
     for said in ("dave", "Here is more.", "The radio stops", VISIBLE["summary"], VISIBLE["cause"]):

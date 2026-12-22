@@ -10,7 +10,7 @@ to the responder with a shadow review of review.yml beside it (shadow).
 Environment:
   BOT_TOKEN              Bot-MArley's token: reads comments and repo permissions, adds reactions, posts command replies
   STATE_TOKEN            token with contents:write and actions:write on this repo, for the poller-state branch and respond.yml
-  GITHUB_REPOSITORY      this repo (music-assistant/pr-triage)
+  GITHUB_REPOSITORY      this repo (music-assistant/ai-agents)
   RESPONDER_FIRE_URL     the responder routine's API trigger URL (optional: without it nothing is fired)
   RESPONDER_FIRE_TOKEN   its token
   ALARM_WEBHOOK_URL      Discord webhook for alarms (optional: without it nothing is sent)
@@ -120,7 +120,7 @@ def api(method, path, token, body=None, accept="application/vnd.github+json", ra
         "Authorization": f"Bearer {token}",
         "Accept": accept,
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "pr-triage-poller",
+        "User-Agent": "ai-agents-poller",
     })
     def note_calls_left(headers):
         CALLS_LEFT[token] = headers.get("x-ratelimit-remaining") or CALLS_LEFT.get(token)
@@ -158,7 +158,7 @@ def notify(text):
     if DRY or not url:
         return True
     try:
-        req = urllib.request.Request(url, method="POST", headers={"Content-Type": "application/json", "User-Agent": "pr-triage-poller"},
+        req = urllib.request.Request(url, method="POST", headers={"Content-Type": "application/json", "User-Agent": "ai-agents-poller"},
                                      data=json.dumps({"content": text[:NOTIFY_LIMIT], "allowed_mentions": {"parse": []}}).encode())
         urllib.request.urlopen(req, timeout=15).close()
         return True
