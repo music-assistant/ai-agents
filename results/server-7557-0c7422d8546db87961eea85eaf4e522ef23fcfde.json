@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0c7422d8546db87961eea85eaf4e522ef23fcfde",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1460,
+   "explanation": "The explicit check validates the reloaded item but returns the caller-supplied object for playback. A mismatched URI and provider mapping can therefore pass the check against a clean item while enqueueing a different, explicit track; use the authoritative resolved item for playback too."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 487,
+   "explanation": "The predicate rejects episodes based on their own explicit flag even when their podcast is clean or unflagged. The specification defines episodes by their parent podcast, so this introduces an additional restriction that the new tests also incorrectly require."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 877,
+   "explanation": "Audiobookshelf now implements its own explicit-content filtering and temporarily overrides the user's restriction when assembling shared recommendations. The specification requires providers to supply flags only; collection filtering belongs in the shared server-side listing or recommendation layer."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 729,
+   "explanation": "The initial pass over every listing builds the library-reference batches without yielding, even for long playlists and podcast episode lists containing no references. Make this pass cooperative as required by the repository's event-loop standard; the sleep in the subsequent filtering pass does not prevent this initial stall."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/listing.py",
+   "line": 117,
+   "explanation": "This adds a synchronous full-list predicate pass to every listing, including unrestricted users and listings already filtered by cached_listing. Move the filtering to a cooperative async boundary before sorting and paging so large listings do not block the audio event loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3350,
+   "explanation": "The new private helper has a multiline docstring with a parameter list. Use a single-line description, consistent with the review guidelines for private methods."
+  }
+ ],
+ "request_id": "server-7557-push-0c7422d8546d",
+ "seconds": 43.632195293999985,
+ "credits": 70.68484
+}
