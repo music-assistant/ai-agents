@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "01a25d36ae009b68575361db97d97f4725fa9af6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonos_s1/player.py",
+   "line": 162,
+   "explanation": "Sonos S1 now sends basic ICY titles in flow mode by default. S2 got a fix that keeps its position running when a title changes, but S1 did not. If an S1 speaker in flow mode on the MP3 radio path also restarts its count at each new title, as the S2 test measured, its position and current item jump back. Reading the code can't settle this; it needs a check on a real speaker.",
+   "fix": "Check this on an S1 speaker in flow mode. If its count restarts, add the same position run-on that S2 has, or keep the S1 default off for flow streams."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/constants.py",
+   "line": 750,
+   "explanation": "`CONF_ENTRY_ICY_METADATA_HIDDEN_DISABLED`, `CONF_ENTRY_ICY_METADATA_DEFAULT_FULL` and the `shows_stream_titles` hook are removed, but `CONF_ENTRY_ENABLE_ICY_METADATA_HIDDEN` is kept for community providers. A community provider that imports one of the removed constants fails to load, and one that overrides `shows_stream_titles` silently stops sending titles.",
+   "fix": "Keep the removed constants as aliases for a release, or note the removal in the release notes for provider authors."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No code left in `repo/` references `CONF_ENTRY_ICY_METADATA_HIDDEN_DISABLED`, `CONF_ENTRY_ICY_METADATA_DEFAULT_FULL`, `shows_stream_titles`, `_icy_title_framing` or `_icy_metadata_block`. Only the hidden entry stays defined.",
+   "file": "music_assistant/constants.py",
+   "line": 750
+  },
+  {
+   "fact": "Every caller of the changed `_icy_framing` signature passes the protocol and a track-info callable: the radio item plan, the flow stream and the live source stream.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 446
+  },
+  {
+   "fact": "A save only stores values that differ from their default and keeps values already stored. So Bluesound's old 'full' default was never stored, and Raumfeld rooms keep the 'basic' value the removed `_ensure_icy_default` wrote. Dropping both changes nothing for existing installs.",
+   "file": "music_assistant/controllers/config/helpers.py",
+   "line": 52
+  },
+  {
+   "fact": "`icy_metadata` reads the setting with the same `_config.get_value` pattern as `playback_method` and `output_codec`, so it works on the base config too.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 426
+  },
+  {
+   "fact": "The PR adds no command and no migration step. Both `DB_SCHEMA_VERSION` numbers are the same on base and merged, which is correct here.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "One setting now controls track info for the flow stream, radio stations and live sources, and the code, docs and tests match. Two minor points: Sonos S1 positions in flow mode aren't verified on a speaker, and removing public constants and a hook may break community providers.",
+ "request_id": "server-9271-issue-7958944875",
+ "seconds": 291.861202008,
+ "credits": 146.45396
+}
