@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Clips already queued keep the old picture path. After a replace or remove deletes that file, those few pending clips show no artwork, but playback is unaffected and the next clips read the picture as it is now.",
+    "reason": "Only clips already queued keep the old picture path. If the picture is replaced or removed, those few upcoming host breaks show no artwork until later clips, which read the station live, pick up the new one. Nothing fails, so this is a short visual glitch, not broken functionality.",
     "file": "music_assistant/providers/ai_radio/runtime.py",
     "line": 503
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This needs `_write_stations` to fail, which only happens on a disk error, not in normal use. The write is atomic and does not corrupt the file, and `save_station` already changes in-memory state before writing in the same way.",
+    "reason": "This needs `_write_stations` to fail, and its file write is built not to corrupt the target. That only happens on a disk fault such as a full disk, not in normal use.",
     "file": "music_assistant/providers/ai_radio/storage.py",
     "line": 140
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The `is_removed` branch only removes library rows. Uploaded station pictures stay in `custom_images/` after the plugin is removed.",
+    "reason": "The `is_removed` branch of `unload` removes the library rows but never deletes the station pictures, so their files stay in custom_images. The only cost is a few orphaned files.",
     "file": "music_assistant/providers/ai_radio/provider.py",
     "line": 233
    }
@@ -43,7 +43,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @OzGav! This looks good. Reusing the existing custom image store keeps things simple, and the tests cover the main ways people will use station pictures. A maintainer will take it from here.",
+  "review": "Thanks @OzGav! This looks good. Using the same image store as genre pictures keeps things simple and consistent. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -57,9 +57,9 @@
     "draft": null
    }
   },
-  "summary": "Station picture upload for AI Radio looks sound. Only minor points remain: queued clips can briefly point at a deleted picture, and pictures stay behind when the plugin is removed."
+  "summary": "No requested changes: one finding was rejected and the other two are minor. No real-hardware test is needed."
  },
- "request_id": "server-9249-issue-7939202678",
- "seconds": 53.448443088999994,
- "credits": 33.34768
+ "request_id": "server-9249-push-11c55bec8895",
+ "seconds": 51.391685335000005,
+ "credits": 31.38338
 }
