@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b0645f36ade725274195fa9be519f22516cc8064",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4126,
+   "explanation": "If the target loudness changes while an unmeasured album plays and the user then seeks or resumes the current track, its reused stream details get the new target (line 4515) but keep the gain chosen for the old one. This check then sees matching targets, so the following tracks take over the old gain and the new target never applies to the rest of that play.",
+   "fix": "Store the target loudness each gain was chosen for with the ItemGain, compare against that here, and add a test that changes the target and streams the current track again before the next one."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_normalization_mode now ignores a track's own loudness only when prefer_album_loudness is set. The queue sets that only for items played as part of an album and not repeated on their own, so playlists, single tracks, radio and podcasts keep their behavior.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 585
+  },
+  {
+   "fact": "Its only production caller is _resolve_normalization_mode, and the resulting DYNAMIC mode for a measured album track is handled by the start gain estimate, which uses the track's own value when nothing is known of the rest of the album.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4047
+  },
+  {
+   "fact": "Album tracks on an estimate no longer get a gain stage or its unconditional limiter. This is safe from added clipping because an estimated album gain is capped at 0 dB, and a positive fixed gain still gets the limiter unless the player's DSP owns the limiting.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4253
+  },
+  {
+   "fact": "The replaced helper _get_album_run_tracks had one caller, _get_album_loudness, which now collects the same set of unique tracks from _get_album_run_items.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4099
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: after a target loudness change, seeking or resuming the current track makes the rest of the album keep the old gain. The shared gain otherwise holds up across the playback orders checked, and no schema bump is needed.",
+ "request_id": "server-9280-issue-7968565715",
+ "seconds": 78.90351073899998,
+ "credits": 83.54074
+}
