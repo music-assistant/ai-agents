@@ -1,0 +1,206 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ad920737ac578d947e8cc6e51a6c71179732afce",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A string or list value for `words` is iterated safely and non-dict items are filtered out. Only a non-iterable scalar such as an integer would raise, and nothing suggests LRCLIB sends one in normal use.",
+    "file": "music_assistant/providers/lrclib/lyricsfile.py",
+    "line": 60
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The Lyricsfile is only parsed when LRCLIB reports `hasWordSync`, and every line still has a line start time. The result is still timed lyrics, but the parser differs from `parse_enhanced_lrc`, which returns None when no line has word timings.",
+    "file": "music_assistant/providers/lrclib/lyricsfile.py",
+    "line": 71
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Confirmed: `_shift_timestamp_tag` rounds to the original precision. It only matters for whole-second LRC timestamps combined with a sub-second offset, which is rare, and it only affects the line fallback.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 213
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Confirmed: `start` is clamped before `delta` is added, so repeats drift only when the first timestamp is earlier than a positive offset, such as a repeated line at 00:00. That is a narrow edge case.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 158
+   },
+   {
+    "ids": [
+     "A5",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring says a line with several timestamps keeps only the first one, but the code adds one shifted line per timestamp, and a test checks that.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 103
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This point was raised on an earlier head. The author has since explained it in the code and the description: the position comes from the server-side frame schedule (`playback.py:1687`), not from client reports. Accurate timing is also part of what word-level sync relies on, so the change belongs to this feature.",
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 1485
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The existing provider tests only check that `get_lyrics_by_song_id` is not awaited. No test covers picking the main entry or collecting word lyrics.",
+    "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+    "line": 1052
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A forced refresh restored stale word lyrics.",
+    "raised_by": [
+     "review-5020362100"
+    ],
+    "settled_by": [
+     "review-5021056184"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Lines without word timings were dropped in mixed enhanced LRC files.",
+    "raised_by": [
+     "review-5020362111"
+    ],
+    "settled_by": [
+     "review-5021056603"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "LRCLIB was queried again for tracks that already have synced lyrics.",
+    "raised_by": [
+     "review-5020362122"
+    ],
+    "settled_by": [
+     "review-5021056937"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Bump API_SCHEMA_VERSION for the new lyrics format.",
+    "raised_by": [
+     "review-5020362130"
+    ],
+    "settled_by": [
+     "review-5021057332"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "LRCLIB must declare PyYAML in its own manifest.",
+    "raised_by": [
+     "review-5020362141"
+    ],
+    "settled_by": [
+     "review-5021057756"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The LRC offset was applied in the wrong direction.",
+    "raised_by": [
+     "review-5021212645"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Repeated lines needed word timings for every timestamp.",
+    "raised_by": [
+     "review-5021212681"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Parse the Lyricsfile YAML off the event loop.",
+    "raised_by": [
+     "review-5021212689"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Text before the first word tag was highlighted late.",
+    "raised_by": [
+     "review-5022159165"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The space was dropped when a closing tag ends a word.",
+    "raised_by": [
+     "review-5022159174"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Explain or limit ACCURATE_TIME for all Sendspin players.",
+    "raised_by": [
+     "review-5022159198"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @Schnurzel700! Word-level lyrics parsing, storage and provider support all look good. You've addressed all our earlier requests.\n\nLRC offsets now shift lyrics in the right direction, repeated lines keep their word timings, and reading LRCLIB lyrics no longer holds up other server work. Opening words now highlight at the start of the line, spaces between words are preserved, and the explanation makes clear why playback timing is accurate even on older Sendspin clients.\n\nNo further changes needed. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "I found no critical issues or problems, and all earlier requested changes are fixed. The remaining points are minor (a wrong docstring, offset edge cases, no OpenSubsonic provider test), and the Sendspin change still needs a test on real hardware."
+ },
+ "request_id": "server-9263-issue-7961509332",
+ "seconds": 96.39290618500002,
+ "credits": 53.37086
+}
