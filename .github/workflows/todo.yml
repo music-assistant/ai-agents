@@ -1,0 +1,41 @@
+# Keeps todo.json on the branch todo up to date: what the maintainers have to do per open PR, for their own dashboards.
+# It follows the runs that change something, so it has no schedule. See docs/todo-file.md.
+name: To-do file
+
+on:
+  workflow_run:
+    workflows: [Triage gate, Reply poller, Dashboard]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+permissions: {}
+
+# Each run looks at every PR, so a newer waiting run can replace an older one
+concurrency:
+  group: todo
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the to-do file
+    if: >-
+      github.repository == 'music-assistant/ai-agents' && github.ref == 'refs/heads/main'
+      && vars.TODO_FILE == 'on' && github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20  # the first run reads every PR
+    permissions:
+      contents: write  # only the branch todo
+    steps:
+      - name: Check out the scripts
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Build the to-do file
+        env:
+          STATE_TOKEN: ${{ github.token }}
+          BOT_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+          TODO_FILE: ${{ vars.TODO_FILE }}
+        run: python3 -I scripts/todo_build.py

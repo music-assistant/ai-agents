@@ -446,6 +446,10 @@ too does the build also publish [DASHBOARD.md](../DASHBOARD.md) and `state.json`
 on `main` and the gate stop waking the triage routine. Check both switches
 before diagnosing stale output. Support publication is independent.
 
+With `TODO_FILE=on`, the [to-do workflow](../.github/workflows/todo.yml) also
+keeps [a small file for the maintainers' own dashboards](todo-file.md) on the
+`todo` branch. It only reads, and changes nothing the bot does.
+
 [TRIAGE.md](../TRIAGE.md) and [RESPONDER.md](../RESPONDER.md) describe the
 routine paths. Their [external review](../.github/workflows/gpt-review.yml),
 [posting](../.github/workflows/post-review.yml) and
