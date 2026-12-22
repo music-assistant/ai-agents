@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "06b190b8fc935c50ddf68d527053ec22e92eeaf0",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3979,
+   "explanation": "The shared gain is consulted only after the album lookup, and only if the mode is still DYNAMIC. If measurements reach 90% coverage and the listener skips over an unplayed track, `_get_album_loudness` can return the newly measured value because it checks only the immediate predecessor, causing a volume jump within the same album run."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4253,
+   "explanation": "The fixed-gain fallback returns before the non-positive clamp, so a configured positive fallback (allowed up to +10 dB) boosts the entire unmeasured album when related audio is unavailable or the lookup times out. Apply the album clamp to the fallback as well, without changing the explicit Fixed gain method."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3983,
+   "explanation": "The cached gain is keyed only by stream details, which `_get_stream_details` reuses when switching to repeat-one playback. A previously measured track that started with an album estimate therefore retains that estimate instead of immediately using its own measurement when repeated independently; the new repeat-one test uses a different queue item and misses this transition."
+  }
+ ],
+ "request_id": "server-9280-issue-7968866440",
+ "seconds": 30.71085390600001,
+ "credits": 256.43468
+}
