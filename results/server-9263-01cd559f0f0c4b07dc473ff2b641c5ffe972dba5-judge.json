@@ -1,0 +1,216 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "01cd559f0f0c4b07dc473ff2b641c5ffe972dba5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "On a forced refresh that finds new plain or LRC lyrics but no word timings, the old word document is put back and written to the library. Word mode then keeps showing the old, wrong lyrics. This is a real bug, but it only happens on a manual refresh where the new source has no word timings, so it counts as a problem.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 756
+   },
+   {
+    "ids": [
+     "A2",
+     "B2",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`parse_enhanced_lrc` skips every timestamped line that has no word tags. The added test shows the 'instrumental' line being dropped, so a partly enhanced file loses those lines in word mode.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 127
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Enhanced LRC lines normally start with a word tag. The added test deliberately joins prefix text into the first word, and the only effect is the highlight timing of a rare leading fragment.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 183
+   },
+   {
+    "ids": [
+     "A4",
+     "C8"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "One song's Lyricsfile is a few hundred words. SafeLoader parses that in tens of milliseconds, well below the few hundred milliseconds that would make playback stutter. Moving it to a thread would be nice but isn't needed.",
+    "file": "music_assistant/providers/lrclib/lyricsfile.py",
+    "line": 36
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A non-iterable `words` value would need LRCLIB itself to send malformed data, which isn't plausible. Even then, the enrichment loop catches the exception from get_track_metadata and logs a warning.",
+    "file": "music_assistant/providers/lrclib/lyricsfile.py",
+    "line": 60
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The Lyricsfile is parsed only when LRCLIB reports hasWordSync, so a document with lines only is unlikely in practice.",
+    "file": "music_assistant/providers/lrclib/__init__.py",
+    "line": 126
+   },
+   {
+    "ids": [
+     "A7",
+     "C11"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers sit above the public `convert_to_lrc_lyrics`, which goes against the rule in the repo standards that private functions come last. The `parse_enhanced_lrc` docstring also describes parsing internals.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 164
+   },
+   {
+    "ids": [
+     "B3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The skip check now looks only at word_lyrics. Every library track that already has LRC from another source now sends an extra LRCLIB request on each enrichment. The existing skip test was rewritten to match the new behaviour, and the skip log message is now wrong.",
+    "file": "music_assistant/providers/lrclib/__init__.py",
+    "line": 86
+   },
+   {
+    "ids": [
+     "B4",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The server now sends the new `word_lyrics` model field on every track and returns three items from get_track_lyrics. The comment above API_SCHEMA_VERSION asks for a bump when a new model field goes to clients, but it is still 135. The frontend-only rule doesn't apply, because the field reaches clients that ship separately.",
+    "file": "music_assistant/constants.py",
+    "line": 74
+   },
+   {
+    "ids": [
+     "B5",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "lrclib now imports yaml at module load, but its manifest has an empty requirements list. PyYAML is declared only in the sonic_analysis manifest, which goes against the project standard of declaring a provider's dependencies in its own manifest.",
+    "file": "music_assistant/providers/lrclib/manifest.json",
+    "line": 8
+   },
+   {
+    "ids": [
+     "B6",
+     "C10"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "ACCURATE_TIME arrives with the same models release and is likely what lets clients sync word highlighting, so it isn't clearly unrelated. It is still undocumented in the PR description.",
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 1488
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A closing tag becomes an empty word and is filtered out, so its end time is lost. The only effect is that the last word stays highlighted until the next line.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 193
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The offset is applied to the word document only. normalize_lrc_lyrics already dropped [offset:] before this PR, so the mismatch only shows between the two display modes for the rare files that use an offset.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 132
+   },
+   {
+    "ids": [
+     "C9"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`LyricsKind(...)` would raise on an unknown kind. The OpenSubsonic spec defines a small fixed set of kinds, so this is defensive hardening only.",
+    "file": "music_assistant/providers/opensubsonic/parsers.py",
+    "line": 665
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @Schnurzel700! The approach looks sound, but a few issues with lyrics accuracy, load on LRCLIB and client compatibility need fixing first.\n\n**Requested changes**\n\n1. [PROBLEM] Word mode can still show incorrect lyrics after a manual refresh (see the comment on `enrichment.py`).\n2. [PROBLEM] Entire lines can disappear in word mode when only some lines have word timings (see the comment on `lyrics.py`).\n3. [PROBLEM] Music Assistant now repeatedly contacts LRCLIB for tracks that already have synced lyrics (see the comment on `lrclib/__init__.py`).\n4. [PROBLEM] Separately released clients can't tell from the API version whether the server supports the new lyrics format (see the comment on `controller.py`).\n5. [PROBLEM] LRCLIB relies on another provider to install a package it needs (see the comment on `lyricsfile.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 756,
+    "body": "[PROBLEM] When a manual refresh finds different plain or line-synced lyrics without word timings, this restores the old word-by-word lyrics. Someone refreshing a track to correct its lyrics will still see the wrong words in word mode. Keep the old word-by-word lyrics only if the refreshed lyrics match the stored ones.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 127,
+    "body": "[PROBLEM] If an LRC file has word timings for only part of a song, word mode skips every line that has just a line timestamp. Keep those lines with `words=None`, and return `None` for the whole file only if no line has word timings.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/lrclib/__init__.py",
+    "line": 86,
+    "body": "[PROBLEM] Each time Music Assistant updates a track's metadata, it now sends an extra request to LRCLIB even if the track already has LRC lyrics. The updated test no longer checks that these requests are skipped. To keep the load on this free service down in line with our [usage policy](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md), keep skipping those tracks or fetch word timings only on request or during a forced refresh.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 485,
+    "body": "[PROBLEM] This command now returns three items instead of two, and the server sends clients a new `word_lyrics` field. With the API version still at 135, clients released separately from the server can't tell when to expect the new format. Bump `API_SCHEMA_VERSION` in `music_assistant/constants.py` at line 74.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/lrclib/lyricsfile.py",
+    "line": 7,
+    "body": "[PROBLEM] LRCLIB now needs PyYAML to read word timings, but only the sonic analysis provider declares it. Without that package installed, LRCLIB won't load. Add `PyYAML==6.0.5` to the requirements in `music_assistant/providers/lrclib/manifest.json` at line 8.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Five problems: stale word lyrics after a forced refresh, dropped line-only lines in enhanced LRC, extra LRCLIB load, no API schema bump, and PyYAML missing from the lrclib manifest. The Sendspin change needs a test on a real device."
+ },
+ "request_id": "server-9263-issue-7951877639",
+ "seconds": 205.11945774600002,
+ "credits": 93.77232
+}
