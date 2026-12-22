@@ -66,7 +66,8 @@ def test_push_drops_pending_refresh():
         assert g["refreshes"] == {} and g["refreshes_ended"] == {}
 
 
-def test_start_respects_caps():
+def test_start_respects_caps(monkeypatch):
+    monkeypatch.setattr(rr.pushes, "MAX_RUNNING", 5)
     started = {"repo": "server", "pr": 9, "status": "started"}
     g = gate(pushes={f"p{i}": {**started, "pr": i} for i in range(3)}, refreshes=dict(refresh(f"server#{i}", queued=NOW + timedelta(minutes=i)) for i in range(10, 14)))
     assert len(rr.start_order(g, NOW)) == 2

@@ -25,8 +25,10 @@ def test_the_permissions_are_exactly_these():
 
 
 def test_one_gate_runs_at_a_time_and_none_is_cancelled():
-    assert FLOW["concurrency"] == {"group": "triage-gate", "cancel-in-progress": False, "queue": "max"}
-    assert "concurrency" not in JOB
+    assert JOB["concurrency"] == {"group": "triage-gate", "cancel-in-progress": False, "queue": "max"}
+    # Push events share a group that keeps only the newest waiting; any other run has its own, so none of them cancels it
+    assert FLOW["concurrency"] == {"group": "triage-gate-${{ github.event_name == 'repository_dispatch' && 'push' || github.run_id }}",
+                                   "cancel-in-progress": False}
 
 
 def test_the_gate_is_told_the_event_and_both_switches():

@@ -83,7 +83,7 @@ def test_another_pr_is_not_held_by_this_prs_hour():
     assert not push.held(other, gate, NOW + timedelta(minutes=1))
 
 
-def test_a_retry_isnt_held_by_the_pr_hour_but_by_the_five_running():
+def test_a_retry_isnt_held_by_the_pr_hour_but_by_those_running():
     gate = new_gate()
     rid = push.want(gate, "server", 7, HEAD_A, NOW)
     start(gate, rid, NOW)
@@ -91,15 +91,16 @@ def test_a_retry_isnt_held_by_the_pr_hour_but_by_the_five_running():
     request.update(status="pending", tries=1)
     later = NOW + timedelta(minutes=5)
     assert not push.held(request, gate, later)
-    for n in range(10, 15):
+    for n in range(10, 10 + push.MAX_RUNNING):
         start(gate, push.want(gate, "server", n, HEAD_A, NOW), NOW - timedelta(hours=2))
-    gate["starts"] = []  # only the five that are started count here
+    gate["starts"] = []  # only those that are started count here
     assert push.held(request, gate, later)
 
 
-def test_the_sixteenth_start_in_an_hour_waits():
+def test_a_start_past_the_hourly_limit_waits():
     gate = new_gate()
-    gate["starts"] = [{"key": f"server#{n}", "time": (NOW - timedelta(minutes=n)).isoformat(), "retry": False} for n in range(1, 15)]
+    gate["starts"] = [{"key": f"server#{n}", "time": (NOW - timedelta(minutes=n)).isoformat(), "retry": False}
+                      for n in range(1, push.MAX_STARTS_PER_HOUR)]
     request = gate_request(99)
     assert not push.held(request, gate, NOW)
     gate["starts"].append({"key": "server#50", "time": (NOW - timedelta(minutes=30)).isoformat(), "retry": True})
@@ -113,9 +114,9 @@ def gate_request(pr):
         "status": "pending", "attempt": 0, "queued_at": NOW.isoformat(), "started_at": None, "moved": 0, "tries": 0}
 
 
-def test_a_retry_counts_toward_the_fifteen():
+def test_a_retry_counts_toward_the_hourly_limit():
     gate = new_gate()
-    gate["starts"] = [{"key": f"server#{n}", "time": NOW.isoformat(), "retry": n < 5} for n in range(15)]
+    gate["starts"] = [{"key": f"server#{n}", "time": NOW.isoformat(), "retry": n < 5} for n in range(push.MAX_STARTS_PER_HOUR)]
     assert push.held(gate_request(99), gate, NOW)
 
 
