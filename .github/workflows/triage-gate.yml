@@ -30,17 +30,22 @@ on:
 
 permissions: {}
 
-# One run at a time, so two can't start the same push. Every run waits its turn: a push event can't cancel the hourly run.
+# Every run looks at all open PRs, so of the push events only the newest waits, behind at most one that runs. The hourly run and
+# a person's have a group of their own, so that no push event can cancel them.
 concurrency:
-  group: triage-gate
+  group: triage-gate-${{ github.event_name == 'repository_dispatch' && 'push' || github.run_id }}
   cancel-in-progress: false
-  queue: max
 
 jobs:
   gate:
     name: Gate
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    # One gate at a time, whatever started it, so two can't start the same push
+    concurrency:
+      group: triage-gate
+      cancel-in-progress: false
+      queue: max
     permissions:
       contents: write
       issues: write

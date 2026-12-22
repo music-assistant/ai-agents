@@ -8,8 +8,8 @@ from datetime import datetime, timedelta
 import requests_state as rules
 
 PUSH_REASONS = ("not reviewed yet", "new commit", "base branch merged in")  # the reasons the routine hands to Actions
-MAX_STARTS_PER_HOUR = 15
-MAX_RUNNING = 5
+MAX_STARTS_PER_HOUR = 50
+MAX_RUNNING = 15
 MAX_RETRIES_PER_HOUR = 5  # so an outage can't use up what new heads need
 PR_GAP = timedelta(hours=1)  # between the first attempts of one PR
 ENDED_KEPT = 100

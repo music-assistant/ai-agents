@@ -549,13 +549,14 @@ def test_pending_pushes_of_closed_draft_or_moved_prs_go(monkeypatch):
     assert list(gate.gh.gate["pushes"]) == [rules.push_id("server", 2, HEAD)]
 
 
-def test_a_burst_starts_five_at_once(monkeypatch):
+def test_a_burst_starts_as_many_as_may_run_at_once(monkeypatch):
     gate = Gate()
-    gate.nodes = [new_commit(n) for n in range(1, 8)]
-    gate.state["prs"] = {f"server#{n}": {"reviewed_head_sha": OLD} for n in range(1, 8)}
+    numbers = range(1, pq.MAX_RUNNING + 3)
+    gate.nodes = [new_commit(n) for n in numbers]
+    gate.state["prs"] = {f"server#{n}": {"reviewed_head_sha": OLD} for n in numbers}
     gate.run(monkeypatch, event="repository_dispatch")
     assert len(gate.gh.review_dispatched) == pq.MAX_RUNNING
-    assert sorted(r["status"] for r in gate.gh.gate["pushes"].values()) == ["pending"] * 2 + ["started"] * 5
+    assert sorted(r["status"] for r in gate.gh.gate["pushes"].values()) == ["pending"] * 2 + ["started"] * pq.MAX_RUNNING
 
 
 def test_a_new_head_starts_before_an_older_due_retry(monkeypatch):
@@ -564,7 +565,8 @@ def test_a_new_head_starts_before_an_older_due_retry(monkeypatch):
     retry = pq.want(pending, "server", 1, HEAD, gate.gh.now - timedelta(hours=2))
     pending["pushes"][retry].update(attempt=1, tries=1)
     # One start is left in the hour
-    pending["starts"] = [{"key": f"server#{n}", "time": (gate.gh.now - timedelta(minutes=10)).isoformat(), "retry": False} for n in range(50, 64)]
+    pending["starts"] = [{"key": f"server#{n}", "time": (gate.gh.now - timedelta(minutes=10)).isoformat(), "retry": False}
+                         for n in range(50, 49 + pq.MAX_STARTS_PER_HOUR)]
     gate.gh.gate, gate.gh.gate_sha = pending, "g0"
     gate.nodes.append(new_commit(2))
     gate.state["prs"]["server#2"] = {"reviewed_head_sha": OLD}
@@ -707,6 +709,7 @@ def test_no_refresh_for_a_head_actions_never_judged(monkeypatch):
 
 
 def test_refreshes_start_only_in_the_running_slots_the_pushes_and_started_refreshes_leave(monkeypatch):
+    monkeypatch.setattr(pq, "MAX_RUNNING", 5)
     gate = Gate()
     gate.nodes = [new_commit(number=n) for n in (1, 2, 3)]
     gate.state["prs"] = {f"server#{n}": {"reviewed_head_sha": OLD} for n in (1, 2, 3)}
