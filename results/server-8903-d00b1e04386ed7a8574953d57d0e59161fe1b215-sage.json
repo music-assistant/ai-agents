@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d00b1e04386ed7a8574953d57d0e59161fe1b215",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2328,
+   "explanation": "The lyrics index is published even when the scan was incomplete, and `_read_lyrics_file` then treats a missing entry as \"no lyrics file\". If a `.lrc` file could not be read during the walk while its audio file changed, the track is overwritten without its lyrics, and because the old token stays registered, later syncs see the `.lrc` as unchanged and never restore them. Leave `_sync_lyrics_files` as None when `scan_complete` is false so tracks fall back to the direct path check, as the NFO index does.",
+   "principle": "Prior project decision: an index built from an incomplete scan is not authoritative; changed tracks must fall back to a direct lookup instead of trusting a partial index.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5939#discussion_r3857989152"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2387,
+   "explanation": "Popping the pending change only causes a retry when the `.lrc` file itself changed. If only the audio file changed and reading its already registered `.lrc` fails, the pop does nothing and the track is stored without those lyrics; the registered token still matches, so the next sync does not try again, contrary to the PR description. Drop the stored registration on a read failure too.",
+   "principle": "MUST never silently swallow errors or anomalous data; don't collapse failures into a bool, `None`, or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2364,
+   "explanation": "A lyrics file is recorded as handled when no track with its name was found, even after an incomplete scan that may simply have failed to read that audio file. The next complete sync then finds both the audio file and the `.lrc` token unchanged, so the new lyrics are never picked up; only record trackless files when `scan_complete` is true.",
+   "principle": "Prior project decision: on a partial scan, reconciliation is skipped entirely, because the scan result does not prove what is missing.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5922#discussion_r3837713954"
+  }
+ ],
+ "request_id": "server-8903-issue-7971488962",
+ "seconds": 112.89477490900002,
+ "credits": 87.90584
+}
