@@ -6,63 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "B1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This is a cleanup step during error handling. It logs the full traceback with logger.exception and then re-raises the original error, which is what the earlier request asked for. Narrowing the catch would let an unexpected cleanup error replace the real one.",
-    "file": "music_assistant/controllers/room_correction/blind_session.py",
-    "line": 136
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The race is real: the recheck after designing does not call _require_alone(). But the window is short, the grouping event still sets the GROUPED_PLAYER error, and the existing preview path (_play_key) has the same window. It is not a critical issue in normal use.",
-    "file": "music_assistant/controllers/room_correction/blind_session.py",
-    "line": 116
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "A discard during the design can leave a few preview WAVs behind. The existing _preview_stage has the same makedirs pattern, the state check then refuses the block, and setup clears the unkept and edit folders at startup (controller.py:182-183). No data is lost.",
-    "file": "music_assistant/controllers/room_correction/blind_session.py",
-    "line": 280
-   },
-   {
-    "ids": [
-     "C3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This only happens when follow_dsp_change raises on a later label, which is rare. The error goes back to the client, and the feature is experimental. Listening time may be credited to the wrong label, but nothing breaks beyond that block.",
-    "file": "music_assistant/controllers/room_correction/blind_session.py",
-    "line": 266
-   },
-   {
-    "ids": [
-     "C4"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "_correction runs twice per design, once for each label file. Designs are cached, so this repeats only the taps and cross-feed work, once when a block starts. It is a small one-time cost, not a functional problem.",
-    "file": "music_assistant/controllers/room_correction/blind_session.py",
-    "line": 115
-   },
-   {
-    "ids": [
      "A1",
      "B2",
      "C5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of the private _play_label runs several lines and explains how it works inside.",
+    "reason": "The private _play_label docstring runs several lines and explains how the files hand over internally; private-method docstrings should be one line.",
     "file": "music_assistant/controllers/room_correction/blind_session.py",
     "line": 224
    },
@@ -72,9 +22,59 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private _redesign override repeats the parameter docs of the base method.",
+    "reason": "The private _redesign override repeats the parameter list of the base method; a one-line docstring is enough for a private method.",
     "file": "music_assistant/controllers/room_correction/blind_session.py",
     "line": 385
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on this head: the earlier request about this cleanup was to log it or narrow it, and the cleanup now logs with the traceback and the original error is still raised. The last review accepted this as fixed.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 140
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs the player to be grouped during the few seconds the two versions are designed. The grouping event still sets the grouped error and ends the preview through the base handler, and the existing preview (_play_key) has the same gap after its design await. That is a rare race, not a bug in normal use.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 116
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The files are only left behind when the session is discarded while a blind start is still designing. The start is then refused, and the existing _preview_stage has the same pattern. Folders of sessions that don't keep recordings are cleared at startup.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 280
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This only happens when follow_dsp_change raises. The error reaches the client, players that restart on a DSP change are refused before it, and trying the switch again plays the label correctly, so a wrongly credited answer needs the user to ignore the error.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 266
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "_correction runs twice per version, only once when a block starts. For FIR versions the taps are taken from the design, so the extra cost is small and one-off; it is a nice-to-have optimisation.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 115
    }
   ],
   "spec": [],
@@ -88,11 +88,13 @@
     "status": "open"
    },
    {
-    "point": "If the first label fails to play, the error from ending the preview was silently ignored; log it or catch only expected errors.",
+    "point": "Log the cleanup error, or catch only the expected errors, when the first label of a blind block fails and the preview is ended.",
     "raised_by": [
      "review-5020511662"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6467017587"
+    ],
     "status": "addressed"
    }
   ],
@@ -102,7 +104,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The blind comparison looks good, and there are no blocking issues left. You've addressed our earlier request: if a comparison fails to start, Music Assistant now logs any error it encounters while ending the preview.\n\nA maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. The blind comparison is well structured and thoroughly tested.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -116,9 +118,9 @@
     "draft": null
    }
   },
-  "summary": "No blocking issues remain; the earlier cleanup-logging request is fixed, and the remaining findings are minor. A real-device test is still unconfirmed, and a maintainer's question about unknown variants is still open."
+  "summary": "No confirmed critical or problem findings; the remaining points are minor. A maintainer's question about unknown variant names is still open, and a test on a real Sendspin player is needed."
  },
- "request_id": "server-8365-push-2474024caa06",
- "seconds": 150.752502628,
- "credits": 71.15336
+ "request_id": "server-8365-issue-7963888668",
+ "seconds": 330.265782973,
+ "credits": 120.21234
 }
