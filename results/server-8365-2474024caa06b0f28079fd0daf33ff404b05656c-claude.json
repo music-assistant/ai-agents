@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2474024caa06b0f28079fd0daf33ff404b05656c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 224,
+   "explanation": "The docstring of the private `_play_label` runs several lines and explains how the switch works inside, which the standards keep to one line for private methods.",
+   "fix": "Keep a one-line docstring and move the explanation about the extra taps file into an inline comment at the `stage = next(...)` line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`add_live_dsp_handler` gets an optional `plays` argument that defaults to None, and both callers (the live DSP stream at audio.py line 6125 and Sendspin playback at line 1928) pass it. The returned callback still drops the handler from `_live_dsp_handlers` as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1237
+  },
+  {
+   "fact": "The websocket filter only changes events whose type is PROVIDER_EVENT and whose object_id is `room_correction/blind`, so other provider events and the existing player-filtered events are handled as before.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 625
+  },
+  {
+   "fact": "RoomCorrectionSession now extends BlindCompare. Each method it overrides drops the block and then calls the base method, and the base `end_preview` still returns early when no preview plays. So sessions without a blind block behave as before.",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 329
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier point about the ignored cleanup error is fixed: the failure is now logged and tested. The blind comparison logic, event filtering and the new live DSP stage check look correct, and only one optional docstring point remains.",
+ "request_id": "server-8365-push-2474024caa06",
+ "seconds": 1001.22780561,
+ "credits": 321.53268
+}
