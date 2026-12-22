@@ -1,10 +1,42 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "0c7422d8546db87961eea85eaf4e522ef23fcfde",
- "error": "timeout",
- "findings": [],
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 877,
+   "explanation": "The Audiobookshelf provider now applies the explicit restriction itself. It narrows its recommendation series for the current user and, at line 1777, temporarily runs as a copy of the user with allow_explicit=True to build its shared payload. The linked spec says providers only set the flag and the server enforces the rule in one place, so this filtering should be done in the core recommendations/collection path instead.",
+   "principle": "Fix a problem at its root cause and owning location; provider-specific workarounds should not carry shared policy. When a PR addresses a linked issue, a fix at the wrong layer is a problem.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1860,
+   "explanation": "allow_explicit can be switched off for any target user, including the Home Assistant system account. The linked spec says plays through that account (voice) are not restricted. This branch, like the role, username and password updates, should refuse the system user with _refuse_system_user.",
+   "principle": "When a PR addresses a linked issue, it must meet that issue's requirements; leaving part of it unaddressed or contradicting it is a deviation.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 767,
+   "explanation": "Filtering a listing for a restricted member makes a full mass.music.podcasts.get call for each distinct podcast an episode maps to. For a podcast outside the library, that is a provider request, so a recommendation row or folder of episodes from many shows sends one service request per podcast. The call also uses the default allow_update_metadata=True, so the read-only filter schedules metadata refreshes. Resolve the flags from the library in one batch, as _explicit_library_references does, and treat a podcast that is not in the library as unknown (allowed).",
+   "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1); batch it or reuse data you already fetched.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1459,
+   "explanation": "For a restricted member, every media item object in a play request is fetched again by its URI before it is enqueued. A multi-item play request therefore makes one DB or provider lookup per entry. The stored flags of library items could be read in one batched query, and provider items could be checked against their own flag.",
+   "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1); batch it or reuse data you already fetched.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  }
+ ],
  "request_id": "server-7557-push-0c7422d8546d",
- "seconds": 2400.121099736,
- "credits": null
+ "seconds": 1603.79269769,
+ "credits": 639.38302
 }
