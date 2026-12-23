@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e73e972451edc68fd774ca2d92ba30a655e42baa",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The virtual bass graph has no extra inputs and prefixes all its labels with vb_, so the filtergraph builder, which names its own labels dsp<N>, chains it before the correction without a label clash.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1154
+  },
+  {
+   "fact": "RoomCorrectionStage.virtual_bass defaults to None and room_correction_params only adds filters when it is set, so a correction without virtual bass gets the same filter chain as before.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 186
+  },
+  {
+   "fact": "The only caller of _room_correction_filters passes the new required virtual_bass argument, and leaves virtual bass out for the speakers of a set with a subwoofer.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1622
+  },
+  {
+   "fact": "Designs and levels are always stored and looked up under a key with virtual_bass off, so switching the option neither redesigns a version nor misses its level.",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 733
+  },
+  {
+   "fact": "The all-pass key is built from named design options and leaves out virtual_bass, so stored room data and its cached all-passes still match.",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 757
+  },
+  {
+   "fact": "A missing or out-of-range stored cutoff reads as None, so profiles saved earlier load without a migration and play as before.",
+   "file": "music_assistant/controllers/room_correction/models.py",
+   "line": 35
+  },
+  {
+   "fact": "_fit_widths does the same interpolation that desired_corrections did inline, so existing corrections are designed as before.",
+   "file": "music_assistant/helpers/room_correction/target.py",
+   "line": 379
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: virtual bass stays separate from the designed correction, and older profiles keep their sound. The supplied spec describes a frontend onboarding page unrelated to this PR, so the change was checked against its own description and the project standards.",
+ "request_id": "server-9304-issue-8010629320",
+ "seconds": 120.661481353,
+ "credits": 132.09434
+}
