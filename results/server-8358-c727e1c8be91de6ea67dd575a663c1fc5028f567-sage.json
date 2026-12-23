@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c727e1c8be91de6ea67dd575a663c1fc5028f567",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 275,
+   "explanation": "No test covers `_own_bass`, which finds bass the speaker processes itself from a ducking limiter or from level-dependent bins, or `speaker_bass_advice`, which reads its result. Existing tests set `own_bass` by hand, so a detection error that wrongly blocks or allows bass boosts would go unnoticed; add `combine_spots` cases for the limiter and linearity paths.",
+   "principle": "New functionality must come with tests under tests/.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/target.py",
+   "line": 84,
+   "explanation": "`follow_treble_trend` switches the level-offset band and adds a faded one-octave trend to the target, but no preset enables it and no test covers it. Add a test showing that broad treble deviations are left alone while narrow ones are still corrected, or leave the option out until it is used.",
+   "principle": "New functionality must come with tests under tests/.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/models.py",
+   "line": 397,
+   "explanation": "`irnorm_gain_db` is computed and serialized to undo FFmpeg's `afir=irnorm=1`, but the room correction stage in `helpers/dsp.py` plays its taps with `afir=irnorm=-1`, which applies no normalization. Nothing reads the field, and applying it would add an incorrect gain, so remove it and its calculation in `fir.py`.",
+   "principle": "Prefer not adding speculative flexibility or abstractions without a real consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/peq.py",
+   "line": 60,
+   "explanation": "The `fit_peq` docstring describes the algorithm (greedy placement at the weighted error peak, the 1% stopping rule, joint bounded refinement) instead of what a caller needs. Keep the result and parameters in the docstring and move the fitting steps to inline comments; `combine_spots` and `desired_corrections` have the same problem.",
+   "principle": "Docstrings must be caller-facing and must not explain the internal workings of the code; use inline comments for that where needed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8358-issue-7987595798",
+ "seconds": 149.133171,
+ "credits": 129.07996
+}
