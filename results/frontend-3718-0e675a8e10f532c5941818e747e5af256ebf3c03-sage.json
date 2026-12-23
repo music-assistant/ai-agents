@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0e675a8e10f532c5941818e747e5af256ebf3c03",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RcCalibration.vue",
+   "line": 20,
+   "explanation": "The select and Delete button only render once `listCalibrations()` has answered, and nothing marks the list as loading. For users with stored files the card therefore changes after it appears; on phones the full-width select adds a row and pushes the Cancel/Continue buttons down. Reserve the space or show a placeholder until the list has loaded.",
+   "principle": "MUST keep layout stable while content loads: reserve space or render placeholders instead of letting the UI jump or reflow.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/415#issuecomment-1986989514"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/room-correction/useCalibrations.ts",
+   "line": 105,
+   "explanation": "The inline watcher callback holds the whole decision about which microphone a choice belongs to: it tells new sessions from changed choices, updates the three-state `chosenFor`, writes localStorage and starts the replacement. Move the body into a named function so the watcher stays thin and the logic is easier to follow.",
+   "principle": "Prefer computed properties for derived state and keep watchers thin: move big watcher bodies into named functions.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/960#discussion_r2034692210"
+  }
+ ],
+ "request_id": "frontend-3718-issue-8004900969",
+ "seconds": 75.68148875,
+ "credits": 62.93336
+}
