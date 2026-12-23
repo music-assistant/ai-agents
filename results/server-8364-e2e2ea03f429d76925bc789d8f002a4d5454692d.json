@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e2e2ea03f429d76925bc789d8f002a4d5454692d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1547,
+   "explanation": "Ignoring deletion errors and marking the folder deleted can leave expired microphone recordings on disk indefinitely without scheduling another cleanup. The download route checks the directory itself, so these recordings remain downloadable even after their retention period."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1114,
+   "explanation": "A failed deletion is silently ignored after the session is removed from `_kept_sessions`. This leaves private recordings downloadable after their last profile or player has been deleted; log failures and retry cleanup rather than treating them as successful."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 530,
+   "explanation": "The live-level loop collects a diagnostic curve and looks up the player on every update even when `keep_recordings` is false. Gate this work behind the opt-in flag so ordinary measurements do not pay for recording diagnostics."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 532,
+   "explanation": "The complete session snapshot is constructed and serialized even when recording retention is disabled, because arguments are evaluated before `_store` checks the flag. Guard this call with `if self.keep_recordings`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1098,
+   "explanation": "The new private helpers `_forget_player_sessions`, `_prune_unsaved` and `_may_download_recordings` have multiline docstrings with parameter lists. Keep private-method docstrings to one line per the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 753,
+   "explanation": "The private `_store` method has a multiline docstring with a parameter list; condense it to a single line describing its behavior."
+  }
+ ],
+ "request_id": "server-8364-issue-7993730470",
+ "seconds": 38.428517893999924,
+ "credits": 51.30808
+}
