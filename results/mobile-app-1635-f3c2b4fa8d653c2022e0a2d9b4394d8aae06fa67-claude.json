@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f3c2b4fa8d653c2022e0a2d9b4394d8aae06fa67",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 244,
+   "explanation": "Opening the same link again while its link page is on top removes and re-adds an equal key, so the entry keeps its content key and its old RoomCorrectionLinkViewModel, which loads only once in init. After a connection error or the hidden speaker error, whose text says to \"open the link again\", a rescan still shows the old error until the user closes the page.",
+   "fix": "Make each opened link a distinct entry, for example with a unique id in RoomCorrectionDestination.Link, or reload the view model when the same link arrives again. Add a test that opens the same link twice after an error."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionLinkViewModel.kt",
+   "line": 117,
+   "explanation": "The `if (session == null) { ...; return null }` block, like `if (refusal == null) ... else null` in load(), is the null check style that .claude/guidelines.md rules out. The player name lookup right below already uses `?: run { ... }`.",
+   "fix": "Use `?: run { ...; return null }` for the session, and an elvis or safe call form in load()."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new optional `opening` parameter sits before the trailing `capture` lambda, and the only production construction of RoomCorrectionViewModel passes it, with null for a page opened from the menu.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionModule.kt",
+   "line": 15
+  },
+  {
+   "fact": "goToRoomCorrection now takes a destination, and the player menu wraps its id and name in RoomCorrectionDestination.Player without an opening, so the menu still opens the saved corrections page.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
+   "line": 551
+  },
+  {
+   "fact": "Leaving a result skips ending the preview only when the session was joined through a link and this phone chose no preview, so measurements started on this phone still end theirs.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 541
+  },
+  {
+   "fact": "The iOS App Intents cast the parsed link to DeepLinkDestination.Play, so the new RoomCorrection destination is rejected there as invalid media, like the other page links.",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/AppIntentsHelper.kt",
+   "line": 115
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: opening the same link again from its error page keeps showing the old error. One minor style point.",
+ "request_id": "mobile-app-1635-push-f3c2b4fa8d65",
+ "seconds": 150.177001561,
+ "credits": 118.20984
+}
