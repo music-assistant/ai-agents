@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "8aa359b110f7fb614ecc962f11e82aa098511888",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 59,
+   "explanation": "Reopening the same player's dialog resets the saving guard even though the previous save continues in viewModelScope. A second save can then overlap the first, and the old response passes the player ID check and can overwrite the new dialog's state or prematurely unlock its controls."
+  },
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 173,
+   "explanation": "A reconnect leaves the previous configuration editable while read() fetches the latest one. If another client changed the DSP while disconnected, a toggle before the refresh completes sends the stale whole configuration and overwrites those changes."
+  },
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 198,
+   "explanation": "Unlike the initial read, reloadConfig unconditionally installs the GET response even if a newer DSP event arrived while the failed save was being reconciled. This can revert another client's change in the dialog and cause the next toggle to overwrite it on the server."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsDialog.kt",
+   "line": 98,
+   "explanation": "The web editor link follows a preset list that can consume all remaining dialog height. On short screens or in landscape with enough presets, the link can be clipped entirely because only the preset list scrolls; reserve space for the link or include it in the scrollable content."
+  },
+  {
+   "severity": "problem",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Event.kt",
+   "line": 67,
+   "explanation": "The new event decoder has no wire-format test. The ViewModel tests construct PlayerDspConfigUpdatedEvent directly, so an incorrect payload mapping would silently disable live updates without failing any of them; add a representative server JSON case to EventTest."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModelTest.kt",
+   "line": 230,
+   "explanation": "The new public test is placed below the private preset helper. Move it alongside the other public tests so private helpers remain at the end of the class."
+  }
+ ],
+ "request_id": "mobile-app-1619-push-8aa359b110f7",
+ "seconds": 30.922927282999993,
+ "credits": 82.83916
+}
