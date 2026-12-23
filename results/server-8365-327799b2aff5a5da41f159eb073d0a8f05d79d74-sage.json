@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "327799b2aff5a5da41f159eb073d0a8f05d79d74",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6167,
+   "explanation": "This predicate only compares the DSP config id, so `has_live_dsp_stage` returns True even when `_follow_plan` will refuse the change, for example when the player has fetched the next track and it has handed out audio while the previous stream still runs. `_switch_refusal` then lets the blind label switch through and `hand_over_dsp` restarts playback mid-block, instead of refusing with `between_tracks`; this breaks the README's promise of at most one restart, before the first trial. Have the predicate also check the `handed_out` / `open_stages[0] is not handover` condition.",
+   "principle": "Review for correctness and bugs: a check that says a stream takes a DSP change while it plays must match the conditions under which the stream really takes it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 267,
+   "explanation": "This check can never be true: `block` was just read from `self._blind` by `_running_block()`, `_switch_refusal()` is synchronous, and the only branch that awaits always raises. Remove the check, or compare against a block captured before waiting for `_label_lock` if the aim is to reject a switch meant for an earlier block.",
+   "principle": "Prefer the simplest solution that works, and keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-8365-issue-7993730401",
+ "seconds": 176.90832957899997,
+ "credits": 140.22032
+}
