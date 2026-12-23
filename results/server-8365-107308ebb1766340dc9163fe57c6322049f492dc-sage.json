@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "107308ebb1766340dc9163fe57c6322049f492dc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 294,
+   "explanation": "When `_follow_switch()` raises on a later label (e.g. `PlayerCommandFailed` from a fallback restart), only `_pending_label` is cleared, although the preview, `_preview_key` and `_blind_playing` already point at the new label. The block still shows the old label and keeps counting its listening time, so answers can be credited to a sound that is not set to play; on the `blind/answer` path the answer is also already recorded although the command fails. Roll the state back or drop the block as `start_blind` does, and add a test for a failing later switch.",
+   "principle": "Review covers correctness and bugs: a failed command must not leave state that contradicts what the player is set to play.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind.py",
+   "line": 33,
+   "explanation": "`VERDICT_MAX_SAME_SHARE` can never change a verdict with the shipped `BLIND_TRIALS = (8, 1)`: 3 `same` answers stay below the 0.4 share (3 < 3.2) and 5 of 5 picks already fail on p = 0.0625, while more `same` answers only raise p. Only a test with an unused 20-trial block reaches this rule, so drop the constant, its condition and that test case.",
+   "principle": "Prefer not introducing an abstraction for logic without a real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 267,
+   "explanation": "This check can never be true: `block` is read from `self._blind` inside the lock, and nothing is awaited before this line unless `_switch_refusal()` returned a refusal, which always raises. Remove it, or read the block before waiting for `_label_lock` if a switch queued for an earlier block is meant to be refused.",
+   "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 331,
+   "explanation": "`_blind_stage` repeats the taps-writing steps of `Result._preview_stage` (file counter, path, makedirs, `write_wav`, `RoomCorrectionStage`) but leaves out its cleanup of a partly written file on `OSError`, so that file stays until the session ends. Extract one shared method that writes a design's taps and returns the stage.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8365-push-107308ebb176",
+ "seconds": 176.911291263,
+ "credits": 135.18172
+}
