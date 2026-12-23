@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8e9a8d1a49c93df80e36cacbf44e3b364f138d69",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 314,
+   "explanation": "The README says the arrival delay \"is not part of the exports\", but `Result._correction` adds it with `delayed_taps` before `profile()` stores the taps, and that same `correction.wav` is what the profile download route serves. Say that only the Equalizer APO export leaves the delay out.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 871,
+   "explanation": "This `desired_corrections` call omits `respect_speaker_bass`, so with that option off on a speaker that processes its own bass, `unchanged` lacks the bass boost shelf that `fit_peq` and `design_firs` do apply. `after_offset_db` can then absorb part of the boost and shift the `about_room` after curve; pass `respect_speaker_bass=options.respect_speaker_bass` here too.",
+   "principle": "Fix a problem at its root cause and correct owning location: the reported curve must be derived with the same options as the design it describes.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 889,
+   "explanation": "`_redesign` takes a `pick` parameter, but its only caller (`set_design`) always passes `None`, so the `pick or self.selected` and `pick is None` branches are dead flexibility. Drop the parameter until a caller needs it.",
+   "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/room_correction/test_result.py",
+   "line": 2501,
+   "explanation": "`test_spot_refused_during_finish_leaves_the_player_ready_to_measure` repeats the setup and steps of `test_finish_waits_for_analyses_and_returns_to_a_refused_spot` (line 386), and its three assertions are all already made there. Remove it.",
+   "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  }
+ ],
+ "request_id": "server-8361-issue-7998408728",
+ "seconds": 581.272031653,
+ "credits": 321.21424
+}
