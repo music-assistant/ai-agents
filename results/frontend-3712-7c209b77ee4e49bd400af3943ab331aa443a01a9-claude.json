@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7c209b77ee4e49bd400af3943ab331aa443a01a9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 289,
+   "explanation": "Discarding a result clears the session without calling capture.stop(id), unlike saving and cancelling. The unmount cleanup then has an empty session id and returns early, so the desktop app is never told to stop recording and the microphone can stay on unless the app ends the capture itself.",
+   "fix": "Keep the session id before discarding and call capture.stop(id) once the session is gone, both in discardResult and in the discard path of confirmLeave. tryAgain clears the session the same way and needs it too."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcMeasureStep.vue",
+   "line": 229,
+   "explanation": "Only a last spot with status \"failed\" counts as left out. After Skip this spot, a last spot with status \"dropped\" falls through to \"Spot N recorded. Move to the next spot.\", although nothing was recorded and its dot says skipped.",
+   "fix": "Treat \"dropped\" like \"failed\" here, so the text says the spot is left out."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only parent of RoomCorrectionProfiles handles its new measure event by opening the new route, so the added button always leads somewhere.",
+   "file": "src/views/settings/PlayerRoomCorrection.vue",
+   "line": 6
+  },
+  {
+   "fact": "The new breadcrumb branch applies only to the adjustplayersound route, and every other player page still takes the existing section branch.",
+   "file": "src/views/settings/Settings.vue",
+   "line": 362
+  },
+  {
+   "fact": "Listing the inputs returns null outside the desktop app, over a remote connection and when an older app rejects the command, so those clients keep the existing handover card.",
+   "file": "src/plugins/companion.ts",
+   "line": 182
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: discarding a result never tells the desktop app to stop recording. One minor point: a skipped spot is announced as recorded.",
+ "request_id": "frontend-3712-issue-7998897250",
+ "seconds": 187.56479522799998,
+ "credits": 120.34996
+}
