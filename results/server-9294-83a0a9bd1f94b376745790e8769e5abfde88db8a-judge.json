@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised as the overlapping-selections point and settled as fixed at 877c1b4; the group code has not changed since. Overlapping selections wait for the same start-up, and the first to finish has set sync_leader, which _input_leader and _form_syncgroup prefer over the pin. A stop or power off calls off every waiting selection of the group together, and websocket commands run in their own tasks, so I found no normal action that cancels only one of them.",
+    "reason": "Overlapping input selections pin the same member and wait for the same start-up. The first to finish forms the group, so the next one uses its sync leader. The failure needs one selection cancelled on its own while the other waits, but API commands run in their own tasks that a disconnect doesn't cancel, and a stop calls off every waiting start of the group. The overlap is covered by test_an_input_selected_on_a_group_is_that_of_the_member_that_offered_it.",
     "file": "music_assistant/providers/sync_group/player.py",
-    "line": 1455
+    "line": 673
    },
    {
     "ids": [
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "_form_syncgroup does use the pin without the membership check that _input_leader has. But play and power on wait for the same start-up, and a selection made first runs first under the group's lock, is refused because the removed member's inputs are gone, and clears the pin. It takes a play already waiting, then an input selection, then removal of the offering speaker, all within one start-up, which is not realistic normal use. The plain removal case is fixed and tested.",
+    "reason": "Forming the group does use the pinned member without checking that it is still a member. But a play that arrives after the selection normally wakes after it, and by then the refused selection has cleared the pin. Reaching this takes a play that was already waiting, then an input selection, then removal of the speaker that offered it, all within one start-up. That is too unlikely in normal use to block on. The selection itself is refused after a removal, and a scenario test covers that.",
     "file": "music_assistant/providers/sync_group/player.py",
     "line": 1113
    }
@@ -28,7 +28,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Keep the speaker whose inputs were listed as leader when another speaker powers on for the selection, with a scenario test.",
+    "point": "Keep the speaker whose inputs were listed as leader when another speaker powers on for the selection.",
     "raised_by": [
      "review-5035470090"
     ],
@@ -36,7 +36,7 @@
     "status": "addressed"
    },
    {
-    "point": "Selecting the group's own queue while a speaker starts up must not make the group forget which speaker offered the input.",
+    "point": "Selecting the group's own queue during start-up must not make the group forget which speaker offered the input.",
     "raised_by": [
      "review-5035774787"
     ],
@@ -52,7 +52,7 @@
     "status": "addressed"
    },
    {
-    "point": "Refuse the selection when the speaker that offered the input is removed from the group during startup.",
+    "point": "Refuse the input selection when the speaker that offered it is removed from the group during start-up.",
     "raised_by": [
      "review-5036141413"
     ],
@@ -60,7 +60,7 @@
     "status": "addressed"
    },
    {
-    "point": "Explain in the WiiM README why a play is sent when the input the device is already on is selected.",
+    "point": "Explain in the WiiM README why selecting the input a stopped device is already on also sends a play command.",
     "raised_by": [
      "pullreview-6486176733"
     ],
@@ -78,7 +78,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The WiiM README now explains why selecting the same input again needs a separate play command. That addresses our earlier request, and we have no further changes to request so far.\n\nThe review isn't finished yet, so more feedback may follow.",
+  "review": "Thanks @marcelveldt! This looks good. The WiiM README now explains why selecting the same input again needs a separate play command, which addresses our last request.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -92,9 +92,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: one finding is rejected and one is downgraded to minor. The review isn't finished, because two of the three review passes did not complete."
+  "summary": "No changes are needed: the earlier requested changes are fixed, and the author tested the code on real speakers. One unlikely overlap between commands remains as a minor point."
  },
- "request_id": "server-9294-issue-8007137480",
- "seconds": 83.42776359499999,
- "credits": 69.04554
+ "request_id": "server-9294-issue-8006839090",
+ "seconds": 107.63852357399998,
+ "credits": 84.96514
 }
