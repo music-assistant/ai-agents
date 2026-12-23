@@ -1,0 +1,125 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "549ee87ff500d7684ddb7dcfd6cbf896c521bb2f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The API documents null as the way to clear the calibration, and stored IDs are always non-empty hex tokens. An empty string is not a value a client gets from the list, and treating it as no calibration is harmless and shows in the returned session.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 408
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Real calibration files hold hundreds to a few thousand points and the input is capped at 1,000,000 characters. The conversion is a short, one-off cost on a rare user action, with parsing and the file write already in threads, so a stall that affects playback is not plausible.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 436
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The files are read and parsed in a worker thread. The loop only builds a two-field model for each stored microphone file, of which a server has a handful, so this is not a listing that grows large in normal use.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 445
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Each change is written before its own directory scan. A stale final event needs two nearly simultaneous changes to a rarely edited list whose short scans also finish in reverse order. That is not plausible in normal use, and the list command always returns the current files.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 1189
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both places that create a session, start_session and edit_profile, leave the calibration argument out, and set_calibration is the only way one is set. The constructor parameter is unused but harmless.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 84
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "An unknown calibration should fail with a RoomCorrectionErrorCode instead of a plain InvalidDataError.",
+    "raised_by": [
+     "issue-7801577347"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Adding or removing a calibration should send an event.",
+    "raised_by": [
+     "issue-7801577347"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Move write_json above the private functions in profiles.py.",
+    "raised_by": [
+     "issue-7801581220"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add a test that a saved calibrated profile keeps its microphone settings when reopened for editing.",
+    "raised_by": [
+     "pullreview-6439795046",
+     "review-5000861550"
+    ],
+    "settled_by": [
+     "review-5008764147",
+     "issue-7958284857"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7963881230"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good. Storing calibration files, selecting one for a measurement, notifying clients of changes and applying the calibration to room correction all look sound.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "measurement microphone with a calibration file",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes; the only confirmed finding is a minor unused constructor parameter. The author confirmed a test with a real measurement microphone and its calibration file."
+ },
+ "request_id": "server-8363-push-549ee87ff500",
+ "seconds": 64.75021152400001,
+ "credits": 57.01604
+}
