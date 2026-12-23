@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ae1a1db879f0f1c413f8a29493743bd0086c38ee",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 331,
+   "explanation": "Every negative timestamp offset is treated as jitter, even when an entire frame overlaps the preceding one. The duplicated samples are appended instead of trimmed as the wire format promises, shifting subsequent audio relative to the server clock."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 268,
+   "explanation": "Resetting the level accumulators after an entire frame discards the excess beyond the reporting interval. For example, 1024-sample frames at 48 kHz produce only 9.375 updates per second, and larger frames can span several reporting intervals but produce just one message; process complete blocks and retain the remainder."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 290,
+   "explanation": "Cutting a full recording synchronously builds multi-million-element index arrays, performs modulo and advanced indexing, and copies the result again on the event loop. Use two contiguous ring slices to avoid the large temporary arrays and unnecessary copy, keeping recording extraction from stalling playback on slower servers."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 321,
+   "explanation": "The private `_fill_gap` method has a multiline docstring with a parameter list; reduce it to a single line following the project's private-method convention."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 380,
+   "explanation": "Keep the private `_end_session` docstring to one line without a parameter list."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 479,
+   "explanation": "The private `_get_session` docstring includes a parameter list and several lines of explanation. Keep it to one line and move the non-obvious cancellation permission rationale next to the access check."
+  }
+ ],
+ "request_id": "server-8359-push-ae1a1db879f0",
+ "seconds": 32.95681612600001,
+ "credits": 49.73652
+}
