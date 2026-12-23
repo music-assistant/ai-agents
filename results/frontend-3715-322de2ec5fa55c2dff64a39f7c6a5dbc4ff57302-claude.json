@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "322de2ec5fa55c2dff64a39f7c6a5dbc4ff57302",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 208,
+   "explanation": "Turn on Full timing with an option changed, then confirm Reset while that switch is still running: the late preview answer or `selected` update sets `variant` back to `full_timing` during the redesign. This line then previews `full_timing` instead of the recommended version, so the reset is only half applied and Save stores the wrong version.",
+   "fix": "Store the reset's target version instead of a boolean and pass that to `pickVariant` once the design ends."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/room-correction/useAdvancedSettings.ts",
+   "line": 35,
+   "explanation": "Reset only sends options that are available now, but `available_options` depends on the current options. If resetting one option makes a hidden, changed option available again, that one stays changed and the section still shows \"1 changed\" after a reset; whether options hide each other this way depends on the server, which can't be checked here.",
+   "fix": "Compare all of `default_options` in `reset`, if the server accepts options that aren't available now, and keep the availability filter for the count only."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 195,
+   "explanation": "The recommended version is previewed only by this component once the redesign ends. If the user resets while a precision step plays, then goes back and taps Choose music before the redesign is done, the component unmounts and the old step keeps playing; reopening the result picks that step again.",
+   "fix": "Disable Choose music while designing, or run the follow-up preview somewhere that outlives this component."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`serverClient.design` has one caller, `useResultDesign`, which passes the new `options` argument and sends null for a part that didn't change.",
+   "file": "src/composables/room-correction/useResultDesign.ts",
+   "line": 47
+  },
+  {
+   "fact": "The only production caller of `minimizeSession` passes the picked version, and the default keeps the old behavior of using the session's selected version.",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 360
+  },
+  {
+   "fact": "`useResultPreview` is only used by `RcResultStep`, and without a picked version it still starts from the session's selected version.",
+   "file": "src/composables/room-correction/useResultPreview.ts",
+   "line": 17
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a reset can bring back the old precision step when a version switch is still running. Two minor points concern resets that stay incomplete.",
+ "request_id": "frontend-3715-issue-7998902067",
+ "seconds": 141.651533108,
+ "credits": 76.54816
+}
