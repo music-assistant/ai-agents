@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9cf85627bfc42a1b172a9117c0187baa7bc3d3da",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 903,
+   "explanation": "`worst[2] / np.sqrt(2)` is an `np.float64` and `round(..., 1)` keeps it one, so `ranges_hz` holds numpy scalars. The server's `json_dumps` calls orjson without numpy support and its fallback raises `TypeError`, so any level step that reports `level_dependent` cannot be serialized, although `LevelStepCheck.to_dict` promises JSON-safe data; wrap both values in `float(...)` and round-trip this result through `json_dumps` in a test.",
+   "principle": "Correctness: bugs and broken functionality must be fixed before merge",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 1040,
+   "explanation": "With exactly three marker hits (one heard speaker and `repeats=2`, or `repeats=1` plus the level check), `sched[1] == sched[-2]`, so `np.arange` is empty and `_best_hinge` fails on `assert best is not None` once the clock residual exceeds 50 us. That turns a slightly jittery recording into an `AssertionError` instead of an issue; return the single-slope fit when there are too few hits for a hinge.",
+   "principle": "Correctness: review for bugs, here an unhandled exception on a supported schedule",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/calibration.py",
+   "line": 15,
+   "explanation": "`CalibrationError` derives from the built-in `ValueError`, so an unusable calibration file is not reported through Music Assistant's typed errors. Derive it from a fitting MA error such as `InvalidDataError`.",
+   "principle": "MUST raise from MA's own typed exception hierarchy, not Python built-ins",
+   "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 172,
+   "explanation": "The public `level_step_check` docstring explains how steps are judged and how expanders are handled internally, but documents none of its three parameters. Keep what the caller needs, add `:param:` entries, and move the reasoning to inline comments.",
+   "principle": "MUST write caller-facing Sphinx-style docstrings with `:param:` syntax that do not explain inner workings",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8357-push-9cf85627bfc4",
+ "seconds": 161.012989293,
+ "credits": 114.15366
+}
