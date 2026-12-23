@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "70023ac8363f165c79c1811413f70c95fe545a19",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 1027,
+   "explanation": "Editing a timing profile saved before this change reuses its stored all-pass, designed for the old low limit, while the level filter is redesigned with the new one. The bass correction this adds changes the filter's phase, so the bass timing may be off; reading alone doesn't settle how audible that is.",
+   "fix": "Redesign a stored all-pass from the stored IRs when it was made with the old low limit, for example by adding a design revision to its key."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/target.py",
+   "line": 473,
+   "explanation": "The new private helper `_roll_off_index` has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Keep only the summary line, and move the note that the search starts an octave below `top_hz` to a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_low_limit` has one caller, `_channel_correction`, and still returns a frequency of at least 25 Hz and a found flag, so its contract is unchanged.",
+   "file": "music_assistant/helpers/room_correction/target.py",
+   "line": 409
+  },
+  {
+   "fact": "The parametric fit takes the limit from `corrected_range_hz` and works with any value in the range, so a lower limit only lets it place bands further down.",
+   "file": "music_assistant/helpers/room_correction/peq.py",
+   "line": 166
+  },
+  {
+   "fact": "The FIR design uses the limit through `takes_no_boost` and the already tapered `desired_db`, so it follows the new limit without relying on the old search range.",
+   "file": "music_assistant/helpers/room_correction/fir.py",
+   "line": 152
+  },
+  {
+   "fact": "Stored all-passes are looked up by design options and variant only, so a changed low limit does not invalidate them when an old profile is edited.",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 1027
+  }
+ ],
+ "unread": [],
+ "summary": "The new low limit search is sound and covered by tests. Two minor points: stored all-passes are reused when older timing profiles are edited, and one docstring is longer than the guidelines ask for.",
+ "request_id": "server-9302-push-70023ac8363f",
+ "seconds": 74.35731498200005,
+ "credits": 75.7304
+}
