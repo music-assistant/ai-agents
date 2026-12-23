@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0a79377b53ab1966b4b985f97c6da1be8d4b0fb8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 121,
+   "explanation": "Outliers are unioned over all channels with no lower bound, so with 3 widely spread spots (e.g. FL flags two and FR the third, each more than 4 dB off in over a quarter of the bands) `used` can end up empty. `heard[:, ...]` then fails with an IndexError on an empty array instead of returning a result or the documented ValueError; keep a minimum number of spots or raise a clear error, and add a test.",
+   "principle": "Review for correctness and bugs: code must handle reachable input without crashing",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/models.py",
+   "line": 397,
+   "explanation": "`irnorm_gain_db` is the gain that undoes `afir=irnorm=1`, but the room correction stage in `helpers/dsp.py` convolves with `irnorm=-1` because the taps carry their own gain, and nothing in the repo reads this field. Applying it there would add unwanted gain, so drop the field and its computation in `fir.py` unless a caller needs it.",
+   "principle": "Prefer the simplest solution that works; avoid speculative or unneeded code",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/peq.py",
+   "line": 60,
+   "explanation": "The `fit_peq` docstring walks through the algorithm (greedy placement, the 1% error threshold, joint refinement) rather than what a caller needs; `combine_spots` and `desired_corrections` do the same. Keep the caller-facing contract and move the internals to inline comments where they are needed.",
+   "principle": "Docstrings must be caller-facing: what the method does, not its internals",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8358-push-0a79377b53ab",
+ "seconds": 156.172889087,
+ "credits": 135.32014
+}
