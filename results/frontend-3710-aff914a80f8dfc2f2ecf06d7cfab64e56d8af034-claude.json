@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "aff914a80f8dfc2f2ecf06d7cfab64e56d8af034",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
+   "line": 81,
+   "explanation": "Selecting a correction or switching room correction off still shows no confirmation when it succeeds, only an error toast when it fails. The project standards ask for a success toast on every user-triggered API call, and rename, delete and download on this page already show one.",
+   "fix": "Show a success toast in `choose` once `setRoomCorrection` succeeds, with a text for selecting and one for switching off, and cover both in the composable's tests."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The room correction entries reuse the existing speaker check that already guards the DSP entries, so groups and players without DSP settings don't get them.",
+   "file": "src/helpers/player_settings_actions.ts",
+   "line": 119
+  },
+  {
+   "fact": "The player settings page passes null for a player without a DSP section, and the composable then subscribes to nothing and loads nothing.",
+   "file": "src/views/settings/PlayerSettingsLinks.vue",
+   "line": 42
+  },
+  {
+   "fact": "The new route is an addition with its own path and name, and needs the same scope as the DSP page, so existing routes keep their behavior.",
+   "file": "src/plugins/router.ts",
+   "line": 897
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: selecting a correction or switching room correction off gives no success toast. Downloads now confirm success, and no other issues were found.",
+ "request_id": "frontend-3710-issue-8004890812",
+ "seconds": 56.896358641999996,
+ "credits": 64.01542
+}
