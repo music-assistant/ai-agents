@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bb8a5c1acaa017d9cf361a879c2d5877ad298630",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 492,
+   "explanation": "`_give_back` only catches `MusicAssistantError`, but Home Assistant power, volume and mute controls call `hass.call_service` without wrapping its errors, so a `hass_client` error such as `NotConnected` or `FailedCommand` escapes `_end_measuring`. On `session/cancel` the session is already removed from `sessions`, so the remaining restores (mute, power, music) are skipped, `super().cancel()` never sends `cancelled` or closes the microphone, and the session cannot be cancelled again; isolate each restore from these errors too, as `_power_on` already does, and always finish ending the session.",
+   "principle": "Run teardown in a `finally` so that a failed command cannot skip the rest of the cleanup.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4879#discussion_r3622539212"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 850,
+   "explanation": "`offset_db == 0` is read as \"too quiet\", but `_unjudged_level_step` also returns an offset of 0.0 when the recording was too short or broken (`recording_hiccup`). The phone check then tells the user to raise the volume although no level was measured; return no hint when the level step could not be judged.",
+   "principle": "Never silently swallow errors or anomalous data, or collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  }
+ ],
+ "request_id": "server-8360-issue-7993730447",
+ "seconds": 255.01744307,
+ "credits": 214.84036
+}
