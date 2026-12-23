@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9e1f2639163525382e5f4280888c5b5279f65fca",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/siriusxm/streaming.py",
+   "line": 129,
+   "explanation": "When SiriusXM reports no current song or leaves out its start time, this replaces the whole pending list. The displayed title disappears at once and queued titles are lost, although the listener is still about 30 seconds behind the live broadcast.",
+   "fix": "If titles are pending, queue the change with the current time, and apply it at once only when the list is empty. Add a test for a gap between songs while a title is pending."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 952,
+   "explanation": "When the leader of an ad-hoc group fails, the controller stops its queue and moves playback to a new leader, but the rejoin still targets the Sendspin group captured before the handover. That group no longer plays, so _rejoin_attempts gives up and the recovered speaker stays silent.",
+   "fix": "After the handover, rejoin the new leader's current Sendspin group, and add a test that checks the speaker rejoins it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only inputs that start with a URL scheme get the network-only protocol list. Plain paths and stdin ('-') keep file, pipe and fd access, so local files, concat lists and piped audio still open.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1234
+  },
+  {
+   "fact": "The new announcement hooks do nothing by default and resume_after_announcement returns False, so live-source providers that don't override them have their source selected again by the controller.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 404
+  },
+  {
+   "fact": "Served files set their own Accept-Ranges: bytes header, so dropping Accept-Ranges: none from the shared headers only affects streams without a length.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2196
+  },
+  {
+   "fact": "Handed-out audio is only kept for live streams, so a new reader of any other buffer gets nothing replayed.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 920
+  },
+  {
+   "fact": "The deprecated stage blocks new Alexa setups with the provider_retired message, which this PR adds to the Alexa strings.",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 211
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems remain, both raised in earlier reviews: SiriusXM drops pending titles during a gap between songs, and a failed AirPlay leader of an ad-hoc group doesn't rejoin after it recovers. No other issues were found in the backport.",
+ "request_id": "server-9169-push-9e1f26391635",
+ "seconds": 166.602083574,
+ "credits": 215.84792
+}
