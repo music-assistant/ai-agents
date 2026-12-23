@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3c2c514f6ee0ef30eedd8b5dfc288633919db185",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "keep_recordings defaults to False, so existing callers of session/start still get a session folder in the cache that is deleted when the session ends.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 266
+  },
+  {
+   "fact": "_refuse_download now takes the scope as an argument. The existing profile download still passes CONFIG_PLAYERS_READ, so its access rule is unchanged.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1410
+  },
+  {
+   "fact": "delete_folder was only renamed to make it public. Its existing caller, ProfileStore.delete_files, uses the new name and still handles OSError per profile.",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 224
+  },
+  {
+   "fact": "The player lifecycle still calls remove_player_profiles with only the player id. The new session_ids argument exists only on the private _forget_player_sessions, and both of its callers pass it.",
+   "file": "music_assistant/controllers/players/lifecycle.py",
+   "line": 986
+  },
+  {
+   "fact": "_store returns at once without keep_recordings, so the new writes in the phone check, spot analysis and result steps do nothing in a normal session.",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 762
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. Recordings are only written when asked for, failed writes and deletions are handled, and downloads check both the scope and access to the player.",
+ "request_id": "server-8364-push-3c2c514f6ee0",
+ "seconds": 159.910061283,
+ "credits": 187.11126
+}
