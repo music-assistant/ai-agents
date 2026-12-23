@@ -9,74 +9,74 @@
      "A1",
      "B1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "problem",
-    "reason": "openSession takes the session out of the bar before resume succeeds, and a failed get closes the wizard with no session to release, so the preview can play on without its controls. This was already raised as a problem on this same head and the code is unchanged, so that severity stands.",
+    "reason": "openSession clears the bar before resume succeeds. If the fetch fails, the wizard closes with no session to release, so the preview can play on without its bar. This was already raised as a problem on this same commit and keeps that severity: the unsaved measurement card still offers a way back.",
     "file": "src/components/room-correction/RoomCorrectionWizard.vue",
     "line": 380
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The old bar is dropped even if ending its preview fails. That needs a second comparison to be minimized while the first is still in the bar, plus a failed command. The user then gets an error toast and can still reach the result from the unsaved measurement card on that speaker's page.",
+    "reason": "It needs a second comparison to be collapsed while the first is still in the bar, and the server to refuse ending the first preview at that moment. endPreview then shows an error toast, and the first result can still be reached from its speaker's unsaved measurement card.",
     "file": "src/composables/room-correction/useMinimizedSession.ts",
     "line": 86
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The lookup only picks the dialog's wording. When it fails, the general text still warns that the speaker has a measurement or an unsaved result and that starting a new one ends it. The user must still confirm, and a failed start is reported separately.",
-    "file": "src/translations/en.json",
-    "line": 4352
+    "reason": "The lookup only chooses the dialog's wording. When it fails, the user is still asked, and the general text already says the speaker has a measurement or an unsaved result that a new one ends. Nothing is replaced without that confirmation.",
+    "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+    "line": 273
    },
    {
     "ids": [
-     "A2",
-     "B4"
+     "A4",
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The toast offsets still use --bottom-bars-height, so a toast can overlap the comparison bar. Toasts are temporary and have a close button, so the controls are only covered briefly.",
+    "reason": "The toaster offsets still use --bottom-bars-height, so a toast can overlap the comparison bar. The overlap is temporary and toasts have a close button, so the controls are only briefly covered.",
     "file": "src/styles/style.css",
-    "line": 240
+    "line": 234
    },
    {
     "ids": [
-     "A3",
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The prop comment and the resume docstring say the session is this device's own, but the unsaved measurement card also opens results measured on another device.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": 187
+   },
+   {
+    "ids": [
+     "B3",
      "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The added resume and minimize logic takes the component to about 450 lines, above the 300 to 400 lines the project's standards ask for. It is a maintainability point with no effect on behaviour.",
+    "reason": "The component is now about 450 lines, above the 300 to 400 lines the repository's standards ask for. This is a maintainability point only.",
     "file": "src/components/room-correction/RoomCorrectionWizard.vue",
     "line": null
    },
    {
     "ids": [
-     "A4",
+     "B4",
      "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The only caller in src and all the tests ignore the returned session, so the return value is unused.",
+    "reason": "The wizard's openSession and all the tests ignore the value restoreSession returns.",
     "file": "src/composables/room-correction/useMinimizedSession.ts",
     "line": 152
-   },
-   {
-    "ids": [
-     "B5"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment says the resumed session is this device's own, but the unsaved measurement card can also continue a session from another device. Only the wording is wrong.",
-    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
-    "line": 187
    },
    {
     "ids": [
@@ -84,154 +84,176 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The only call that can fail with unknown_session while no session is loaded is resume, which sets quietWhenGone. Commands sent on release already swallow that error through unlessGone, so the extra toast branch never runs.",
+    "reason": "In the normal flows, resume is the only run call without a current session that can fail with unknown_session, and it sets quietWhenGone. The release calls already absorb that error through unlessGone, so the extra branch has no practical effect.",
     "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
     "line": 65
    }
   ],
   "spec": [
    {
-    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it",
+    "requirement": "Measure several Android phones and iPhones against a calibrated mic.",
+    "status": "not-applicable",
+    "evidence": "Measurement research, outside this PR's scope."
+   },
+   {
+    "requirement": "Try measuring in the browser of the web UI.",
+    "status": "not-applicable",
+    "evidence": "Already ruled out in the backlog item; outside this PR's scope."
+   },
+   {
+    "requirement": "Measure the room with the phone's mic in the mobile app.",
+    "status": "not-applicable",
+    "evidence": "Covered by the mobile app PRs."
+   },
+   {
+    "requirement": "Measure with a USB measurement mic and its calibration file in the desktop app.",
+    "status": "not-applicable",
+    "evidence": "Covered by the desktop app PR."
+   },
+   {
+    "requirement": "Correct for one listening spot or for the whole room.",
+    "status": "not-applicable",
+    "evidence": "This PR does not change the measuring modes."
+   },
+   {
+    "requirement": "Quick measurement of one or two spots that corrects only the bass.",
+    "status": "not-applicable",
+    "evidence": "This PR does not change the measuring modes."
+   },
+   {
+    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it.",
     "status": "met",
-    "evidence": "This PR covers listening while browsing and returning to save: src/composables/room-correction/useMinimizedSession.ts:84, src/components/room-correction/RcMinimizedBar.vue:28, tests/components/RoomCorrectionWizard.test.ts and tests/views/AdjustPlayerSound.test.ts. The failed-return case is still open as an earlier requested change."
+    "evidence": "This PR's part is comparing while browsing and keeping the unsaved result: src/composables/room-correction/useMinimizedSession.ts:84, src/composables/room-correction/useRoomCorrectionSession.ts:127, tests/composables/useMinimizedSession.test.ts and tests/views/AdjustPlayerSound.test.ts. An error case when reopening a result is still open as an earlier review point."
    },
    {
-    "requirement": "Measure several Android phones and iPhones against a calibrated mic",
+    "requirement": "Saved corrections per speaker, switch between them in one tap.",
+    "status": "not-applicable",
+    "evidence": "This PR adds an unsaved measurement card and does not change switching between saved corrections."
+   },
+   {
+    "requirement": "Show what the measurement found in plain words.",
     "status": "not-applicable",
     "evidence": "Outside this PR's scope."
    },
    {
-    "requirement": "Try measuring in the browser of the web UI",
-    "status": "not-applicable",
-    "evidence": "Outside this PR's scope; already ruled out in the backlog item."
-   },
-   {
-    "requirement": "Measure the room with the phone's mic in the mobile app",
+    "requirement": "Advanced versions and a blind comparison, marked experimental.",
     "status": "not-applicable",
     "evidence": "Outside this PR's scope."
    },
    {
-    "requirement": "Measure with a USB measurement mic and its calibration file in the desktop app",
+    "requirement": "Deeper bass on small speakers through virtual bass.",
     "status": "not-applicable",
     "evidence": "Outside this PR's scope."
    },
    {
-    "requirement": "Correct for one listening spot or for the whole room",
+    "requirement": "Reliably detect and handle speakers with built in audio processing.",
     "status": "not-applicable",
     "evidence": "Outside this PR's scope."
    },
    {
-    "requirement": "Quick measurement of one or two spots that corrects only the bass",
+    "requirement": "Tune the virtual bass settings to each speaker's measured limits.",
     "status": "not-applicable",
     "evidence": "Outside this PR's scope."
    },
    {
-    "requirement": "Saved corrections per speaker, switch between them in one tap",
+    "requirement": "Docs, including preparing and opening the docs PRs.",
     "status": "not-applicable",
-    "evidence": "This PR adds an unsaved measurement card, not switching between saved corrections."
+    "evidence": "Tracked as separate docs PRs."
    },
    {
-    "requirement": "Show what the measurement found in plain words",
+    "requirement": "Test more speakers and rooms, including tricky ones.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Project-wide testing, outside this PR's scope."
    },
    {
-    "requirement": "Advanced versions and a blind comparison, marked experimental",
+    "requirement": "Measure five rooms with a calibrated mic.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Project-wide testing, outside this PR's scope."
    },
    {
-    "requirement": "Deeper bass on small speakers through virtual bass",
+    "requirement": "Blind A/B tests of the correction.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Project-wide testing, outside this PR's scope."
    },
    {
-    "requirement": "Reliably detect and handle speakers with built in audio processing",
+    "requirement": "Prepare and open the server, models, frontend, mobile app and desktop app PRs.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Project tracking, not a requirement on this PR's code."
    },
    {
-    "requirement": "Tune the virtual bass settings to each speaker's measured limits",
+    "requirement": "Hand test measuring with an Android phone, an iPhone and a USB measurement mic on a Mac.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Project-wide testing, outside this PR's scope."
    },
    {
-    "requirement": "Docs",
+    "requirement": "Hand test the blind comparison on a real speaker.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope; docs have their own PRs."
+    "evidence": "Project-wide testing, outside this PR's scope."
    },
    {
-    "requirement": "Test more speakers and rooms, measure five rooms with a calibrated mic, run blind A/B tests and hand test measuring and the blind comparison",
+    "requirement": "Get the models, DSP and room correction PRs reviewed and merged.",
     "status": "not-applicable",
-    "evidence": "Project-wide testing tasks, not requirements for this PR."
+    "evidence": "Project tracking, not a requirement on this PR's code."
    },
    {
-    "requirement": "Prepare, open, review and merge the PRs in the related repositories",
+    "requirement": "Apply DSP changes while the music plays, for HTTP players and Sendspin.",
     "status": "not-applicable",
-    "evidence": "Project tracking tasks, not requirements for this PR's code."
+    "evidence": "Server DSP work, outside this PR's scope."
    },
    {
-    "requirement": "Apply DSP changes while the music plays for players that stream over HTTP and for Sendspin",
+    "requirement": "Loudness filter that adds bass as the volume goes down.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "DSP work, outside this PR's scope."
    },
    {
-    "requirement": "Loudness filter that adds bass as the volume goes down",
+    "requirement": "DSP dialog in the mobile app lists the filters with a switch each.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Mobile app work, outside this PR's scope."
    },
    {
-    "requirement": "DSP dialog in the mobile app lists the filters with a switch each",
+    "requirement": "Apply DSP changes while the music plays on AirPlay, Snapcast, squeezelite groups and universal groups.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Server DSP work, outside this PR's scope."
    },
    {
-    "requirement": "Apply DSP changes while the music plays on AirPlay, Snapcast, squeezelite groups and universal groups",
+    "requirement": "Apply DSP changes while the music plays for a track that a Cast, DLNA, MusicCast or Sonos player fetches as a WAV or MP3 file.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Server DSP work, outside this PR's scope."
    },
    {
-    "requirement": "Apply DSP changes while the music plays for a track that a Cast, DLNA, MusicCast or Sonos player fetches as a WAV or MP3 file",
+    "requirement": "Show in the DSP editor when a change is heard.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
-   },
-   {
-    "requirement": "Show in the DSP editor when a change is heard",
-    "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "This PR does not change the DSP editor."
    }
   ],
   "human_points": [
    {
-    "point": "Test that Choose music moves the comparison into the bar, opens Home and lets Back return to the result.",
+    "point": "Test that Choose music keeps the comparison in the bar and that Back returns to the result.",
     "raised_by": [
      "review-5035050354"
     ],
     "settled_by": [
-     "review-5037864356",
-     "review-5037962086"
+     "review-5037864356"
     ],
     "status": "addressed"
    },
    {
-    "point": "Test discarding an unsaved measurement, including a failed discard and a measurement that is already gone.",
+    "point": "Test discarding an unsaved measurement, including a failed request and a measurement that is already gone.",
     "raised_by": [
      "review-5035050363"
     ],
     "settled_by": [
-     "review-5037864712",
-     "review-5037962327"
+     "review-5037864712"
     ],
     "status": "addressed"
    },
    {
-    "point": "Test the warning that a new measurement discards the unsaved one.",
+    "point": "Test the specific warning that a new measurement discards the unsaved one.",
     "raised_by": [
      "review-5037352670"
     ],
     "settled_by": [
-     "review-5037865183",
-     "review-5037962582"
+     "review-5037865183"
     ],
     "status": "addressed"
    },
@@ -250,7 +272,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The comparison bar and unsaved measurement card work as intended in normal use. We have no new changes to request, but one earlier issue is still open.\n\nThe tests now cover moving the comparison into the bar and returning with Back, discarding an unsaved measurement, and warning users before a new measurement replaces an unsaved one.\n\n**Requested changes**\n\n1. If the result fails to reopen, the correction can keep playing without its controls. Keep the comparison bar until the result opens or the server confirms the session is gone (`RoomCorrectionWizard.vue`, line 380), and add a test for a failed return to the result.\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @maximmaxim345! The comparison bar and unsaved measurement card work as expected. We have no new requests, but one earlier change is still open.\n\nThe new tests cover moving the comparison into the bar and returning with Back, discarding an unsaved measurement, and warning users before a new measurement replaces an unsaved one.\n\n**Still open from the previous review**\n\nIf the result fails to reopen, the correction can keep playing without its controls. In `RoomCorrectionWizard.vue` at line 380, keep the comparison bar until the result opens or the server confirms the session is gone, and add a test for a failed return to the result.\n\nReply here if you'd like the technical details on this.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -264,9 +286,9 @@
     "draft": null
    }
   },
-  "summary": "No new requested changes. One earlier problem is still open: the comparison controls can disappear when reopening the result fails."
+  "summary": "No new requested changes. The earlier problem with the comparison bar disappearing when a result fails to reopen is still open; the three earlier test requests are fixed."
  },
- "request_id": "frontend-3714-issue-8006695665",
- "seconds": 104.247316703,
- "credits": 76.01956
+ "request_id": "frontend-3714-refresh-20d03c804c87-2612232006",
+ "seconds": 88.236831833,
+ "credits": 68.09596
 }
