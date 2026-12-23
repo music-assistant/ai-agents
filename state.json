@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-12-23T13:17:39.291883+00:00",
+ "last_run_at": "2026-12-23T14:18:28.686535+00:00",
  "prs": {
   "frontend#2615": {
    "repo": "frontend",
@@ -871,126 +871,29 @@
    "title": "Add an allow explicit setting to the user record",
    "author": "realroywalker",
    "draft": true,
-   "head_sha": "27d1984b4af24a2aa7975aedc7a2b9af522717c3",
+   "head_sha": "b879e17f66d4c72c90e3a68b20f9ca6b4962d526",
    "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": "27d1984b4af24a2aa7975aedc7a2b9af522717c3",
-   "verdict": "not ready yet",
+   "reviewed_head_sha": null,
+   "verdict": null,
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": {
-    "DB_SCHEMA_VERSION@music_assistant/controllers/webserver/auth.py": 7
-   },
+   "schema": null,
    "auto_approved_at": null,
    "badges": [
-    "open maintainer point",
-    "spec 13/14",
+    "not reviewed on this head",
     "first-time contributor"
    ],
-   "open_points": [
-    {
-     "point": "Local files miss some explicit flags (MP4 rtng, albums, podcasts); fix this in a separate PR.",
-     "raised_by": [
-      "OzGav"
-     ],
-     "team": true
-    },
-    {
-     "point": "An episode's own explicit flag should be respected, not only its podcast's.",
-     "raised_by": [
-      "OzGav"
-     ],
-     "team": true
-    }
-   ],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [
-    {
-     "requirement": "auth.db gets a users.allow_explicit column, default 1, with an idempotent migration; the second change to plan v6 takes v7.",
-     "status": "met",
-     "evidence": "music_assistant/controllers/webserver/auth.py:2359; test_the_migration_adds_the_column_and_can_run_twice in tests/controllers/webserver/test_allow_explicit.py"
-    },
-    {
-     "requirement": "auth/user/create and auth/user/update accept allow_explicit under users.manage; a member can not set their own.",
-     "status": "met",
-     "evidence": "music_assistant/controllers/webserver/auth.py:1867; test_a_member_can_not_change_their_own"
-    },
-    {
-     "requirement": "Existing and new users default to allowed.",
-     "status": "met",
-     "evidence": "music_assistant/controllers/webserver/auth.py:2205; test_a_new_member_is_allowed_explicit_content"
-    },
-    {
-     "requirement": "Switching the setting takes effect in the member's open apps right away.",
-     "status": "met",
-     "evidence": "live_user.allow_explicit in update_active_user, music_assistant/controllers/webserver/controller.py; test_open_sessions_get_the_new_setting"
-    },
-    {
-     "requirement": "One predicate decides whether an item is allowed: tracks, albums, podcasts and audiobooks by their own flag, episodes by their podcast, no flag counts as allowed.",
-     "status": "met",
-     "evidence": "music_assistant/helpers/provider_access.py:470; an episode's own flag also counts, as a maintainer asked in issue-6872363142"
-    },
-    {
-     "requirement": "Listings leave explicit items out: search, browse, library, container listings, recommendations, recently played, in-progress, similar and top tracks, home widgets.",
-     "status": "met",
-     "evidence": "tests/controllers/music/test_explicit_content_filter.py; listing_filter in music_assistant/controllers/music/media/base.py:769 and apply_listing in music_assistant/controllers/music/listing.py:117"
-    },
-    {
-     "requirement": "Playback refuses an explicit item when a member adds it, with a clear error; album, playlist and artist play enqueue the allowed tracks only.",
-     "status": "partly-met",
-     "evidence": "play_media and containers are covered (music_assistant/controllers/player_queues/queue_loader.py:1460), but party/add_to_queue skips the check (music_assistant/providers/party/__init__.py:688 and 993)"
-    },
-    {
-     "requirement": "Refills (radio mode, autoplay, AI Radio and the managed pool) drop explicit tracks for the queue owner.",
-     "status": "met",
-     "evidence": "tests/controllers/player_queues/test_explicit_content_queue.py; tests/providers/ai_radio/test_explicit_source_tracks.py"
-    },
-    {
-     "requirement": "Docs PR on music-assistant.io.",
-     "status": "met",
-     "evidence": "Linked by the author in issue-6927221788: music-assistant/music-assistant.io#1224"
-    },
-    {
-     "requirement": "Tests for the predicate, SQL filter, search and browse, cached listing, play_media refusal, container play, refills and running the migration twice.",
-     "status": "met",
-     "evidence": "tests/helpers/test_provider_access_explicit.py, tests/controllers/music/test_explicit_content_filter.py, tests/controllers/player_queues/test_explicit_content_queue.py, tests/controllers/webserver/test_allow_explicit.py"
-    },
-    {
-     "requirement": "User management gets an \"Allow explicit content\" switch per user.",
-     "status": "not-applicable",
-     "evidence": "This is the server part; the switch is in the linked music-assistant/frontend#3164"
-    },
-    {
-     "requirement": "Items without a flag stay visible and playable.",
-     "status": "met",
-     "evidence": "test_unflagged_and_clean_items_are_allowed in tests/helpers/test_provider_access_explicit.py"
-    },
-    {
-     "requirement": "Providers only set the flag; no provider filters on its own.",
-     "status": "met",
-     "evidence": "The setting is enforced by the server's shared helpers and library queries; Audiobookshelf only swaps its shared series for the ones the filtered library query returns (music_assistant/providers/audiobookshelf/__init__.py:883)"
-    },
-    {
-     "requirement": "Everyone who is allowed sees and plays what they do today; the badge and the smart playlist explicit rule are unchanged.",
-     "status": "met",
-     "evidence": "restricts_explicit is false for them (music_assistant/helpers/provider_access.py:461); test_an_allowed_member_plays_an_explicit_track"
-    },
-    {
-     "requirement": "Plays through the Home Assistant system account are not restricted.",
-     "status": "met",
-     "evidence": "music_assistant/controllers/webserver/auth.py:1807; test_the_system_user_is_not_kept_from_explicit_content"
-    }
-   ],
-   "posted": "https://github.com/music-assistant/server/pull/7557#pullrequestreview-6479693470",
-   "request_id": "server-7557-push-27d1984b4af2",
-   "reviewed_at": "2026-12-23T12:58:48Z",
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
    "status": "draft",
    "attention_since": null,
    "support_issues": [],
@@ -2068,57 +1971,16 @@
     "note": "PR body: Arc Ultra + 2x Era 300 + Sub 4; groups and other models not tested"
    }
   },
-  "server#8356": {
-   "repo": "server",
-   "number": 8356,
-   "title": "Add room correction profiles that play ahead of a player's DSP",
-   "author": "maximmaxim345",
-   "draft": false,
-   "head_sha": "641877fbc5865ecaf31f7a56a5e238914ae2924b",
-   "base": "dev",
-   "size": "XL",
-   "reviewed_head_sha": "641877fbc5865ecaf31f7a56a5e238914ae2924b",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": "requirements_all.txt changes: a dependency change needs a maintainer's approval; XL PRs are never auto-approved; music_assistant/controllers/config/dsp.py is outside providers; music_assistant/controllers/players/README.md is outside providers; music_assistant/controllers/players/SCENARIOS.md is outside providers; music_assistant/controllers/players/config_changes.py is outside providers; music_assistant/controllers/players/group_commands.py is outside providers; music_assistant/controllers/players/lifecycle.py is outside providers; music_assistant/controllers/players/merging.py is outside providers; music_assistant/controllers/room_correction/README.md is outside providers; music_assistant/controllers/room_correction/__init__.py is outside providers; music_assistant/controllers/room_correction/constants.py is outside providers; music_assistant/controllers/room_correction/controller.py is outside providers; music_assistant/controllers/room_correction/models.py is outside providers; music_assistant/controllers/room_correction/profiles.py is outside providers; music_assistant/controllers/room_correction/strings.json is outside providers; music_assistant/controllers/streams/README.md is outside providers; music_assistant/controllers/streams/audio.py is outside providers; music_assistant/controllers/streams/audio_processing.py is outside providers; music_assistant/controllers/webserver/websocket_client.py is outside providers; music_assistant/helpers/dsp.py is outside providers; music_assistant/mass.py is outside providers; music_assistant/translations/en.json is outside providers; pyproject.toml is outside providers; tests/controllers/players/test_merge.py is outside providers; tests/controllers/room_correction/__init__.py is outside providers; tests/controllers/room_correction/test_profiles.py is outside providers; tests/controllers/streams/test_audio_processing.py is outside providers; tests/controllers/streams/test_dsp_loudness.py is outside providers; tests/controllers/streams/test_flow_format.py is outside providers; tests/controllers/streams/test_live_dsp_stage.py is outside providers; tests/controllers/streams/test_normalization_limiter.py is outside providers; tests/controllers/webserver/test_event_dispatch.py is outside providers; tests/core/test_server_base.py is outside providers; tests/helpers/test_dsp.py is outside providers; tests/scenarios/test_grouping.py is outside providers; must touch exactly one provider, touches ['airplay', 'sendspin', 'snapcast', 'squeezelite', 'universal_group']; provider sendspin is excluded from auto-approval; provider squeezelite is excluded from auto-approval; provider airplay is excluded from auto-approval",
-   "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
-   "open_points": [],
-   "hardware": {
-    "needed": true,
-    "ok": true
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8356#pullrequestreview-6479953468",
-   "request_id": "server-8356-issue-7993730418",
-   "reviewed_at": "2026-12-23T13:15:24Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-23T10:13:36Z",
-   "support_issues": [],
-   "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false,
-   "hardware_test": {
-    "value": "asked",
-    "at": "2026-12-22T18:19:49.459300+00:00"
-   }
-  },
   "server#8357": {
    "repo": "server",
    "number": 8357,
    "title": "Add the analysis of room correction recordings",
    "author": "maximmaxim345",
    "draft": false,
-   "head_sha": "e570df55e148e2a0933e144d8ce16b6579643b1a",
-   "base": "feat/room-correction-profiles",
+   "head_sha": "5eb99f1b1dd0125a8948f1e38a49c1295cdfabb5",
+   "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": "e570df55e148e2a0933e144d8ce16b6579643b1a",
+   "reviewed_head_sha": "5eb99f1b1dd0125a8948f1e38a49c1295cdfabb5",
    "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -2133,14 +1995,14 @@
    ],
    "open_points": [
     {
-     "point": "A long-ringing bass mode close to a low pilot bin gets no modal cut; keep the pilots off narrow peaks or model the ringing from the pilot's own switch-off.",
+     "point": "A bass mode that rings close to a low pilot bin gets no modal cut; keep the pilots off narrow peaks or model the ringing.",
      "raised_by": [
       "marcelveldt"
      ],
      "team": true
     },
     {
-     "point": "Cache _fdw_kernels instead of rebuilding it on every fdw_spectrum call.",
+     "point": "Cache the kernels that fdw_spectrum rebuilds on every call.",
      "raised_by": [
       "marcelveldt"
      ],
@@ -2152,9 +2014,9 @@
     "ok": true
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8357#pullrequestreview-6479979336",
-   "request_id": "server-8357-issue-7993730442",
-   "reviewed_at": "2026-12-23T13:17:16Z",
+   "posted": "https://github.com/music-assistant/server/pull/8357#pullrequestreview-6480892283",
+   "request_id": "server-8357-issue-7995515129",
+   "reviewed_at": "2026-12-23T14:16:42Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -2169,10 +2031,10 @@
    "title": "Compute room correction filters from measured spots",
    "author": "maximmaxim345",
    "draft": false,
-   "head_sha": "a97bce6fb5724fd3193fcefa26d859972211da01",
+   "head_sha": "2baa320a0c4d5d6e1fd57f856390dcfcd13fd12c",
    "base": "feat/room-correction-analysis",
    "size": "XL",
-   "reviewed_head_sha": "a97bce6fb5724fd3193fcefa26d859972211da01",
+   "reviewed_head_sha": "2baa320a0c4d5d6e1fd57f856390dcfcd13fd12c",
    "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -2189,9 +2051,9 @@
     "ok": true
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8358#pullrequestreview-6479964069",
-   "request_id": "server-8358-issue-7993730416",
-   "reviewed_at": "2026-12-23T13:16:25Z",
+   "posted": "https://github.com/music-assistant/server/pull/8358#pullrequestreview-6480832370",
+   "request_id": "server-8358-issue-7995515204",
+   "reviewed_at": "2026-12-23T14:13:02Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -2206,7 +2068,7 @@
    "title": "Add room correction sessions and the microphone capture route",
    "author": "maximmaxim345",
    "draft": false,
-   "head_sha": "7491727ad59d6631c67810cab486879b7efc40cd",
+   "head_sha": "ae1a1db879f0f1c413f8a29493743bd0086c38ee",
    "base": "feat/room-correction-design",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -2246,30 +2108,48 @@
    "title": "Add the measuring steps to room correction sessions",
    "author": "maximmaxim345",
    "draft": false,
-   "head_sha": "bb8a5c1acaa017d9cf361a879c2d5877ad298630",
+   "head_sha": "78f3f90a6325a14374d3563d4b1ad8c2518aea6f",
    "base": "feat/room-correction-capture",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "78f3f90a6325a14374d3563d4b1ad8c2518aea6f",
+   "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head"
+    "open maintainer point"
    ],
-   "open_points": [],
-   "hardware": null,
+   "open_points": [
+    {
+     "point": "Other playback between spots isn't noticed on players whose current media is the Music Assistant queue item, so the session restores the old volume, power and track over the new music.",
+     "raised_by": [
+      "marcelveldt"
+     ],
+     "team": true
+    },
+    {
+     "point": "Playback someone starts during a test signal keeps the DSP bypass and plays without DSP and room correction until it restarts.",
+     "raised_by": [
+      "marcelveldt"
+     ],
+     "team": true
+    }
+   ],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-23T10:57:26Z",
+   "posted": "https://github.com/music-assistant/server/pull/8360#pullrequestreview-6480923447",
+   "request_id": "server-8360-issue-7995515133",
+   "reviewed_at": "2026-12-23T14:18:49Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -2286,10 +2166,10 @@
    "title": "Add designing, previewing and saving a room correction result",
    "author": "maximmaxim345",
    "draft": false,
-   "head_sha": "f2323dbf76e276fc4df6ce2cf890eadc124b4285",
+   "head_sha": "2c1549f59716764069a920cbd634d7198338ad50",
    "base": "feat/room-correction-measuring",
    "size": "XL",
-   "reviewed_head_sha": "f2323dbf76e276fc4df6ce2cf890eadc124b4285",
+   "reviewed_head_sha": "2c1549f59716764069a920cbd634d7198338ad50",
    "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -2306,9 +2186,9 @@
     "ok": false
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8361#pullrequestreview-6479995141",
-   "request_id": "server-8361-issue-7993730407",
-   "reviewed_at": "2026-12-23T13:18:23Z",
+   "posted": "https://github.com/music-assistant/server/pull/8361#pullrequestreview-6480886572",
+   "request_id": "server-8361-issue-7995515268",
+   "reviewed_at": "2026-12-23T14:16:18Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -2327,10 +2207,10 @@
    "title": "Allow changing a saved room correction profile",
    "author": "maximmaxim345",
    "draft": false,
-   "head_sha": "580029ad2d3ebd8effe1fbbf7193484d4e39fafd",
+   "head_sha": "9453f9ec237dd1078ab7ebb083eda48b2952ab1f",
    "base": "feat/room-correction-result",
    "size": "XL",
-   "reviewed_head_sha": "580029ad2d3ebd8effe1fbbf7193484d4e39fafd",
+   "reviewed_head_sha": "9453f9ec237dd1078ab7ebb083eda48b2952ab1f",
    "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -2345,7 +2225,7 @@
    ],
    "open_points": [
     {
-     "point": "The room correction README should not call the taps of a changed profile `correction.wav`.",
+     "point": "The room correction README still calls the taps `correction.wav`.",
      "raised_by": [
       "marcelveldt"
      ],
@@ -2357,9 +2237,9 @@
     "ok": false
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8362#pullrequestreview-6479958188",
-   "request_id": "server-8362-issue-7993730484",
-   "reviewed_at": "2026-12-23T13:15:44Z",
+   "posted": "https://github.com/music-assistant/server/pull/8362#pullrequestreview-6480854526",
+   "request_id": "server-8362-issue-7995515176",
+   "reviewed_at": "2026-12-23T14:14:15Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -2378,7 +2258,7 @@
    "title": "Add microphone calibration files to room correction",
    "author": "maximmaxim345",
    "draft": false,
-   "head_sha": "1d8bae1eef938e8fc6b5d018a1337ded591606ab",
+   "head_sha": "28da826807331420f3810cab57f94bffa291dc06",
    "base": "feat/room-correction-edit",
    "size": "L",
    "reviewed_head_sha": null,
@@ -2418,10 +2298,10 @@
    "title": "Add an option to keep the recordings of a room correction measurement",
    "author": "maximmaxim345",
    "draft": false,
-   "head_sha": "e2e2ea03f429d76925bc789d8f002a4d5454692d",
+   "head_sha": "b545ee9a099d9e01134207e45a2398fdcc729fb2",
    "base": "feat/room-correction-mic-calibration",
    "size": "XL",
-   "reviewed_head_sha": "e2e2ea03f429d76925bc789d8f002a4d5454692d",
+   "reviewed_head_sha": "b545ee9a099d9e01134207e45a2398fdcc729fb2",
    "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -2436,14 +2316,14 @@
    ],
    "open_points": [
     {
-     "point": "The test signal playing.wav stays in every kept recordings folder.",
+     "point": "The last test signal, playing.wav, stays in every kept recordings folder.",
      "raised_by": [
       "marcelveldt"
      ],
      "team": true
     },
     {
-     "point": "Recordings of a measurement that went wrong are deleted by the next session start, the idle close or a restart, and the session model has no recordings_kept.",
+     "point": "Recordings of a measurement that went wrong are deleted by the next session start, the idle close or a restart, and the session model has no recordings_kept, so only the starting client knows a download exists.",
      "raised_by": [
       "marcelveldt"
      ],
@@ -2462,9 +2342,9 @@
     "ok": true
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8364#pullrequestreview-6479968486",
-   "request_id": "server-8364-issue-7993730470",
-   "reviewed_at": "2026-12-23T13:16:28Z",
+   "posted": "https://github.com/music-assistant/server/pull/8364#pullrequestreview-6480838503",
+   "request_id": "server-8364-issue-7995515151",
+   "reviewed_at": "2026-12-23T14:13:24Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -2483,41 +2363,30 @@
    "title": "Add a blind comparison of two room correction versions",
    "author": "maximmaxim345",
    "draft": false,
-   "head_sha": "327799b2aff5a5da41f159eb073d0a8f05d79d74",
+   "head_sha": "107308ebb1766340dc9163fe57c6322049f492dc",
    "base": "feat/room-correction-kept-recordings",
    "size": "XL",
-   "reviewed_head_sha": "327799b2aff5a5da41f159eb073d0a8f05d79d74",
-   "verdict": "almost ready",
+   "reviewed_head_sha": null,
+   "verdict": null,
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": {},
+   "schema": null,
    "auto_approved_at": null,
    "badges": [
-    "open maintainer point"
+    "not reviewed on this head"
    ],
-   "open_points": [
-    {
-     "point": "An unknown variant name raises a bare `ValueError` (code 999) instead of `unknown_variant`.",
-     "raised_by": [
-      "marcelveldt"
-     ],
-     "team": true
-    }
-   ],
-   "hardware": {
-    "needed": true,
-    "ok": false
-   },
+   "open_points": [],
+   "hardware": null,
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8365#pullrequestreview-6479969307",
-   "request_id": "server-8365-issue-7993730401",
-   "reviewed_at": "2026-12-23T13:16:31Z",
-   "status": "waiting for author",
-   "attention_since": null,
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-23T13:54:08Z",
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -9067,11 +8936,90 @@
    "posted": "https://github.com/music-assistant/server/pull/9287#pullrequestreview-6475147030",
    "request_id": "server-9287-issue-7983956106",
    "reviewed_at": "2026-12-23T07:37:58Z",
-   "status": "draft",
-   "attention_since": null,
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-23T13:49:00Z",
    "support_issues": [
     7641
    ],
+   "backlog": [
+    123
+   ],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "server#9289": {
+   "repo": "server",
+   "number": 9289,
+   "title": "Use fewer Spotify requests for podcast episodes",
+   "author": "OzGav",
+   "draft": false,
+   "head_sha": "fffcb23386993560bf62175908696d1a4397c145",
+   "base": "dev",
+   "size": "L",
+   "reviewed_head_sha": "fffcb23386993560bf62175908696d1a4397c145",
+   "verdict": "almost ready",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [
+    "spec 0/0"
+   ],
+   "open_points": [
+    {
+     "point": "Let simultaneous callers for the same podcast share one episode list update, and add a test with two simultaneous calls.",
+     "raised_by": [
+      "Bot-MArley",
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Give other tasks a chance to run after each episode while the full episode list loads.",
+     "raised_by": [
+      "Bot-MArley",
+      "Bot-MArley"
+     ],
+     "team": false
+    }
+   ],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [
+    {
+     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+     "status": "not-applicable",
+     "evidence": "This PR only changes the Spotify provider in the server. backlog#123 appears in its description only as the example in the template comment."
+    },
+    {
+     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+     "status": "not-applicable",
+     "evidence": "Frontend work that this Spotify provider PR does not claim to cover."
+    },
+    {
+     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+     "status": "not-applicable",
+     "evidence": "Frontend work that this Spotify provider PR does not claim to cover."
+    },
+    {
+     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+     "status": "not-applicable",
+     "evidence": "The PR changes no frontend code."
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/9289#pullrequestreview-6480879087",
+   "request_id": "server-9289-refresh-fffcb2338699-2612231416",
+   "reviewed_at": "2026-12-23T14:20:45Z",
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [],
    "backlog": [
     123
    ],
