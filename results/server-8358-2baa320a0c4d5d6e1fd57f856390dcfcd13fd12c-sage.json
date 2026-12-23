@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2baa320a0c4d5d6e1fd57f856390dcfcd13fd12c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/fir.py",
+   "line": 106,
+   "explanation": "`channel_gain_db` and `allpasses` of `design_firs` are new behaviour with no test: no test passes either argument. A regression in the per-channel gain or in reusing a supplied all-pass would go unnoticed, so add a focused case for each.",
+   "principle": "MUST add or update tests under `tests/` for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/models.py",
+   "line": 397,
+   "explanation": "`irnorm_gain_db` compensates for `afir=irnorm=1`, but the room correction stage in `helpers/dsp.py` plays the taps with `irnorm=-1`, and nothing reads this field except its own `to_dict`. Drop the field and its computation in `fir.py`, as applying it would add an incorrect gain.",
+   "principle": "Prefer the simplest solution that works; reject overengineered code and keep it simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 31,
+   "explanation": "`QUICK_RESULT_HI_HZ` here and `SEAT_SPOT` on line 27 are not used anywhere in the repository, and `combine_spots` hardcodes `seat_index=0` instead of using `SEAT_SPOT`. Use `SEAT_SPOT` as that default and add `QUICK_RESULT_HI_HZ` in the PR that needs it.",
+   "principle": "Prefer not introducing an abstraction without a real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 82,
+   "explanation": "The `combine_spots` docstring walks through the algorithm (outlier fallback, alignment band, smoothing width, trimming, SNR floor) instead of saying what a caller needs. The `fit_peq` and `desired_corrections` docstrings do the same; keep the contract there and move the needed reasoning to short inline comments.",
+   "principle": "MUST write caller-facing docstrings that say what the function does, not how it works internally.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/fir.py",
+   "line": 322,
+   "explanation": "The docstring of the private `_design_allpass` spends a paragraph on its phase integration, windowing and renormalization steps and adds a parameter list. Reduce it to one line and keep only the non-obvious steps as inline comments.",
+   "principle": "MUST write docstrings that say what the function does, not its internals; explain complex blocks with inline comments.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8358-issue-7995515204",
+ "seconds": 112.72490069500009,
+ "credits": 118.3259
+}
