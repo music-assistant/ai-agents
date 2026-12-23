@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a173d2d406227081c850864ebf78f9570679187b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcChart.vue",
+   "line": 22,
+   "explanation": "While a note is open, each chart render bumps `drawn`, which re-renders this component and passes new inline functions to the chart. If the chart library treats those as changed settings, it redraws in a loop until the note closes; its source isn't in the repository, so I couldn't confirm this by reading.",
+   "fix": "Move the inline `on-render-complete`, `x` and `label` functions into constants in the script, so their identity stays the same between renders."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "signedDb now rounds to one decimal before choosing the sign. Its existing callers pass bass and treble values, which come in steps of 1.5 dB, so their text stays the same.",
+   "file": "src/components/room-correction/RcSoundSetting.vue",
+   "line": 119
+  },
+  {
+   "fact": "RcListen is only used by RcResultStep, which handles the new about event, so no other parent is left with a link that does nothing.",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 27
+  }
+ ],
+ "unread": [],
+ "summary": "One optional point about possible repeated chart redraws while a note is open. The version shown in About your room is now made clear when it differs from the picked one, and the test mocks are restored after each test.",
+ "request_id": "frontend-3720-push-a173d2d40622",
+ "seconds": 67.483821217,
+ "credits": 71.44552
+}
