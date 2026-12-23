@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f8d6ca9c38818ea48560a335b1c9b5e1c8752fba",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 978,
+   "explanation": "If the first sweep is missing or silent but its surrounding markers survive, `direct_center` can return zero. The negative slice then produces an empty template that cannot be multiplied by the Tukey window, raising `ValueError` instead of returning a recording issue."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 207,
+   "explanation": "A recording that starts late can leave a nonempty noise segment shorter than `sosfiltfilt`'s required padding, causing `ValueError` instead of a recording issue. Check the available lead silence before filtering it."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/stimulus.py",
+   "line": 73,
+   "explanation": "A configured sweep ending at or below 19 kHz produces a zero or negative fade length, causing a broadcasting error in `make_sweep`. Derive the fade start from the configured upper frequency or validate the supported frequency range explicitly."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 415,
+   "explanation": "The sweep start passed to `_ducking` already skips 100 ms, so its 100 ms reference window covers the beginning of the sweep rather than the preceding audio. A limiter that engages immediately can therefore lower the reference itself and escape detection."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 1184,
+   "explanation": "Several private helpers, including `_repair_drops`, have lengthy docstrings explaining implementation details. Keep private docstrings to one line and move necessary algorithm explanations beside the relevant code."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 768,
+   "explanation": "`_ratio_parts` and several other private helpers use multiline docstrings with parameter lists, contrary to the project's private-helper documentation guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/stimulus.py",
+   "line": 191,
+   "explanation": "The private `_pilot_segments` docstring describes the scheduling algorithm over multiple lines; keep its contract to one line and move the implementation explanation into an inline comment."
+  }
+ ],
+ "request_id": "server-8357-push-f8d6ca9c3881",
+ "seconds": 31.230882936,
+ "credits": 84.71924
+}
