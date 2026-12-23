@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The early delete is real, but stale lyrics only result if the share looks empty during a clean scan and the .lrc file is also removed before it returns. If the .lrc file is still there, it counts as new and its track is read again.",
+    "reason": "The registrations are indeed dropped before the empty-scan and unavailable-folder checks. Lyrics files that are still there are simply read again once the share is back. Stale lyrics only remain if a sync runs while the share is away and that same lyrics file is removed before the next successful sync, which is rare and limited to one track's lyrics.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 2368
    },
@@ -18,9 +18,9 @@
     "ids": [
      "A2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This needs a mixed-case extension such as .Lrc, a case-sensitive source and an incomplete scan in the same sync that first finds the file. The usual .lrc and .LRC names are both checked, and a complete scan uses the discovered path.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a mixed-case extension such as `.Lrc` on a case-sensitive source, first seen in a sync whose scan was also incomplete. The usual `.lrc` and `.LRC` are both checked, and a complete scan matches any casing, so this isn't plausible in normal use.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 2378
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The change is shared per path without extension, so this can happen, but only with two audio formats of the same name in one folder and a temporary failure on just one of them. A failed read of the .lrc file itself already clears the record.",
+    "reason": "Two formats with the same stem do share one pending change, so an unchanged sibling that fails is not retried. It needs both formats in one folder and a failure on just one of them. A failed read of the lyrics file itself clears the record and is retried, and a new or changed audio file that fails is retried through its own checksum.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 3104
    },
@@ -40,7 +40,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The comprehension only copies one stored attribute per queued file into a set, with no I/O or parsing, so it is unlikely to hold the loop long enough to matter. The metadata file check already does the same, and the heavier passes here run in a thread or yield per item.",
+    "reason": "This is one in-memory set of path attributes with no I/O or parsing, far cheaper than the few hundred milliseconds the event-loop standard is about. The existing metadata-file check builds the same set. The per-item passes over the lyrics files and the library already run in a thread or yield on every item.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 2344
    },
@@ -50,17 +50,17 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line.",
+    "reason": "The private test helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private helpers. This is style only.",
     "file": "tests/providers/filesystem_local/test_lyrics_files.py",
     "line": 34
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised and settled on an earlier head. That review asked to reuse the scan's track details or at least handle errors per track; the code now does the latter, and the next review accepted it as fixed. The extra requests are limited to tracks whose lyrics file changed.",
+    "reason": "Already raised and decided on this PR in review-5025175462, which asked to reuse the scan's details or at least handle the errors per track. The code now handles the errors and skips only the affected track, and the follow-up review accepted that as fixed.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 2356
    }
@@ -76,12 +76,14 @@
     "status": "open"
    },
    {
-    "point": "Only update or delete the lyrics registration after the track was stored.",
+    "point": "Only update or delete the lyrics registration after the track is stored in the library.",
     "raised_by": [
      "pullreview-6298107610",
      "review-4887295474"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6300794578"
+    ],
     "status": "addressed"
    },
    {
@@ -90,16 +92,20 @@
      "pullreview-6298107610",
      "review-4887295484"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6300794578"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Yield to the event loop while going through the unchanged library files.",
+    "point": "Yield to the event loop while going through the library's files.",
     "raised_by": [
      "pullreview-6298107610",
      "review-4887295489"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6300794578"
+    ],
     "status": "addressed"
    },
    {
@@ -108,16 +114,20 @@
      "pullreview-6470128509",
      "review-5025175450"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6470348811"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Reuse the track details from the scan, or handle errors so one failed track doesn't stop the whole sync.",
+    "point": "Reuse the scan's track details, or handle request errors so one failing track doesn't stop the sync.",
     "raised_by": [
      "pullreview-6470128509",
      "review-5025175462"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6470348811"
+    ],
     "status": "addressed"
    },
    {
@@ -126,16 +136,20 @@
      "pullreview-6470348811",
      "review-5025350977"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6470503666"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Don't treat a lyrics file as missing after an incomplete scan.",
+    "point": "Don't treat a lyrics file missed by an incomplete scan as removed.",
     "raised_by": [
      "pullreview-6470348811",
      "review-5025350995"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6470503666"
+    ],
     "status": "addressed"
    },
    {
@@ -144,16 +158,20 @@
      "pullreview-6470348811",
      "review-5025351003"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6470503666"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Keep the two passes over the lyrics files from blocking the event loop.",
+    "point": "Keep both passes over the lyrics files and the library from blocking the event loop.",
     "raised_by": [
      "pullreview-6470348811",
      "review-5025351010"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6470503666"
+    ],
     "status": "addressed"
    }
   ],
@@ -163,7 +181,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and is well tested.\n\nAll four changes requested last time are fixed. Music Assistant now retries an unchanged `.lrc` file on the next sync if it couldn't read it. An incomplete scan no longer makes existing lyrics appear missing, and lyrics files without a matching track are only marked as processed after a complete scan. Both passes over the lyrics files now let other work continue during sync.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and is well tested. All the changes we requested in earlier reviews are now fixed.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -177,9 +195,9 @@
     "draft": null
    }
   },
-  "summary": "No blocking issues remain and all earlier requested changes are fixed. Only minor edge cases and a docstring style point are left."
+  "summary": "No critical bugs or problems remain, only three minor points. The earlier requested changes are fixed, and a maintainer's question about the target release is still open."
  },
- "request_id": "server-8903-issue-7971878557",
- "seconds": 55.846137494999994,
- "credits": 56.68348
+ "request_id": "server-8903-refresh-96f52534c4c5-2612230835",
+ "seconds": 72.131486018,
+ "credits": 67.35344
 }
