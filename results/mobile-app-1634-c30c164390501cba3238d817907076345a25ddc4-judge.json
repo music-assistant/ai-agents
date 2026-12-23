@@ -1,0 +1,94 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c30c164390501cba3238d817907076345a25ddc4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "hasUnsavedChanges() checks only profileId, never the session state. An adjust session that ends as FAILED or CANCELLED (idle close, or stopped on another device) stays in state.session and shows the ended page. Back and close there still ask to discard changes that can no longer be saved. This always happens for a continued session, because adjustedFrom is null.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 286
+   },
+   {
+    "ids": [
+     "B2",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "startedAt defaults to 0.0 and the card formats it without a check, so a missing value would show a 1970 date. Nothing in the repository shows that a server with room correction omits started_at, and the effect is limited to one wrong date in a text.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/OpenMeasurementCard.kt",
+    "line": 54
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The session list is requested as soon as the connection is ready, around the same time as the profiles that the Adjust menu needs. The user would have to open a correction's menu and tap Adjust before that one request returns, while changes to a different correction were left open. That is not realistic in normal use.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 143
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring of the private release() was rewritten and still spans two lines, while the review guidelines ask for one line on private methods.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 511
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Use \"Stay here\" instead of \"Cancel\" on the dialog for leaving with unsaved changes.",
+    "raised_by": [
+     "issue-7978354123"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The code is in good shape, with one change needed before merge.\n\n**Requested changes**\n\n1. [PROBLEM] The app can still ask users to discard changes after the adjustment session has ended (see the comment on `RoomCorrectionViewModel.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 286,
+    "body": "[PROBLEM] If the session times out or someone stops it on another device, going back or closing the \u201cAdjusting stopped\u201d page can still bring up \u201cDiscard the changes?\u201d even though the changes can no longer be saved. Only check for unsaved changes while the session is in the `RESULT` state, and add a test that the prompt stays hidden after the session ends.",
+    "suggestion": "        val session = state.value.session\n        if (session?.profileId == null || session.state != RoomCorrectionState.RESULT) return false"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone with a speaker that has a saved room correction",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Adds adjusting a saved room correction in the app: change its sound while hearing it and save it in place, without measuring again.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the app can ask to discard changes after an adjust session has already ended. The other confirmed points are minor."
+ },
+ "request_id": "mobile-app-1634-push-c30c16439050",
+ "seconds": 67.23288077400002,
+ "credits": 55.82768
+}
