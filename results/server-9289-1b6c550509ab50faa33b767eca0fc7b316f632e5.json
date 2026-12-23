@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1b6c550509ab50faa33b767eca0fc7b316f632e5",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2100,
+   "explanation": "An unchanged total does not guarantee a valid merge. If Spotify replaces an episode within the first page without changing the newest episode, `new_count` is zero and the merge retains the removed episode alongside its replacement, producing more episodes than Spotify reports until the weekly reload."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2089,
+   "explanation": "Building `known_ids` and filtering the stored episodes below both traverse an unbounded podcast listing without yielding to the event loop. Use cooperative iteration for these scans and the full-reload filtering at line 2112, as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2040,
+   "explanation": "The lock dictionary permanently retains an entry for every podcast browsed, including podcasts whose cached lists have expired. Use weakly held locks or another bounded lifecycle so memory usage does not grow throughout the provider's lifetime."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2122,
+   "explanation": "The last-page check discards freshly fetched episode data after comparing IDs. For fixed-size feeds, merge the matching last page into the cached list so played states and resume positions already returned by Spotify do not remain stale for a week."
+  }
+ ],
+ "request_id": "server-9289-push-1b6c550509ab",
+ "seconds": 26.48458356399999,
+ "credits": 56.16916
+}
