@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ea311a736d40c013cc2ddfc437899d8c8afdda02",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 967,
+   "explanation": "This edit-only branch does the same `rmtree(session.session_dir)` that `session.delete_folder()` does on the next lines, so it adds a special case with no change in behaviour. Drop the branch and call `session.delete_folder()` for every session, also in `_save_edit`, which repeats the same `rmtree`.",
+   "principle": "Prefer the simplest solution that works, and reuse existing helpers over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 565,
+   "explanation": "A stored sound that fails validation is suppressed without a log, so the edit opens with the default sound as if the profile had been saved that way, and saving then overwrites the stored setting. Log a warning or refuse the edit with `not_adjustable`; the same applies to the suppressed options two lines below.",
+   "principle": "Never silently swallow errors or anomalous data; don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 328,
+   "explanation": "The check now looks at `taps_path`, which is `correction_<N>.wav` for a changed profile, but this message and the ones below still name `correction.wav`. The startup warning then points at the wrong file; use `taps_path.name` instead.",
+   "principle": "Changes must be correct and consistent with the surrounding code; the skip warning has to name the actual reason.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/room_correction/test_edit.py",
+   "line": 378,
+   "explanation": "The test name promises that the edit is refused until the result is saved or discarded, but it only asserts the refusal. Discard or save the unsaved result and assert that `edit_profile` then succeeds, otherwise a refusal that never clears would pass.",
+   "principle": "Add or update tests under `tests/` that cover new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ ],
+ "request_id": "server-8362-push-ea311a736d40",
+ "seconds": 123.46408211800001,
+ "credits": 111.78312
+}
