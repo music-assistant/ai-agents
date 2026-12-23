@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "392064579e33ade556e9d5ccd4d94ef5a01ca77a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 328,
+   "explanation": "For a changed profile the server reads `correction_<N>.wav`, but every skip reason in `_read_profile` still names `correction.wav`. If that file is missing or damaged, the startup warning points the user to a file that isn't the one at fault.",
+   "fix": "Use `taps_path.name` in these messages instead of `CORRECTION_FILENAME`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 967,
+   "explanation": "The special case for edit sessions removes `session.session_dir`, which is what `session.delete_folder()` on the next lines already does for any session. `_save_edit` repeats the same `rmtree` too, so there are three ways to delete one folder.",
+   "fix": "Drop the branch and call `session.delete_folder()` in both places."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`revision` defaults to 0, which maps to `correction.wav`, so profiles stored before this change load and play from the same file without a migration.",
+   "file": "music_assistant/controllers/room_correction/models.py",
+   "line": 34
+  },
+  {
+   "fact": "Streams get the taps path only through `correction_stage`, which asks `correction_path` for the current revision, so playback follows the new file name after an edit.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 700
+  },
+  {
+   "fact": "`unsaved` is now false for edit sessions. Its only callers are the idle close, which should end an edit, and `_replace_results`, which should replace one. Measurement results behave as before.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1123
+  },
+  {
+   "fact": "The single sessions lock became one lock per player. The check it protects only looks at sessions of that same player, so starts on different players don't need to wait for each other.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 270
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: opening, previewing, saving and ending an edit hold up, and the tests cover the important cases. Two optional minor points remain, on misleading log messages and duplicate folder cleanup.",
+ "request_id": "server-8362-push-392064579e33",
+ "seconds": 175.01071201699997,
+ "credits": 137.77676
+}
