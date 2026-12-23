@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "877c1b49a6bd2e2463adcc525b8818fe2b0d8bda",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 312,
+   "explanation": "When a fixed idle group's inputs move to another speaker with the same input ID and name, only `owner_player_id` changes, and `state_fingerprint` ignores that field. Unless another value changes too, no player update is sent, so clients can keep showing \"TV (Kitchen)\" while selecting it plays Office's TV.",
+   "fix": "Add `s.owner_player_id` to the source tuples in `state_fingerprint` and `protocol_inputs` in `music_assistant/models/player_inputs.py`, and test that a player update is sent when the owner changes."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The base `prepare_select_source` only yields and the sync group is the only override, so source selection on other players gets no new preparation step.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1430
+  },
+  {
+   "fact": "Selecting an input on an idle group does not stop and dissolve the group first, because a source listed by its virtual protocol counts as handed over to the member.",
+   "file": "music_assistant/controllers/players/audio_sources.py",
+   "line": 756
+  },
+  {
+   "fact": "The now non-empty source list of an idle group does not change how play works, because that branch still requires a sync leader.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 541
+  },
+  {
+   "fact": "The live sources listing now includes an idle group's inputs, but still filters them by the user's access to the speaker that owns them.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1678
+  },
+  {
+   "fact": "If the member that offered the input is removed during startup, the group offers no inputs, so the selection is refused instead of adding that member back.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1458
+  }
+ ],
+ "unread": [],
+ "summary": "Selecting an input on an idle sync group works as described, and the points raised earlier are fixed and covered by scenario tests. One minor point remains: clients may not be told when the same input moves to another speaker.",
+ "request_id": "server-9294-issue-8001876735",
+ "seconds": 137.384935476,
+ "credits": 113.63102
+}
