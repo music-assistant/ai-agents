@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "834f4e11c895680a7a1b20b29d0c3dce9bd47894",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind.py",
+   "line": 33,
+   "explanation": "The `VERDICT_MAX_SAME_SHARE` check can never change a verdict in a real block. With the fixed 8 preference trials, p <= 0.05 needs at least 6 decisive picks, so at most 2 of 8 answers are \"same\" (0.25, below 0.4); only the test's 20-trial block reaches this rule, so drop the constant and its condition.",
+   "principle": "Prefer not introducing an abstraction for logic without a real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 267,
+   "explanation": "This check can never be true: `block` was just read from `self._blind` by `_running_block()`, `_switch_refusal()` is synchronous and does not change it, and the only branch that awaits always raises. Remove it, as it suggests a race that cannot happen here.",
+   "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-8365-push-834f4e11c895",
+ "seconds": 174.28564379200003,
+ "credits": 137.73088
+}
