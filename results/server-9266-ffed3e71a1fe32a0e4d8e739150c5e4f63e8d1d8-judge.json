@@ -6,12 +6,12 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
+     "B1",
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The saved mode is only set behind the once-per-stream warning guard, while any later projected clock clears it, so stalled, ready, stalled on one stream does leave it empty. That needs a receiver that starts answering after a stall and then stops again within the same stream. The README says a flush leaves the receiver's clock alone, and nothing in the code shows such a relapse in normal use. The effect is limited to a less useful troubleshooter hint, and a stall on the next new stream sets the mode again.",
+    "reason": "The marker is indeed set only behind the once-per-stream warning guard, so stalled, ready, stalled within one stream would leave it empty. That needs a speaker that answers late and then stops answering again before a re-anchor of the same stream. The provider's README says a flush leaves the receiver's clock alone, and the stall report is meant for a receiver that never answers, so this is unlikely in normal use. The effect is limited to the troubleshooter offering the deeper buffer until a new stream reports a stall. Moving the assignment out of the guard would be a small, optional cleanup.",
     "file": "music_assistant/providers/airplay/stream.py",
     "line": 2729
    }
@@ -23,15 +23,19 @@
     "raised_by": [
      "review-5031219876"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6477716606"
+    ],
     "status": "addressed"
    },
    {
-    "point": "The clock warning should no longer apply after the user switches to another mode such as NTP timing, with a test for that switch.",
+    "point": "The clock warning should not remain after switching to a mode without PTP timing, and a test should cover that switch.",
     "raised_by": [
      "review-5031219888"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6477716606"
+    ],
     "status": "addressed"
    },
    {
@@ -39,15 +43,19 @@
     "raised_by": [
      "review-5031219893"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6477716606"
+    ],
     "status": "addressed"
    },
    {
-    "point": "A clock stall of only the Apple TV in a home theater set should not show the card.",
+    "point": "A missed clock on only the Apple TV of a home theater set should not show the card.",
     "raised_by": [
      "review-5031345619"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6477940260"
+    ],
     "status": "addressed"
    }
   ],
@@ -57,7 +65,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The AirPlay troubleshooter suggests a different streaming mode only when a speaker hasn't responded to the clock, leaving the deeper buffer option available otherwise.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The troubleshooter offers a different streaming mode when a speaker misses the AirPlay clock and keeps the deeper buffer option for other playback problems.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -71,9 +79,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested: the only new point is a minor edge case in how a repeated clock stall is remembered, and the four earlier points are fixed. A test on real hardware is still unconfirmed."
+  "summary": "No requested changes; the only finding is a minor, unlikely edge case and the earlier requested changes are fixed. A test on real hardware is still unconfirmed."
  },
- "request_id": "server-9266-push-ffed3e71a1fe",
- "seconds": 56.78141923600002,
- "credits": 50.57658
+ "request_id": "server-9266-refresh-ffed3e71a1fe-2612231221",
+ "seconds": 44.98159797299999,
+ "credits": 43.66682
 }
