@@ -1,0 +1,122 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e92514531ea43cc05af7e97be980dab6f3f3cb0e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1195,
+   "explanation": "`_queue_channel_count` uses only `player.own_protocol`, which is None for a player that has just audio protocols (Sendspin clients with a hardware MAC start as `ProtocolRole.AUDIO`), so it returns 2 and folds a 5.1 source to stereo in the buffer although the session opens at 6 channels. When the player has another native protocol, that protocol's width is used instead of the one rendering; resolve the active output protocol (`resolve_output_protocol()`).",
+   "principle": "Fix a problem at its root cause and in the correct owning location: the buffer must follow the protocol that actually renders the audio.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5937,
+   "explanation": "`_stereo_upmix_filters` also reads only `player.own_protocol`, so a surround Sendspin player attached as an audio protocol gets no upmix filters. Its saved \"All speakers\" setting is silently ignored and stereo sources stay on the front pair.",
+   "principle": "Fix a problem at its root cause and in the correct owning location: settings must be read from the protocol that renders the audio.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1653,
+   "explanation": "The left/right/mono pan is now skipped whenever the shared input is wider than stereo, but Sendspin passes the group's session format here for every member. A stereo member set to left, right or mono, or a speaker of a combined stereo pair, therefore plays the full downmix instead of its own channel once a 5.1 player joins the group; fold to the member's width before applying its channel selection and DSP.",
+   "principle": "A player that cannot play surround keeps getting the stereo mix it gets today, also next to a surround player in the same group.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/494"
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 474,
+   "explanation": "The delay is computed as `distance - nearest`, so the farthest speaker is delayed most, although its sound already arrives last. This doubles the misalignment instead of correcting it; delay each speaker by `farthest - distance` and update the tests that assert the inverted result.",
+   "principle": "Critical: must fix before merge: bugs, security issues, broken functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2679,
+   "explanation": "The width-change restart always goes through `player_queues.seek`, which raises `InvalidCommand` for an item without a duration, such as a radio station. The background task then fails and the live stream keeps its old width after a surround player joins or leaves; restart such items without seeking.",
+   "principle": "Critical and problem findings cover correctness: the group must carry the layout of its widest player, for live sources too.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/566"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2663,
+   "explanation": "No test exercises `_restart_for_group_width`, and the `surround_group_channels` tests only mock its return value. The restart on a membership change and the real widest-member calculation for a Sendspin group are therefore unverified.",
+   "principle": "Add or update tests under `tests/` for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 1373,
+   "explanation": "The core config controller special-cases `player.provider.domain == \"sendspin\"` to add the channel tone buttons. The Sendspin player already handles these actions, so it should add the entries in its own `get_config_entries()`, or the controller should check a generic capability.",
+   "principle": "Keep provider-specific quirks inside the provider; don't special-case core controllers.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 486,
+   "explanation": "To find `surround_output`, the generic `get_player_config_value` now falls through to every attached protocol for any key and returns the first stored value. A player with several outputs can thus report another protocol's `output_channels` or `playback_quality` as its own, where it previously used the player's own entry, default or KeyError; limit the lookup to the rendering protocol or read the protocol value directly.",
+   "principle": "Fix a problem in the correct owning location, not with a change to a broadly-shared helper with wide blast radius.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/constants.py",
+   "line": 681,
+   "explanation": "The upmix subwoofer setting defaults to low-pass, while the PR description says it defaults to Off. Choosing \"All speakers\" therefore sends bass to the subwoofer without the user opting in; align the default (and the matching fallback in `_stereo_upmix_filters`) with the documented behaviour.",
+   "principle": "Prefer sane defaults, and keep the PR description accurate about what actually changed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2020,
+   "explanation": "The session format is stored before any provider accepts, but the callers return early when none does and never call `_drop_analysis_format`. Each declined track, such as one already analysed, leaves an entry behind, and radio sessions use a unique key each time, so the dict grows for the server's lifetime; store it only after acceptance or drop it when `provider_ids` is empty.",
+   "principle": "Critical and problem findings cover correctness and performance: per-session state must be released when the session does not start.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 4090,
+   "explanation": "`tone_pcm` builds two seconds of PCM in a per-frame Python loop (96,000 iterations at 48 kHz, more at higher rates) directly on the event loop. That can stall audio for other players on slower hardware; run it through `asyncio.to_thread` or vectorise it with numpy.",
+   "principle": "Blocking I/O and heavy CPU work run in a thread (`asyncio.to_thread`), never in a coroutine.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1967,
+   "explanation": "Sendspin sessions now open at the widest member's layout, restart when that width changes and offer channel tones, but the Sendspin README is not updated and still describes group playback only in terms of sample rate. The streams controller README likewise omits the new channel-width selection for buffers, items and flow streams.",
+   "principle": "A change that makes a controller or provider README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/surround.py",
+   "line": null,
+   "explanation": "This 4,500-line PR combines core surround playback, stereo upmixing, Sendspin sessions and groups, channel test tones, and new per-speaker DSP filters, which the backlog tracks as separate steps. Split it along those issues, core first, so each part can be reviewed and tested on its own.",
+   "principle": "Keep pull requests small and single-purpose.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2258,
+   "explanation": "The stereo fold runs inside `_process_chunk`, which is called once per provider, so the same surround chunk is folded again for every analysis provider although the docstring says it is folded once. Fold it once in `_distribute_chunk` and pass the result on, while keeping the direct `_process_chunk` caller covered.",
+   "principle": "Prefer the simplest solution that works, without repeating the same work.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-9300-push-e92514531ea4",
+ "seconds": 213.732233559,
+ "credits": 179.92998
+}
