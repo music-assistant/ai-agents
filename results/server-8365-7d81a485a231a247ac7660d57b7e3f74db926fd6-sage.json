@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7d81a485a231a247ac7660d57b7e3f74db926fd6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 259,
+   "explanation": "`has_live_dsp_stage` is also false when a track has been handed over in full and the next one is not fetched yet, which is roughly the last 10 s of a track on an HTTP player, because the stream's handler is removed when it ends. A label switch or answer in that window drops the whole multi-minute block, loses all its answers and wrongly reports `restarting_player` on a player that does support live switches; tell \"no stream open right now\" apart from \"stream without the stage\" and keep the block (wait or ask to retry).",
+   "principle": "Review for correctness and bugs: broken functionality in normal use must be fixed before merge.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind.py",
+   "line": 178,
+   "explanation": "The `VERDICT_MAX_SAME_SHARE` check can never change a verdict with the only block size used, `BLIND_TRIALS = (8, 1)`: p <= 0.05 needs at least 6 decisive picks, so at most 2 of 8 answers are `same` (25%, below the 40% limit). It is only exercised by a test with a 20-trial block that production never builds, so drop the constant, the condition and that test case.",
+   "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "server-8365-push-7d81a485a231",
+ "seconds": 156.338776479,
+ "credits": 122.48056
+}
