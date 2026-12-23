@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "107308ebb1766340dc9163fe57c6322049f492dc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1255,
+   "explanation": "`has_live_dsp_stage` is true as soon as any stream has a stage, but a next track fetched while the current one still streams answers `taken=False`, so `hand_over_dsp` returns None and playback restarts. A label switch in that overlap interrupts the music mid-block, although the README says a block restarts playback at most once, before its first trial.",
+   "fix": "Have the stream's `plays` callback report whether it can take a change now, and refuse the switch with `between_tracks` during the overlap, or document the restart."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 267,
+   "explanation": "This check can never be true: nothing is awaited between `block = self._running_block()` and this line unless a refusal was found, and that path always raises.",
+   "fix": "Remove the check."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The `plays` argument of `add_live_dsp_handler` is optional, so callers that pass only a handler keep working. Both production callers, the live DSP stream and Sendspin, pass it.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1239
+  },
+  {
+   "fact": "`_plays_without_stage` was renamed to `plays_without_stage` with the same logic. Its callers are `hand_over_dsp`, `has_live_dsp_stage` and the blind session, and no use of the old name is left.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1261
+  },
+  {
+   "fact": "The new player filter applies only to provider events with the blind block's object id, so events of other providers are forwarded as before.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 626
+  },
+  {
+   "fact": "The Sendspin callback only reads whether the session has a short buffer and a pipeline for the DSP config, so the existing handover does not change.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2276
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found. Two minor points: a label switch can restart playback while two tracks overlap, and one check is unreachable.",
+ "request_id": "server-8365-push-107308ebb176",
+ "seconds": 180.01607605799998,
+ "credits": 146.09074
+}
