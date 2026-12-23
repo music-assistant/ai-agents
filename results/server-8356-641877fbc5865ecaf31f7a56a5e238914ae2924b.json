@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "641877fbc5865ecaf31f7a56a5e238914ae2924b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 147,
+   "explanation": "Merging two players that both have a profile named Sofa leaves the kept player with two identically named profiles, bypassing the uniqueness rule enforced by add and rename. Resolve name collisions with `_unique_name` when moving each profile."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 340,
+   "explanation": "A missing correction.wav raises FileNotFoundError and returns HTTP 500 instead of the documented 404, including when a profile is deleted during a download. Catch FileNotFoundError and raise web.HTTPNotFound."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 286,
+   "explanation": "The stored setting checks whether the profile exists but not whether it belongs to the player. If a merge persists the new setting but its background profile write fails, after restart the kept player can play a profile belonging to another player that its own profile list does not contain; reject mismatched ownership here."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 304,
+   "explanation": "Keep the private `_check_player_access` docstring to one line without a parameter list, as required by the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5917,
+   "explanation": "The new private `_room_correction_plays` method has a multiline docstring with parameter descriptions; condense it to one line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 494,
+   "explanation": "Condense the private `_update_player_dsp` docstring to a single line without parameter descriptions."
+  }
+ ],
+ "request_id": "server-8356-issue-7993730418",
+ "seconds": 26.846297897,
+ "credits": 63.02736
+}
