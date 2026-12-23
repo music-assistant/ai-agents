@@ -12,50 +12,30 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The turn step advances on a value that adds the interface rotation to the physical turn. iPads allow all orientations and Android tablets aren't portrait-locked, so when the interface rotates by 180 degrees the sum returns to 0. If that happens within the 800 ms pause, the pending step is cancelled. The skip link still gets the user past it, so this is a problem and not critical.",
+    "reason": "The turn step advances on a rotation measured relative to the drawn screen. iPads allow every orientation and larger Android devices are not locked to portrait, so if the display turns within the 800 ms pause, the value returns to false and cancels the advance. The skip button still gets the user past the step and phones are locked to portrait by default, so this is a problem and not critical. It was already raised on this same head commit.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
     "line": 69
    },
    {
     "ids": [
-     "B2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "start() does return silently on a remote connection and the intro only checks busy. But the setup page before it already blocks remote connections, so this needs the connection to switch during the short time the intro is open. Nothing breaks, and going back shows the explanation.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 178
-   },
-   {
-    "ids": [
-     "A2"
+     "A2",
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The screen is kept on only for pages with microphone = true, and PREPARE doesn't set it, so a short screen timeout can hit while the user takes the case off.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
-    "line": 66
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The intro says the volume is set in the next step, but the turn step now comes between the intro and the volume step.",
-    "file": "room-correction/src/commonMain/composeResources/values/strings.xml",
-    "line": 66
-   },
-   {
-    "ids": [
-     "A4",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "rememberUpsideDown is the only user of AccelerometerEffect, so the listener list serves a single consumer. It is small and works correctly, so simplifying it is optional.",
+    "reason": "The listener registry has one consumer, the effect used by rememberUpsideDown, so it is more machinery than needed. It works correctly, so simplifying it is optional.",
     "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/Motion.ios.kt",
     "line": 36
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "KeepScreenOn follows page.microphone, which is false for PREPARE, so the screen can time out while the user takes the case off. Unlocking the phone lets them continue.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+    "line": 66
    },
    {
     "ids": [
@@ -63,28 +43,51 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The label sits in the column that rotates with the picture, on top of the page's own half turn, so it reads upside down to the user. It only shows for the short pause before the next step.",
+    "reason": "The intro says the volume is set in the next step, but by default the turn step comes next and the volume step follows it. This is only a small wording error.",
+    "file": "room-correction/src/commonMain/composeResources/values/strings.xml",
+    "line": 66
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The intro button only checks busy, and start() returns silently on a remote connection. Setup already blocks remote connections, so this needs a switch to remote during the short time the intro is open. Going back to setup shows the explanation.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+    "line": 126
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The rotated column holds both the illustration and its label, so the label is upside down relative to the rest of the page after the turn. It is cosmetic and normally shows only briefly before the next step.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/PrepareStep.kt",
     "line": 53
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Use the device's physical orientation to decide when the turn step moves on, and the screen-relative orientation only to flip the content, so tablets that rotate their display don't get stuck.",
+    "raised_by": [
+     "pullreview-6487924320",
+     "review-5039419242"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The flow works well on phones locked to portrait, but there's one issue to fix on tablets.\n\n**Requested changes**\n\n1. [PROBLEM] The app can keep asking users to turn their tablet upside down even after they've done so (see the comment on `RoomCorrectionScreen.kt`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
-    "line": 69,
-    "body": "[PROBLEM] The app checks whether the device is upside down relative to what's on screen. If an iPad or Android tablet rotates its display by 180 degrees during the 800 ms pause, the app thinks the device is upright again and waits until the user taps Skip. Use the device's physical orientation to decide when to move on, and its orientation relative to the screen only to decide whether to flip the content.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! Both steps work well on phones locked to portrait. We have no new changes to request, but the tablet issue from the earlier review is still open.\n\n**Requested changes**\n\n1. On iPads and Android tablets that rotate their display, the app can keep asking users to turn the device upside down even after they've done so. In `RoomCorrectionScreen.kt:69`, use the device's physical orientation to decide when to move on and its orientation relative to the screen only to decide whether to flip the content.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -97,9 +100,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: the turn step can get stuck on tablets whose interface rotates upside down. The other confirmed points are minor."
+  "summary": "No new requested changes. The earlier point about the turn step getting stuck on tablets that rotate their display is still open, and no test on a real device is confirmed yet."
  },
- "request_id": "mobile-app-1630-push-3c4213ebcecc",
- "seconds": 51.306372780000004,
- "credits": 47.60494
+ "request_id": "mobile-app-1630-refresh-3c4213ebcecc-2612232234",
+ "seconds": 56.94713097,
+ "credits": 54.04812
 }
