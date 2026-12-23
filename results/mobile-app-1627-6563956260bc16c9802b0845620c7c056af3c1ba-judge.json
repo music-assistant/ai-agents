@@ -1,0 +1,94 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6563956260bc16c9802b0845620c7c056af3c1ba",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The GOOD branch comes before the playing and start branches, and levelHint keeps returning GOOD after the noise stops unless the reading is marked timed out. A good reading therefore leaves only Continue: no Stop noise while it plays, and no Start noise again after the app was in the background, although the notice there says to measure this step again. Continue still works, so it is not a dead end.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/LevelStep.kt",
+    "line": 56
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Speaker and tone names are translated fragments inserted into sentences in different grammatical roles, which is hard to translate in languages with cases. The English text is correct and translators can partly work around it.",
+    "file": "room-correction/src/commonMain/composeResources/values/strings.xml",
+    "line": 34
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "checkStatus does give both cards Running for the whole check. This is a temporary label only: the stage text below tells the quiet recording from the rest of the check, and the results show correctly once it ends.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/PhoneCheckStep.kt",
+    "line": 214
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The mark's x position is always counted from the left, while the progress bar follows the layout direction. The manifest supports RTL, but the app ships no RTL translation, so few users see it.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/LevelMeter.kt",
+    "line": 29
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The session in the test is not a refused check, but retryFromVolume does not read the check results, so the test still covers what it does. continueAnyway is a one-line command without logic of its own. A more realistic session would be nice to have.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt",
+    "line": 366
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The microphone check is well structured and has good test coverage. There's one change to make on the volume step.\n\n**Requested changes**\n\n1. [PROBLEM] Once the volume reading is good, users can no longer stop or restart the test noise (see the comment on `LevelStep.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/LevelStep.kt",
+    "line": 56,
+    "body": "[PROBLEM] As soon as the volume reading is good, Continue becomes the only button, so users can't stop the noise while it's playing. If they switch away from the app and come back, the good reading stays and they can't restart the noise even though the app asks them to repeat this step. Keep Continue as the main button and show a second button beside it that says Stop noise while the noise is playing and Start noise otherwise.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone and speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: adds the microphone check before a room measurement (quiet room, speaker heard), with reasons for a failed check, trying again from the test volume, and continuing anyway.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: after a good reading on the volume step, the noise can't be stopped or started again. The other points are minor, and no test on real hardware is confirmed yet."
+ },
+ "request_id": "mobile-app-1627-push-6563956260bc",
+ "seconds": 63.85452463400003,
+ "credits": 64.06238
+}
