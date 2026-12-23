@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9cf85627bfc42a1b172a9117c0187baa7bc3d3da",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 903,
+   "explanation": "Dividing and multiplying by `np.sqrt(2)` gives `np.float64`, and `round(..., 1)` keeps that type, so `ranges_hz` in the `level_dependent` issue holds NumPy scalars. The server's `json_dumps` doesn't enable NumPy support, so sending `LevelStepCheck.to_dict()` raises a TypeError for any speaker whose tone changes by over 2 dB with level, although `to_dict` promises JSON-safe data.",
+   "fix": "Wrap both values in `float(...)` or use `math.sqrt(2)`, and pass the result through `json_dumps` in `test_level_step_reports_a_bass_that_grows_at_quiet_levels`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 767,
+   "explanation": "Several private helpers have long docstrings with parameter lists, such as `_ratio_parts` and `_ducking` here and `_swept_during` and `_direct_lags` in `analysis.py`. The team keeps docstrings of private functions to one line.",
+   "fix": "Shorten them to one line and move reasoning that is still needed into short inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The engine is a new package that only its own tests import, so no existing server code path changes.",
+   "file": "music_assistant/helpers/room_correction/__init__.py",
+   "line": 1
+  },
+  {
+   "fact": "The only change to existing files is the direct scipy pin, which the PR description says is already installed through librosa.",
+   "file": "pyproject.toml",
+   "line": 50
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a level-dependent speaker makes the level step result fail to serialize with the server's JSON writer. There is also one minor docstring point.",
+ "request_id": "server-8357-push-9cf85627bfc4",
+ "seconds": 193.816920993,
+ "credits": 119.64684
+}
