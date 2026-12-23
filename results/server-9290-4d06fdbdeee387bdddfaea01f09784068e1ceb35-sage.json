@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4d06fdbdeee387bdddfaea01f09784068e1ceb35",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3533,
+   "explanation": "This stop runs as soon as the new leader reports `is_coordinator`, but `_stop_moved_copy` returns early unless `_plays_queue` finds the queue in that group's playback metadata, which is still empty until its subscription has been read (`_leads_moved_group` checks `group.is_subscribed` for this reason). If the user stops or clears the queue during the hand-over, the stop can be skipped silently and the speakers play on with no queue driving them; wait for `_leads_moved_group(new_coordinator)` first, or skip the metadata check here since `plays_the_copy` already confirms the copy, and add a test where the role arrives before the group status.",
+   "principle": "Review for correctness and bugs: a change must not leave broken functionality, such as playback that continues after its queue was stopped.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9290-issue-8004446276",
+ "seconds": 88.36544329900002,
+ "credits": 100.6246
+}
