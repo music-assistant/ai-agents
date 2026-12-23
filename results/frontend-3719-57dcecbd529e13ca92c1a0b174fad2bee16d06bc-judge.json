@@ -1,0 +1,90 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "57dcecbd529e13ca92c1a0b174fad2bee16d06bc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "True: stopMeasuring only asks when a spot is ok or analyzing, or another device runs the session, so stopping after a rejected first recording shows no retention notice. The user switched storage on themselves in the setup, which says the recordings are stored on the server. Nothing they measured is lost, and stopping without asking at that point is existing behaviour.",
+    "file": "src/composables/room-correction/useLeaveMeasuring.ts",
+    "line": 66
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "On success the loading toast is only dismissed. The repository's instructions ask for toast.success on every user-triggered API call, as rename and remove in this composable already do.",
+    "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
+    "line": 136
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The only composable test for downloadRecordings uses promises that never settle, so the saved file name, the error toast and the retry after a failure are untested. The safe-name test covers downloadProfileFile only, and the server client test covers just the request.",
+    "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
+    "line": 124
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The profile mock has no session_id and both blocked calls use the same profile, so the test would also pass if downloads were deduplicated by profile instead of by measurement.",
+    "file": "tests/composables/useRoomCorrectionProfiles.test.ts",
+    "line": 253
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks sound overall, with two small changes needed around the download.\n\n**Requested changes**\n\n1. [PROBLEM] Users get no confirmation when their recordings finish downloading (see the comment on `useRoomCorrectionProfiles.ts`).\n2. [PROBLEM] The tests don't cover what happens when a download succeeds or fails (see the comment on `useRoomCorrectionProfiles.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
+    "line": 136,
+    "body": "[PROBLEM] When the recordings finish downloading, the progress message disappears without telling the user the download succeeded. Replace it with a translated success message using `toast.success(...)` and the same `progress` ID, just as the error message does on failure.",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
+    "line": 124,
+    "body": "[PROBLEM] The current test leaves the download in progress, so it never checks what happens when it finishes. Add a test that checks the ZIP has a safe filename and the user sees a success message. Add another that checks a failed download shows an error and the user can retry successfully.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems, both in the new recordings download: no success message, and no tests for a finished or failed download. No backlog item is linked."
+ },
+ "request_id": "frontend-3719-issue-7998908140",
+ "seconds": 52.958647482,
+ "credits": 49.87342
+}
