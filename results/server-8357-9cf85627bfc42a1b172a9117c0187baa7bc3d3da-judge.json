@@ -1,0 +1,188 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9cf85627bfc42a1b172a9117c0187baa7bc3d3da",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "Dividing and multiplying by np.sqrt(2) gives np.float64 and round(x, 1) keeps that type. json_dumps calls orjson without its numpy option and _json_default raises TypeError for it, so a level_dependent result cannot be sent although to_dict promises JSON-safe data. The existing test only compares the values and never serializes them.",
+    "file": "music_assistant/helpers/room_correction/checks.py",
+    "line": 903
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "With three marker hits, sched[1] equals sched[-2], so the grid is empty and _best_hinge fails its assertion once the clock residual exceeds 50 us. This happens with one heard speaker and two repeats, a setting ScheduleSpec accepts. The default of three repeats gives at least four hits, so it is a problem rather than critical.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 1040
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It is a dedicated, documented exception of a pure parsing helper that has no caller yet, and its messages are fragments for a caller to wrap. The caller can turn it into a Music Assistant error, so nothing is misreported today.",
+    "file": "music_assistant/helpers/room_correction/calibration.py",
+    "line": 15
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The public docstring explains how steps are judged internally and documents none of its three parameters.",
+    "file": "music_assistant/helpers/room_correction/checks.py",
+    "line": 172
+   },
+   {
+    "ids": [
+     "B2",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several private helpers, such as _ratio_parts, _ducking, _direct_lags and _repair_drops, have multi-paragraph docstrings or parameter lists where the team keeps these to one line.",
+    "file": "music_assistant/helpers/room_correction/checks.py",
+    "line": 767
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The crash needs the direct sound to be located within the first 48 samples of the impulse response, in practice an all-zero one. That takes a dropout covering the first sweep while every marker survives, and drift resampling and pilot removal would normally still leave non-zero samples there. This is not a plausible case in normal use.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 978
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A sweep that clips does so over many cycles with flat tops, and a resample of a few ppm does not bring all of those below the 0.99 threshold. An isolated full-scale sample does not spoil the measurement, and test_clipped_sweeps_are_measured_again covers the real case.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 364
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The check covers the same trimmed segment that the levels are computed from, so clipping outside it does not affect the result. The gain control checks judge how the steps follow the played levels, and the measurement sweeps have their own clipping check.",
+    "file": "music_assistant/helpers/room_correction/checks.py",
+    "line": 217
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Nothing in the code or tests sets f2; every schedule uses the 20 kHz default, for which the fade length is positive. A sweep ending at or below 19 kHz is hypothetical.",
+    "file": "music_assistant/helpers/room_correction/stimulus.py",
+    "line": 73
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A bass mode that rings close to a low pilot frequency gets no modal cut; keep the pilot choice off narrow peaks or model the ringing.",
+    "raised_by": [
+     "issue-7801573235"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Cache _fdw_kernels instead of rebuilding it on every fdw_spectrum call.",
+    "raised_by": [
+     "issue-7801578625"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A recording that ends during the final quieter sweep is analyzed instead of asking for a repeat.",
+    "raised_by": [
+     "review-5000893322"
+    ],
+    "settled_by": [
+     "review-5008757139"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The signal-to-noise ratio looks too high at frequencies where only one clean repeat remains.",
+    "raised_by": [
+     "review-5000893335"
+    ],
+    "settled_by": [
+     "review-5008757807"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "At 44.1 kHz the pilot phase samples fall out of step with their timestamps and noise estimates.",
+    "raised_by": [
+     "review-5000893340"
+    ],
+    "settled_by": [
+     "review-5008758365"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! The analysis handles bad recordings well overall, but two cases can still leave the user without a result.\n\n**Requested changes**\n\n1. [CRITICAL] The server can't send the result when the level check finds that the response changes with playback volume (see the comment on `checks.py`).\n2. [PROBLEM] The analysis can crash when the recording contains only three timing markers (see the comment on `analysis.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/helpers/room_correction/checks.py",
+    "line": 903,
+    "body": "[CRITICAL] When the level check reports `level_dependent`, both ends of the frequency range are NumPy numbers that the server can't send as JSON. Convert both to plain Python floats before rounding, and add a test that passes this result through the server's `json_dumps`.",
+    "suggestion": "        octave = [round(float(worst[2] / np.sqrt(2)), 1), round(float(worst[2] * np.sqrt(2)), 1)]"
+   },
+   {
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 1040,
+    "body": "[PROBLEM] With one audible speaker and two repeats, the recording has just three timing markers. If the timing is off by more than 50 \u00b5s, the analysis tries to find where the clock changed speed, but there's no interval to search and it crashes. Keep the estimate of a constant clock speed when there are too few markers to check for a change.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical and one problem: a level-dependent check result cannot be serialized to JSON, and a schedule with only three marker hits can crash the clock fit. The PR links no backlog item."
+ },
+ "request_id": "server-8357-push-9cf85627bfc4",
+ "seconds": 137.61338155700003,
+ "credits": 105.85726
+}
