@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0e91b8789966ad83ce1aca7cf1d5b5cde38f280a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3507,
+   "explanation": "After waiting up to 5 seconds for the new leader's role, the queue moves without checking that either speaker still holds the handed-over session. If the user starts something new on the old leader during that wait, its queue already holds the new music, so this moves that queue to the other player and leaves the old leader playing with an emptied queue; `_hand_over_moved_group` guards against this by comparing load generations.",
+   "fix": "Record both speakers' `cloud_queue_item_generation` right after the hand-over. Before the move, check that both are unchanged and both queue ids still belong to the same players, and skip the move otherwise. Add a test that starts a new play during the wait."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3441,
+   "explanation": "The new private methods `_own_queue_plays_on` and `_move_own_queue` have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A sync group's queue keeps its existing path: `_sync_group_plays_on` is evaluated first and selects `_follow_moved_group`, so only a speaker's own queue reaches the new `_move_own_queue`.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 2181
+  },
+  {
+   "fact": "Paused groups, items not served in parts and new leaders in flow mode fail the new check, so they still use `_hand_over_moved_group` and its reload.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3459
+  },
+  {
+   "fact": "`move_playing_queue` keeps the moved queue's session and play state, because `_swap_queues` without a position ends only the target queue's play.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4161
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the queue move does not recheck that the handed-over session is still current after its wait, so a new play in that window can end up on the wrong player. One minor docstring point.",
+ "request_id": "server-9290-issue-7998442768",
+ "seconds": 96.91763519099999,
+ "credits": 97.64142
+}
