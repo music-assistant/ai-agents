@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "82c6636a8693ecfbf352434e052a29483243a6be",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 84,
+   "explanation": "Nothing passes the new `calibration` constructor parameter: both places that create a session leave it out, and a calibration is only ever set through `set_calibration`.",
+   "fix": "Drop the parameter and its docstring entry, and set `self.calibration: StoredCalibration | None = None` in `__init__`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production caller of `compute_result` passes the session's calibration curve, which is None when no file was picked, so an uncalibrated measurement still takes the `native` path.",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 523
+  },
+  {
+   "fact": "`_RoomState.load` now uses the stored `mic` instead of always `native`. `dump` writes the state's own `mic`, which was always `native` before calibration existed, so profiles saved earlier load as they did.",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 772
+  },
+  {
+   "fact": "`_write_json` was renamed to `write_json` with the same body. Every call in `profiles.py` and the test that patches it use the new name, and no reference to the old name in this module is left.",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 268
+  },
+  {
+   "fact": "`_read_room` became the generic `_read_stored` with the same error handling, and its only earlier caller, `edit_profile`, now passes `StoredRoom`.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 313
+  }
+ ],
+ "unread": [],
+ "summary": "Storing calibration files, picking one for a session, the update event and applying the curve to the result all look sound. One minor point: a constructor parameter that nothing uses.",
+ "request_id": "server-8363-push-82c6636a8693",
+ "seconds": 102.098299607,
+ "credits": 131.5839
+}
