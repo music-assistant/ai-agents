@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "47148e1ad7ac6cb39e768eaa3be471dc671819e5",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 257,
+   "explanation": "While the saved profiles are loading, or if the requested profile is absent from the response, `hasChanges` is false. Leaving a resumed adjustment during that window silently discards its unsaved changes without confirmation."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/room-correction/useOpenedSession.ts",
+   "line": 85,
+   "explanation": "Any failed resume triggers a fresh edit, not just an `unknown_session` response. A transient failure fetching a still-valid adjustment can therefore replace that session and lose its unsaved changes instead of preserving them for retry."
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/room-correction/RoomCorrectionProfiles.vue",
+   "line": 254,
+   "explanation": "`useRunningSession` returns null both before its initial request completes and when that request fails. Adjusting another profile in either case bypasses confirmation, allowing the server to replace an existing adjustment and discard its changes without warning."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 355,
+   "explanation": "`differs` checks only keys present in the saved object. Since `RoomCorrectionOptions` is a partial record, changing an advanced option absent from the saved options can go undetected, allowing the adjustment to be discarded without confirmation."
+  }
+ ],
+ "request_id": "frontend-3717-issue-8004899774",
+ "seconds": 26.849745238999958,
+ "credits": 58.22988
+}
