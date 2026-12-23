@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8e9a8d1a49c93df80e36cacbf44e3b364f138d69",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 314,
+   "explanation": "This says the centering delay is not part of the exports, but the downloadable `correction.wav` does contain it: `_correction` in `result.py` (line 872) adds the delay to the taps before they are saved. Someone who loads that WAV elsewhere and also sets the delay by hand would apply it twice.",
+   "fix": "Say that only the Equalizer APO export leaves the delay out, and that `correction.wav` includes it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 549,
+   "explanation": "The pair cancel all-passes are designed up front so they are ready when asked for, but `forget` keeps only those of the current and default options. Any earlier design change, such as a bass step, drops them, so using a timing version with pair cancel afterwards has to design its all-pass again.",
+   "fix": "Also keep `DesignOptions(pair_cancel=True)` in `forget`, or say in the README that they are only ready until the first design change."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Peak, shelf and notch bands still use the same formulas and the same biquad string, and high-pass and low-pass bands keep their own path, so existing callers of `filter_to_ffmpeg_params` get the same filters.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 271
+  },
+  {
+   "fact": "Without a preview set, `_room_correction_plays` still depends on the stored profile alone, so players without a room correction session stream as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5978
+  },
+  {
+   "fact": "`is_dsp_live` only gains an early return for players with a hold. Without one, the time since the last DSP save decides as before, also for the Sendspin callers.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1187
+  },
+  {
+   "fact": "An output is marked as altering the audio whenever the room correction or preview adds a filter or a gain, so playback details no longer call a preview bit perfect.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1724
+  }
+ ],
+ "unread": [],
+ "summary": "One problem and one minor point: the README is wrong about the centering delay in the exported WAV, and the prepared pair cancel all-passes are dropped after the first design change.",
+ "request_id": "server-8361-issue-7998408728",
+ "seconds": 308.076552816,
+ "credits": 252.16886
+}
