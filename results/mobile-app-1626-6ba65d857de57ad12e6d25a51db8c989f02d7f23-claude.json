@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6ba65d857de57ad12e6d25a51db8c989f02d7f23",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+   "line": 57,
+   "explanation": "Both view models share one toast text, and closeSetup() doesn't clear the measurement error. After a failed start, going back to the profiles and failing to select, rename or delete one shows no toast, because the old start error still hides the new one.",
+   "fix": "Show each view model's error from its own LaunchedEffect, or clear the measurement error in closeSetup()."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+   "line": 126,
+   "explanation": "The stop dialog depends only on confirmStop. If the measurement fails or is stopped on another device while the dialog is open, it still asks \"Stop measuring?\" over the ended page, and choosing Stop closes the screen that explains why it ended.",
+   "fix": "Show the dialog only while session?.measuring is true, and reset confirmStop when the measurement ends."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The existing StepLayout caller passes only a trailing content lambda, so the new optional actions parameter stays null and no action bar is added to the profiles page.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ProfilesStep.kt",
+   "line": 67
+  },
+  {
+   "fact": "The existing StepCard callers pass only a trailing content lambda, so the new optional title parameter stays null and their cards look the same.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ProfilesStep.kt",
+   "line": 116
+  },
+  {
+   "fact": "dismissLabel defaults to the Cancel text that was hardcoded before, so the existing delete dialog keeps its button.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ConfirmationDialog.kt",
+   "line": 16
+  },
+  {
+   "fact": "The signature of RoomCorrectionScreen is unchanged, and its only caller still removes the page's own back stack entry on close.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 240
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: a leftover start error can hide later profile errors, and the stop dialog can stay open after the measurement has ended. Existing callers of the changed shared composables keep their behavior.",
+ "request_id": "mobile-app-1626-push-6ba65d857de5",
+ "seconds": 133.10444256699998,
+ "credits": 89.94724
+}
