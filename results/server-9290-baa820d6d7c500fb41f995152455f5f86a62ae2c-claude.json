@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "baa820d6d7c500fb41f995152455f5f86a62ae2c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3532,
+   "explanation": "If a stop on the old leader is still running when the new leader confirms its role, `play_action_refcount` blocks the move, but the queue still has its old session because `_handle_stop` only ends it after the speaker answers. `same_session` is therefore true, the copy is not stopped, and the group plays on with no queue controlling it once the stop finishes.",
+   "fix": "When a play action runs on the moved queue, wait within the deadline for it to end, then read the session and items again before deciding whether to stop the copy. Add a test where the stop is still running when the role is confirmed and the session ends afterwards."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new hand-over only applies to the own queue of the speaker's player, while it plays an item served in parts and the new leader is not in flow mode; every other move keeps the existing transfer or stop.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3453
+  },
+  {
+   "fact": "The queue move runs inside `changing_hands` for both queues, as `move_playing_queue` requires, so neither queue follows a player report during the swap.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3503
+  },
+  {
+   "fact": "`_stop_moved_copy` checks again that the group plays the given queue before it stops it, so the existing caller in `_hand_over_moved_group` keeps its behavior.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3567
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a stop that is still running when the new leader confirms its role leaves the group playing without a queue. The earlier case, where playback details arrive after the role is confirmed, is now handled and tested.",
+ "request_id": "server-9290-issue-8005252664",
+ "seconds": 129.686533769,
+ "credits": 141.9629
+}
