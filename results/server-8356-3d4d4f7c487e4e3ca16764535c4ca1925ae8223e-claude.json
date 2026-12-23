@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3d4d4f7c487e4e3ca16764535c4ca1925ae8223e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 244,
+   "explanation": "`store_dsp_ir` is split out of `upload_dsp_ir` as a public method, but `upload_dsp_ir` is its only caller and nothing in room correction uses it. It is a refactor this PR doesn't need.",
+   "fix": "Move the split to the PR that first calls `store_dsp_ir`, or leave the code in `upload_dsp_ir`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`player_dsp_active` still returns true whenever the stored DSP config is enabled and only adds a playing room correction, so the group change and session handover checks keep their old result for players without a profile.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1196
+  },
+  {
+   "fact": "`_room_correction_plays` returns False when the player has no playing profile, so output plans and PCM bit depth stay as they were for every player without one.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5923
+  },
+  {
+   "fact": "Sendspin reads the DSP config directly, but any `ComplexFilter` in the output plan makes it use a filter process, so a room correction also plays there with the DSP off.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2433
+  },
+  {
+   "fact": "The correction and its limiter are added before `dsp_param_count` is taken, so the live DSP stage hands them over together with the user's filters.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1589
+  },
+  {
+   "fact": "`update_player_dsp_preset` keeps its signature and still changes only outputs whose preset differs, so its two callers in the DSP config code are unaffected.",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 391
+  },
+  {
+   "fact": "A player that owns a room correction profile no longer counts as unused, so it is not merged away automatically; players without a profile are judged as before.",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 645
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found, only one minor point about a refactor this PR doesn't need. The points from the earlier reviews are fixed in the current code.",
+ "request_id": "server-8356-push-3d4d4f7c487e",
+ "seconds": 176.82215444400003,
+ "credits": 163.1889
+}
