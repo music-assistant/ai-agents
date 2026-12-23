@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "47148e1ad7ac6cb39e768eaa3be471dc671819e5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 254,
+   "explanation": "`hasChanges` is false until the saved profiles have loaded, because `saved` is still undefined and `failed` is false. If someone reloads an adjust session with unsaved changes and goes back before the list arrives, for example on a slow remote connection, the changes are discarded without a question.",
+   "fix": "Also count an adjust session as changed while `saved` is missing, for example `!!editedProfiles && (!saved.value || ...)`, and add a test that goes back while the profile list is still pending."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`quietWhenGone` defaults to false, so existing `run`, `resume` and `join` callers still report a missing session as an error. Only opening a session with a profile to fall back to turns that off.",
+   "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+   "line": 49
+  },
+  {
+   "fact": "Leaving a result now discards it only when `profile_id` is set. An unsaved measurement still only has its preview ended and stays available on the server.",
+   "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+   "line": 225
+  },
+  {
+   "fact": "The new session argument of `errorMessage` is optional and the adjust texts are used only when it has a `profile_id`, so callers that pass only a code, such as RcAdvancedSettings.vue, get the same text as before.",
+   "file": "src/helpers/room_correction.ts",
+   "line": 44
+  },
+  {
+   "fact": "The new `discarded` callback of `confirmDiscard` is optional and runs only after the discard succeeded. Both callers, RcUnsavedResult.vue and RoomCorrectionProfiles.vue, pass a session that includes `profile_id`.",
+   "file": "src/composables/room-correction/useRunningSession.ts",
+   "line": 72
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: changes to a saved correction can be dropped without a question while the saved profiles are still loading. The new tests cover confirmed, failed and detached leaving with unsaved changes.",
+ "request_id": "frontend-3717-issue-8004899774",
+ "seconds": 133.25617058699999,
+ "credits": 110.9419
+}
