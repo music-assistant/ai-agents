@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ff98b3effd57bbd933d15acce1b416a540627265",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "ui-utils/build.gradle.kts",
+   "line": 34,
+   "explanation": "Kermit is added to `androidMain`, but nothing in `ui-utils` imports or uses it. The moved Android files only need `activity-compose`, so this is an unused dependency.",
+   "fix": "Remove `implementation(libs.kermit)` and add it when code in this module logs something."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The app keeps a `ConfirmationDialog` wrapper with the old signature that passes the Cancel label, so its existing callers behave as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/ConfirmationDialog.kt",
+   "line": 14
+  },
+  {
+   "fact": "The only exhaustive `when` over `OverflowMenuEntry` handles the new `OverflowMenuContent`, and existing options and dividers are drawn as before.",
+   "file": "ui-utils/src/commonMain/kotlin/io/music_assistant/client/ui/utils/OverflowMenu.kt",
+   "line": 53
+  },
+  {
+   "fact": "`composeApp` already depends on `:ui-utils`, and every use of the moved helpers found in the repo imports the new package.",
+   "file": "composeApp/build.gradle.kts",
+   "line": 111
+  },
+  {
+   "fact": "The Android UI tests that import the moved menu code already have `:ui-utils` on their test classpath.",
+   "file": "androidApp/build.gradle.kts",
+   "line": 130
+  },
+  {
+   "fact": "The only caller of the experimental pill passes the same string resource that the private version used, so the connect screen looks the same.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/ConnectScreen.kt",
+   "line": 367
+  }
+ ],
+ "unread": [],
+ "summary": "The move keeps existing behavior, and all callers found use the new package. One minor point: an unused Kermit dependency in `ui-utils`.",
+ "request_id": "mobile-app-1621-push-ff98b3effd57",
+ "seconds": 53.29742835500001,
+ "credits": 57.11248
+}
