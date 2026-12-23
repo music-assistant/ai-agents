@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f1835595a4fee72e72bbda4f0fe8156d416d17bc",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The member whose input was offered is remembered before other members are powered on. Forming the group uses that member before it selects a leader, so a member that comes back on can't take over the selection.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1111
+  },
+  {
+   "fact": "The default prepare_select_source hook only yields and only the sync group overrides it, so selecting a source on any other player keeps its power-on and locking order.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1430
+  },
+  {
+   "fact": "An idle sync group now lists inputs, so the controller no longer stops the group before handing it one of them. This is safe because forming the group cancels pending idle and re-form timers and stops a leader that is playing before adding members.",
+   "file": "music_assistant/controllers/players/audio_sources.py",
+   "line": 748
+  },
+  {
+   "fact": "The live sources listing reads the player's source list and filters inputs by the owner's access, so the inputs an idle group now lists stay hidden from users without access to that speaker.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1672
+  },
+  {
+   "fact": "All callers of _select_sync_leader still get a player or None. The split only moves the selection into a helper that also returns the reason.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1439
+  },
+  {
+   "fact": "The extra update after a player starts up only schedules a debounced state refresh of its groups. It sends no playback or grouping command.",
+   "file": "music_assistant/controllers/players/power.py",
+   "line": 715
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Selecting an input on an idle sync group now stays with the speaker that offered it, also when another member is powered on first, and scenario tests cover this.",
+ "request_id": "server-9294-issue-8000889108",
+ "seconds": 118.53755931,
+ "credits": 106.73008
+}
