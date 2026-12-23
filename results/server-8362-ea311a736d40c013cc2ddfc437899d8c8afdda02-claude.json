@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ea311a736d40c013cc2ddfc437899d8c8afdda02",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 328,
+   "explanation": "After a change the taps are in `correction_<N>.wav`, but every skip reason in `_read_profile` still names `correction.wav`. If the current taps are missing or damaged, the startup warning points to the wrong file.",
+   "fix": "Use `taps_path.name` in these messages instead of `CORRECTION_FILENAME`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 967,
+   "explanation": "The special branch for edit sessions removes `session.session_dir` with the same `rmtree` call that `session.delete_folder()` already makes, so it adds a second path without a different result. `_save_edit` repeats the call too.",
+   "fix": "Drop the branch and call `session.delete_folder()` in both places."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The lock that opens sessions is now per player. This is safe because the check for existing sessions under it only looks at sessions of that same player.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 271
+  },
+  {
+   "fact": "`unsaved` is now false for edit sessions. Its only callers are the idle close, which then ends the edit as documented, and `_replace_results`, which then replaces it.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1123
+  },
+  {
+   "fact": "Profiles stored before this change have no `revision`. It defaults to 0, which resolves to the existing `correction.wav`, so they need no migration.",
+   "file": "music_assistant/controllers/room_correction/models.py",
+   "line": 34
+  },
+  {
+   "fact": "Streams get the taps path from `correction_stage` when they build their filters, so a changed profile gives them a new path. The previous file is kept for a stream that is about to open it.",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 366
+  },
+  {
+   "fact": "The stored room leaves out `decay_irs`, which only the mode search and the ringing list read. The modes are stored and passed to every redesign, so a reopened room doesn't need them.",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 836
+  }
+ ],
+ "unread": [],
+ "summary": "Editing a saved profile looks sound, and its main paths and failure cases are tested. Two optional points remain: startup warnings that name the wrong taps file, and duplicated folder cleanup.",
+ "request_id": "server-8362-push-ea311a736d40",
+ "seconds": 173.36617259099998,
+ "credits": 134.9538
+}
