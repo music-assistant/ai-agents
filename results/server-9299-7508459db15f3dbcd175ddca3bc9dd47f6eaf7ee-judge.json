@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Not a realistic failure in normal use. The form suggests a valid free port, and one above 65535 makes opening the UDP socket fail, which the setup flow catches and shows on the form again. Port 0 or a low port needs a deliberate odd entry. The other port fields in the server have no range either.",
+    "reason": "A port above 65535 makes opening the UDP socket fail while the provider loads. That failure reaches the setup flow as a SetupFlowError, so the form comes back with an error and the new instance is removed. Port 0 or a privileged port would have to be typed on purpose over a valid prefilled port, which isn't a plausible problem in normal use. Other port fields, such as those of opensubsonic and raumfeld, declare no range either.",
     "file": "music_assistant/providers/wled_audio_sync/setup_flow.py",
-    "line": 45
+    "line": 44
    }
   ],
   "spec": [],
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! Looks good. The port setting is consistent with the others, and users still get an error on the setup form if the port can't be used. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! Looks good. The port setting now matches the others, and the setup form still shows an error if the port number is too high or another WLED instance is already using it. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -37,9 +37,9 @@
     "draft": null
    }
   },
-  "summary": "A one-line fix that turns the WLED sync port slider into a number field. No changes are needed."
+  "summary": "The one-line fix replaces the port slider with a number field. No changes are needed; the one finding about port bounds was rejected because ports that are too high already return a form error."
  },
- "request_id": "server-9299-issue-8001385258",
- "seconds": 42.03534456599999,
- "credits": 38.93616
+ "request_id": "server-9299-issue-8002093366",
+ "seconds": 46.579942255000006,
+ "credits": 40.82104
 }
