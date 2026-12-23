@@ -6,51 +6,51 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "After a clean but empty scan, the lyrics registrations are dropped before the empty-scan check. Lyrics files that still exist are simply read again when the share returns. Stale lyrics only remain if a .lrc file is also deleted during the outage, a rare coincidence, and they last until the track changes or is refreshed.",
+    "reason": "An empty but clean scan does drop the lyrics registrations before the empty-scan check. When the share returns, every .lrc file still there counts as new and is read again, so nothing is lost. Lyrics only go stale if the .lrc file is also removed between that scan and the share's return, which is rare.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 2366
+    "line": 2368
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This needs a mixed-case extension such as .Lrc, a case-sensitive source and an incomplete scan at the moment the file is first found. Tools write .lrc or .LRC, both of which are probed, and a complete scan matches any casing. It is not plausible in normal use.",
+    "reason": "This needs a mixed-case extension such as .Lrc together with an incomplete scan. Lyrics tools write .lrc, and .LRC is handled too. A complete scan finds any casing through its index, so this isn't a plausible failure in normal use.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 2378
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The change is tracked per stem, so a successful sibling does record it for both files. It only matters when two formats of one song share a folder and name, and one of them fails in that same sync while its audio is unchanged. A new or changed audio file that fails is retried through its own checksum.",
+    "reason": "The change is recorded per stem, so a stored sibling can use it up. It only matters when two formats of the same song share a folder and name, and one unchanged file fails to resolve, parse or store in that same sync. A new or changed audio file that fails is retried through its own checksum.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 3104
    },
    {
     "ids": [
-     "B4"
+     "A4"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This is a plain attribute read into a set, which takes milliseconds even for a very large library, and the existing metadata file check builds the same set. The passes over the library that do real work per item now yield or run in a thread, and the earlier event-loop point was already settled as fixed on this head.",
+    "reason": "The set comprehension only copies one attribute per queued item, which is far too light to hold the event loop for a noticeable time. The metadata file check already builds the same set the same way. The heavier passes over the lyrics files and the library use a thread or yield on each item, and the event-loop point was settled as fixed on this same commit.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 2344
    },
    {
     "ids": [
-     "B5"
+     "A5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helpers have multi-line docstrings with parameter lists, where the review guideline asks for one line. This is style only.",
+    "reason": "The private test helpers have multi-line docstrings with parameter lists, while the review guideline asks for one line on private methods.",
     "file": "tests/providers/filesystem_local/test_lyrics_files.py",
     "line": 34
    },
@@ -60,7 +60,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised and decided on this PR. The earlier request was to reuse the scanned items or at least handle errors per track, and the second option was implemented and accepted as fixed. The extra requests are limited to tracks with a changed lyrics file, so the large batch happens once after the update.",
+    "reason": "This was already raised on this PR, with two accepted fixes: reuse the scanned items, or handle the errors and skip only the affected track. The code now does the second, and later reviews, including one of this same commit, accepted it as fixed. The extra requests go to the user's own storage and are mostly limited to the first sync after the update.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 2356
    }
@@ -76,7 +76,7 @@
     "status": "open"
    },
    {
-    "point": "Only update or delete the lyrics registration after the track is stored in the library.",
+    "point": "Only update or delete the lyrics registration after the track was stored in the library.",
     "raised_by": [
      "review-4887295474"
     ],
@@ -86,7 +86,7 @@
     "status": "addressed"
    },
    {
-    "point": "Outside a sync, do not list the whole folder for every track that is read.",
+    "point": "Don't list the whole folder for every track parsed outside a sync.",
     "raised_by": [
      "review-4887295484"
     ],
@@ -96,7 +96,7 @@
     "status": "addressed"
    },
    {
-    "point": "The loop over the unchanged library files must yield to the event loop.",
+    "point": "Let the loop over the library's files yield to the event loop.",
     "raised_by": [
      "review-4887295489"
     ],
@@ -106,7 +106,7 @@
     "status": "addressed"
    },
    {
-    "point": "Do not mark a lyrics file as processed when reading it failed.",
+    "point": "Don't mark a lyrics file as processed when reading it failed.",
     "raised_by": [
      "review-5025175450"
     ],
@@ -116,7 +116,7 @@
     "status": "addressed"
    },
    {
-    "point": "Reuse the track details from the scan, or handle request errors so only the affected track is skipped.",
+    "point": "Reuse the scanned track details, or handle request errors so one failing track doesn't stop the whole sync.",
     "raised_by": [
      "review-5025175462"
     ],
@@ -126,7 +126,7 @@
     "status": "addressed"
    },
    {
-    "point": "Retry an unchanged lyrics file that could not be read when its track changed.",
+    "point": "Clear the stored record when an unchanged lyrics file can't be read, and add a test for it.",
     "raised_by": [
      "review-5025350977"
     ],
@@ -136,7 +136,7 @@
     "status": "addressed"
    },
    {
-    "point": "An incomplete scan must not make an existing lyrics file count as missing.",
+    "point": "Don't treat lyrics files missed by an incomplete scan as missing.",
     "raised_by": [
      "review-5025350995"
     ],
@@ -156,7 +156,7 @@
     "status": "addressed"
    },
    {
-    "point": "Building the lyrics list and checking for changes must let other work continue during a sync.",
+    "point": "Keep both passes over the lyrics files and the library from blocking the event loop.",
     "raised_by": [
      "review-5025351010"
     ],
@@ -172,7 +172,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and is well tested. All changes requested in earlier reviews are now fixed.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and is well tested. All earlier requested changes are fixed.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -186,9 +186,9 @@
     "draft": null
    }
   },
-  "summary": "No blocking issues: only three minor points remain, and all earlier requested changes are fixed. A maintainer's question about the target release is still open."
+  "summary": "No changes are needed: only three minor points remain, and all earlier requested changes are fixed. A maintainer's question about the target release is still open."
  },
- "request_id": "server-8903-issue-7990064687",
- "seconds": 60.84553525099997,
- "credits": 59.9119
+ "request_id": "server-8903-refresh-96f52534c4c5-2612231107",
+ "seconds": 75.62883716999998,
+ "credits": 63.15768
 }
