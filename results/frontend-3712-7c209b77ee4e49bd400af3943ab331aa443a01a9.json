@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7c209b77ee4e49bd400af3943ab331aa443a01a9",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/room-correction/useNativeCapture.ts",
+   "line": 38,
+   "explanation": "If the user cancels while microphone startup is pending, cancellation clears the session before the native start resolves. The late stop then reads an empty session ID and does nothing, potentially leaving the microphone recording; capture the original ID before awaiting startup and pass it to stop."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/room-correction/useNativeCapture.ts",
+   "line": 30,
+   "explanation": "A transient failure while refreshing the input list replaces previously available inputs with null. This removes both the microphone picker and its retry button, and also prevents stop() from sending the native stop command; preserve the established recording capability separately from refresh failures."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RcTestVolume.vue",
+   "line": 99,
+   "explanation": "A track tap sends its new volume without clearing a pending commit from a preceding drag or keyboard adjustment. If the tap occurs within 400 ms, the old commit can subsequently overwrite the user's newer volume, including while the test noise is playing."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/settings/AdjustPlayerSound.vue",
+   "line": 23,
+   "explanation": "The leave guard does not run when navigating to the same route with a different playerId. The keyed wizard is nevertheless unmounted, which cancels the measurement or discards an unsaved result without confirmation; guard player changes with onBeforeRouteUpdate as well."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcActions.vue",
+   "line": 2,
+   "explanation": "The comment restates the responsive flex direction and width utilities immediately below it without explaining a non-obvious constraint."
+  }
+ ],
+ "request_id": "frontend-3712-issue-7998897250",
+ "seconds": 26.429733490000004,
+ "credits": 77.89768
+}
