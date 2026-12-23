@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1928fd77bae109bdbd6bb36dc0f368fa411f3de0",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 350,
+   "explanation": "The stop timeout is silently ignored even if the player is still playing. The session can then record music as room silence or unmute a still-playing source at its original volume; fail the step if playback has not stopped before proceeding."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 404,
+   "explanation": "The phone check stays in its previous state while rendering the signal and stopping the player, so `measure` can return an idle snapshot advertising commands that are already unavailable. Enter `PHONE_CHECK` before the first await so clients cannot modify the previous step while the check is starting."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 428,
+   "explanation": "If a user returns to live level after passing the phone check and then measures without changing volume, a refused second phone check leaves `_phone_checked` true. The next measure consequently starts a spot using the old schedule instead of requiring a retry or explicit continuation."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 662,
+   "explanation": "Removing the session before awaiting player restoration lets another client start a new session on the same player while cancellation is still running. The old session can then restore volume or resume music over the new measurement; serialize teardown with session creation for that player."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/room_correction/test_measuring.py",
+   "line": 1891,
+   "explanation": "This test checks the order commands started, not the final volume. Its delayed mock actually writes 25 after cancellation restores `ORIGINAL_VOLUME`, so the test passes despite reproducing the regression its name promises to catch; assert the final player state after the delayed command finishes."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 637,
+   "explanation": "The private `_signal_sent` method has a multiline docstring with a parameter list, contrary to the review guidelines. Keep the docstring to one line and put the non-obvious request timing rationale beside the relevant logic."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 515,
+   "explanation": "The private `_analyze_spot` method has a multiline docstring documenting its parameters. Reduce it to a single sentence describing the operation, as required for private methods."
+  }
+ ],
+ "request_id": "server-8360-push-1928fd77bae1",
+ "seconds": 38.86614091999999,
+ "credits": 87.25064
+}
