@@ -1,0 +1,125 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e775e742db7088b5e5aaefdf46533ede60aca57e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "No test reaches the new branch: the wizard tests shallow-mount the result view, so hasChanges is never set, the view tests mock confirmLeave, and the RcResultStep tests only cover the header's back button.",
+    "file": "src/composables/room-correction/useLeaveMeasuring.ts",
+    "line": 73
+   },
+   {
+    "ids": [
+     "A1",
+     "B5",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The comparison does skip keys missing from the saved options, but nothing here shows the server leaving any out. The type is partial, yet the fixtures carry the options as explicit true/false values, so this is only a hardening step.",
+    "file": "src/components/room-correction/RcResultStep.vue",
+    "line": 306
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "errorMessage calls i18n.global.te(adjustKey, \"en\") directly, while hasText in the same file does exactly that.",
+    "file": "src/helpers/room_correction.ts",
+    "line": 44
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "hasChanges is false until the saved profiles arrive, but that lasts only for the profile list request after a resumed result appears. A failed load already asks, and a missing profile means it was deleted elsewhere.",
+    "file": "src/components/room-correction/RcResultStep.vue",
+    "line": 216
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The edit request follows the failed resume immediately. After a lost connection it fails too, because sendCommand throws while disconnected, so it does not replace the live session. A one-off failure of only the first request is not a realistic case.",
+    "file": "src/composables/room-correction/useOpenedSession.ts",
+    "line": 85
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The session lookup is sent on mount alongside the profile requests that must finish before the list and its Adjust menu appear. A failed lookup shows an error and is repeated on reconnect. Losing changes needs that one request to fail or lag on its own.",
+    "file": "src/components/room-correction/RoomCorrectionProfiles.vue",
+    "line": 234
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A late answer to a resume is released after unmount, which discards an adjust session without asking. It needs Cancel or back within the single session/get request, so it is a narrow window rather than a critical bug.",
+    "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+    "line": 132
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A session the server forgot gets the error unknown_session, which has no adjust text, so a stopped adjustment says \"This measurement is no longer available.\"",
+    "file": "src/translations/en.json",
+    "line": 4335
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The code is in good shape. There's one gap in the tests to cover before merging.\n\n**Requested changes**\n\n1. [PROBLEM] The tests don't check that users are asked before leaving a saved correction with unsaved adjustments (see the comment on `useLeaveMeasuring.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/composables/room-correction/useLeaveMeasuring.ts",
+    "line": 73,
+    "body": "[PROBLEM] The tests cover the back button in the header, but they wouldn't catch Escape or the browser's Back button discarding unsaved adjustments without asking. Add tests where the result view reports unsaved changes and check that confirming discards the changes and lets the user leave, while a failed discard keeps them on the page. Also check that users can leave without a prompt when the session is detached.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the new question before leaving with unsaved adjustments has no test. The other confirmed points are minor."
+ },
+ "request_id": "frontend-3717-issue-7998905125",
+ "seconds": 83.92771048400002,
+ "credits": 77.77742
+}
