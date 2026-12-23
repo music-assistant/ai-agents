@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "549ee87ff500d7684ddb7dcfd6cbf896c521bb2f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 84,
+   "explanation": "Nothing passes the new `calibration` constructor parameter: both places that create a session leave it out, and a calibration only arrives through `set_calibration`. It adds a second, unused way to set the same value.",
+   "fix": "Drop the parameter and its docstring entry, and start with `self.calibration: StoredCalibration | None = None`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Loading a stored room now uses its saved microphone path instead of always `native`. The base code only ever created results as `native` and saved that value, so existing profiles load as before.",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 848
+  },
+  {
+   "fact": "The only production caller of `compute_result` passes the session's curve, which is None without a calibration. The result then stays on the `native` path as before.",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 519
+  },
+  {
+   "fact": "`_write_json` became the public `write_json` with the same body. All its callers in `profiles.py` and the test that patches it use the new name.",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 264
+  },
+  {
+   "fact": "`_read_room` became the generic `_read_stored` with the same error handling. Its one earlier caller, `edit_profile`, passes `StoredRoom` and still handles None.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 313
+  }
+ ],
+ "unread": [],
+ "summary": "Calibration storage, the API, the update event and the way a calibration is applied and kept with a profile look correct. One optional cleanup: an unused constructor parameter.",
+ "request_id": "server-8363-push-549ee87ff500",
+ "seconds": 88.414904589,
+ "credits": 130.23682
+}
