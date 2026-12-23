@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "16a643c928605dc11178ce732120328b5b36797c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 611,
+   "explanation": "Deleting a profile leaves its open edit session running. If that edit is previewing, the preview overrides the stored setting, so the player keeps playing the deleted correction until the edit is discarded or closes after 30 minutes, and the edit can no longer be saved.",
+   "fix": "End any session whose `profile_id` is the deleted profile in `delete_profile`, and add a test that deletes a profile while its edit is previewing."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 393,
+   "explanation": "The new `## Changing a profile` heading directly follows the previous paragraph, and `## Limits` directly follows the new table, without the blank lines used around the other headings.",
+   "fix": "Add a blank line before both headings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The stream code gets a stored profile's taps only through `correction_stage`, which resolves the path with `correction_path`, so it follows the new `correction_<N>.wav` names.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 666
+  },
+  {
+   "fact": "The download route also resolves the taps with `correction_path`, so the public `correction.wav` URL serves the current taps after an edit.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1089
+  },
+  {
+   "fact": "`revision` defaults to 0, which maps to `correction.wav`, so profiles stored before this change still load without a migration.",
+   "file": "music_assistant/controllers/room_correction/models.py",
+   "line": 34
+  },
+  {
+   "fact": "`unsaved` stays true for measurement results because only `edit` sets `profile_id`, so the idle close still keeps those results.",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 172
+  },
+  {
+   "fact": "The session lock is now per player, and both places that open a session take the lock of the player they check, so one player still cannot get two sessions at once.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 316
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: deleting a profile leaves its open edit session and preview running. There is also one minor README formatting point.",
+ "request_id": "server-8362-issue-7987599192",
+ "seconds": 146.81444856699994,
+ "credits": 133.38328
+}
