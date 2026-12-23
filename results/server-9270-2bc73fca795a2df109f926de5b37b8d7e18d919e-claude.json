@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2bc73fca795a2df109f926de5b37b8d7e18d919e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 396,
+   "explanation": "The docstring of `config/troubleshoot` lists every step the flow can finish on, but not the new `helped` step. API clients that follow this list don't know the flow can end there with an empty result.",
+   "fix": "Add `helped` to the list: the guidance helped, with nothing saved and an empty result."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/strings.json",
+   "line": 187,
+   "explanation": "\"There is no setting left to change for this\" can be wrong for an AirPlay 2 player. It has no compressed level, so picking the dropouts card leads here, while the \"Silent or drops out while Music Assistant shows it playing\" card can still offer a deeper buffer.",
+   "fix": "Drop that first sentence, or say only that the playback quality can't be lowered further."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The finish handler saves values only on the player, stream server and provider saved steps, so finishing on `helped` with no values changes nothing.",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 767
+  },
+  {
+   "fact": "The guidance runs only in the final else branch, after the address, quality and protocol-declared changes, so players with a setting left to change for the picked problem still get that offer first.",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 222
+  }
+ ],
+ "unread": [],
+ "summary": "The new guidance steps work as described and save nothing. Two minor points: the API docstring misses the new finish step, and one sentence of the Wi-Fi checklist can mislead AirPlay 2 users.",
+ "request_id": "server-9270-issue-7989805826",
+ "seconds": 47.980201795,
+ "credits": 65.97448
+}
