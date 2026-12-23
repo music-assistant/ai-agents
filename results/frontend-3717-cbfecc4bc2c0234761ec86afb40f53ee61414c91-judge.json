@@ -6,97 +6,148 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "No wizard test mounts the panel for an unsaved measurement that blocks Adjust, and the only confirmDiscard test passes no callback. The code itself is right: Continue resumes that session, and Discard opens the profile only after the discard succeeded. Finding the unsaved result is tested in useProfileEdit.test.ts, so this is a small gap.",
-    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
-    "line": 43
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A dropped connection rejects the fetch and sets the state to reconnecting in the same step, so the profiles/edit that follows is refused locally and never reaches the server. Replacing a live adjustment would need the server to refuse a plain get of a session it still has, which nothing here makes plausible. Opening the profile again when the session is gone is intended and tested.",
-    "file": "src/composables/room-correction/useOpenedSession.ts",
-    "line": 88
-   },
-   {
-    "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The path exists: open() releases a session fetched after unmount, and release() discards an adjust session. It needs the user to press Cancel during the single fetch after a reload or reopening, which is normally very short. The saved correction itself stays intact and only unsaved tweaks are lost.",
+    "severity": "problem",
+    "reason": "The path is real. While a resume loads, the loading screen offers Cancel and confirmLeave asks nothing because there is no session yet. When the fetch then answers after unmount, open() calls release(), which now discards a session with a profile_id. The window is one short request and only unsaved adjustments are lost, so it is a problem and not a critical.",
     "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
     "line": 226
    },
    {
     "ids": [
-     "C3"
+     "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "differs() only walks the saved keys, so an option missing from the saved profile would be overlooked. The type allows that, but nothing in this repository shows the server saving an incomplete set, and the complete result fixture carries every option. It is a robustness gap rather than a shown failure.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A dropped connection can't replace the live session. Pending commands are rejected when the connection goes, and the profiles/edit that follows is refused locally while disconnected, so it never reaches the server. A get that the server answers with an error normally means the session is gone, which is the case this fallback is for.",
+    "file": "src/plugins/api/index.ts",
+    "line": 4374
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Nothing in the code shows the server leaving options out of a saved profile. The Partial type only allows it, and the complete result fixture carries every option in both the design and the defaults. With complete saved options, the comparison sees every change.",
     "file": "src/components/room-correction/RcResultStep.vue",
     "line": 356
+   },
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No wizard test has edit resolve to \"unsaved\", and no test passes the discarded callback to the real confirmDiscard. The logic behind it is tested in useProfileEdit.test.ts and the wiring is short, so this is optional.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": 43
    }
   ],
   "spec": [
    {
-    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it (this PR: for a saved correction).",
+    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it",
     "status": "met",
-    "evidence": "src/composables/room-correction/useRoomCorrectionSession.ts:175 opens the saved correction and save() writes into it; tests/components/RoomCorrectionWizard.test.ts covers opening it, resuming after a reload and leaving with changes."
+    "evidence": "For saved corrections: src/composables/room-correction/useRoomCorrectionSession.ts:175 opens one to adjust and :237 saves into the same one; tests/components/RoomCorrectionWizard.test.ts covers opening it on the result."
    },
    {
-    "requirement": "Saved corrections per speaker, switch between them in one tap.",
-    "status": "not-applicable",
-    "evidence": "Already in place before this PR, which only adds Adjust to the menu of a saved correction."
+    "requirement": "Saved corrections per speaker, switch between them in one tap",
+    "status": "met",
+    "evidence": "Stays as it was: src/components/room-correction/RoomCorrectionProfiles.vue still passes choose to the list, and Adjust is added beside it."
    },
    {
-    "requirement": "Measuring: phone and USB microphones, one spot or the whole room, and the quick bass-only measurement.",
+    "requirement": "Measure several Android phones and iPhones against a calibrated mic",
     "status": "not-applicable",
-    "evidence": "This PR covers only changing a saved correction."
+    "evidence": "Not part of this PR."
    },
    {
-    "requirement": "Show what the measurement found in plain words, advanced versions with a blind comparison, and virtual bass.",
+    "requirement": "Try measuring in the browser of the web UI",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR covers."
+    "evidence": "Not part of this PR."
    },
    {
-    "requirement": "Reliably detect and handle speakers with built in audio processing, and tune the virtual bass to each speaker's measured limits.",
+    "requirement": "Measure the room with the phone's mic in the mobile app (Android and iOS)",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR covers."
+    "evidence": "Not part of this PR."
    },
    {
-    "requirement": "Docs, tests with more speakers and rooms, calibrated room measurements, blind A/B tests and hand tests.",
+    "requirement": "Measure with a USB measurement mic and its calibration file in the desktop app",
     "status": "not-applicable",
-    "evidence": "Project-wide work outside this PR."
+    "evidence": "Not part of this PR."
    },
    {
-    "requirement": "Prepare, open, review and merge the PRs in the server, models, frontend, app and docs repositories.",
+    "requirement": "Correct for one listening spot or for the whole room",
     "status": "not-applicable",
-    "evidence": "Project tracking, not a requirement on this PR's code."
+    "evidence": "Not part of this PR."
    },
    {
-    "requirement": "DSP: live changes while music plays, the loudness filter, the mobile app's DSP dialog and showing when a change is heard.",
+    "requirement": "Quick measurement of one or two spots that corrects only the bass",
     "status": "not-applicable",
-    "evidence": "Separate DSP work that this PR does not cover."
+    "evidence": "Not part of this PR."
+   },
+   {
+    "requirement": "Show what the measurement found, such as bass that rings, in plain words",
+    "status": "not-applicable",
+    "evidence": "Not part of this PR."
+   },
+   {
+    "requirement": "Advanced versions (a detailed FIR, timing correction) and a blind comparison, marked experimental",
+    "status": "not-applicable",
+    "evidence": "Not part of this PR."
+   },
+   {
+    "requirement": "Deeper bass on small speakers through virtual bass",
+    "status": "not-applicable",
+    "evidence": "Not part of this PR."
+   },
+   {
+    "requirement": "Reliably detect and handle speakers with built in audio processing",
+    "status": "not-applicable",
+    "evidence": "Not part of this PR."
+   },
+   {
+    "requirement": "Tune the virtual bass settings to each speaker's measured limits",
+    "status": "not-applicable",
+    "evidence": "Not part of this PR."
+   },
+   {
+    "requirement": "Docs, and preparing and opening the docs PRs",
+    "status": "not-applicable",
+    "evidence": "Belongs to the docs repository."
+   },
+   {
+    "requirement": "Test more speakers and rooms, measure five rooms with a calibrated mic, and run blind A/B tests",
+    "status": "not-applicable",
+    "evidence": "Test work for the whole feature, not part of this PR."
+   },
+   {
+    "requirement": "Hand test measuring with phones and a USB mic, and the blind comparison on a real speaker",
+    "status": "not-applicable",
+    "evidence": "Test work for the whole feature, not part of this PR."
+   },
+   {
+    "requirement": "Prepare, open, review and merge the PRs of the server, models, frontend, mobile app and desktop app repos",
+    "status": "not-applicable",
+    "evidence": "Tracks the whole feature, not a requirement of this PR."
+   },
+   {
+    "requirement": "DSP: apply changes while the music plays on the listed players, loudness filter, DSP dialog in the mobile app, and show when a change is heard",
+    "status": "not-applicable",
+    "evidence": "The DSP part is separate from this PR."
    }
   ],
   "human_points": [
    {
-    "point": "Add tests that leaving a saved correction with unsaved adjustments asks first, that a failed discard keeps the user on the page, and that a detached session leaves without a prompt.",
+    "point": "Add tests that leaving a saved correction with unsaved adjustments asks first, that a failed discard keeps the user on the page, and that a detached session can be left without a prompt.",
     "raised_by": [
      "pullreview-6482545877",
      "review-5035038548"
     ],
     "settled_by": [
-     "review-5037865635"
+     "review-5037865635",
+     "pullreview-6485382440"
     ],
     "status": "addressed"
    }
@@ -107,8 +158,15 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good, and the new tests cover the cases we asked about. A maintainer will take it from here.",
-  "inline": [],
+  "review": "Thanks @maximmaxim345! The code is in good shape, with one case left to fix before merging.\n\n**Requested changes**\n\n1. [PROBLEM] Cancelling while an adjustment is reopening can discard unsaved changes without asking (see the comment on `useRoomCorrectionSession.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+    "line": 226,
+    "body": "[PROBLEM] If someone taps Cancel while their adjustments are loading after a reload or after choosing Continue, the session can arrive after the page has closed. This discards their unsaved changes without asking. Keep the resumed session on the server, stop only the listening preview, and add a test for this case.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -117,13 +175,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the frontend part of adjusting a saved room correction: open it, change its sound and advanced settings while listening, and save it in place.",
+    "covers": "Adds Adjust to a saved room correction in the frontend: change its sound and advanced settings while listening, and save into the same correction.",
     "draft": null
    }
   },
-  "summary": "No requested changes; only minor points remain. The part of the backlog item this PR covers is met, and the earlier test request is addressed."
+  "summary": "One problem: cancelling while an adjustment is being opened again can drop its unsaved changes without asking. The part of the backlog item this PR covers is met."
  },
- "request_id": "frontend-3717-push-cbfecc4bc2c0",
- "seconds": 93.84396295400003,
- "credits": 78.96396
+ "request_id": "frontend-3717-issue-8006696734",
+ "seconds": 110.39776222100001,
+ "credits": 91.33074
 }
