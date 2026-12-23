@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "55e4dfcbc38de28f0bf0d6f963abef2d3cab51bb",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Putting chunks back lowers the discarded count by the same number, so every chunk keeps its absolute position. Readers that count positions, such as in-band titles and analysis, are not shifted.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 928
+  },
+  {
+   "fact": "A live buffer is only reused while its source runs and nobody else reads it, so a new reader does not take audio back from under an active one.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 356
+  },
+  {
+   "fact": "Only live streams record what they handed out, so tracks and other items with a start never get audio repeated.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 920
+  },
+  {
+   "fact": "The gain follows the chunk's position and the furthest served second never moves back, so repeated seconds get the same gain again.",
+   "file": "music_assistant/controllers/streams/item_gain.py",
+   "line": 152
+  },
+  {
+   "fact": "The radio analysis reads by its own absolute cursor, so chunks put back in front are not analysed twice.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2412
+  },
+  {
+   "fact": "The producer waits while the buffer is at or above its maximum size, so the few seconds put back only delay it until the reader catches up.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 982
+  },
+  {
+   "fact": "The two-second threshold applies only to radio; other realtime sources keep one second, apart from the existing cold-start bank.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1112
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The two-second start and the replay for a second request keep buffer positions consistent, and the tests and README cover both.",
+ "request_id": "server-9291-issue-8002257817",
+ "seconds": 61.10402680199999,
+ "credits": 73.90028
+}
