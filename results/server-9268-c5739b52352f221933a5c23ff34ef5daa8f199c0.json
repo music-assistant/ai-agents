@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c5739b52352f221933a5c23ff34ef5daa8f199c0",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 754,
+   "explanation": "The core-write permission is checked only when proposing the change, not when accepting the submission. SetupFlowAccess allows another user with provider-management and player-write permissions to continue the flow, so require CONFIG_CORE_WRITE from the submitting caller before accepting the publish_ip form."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 380,
+   "explanation": "get_publish_ip_candidates deliberately falls back to virtual interfaces when no physical address exists, so a host with only a VPN or container bridge and a stale published address can still receive a prohibited suggestion. Use a strict interface filter for troubleshooting without changing the stream server's fallback behavior."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 393,
+   "explanation": "Each subnet check enumerates every network adapter in a separate worker-thread call, repeating the same expensive lookup for every other player. Resolve the two local networks once per troubleshooting run and check player addresses against that snapshot."
+  }
+ ],
+ "request_id": "server-9268-issue-7988324934",
+ "seconds": 31.083118252000006,
+ "credits": 198.54272
+}
