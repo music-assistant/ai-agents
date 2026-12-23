@@ -1,0 +1,105 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "322de2ec5fa55c2dff64a39f7c6a5dbc4ff57302",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "show() replaces the picked version only when the session's selection changes and never checks result.variants[variant].not_allowed, while RcResultStep does. Choose music stays enabled during a redesign, so the bar can keep a refused version and On then only shows an error. It needs a pick made while Off plays plus minimizing before the redesign ends, and reopening the result recovers, so it is not critical.",
+    "file": "src/composables/room-correction/useMinimizedSession.ts",
+    "line": 46
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The frontend ships in lockstep with the server, so an option it has no text for is not expected in normal use. It would also need a non-default value, which this page gives no way to set.",
+    "file": "src/composables/room-correction/useAdvancedSettings.ts",
+    "line": 47
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Reset sets variant to the recommended version, but the watcher on result.selected and showPreview after the late preview answer both overwrite it. When the redesign ends, pickVariant(variant.value) previews the overwritten version. Neither the precision switches nor Reset is disabled while a preview is pending.",
+    "file": "src/components/room-correction/RcResultStep.vue",
+    "line": 208
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "reset() uses the same available_options filter as the count, and the type describes those as the options that can change the design now. A changed option that is hidden at reset time is not restored and can show as changed if the redesign offers it again. Whether options hide each other depends on the server, which can't be checked here. The new composable has no unit test of its own, which the project standard asks for, and the component tests don't cover this case.",
+    "file": "src/composables/room-correction/useAdvancedSettings.ts",
+    "line": 34
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The follow-up preview lives in a watcher of RcResultStep, so it is lost when Choose music unmounts the step during a redesign. The old version keeps playing, and followPreview picks it again on reopening. The window is short and the user can reset again.",
+    "file": "src/components/room-correction/RcResultStep.vue",
+    "line": 206
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The structure is sound and the component tests cover the feature well. There are three issues to fix with Reset and the minimized player bar.\n\n**Requested changes**\n\n1. [PROBLEM] Resetting while a precision change is still in progress can leave users saving the wrong version (see the comment on `RcResultStep.vue`).\n2. [PROBLEM] Tapping On in the minimized bar can show an error because the bar remembers a version that's no longer allowed (see the comment on `useMinimizedSession.ts`).\n3. [PROBLEM] Reset can leave hidden settings changed when they become available again (see the comment on `useAdvancedSettings.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/room-correction/RcResultStep.vue",
+    "line": 208,
+    "body": "[PROBLEM] If someone taps Reset while a precision step is still switching on, the earlier preview or selection update can arrive late and replace the recommended version with that step. Save can then store the wrong version. Keep track of the version Reset requested and preview that version once the new correction is ready.",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/room-correction/useMinimizedSession.ts",
+    "line": 46,
+    "body": "[PROBLEM] If someone picks a version while listening with correction Off, the minimized bar keeps that choice even if the new correction rules it out, provided the session's selection hasn't changed. Tapping On then shows an error until they reopen the result. Fall back to the session's selected version whenever the picked version is no longer allowed, just as the result screen does.",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/room-correction/useAdvancedSettings.ts",
+    "line": 34,
+    "body": "[PROBLEM] Reset skips settings that aren't currently available, so if a changed setting becomes available again, the section can still show \u201c1 changed\u201d after a reset. Please check whether the server can hide settings this way and whether it accepts changes to hidden settings; if it does, compare all settings against their defaults for Reset and filter only when counting changes. Please also add a unit test for this case to cover the new composable directly, in line with [the project's testing standard](https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems to fix: a reset that can end on the wrong version, a minimized bar that can keep a refused version, and a reset that skips hidden options in a composable without its own unit test. No critical issues and no linked spec."
+ },
+ "request_id": "frontend-3715-issue-7998902067",
+ "seconds": 96.142247354,
+ "credits": 61.19934
+}
