@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e2e2ea03f429d76925bc789d8f002a4d5454692d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1114,
+   "explanation": "Deleting kept recordings uses `ignore_errors=True` and drops the id from `_kept_sessions` whether or not the folder went (`_prune_unsaved_folders` does the same). A failed delete therefore leaves room audio on disk with nothing logged, still downloadable because the zip route only checks that the folder exists; log the failure, as `_delete_profile_files` does.",
+   "principle": "Never silently swallow errors: let them propagate or surface them instead of collapsing failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/room_correction/test_kept_recordings.py",
+   "line": 344,
+   "explanation": "The test says a removed player takes its kept measurements along \"saved or not\", but the unsaved session is started without `keep_recordings=True`, so it only checks deletion of an ordinary cache folder. Pass `keep_recordings=True` to cover removing a player while an unsaved kept session is still open.",
+   "principle": "Tests must be added or updated under `tests/` to cover new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 424,
+   "explanation": "The file table documents the `_try<K>` naming only for spots, but `_write_recording` applies it to every step. Repeating the phone check or live level step, for example after a volume change, also leaves files such as `check_level_try1.flac`, `live_level_try1.flac` and `schedule_try1.flac` in the folder and the zip.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8364-issue-7993730470",
+ "seconds": 190.49859512700004,
+ "credits": 200.476
+}
