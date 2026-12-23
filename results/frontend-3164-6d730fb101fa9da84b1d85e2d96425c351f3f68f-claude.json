@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6d730fb101fa9da84b1d85e2d96425c351f3f68f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/users/EditUserDialog.vue",
+   "line": 120,
+   "explanation": "The switch is also shown for the Home Assistant system account, but the spec says plays through that account are not restricted. An admin could turn it off there and see the \"No explicit content\" badge, while voice plays should stay unrestricted.",
+   "fix": "Hide the field for that account with `v-if=\"!isSystemAccount\"`, as the password field does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "createUser now takes allowExplicit before options. The only caller in src/ passes both in the new order, and the existing API test was updated only for the shifted argument, so no caller passes options in the wrong position.",
+   "file": "src/components/users/CreateUserDialog.vue",
+   "line": 240
+  },
+  {
+   "fact": "updateUser only sends allow_explicit when it is given, so the profile and preference callers that don't pass it send the same arguments as before.",
+   "file": "src/plugins/api/account.ts",
+   "line": 296
+  }
+ ],
+ "unread": [],
+ "summary": "The switch, API arguments, user list badge and tests cover the requirements, and the earlier requested changes are in. One minor point: the switch is also offered for the Home Assistant system account, which the spec leaves unrestricted.",
+ "request_id": "frontend-3164-push-6d730fb101fa",
+ "seconds": 33.361949727000024,
+ "credits": 40.74968
+}
