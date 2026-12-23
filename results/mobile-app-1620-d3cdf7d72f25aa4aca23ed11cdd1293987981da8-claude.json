@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d3cdf7d72f25aa4aca23ed11cdd1293987981da8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 85,
+   "explanation": "The new tests only cover DspApplying on its own. Nothing tests that the view model passes the applied event of the shown player on, or that it picks the right behavior by server schema, so a break there would leave \"Applying\u2026\" up until the 20-second timeout without a failing test.",
+   "fix": "Add a case to DspSettingsViewModelTest that toggles DSP on a schema 135 server, emits PlayerDspAppliedEvent for another player and then for the shown one, and checks applyingShown."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new event type is decoded in the only exhaustive `when` over EventType, so adding the enum value leaves no other branch unhandled.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Event.kt",
+   "line": 69
+  },
+  {
+   "fact": "The DSP dialog still handles config updates for its own player only: the wider event filter keeps the player id check, and the config branch updates the state as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 71
+  },
+  {
+   "fact": "Servers below schema 135, or with an unknown schema, never start the wait for an applied event, so there the indicator ends with the save.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/DspClasses.kt",
+   "line": 23
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found. One minor point: the view model's handling of the new event isn't tested.",
+ "request_id": "mobile-app-1620-push-d3cdf7d72f25",
+ "seconds": 74.004713372,
+ "credits": 57.26116
+}
