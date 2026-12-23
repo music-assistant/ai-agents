@@ -10,9 +10,49 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Outliers are collected over all speakers, and the fallback only applies when no spot is left. With three spots, left ruling out one and right another leaves a single spot. Its spread is then set to 0, so spatial confidence is full although the spots disagreed. The new test only covers all three spots being ruled out.",
+    "reason": "Outliers are pooled over all speakers and the fallback only runs when no spot is left. With one of three spots left, the spread is set to 0 and spatial confidence is full. This was already requested on this same commit and is still open.",
     "file": "music_assistant/helpers/room_correction/combine.py",
     "line": 123
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Centering is documented as the difference at the seat, and its delay comes from the seat, but its level comes from offsets of the spot-averaged response. The seat only counts double, so spots nearer the other speaker can outweigh it. It isn't critical: nothing calls this yet and it needs spots skewed to one side.",
+    "file": "music_assistant/helpers/room_correction/target.py",
+    "line": 334
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The penalty does start at 3 dB instead of 2 dB above 300 Hz. But each band is still bounded at 2 dB there, the desired correction never exceeds the limit, and the fit error pulls any overshoot back, so at most a small excess goes unpenalized.",
+    "file": "music_assistant/helpers/room_correction/peq.py",
+    "line": 195
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The median does let one differing spot through. But a room mode decays at about the same rate everywhere, so a strong outlier is mostly an estimation error, which the median guards against. The bandwidth decay, the frequency agreement and the shorter median ring time must still hold.",
+    "file": "music_assistant/helpers/room_correction/modes.py",
+    "line": 134
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "An infinite fall time can pass the ratio check, but the tone must stand 6 dB over the bass median of the impulse response and match a ringing peak at two thirds of the spots, which is unlikely in a usable measurement. The server's orjson serializer writes infinity as null, so the JSON stays valid.",
+    "file": "music_assistant/helpers/room_correction/advice.py",
+    "line": 157
    },
    {
     "ids": [
@@ -20,7 +60,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A side without a listed echo counts as minus infinity, and echoes below -10 dB are never listed, so a small difference around that threshold is reported as one-sided. It only affects the wording of the advice.",
+    "reason": "A speaker without a listed echo counts as minus infinity, so a small difference around the -10 dB listing threshold is reported as one-sided. It only affects the wording of the advice.",
     "file": "music_assistant/helpers/room_correction/advice.py",
     "line": 202
    },
@@ -30,121 +70,81 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Linearity and the limiter finding are read only from the kept spots, so they are lost when the spot that holds them is dropped as an outlier. This needs the only spot with that finding to be the outlier.",
+    "reason": "Linearity and the limiter finding are read only from the spots that are kept, so they are lost when the only spot that found them is dropped as an outlier.",
     "file": "music_assistant/helpers/room_correction/combine.py",
     "line": 150
    },
    {
     "ids": [
      "A4",
-     "B3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstrings of combine_spots, desired_corrections and fit_peq describe the algorithm step by step, which the repository's docstring rules ask to avoid.",
+    "reason": "The public docstrings of combine_spots, desired_corrections and fit_peq describe the algorithm steps, which the repository's docstring rules ask to keep out.",
     "file": "music_assistant/helpers/room_correction/target.py",
-    "line": 246
+    "line": 259
    },
    {
     "ids": [
-     "B1"
+     "B5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The room correction playback stage uses irnorm=-1, and nothing reads irnorm_gain_db except its own to_dict. The field is unused but harmless.",
-    "file": "music_assistant/helpers/room_correction/models.py",
-    "line": 397
+    "reason": "The private helper _echoes has a multiline docstring with a parameter list.",
+    "file": "music_assistant/helpers/room_correction/advice.py",
+    "line": 221
    },
    {
     "ids": [
-     "B2"
+     "B6",
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The peaking coefficients are written out in _biquad, biquad_db and _peak_slopes_db. They agree today, so sharing them is an optional cleanup.",
-    "file": "music_assistant/helpers/room_correction/modes.py",
-    "line": 204
-   },
-   {
-    "ids": [
-     "B4",
-     "C6"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helper _design_allpass has a long docstring that describes its steps and lists parameters. Other private helpers in this file also have multi-line docstrings.",
+    "reason": "The private helper _design_allpass describes its internal steps and lists parameters in its docstring.",
     "file": "music_assistant/helpers/room_correction/fir.py",
-    "line": 316
+    "line": 322
+   },
+   {
+    "ids": [
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper _ring20 has a multiline docstring with a parameter description.",
+    "file": "music_assistant/helpers/room_correction/pair_cancel.py",
+    "line": 291
+   },
+   {
+    "ids": [
+     "B8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper _low_limit has a multiline docstring with a parameter list.",
+    "file": "music_assistant/helpers/room_correction/target.py",
+    "line": 452
    },
    {
     "ids": [
      "C1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "The extra penalty does start at 3 dB instead of 2 dB above 300 Hz. But each band is still bounded to 2 dB there, the desired correction never asks for more, and the fit error already penalizes overshoot, doubly when peaks are favored. What is left is at most a small overshoot between overlapping bands.",
-    "file": "music_assistant/helpers/room_correction/peq.py",
-    "line": 195
+    "reason": "The field is only written in fir.py and serialized in to_dict. The playback stage uses afir=irnorm=-1, so the gain it describes is not needed there.",
+    "file": "music_assistant/helpers/room_correction/models.py",
+    "line": 397
    },
    {
     "ids": [
      "C2"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "The level difference does come from the averaged responses, while the docstring says it is at the seat. The average keeps each spot's left-right difference and counts the seat double in seat mode, and it matches the level each speaker is corrected to. The likely error is small, and nothing calls this yet.",
-    "file": "music_assistant/helpers/room_correction/target.py",
-    "line": 338
-   },
-   {
-    "ids": [
-     "C3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The median can outvote one spot with a short decay. But a mode's decay belongs to the room, single-spot slopes are noisy, every spot must still show a falling slope, and the frequency must agree at every spot unless the other speaker already showed the mode. The cut must also shorten the median ring time. The docstring is stricter than the check.",
+    "reason": "The same peaking filter coefficients are written out in modes.py, target.py and peq.py. A shared helper would be a small cleanup.",
     "file": "music_assistant/helpers/room_correction/modes.py",
-    "line": 134
-   },
-   {
-    "ids": [
-     "C4"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "An infinite fall time does pass the ratio check. To reach the advice, a bass peak 6 dB over the median must not decay at all at about half or more of the matching spots, which a background tone could only cause at roughly the level of the sweep or louder. A finite check would be cheap hardening.",
-    "file": "music_assistant/helpers/room_correction/advice.py",
-    "line": 157
-   },
-   {
-    "ids": [
-     "C5"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helper _echoes has a multi-line docstring with a parameter list.",
-    "file": "music_assistant/helpers/room_correction/advice.py",
-    "line": 220
-   },
-   {
-    "ids": [
-     "C7"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helper _ring20 has a multi-line docstring with a parameter description.",
-    "file": "music_assistant/helpers/room_correction/pair_cancel.py",
-    "line": 290
-   },
-   {
-    "ids": [
-     "C8"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helper _low_limit has a multi-line docstring with a parameter list.",
-    "file": "music_assistant/helpers/room_correction/target.py",
-    "line": 451
+    "line": 204
    }
   ],
   "spec": [],
@@ -158,7 +158,7 @@
     "status": "addressed"
    },
    {
-    "point": "The detailed and timing versions can boost bass where the speaker handles its own bass.",
+    "point": "The detailed and timing versions can boost bass that the speaker processes itself.",
     "raised_by": [
      "review-5022658674"
     ],
@@ -182,7 +182,7 @@
     "status": "addressed"
    },
    {
-    "point": "Add a test for following the treble trend, or leave the option out.",
+    "point": "Test the option to follow the treble trend, or leave it out.",
     "raised_by": [
      "review-5030670553"
     ],
@@ -190,12 +190,20 @@
     "status": "addressed"
    },
    {
-    "point": "Use all usable spots when the speakers together rule out every spot, and add a test.",
+    "point": "Use all usable spots when the speakers together rule out every spot, and test it.",
     "raised_by": [
      "review-5032502439"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "Use all usable spots when only one of three or more remains, and add a stereo test for it.",
+    "raised_by": [
+     "review-5033021756"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -204,12 +212,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The room correction calculations are well tested and separate from the rest of the server, which doesn't use them yet. You've addressed all the earlier requests, including the case where every spot was ruled out, but one related issue remains.\n\n**Requested changes**\n\n1. [PROBLEM] The correction can give one listening spot full weight even when measurements across the room disagree (see the comment on `combine.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @maximmaxim345! The room correction calculations are well tested and separate from the rest of the server, which doesn't use them yet. There's one new change needed for stereo centering.\n\n**Requested changes**\n\n1. [PROBLEM] Stereo centering can turn down the wrong speaker at the listening seat (see the comment on `target.py`).\n\nThe earlier request about giving a single remaining spot full weight in `combine.py` is still open. All other earlier requests are fixed.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [
    {
-    "file": "music_assistant/helpers/room_correction/combine.py",
-    "line": 123,
-    "body": "[PROBLEM] With three spots measured, the left speaker can rule out one spot and the right speaker another. The correction then treats the remaining spot as if all three agreed, so it can correct too strongly for that one seat. Use all usable spots whenever only one of three or more remains, and add a stereo test where each speaker rules out a different spot.",
+    "file": "music_assistant/helpers/room_correction/target.py",
+    "line": 334,
+    "body": "[PROBLEM] Stereo centering uses the listening seat to set the delay but averages all spots to decide which speaker to turn down. If the other spots are closer to the speaker that's quieter at the seat, the correction can make the imbalance there worse. When the seat was measured, use the level difference at that seat and add a test where the seat and the average disagree about which speaker is louder.",
     "suggestion": null
    }
   ],
@@ -225,9 +233,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: outlier removal can leave a single spot that is then trusted fully. All earlier requested changes are fixed, and the other findings are minor."
+  "summary": "One new problem: stereo centering uses the average level over all spots instead of the level at the seat. The earlier request about a single remaining spot is still open."
  },
- "request_id": "server-8358-issue-7993730416",
- "seconds": 136.01968251699998,
- "credits": 101.11524
+ "request_id": "server-8358-push-a97bce6fb572",
+ "seconds": 109.041519354,
+ "credits": 85.44812
 }
