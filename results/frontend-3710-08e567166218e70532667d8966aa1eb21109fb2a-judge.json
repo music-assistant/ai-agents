@@ -1,0 +1,131 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "08e567166218e70532667d8966aa1eb21109fb2a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B3",
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The README and CLAUDE.md require a success toast on every user-triggered API call. rename and remove show one, but choose and downloadProfileFile only show an error toast.",
+    "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
+    "line": 81
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The page checks failed before loaded, so a failed refresh shows the error and a retry button. Showing the last known list or status until a refresh succeeds is harmless, and a later load or event corrects it.",
+    "file": "src/components/room-correction/RoomCorrectionProfiles.vue",
+    "line": 34
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The settings row and player menu offer this page only for regular and multi-channel players, not protocol children. It would also need another device to change the correction during the short initial load, which is not realistic in normal use.",
+    "file": "src/helpers/players.ts",
+    "line": 394
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The sibling player settings pages use SettingsHeaderCard, while this page has its own header with a different icon tile and padding. The difference is cosmetic, and the shared card has no slot for the Experimental badge.",
+    "file": "src/components/room-correction/RoomCorrectionProfiles.vue",
+    "line": 6
+   },
+   {
+    "ids": [
+     "A2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The composable's tests cover loading, events, choosing and a successful download, but not rename, remove or the error toasts. The untested paths are short wrappers around one command.",
+    "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
+    "line": 88
+   },
+   {
+    "ids": [
+     "A3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "getPlayerSettingsMenuItems links to the queue, DSP and options pages but not to room correction. The page is still reachable from the player settings page and the player menu.",
+    "file": "src/helpers/player_settings_actions.ts",
+    "line": 163
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The only production call to errorMessage passes null, and commandErrorMessage looks up known codes itself. This is a small optional simplification.",
+    "file": "src/helpers/room_correction.ts",
+    "line": 25
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This depends on the server not sending the DSP update event for a room correction change, which nothing here shows. The code comment says such a change is heard like a DSP change of the owning player, and the finding itself says it can't be confirmed.",
+    "file": "src/components/room-correction/RoomCorrectionProfiles.vue",
+    "line": 137
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The page is well structured and handles loading, reconnects and changes from other devices well. There's one small change to make.\n\n**Requested changes**\n\n1. [PROBLEM] Users get no success notification when they select a correction, switch it off or download a file (see the comments on `useRoomCorrectionProfiles.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
+    "line": 81,
+    "body": "[PROBLEM] When users select a correction or switch room correction off, there's no toast confirming the change. Please show a success toast for both actions, just as you do for rename and delete, in line with our [frontend guidelines](https://github.com/music-assistant/frontend/blob/main/README.md).",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
+    "line": 112,
+    "body": "[PROBLEM] Users see an error toast if a download fails, but no confirmation when it succeeds. Please add a success toast so downloads follow our [frontend guidelines](https://github.com/music-assistant/frontend/blob/main/README.md) for reporting both outcomes of user actions.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: choosing, switching off and downloading a correction show no success toast. The other confirmed points are minor, and no backlog item is linked."
+ },
+ "request_id": "frontend-3710-issue-7998893839",
+ "seconds": 83.75396148299998,
+ "credits": 70.10456
+}
