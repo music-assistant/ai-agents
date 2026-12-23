@@ -1,0 +1,94 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d764734ffbc5df899caca862c469199bbe1973e1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A3",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The spy on HTMLElement.prototype.scrollIntoView is never restored: afterEach only resets the timers and vitest.config.ts sets no restoreMocks. It stays active for the later tests in this file, against the project's standard to restore overridden globals after each test.",
+    "file": "tests/components/RcAboutRoom.test.ts",
+    "line": 100
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The fallback does place an echo on the other speaker's curve when its own speaker has none. That needs one speaker's recording to be too short while the other's is not, and the note still names the right speaker, so the effect is a misplaced marker in a rare case.",
+    "file": "src/components/room-correction/RcEarlySound.vue",
+    "line": 93
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The unrounded subtraction can miss a reduction of exactly 0.05 s, such as 0.30 to 0.25. The only effect is that one note right at a chosen display threshold is left out; the correction itself is unaffected.",
+    "file": "src/helpers/about_room.ts",
+    "line": 106
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "While On plays, picked is null and busy only follows designing, so the dialog gives no hint that it still shows the previous version during a switch. This is brief and corrects itself once the session selects the new version.",
+    "file": "src/components/room-correction/RcResultStep.vue",
+    "line": 124
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "About your room should show the chosen version's data, or say which version it shows, when another version is picked while correction is Off, with a test for that case.",
+    "raised_by": [
+     "pullreview-6482547208",
+     "review-5035039684"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! About your room is in good shape, with one small change needed in the tests. The earlier issue is fixed: when someone picks another version while correction is Off, the dialog now says which version they picked and which one it still shows, and a test covers that case.\n\n**Requested changes**\n\n1. [PROBLEM] The scrolling test leaves its changes to scrolling behavior in place for later tests (see the comment on `RcAboutRoom.test.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "tests/components/RcAboutRoom.test.ts",
+    "line": 33,
+    "body": "[PROBLEM] The spy on `scrollIntoView` at line 100 stays active after the test ends, so later tests in this file still use it. Restore the mocks after each test, in line with the [project's standard for restoring overridden globals](https://github.com/music-assistant/frontend/pull/2059#discussion_r3560611542).",
+    "suggestion": "  vi.useRealTimers();\n  vi.restoreAllMocks();"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a test spy is not restored after its test. The earlier requested change about the shown version is fixed."
+ },
+ "request_id": "frontend-3720-issue-8004903428",
+ "seconds": 47.99929754499999,
+ "credits": 47.95912
+}
