@@ -1,0 +1,97 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "249c06a8a7bb759f3c8d28f9c760cdab3414cd17",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The race is real: the branch name is planned before the build and not recomputed. It needs a stable patch to ship during the weekly build, though. The result is a pull request into stable with an outdated version in its title. It can still be merged for the next patch or closed, and no release or pin is damaged.",
+    "file": ".github/workflows/refresh-base-images.yml",
+    "line": 215
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs an old v-prefixed release tag merged into stable, and nothing shows one exists. The release tooling only accepts stable tags without a v. The backport workflow already picks its tag with the same sort order, so both choose the same branch.",
+    "file": "scripts/refresh_base_images.py",
+    "line": 114
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The deleted tests covered an exception this PR removes on purpose. The remaining code has one path for any unreleased commit, and the generic test covers it. A pin-only case would only guard against the exception being added back.",
+    "file": "tests/scripts/test_release_workflow.py",
+    "line": 409
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A few comments repeat the next line of code. They were moved unchanged from the backport workflow, so this is optional cleanup.",
+    "file": ".github/scripts/backport-pr.cjs",
+    "line": 17
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new checkout step uses a version tag in a job with write permissions, while the refresh workflow pins the same action to a full SHA. It matches the other steps in this file, which is not in the list of workflows that must pin, so it adds no new kind of risk.",
+    "file": ".github/workflows/backport-to-stable.yml",
+    "line": 129
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Look up the backport branch on the remote after the image build, inside the shared concurrency group, so a branch created during the build does not make the push fail.",
+    "raised_by": [
+     "pullreview-6483075494",
+     "review-5035481013"
+    ],
+    "settled_by": [
+     "issue-8000554648"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The earlier timing issue is fixed: the refresh now checks for the backport branch on the remote after the image build, when it has exclusive access to the branch. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes; the earlier timing issue with the backport branch is fixed. Only minor, optional points remain."
+ },
+ "request_id": "server-9295-push-249c06a8a7bb",
+ "seconds": 78.53498607899999,
+ "credits": 66.50624
+}
