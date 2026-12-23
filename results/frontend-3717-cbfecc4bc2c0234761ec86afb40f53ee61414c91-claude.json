@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cbfecc4bc2c0234761ec86afb40f53ee61414c91",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 43,
+   "explanation": "No wizard test covers the panel shown when an unsaved measurement blocks Adjust. A break in Continue (opens that measurement) or Discard (then opens the saved correction) would go unnoticed, because the tests only cover finding the unsaved result.",
+   "fix": "Add a wizard test where `edit` resolves to \"unsaved\" and the list returns a result, then check that Continue resumes that session and that Discard calls `edit` again."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new session argument of errorMessage is optional and only changes the text when profile_id is set, so callers that pass only a code keep their messages.",
+   "file": "src/helpers/room_correction.ts",
+   "line": 37
+  },
+  {
+   "fact": "Leaving discards a result only when its session has a profile_id. An unsaved measurement still only has its preview ended and stays on the server.",
+   "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+   "line": 226
+  },
+  {
+   "fact": "The discarded callback of confirmDiscard is optional and runs only after the discard succeeded, so a failed discard never goes on to open another correction.",
+   "file": "src/composables/room-correction/useRunningSession.ts",
+   "line": 98
+  },
+  {
+   "fact": "Try again opens the saved correction only when the page has an edit profile id. Without one it still goes back to the setup, as before the code moved.",
+   "file": "src/composables/room-correction/useOpenedSession.ts",
+   "line": 69
+  }
+ ],
+ "unread": [],
+ "summary": "Adjusting a saved correction works as described, and the paths for leaving, saving and reopening hold up when read through. One minor point: the wizard's panel for an unsaved measurement has no test.",
+ "request_id": "frontend-3717-push-cbfecc4bc2c0",
+ "seconds": 143.558336637,
+ "credits": 110.31974
+}
