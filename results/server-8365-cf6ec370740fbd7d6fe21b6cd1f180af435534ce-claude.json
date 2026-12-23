@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cf6ec370740fbd7d6fe21b6cd1f180af435534ce",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 116,
+   "explanation": "A block started while an earlier `session/design` is still designing passes this check, as the sound and options only change once that design is done. The redesign then finds `preview` set to `unknown`, tries to design that version and fails with a bare `KeyError`, which also ends the new block and its preview.",
+   "fix": "Also refuse the start while `self._target` differs from `(self.sound, self.options)`, or drop the block again when the redesign takes effect."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 115,
+   "explanation": "The taps files are written before the check that the session still has its result. If the session is discarded while a sound is being designed, `_blind_stage` recreates the deleted session folder and leaves four WAV files there after the cleanup already ran.",
+   "fix": "Check the state before writing the stages as well, and delete the written files when the start is refused."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 239,
+   "explanation": "A stream's live stage is removed once its audio is handed out, while an HTTP player can still play about 10 seconds of it. If the next track's stream has not started, a label switch then drops the block and its answers with `restarting_player`, although the player supports live switches. How often this happens depends on when the player fetches the next track, which reading the code can't settle.",
+   "fix": "Keep the block and refuse only that switch when the player took live changes earlier in the block, so the listener can retry on the next track."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `plays` argument of `add_live_dsp_handler` is optional and only fills a separate lookup, so callers that pass just a handler keep their behavior.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1251
+  },
+  {
+   "fact": "The callback that removes a handler still discards it from the handler set and now also drops its stage entry, so an ended stream leaves nothing behind.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6028
+  },
+  {
+   "fact": "The Sendspin stage check needs the same short buffer and matching member DSP config that its handover needs, and the handover itself is unchanged.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2276
+  },
+  {
+   "fact": "The new player filter applies only to provider events with the blind block's object id, so other provider events reach restricted users as before.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 626
+  }
+ ],
+ "unread": [],
+ "summary": "The blind comparison is well structured and has no blocking issues. Three minor points remain: a start during a running design change, files left after a discard, and a block that can be lost near the end of a track.",
+ "request_id": "server-8365-push-cf6ec370740f",
+ "seconds": 196.443431863,
+ "credits": 131.34606
+}
