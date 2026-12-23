@@ -1,0 +1,126 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e92514531ea43cc05af7e97be980dab6f3f3cb0e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1195,
+   "explanation": "The width comes only from `player.own_protocol`, which is None for a player with only audio protocols, such as a Sendspin client with a hardware MAC address. The buffer then folds a 5.1 source to stereo while the session opens at six channels, so only the front pair plays; a native protocol with Sendspin as the active output fails the same way.",
+   "fix": "Resolve the protocol that renders the audio (`resolve_output_protocol()`, with a fallback to the audio protocols), and do the same in `_stereo_upmix_filters` in audio.py."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1653,
+   "explanation": "The left/right/mono pan depends on the shared session width, not on what the member plays. When a stereo pair or a player set to left, right or mono joins a 5.1 group, its pan is skipped and each speaker gets the full stereo downmix; balance, stereo width, crossfeed and the stereo impulse response are skipped too.",
+   "fix": "For a member that plays stereo, fold the session to stereo first, then build its DSP and channel pan for two channels."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 474,
+   "explanation": "The delay grows with distance, so the farthest speaker is delayed most. Its sound already arrives last, so entering real distances doubles the misalignment instead of removing it, and the new test asserts this direction.",
+   "fix": "Delay each speaker by `(farthest - distance) / speed of sound`, decide how speakers without a distance count, and correct the test."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 208,
+   "explanation": "For a mono stream `_layout_channel_names` returns `FC`, so a per-channel preamp now builds `pan=stereo|FC=...`. Stereo has no FC output, so FFmpeg rejects the graph and a mono track fails to play when crossfade and the overlay are off.",
+   "fix": "Handle one channel separately, for example `pan=stereo|FL=<gain>*c0|FR=<gain>*c0`, and add a mono test."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1685,
+   "explanation": "The ALSA reorder uses the session width instead of the member's width. In a group with a 7.1 player, a 5.1 member set to ALSA order gets an eight-channel reorder that is then folded to 5.1 as if it were FLAC order, so channels reach the wrong speakers.",
+   "fix": "Convert to the member's own layout first, then apply the channel order for that width as the last step."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2679,
+   "explanation": "The restart for a new group width uses `player_queues.seek`, which raises InvalidCommand for items without a duration. When a surround player joins a group playing radio, the background task fails and the session stays at its old width.",
+   "fix": "Restart items without a duration by resuming or replaying the current item instead of seeking."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/constants.py",
+   "line": 625,
+   "explanation": "Surround output, channel order and the upmix entries don't set `requires_reload`, unlike the output channels entry. Changing them during playback doesn't restart the stream, so the new layout, order or upmix isn't applied to what is playing.",
+   "fix": "Set `requires_reload=True` on these entries."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 491,
+   "explanation": "The fallback now covers every key and every protocol of the player. If `output_channels` or `playback_quality` is unset on the native protocol but stored on a linked output, `config/players/get_value` returns that other output's value instead of the player's own default.",
+   "fix": "Use the other protocols only when the player has no own protocol, or only for the surround keys."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/constants.py",
+   "line": 625,
+   "explanation": "Issues #494 and #563 ask for 5.1 and 7.1 as choices in \"Output channel mode\", but this adds a separate \"Surround output\" setting that hides the existing one. Stored config keys are hard to change later, so this needs the maintainers' agreement before merge.",
+   "fix": "Add the layouts to `output_channels`, or get the separate setting agreed in the issue."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 189,
+   "explanation": "This section explains how the PCM format of a stream is chosen but says nothing about the new channel width, upmix or buffer width. The Sendspin README also lacks the surround session width, the widest-member rule and the test tones, and the project standards require these updates in the same PR.",
+   "fix": "Describe the channel width rules in the streams README and the surround sessions in the Sendspin README."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/constants.py",
+   "line": 681,
+   "explanation": "The upmix subwoofer defaults to low-pass, while the PR description says it defaults to Off. Choosing \"All speakers\" therefore also sends bass to the subwoofer without the user asking for it.",
+   "fix": "Default to `STEREO_UPMIX_SUB_OFF`, or correct the description."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2020,
+   "explanation": "The session format is stored before any provider accepts, and is only removed by finalize or cancel. Sessions that every provider declines, and all live source sessions, leave their entry behind, so the dict keeps growing.",
+   "fix": "Store the format only once a provider accepted, and drop it in the `finally` of `_source_analysis_worker`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 4090,
+   "explanation": "`tone_pcm` builds two seconds of audio in a per-sample Python loop on the event loop. At high sample rates this can hold up audio for other players that are playing.",
+   "fix": "Run it with `asyncio.to_thread`, or build the samples with numpy."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`PlayableFormat.channels` defaults to stereo, so providers that don't list more channels keep a stereo output.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 176
+  },
+  {
+   "fact": "`decoded_pcm_format` defaults to at most two channels, so callers that don't pass a width still get mono or stereo.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 836
+  },
+  {
+   "fact": "`channel_conform` defaults to True, so existing FFmpeg callers still get the automatic channel conversion.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 730
+  },
+  {
+   "fact": "The plain 44-byte WAV header is kept up to two channels; only wider streams get the extensible header.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 243
+  }
+ ],
+ "unread": [],
+ "summary": "Three critical points: surround is lost on players without an own protocol, stereo members of a surround group lose their channel selection and stereo DSP, and speaker delays run in the wrong direction. Seven problems and three minor points follow; schema.json has no API_SCHEMA_VERSION entry, so that number could not be compared with base.",
+ "request_id": "server-9300-push-e92514531ea4",
+ "seconds": 488.91786637099995,
+ "credits": 275.20204
+}
