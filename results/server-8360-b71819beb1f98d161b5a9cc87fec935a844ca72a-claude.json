@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b71819beb1f98d161b5a9cc87fec935a844ca72a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 527,
+   "explanation": "A paused or stopped queue loses its place: only a playing queue is saved here, but the queue reads the test signal as its own playback. If the noise is stopped or a step is cancelled while the signal plays, `_handle_stop` overwrites `resume_pos` with a position counted during the signal, so pressing play later resumes at the wrong point.",
+   "fix": "Also keep the resume position of a queue that isn't playing and put it back when measuring ends, without starting playback. Add a test with a paused queue."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The DSP bypass is an in-memory set that starts empty and only room correction sessions fill, so output plans and `player_dsp_active` give the same result as before for every other player.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1047
+  },
+  {
+   "fact": "`get_player_dsp_config` builds a new DSPConfig on every call, so switching `enabled` off for a bypassed player never changes the stored config.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 81
+  },
+  {
+   "fact": "Sendspin still reads the stored DSP config directly, but only to decide whether a member needs its own pipeline. Its filters come from the output plan, which respects the bypass.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2436
+  },
+  {
+   "fact": "The session class is only constructed here, and this call passes the newly required engine, channels, volume and session_dir arguments.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 265
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a paused or stopped queue can lose its resume position when a test signal is stopped early. The points raised in earlier reviews are addressed in the current code.",
+ "request_id": "server-8360-issue-7998407841",
+ "seconds": 318.033308316,
+ "credits": 315.17182
+}
