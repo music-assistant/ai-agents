@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "20d03c804c8797b9628dac20a22fe3f65c0d2a7f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 380,
+   "explanation": "Restoring clears the comparison bar and its listeners before `resume()` succeeds. If fetching the result fails, the wizard closes without ending the preview or restoring the bar, leaving the correction playing without its controls."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/room-correction/useMinimizedSession.ts",
+   "line": 86,
+   "explanation": "Replacing a minimized comparison starts ending the previous preview but immediately drops its controls regardless of whether that command succeeds. If the server refuses the command, the previous speaker can keep playing an unsaved correction with no bar to stop it."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+   "line": 273,
+   "explanation": "The catch silently treats every failure to fetch the existing session as though it were not an unsaved result. This violates the repository's error-feedback requirement and allows a destructive replacement prompt to proceed even after a connection or server error."
+  },
+  {
+   "severity": "problem",
+   "file": "src/styles/global.css",
+   "line": 127,
+   "explanation": "The new obscured-height calculation does not cover the application's regular Sonner toasts: `src/styles/style.css` still positions them using `--bottom-bars-height`. On phones, playback feedback and comparison errors can therefore cover the minimized comparison controls."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 187,
+   "explanation": "The comment describes the resumed session as belonging to this device, but the new unsaved-result card explicitly supports continuing a measurement from another device. The same misleading ownership assumption appears in the `resume()` docstring."
+  }
+ ],
+ "request_id": "frontend-3714-push-20d03c804c87",
+ "seconds": 40.31774300999999,
+ "credits": 78.32064
+}
