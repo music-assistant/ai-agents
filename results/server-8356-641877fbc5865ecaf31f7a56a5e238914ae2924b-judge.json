@@ -7,48 +7,37 @@
    {
     "ids": [
      "A1",
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "upload_dsp_ir is the only caller of store_dsp_ir in the repo, and room correction stores its taps through ProfileStore. The split is harmless but this PR doesn't need it.",
-    "file": "music_assistant/controllers/config/dsp.py",
-    "line": 244
-   },
-   {
-    "ids": [
-     "B1",
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "move() only replaces player_id and never calls _unique_name, so a merge can leave two profiles with the same name. Each keeps its own id and creation date, nothing is lost or played wrongly, and the user can rename one.",
+    "reason": "move() does skip _unique_name, so a merge can leave two profiles with the same name. It needs a merge of two players with an identically named profile, nothing is lost or misplayed, profiles stay distinct by id and creation date, and a rename fixes it.",
     "file": "music_assistant/controllers/room_correction/profiles.py",
     "line": 147
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Loading skips a profile without correction.wav, and a deleted profile leaves the index before its files go, so the route already answers 404. A 500 needs a file removed by hand while the server runs, or a delete in the brief moment between the lookup and the read. Neither is a realistic problem in normal use.",
+    "reason": "Load skips profiles without correction.wav, and a delete drops the profile from the index before removing its files, so later requests get a 404. Only a file removed by hand while the server runs, which the PR lists as a known limitation, or a delete in the brief moment before the read gives a 500 instead of a 404. The download fails either way.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 340
    },
    {
     "ids": [
-     "C3"
+     "A3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The merge updates the owner in memory and writes profile.json in a tracked task that close() waits for. A mismatch needs that small write to fail while the config save succeeds, followed by a restart. That is not a plausible path in normal use, and set_room_correction already checks ownership.",
+    "reason": "It needs a failed profile.json write during a merge while the config save succeeds, followed by a restart. That is not a plausible path in normal use: set_room_correction checks ownership, and a normal stop gives pending profile writes time to finish.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 286
    },
    {
     "ids": [
-     "C4"
+     "A4"
     ],
     "decision": "confirmed",
     "severity": "minor",
@@ -58,23 +47,34 @@
    },
    {
     "ids": [
-     "C5"
+     "A5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with parameter descriptions, which the review guidelines list as a minor style point.",
+    "reason": "The new private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 5917
    },
    {
     "ids": [
-     "C6"
+     "A6"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper has a multi-line docstring with parameter descriptions, which the review guidelines list as a minor style point.",
+    "reason": "The new private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
     "file": "music_assistant/controllers/streams/audio_processing.py",
     "line": 494
+   },
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "upload_dsp_ir is the only caller of store_dsp_ir in the repository, and room correction stores its taps through ProfileStore. The split is harmless and keeps the upload behaviour, but this PR does not need it.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 244
    }
   ],
   "spec": [],
@@ -91,7 +91,7 @@
     "status": "addressed"
    },
    {
-    "point": "A damaged correction.wav must not stop the other profiles from loading.",
+    "point": "One damaged correction.wav must not stop room correction from loading for every player.",
     "raised_by": [
      "pullreview-6439985640",
      "review-5001009513"
@@ -103,7 +103,7 @@
     "status": "addressed"
    },
    {
-    "point": "A failure to delete a profile's folder must be reported or logged.",
+    "point": "Report or log a failure to delete a profile's folder.",
     "raised_by": [
      "pullreview-6465225013",
      "review-5021324384"
@@ -114,17 +114,7 @@
     "status": "addressed"
    },
    {
-    "point": "Say whether this was tested on a real speaker, and what was tested.",
-    "raised_by": [
-     "issue-7962554674"
-    ],
-    "settled_by": [
-     "issue-7963880516"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "The group handover check must account for the new leader's room correction.",
+    "point": "Take the new leader's room correction into account in the group handover check.",
     "raised_by": [
      "pullreview-6466956555"
     ],
@@ -134,7 +124,7 @@
     "status": "addressed"
    },
    {
-    "point": "A player with room correction set up must not count as unused and merge automatically.",
+    "point": "Do not treat a player with room correction profiles as unused in automatic merging.",
     "raised_by": [
      "pullreview-6476833698",
      "review-5030643899"
@@ -156,7 +146,7 @@
     "status": "addressed"
    },
    {
-    "point": "Make the error for a blank profile name translatable, and give it a code or document that it has none.",
+    "point": "Make the error for a blank profile name translatable and document that it has no error code.",
     "raised_by": [
      "pullreview-6479199148",
      "review-5032490099"
@@ -180,7 +170,7 @@
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "network speaker",
+   "device": "speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -189,9 +179,9 @@
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems remain; only minor points were confirmed. All earlier requested changes are fixed, and the author tested playback on a real device."
+  "summary": "No critical findings or problems remain, only minor style and cleanup points. All earlier requested changes are fixed, and the author confirmed a test on a real device."
  },
- "request_id": "server-8356-push-641877fbc586",
- "seconds": 54.40495755200001,
- "credits": 58.94232
+ "request_id": "server-8356-issue-7994997862",
+ "seconds": 55.51479887800001,
+ "credits": 62.68726
 }
