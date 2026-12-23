@@ -1,0 +1,81 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f8a1b6ef7ae28ad3fb51ac0613240d9d4d09f8ff",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The access check runs once, before power-on, and skips a source that is not in the menu. No leader is pinned for it, so a first member that starts up can become leader, and the handler then only checks that its input exists, not who may use it. It needs a restricted user and an input the menu doesn't offer at that moment, such as from a script or a stale menu, so it is not critical.",
+    "file": "music_assistant/controllers/players/audio_sources.py",
+    "line": 259
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "No normal path cancels just one of two waiting selections. Websocket commands run in their own task, which a disconnect doesn't cancel, and a stop calls off every selection waiting on the group. When both go on, the first forms the group and the second uses that leader; the scenario test covers selecting the input again.",
+    "file": "music_assistant/controllers/players/power.py",
+    "line": 984
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep the speaker whose inputs were listed as leader when selecting an input powers on another speaker, and add a scenario test with the first speaker switched off.",
+    "raised_by": [
+     "review-5035470090",
+     "pullreview-6483062401"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Selecting the group's own queue while a speaker starts up must not make the group forget which speaker offered the input; add a scenario test with overlapping selections.",
+    "raised_by": [
+     "review-5035774787",
+     "pullreview-6483425588"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! Both earlier issues are fixed: the speaker that offered the input stays in charge when another speaker powers on, and selecting the group's own queue during startup no longer makes the group forget which speaker offered the input. Scenario tests cover both cases, but there's one access check still missing.\n\n**Requested changes**\n\n1. [PROBLEM] An input that only becomes available during startup can play even if the user has no access to the speaker that offers it (see the comment on `music_assistant/controllers/players/audio_sources.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/players/audio_sources.py",
+    "line": 259,
+    "body": "[PROBLEM] If the requested input isn't in the idle group's menu yet, Music Assistant skips the initial access check. A speaker that powers on can then take over as leader and play its own input even if the user isn't allowed to use that speaker. Look up the input again after power-on, check access to its speaker before selecting it, and add a scenario test where the user has no access to the switched-off speaker.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker with a Line In or TV input",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: access is not checked again for an input that only becomes available once a switched-off speaker has started up. Both earlier requested changes are fixed, and a test on real hardware is not confirmed yet."
+ },
+ "request_id": "server-9294-issue-8001391134",
+ "seconds": 110.72045700300004,
+ "credits": 81.46288
+}
