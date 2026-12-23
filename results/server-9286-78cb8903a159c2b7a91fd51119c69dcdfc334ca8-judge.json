@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The feature is indeed set separately from has_volume_level. But the simulated Linn answers GetVolume with 40 and rejects event subscriptions, so the volume is polled. If someone mapped the volume variable, the existing check that volume_level stays None should already fail. Asserting that VOLUME_SET is absent would be a clearer extra check, not a missing test for the fix.",
+    "reason": "The feature flag and the volume level both depend on the device exposing its volume under the standard name. The simulated renderer answers GetVolume with 40, so mapping that variable by mistake should already break the existing `volume_level is None` assertion. Asserting that VOLUME_SET is absent would be more direct, but is a nice-to-have. The fixture would also have to set the player features first, which it doesn't do now.",
     "file": "tests/providers/dlna/test_ohnet_state_variables.py",
     "line": 135
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Module-level helpers above the tests are the normal layout in the DLNA tests, for example in test_device_state.py, test_next_track.py and test_ignored_renderers.py. The repository's ordering check covers methods in classes, and moving these helpers would make the file inconsistent with its neighbours.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The repository's standards put private methods at the bottom of the file, and these two private helpers sit above the fixture and the tests. This is ordering only and has no effect on behavior.",
     "file": "tests/providers/dlna/test_ohnet_state_variables.py",
     "line": 67
    }
@@ -29,22 +29,22 @@
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears in the PR description only as the example in the template's hidden comment. This PR is a DLNA bugfix for support issue 7633."
+    "evidence": "backlog#123 appears only as the example link in the PR template's comment. This PR is a DLNA bugfix for support issue 7633."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link; this PR only changes the DLNA provider and its tests."
+    "evidence": "Frontend onboarding work from the template's example link; this PR only changes the DLNA provider and its tests."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link; this PR only changes the DLNA provider and its tests."
+    "evidence": "Frontend onboarding work from the template's example link; this PR only changes the DLNA provider and its tests."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link; this PR only changes the DLNA provider and its tests."
+    "evidence": "Frontend onboarding work from the template's example link; this PR changes no frontend code."
    }
   ],
   "human_points": [],
@@ -54,7 +54,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This looks good. Music Assistant can now pick up the playback state, current track and progress from Linn players without enabling unsafe volume control.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! This looks good. Music Assistant can now read playback status, track details and progress from Linn players while keeping volume control disabled for safety.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -68,9 +68,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: one test suggestion is minor and one ordering point was rejected. The fix has only been tested on a simulated Linn, so a test on a real one is still needed."
+  "summary": "No changes are needed; only two minor test remarks remain. The fix has not been tested on a real Linn yet."
  },
- "request_id": "server-9286-issue-7983029516",
- "seconds": 49.139531148,
- "credits": 41.7935
+ "request_id": "server-9286-refresh-78cb8903a159-2612231549",
+ "seconds": 51.015088264,
+ "credits": 37.1827
 }
