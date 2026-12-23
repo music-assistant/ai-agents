@@ -1,0 +1,197 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cc7a1a58358af288dc153ed2d587273afa765a0c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "With an unknown preview and music playing, the line falls through to the idle text, which asks for Off or On while those buttons are hidden. The text is misleading, but Back and Stop still work.",
+    "file": "src/components/room-correction/RcMinimizedBar.vue",
+    "line": 118
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Only resume can surface unknown_session with no session loaded, and it passes quietWhenGone. The release calls already go through unlessGone, so the branch and the option cancel out. This is a small simplification with no effect on behavior.",
+    "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+    "line": 65
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The description shows the comparison bar in light, dark and phone width, but not the unsaved measurement card or the Choose music button. The main visual change is covered, so the missing screenshots are optional.",
+    "file": "src/components/room-correction/RcUnsavedResult.vue",
+    "line": null
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Cancelling during the short load does end the comparison and remove the bar. That matches how leaving a result works in this PR: the preview ends and the measurement stays available as unsaved. Nothing is lost and no correction is left playing without controls, so at most it is a surprise that Cancel does not return to the bar.",
+    "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+    "line": 136
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Every resume link the app builds pairs a session with its own player, and only for a session that has a result: the bar, the unsaved card, minimize and rememberResult. A mismatch or an in-progress session needs a hand-edited address, which is not normal use.",
+    "file": "src/views/settings/PlayerRoomCorrection.vue",
+    "line": 10
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Frameless mode is for kiosk and dashboard displays and deliberately hides the sidebar, player bar and other banners. Reaching the room correction settings there needs a specially built link, so running a comparison in that mode is not a realistic flow.",
+    "file": "src/layouts/default/Default.vue",
+    "line": 10
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it.",
+    "status": "met",
+    "evidence": "The PR's part, comparing while choosing music and keeping the result until it is saved or discarded, is in src/composables/room-correction/useMinimizedSession.ts:83 and src/composables/room-correction/useRoomCorrectionSession.ts:127, covered by tests/composables/useMinimizedSession.test.ts and tests/composables/useRoomCorrectionSession.test.ts."
+   },
+   {
+    "requirement": "Prepare the PRs for the frontend repo and open them as drafts.",
+    "status": "met",
+    "evidence": "This PR is one of the frontend PRs listed in backlog#483."
+   },
+   {
+    "requirement": "Measuring: phone mic tests, browser measurement, mobile app and desktop app measuring, one spot or whole room, and the quick measurement.",
+    "status": "not-applicable",
+    "evidence": "This PR only covers comparing and keeping a finished result."
+   },
+   {
+    "requirement": "Saved corrections per speaker, switch between them in one tap.",
+    "status": "not-applicable",
+    "evidence": "The saved corrections list is not changed by this PR."
+   },
+   {
+    "requirement": "Show what the measurement found in plain words, the advanced versions with a blind comparison, and virtual bass.",
+    "status": "not-applicable",
+    "evidence": "Covered by other PRs listed in backlog#483."
+   },
+   {
+    "requirement": "Detect speakers with built-in audio processing and tune virtual bass to each speaker's limits.",
+    "status": "not-applicable",
+    "evidence": "Open backlog work outside this PR."
+   },
+   {
+    "requirement": "Test more speakers and rooms, calibrated measurements, blind A/B tests and hand tests.",
+    "status": "not-applicable",
+    "evidence": "Project-wide testing outside this PR."
+   },
+   {
+    "requirement": "Docs, and the server, models, mobile app and desktop app PRs, including their review and merge.",
+    "status": "not-applicable",
+    "evidence": "Work in other repositories."
+   },
+   {
+    "requirement": "DSP: apply changes while the music plays, the loudness filter, the mobile DSP dialog, and showing when a change is heard.",
+    "status": "not-applicable",
+    "evidence": "Covered by separate DSP PRs listed in backlog#483."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Test that Choose music keeps the comparison in the bar and that Back returns to the result.",
+    "raised_by": [
+     "review-5035050354"
+    ],
+    "settled_by": [
+     "review-5037864356",
+     "review-5037962086"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Test the actual discard of an unsaved measurement, including a failure and a measurement that is already gone.",
+    "raised_by": [
+     "review-5035050363"
+    ],
+    "settled_by": [
+     "review-5037864712",
+     "review-5037962327"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Test the warning that a new measurement discards the unsaved one.",
+    "raised_by": [
+     "review-5037352670"
+    ],
+    "settled_by": [
+     "review-5037865183",
+     "review-5037962582"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the comparison bar until the result opens or the server confirms the session is gone.",
+    "raised_by": [
+     "review-5037984853"
+    ],
+    "settled_by": [
+     "review-5038072873",
+     "review-5038144820"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Bring the wizard component back within the project's size limit.",
+    "raised_by": [
+     "review-5038197346"
+    ],
+    "settled_by": [
+     "review-5038249382",
+     "review-5038282152"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The comparison bar and unsaved measurement card work as expected, and the code looks good. Splitting the wizard logic into three composables brings it down to 309 lines, within the project's size limit. All earlier requested changes are now addressed.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The frontend part of backlog#483 that keeps a room correction comparison playing while you choose music, and keeps an unsaved measurement until it is saved or discarded.",
+    "draft": null
+   }
+  },
+  "summary": "No critical issues or problems remain, only optional minor points. All earlier requested changes are fixed and the PR's part of the spec is met."
+ },
+ "request_id": "frontend-3714-issue-8008030459",
+ "seconds": 89.356151186,
+ "credits": 85.0385
+}
