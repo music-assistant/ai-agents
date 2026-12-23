@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3e60e9fe5d920eeb94c330b4084457865d9fe7fd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "full_mass_context, which the pytest plugin's mass fixture uses, does not clear the proxy address, so an external provider repository boots with the hosted one. The effect is small: a test must first make a real request to a routed service, that request still goes directly to the service, and the registration waits a random time of up to 600 seconds, so a short-lived test server is usually stopped before it contacts the proxy. Isolating it there would be a nice extra.",
+    "file": "music_assistant/testing.py",
+    "line": 92
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring says the proxy is switched off 'as it is by default', which is no longer true with the shipped address. It is only wording in a test helper and does not affect what is tested.",
+    "file": "tests/providers/musicbrainz/test_provider.py",
+    "line": 89
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The test deliberately accepts an empty address as the off state and checks the format of any address that is set. A separate test covers that a default address without the environment variable activates the proxy. Asserting the exact address would only repeat the constant.",
+    "file": "tests/controllers/provider_proxy/test_switch.py",
+    "line": 79
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "MASS_PROVIDER_PROXY_URL is an explicit developer opt-in that already took precedence before this PR, and nothing in the repository's configuration sets it. The fixture is meant to turn off the new hosted default, which it does. The tests of the default and inactive switch states already clear the variable themselves.",
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 106
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Refresh item can return the proxy's saved copy of artwork, lyrics or a biography for users without their own key. How long are answers kept, and could a refresh ask the proxy for a fresh copy?",
+    "raised_by": [
+     "issue-7936459881",
+     "issue-7990475183"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Make the fixture that turns off the hosted proxy session-scoped, so servers shared by a module or class cannot reach it during tests.",
+    "raised_by": [
+     "pullreview-6463836116",
+     "review-5020245775"
+    ],
+    "settled_by": [
+     "issue-7990387866"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The earlier test isolation issue is fixed: the hosted proxy is now disabled before shared test servers start.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes are requested, and the earlier test isolation problem is fixed. The maintainer discussion about Refresh item returning the proxy's saved copy has no recorded acceptance yet."
+ },
+ "request_id": "server-9238-issue-8010542753",
+ "seconds": 70.02033436900001,
+ "credits": 56.1471
+}
