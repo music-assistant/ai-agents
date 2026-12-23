@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "580029ad2d3ebd8effe1fbbf7193484d4e39fafd",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 324,
+   "explanation": "The profile and room are read before waiting for the previous edit to end. If that edit is saving concurrently, the new session can open with the old sound and options and subsequently overwrite the completed save; reload the profile and room after the previous session has closed."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 369,
+   "explanation": "An error removing obsolete taps occurs after the new profile.json has been committed but prevents update() from updating the in-memory index. Treat cleanup failures as logged warnings so a successfully persisted edit does not appear to fail and leave playback using the previous revision until restart."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1236,
+   "explanation": "Checking individual channel names accepts impossible measurement layouts such as duplicate speakers or a mixture of ALL and stereo channels. Require exactly [\"ALL\"] or [\"FL\", \"FR\"] and verify consistency with the stored result and engine channels before opening the edit."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 328,
+   "explanation": "The startup validation errors still identify correction.wav even when the missing or invalid file is a revision such as correction_2.wav. Use taps_path.name throughout these diagnostics so users can identify the actual broken file."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 552,
+   "explanation": "The new private _open_room method has a multiline docstring with a parameter list, contrary to the review guidelines. Reduce it to a single-line description."
+  }
+ ],
+ "request_id": "server-8362-issue-7993730484",
+ "seconds": 36.935868795000005,
+ "credits": 91.03364
+}
