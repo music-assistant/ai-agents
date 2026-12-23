@@ -1,0 +1,343 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "eec7fa77d7586bbc2d7cf9a7fd003d59fe583a09",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Updates are indeed ignored while a stop is unreported, but it only matters if someone starts other playback in that short gap and the player never reports a stop in between. Playback started after the reported stop, including in the quiet check, is detected and tested.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 247
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The session does leave the registry before its restore ends, but starting a session doesn't touch the player. A clash needs a new session to connect a microphone and start a step within the few seconds a restore takes, and replacing a session waits for the restore under the lock.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 695
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The second command is still refused by _start with invalid_state. All it leaves behind is cleared issues and the phone check state shown slightly early, which the running check sets itself moments later. No measurement or player state is damaged.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 404
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The encoded route doesn't support ranges and answers with the whole signal, so a player asking for a range still gets a complete stream. The URL is only withdrawn after every chunk was written, and a probe that disconnects early and causes a connection error withdraws nothing. No player that fails this way is shown.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 667
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The test only checks the order of the commands and its double does end at 25. The real cmd_volume_set runs under a per-player volume lock, so the restore waits for the earlier commands. This is a weak assertion, not a hidden bug.",
+    "file": "tests/controllers/room_correction/test_measuring.py",
+    "line": 2085
+   },
+   {
+    "ids": [
+     "A6",
+     "A7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several new private methods, such as _analyze_spot, _playing and _end_measuring, have multi-line docstrings with parameter lists, where the review guidelines ask for one line.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 126
+   },
+   {
+    "ids": [
+     "A8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper sits above the public test methods, while the project standard puts private methods at the bottom. It has no effect on behavior.",
+    "file": "tests/controllers/players/test_output_selection.py",
+    "line": 169
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The field is filled for every signal, but only the test double in common.py reads it, and no recording is stored next to it.",
+    "file": "music_assistant/controllers/room_correction/engine.py",
+    "line": 69
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Continuing past a refused spot only marks it failed. Neither its recording nor its analysis result is kept, so the docstring is misleading.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 370
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Playback someone else starts between spots isn't noticed on players that report the queue item as their current media, so the session restores the player and resumes the old track over it.",
+    "raised_by": [
+     "issue-7801571043"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Playback someone starts during a test signal keeps playing without DSP and room correction until it restarts.",
+    "raised_by": [
+     "issue-7801571568"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "AirPlay players get no test signal because the server can't produce it in ALAC.",
+    "raised_by": [
+     "review-5003044494"
+    ],
+    "settled_by": [
+     "review-5008760349",
+     "issue-7958287790"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A preliminary download can withdraw the test signal URL before playback.",
+    "raised_by": [
+     "review-5003044500"
+    ],
+    "settled_by": [
+     "review-5008760889",
+     "issue-7958287790"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The sample rate and bit depth are chosen without regard to the codec.",
+    "raised_by": [
+     "review-5022721211"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The time estimate still counts the last spot after its analysis finished.",
+    "raised_by": [
+     "review-5022721221"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The phone check stops music someone starts during the silence.",
+    "raised_by": [
+     "review-5030720598"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A step continues when the player is grouped, disconnected or taken over while the signal starts.",
+    "raised_by": [
+     "review-5030720608"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Changing the test volume before the noise plays changes the volume of the user's music.",
+    "raised_by": [
+     "review-5030720616"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Skipping a rejected spot forgets the kept spot the user chose to measure again.",
+    "raised_by": [
+     "review-5030720629"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Switching on a player with auto play starts its queue before the test volume is set.",
+    "raised_by": [
+     "review-5030720668"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Clearing the bypass restarts someone else's music even without active DSP or room correction.",
+    "raised_by": [
+     "review-5030720678"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Squeezelite players set to uncompressed playback play the WAV header as noise.",
+    "raised_by": [
+     "review-5030720685"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The same track resumed between spots isn't recognized as someone else's playback.",
+    "raised_by": [
+     "review-5030720691"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Players that need a content length can repeat the encoded signal or cut it short.",
+    "raised_by": [
+     "review-5032523856"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Cancelling or losing the player while it starts up can leave it switched on.",
+    "raised_by": [
+     "review-5032523872"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Ending a session can switch off a player that has joined a group.",
+    "raised_by": [
+     "review-5032523880"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A failed repeat phone check leaves the earlier pass in effect.",
+    "raised_by": [
+     "review-5032523893"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "MusicCast needs the protocol ID in the stream URL to recognize the test signal.",
+    "raised_by": [
+     "review-5033065249"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A failed Home Assistant command skips the remaining restore steps and blocks cancellation.",
+    "raised_by": [
+     "review-5033065263"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The phone check advises more volume when the recording couldn't be assessed.",
+    "raised_by": [
+     "review-5033065275"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "An idle player with only audio protocols gets a signal format that ignores its settings.",
+    "raised_by": [
+     "review-5033790878"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "An idle player set to mono, left or right output is measured as stereo.",
+    "raised_by": [
+     "review-5033790899"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The issues shown can belong to another spot than the one to repeat.",
+    "raised_by": [
+     "review-5033790913"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The Stored data section of the room correction README doesn't mention the session folders in the cache.",
+    "raised_by": [
+     "pullreview-6480923447"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A paused or stopped audiobook or podcast can lose its place during measuring.",
+    "raised_by": [
+     "review-5034885050"
+    ],
+    "settled_by": [
+     "review-5035477826"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The measuring steps look good. Measurements now preserve the listener's place in paused or stopped audiobooks and podcasts, with tests covering paused, stopped and playing queues.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "network speaker such as Sonos, DLNA or AirPlay",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No critical bugs or problems remain, only minor points, and the bot's earlier requested changes are fixed in the code. A test on a real speaker is still missing, and two points from a maintainer await his confirmation."
+ },
+ "request_id": "server-8360-issue-8000357608",
+ "seconds": 158.38834835299997,
+ "credits": 102.9117
+}
