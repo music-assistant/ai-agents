@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "fee886a95edf40602a90d7ff053ef654646d25b2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 143,
+   "explanation": "Merging two players that both have a profile named \u201cSofa\u201d leaves the kept player with two indistinguishable names, bypassing the uniqueness rule enforced by add and rename. Use `_unique_name` when transferring each profile and persist the resulting name."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 281,
+   "explanation": "The stored setting checks that the profile exists but not that it belongs to `owner_id`. If a merge's background profile write fails but the new setting persists, restarting can make the kept player play a profile belonging to another player that it cannot list; treat an ownership mismatch as an absent profile."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 335,
+   "explanation": "A missing correction WAV raises `FileNotFoundError` and returns HTTP 500 rather than the documented 404, including when deletion races a download. Translate `FileNotFoundError` into `web.HTTPNotFound`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 299,
+   "explanation": "The private `_check_player_access` method has a multiline docstring with a parameter list. Reduce it to a single line following the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5917,
+   "explanation": "The new private `_room_correction_plays` method has a multiline docstring with parameter descriptions; use a single-line docstring instead."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 494,
+   "explanation": "The new private `_update_player_dsp` method has a multiline docstring with a parameter list rather than the required single-line summary."
+  }
+ ],
+ "request_id": "server-8356-issue-7987595011",
+ "seconds": 23.37069482199999,
+ "credits": 54.65136
+}
