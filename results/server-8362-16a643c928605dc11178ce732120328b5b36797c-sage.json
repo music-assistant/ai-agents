@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "16a643c928605dc11178ce732120328b5b36797c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 337,
+   "explanation": "`session.edit()` sends the `result` state event and, when music plays, writes and starts the preview before `_add_session()` registers the session. Until playback has followed the switch, a client that reacts to the event gets `unknown_session`, and removing or merging the player does not end the session; register it before announcing it and starting the preview.",
+   "principle": "Review for correctness and bugs: a session announced to clients must already be reachable by commands and cleanup.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 553,
+   "explanation": "Deleting a profile does not end its open edit session: `delete_profile` never looks for one, and this check only makes the save fail with `unknown_profile`. The orphaned session stays listed and its preview can keep playing the deleted profile's correction until it is discarded or closes as idle, so `delete_profile` should end edit sessions with that `profile_id`.",
+   "principle": "Review for correctness and bugs: deleting an object must also end the live state that depends on it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 897,
+   "explanation": "This edit-only branch repeats what `session.delete_folder()` already does, since that removes the same `session.session_dir` and also clears the preview stages. Drop the branch, and call `delete_folder()` in `_save_edit` too instead of a second inline `rmtree`.",
+   "principle": "Prefer the simplest solution that works, and reuse existing helpers over reimplementing the same logic.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 324,
+   "explanation": "The check now looks at `taps_path`, which is `correction_<N>.wav` after an edit, but this error and the ones below still name `correction.wav`. The skip warning for an edited profile then points at the wrong file; use `taps_path.name` in these messages.",
+   "principle": "Review for correctness and consistency with the surrounding code: a reported reason should name the file that was actually checked.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-8362-issue-7987599192",
+ "seconds": 156.41207833800007,
+ "credits": 130.32204
+}
