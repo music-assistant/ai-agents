@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c09bc4e461c4080fdf03bddd62d4b556b26e8564",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3525,
+   "explanation": "The queues are swapped after a wait of up to 5 seconds without holding either player's playback lock, and the only guard is `cloud_queue_item_generation`, which a stop never raises and a new play raises only once `play_media` runs, after its item has loaded. A stop in that window still moves the queue as playing although its session has ended, and a play still loading on the old leader then resolves `player_id_for(queue_id)` to the new leader and starts on the wrong speaker; take `get_playback_locks` for both players around the re-check and the move, and also check that the queue's session is unchanged and it is not transitioning.",
+   "principle": "Playback commands are serialized per player: a queue move works on two players and holds the playback locks of both (`get_playback_locks`), because two commands running at once on one player or queue corrupt it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/players/README.md"
+  }
+ ],
+ "request_id": "server-9290-issue-8001522159",
+ "seconds": 96.74087732400001,
+ "credits": 102.45224
+}
