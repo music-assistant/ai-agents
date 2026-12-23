@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "06e260b5b070333dad1f60b3f87be5d975fb09f7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3516,
+   "explanation": "Only the moved queue is checked for a pending start, not the new leader's own queue. If someone starts music on the new leader and its track is still loading when the role is confirmed, both counters are unchanged, so the move empties that queue and gives it to the former leader's player, where the pending start then plays the new music.",
+   "fix": "Also skip the move when `queues.queue_data(target_queue_id).transitioning` is set, and extend `test_an_own_queue_stays_while_it_is_about_to_start_something_else` to cover a start on the new leader's queue."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3442,
+   "explanation": "The new private methods `_own_queue_plays_on` and `_move_own_queue` have multi-line docstrings with parameter lists, while the team's review guidelines ask for one line on private methods.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new path is only taken for the player's own queue while the group plays an item served in parts and the new leader is not in flow mode; every other move still goes through `_hand_over_moved_group` as before.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3458
+  },
+  {
+   "fact": "A start looks up the queue's player again right before it plays, so a start still loading on a queue that was swapped meanwhile goes to the other player.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3705
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: music still loading on the new leader's own queue when the hand-over completes can start on the former leader instead. There is also one minor docstring point.",
+ "request_id": "server-9290-issue-8002356065",
+ "seconds": 70.250676677,
+ "credits": 91.64652
+}
