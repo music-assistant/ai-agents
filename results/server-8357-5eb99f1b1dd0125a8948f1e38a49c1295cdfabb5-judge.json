@@ -1,0 +1,247 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5eb99f1b1dd0125a8948f1e38a49c1295cdfabb5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "For a repeated buffer n_drop is negative, and the fallback deletes forward from 50 ms before the next marker, so anything longer than 50 ms cuts into that marker. The marker search follows shifts up to 250 ms, and buffers that hold whole pilot periods cannot be placed by phase. It needs that uncommon combination, and the likely worst result is an unnecessary repeat, so it is not critical.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 1262
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The docstring promises support for other recording rates, but every analyze_spot and level_step_check test passes FS, which is 48000. Only the warp helper is tested at 44.1 kHz, so neither resampling branch is covered.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 166
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs an impulse response of exact zeros: a capture that is digitally silent for one whole sweep while the markers around it survive. Drift resampling and pilot removal also leave small non-zero values there. It is not a plausible recording in normal use.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 986
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Negative infinity needs exactly zero power in the quieter sweep. That takes a capture muted for just that sweep with its marker intact, and drift resampling and pilot removal still leave small non-zero values, which keep the logarithm finite.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 673
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The default f2 is 20 kHz and nothing in the code or tests sets another value, so a sweep ending at or below 19 kHz does not occur in normal use.",
+    "file": "music_assistant/helpers/room_correction/models.py",
+    "line": 70
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The threshold is 0.99, and real clipping flattens many neighbouring samples, which stay near full scale after a ppm-sized resampling. test_clipped_sweeps_are_measured_again covers clipping on a recording with clock drift. No realistic missed or false case is shown.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 1108
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It does subclass a built-in, but it is a dedicated type that nothing calls yet, and its messages are sentence fragments meant for a caller to wrap. Other server helpers raise ValueError for invalid input too, so nothing goes wrong today.",
+    "file": "music_assistant/helpers/room_correction/calibration.py",
+    "line": 19
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring says pilots are picked at local maxima, while _pick_pilot_freqs excludes local peaks when it can.",
+    "file": "music_assistant/helpers/room_correction/checks.py",
+    "line": 182
+   },
+   {
+    "ids": [
+     "A1",
+     "B6",
+     "B7",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several private helpers have long docstrings or parameter lists that explain internals, which the team's docstring style asks to avoid.",
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 1195
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Nothing in this PR uses the calibration parser and the description does not mention it. It belongs to the same feature and has its own tests, so a line in the description is enough.",
+    "file": "music_assistant/helpers/room_correction/calibration.py",
+    "line": 1
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A bass mode that rings close to a low pilot bin gets no modal cut; keep the pilots off narrow peaks or model the ringing.",
+    "raised_by": [
+     "issue-7801573235"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Cache the kernels that fdw_spectrum rebuilds on every call.",
+    "raised_by": [
+     "issue-7801578625"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A recording that ends during the final quieter sweep must be measured again.",
+    "raised_by": [
+     "review-5000893322"
+    ],
+    "settled_by": [
+     "review-5008757139",
+     "issue-7958288999"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The signal-to-noise ratio looks too high where only one clean repeat remains.",
+    "raised_by": [
+     "review-5000893335"
+    ],
+    "settled_by": [
+     "review-5008757807",
+     "issue-7958288999"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "At 44.1 kHz the pilot phase falls out of step with its timestamps.",
+    "raised_by": [
+     "review-5000893340"
+    ],
+    "settled_by": [
+     "review-5008758365",
+     "issue-7958288999"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The level_dependent result of the level check holds NumPy numbers that the server cannot send as JSON.",
+    "raised_by": [
+     "review-5030678083"
+    ],
+    "settled_by": [
+     "pullreview-6479206141"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The analysis crashes when a recording has only three timing markers.",
+    "raised_by": [
+     "review-5030678122"
+    ],
+    "settled_by": [
+     "pullreview-6479206141"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An unsteady phone hides the need to repeat when the speaker's limiter flattens the bass peaks.",
+    "raised_by": [
+     "review-5032495990"
+    ],
+    "settled_by": [
+     "pullreview-6479979336"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A recording that stops early reports that the speakers weren't heard instead of asking for a repeat.",
+    "raised_by": [
+     "review-5033034537"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A calibration file with decimal commas is accepted with the wrong values.",
+    "raised_by": [
+     "review-5033034546"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The analysis handles bad recordings well overall, with one repair issue and one gap in the tests left to address. Both issues from the last review are fixed: recordings that end early now prompt a repeat and still report the timing offset if a marker was found, and calibration files with decimal commas are read correctly or rejected if the commas are ambiguous.\n\n**Requested changes**\n\n1. [PROBLEM] Removing repeated audio can damage the next timing marker and make the user repeat an otherwise recoverable measurement (see the comment on `analysis.py`).\n2. [PROBLEM] Neither the analysis nor the level check has tests for recordings made at a different sample rate from the test signal (see the comment on `analysis.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 1262,
+    "body": "[PROBLEM] When the phone repeats a stretch of audio and the pilot tones can't tell us where, the repair starts deleting audio 50 ms before the next timing marker. If the repeated stretch is longer than 50 ms, that cuts into the marker and can force the user to measure again. Move the start back by the length of the repeated stretch so the deletion ends before the marker, and add a test for a long repeat that the pilot tones can't locate.",
+    "suggestion": "            at = int(hits[j + 1].arrival) - int(DROP_FALLBACK_BEFORE_MARKER_S * fs) + min(n_drop, 0)"
+   },
+   {
+    "file": "music_assistant/helpers/room_correction/analysis.py",
+    "line": 166,
+    "body": "[PROBLEM] If a phone records at 44.1 kHz while the test signal plays at 48 kHz, no test checks that the analysis or the level check still gives the right results. Add tests with a 44.1 kHz recording of a 48 kHz test signal, checking delay, level and clock drift here and the result of each step in `level_step_check`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain: the repair of a long repeated buffer can cut into a timing marker, and recordings at another sample rate are untested. Both requested changes from the last review are fixed."
+ },
+ "request_id": "server-8357-issue-7995515129",
+ "seconds": 173.66449141699997,
+ "credits": 120.07384
+}
