@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "18acaebde08725a554c4e3acc3b211831c765332",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 267,
+   "explanation": "This check can never be true: `block` is read from `self._blind` at line 261, and nothing is awaited between there and here except in the refusal branch, which always raises.",
+   "fix": "Remove the `if self._blind is not block` check and its raise."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `plays` argument of `add_live_dsp_handler` is optional and only feeds `has_live_dsp_stage`, so callers that pass just a handler still take part in `hand_over_dsp` as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1236
+  },
+  {
+   "fact": "`plays_without_stage` was only renamed and moved. Its existing caller in `hand_over_dsp` uses the new name, and no reference to the old private method is left in the repository.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1228
+  },
+  {
+   "fact": "Sendspin's `_takes_dsp_changes` only reads the session's state. The hand-over itself is unchanged and still refuses a change on a session that buffers far ahead.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2274
+  },
+  {
+   "fact": "The websocket player filter only reads `player_id` from provider events with the blind event id. The one place that sends that id always includes `player_id`, and other provider events are forwarded as before.",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 427
+  }
+ ],
+ "unread": [],
+ "summary": "The blind comparison looks sound, and the points raised in earlier reviews are handled in the current code. One minor point: a redundant check in the label switch.",
+ "request_id": "server-8365-push-18acaebde087",
+ "seconds": 163.699894638,
+ "credits": 127.60872
+}
