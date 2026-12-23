@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c5082e83213a3b3318e602752f2e1aeb20889e25",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The streaming mode entry has no requires_reload, so saving it does not restart playback. can_replace() ignores the mode, so playing a track during a live session reuses the process started in the old mode. The card's advice then has no effect until playback is stopped.",
+    "file": "music_assistant/providers/airplay/player.py",
+    "line": 669
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Only a PTP projection clears the flag; the NTP branch leaves it set. A user who follows the advice and picks NTP timing keeps a card saying the speaker played nothing last time, and the deeper buffer option stays hidden.",
+    "file": "music_assistant/providers/airplay/stream.py",
+    "line": 2759
+   },
+   {
+    "ids": [
+     "A3",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A speaker of a set stores the stall on its own AirPlaySpeaker object, while the troubleshooter asks the protocol of the set, which reads only its own flag. With playback on HomePods only, the carrier has no stream of its own, so the card never appears.",
+    "file": "music_assistant/providers/airplay/player.py",
+    "line": 749
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The guard does skip a second stall after a recovery in the same stream, but that needs a receiver that answered the clock to stop answering mid-stream. A flush leaves the receiver's clock alone, and a new stream has a fresh guard. The effect is limited to which troubleshooter card is offered.",
+    "file": "music_assistant/providers/airplay/stream.py",
+    "line": 2723
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The new troubleshooter card is useful, but the advice doesn't always take effect, and the card doesn't always appear or go away when it should.\n\n**Requested changes**\n\n1. [PROBLEM] Changing the streaming mode during playback can leave the speaker silent even on the next track (see the comment on `player.py`).\n2. [PROBLEM] The card can keep reporting silence after playback works again with NTP timing (see the comment on `stream.py`).\n3. [PROBLEM] The card can be missing when the affected speaker is part of a set (see the comment on `player.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/airplay/player.py",
+    "line": 753,
+    "body": "[PROBLEM] Saving a different streaming mode leaves the silent stream running, so even the next track can use the old mode. Set `requires_reload=True` on the Streaming mode setting at line 669 and mention in the hint that saving restarts playback.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/airplay/stream.py",
+    "line": 2759,
+    "body": "[PROBLEM] Only a response to the PTP clock clears the warning. If the user switches to NTP timing and playback works, the card still says the speaker played nothing last time and hides the deeper buffer option. Clear the warning when a later stream plays successfully without PTP timing, and add a test for that switch.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/airplay/player.py",
+    "line": 749,
+    "body": "[PROBLEM] Each speaker remembers its own clock problem, but the troubleshooter checks only the device that represents the set. In a home theater setup where only the HomePods play audio, the card never appears when they go silent. Check all the speakers that play audio in the set via `self.endpoints`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay 2 speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems: the advised mode change does not apply to a live session, the stall flag stays set after a switch to NTP timing, and stalls on speakers of a set can be missed. A test on real hardware is not confirmed."
+ },
+ "request_id": "server-9266-issue-7989047665",
+ "seconds": 71.58556143900003,
+ "credits": 71.86924
+}
