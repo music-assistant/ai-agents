@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "28da826807331420f3810cab57f94bffa291dc06",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 421,
+   "explanation": "An empty calibration ID silently clears the session's calibration instead of returning `invalid_calibration`. Check `calibration_id is not None` so only an explicit null disables calibration."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 458,
+   "explanation": "This comprehension processes an unbounded calibration listing on the event loop without suspending, contrary to the repository's event-loop standard. Convert the calibrations to API models in the existing worker thread instead."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1259,
+   "explanation": "Concurrent additions or removals can publish calibration snapshots out of order because each notification independently reads the directory in a worker thread. Serialize the read-and-notify operations so an older snapshot cannot overwrite a newer one on every connected client."
+  }
+ ],
+ "request_id": "server-8363-push-28da82680733",
+ "seconds": 19.804425799,
+ "credits": 127.735
+}
