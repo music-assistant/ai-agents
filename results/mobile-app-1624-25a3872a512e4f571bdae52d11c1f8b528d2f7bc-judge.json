@@ -1,0 +1,127 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "25a3872a512e4f571bdae52d11c1f8b528d2f7bc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The effects are created on this recorder's own audio session, so another client controlling them is not a realistic case. The state before and after disabling is also logged.",
+    "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+    "line": 148
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The code selects one data source before activating the session, and a refused preference is logged and deliberately not fatal. Nothing in the app switches the built-in data source during a recording, so no plausible way for this to go wrong was shown.",
+    "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+    "line": 116
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The volume button observer already activates the shared session whenever the app becomes active, and deliberately never deactivates it. The recording therefore normally starts on an active session, and deactivating it afterwards could break volume observation or local playback.",
+    "file": "iosApp/iosApp/iOSApp.swift",
+    "line": 75
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers set and record sit above the test methods, against the review guidelines' ordering.",
+    "file": "room-correction/src/iosTest/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophoneTest.kt",
+    "line": 20
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "All four restore calls discard the runCatching result, so a failed restore leaves no trace. The existing prefer helper continues after a failure and logs it.",
+    "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+    "line": 226
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "When the app becomes active again, start() sets the session to playback unless local playback is rendering or owns the session. Neither holds while a remote speaker is measured, so the microphone input is lost and the route check ends the recording.",
+    "file": "iosApp/iosApp/iOSApp.swift",
+    "line": 74
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The internal saveSession function sits below two private helpers, against the review guidelines' ordering.",
+    "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+    "line": 212
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Restore the audio session category and sample rate only while the session still has the values the recording set, so playback that starts meanwhile keeps its own.",
+    "raised_by": [
+     "review-5027214417"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This is close to ready, with two issues to fix in how iOS handles the audio session.\n\n**Requested changes**\n\n1. [PROBLEM] Opening and closing Control Center can end a measurement of a remote speaker (see the comment on `AvAudioMeasurementMicrophone.kt`).\n2. [PROBLEM] The app can stay in recording mode after a measurement without logging why (see the comment on `AvAudioMeasurementMicrophone.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+    "line": 182,
+    "body": "[PROBLEM] If someone opens Control Center while measuring a remote speaker, the volume button observer switches the audio session to playback when they return to the app. That disconnects the microphone, so this check stops the recording. In `iosApp/iosApp/iOSApp.swift:74`, have the observer leave the audio session category alone while a recording is using play-and-record.",
+    "suggestion": null
+   },
+   {
+    "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+    "line": 226,
+    "body": "[PROBLEM] If iOS refuses to restore the previous audio settings after a measurement, the app can stay in recording mode with nothing in the logs to explain why. Use the existing `prefer` helper here and on lines 221, 223 and 224 so each failure is logged and the remaining settings are still restored, in line with our [error handling standard](https://github.com/music-assistant/server/pull/1214#discussion_r1557137671).",
+    "suggestion": "                prefer(\"category\") { session.setCategory(category, mode, options, it) }"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone and iPhone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Adds the Android and iOS measurement microphone recorders for #1618; starting a measurement comes in a later PR.",
+    "draft": null
+   }
+  },
+  "summary": "Two problems in the iOS audio session handling: returning to the app can end a measurement, and failed restores are not logged. No test on a real phone is confirmed yet."
+ },
+ "request_id": "mobile-app-1624-push-25a3872a512e",
+ "seconds": 79.9652799459999,
+ "credits": 58.1231
+}
