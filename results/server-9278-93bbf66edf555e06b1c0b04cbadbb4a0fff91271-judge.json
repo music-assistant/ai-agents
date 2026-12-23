@@ -6,101 +6,112 @@
   "decisions": [
    {
     "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The idle wait does poll the cached status every 0.05 s, while the class already gets stream updates through a callback. The polling was there before, is a cheap local lookup and stops after 10 s, so an event is an optional improvement.",
-    "file": "music_assistant/providers/snapcast/ma_stream.py",
-    "line": 481
-   },
-   {
-    "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This needs a new start within the few event loop steps between the stop event and the kill() call, with the process also reaped in that window. Even then the input feeder cleans up after itself: on its next chunk it sees the process is closed, returns and closes the source. A run that is already draining has its feeder cancelled by close() first, and if the exit is seen before the stop branch, close() still does the full cleanup.",
+    "reason": "The skip needs FFmpeg to be killed, exit and be reaped within the few event loop steps between the stop event and kill(). If close() comes first, it still cancels the feeder. Even if the skip happened, the feeder ends by itself: on its next chunk it sees the process is closed, or its write fails on the broken pipe, and it then closes the audio source.",
     "file": "music_assistant/helpers/ffmpeg.py",
     "line": 327
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a return description, while the team's review guidelines ask for one line on private helpers. Style only.",
+    "reason": "The private test helper has a multi-line docstring with a return description, while the review guidelines ask for one line on private helpers. This is style only.",
     "file": "tests/providers/snapcast/test_ma_stream.py",
     "line": 738
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The idle wait still polls, although the class already receives stream updates through a callback. The polling loop was there before this PR, reads only a cached local status and is capped at 10 seconds, so an event would be an optional improvement.",
+    "file": "music_assistant/providers/snapcast/ma_stream.py",
+    "line": 481
    }
   ],
   "spec": [
    {
     "requirement": "backlog#123: route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "Frontend item that only appears in the PR template's example comment; the PR does not claim to cover it."
+    "evidence": "The item appears only as an example in the PR template's comment; this PR changes only the Snapcast provider and its tests."
    },
    {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend item that only appears in the PR template's example comment; the PR does not claim to cover it."
+    "evidence": "Frontend work from an item that appears only in the PR template's comment."
    },
    {
     "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend item that only appears in the PR template's example comment; the PR does not claim to cover it."
+    "evidence": "Frontend work from an item that appears only in the PR template's comment."
    },
    {
     "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend item that only appears in the PR template's example comment; the PR does not claim to cover it."
+    "evidence": "Frontend work from an item that appears only in the PR template's comment."
    },
    {
     "requirement": "backlog#666: a queue gets an id of its own inside the server and is attached to a player, so it can change player without a copy.",
     "status": "not-applicable",
-    "evidence": "The PR links this as a related issue and only covers how soon Snapcast playback starts after a stop or a move."
+    "evidence": "The PR describes only a shorter silence on Snapcast after a stop or a move; it does not change the queue model."
    },
    {
     "requirement": "backlog#666: the leader leaves a group like any other speaker, in the end without a gap in the music.",
     "status": "not-applicable",
-    "evidence": "The PR only shortens the Snapcast silence after a stop or a move; it does not claim to cover leader changes."
+    "evidence": "The PR does not change how a leader leaves a group; it only speeds up starting a stream that is still stopping."
    },
    {
     "requirement": "backlog#666: apps keep seeing a queue under the id of its player.",
-    "status": "met",
-    "evidence": "Unchanged: the only non-test file in the diff is music_assistant/providers/snapcast/ma_stream.py, which does not change queue ids."
+    "status": "not-applicable",
+    "evidence": "No queue ids or API code are touched; the only non-test change is in music_assistant/providers/snapcast/ma_stream.py."
    },
    {
     "requirement": "backlog#666: a move keeps replacing what the other player had.",
-    "status": "met",
-    "evidence": "Unchanged: the only non-test file in the diff is music_assistant/providers/snapcast/ma_stream.py, which does not change the queue transfer."
+    "status": "not-applicable",
+    "evidence": "The queue transfer code is not touched by this PR."
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The change needs a test on real hardware that the author hasn't confirmed.",
+    "raised_by": [
+     "issue-7968181018"
+    ],
+    "settled_by": [
+     "issue-7985584124"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Snapcast no longer waits for the remaining audio to play out on a quick restart, but still lets it finish on a normal stop.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. A quick restart cuts the wait without changing how the remaining audio plays out on a normal stop.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
-   "author_says_untested": true,
+   "author_says_untested": false,
    "device": "Snapcast speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Related to backlog#666: shortens the silence on Snapcast when music moves to another player or restarts right after a stop. The queue changes themselves are not part of this PR.",
+    "covers": "Shortens the silence on Snapcast speakers when music moves between players or restarts right after a stop, related to backlog#666. It does not change the queue model itself.",
     "draft": null
    }
   },
-  "summary": "No requested changes; only two optional minor points were confirmed. A test on a real Snapcast device is still missing, as the author's lab check used virtual players."
+  "summary": "No blocking issues: one finding was rejected and two are minor. A maintainer waived the real-device check, and no test on a physical Snapcast speaker is recorded."
  },
- "request_id": "server-9278-push-93bbf66edf55",
- "seconds": 55.835477809999986,
- "credits": 50.74228
+ "request_id": "server-9278-issue-7985584124",
+ "seconds": 57.583327184,
+ "credits": 51.33356
 }
