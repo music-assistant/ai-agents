@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "6db15f621a26d6803ecbfece6aca6ee82fec3fc0",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 192,
+   "explanation": "When `--cache-dir` and `--data-dir` point to the same directory, this unconditional startup cleanup deletes every kept recording, including those belonging to saved profiles. Use distinct subdirectory names for temporary and persistent sessions."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 530,
+   "explanation": "The live-level loop looks up the player and builds the entire diagnostic curve even when `keep_recordings` is false. Gate this work behind the option so ordinary measurements do not collect unused diagnostics."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 533,
+   "explanation": "The full session snapshot is serialized on the event loop before `_store` checks whether recordings are enabled. Guard the serialization with `self.keep_recordings` so measurements that opt out do not pay for exporting the result."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1108,
+   "explanation": "The new private methods `_forget_player_sessions`, `_prune_unsaved` and `_may_download_recordings` have multiline docstrings with parameter lists. Use single-line descriptions as required by the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 753,
+   "explanation": "The private `_store` method has a multiline docstring with a parameter list; shorten it to a single line describing its purpose."
+  }
+ ],
+ "request_id": "server-8364-issue-7998571225",
+ "seconds": 40.11288963000001,
+ "credits": 49.73712
+}
