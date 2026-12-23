@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Overlapping input selections pin the same member and wait for the same start-up. The first to finish forms the group, so the next one uses its sync leader. The failure needs one selection cancelled on its own while the other waits, but API commands run in their own tasks that a disconnect doesn't cancel, and a stop calls off every waiting start of the group. The overlap is covered by test_an_input_selected_on_a_group_is_that_of_the_member_that_offered_it.",
-    "file": "music_assistant/providers/sync_group/player.py",
-    "line": 673
+    "reason": "This needs one waiting selection to be cancelled on its own while the other survives, and no normal path does that. A stop or power off calls off every member power-on wait of the group, so both selections fail together, and each client command runs in its own task. If both continue, the first forms the group under its lock with the pinned speaker as leader, and the second then uses that leader. The overlapping-selection scenario test covers selecting the same input twice and selecting the group's queue.",
+    "file": "music_assistant/controllers/players/power.py",
+    "line": 908
    },
    {
     "ids": [
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Forming the group does use the pinned member without checking that it is still a member. But a play that arrives after the selection normally wakes after it, and by then the refused selection has cleared the pin. Reaching this takes a play that was already waiting, then an input selection, then removal of the speaker that offered it, all within one start-up. That is too unlikely in normal use to block on. The selection itself is refused after a removal, and a scenario test covers that.",
+    "reason": "The pin is used here without a membership check, but the described case is very unlikely. A play on the group waits for the same starting members, and the selection is refused and its pin cleared once its speaker was removed. Going wrong would take a play, then an input selection, then removal of the offering speaker, all within one start-up. The realistic removal case was raised before, is fixed by the membership check in _input_leader, and has a scenario test.",
     "file": "music_assistant/providers/sync_group/player.py",
     "line": 1113
    }
@@ -28,35 +28,43 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Keep the speaker whose inputs were listed as leader when another speaker powers on for the selection.",
+    "point": "Keep the speaker whose inputs were listed as leader when another speaker powers on, and add a scenario test.",
     "raised_by": [
      "review-5035470090"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6483425588"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Selecting the group's own queue during start-up must not make the group forget which speaker offered the input.",
+    "point": "Selecting the group's own queue during start-up must not make the group forget which speaker offered the input; add an overlap test.",
     "raised_by": [
      "review-5035774787"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6483663734"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Check access again for an input that only becomes available after a speaker powers on.",
+    "point": "Check access again for an input that only becomes available after power-on, and add a scenario test.",
     "raised_by": [
      "review-5035971533"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6483871116"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Refuse the input selection when the speaker that offered it is removed from the group during start-up.",
+    "point": "Refuse the selection when the speaker that offered the input is removed during start-up, and add a scenario test.",
     "raised_by": [
      "review-5036141413"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6484093521"
+    ],
     "status": "addressed"
    },
    {
@@ -65,7 +73,8 @@
      "pullreview-6486176733"
     ],
     "settled_by": [
-     "issue-8007136856"
+     "issue-8007136856",
+     "issue-8007225160"
     ],
     "status": "addressed"
    }
@@ -78,12 +87,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The WiiM README now explains why selecting the same input again needs a separate play command, which addresses our last request.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. All five earlier requests are addressed.\n\nThe speaker that offered the input stays leader when another speaker powers on, and selecting the group's own queue during startup no longer makes the group lose track of that speaker. Music Assistant checks access again after power-on and rejects the selection if someone removes the speaker during startup. The WiiM README now explains why restarting playback on the same input needs a separate play command.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "WiiM speaker",
+   "device": "WiiM speaker with a Line In input",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -92,9 +101,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: the earlier requested changes are fixed, and the author tested the code on real speakers. One unlikely overlap between commands remains as a minor point."
+  "summary": "No changes requested: one finding was rejected and one downgraded to minor. All earlier requested changes are fixed, and the author tested the code on real speakers."
  },
- "request_id": "server-9294-issue-8006839090",
- "seconds": 107.63852357399998,
- "credits": 84.96514
+ "request_id": "server-9294-issue-8007137480",
+ "seconds": 90.806791957,
+ "credits": 75.41648
 }
