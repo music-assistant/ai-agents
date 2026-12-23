@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "603f2a1fec1e826b0e6b0a8eaa1300800ae88ebe",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/room-correction/useRunningSession.ts",
+   "line": 63,
+   "explanation": "`confirmDiscard` irreversibly drops a measurement that took several minutes, but no test runs it: the only reference in the tests is a `vi.fn()` mock in RoomCorrectionProfiles.test.ts. Cover the discard call with its success toast, the error toast on failure, and the case where the session is already gone.",
+   "principle": "New composables and helpers ship with Vitest unit tests that cover their edge cases.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/settings/AdjustPlayerSound.vue",
+   "line": 63,
+   "explanation": "`minimize` rewrites the current history entry to `?resume=<id>` and then pushes home, so that browser back reopens the collapsed session. The existing AdjustPlayerSound.test.ts already drives a real router but was not extended, so nothing tests this navigation.",
+   "principle": "Tests are added or updated for new functionality, including its edge cases.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2041#discussion_r3556742779"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/room_correction.ts",
+   "line": 113,
+   "explanation": "The new pure helper `formatMeasuredAt` has no test, although this PR already extends the colocated room_correction.test.ts for `unlessGone`. A small case would pin the conversion from epoch seconds to milliseconds.",
+   "principle": "Pure functions in `src/helpers/` each have a colocated test.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": null,
+   "explanation": "This PR grows the wizard from 365 to 417 lines by adding resume, loading and minimize handling to a component that already manages every measuring step. Move the open/minimize logic into a composable or the loading panel into a sub-component.",
+   "principle": "Keep components under 300 to 400 lines and split them into focused sub-components when they grow.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/room-correction/useMinimizedSession.ts",
+   "line": 126,
+   "explanation": "`restoreSession` returns the removed session, but its only production caller (`openSession` in the wizard) and all the tests ignore the result. Return `void` and drop \"returning it\" from the docstring.",
+   "principle": "Avoid speculative flexibility that has no real consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+   "line": 117,
+   "explanation": "The docstring says `resume` opens \"this device's own session\", and the `resumeSessionId` prop comment in RoomCorrectionWizard.vue says the same. The unsaved-measurement card passes any session listed for the player, including one measured on another device, so both comments misstate what callers may pass.",
+   "principle": "Docstrings tell the caller what the method does, and comments describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 265,
+   "explanation": "The comment above `canStopCapture` was reworded to add \"also one from before a reload\", but the code below it is unchanged. Revert this unrelated comment edit.",
+   "principle": "Keep PRs single-purpose, without unrelated churn mixed in.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1338#issuecomment-3694602942"
+  }
+ ],
+ "request_id": "frontend-3714-issue-7998900298",
+ "seconds": 122.890508921,
+ "credits": 90.87462
+}
