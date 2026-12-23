@@ -8,57 +8,63 @@
     "ids": [
      "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This needs the second selection's task to be cancelled on its own. Websocket commands run in their own task that a disconnect doesn't cancel, and a stop calls off every waiting selection of the group together. Overlapping selections otherwise wait for the same speakers and pin the same member, and a queue selection never touches the pin. A scenario test covers selecting the input again during the wait.",
-    "file": "music_assistant/providers/sync_group/player.py",
-    "line": 677
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The speaker would have to drop off the network during the short start-up wait. The selection still can't play on it: the leader's own source selection goes through _get_reachable_player, which raises for an unavailable or switched-off player. A failed join dissolves the group, and otherwise the idle grace releases it. Removal from the group is already handled in _input_leader.",
-    "file": "music_assistant/controllers/players/base.py",
-    "line": 632
-   },
-   {
-    "ids": [
-     "B1"
-    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The source tuples in state_fingerprint leave out owner_player_id, so a change of only the input's owner sends no update event. The server's own state is still recalculated, so access checks and selection use the right owner; only the label shown in a client can be stale until the next update.",
+    "reason": "The source tuples in state_fingerprint and protocol_inputs leave out owner_player_id. When a fixed idle group's inputs move to another member with the same input ID and name, clients may get no update. Only the shown owner name can be stale; the access check uses the live source list.",
+    "file": "music_assistant/models/player_inputs.py",
+    "line": 150
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs one overlapping selection to be cancelled alone. Websocket commands run in their own task, which a disconnect does not cancel, and calling off the member power-ons ends every waiting selection of the group. Selecting the group's own queue never touches the pin, a repeated selection is covered by a scenario test, and access is checked again under the lock.",
     "file": "music_assistant/providers/sync_group/player.py",
-    "line": 314
+    "line": 670
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Membership is already checked again in _input_leader. If the pinned speaker drops off during the short power-on wait, _handle_select_source gets the leader through _get_reachable_player, which raises PlayerUnavailableError. The selection is refused, as the finding asks, and the failed-form cleanup or the idle grace dissolves the group.",
+    "file": "music_assistant/controllers/players/base.py",
+    "line": 632
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Keep the speaker that offered the input as leader when another speaker powers on for the selection.",
+    "point": "Keep the speaker whose inputs were listed as leader when another speaker is powered on for the selection, and add a scenario test.",
     "raised_by": [
      "review-5035470090"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6483425588"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Selecting the group's own queue during startup must not make the group forget which speaker offered the input.",
+    "point": "Selecting the group's own queue while a speaker starts up must not make the group forget which speaker offered the input.",
     "raised_by": [
      "review-5035774787"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6483663734"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Check access again for an input that only becomes available after a speaker powers on.",
+    "point": "Check access again after power-on for an input that was not in the idle group's menu before.",
     "raised_by": [
      "review-5035971533"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6483871116"
+    ],
     "status": "addressed"
    },
    {
@@ -66,7 +72,9 @@
     "raised_by": [
      "review-5036141413"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6484093521"
+    ],
     "status": "addressed"
    }
   ],
@@ -76,7 +84,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. All four earlier issues are fixed.\n\nThe speaker that offered the input stays leader when another speaker powers on, and selecting the group's queue during startup no longer makes the group forget which speaker offered the input. Music Assistant checks access again after power-on and rejects the selection if someone removes that speaker from the group during startup.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. All four earlier issues are fixed, with a scenario test for each one.\n\n- The speaker that offered the input remains the group leader when another speaker powers on.\n- Selecting the group's own queue during startup no longer makes the group forget which speaker offered the input.\n- Music Assistant checks access again for inputs that become available only after a speaker powers on.\n- If someone removes the speaker that offered the input during startup, the group rejects the selection rather than adding that speaker back.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -90,9 +98,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed: two findings don't hold up in normal use and one is minor. The four earlier points are fixed, but the change hasn't been tested on real hardware yet."
+  "summary": "No blocking problems: one minor finding is confirmed, two are rejected, and all four earlier requested changes are fixed. A test on real hardware is still needed; the author says it was not tested on a real WiiM."
  },
- "request_id": "server-9294-issue-8002679413",
- "seconds": 103.423510226,
- "credits": 84.73522
+ "request_id": "server-9294-push-877c1b49a6bd",
+ "seconds": 122.44710036999999,
+ "credits": 92.0416
 }
