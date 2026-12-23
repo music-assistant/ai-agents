@@ -1,0 +1,122 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "06e260b5b070333dad1f60b3f87be5d975fb09f7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Only the moved queue's transitioning flag is checked. A start still loading on the new leader's own queue has not raised its load generation yet, so the move empties that queue and binds it to the former leader's player. The start looks its player up again right before play_media, so the new music plays on the former leader. The window is short (at most five seconds), so this is a problem rather than a critical.",
+    "file": "music_assistant/providers/sonos/player.py",
+    "line": 3516
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs another app to take over the new leader in the short wait for its role, right after the group moved. The same takeover a moment after the move leaves the queues in the same place, so the extra check would prevent little. The move replaces the target's queue by design.",
+    "file": "music_assistant/providers/sonos/player.py",
+    "line": 3507
+   },
+   {
+    "ids": [
+     "A2",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor point.",
+    "file": "music_assistant/providers/sonos/player.py",
+    "line": 3442
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#666: A queue gets an id of its own inside the server and is attached to a player, so it can change player without a copy.",
+    "status": "not-applicable",
+    "evidence": "The PR covers only part of the item. It uses the existing queue move at music_assistant/controllers/player_queues/controller.py:1784."
+   },
+   {
+    "requirement": "backlog#666: The leader leaves a group like any other speaker, in the end without a gap in the music.",
+    "status": "met",
+    "evidence": "Met for the part this PR covers, a Sonos leader that plays its own queue and leaves outside Music Assistant: music_assistant/providers/sonos/player.py:3485, covered by test_an_own_queue_moves_to_the_player_of_the_new_leader_and_plays_on in tests/providers/sonos/test_group_handover.py."
+   },
+   {
+    "requirement": "backlog#666: Apps keep seeing a queue under the id of its player, so nothing changes for them.",
+    "status": "met",
+    "evidence": "The PR changes only the Sonos provider, its README and its tests. The move goes through the existing music_assistant/controllers/player_queues/controller.py:1784, and no API code changes."
+   },
+   {
+    "requirement": "backlog#666: A move keeps replacing what the other player had.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/controller.py:4199 empties the target's queue; _assert_plays_on in tests/providers/sonos/test_group_handover.py checks that it is empty and idle."
+   },
+   {
+    "requirement": "backlog#123: Wizard page at /onboarding (all checklist items).",
+    "status": "not-applicable",
+    "evidence": "The number appears only in the PR template's example comment. The PR says it is part of backlog#666."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Do not move the queue when new music was started on either speaker during the wait for the new leader's role, and add a test for it.",
+    "raised_by": [
+     "review-5034824574"
+    ],
+    "settled_by": [
+     "pullreview-6483709123"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Do not move the queue while new music is still loading on the former leader, and add a test for it.",
+    "raised_by": [
+     "review-5036009199"
+    ],
+    "settled_by": [
+     "review-5036143052",
+     "review-5036174570"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The handover fits this part of backlog#666 well and has good test coverage, with one timing issue left to fix. Both earlier requests are addressed and covered by tests: the queue now stays put if either speaker starts playing something else during the wait or if the former leader is still loading new music.\n\n**Requested changes**\n\n1. [PROBLEM] Music still loading on the new leader during the handover can start playing on the former leader instead (see the comment on `player.py`).\n\nReply here if you'd like the technical details on this.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sonos/player.py",
+    "line": 3516,
+    "body": "[PROBLEM] The check for music still loading covers only the former leader's queue. If someone starts music on the new leader and it's still loading when that speaker confirms its role, the move empties its queue and gives it to the former leader, where the new music then starts playing. Skip the move when the new leader's own queue is also marked `transitioning`, and add a test for this case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos speaker group",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of backlog#666: when a Sonos speaker that plays its own queue leaves the group it leads outside Music Assistant, the queue moves to the new leader and plays on without a restart.",
+    "draft": null
+   }
+  },
+  "summary": "One problem is left: a start still loading on the new leader's own queue can end up on the former leader. The covered part of backlog#666 is met, and no test on real Sonos speakers is confirmed yet."
+ },
+ "request_id": "server-9290-issue-8002356065",
+ "seconds": 83.981891335,
+ "credits": 76.23174
+}
