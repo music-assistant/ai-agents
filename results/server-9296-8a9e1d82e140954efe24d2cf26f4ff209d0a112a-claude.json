@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8a9e1d82e140954efe24d2cf26f4ff209d0a112a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 494,
+   "explanation": "Unlike `_session_to_hand_over`, this path doesn't check `transitioning`: if the leader is removed within a second of a Next, the delayed `play_index` can fire during the step-out, wait for the old leader's lock and then run on that player's emptied queue. The Next is lost and the moved queue keeps `transitioning` set, so it ignores player updates (current track, position, state) until the next play or stop.",
+   "fix": "Return False when the leader's queue is `transitioning`, as `_session_to_hand_over` does (GROUP-88 lists this case as a restart), and add a scenario test with a pending Next."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`hands_over_own_queue` defaults to False and only the Sonos provider overrides it, so leaders on other protocols still go through the election, session hand-over or restart they had.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1009
+  },
+  {
+   "fact": "The new Sonos path needs the loaded queue to be the own queue of the speaker's player, so a sync group's queue still uses `can_hand_over_session` only.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3474
+  },
+  {
+   "fact": "The TransferLeadership step is the only caller of `_transfer_ad_hoc_leadership` and uses no return value, so returning early after the protocol moved the queue is safe for it.",
+   "file": "music_assistant/controllers/players/grouping.py",
+   "line": 443
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: removing the leader right after a Next can lose that Next and leave the moved queue ignoring player updates. No schema bump is needed.",
+ "request_id": "server-9296-issue-8001523032",
+ "seconds": 194.27008111500004,
+ "credits": 162.05968
+}
