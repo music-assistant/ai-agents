@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a2b4562dfaeb725436f7ae6824070da3e26d34d4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 671,
+   "explanation": "The available actions now depend on `autoHostActive`, but the playback data doesn't include it, so with one local player and a paused audiobook `distinctUntilChanged` drops the update when the car connects or disconnects. If Android Auto unbinds before the car connection drops, for example, the phone keeps Next and Previous in the main spots until playback data changes; the car can likewise keep the phone's controls if its host isn't newly bound as a known projection host.",
+   "fix": "Carry the surface through `sourcePlayerData()` into `MediaNotificationData`, so a surface change counts as new data, and use that value here instead of reading `autoHostActive` at write time."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 68,
+   "explanation": "On Android 12 and older the notification shows only the first two custom actions, so with multiple players the switch-player button now disappears for podcasts and audiobooks. The description says previous track is dropped to keep switch-player visible, but here previous stays and switch-player goes; the test that checked for the switcher was changed to accept this.",
+   "fix": "For long-form content with multiple players, include switch-player in the notification and leave out previous: back, play, forward, next, switch. Test that layout."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 97,
+   "explanation": "The docstring says long-form content keeps Next and Previous advertised on every surface, but the code below removes both on the phone. Headset keys work there because `onMediaButtonEvent` turns them into seeks, not because the actions are advertised.",
+   "fix": "Say that the phone omits both actions for long-form content and that `onMediaButtonEvent` handles the hardware keys. Correct the inline comment in the same way."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 34,
+   "explanation": "The docstring still says switch-player always leads, but it now comes after both seek actions for long-form content. The class comment in `MediaSessionActionsTest.kt` makes the same outdated claim.",
+   "fix": "Limit the statement to music and say that the seek actions lead for long-form content."
+  },
+  {
+   "severity": "minor",
+   "file": "docs/ANDROID-AUTO.md",
+   "line": 150,
+   "explanation": "This row says the session advertises its transport actions in every state, including for the voice command \"next\". That is no longer true on the phone for podcasts and audiobooks, where Next and Previous are removed.",
+   "fix": "Document the long-form exception on the phone."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Removing Next and Previous from the phone's actions doesn't disable headset keys for long-form content: the media-button callback turns them into seeks before the default handling runs.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 544
+  },
+  {
+   "fact": "The notification's own Next button calls `skipToNext()` directly instead of sending a media key, so it still changes the item and is not turned into a seek.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MainMediaPlaybackService.kt",
+   "line": 205
+  },
+  {
+   "fact": "The only production caller of `sessionTransportActions` passes the surface explicitly, so the PHONE default is used only by tests.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 673
+  },
+  {
+   "fact": "Android Auto's custom action order is unchanged, because the car source always reports a single player and the seek pair already came first there.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 454
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: controls can stay on the wrong layout when the car connects or disconnects while paused, and Android 12 and older lose the switch-player button for long-form content. Three minor documentation points.",
+ "request_id": "mobile-app-1610-push-a2b4562dfaeb",
+ "seconds": 109.96099440700004,
+ "credits": 68.42134
+}
