@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c09bc4e461c4080fdf03bddd62d4b556b26e8564",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3525,
+   "explanation": "The generation check misses a start that is still loading: `_play_index` opens the session and awaits the stream details before the speaker's `play_media` raises the generation. If the new leader confirms its role in that gap, the queue with the new music moves, and `_play_index` then resolves `player_id_for(queue_id)` again and starts it on the other speaker.",
+   "fix": "Once the role is confirmed, take `get_playback_locks` for both players and check both generations again before `move_playing_queue`, so a running start finishes first. Add a test with a start that is still loading its item."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3441,
+   "explanation": "The new private methods `_own_queue_plays_on` and `_move_own_queue` have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [],
+ "unread": [],
+ "summary": "One problem: music that is still loading on either speaker during the hand-over can still end up on the wrong speaker, because the new check only sees starts that already reached the speaker. One minor docstring point.",
+ "request_id": "server-9290-issue-8001522159",
+ "seconds": 88.74737159499999,
+ "credits": 136.4148
+}
