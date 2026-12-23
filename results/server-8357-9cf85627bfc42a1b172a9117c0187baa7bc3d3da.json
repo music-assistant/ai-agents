@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "9cf85627bfc42a1b172a9117c0187baa7bc3d3da",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 1040,
+   "explanation": "A mono schedule with two repeats has exactly three marker hits, so `sched[1]` and `sched[-2]` are identical. A timing residual above 50 \u00b5s therefore passes an empty grid to `_best_hinge`, raising an assertion instead of returning a measurement issue; skip hinge fitting when there are insufficient hits."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 978,
+   "explanation": "If the microphone drops out during the first sweep but still captures the markers, its silent impulse response gives `center = 0`. The negative slice then produces an empty template that cannot be multiplied by the Tukey window, raising a broadcasting error instead of reporting an unusable recording."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 364,
+   "explanation": "Clipping is checked only after clock correction resamples the recording, which can attenuate isolated full-scale samples or introduce interpolation overshoots. Check the original capture at the corresponding sweep positions so the clipping decision reflects what the microphone actually recorded."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 217,
+   "explanation": "The clipping check excludes the first 300 ms and last 100 ms of every noise step. A phone that clips immediately after a volume increase before its gain control settles can therefore pass without a clipping issue; check the complete step while retaining the trimmed segment for level estimation."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/stimulus.py",
+   "line": 73,
+   "explanation": "A configurable sweep ending at or below 19 kHz produces a zero or negative fade length, making the following multiplication fail with incompatible array shapes. Derive the fade start from the requested upper frequency or explicitly validate the supported frequency range."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 1181,
+   "explanation": "The private `_repair_drops` docstring explains the implementation in several paragraphs rather than following the repository's single-line private-helper convention. Keep the summary in the docstring and move necessary algorithm details beside the relevant code."
+  }
+ ],
+ "request_id": "server-8357-push-9cf85627bfc4",
+ "seconds": 26.37641838000002,
+ "credits": 88.94944
+}
