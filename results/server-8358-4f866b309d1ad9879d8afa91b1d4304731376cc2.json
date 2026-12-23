@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4f866b309d1ad9879d8afa91b1d4304731376cc2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/peq.py",
+   "line": 195,
+   "explanation": "Taking the maximum with LOW_BOOST_DB raises the normal treble boost ceiling from 2 to 3 dB. Overlapping fitted bands can therefore exceed the advertised treble limit without incurring any penalty; use the frequency-specific boost limit instead."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/target.py",
+   "line": 167,
+   "explanation": "A detected roll-off at or below 25 Hz is clamped to RANGE_FLOOR_HZ, making this condition false even though low_limit_found is true. Both filter designs can consequently boost frequencies below a detected low limit; use low_limit_found to distinguish an actual roll-off from the fallback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/advice.py",
+   "line": 157,
+   "explanation": "_fall_time returns infinity for a non-decaying tone, which passes this comparison and can produce an infinite ratio in the advice for persistent background hum. Exclude non-finite decay estimates before selecting ringing peaks so the result remains valid JSON."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/fir.py",
+   "line": 199,
+   "explanation": "The reported latency is always 60 ms for timing variants, even when a supplied all-pass has a different delay. The new supplied-allpass test itself uses a 2000-sample delay at 48 kHz (41.67 ms), leaving the reported latency wrong by 18.33 ms; carry the supplied filter's latency or validate that it matches the required delay."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/fir.py",
+   "line": 316,
+   "explanation": "The private _design_allpass docstring explains implementation details and includes a parameter list, contrary to the project's docstring conventions. Keep the caller-facing summary on one line and move necessary algorithm explanations beside the relevant calculations."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/advice.py",
+   "line": 220,
+   "explanation": "The private _echoes helper has a multiline docstring with parameter documentation; reduce it to a single-line description of the returned echoes."
+  }
+ ],
+ "request_id": "server-8358-issue-7998406901",
+ "seconds": 33.146483019000016,
+ "credits": 112.21116
+}
