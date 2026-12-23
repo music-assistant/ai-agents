@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f2323dbf76e276fc4df6ce2cf890eadc124b4285",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1716,
+   "explanation": "A preview has no profile name, so when the player's DSP is on without any effective filters, the output reports DSP enabled, no filters and no room correction. `_is_bit_perfect` (audio_processing.py:905) can then show the stream as bit perfect while a correction or level match changes the audio.",
+   "fix": "Also set `alters_audio` when `correction` holds filter params."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 310,
+   "explanation": "This says `parametric` carries the centering cut as `per_channel_preamp`, but a profile stores it as `channel_gain_db` in `peq`, as line 19 says. Someone reading a stored profile would look for a field that isn't there.",
+   "fix": "Name `channel_gain_db` here."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A held DSP only adds a reason for `is_dsp_live` to return true. Its callers in the streams controller and Sendspin then treat the player as they already do after a DSP save, and without a hold the old time check is unchanged.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1187
+  },
+  {
+   "fact": "Without a preview, `_room_correction_filters` returns the stored profile's params and the profile, or None when there are no params, so the output plan of a stored profile stays as it was.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6003
+  },
+  {
+   "fact": "Peak, shelf and notch bands use the same formulas as before through `biquad_coefficients`, and high-pass and low-pass bands still go through `_pass_biquad_params`, so existing Parametric EQ filters don't change.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 271
+  },
+  {
+   "fact": "The session error is now cleared before a step starts instead of after it ends, so an error set by a step that ends normally stays visible.",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 350
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: a preview can be shown as bit perfect when the DSP is on without filters, and the README names a field that profiles don't have. No critical issues or problems found.",
+ "request_id": "server-8361-issue-7993730407",
+ "seconds": 229.537211966,
+ "credits": 231.4696
+}
