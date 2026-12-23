@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e775e742db7088b5e5aaefdf46533ede60aca57e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 216,
+   "explanation": "While the saved profiles are loading, or if the returned list lacks this profile, hasChanges is false even for a resumed session with unsaved changes. Leaving during that window discards those changes without confirmation."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/room-correction/useOpenedSession.ts",
+   "line": 85,
+   "explanation": "resume returns false for every command failure, not just an expired session. A transient failure followed by a successful edit request can therefore replace a still-live adjustment and lose its unsaved changes; only reopen the profile for unknown_session."
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/room-correction/RoomCorrectionProfiles.vue",
+   "line": 234,
+   "explanation": "The running-session lookup starts with null and leaves it null on failure, independently of the profile list loading. Selecting Adjust before that lookup succeeds can silently replace an existing adjustment instead of continuing it or asking before discarding it."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+   "line": 132,
+   "explanation": "If the user cancels while a resumed adjustment is loading, the late response calls release, which now discards the adjustment. This loses previously unsaved changes without ever showing the result or asking for confirmation."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 306,
+   "explanation": "The comparison checks only keys present in the saved object. RoomCorrectionOptions is a partial record, so adding an advanced option absent from the saved options can leave hasChanges false and bypass the discard confirmation."
+  }
+ ],
+ "request_id": "frontend-3717-issue-7998905125",
+ "seconds": 34.416729113,
+ "credits": 61.88536
+}
