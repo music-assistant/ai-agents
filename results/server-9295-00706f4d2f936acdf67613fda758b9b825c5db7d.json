@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "00706f4d2f936acdf67613fda758b9b825c5db7d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": ".github/workflows/refresh-base-images.yml",
+   "line": 198,
+   "explanation": "The checkout uses branch existence recorded before the roughly 2.5-hour build, outside the shared concurrency group. If a backport creates the branch during the build, this job checks out stable and its push is rejected as non-fast-forward; recheck the branch and next patch version inside the serialized job before committing."
+  },
+  {
+   "severity": "problem",
+   "file": ".github/workflows/refresh-base-images.yml",
+   "line": 221,
+   "explanation": "If the push succeeds but creating or updating the PR fails, rerunning the job fails because the pin is already updated, and subsequent refreshes skip an up-to-date image. Make the PR step recoverable by recognizing an already-applied bump and reusing its commit SHA."
+  },
+  {
+   "severity": "problem",
+   "file": "scripts/release_workflow.py",
+   "line": 253,
+   "explanation": "The PR removes the pin-only release tests without replacing them with a regression test asserting that an unreleased pin-only commit now blocks a stable minor release. The remaining generic backport test also passed with the old exception, so it cannot detect its reintroduction."
+  },
+  {
+   "severity": "minor",
+   "file": ".github/scripts/backport-pr.cjs",
+   "line": 17,
+   "explanation": "Comments such as \u201cCreate new PR with initial commit in body,\u201d \u201cAppend to existing list,\u201d and \u201cAdd new list\u201d repeat the immediately following operations. Remove these obvious comments from the extracted helper."
+  }
+ ],
+ "request_id": "server-9295-issue-8000140731",
+ "seconds": 30.93557648800001,
+ "credits": 98.27768
+}
