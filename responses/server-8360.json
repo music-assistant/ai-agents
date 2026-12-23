@@ -443,5 +443,123 @@
   ],
   "backport_applies": false,
   "context": "ed61ce967f3292b5d1c8426990f8481a8738e0fc8d102bbe576ad5c87a3f1e00"
+ },
+ {
+  "request_id": "server-8360-push-21bf46bce78f",
+  "attempt": 1,
+  "time": "2026-12-23T09:58:25Z",
+  "talk_at": "2026-12-23T09:54:43Z",
+  "action": "push",
+  "requested_by": "",
+  "head_sha": "21bf46bce78f3cea4884c13fa0d42a6a6957648e",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "21bf46bce78f3cea4884c13fa0d42a6a6957648e",
+   "mode": "full"
+  },
+  "still_open": [
+   "[problem] music_assistant/controllers/room_correction/player_control.py:261: The phone check stops the player, records three seconds of silence, then _playing calls _stop_player again. With _playback_taken set, that call forgets the takeover and stops the other person's music. It needs someone to st",
+   "[problem] music_assistant/controllers/room_correction/player_control.py:186: _signal_ended is only set in _while_signal_plays, after play_media and the wait for the fetch. A takeover, group join or disconnect reported before that has no timeout to end, and nothing re-checks on entry. It needs an eve",
+   "[problem] music_assistant/controllers/room_correction/measuring.py:214: The LEVEL state is set before the noise is rendered and the player is stopped, so set_volume can already write to the player while the user's music plays. A cancel before the takeover returns early from _end_measuring because _t",
+   "[problem] music_assistant/controllers/room_correction/measuring.py:259: measure_again is allowed while another spot is still analyzed. If that spot comes back as repeat, next_spot moves to it while _again is kept, and skip_spot then clears _again unconditionally.",
+   "[problem] music_assistant/controllers/room_correction/player_control.py:316: cmd_power is called without skipping auto play, and _handle_cmd_power resumes the queue when auto play on power on is enabled. This happens before the unmute and the test volume. Other playback starts use skip_auto_play=Tru",
+   "[problem] music_assistant/controllers/room_correction/player_control.py:299: follow_dsp_change is called with its default plays_changed=True, so the DSP config is applied to someone else's playback even when the player has no active DSP or room correction and the bypass changed nothing.",
+   "[problem] music_assistant/controllers/room_correction/controller.py:611: Squeezelite players set reads_wav_header to False and list WAV as playable, but the signal route always sends a WAV file with its header and a plain audio/wav Content-Type. Queue streams send raw PCM with its format stated to s",
+   "[problem] music_assistant/controllers/room_correction/player_control.py:231: _plays_other compares with uri_before between steps too, so the same track resumed between spots is not seen as someone else's playback on a player that never named the signal. The README says anything that plays between tw"
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "schema": {},
+  "hardware": {
+   "needed": true,
+   "ok": false
+  },
+  "open_points": [
+   {
+    "point": "Other playback between spots isn't noticed on players whose current media is the queue item, so the session restores the old volume and track over the new music.",
+    "raised_by": [
+     "marcelveldt"
+    ],
+    "team": true
+   },
+   {
+    "point": "Playback someone starts during a test signal keeps the DSP bypass and plays without DSP and room correction until it restarts.",
+    "raised_by": [
+     "marcelveldt"
+    ],
+    "team": true
+   },
+   {
+    "point": "The phone check stops music someone starts during the three seconds of silence.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "A group join, disconnect or takeover while the test signal is starting can go unnoticed.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "The test volume can be applied to music that is still playing before the session has stopped the player.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Skipping a rejected spot also clears the user's choice to measure another spot again.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Switching on a player with auto play enabled resumes its queue before the test volume is set.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Clearing the bypass can restart someone else's music even when no DSP or room correction is active.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Squeezelite players set to uncompressed playback play the WAV header as audio.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "The same track resumed between spots isn't recognised as someone else's playback.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
+  "reused": [
+   "claude",
+   "grok",
+   "sage"
+  ]
  }
 ]
