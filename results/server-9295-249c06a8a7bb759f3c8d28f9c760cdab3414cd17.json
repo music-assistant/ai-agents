@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "249c06a8a7bb759f3c8d28f9c760cdab3414cd17",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": ".github/workflows/refresh-base-images.yml",
+   "line": 215,
+   "explanation": "If a stable patch ships during the roughly 2.5-hour build, this recreates its deleted backport branch using the already released version and opens a stale PR when the pin is unchanged. Auto Release blocks on any open backport PR, so revalidate the next patch version against fresh stable tags before pushing."
+  },
+  {
+   "severity": "problem",
+   "file": "scripts/refresh_base_images.py",
+   "line": 114,
+   "explanation": "Git's descending version sort puts every `v`-prefixed tag before unprefixed tags, so an older `v2.10.0` wins over `2.11.1` and sends the refresh to the wrong backport branch. Compare normalized numeric versions and use the same selection in the backport workflow."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/scripts/test_release_workflow.py",
+   "line": 422,
+   "explanation": "The pin-only release tests were deleted rather than updated to assert rejection. The remaining generic unreleased-commit test also passed with the old exception, so restoring that exception would go undetected."
+  },
+  {
+   "severity": "minor",
+   "file": ".github/scripts/backport-pr.cjs",
+   "line": 17,
+   "explanation": "The comments describing PR creation, list matching and appending repeat the immediately following code. Remove the obvious narration and retain only comments explaining non-obvious behavior."
+  }
+ ],
+ "request_id": "server-9295-push-249c06a8a7bb",
+ "seconds": 30.215783462999994,
+ "credits": 97.83704
+}
