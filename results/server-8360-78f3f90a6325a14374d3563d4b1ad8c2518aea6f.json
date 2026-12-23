@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "78f3f90a6325a14374d3563d4b1ad8c2518aea6f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 695,
+   "explanation": "Removing the session before awaiting cancellation lets another client start a measurement on the same player while the old session is still restoring its volume, DSP and music. Serialize cancellation and startup so the player cannot be taken over again until restoration finishes."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 234,
+   "explanation": "While STOPPING, every update that still reports playback is ignored, even when it identifies entirely different media. If another client starts music before the player reports idle, the stop timeout expires and the session can change that music's volume and replace it with a test signal."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 385,
+   "explanation": "The phone check leaves the session idle while rendering the signal and waiting for the player to stop, so the command returns a snapshot advertising actions that are already unavailable. Enter PHONE_CHECK before the first await so clients cannot change the volume or continue a previous refused check during preparation."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 567,
+   "explanation": "When two background analyses both request a repeat, the second overwrites the displayed issues even though `_advance()` selects the lowest refused index. Clients can consequently show the reason for a different spot than the one the user is being asked to repeat."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/room_correction/test_measuring.py",
+   "line": 2015,
+   "explanation": "The slow-volume cancellation test checks command invocation order rather than the final player volume. Its delayed command actually writes 25 after restoration, so the test passes despite reproducing the behavior its name says it prevents."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 670,
+   "explanation": "The private `_signal_sent` method has a multiline docstring with parameter descriptions; keep it to one line and put the non-obvious request timing rationale beside the relevant code."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 516,
+   "explanation": "The private `_analyze_spot` docstring repeats its parameters and explains implementation details. A single-line description of its purpose is sufficient."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 123,
+   "explanation": "The private `_playing` context manager has a multiline docstring with a parameter list, contrary to the project's private-method documentation convention."
+  }
+ ],
+ "request_id": "server-8360-issue-7995515133",
+ "seconds": 38.000199307,
+ "credits": 97.32452
+}
