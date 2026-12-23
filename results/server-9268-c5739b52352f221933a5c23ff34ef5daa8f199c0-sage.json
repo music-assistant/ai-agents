@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c5739b52352f221933a5c23ff34ef5daa8f199c0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 175,
+   "explanation": "The Published IP change is offered first whatever protocol the player plays through, but AirPlay gets its audio pushed from the routed source address, and `airplay/stream.py` only passes on a publish IP that was explicitly configured. With the default `auto` on a multi-homed host, an AirPlay user with silence or dropouts is told the address is the cause and has streaming restarted for all players, while the changes that could help are held back; only offer it when the playback protocol uses the published address (or, for AirPlay, when one is configured).",
+   "principle": "Fix a problem at its root cause and correct owning location, not with a workaround that does not address the cause.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/config/test_player_troubleshoot.py",
+   "line": 671,
+   "explanation": "The \"other IP family\" case does not test the family guard: `NETWORKS` has no entry for `fd00::56`, so the mocked `is_on_local_subnet(source_ip, player_ip)` is already False and the test still passes if the guard is removed. Pass a networks mapping that includes `\"fd00::56\": \"fd00::\"` so that only the family check can reject the offer.",
+   "principle": "Add or update tests under `tests/` that cover the new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ ],
+ "request_id": "server-9268-issue-7988324934",
+ "seconds": 85.138634687,
+ "credits": 102.3263
+}
