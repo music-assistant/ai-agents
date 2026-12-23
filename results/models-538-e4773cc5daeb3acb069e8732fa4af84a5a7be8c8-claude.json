@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e4773cc5daeb3acb069e8732fa4af84a5a7be8c8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/queue_item.py",
+   "line": 100,
+   "explanation": "`from_media_item` reduces a track's artists and album to mappings to save data, but not the new `work` and `credits`. A provider track with a full `Work`, or credits holding full `Artist` objects, keeps all of that nested metadata in every queue item and in the queue cache.",
+   "fix": "Also convert `media_item.work` and each credit's `artist` with `ItemMapping.from_item`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`MediaType.ALL` does not include the new `WORK` type, so code that loops over it behaves as before.",
+   "file": "music_assistant_models/enums.py",
+   "line": 13
+  },
+  {
+   "fact": "The new work branch in `media_from_dict` only matches the media type \"work\", so other media types are still read by the same classes.",
+   "file": "music_assistant_models/media_items/__init__.py",
+   "line": 178
+  },
+  {
+   "fact": "`word_lyrics` keeps its fill-only-when-empty behavior in `update`; the generalized branch only adds the new `movements` field.",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 335
+  },
+  {
+   "fact": "The new `Track` fields all have defaults, such as an empty list for `credits`, so stored tracks without them still load.",
+   "file": "music_assistant_models/media_items/media_item.py",
+   "line": 403
+  }
+ ],
+ "unread": [],
+ "summary": "The new models are additive and existing data still loads. One minor point: queue items keep the full nested work and credits of a track.",
+ "request_id": "models-538-push-e4773cc5daeb",
+ "seconds": 78.385917854,
+ "credits": 72.6311
+}
