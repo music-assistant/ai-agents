@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "327799b2aff5a5da41f159eb073d0a8f05d79d74",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 303,
+   "explanation": "A label switch is allowed whenever any live DSP stage is open, but that stage can still refuse the change. If an HTTP player has already fetched audio of the next track while the current track still streams, `hand_over_dsp` returns None and the music restarts in the middle of a trial, instead of the switch being refused with `between_tracks`.",
+   "fix": "Let the `plays` callback of the live stream also return False while a prefetched next item has handed out audio, so this case gets the `between_tracks` refusal."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_plays_without_stage` was only made public and moved, with the same body. Its one existing caller, `hand_over_dsp`, uses the new name and nothing in the repository still uses the old one.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1228
+  },
+  {
+   "fact": "The new `plays` argument of `add_live_dsp_handler` is optional and only feeds `has_live_dsp_stage`, so handlers registered without it still take DSP changes as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1239
+  },
+  {
+   "fact": "The new player filter applies only to provider events with the blind comparison's object id, so other provider events reach restricted users as before.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 626
+  },
+  {
+   "fact": "Sendspin still registers the same `_hand_over_dsp` handler. The added callback only reports whether a member can take a change and does not alter playback.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1928
+  }
+ ],
+ "unread": [],
+ "summary": "The blind comparison is well structured and well tested, and the points raised earlier are fixed, including the lost answers near the end of a track. One minor point is left: a label switch can still restart the music while the player prefetches the next track.",
+ "request_id": "server-8365-issue-7993730401",
+ "seconds": 193.75448818899997,
+ "credits": 153.22912
+}
