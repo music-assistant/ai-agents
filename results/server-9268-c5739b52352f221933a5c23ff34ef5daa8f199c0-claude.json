@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c5739b52352f221933a5c23ff34ef5daa8f199c0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/controllers/config/test_player_troubleshoot.py",
+   "line": 671,
+   "explanation": "The case for an address of the other IP family doesn't test the IP family check. NETWORKS has no entry for fd00::56, so the mocked subnet check already rejects the offer, and the test would still pass if the family check were removed.",
+   "fix": "Pass a networks mapping that also holds \"fd00::56\": \"fd00::\", so only the family check can reject the address."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "may_troubleshoot_players keeps its behavior: caller_has_scope runs the same check, where a caller without a user is trusted and any other needs the scope. Its callers in flows.py and run_troubleshooter are unaffected.",
+   "file": "music_assistant/controllers/config/troubleshoot/helpers.py",
+   "line": 70
+  },
+  {
+   "fact": "The new finish branch only runs for the streams_saved step, which only the Published IP offer sets, so the other troubleshooter endings save as before.",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 751
+  },
+  {
+   "fact": "The Published IP offer is only built for a caller with the config.core.write scope, so a caller who may only change player settings is not offered this server setting.",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 368
+  },
+  {
+   "fact": "The Published IP entry has requires_reload set, so saving it through save_core_config reloads the stream server and applies the new address without a full server restart.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 602
+  },
+  {
+   "fact": "The offer is skipped when another known player is on the published address's network but not on the new one, so those players keep the address they use.",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 393
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found; the Published IP offer is well guarded, and the earlier points are fixed or settled by the maintainer. One minor point: the test case for the other IP family doesn't exercise that check.",
+ "request_id": "server-9268-issue-7988324934",
+ "seconds": 94.604845842,
+ "credits": 84.2024
+}
