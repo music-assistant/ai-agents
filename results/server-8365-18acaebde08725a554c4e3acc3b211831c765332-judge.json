@@ -1,0 +1,145 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "18acaebde08725a554c4e3acc3b211831c765332",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The switch has no realistic way to raise after the answer counts. Errors from a stream hand-over are caught in `hand_over_dsp` and become a restart, and restarts run in the background without raising into this call. Only cancelling the command itself is left. The block then stays usable: the next trial runs and either label can be played again.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1205
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The old label is credited up to the moment the switch is expected to be heard, and a pause before then does not take that back. It needs a pause within the few seconds the player holds ahead, right after a very short listen. The only effect is that one trial can be answered sooner than intended. The new label must still play its full 5 seconds, and picks and verdict are computed correctly.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 461
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a label switch waiting behind another one while a new comparison starts. Even then the new block's own label 1 is queued right behind it and plays next, so the block ends up in the right state. A waiting answer is refused with `listen_longer`, because nothing was listened to in the new block.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 259
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`block` is read from `self._blind` just above, and the only await in between is in a branch that always raises, so the check can never be true.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 267
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "With 8 preference trials, 4 or more `same` answers leave at most 4 picks, whose p is at least 0.125 and already fails the limit of 0.05. The share check only matters for a block size that is not used.",
+    "file": "music_assistant/controllers/room_correction/blind.py",
+    "line": 182
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring of the private `_play_label` has several lines, explains internals and lists parameters, which the review guidelines flag as minor.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 249
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "An unknown variant name raises a bare `ValueError` (code 999) instead of `unknown_variant`.",
+    "raised_by": [
+     "issue-7801578106"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Log the cleanup error when the first label fails to play and the preview cannot be ended.",
+    "raised_by": [
+     "review-5020511662"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Check again that the player is not grouped just before the comparison starts.",
+    "raised_by": [
+     "review-5030688272"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Cancel the start when a newer preview is started or stopped while the two versions are prepared.",
+    "raised_by": [
+     "review-5030688355"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Refuse to start a comparison while new correction settings are being prepared.",
+    "raised_by": [
+     "review-5030688369"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the comparison and its answers when a label switch or answer comes at the end of a track.",
+    "raised_by": [
+     "review-5032503962"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The blind comparison looks good. The code is easy to follow, the tests are thorough, and we have no further changes to request.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No blocking issues: only minor points remain, and all earlier requested changes are fixed in the code. A test on a real Sendspin player is not confirmed yet."
+ },
+ "request_id": "server-8365-push-18acaebde087",
+ "seconds": 99.11035769900002,
+ "credits": 81.64638
+}
