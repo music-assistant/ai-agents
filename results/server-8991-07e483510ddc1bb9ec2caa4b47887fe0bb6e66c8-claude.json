@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "07e483510ddc1bb9ec2caa4b47887fe0bb6e66c8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1029,
+   "explanation": "If two copies go from recording A to B in separate syncs, file 2 is split off first. File 1 is then alone, so this check returns before storing B, its track keeps A, and later syncs leave one recording on two tracks.",
+   "fix": "When a lone own file reports only new recording ids, store them on its track and merge it with the track that already has that recording. Add a test that syncs A/A, then A/B, then B/B."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1074,
+   "explanation": "Album links are only cleaned up when no streaming match remains. If the two files are on different albums and the track also has a Spotify match, for example, the original track stays on the detached file's album, which then lists both songs.",
+   "fix": "Also remove the detached file's album link when a streaming match remains, unless a kept file or that match is on the same album."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new recording_ids field has an empty default, so existing code that builds TrackSyncDetails without it keeps working, and an empty set never causes a split.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 266
+  },
+  {
+   "fact": "detach_retagged_file is only called from the shared library track sync; album imports and playlist track syncs keep their old behavior.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2317
+  },
+  {
+   "fact": "Streaming providers are never split, because every mapping to be detached must belong to a provider that serves the user's own files.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1036
+  },
+  {
+   "fact": "The kept files are read before any mapping is removed, so a provider timeout leaves the shared track intact for the next sync.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1041
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: copies retagged across separate syncs end up as two tracks for the same recording. One minor point: an outdated album link can remain when the track also has a streaming match.",
+ "request_id": "server-8991-push-07e483510ddc",
+ "seconds": 227.307531665,
+ "credits": 137.52346
+}
