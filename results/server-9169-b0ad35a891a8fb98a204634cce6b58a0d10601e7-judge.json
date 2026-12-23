@@ -1,0 +1,122 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b0ad35a891a8fb98a204634cce6b58a0d10601e7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "With no cut, or a cut without a start time, the whole pending list is replaced by an entry at 0.0, which shows at once. The listener is about 30 seconds behind the live edge, so the current title disappears early and a queued cut they have not reached is dropped. The method's own comment names ad breaks and gaps between cuts as normal cases, and no test covers this with a song still pending.",
+    "file": "music_assistant/providers/siriusxm/streaming.py",
+    "line": 129
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a player whose first GET starts at or past the end of the size it was just told, which is not normal playback. Even then the file only keeps the length the probe declared, and a later request causes at most one extra state read.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 2189
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The replaced code already parsed a date per episode in the same kind of list comprehension. This adds at most one more fromisoformat call per episode, on a listing capped by MAX_PODCAST_EPISODES, and nothing shows it could hold the event loop long enough to affect playback.",
+    "file": "music_assistant/providers/bbc_sounds/provider.py",
+    "line": 213
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method has a multi-line docstring with a return section, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+    "line": 955
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/amplipi/player.py",
+    "line": 461
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1463
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised on an earlier head and still open. The group is captured before the handover, and an ad-hoc handover moves the queue to a new leader and regroups the members there. The rejoin still targets the old group, finds no active stream and gives up. The tests mock the rejoin, so they do not cover this.",
+    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+    "line": 952
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "After an ad-hoc handover, a failed AirPlay leader should rejoin the new leader's current Sendspin group, with a test for the rejoin after the handover.",
+    "raised_by": [
+     "review-5024126143",
+     "pullreview-6468722917"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @github-actions[bot]! The 2.11.2 backport is nearly ready, with two issues left to fix.\n\n**Requested changes**\n\n1. [PROBLEM] SiriusXM can clear the current song title too early and skip the next title entirely (see the comment on `streaming.py`).\n2. [PROBLEM] Still open from the last review: when the AirPlay speaker leading an ad-hoc group recovers, it stays silent because it tries to rejoin the old group instead of the one now playing. In `music_assistant/providers/airplay/sendspin_bridge.py:952`, have it rejoin the new leader's current Sendspin group and add a test that checks it rejoins after the handover.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/siriusxm/streaming.py",
+    "line": 129,
+    "body": "[PROBLEM] When SiriusXM reports no current song or leaves out its start time, this clears the displayed title and discards any queued titles, even though the listener is still about 30 seconds behind the live broadcast. If titles are pending, queue the change with the current time so it takes effect when playback catches up; apply it immediately only if the queue is empty. Add a test for a gap between songs while a title is still pending.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AmpliPi controller, DLNA renderer, AirPlay speaker and Squeezelite player",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain: SiriusXM titles can clear before the listener reaches the change, and a failed AirPlay leader still does not rejoin its ad-hoc group. The player changes have no confirmed test on real hardware."
+ },
+ "request_id": "server-9169-push-b0ad35a891a8",
+ "seconds": 96.45058804999996,
+ "credits": 86.80496
+}
