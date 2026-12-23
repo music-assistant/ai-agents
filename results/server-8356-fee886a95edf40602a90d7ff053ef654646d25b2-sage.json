@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fee886a95edf40602a90d7ff053ef654646d25b2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 278,
+   "explanation": "Room correction profiles and settings are now per-player user data, but `_is_unused()` still checks only names, values, DSP and queue settings, so a player whose only customisation is a measured or active correction counts as unused and is auto-merged. If the kept player already has a chosen profile, the absorbed player's active choice is silently dropped; include stored profiles and the room correction setting in `_is_unused()`, and update its docstring and the 'Unused means' text in the players README.",
+   "principle": "Fix behaviour at its correct owning location: automatic merging is only for players with nothing of the user's own, and config entries are live user data.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 15,
+   "explanation": "The table of what a profile holds omits `sound` and `options`, which `ProfileDetails` stores in `profile.json` and `room_correction/profiles/list` returns. The Stored data section refers back to this table as the full content of `profile.json`, so the documented data model is incomplete.",
+   "principle": "A controller's README describes its data model as it is now; a README that a change leaves wrong or incomplete is updated in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 117,
+   "explanation": "The empty-name error is a hardcoded English message with no `translation_key` and no `code` in its data, unlike the controller's other command error. It also contradicts the new README, which says errors carry their `RoomCorrectionErrorCode` as `code`.",
+   "principle": "User-facing typed error messages go through `strings.json` with a `translation_key`, never hardcoded display text.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 244,
+   "explanation": "`store_dsp_ir` is split out of `upload_dsp_ir` as a new public method, but `upload_dsp_ir` is its only caller and nothing in the room correction code uses it. Leave this refactor to the PR that adds the second consumer.",
+   "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "server-8356-issue-7987595011",
+ "seconds": 122.99569315299999,
+ "credits": 140.56226
+}
