@@ -1,0 +1,118 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "60a785c32bdc4f33aa48a3fca4687a236bf8bba8",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "After the early kill, the streamer task needs only a few event loop rounds to reach kill(), which cancels the feeder as long as the exit isn't noticed yet. Losing that race is unlikely, and the feeder then stops at its next chunk because it checks `closed`. No realistic harm in normal use.",
+    "file": "music_assistant/providers/snapcast/ma_stream.py",
+    "line": 219
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The stand-in has no real process or I/O, so the stop reaches __aexit__ within a few event loop rounds, normally well inside the 10 ms sleep. Only a badly timed stall would skip the draining case. An event would be tidier, but the test does cover the behaviour.",
+    "file": "tests/providers/snapcast/test_ma_stream.py",
+    "line": 770
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a return list, while the team's guidelines ask for one line on private methods. Style only.",
+    "file": "tests/providers/snapcast/test_ma_stream.py",
+    "line": 738
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#666: A queue gets an id of its own inside the server and is attached to a player, so it can change player without a copy.",
+    "status": "not-applicable",
+    "evidence": "The PR only shortens the silence when a Snapcast stream is started again while stopping; the queue model is left to the item's sub-issues."
+   },
+   {
+    "requirement": "backlog#666: The leader leaves a group like any other speaker, in the end without a gap in the music.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't change how a leader leaves a group; the change is limited to music_assistant/providers/snapcast/ma_stream.py and its tests."
+   },
+   {
+    "requirement": "backlog#666: Apps keep seeing a queue under the id of its player (stays unchanged).",
+    "status": "met",
+    "evidence": "No queue or API code is changed; the only non-test file in the diff is music_assistant/providers/snapcast/ma_stream.py."
+   },
+   {
+    "requirement": "backlog#666: A move keeps replacing what the other player had (stays unchanged).",
+    "status": "met",
+    "evidence": "No queue transfer code is changed, and play_media still puts the group on the new stream after start_stream returns: music_assistant/providers/snapcast/player.py:417"
+   },
+   {
+    "requirement": "backlog#123: Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; backlog#123 appears only in the PR template's example comment."
+   },
+   {
+    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; backlog#123 appears only in the PR template's example comment."
+   },
+   {
+    "requirement": "backlog#123: A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; backlog#123 appears only in the PR template's example comment."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; backlog#123 appears only in the PR template's example comment."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "A test on real Snapcast hardware is needed before approval. The maintainer waived it: the lab run used the real snapserver and snapclient programs, and a Snapcast speaker is a snapclient on other hardware.",
+    "raised_by": [
+     "issue-7968181018",
+     "issue-7985717338"
+    ],
+    "settled_by": [
+     "issue-7985584124"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover both a quick restart, where the old stream ends immediately, and a normal stop, where the remaining audio still plays out.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Snapcast speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Shortens the silence when music moves between Snapcast speakers or restarts right after a stop; the queue changes of backlog#666 itself are not part of this PR.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the early end of a stopping run is sound and tested, and only minor test remarks remain. No run on a real Snapcast device is reported; a maintainer waived that check."
+ },
+ "request_id": "server-9278-issue-7987702297",
+ "seconds": 62.927508509999996,
+ "credits": 47.74274
+}
