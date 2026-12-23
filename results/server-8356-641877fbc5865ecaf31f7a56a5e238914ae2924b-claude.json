@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "641877fbc5865ecaf31f7a56a5e238914ae2924b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 147,
+   "explanation": "Adding or renaming a profile keeps names unique per player, but a merge moves profiles without that check. If both players have a profile called \"Sofa\", the kept player lists two with the same name and the user can't tell them apart.",
+   "fix": "Pass each moved profile's name through `_unique_name` for the new player, and cover it in the merge test."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 244,
+   "explanation": "`store_dsp_ir` is split out of `upload_dsp_ir`, but nothing else calls it and room correction stores its taps through `ProfileStore`. The refactor isn't needed for this PR.",
+   "fix": "Move the split to the PR that first needs it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`player_dsp_active` still returns true whenever the player's DSP is enabled and only adds the case where room correction plays, so the group change and session handover checks that now use it keep their old behavior for players without a profile.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1196
+  },
+  {
+   "fact": "Room correction filters are added before `dsp_param_count` is taken, so the live DSP stage hands them over together with the user's filters and leaves the channel and crossover filters to the final process.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1589
+  },
+  {
+   "fact": "Whether normalization leaves its limiting to the DSP still depends only on the DSP config being enabled, so a player with only room correction keeps the normalization limiter.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5850
+  },
+  {
+   "fact": "Sendspin builds its member filters from the output plan and counts any filter as needing a transform, so room correction plays there even though its own check reads only the DSP config.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2436
+  },
+  {
+   "fact": "`upload_dsp_ir` keeps its encoded size and base64 checks and passes the decoded bytes to `store_dsp_ir`, which keeps the decoded size limit, so uploads behave as before.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 242
+  },
+  {
+   "fact": "`update_player_dsp_preset` keeps its signature and still changes only the preset id through the shared update helper, so both of its callers in the DSP config code are unaffected.",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 398
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found; two optional points: duplicate profile names after a player merge, and a helper split that this PR doesn't use yet. The blank-name rename error now has a translated message, and the README says it carries no code.",
+ "request_id": "server-8356-issue-7993730418",
+ "seconds": 159.625394836,
+ "credits": 173.72498
+}
