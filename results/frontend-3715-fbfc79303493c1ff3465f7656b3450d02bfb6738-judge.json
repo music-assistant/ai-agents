@@ -1,0 +1,99 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fbfc79303493c1ff3465f7656b3450d02bfb6738",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Choose music stays enabled during a redesign. Minimizing then unmounts the step, so the watcher that previews the recommended version after a reset never runs. The old step keeps playing, and on reopening its preview replaces the picked version, so Save can store it. It needs a reset with changed options and leaving before the redesign ends, and it is recoverable, so it is a problem rather than a critical.",
+    "file": "src/components/room-correction/RcResultStep.vue",
+    "line": 38
+   },
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "This was requested on the earlier head and is still open. Reset still filters by available_options, so a changed option that is currently unavailable keeps its value. types.ts describes that list as the options that can change the design now, so it can vary. No reply says whether the server can bring such an option back, and the unit test expects it to be skipped.",
+    "file": "src/composables/room-correction/useAdvancedSettings.ts",
+    "line": 34
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "All seven options in the type have a text in en.json, so none of them is hidden from the controls. The frontend ships with the server, so an option this client does not know is not a case in normal use.",
+    "file": "src/helpers/room_correction.ts",
+    "line": 123
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A late answer to a precision step could replace the recommended version after a reset, so Save could store the wrong version.",
+    "raised_by": [
+     "review-5035049673"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The minimized bar kept a picked version that a new design had ruled out, so tapping On showed an error.",
+    "raised_by": [
+     "review-5035049689"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Reset skips changed settings that are currently unavailable, so they can come back changed. Check the server's behavior, and reset all differing settings with a unit test if this can happen.",
+    "raised_by": [
+     "review-5035049708"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The structure is sound and the tests cover the feature well. There's one new issue with Reset and one request still open from the last review.\n\nTwo earlier issues are fixed: a late response to a precision change no longer overrides the recommended version after Reset, and the minimized bar now falls back to the selected version when the new correction rules out the user's pick.\n\n**Requested changes**\n\n1. [PROBLEM] Tapping Choose music during a reset can leave users listening to and saving the wrong version (see the comment on `RcResultStep.vue`).\n2. [PROBLEM] Still open from the last review: Reset skips unavailable settings, so a setting that becomes available again can still show as changed. In `useAdvancedSettings.ts:34`, reset every setting that differs from its default and update the unit test, or confirm that the server never brings a setting back with its changed value.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/room-correction/RcResultStep.vue",
+    "line": 38,
+    "body": "[PROBLEM] If someone taps Choose music while Reset is preparing the new correction, the result screen closes before it can start playing the recommended version. The old precision step keeps playing, and Save can store it when they reopen the result. Disable Choose music until Reset finishes, or let Reset switch to the recommended version even when the result screen is closed.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One new problem: leaving through Choose music during a reset can keep the old precision step. Of the three earlier requests, two are fixed and the one about Reset skipping unavailable settings is still open."
+ },
+ "request_id": "frontend-3715-issue-8004897267",
+ "seconds": 73.62759593500002,
+ "credits": 66.48528
+}
