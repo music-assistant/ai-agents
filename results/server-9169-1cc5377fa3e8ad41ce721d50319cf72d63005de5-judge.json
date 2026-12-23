@@ -1,0 +1,156 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1cc5377fa3e8ad41ce721d50319cf72d63005de5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised and still open: the rejoin gets the Sendspin group captured before the handover. An ad-hoc handover moves the queue to the new leader's own session, so the old group has no active stream and the rejoin returns early. The tests mock the rejoin, so they miss this.",
+    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+    "line": 952
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised and still open: without a start time, the whole pending list is replaced by an entry that applies at once, although the listener is about 37 seconds behind the live edge by default. No test covers a gap while a title is pending.",
+    "file": "music_assistant/providers/siriusxm/streaming.py",
+    "line": 129
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The music controller sends an explicit radio request for the builtin provider to get_radio, which calls parse_item with force_radio=True. Only sound effect and unknown types reach the direct parse_item call, and a new test covers get_radio without ICY details or a length.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 1678
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs a player whose first GET after a probe starts at or past the end of the size it was just given. That is not plausible in normal use: a first GET from the start gets a fresh file, and a tag lookup near the end is a valid range.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 2189
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The ranking pass over the listing already existed. The change adds only a light ISO date parse per episode on data already in memory, and nothing shows it could hold the event loop for the few hundred milliseconds the project's rule is about.",
+    "file": "music_assistant/providers/bbc_sounds/provider.py",
+    "line": 213
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a return section, while the team's guideline asks for one line on private methods.",
+    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+    "line": 955
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper's docstring has a parameter list, while the team's guideline asks for one line on private methods.",
+    "file": "music_assistant/providers/amplipi/player.py",
+    "line": 461
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The comment explains three tuned constants and the non-obvious device behaviour behind them. One or two lines would lose the reason for the thresholds.",
+    "file": "music_assistant/providers/squeezelite/bridge_sync.py",
+    "line": 73
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "This PR is a server backport of listed fixes for 2.11.2; its description does not claim this frontend item and the diff has no frontend code."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work outside the scope of this server backport."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work outside the scope of this server backport."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work outside the scope of this server backport."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "An AirPlay speaker that led an ad-hoc group should rejoin the new leader's current Sendspin group after it recovers, with a test for the rejoin after the handover.",
+    "raised_by": [
+     "pullreview-6468722917",
+     "review-5024126143",
+     "pullreview-6482324819"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A SiriusXM update without a current song or start time should not clear the title still being heard or drop queued titles, with a test for a gap while a title is pending.",
+    "raised_by": [
+     "pullreview-6482324819",
+     "review-5034854619"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @github-actions[bot]! The 2.11.2 backport is nearly ready. Both earlier requested changes are still open, with no new issues to raise.\n\n**Requested changes**\n\n1. [PROBLEM] When the AirPlay speaker leading an ad-hoc group recovers, it stays silent because it tries to rejoin the old group, which is no longer playing. In `music_assistant/providers/airplay/sendspin_bridge.py:952`, have it rejoin the new leader's current Sendspin group and add a test that runs the rejoin after the handover.\n2. [PROBLEM] When SiriusXM reports no current song or omits its start time, Music Assistant clears the title of the song still playing and drops upcoming titles, even though playback is about 37 seconds behind the live broadcast by default. In `music_assistant/providers/siriusxm/streaming.py:129`, queue the update with the current time if any titles are pending, apply it immediately otherwise, and add a test for a gap between songs while a title is pending.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay speaker, AmpliPi controller, DLNA renderer and Squeezelite player",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two earlier problems are still open: the AirPlay rejoin after an ad-hoc handover and SiriusXM titles cleared too early. No new requested changes, and the player changes still need a test on real hardware."
+ },
+ "request_id": "server-9169-push-d95d4e3be7c4",
+ "seconds": 100.90631192800004,
+ "credits": 87.71064
+}
