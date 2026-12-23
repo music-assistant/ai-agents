@@ -6,13 +6,63 @@
   "decisions": [
    {
     "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A player synced to a leader keeps its own DSP config: the owner is resolved from the player's own rendering protocol, and a scenario test shows a grouped member resolving to itself. Only a group player resolves to its leader, and a session cannot start on a group. Storing a profile under the player that holds the DSP config is also the documented design.",
+    "file": "tests/scenarios/test_grouping.py",
+    "line": 2184
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The levels can differ, but only when the user picks a sound that makes the selected version quieter than the reference and then saves `off`. The README describes both levels: `off` follows the selected version in the preview and is saved at the fixed reference. The result is a louder `off` profile in a rare flow, not broken playback.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 363
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The check compares only the variant, so the race exists. It needs a plain preview and an override preview of the same version within the short time a design takes, and it then selects the version the user had just asked for. What plays is still the newer preview.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 314
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Releasing the hold on a preview command without a version is documented. A client has no reason to end a preview while measuring or computing, when none can run, and every later session command takes the hold again. The worst case is one playback restart.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 940
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is intended and tested: a case with nothing playing before and music playing at the result expects no preview. The README limits automatic previews to resumed music and music that starts while the result shows, and the user can still start a preview by hand.",
+    "file": "tests/controllers/room_correction/test_result.py",
+    "line": 667
+   },
+   {
+    "ids": [
      "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "set_design is the only caller of _redesign and always passes None for pick, so the branches on pick do nothing.",
+    "reason": "The only call to `_redesign` passes None for `pick`, so the parameter and its branches are unused.",
     "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 887
+    "line": 284
    },
    {
     "ids": [
@@ -20,7 +70,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The quick field is filled in _RoomState.view, but no code reads it from a view. The value is already part of the view's key.",
+    "reason": "`_View.quick` is set, but nothing in the server code reads it.",
     "file": "music_assistant/controllers/room_correction/engine.py",
     "line": 649
    },
@@ -30,7 +80,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "biquad_db in helpers/room_correction/target.py already computes the same peak and shelf response. The new function shares its coefficients with the DSP chain, so this is duplication without wrong behaviour.",
+    "reason": "`biquad_db` already gives the magnitude response of the same peak and shelf bands. The second version is correct, so this is only optional reuse.",
     "file": "music_assistant/controllers/room_correction/audio_utils.py",
     "line": 34
    },
@@ -40,7 +90,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The test repeats the setup and flow of the test at line 386, which already asserts the state, the volume and that the music did not resume.",
+    "reason": "The test repeats the setup and flow of the one at line 386, which already makes the same three assertions.",
     "file": "tests/controllers/room_correction/test_result.py",
     "line": 2486
    },
@@ -48,91 +98,32 @@
     "ids": [
      "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A player that joins a group keeps its own DSP config id: the id comes from the player's own rendering protocol, and only a sync group's protocol hands over to its leader. Group players cannot be measured, and a scenario test asserts that a member keeps its own id.",
-    "file": "music_assistant/controllers/config/dsp.py",
-    "line": 97
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The difference is real only when the selected version falls below the loudness reference and the user then saves off. The README says that off follows the selected version in the preview and is saved at the reference level, and quieter_db reports the saved level.",
-    "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 392
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "An overtaken preview can still set the selection when the newer one plays the same variant with option overrides. It needs two overlapping requests, and the version selected is the one the user asked for in the first of them.",
-    "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 314
-   },
-   {
-    "ids": [
-     "B4"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Ending a preview while measuring or computing, when none can run, is not normal use. Every later session command takes the hold again, and the worst outcome is one playback restart.",
-    "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 943
-   },
-   {
-    "ids": [
-     "B5"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Music started by hand during the computation gets no automatic preview, but this is intended: a test asserts it, and the README limits automatic previews to resumed music and music started while the result shows. The user can still start the preview.",
-    "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 522
-   },
-   {
-    "ids": [
-     "B6"
-    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "These private methods have multi-line docstrings, several with parameter lists, where the review guidelines ask for one line.",
-    "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 437
-   },
-   {
-    "ids": [
-     "B7"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The new private _stop method has a multi-line docstring with a parameter list, where the review guidelines ask for one line.",
-    "file": "music_assistant/controllers/room_correction/measuring.py",
-    "line": 381
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "A preview reports no room correction name and does not set alters_audio, so with the DSP on and no effective filters the stream can show as bit perfect. This affects only the playback details during a preview.",
+    "reason": "A preview returns no profile, so with the DSP on and no effective filters nothing marks the output as altered and the bit-perfect check can pass. It affects only a display detail during a temporary preview.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 1716
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The README names per_channel_preamp here, while a profile stores the cut as channel_gain_db. The profile table on line 19 has the right name.",
+    "reason": "The README names `per_channel_preamp` here, while a profile stores the cut as `channel_gain_db`, as line 19 says.",
     "file": "music_assistant/controllers/room_correction/README.md",
     "line": 310
+   },
+   {
+    "ids": [
+     "C6",
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several new private methods have docstrings of more than one line, some with parameter lists, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 437
    }
   ],
   "spec": [],
@@ -143,8 +134,7 @@
      "review-5001066883"
     ],
     "settled_by": [
-     "review-5008761699",
-     "issue-7958299579"
+     "review-5008761699"
     ],
     "status": "addressed"
    },
@@ -154,19 +144,17 @@
      "review-5001066895"
     ],
     "settled_by": [
-     "review-5008762338",
-     "issue-7958299579"
+     "review-5008762338"
     ],
     "status": "addressed"
    },
    {
-    "point": "The README and the code disagree on whether pair_cancel is available on a grouped player.",
+    "point": "The README said `pair_cancel` is not available on a grouped player, but the code offers it.",
     "raised_by": [
      "review-5001066908"
     ],
     "settled_by": [
-     "review-5008762937",
-     "issue-7958299579"
+     "review-5008762937"
     ],
     "status": "addressed"
    },
@@ -175,9 +163,7 @@
     "raised_by": [
      "review-5022694464"
     ],
-    "settled_by": [
-     "pullreview-6476905084"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
@@ -185,36 +171,30 @@
     "raised_by": [
      "review-5030703458"
     ],
-    "settled_by": [
-     "pullreview-6479246942"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "The automatic preview does not start when a source outside the queue resumes.",
+    "point": "The selected preview does not start by itself when a source outside the queue resumes.",
     "raised_by": [
      "review-5030703472"
     ],
-    "settled_by": [
-     "pullreview-6479246942"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A saved off profile plays quieter than the player without room correction while the reported difference is zero.",
+    "point": "A saved `off` profile can play quieter than the player without room correction while the reported difference is zero.",
     "raised_by": [
      "review-5030703482"
     ],
-    "settled_by": [
-     "pullreview-6479246942"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "The README leaves off out of the variant row and describes reopening saved results before that is supported.",
+    "point": "The README's `variant` row misses `off`, and the README describes reopening saved results before that is supported.",
     "raised_by": [
-     "pullreview-6479246942",
-     "review-5032526968"
+     "review-5032526968",
+     "pullreview-6479246942"
     ],
     "settled_by": [],
     "status": "addressed"
@@ -226,7 +206,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The room correction flow looks good, and all earlier requested changes are now fixed. The README now lists `off` as a version users can save and no longer describes reopening saved results.\n\nA maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The room correction flow looks good and is well tested. All earlier requested changes are now fixed.\n\nUsers can undo pending design changes, and neither previews nor design changes interfere with saving. Users now see why a measurement failed or a preview is unavailable, previews start automatically when music resumes outside the queue, and saved `off` profiles report the correct volume difference. The README also clarifies how `pair_cancel` works on grouped players, lists `off` as a choice users can save, and no longer describes reopening saved results.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -240,9 +220,9 @@
     "draft": null
    }
   },
-  "summary": "No critical issues or problems remain, only minor points, and all earlier requested changes are fixed. A test on real hardware is still unconfirmed."
+  "summary": "No critical bugs or problems remain, only optional minor points, and all earlier requested changes are fixed. A test on real hardware is still unconfirmed."
  },
- "request_id": "server-8361-issue-7993730407",
- "seconds": 149.543244093,
- "credits": 133.42076
+ "request_id": "server-8361-push-f2323dbf76e2",
+ "seconds": 153.11286250199998,
+ "credits": 130.75514
 }
