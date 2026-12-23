@@ -6,24 +6,34 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B3"
+     "A1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "`dragged` is cleared right after the volume command is sent, and remote players get no optimistic volume update, so the slider falls back to the old level until the server reports the new one. PlayersPager, GroupSettings and TestVolumeCard all keep the released value.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/PlayerVolume.kt",
-    "line": 47
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The answer handler does read the last session's previewSwitching, so the status could be wrong if the answer arrives before the session update. Nothing in this repository shows the server sends them in that order, and the next session update corrects the text through following(). At worst it is a brief wrong status line, not broken playback.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 48
    },
    {
     "ids": [
      "A2",
-     "B2",
-     "C3"
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Each query edit triggers a search, limited only by the 500 ms debounce, and it covers the user's search sources, including streaming services. SearchScreen uses the same view model but searches only on an explicit submit.",
+    "reason": "preview.on is false when the user selects Off, so the check for non-null still shows the quieter-playback notice while no correction plays. Already raised on this same commit, and the code is unchanged.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultStep.kt",
+    "line": 55
+   },
+   {
+    "ids": [
+     "A3",
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Every query change triggers onSearch(), which is only debounced, so typing pauses send partial searches to the selected sources. The main search screen passes onSearchAction and searches on submit. Already raised on this same commit, and the code is unchanged.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/ChooseMusicSheet.kt",
     "line": 83
    },
@@ -33,40 +43,20 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The documentation of `lazyListKey()` says search results may repeat an item and need `lazyListOccurrenceKeys()`. Nothing removes duplicates before this LazyColumn, and a duplicate key crashes it. SearchScreen uses the occurrence keys.",
+    "reason": "The list uses lazyListKey(), whose documentation says search results may repeat an item and need lazyListOccurrenceKeys() instead. A repeated item gives duplicate LazyColumn keys, which crashes. Already raised on this same commit, and the code is unchanged.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/ChooseMusicSheet.kt",
     "line": 114
    },
    {
     "ids": [
-     "B4",
-     "C2"
+     "B3",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "`preview.on` is false while Off is selected, so the non-null check still shows the quieter notice. `quieterDb` compares the correction with no correction, so the text is wrong for Off and can mislead the comparison.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultStep.kt",
-    "line": 55
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This needs the command's answer to arrive before the session event. Even then only the status line is briefly wrong, because the next event sets `switching` again through `show()`. An event that arrives first is stored and used correctly.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
-    "line": 48
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The slider checks only `canSetVolume`, while `isVolumeSliderAccessible` also covers a powered-off or unreachable player and an unknown volume. The effect is small on a page used while the player plays.",
+    "reason": "dragged is cleared on release, so the slider falls back to the old player.volumeLevel until an update arrives. PlayersPager and GroupSettings keep the chosen value until the reported volume changes. Already raised on this same commit, and the code is unchanged.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/PlayerVolume.kt",
-    "line": 34
+    "line": 47
    },
    {
     "ids": [
@@ -74,46 +64,68 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The same key with the same value is already in the map on line 49, so the added entry has no effect.",
+    "reason": "The same map key is already set to null on line 49, so the added entry has no effect.",
     "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt",
     "line": 54
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The slider checks only canSetVolume, while Player.isVolumeSliderAccessible also covers an unknown volume and a player that is off or unreachable. The effect is limited to a usable-looking slider in those states.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/PlayerVolume.kt",
+    "line": 34
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Search only when the user submits the query, not on each typing pause.",
+    "raised_by": [
+     "review-5039419963",
+     "pullreview-6487925131"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Give repeated search results their own list keys so the app doesn't crash.",
+    "raised_by": [
+     "review-5039419970",
+     "pullreview-6487925131"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep the chosen volume on the slider until the player's reported volume changes.",
+    "raised_by": [
+     "review-5039419977",
+     "pullreview-6487925131"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Show the quieter-playback notice only when the correction is on.",
+    "raised_by": [
+     "review-5039419987",
+     "pullreview-6487925131"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @maximmaxim345! The preview flow is well structured and tested. Four issues in the music picker and result page need fixing.\n\n**Requested changes**\n\n1. [PROBLEM] The music picker sends unnecessary searches to streaming services while the user is still typing (see the comment on `ChooseMusicSheet.kt`).\n2. [PROBLEM] The app can crash if the same item appears twice in the search results (see the comment on `ChooseMusicSheet.kt`).\n3. [PROBLEM] The volume slider briefly jumps back to its old position when the user lets go (see the comment on `PlayerVolume.kt`).\n4. [PROBLEM] The page says the music is quieter even when the correction is off (see the comment on `ResultStep.kt`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/ChooseMusicSheet.kt",
-    "line": 83,
-    "body": "[PROBLEM] Each pause of more than half a second while typing can send an unfinished search to the user's streaming services. That puts [unnecessary load on music services](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md). Follow the main search screen: only update the text in `onQueryChanged` and pass `onSearchAction = search::onSearch` to `SearchInput` so the search runs when the user submits it.",
-    "suggestion": null
-   },
-   {
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/ChooseMusicSheet.kt",
-    "line": 114,
-    "body": "[PROBLEM] If the same item appears twice in the search results, both rows get the same key and the app crashes when it displays them. Use `items.lazyListOccurrenceKeys()` with `itemsIndexed`, as the main search screen does, so each occurrence gets its own key.",
-    "suggestion": null
-   },
-   {
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/PlayerVolume.kt",
-    "line": 47,
-    "body": "[PROBLEM] When the user lets go of the slider, both the slider and the number jump back to the old volume until the server reports the new one. Keep showing the value the user chose until `player.volumeLevel` changes, as the other volume sliders do.",
-    "suggestion": null
-   },
-   {
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultStep.kt",
-    "line": 55,
-    "body": "[PROBLEM] When the user selects Off, the page still says the music is quieter, even though they're listening without correction. Show the notice only when the correction is on.",
-    "suggestion": "            if (preview.on == true && result.playsQuieter(result.selected)) {"
-   }
-  ],
+  "review": "Thanks @maximmaxim345! The preview flow looks good. We have no new requests, but the PR is still on the same commit, so all four changes from the previous review remain open.\n\n**Requested changes**\n\n1. In `ChooseMusicSheet.kt:83`, pauses while typing send unfinished searches to music services. Wait until the user submits the search.\n2. In `ChooseMusicSheet.kt:114`, repeated search results can crash the app. Give each occurrence its own list key.\n3. In `PlayerVolume.kt:47`, the slider jumps back when the user lets go. Keep showing the chosen volume until the player reports a change.\n4. In `ResultStep.kt:55`, the page says the music is quieter even when correction is off. Show that notice only when correction is on.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -122,13 +134,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "",
+    "covers": "Covers listening to a room correction result on your own music, with the correction on or off, before saving it (part of #1618).",
     "draft": null
    }
   },
-  "summary": "Four problems need fixing: searches sent while typing, a possible crash on repeated search results, a volume slider that jumps back, and a quieter notice shown while the correction is off. No test on real hardware is confirmed yet."
+  "summary": "No new problems found. The four changes requested earlier on this same commit are still open, and a test on a real speaker is not confirmed yet."
  },
- "request_id": "mobile-app-1631-push-b059d6d4fa50",
- "seconds": 82.60154778499998,
- "credits": 72.26458
+ "request_id": "mobile-app-1631-refresh-b059d6d4fa50-2612232234",
+ "seconds": 74.54072502600002,
+ "credits": 67.52218
 }
