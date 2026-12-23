@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "When the caller is cancelled, the worker's result is discarded, so bytes from a reused descriptor number are never returned or cached. _get_mp4_image only reads, through a file it opens and closes itself, and it catches every error. The race also needs the cancellation, the close and the number's reuse to all happen before the worker opens the path, with no plausible harm in normal use. The APEv2 branch just above already works this way.",
+    "reason": "It needs a cancellation while the worker is still opening the file, plus reuse of the descriptor number in that moment. Even then the worker only reads, _get_mp4_image catches any error, and the cancelled caller discards the result, so no wrong cover is returned or stored. The existing APEv2 cover read works the same way.",
     "file": "music_assistant/helpers/tags.py",
     "line": 1879
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The descriptor case calls async_parse_tags without the opener, so cover detection is only tested by path. The gap is small: both routes pass the same mutagen tags to _parse_mp4_tags, and reading tags through a descriptor already has its own test.",
+    "reason": "The test calls async_parse_tags without the opener, so the descriptor case covers only cover extraction, not detection. The gap is small: detection uses the same _parse_mp4_tags either way, and an existing FLAC test covers parse_tags_mutagen through a descriptor.",
     "file": "tests/helpers/test_tags.py",
     "line": 1940
    }
@@ -47,9 +47,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed. The only confirmed point is a minor gap in the descriptor test."
+  "summary": "No changes are needed. The MP4 cover detection and extraction are sound, with one optional test improvement."
  },
- "request_id": "server-8901-issue-7990063173",
- "seconds": 30.77696080300001,
- "credits": 31.6046
+ "request_id": "server-8901-refresh-4be2080ef808-2612231107",
+ "seconds": 34.432468285,
+ "credits": 33.49994
 }
