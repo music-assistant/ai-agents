@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "de77e6d76467e44b963a83452a88579fba584ea7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 15,
+   "explanation": "The profile field table lists `variant` as only `parametric`, `detailed`, `bass_timing` or `full_timing`, but the new `profiles/save` command also accepts and stores `off`. Add `off` to this row, since the change makes the documented stored format incomplete.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 887,
+   "explanation": "`_redesign` takes a `pick` parameter, but its only caller (`set_design`) always passes `None`, so the `pick or self.selected` and `pick is None` branches are dead flexibility. Drop the parameter until a caller needs it.",
+   "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/room_correction/test_result.py",
+   "line": 2486,
+   "explanation": "`test_spot_refused_during_finish_leaves_the_player_ready_to_measure` repeats the setup and the state, volume and `play_index` assertions of `test_finish_waits_for_analyses_and_returns_to_a_refused_spot` (line 386), which also checks more. Remove this duplicate so the scenario is maintained once.",
+   "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  }
+ ],
+ "request_id": "server-8361-push-de77e6d76467",
+ "seconds": 217.654694661,
+ "credits": 200.34748
+}
