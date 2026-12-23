@@ -1,0 +1,290 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1928fd77bae109bdbd6bb36dc0f368fa411f3de0",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The encoded branch sends a StreamResponse without a Content-Length and ends it once the data is sent, and never looks at requires_content_length. Bluesound sets that trait because BluOS loops audio without a length, and plays FLAC by default. Announcements are rendered in full and sent with their real length for such players.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 612
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The power command waits out the whole start-up time of a player whose power control cuts its power, and raises when the player can't be reached after its power came on. A cancel or failure there skips the assignment, so _end_measuring never switches the player off. _unmuted is also set only after its command.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 409
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Joining a group doesn't set _playback_taken, so ending the session still calls cmd_power(False), which ungroups the player and switches it off. The README says the group keeps its player, and the music resume just below does check for a group.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 460
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Every signal fills the description, but only the test double reads it and nothing stores it next to a recording in this PR.",
+    "file": "music_assistant/controllers/room_correction/engine.py",
+    "line": 69
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The bounded wait is deliberate and documented in the README. A stop command that fails already ends the step, and failing on the timeout would refuse players that only report their stop late. Nothing shows a player that keeps playing after an accepted stop in normal use.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 506
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The flags are briefly out of date, but _start refuses a second step while one runs. A volume change in that window is used by the check that is starting, and skipping or measuring a kept spot again isn't possible before the phone check passed. Only the display is affected.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 404
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The live level can start after a passed phone check, and measuring from it runs the check again without clearing _phone_checked. If that check is refused, the flag stays true, so the next measure records a spot with the old schedule and continue_anyway isn't offered. It takes a specific sequence and can be recovered from, so it isn't critical.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 428
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The session is removed before the player is restored, but a new session only touches the player after a microphone connects and a step starts. That has to happen within the short time the restore takes, so a clash is unlikely in normal use.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 662
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The real cmd_volume_set runs commands one after another under the player's volume lock, so the last command sent sets the final volume. The order the test asserts is what matters; the late write of 25 only happens because the mock has no lock.",
+    "file": "music_assistant/controllers/players/volume.py",
+    "line": 75
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with a parameter list, which the review guidelines call a minor point.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 637
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with a parameter list, which the review guidelines call a minor point.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 515
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Playback someone starts between spots, or an announcement during a step, isn't noticed on players that report the queue item as their current media, so the session restores the old volume and track over it.",
+    "raised_by": [
+     "issue-7801571043"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Playback someone starts during a test signal keeps the DSP bypass and plays without DSP and room correction until it restarts.",
+    "raised_by": [
+     "issue-7801571568"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "AirPlay players get no test signal because the server can't produce it in the format they ask for.",
+    "raised_by": [
+     "review-5003044494"
+    ],
+    "settled_by": [
+     "review-5008760349",
+     "issue-7958287790"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A preliminary download can withdraw the test signal URL before the player asks for it to play.",
+    "raised_by": [
+     "review-5003044500"
+    ],
+    "settled_by": [
+     "review-5008760889",
+     "issue-7958287790"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The sample rate and bit depth of a test signal are chosen without regard to the codec it is sent in.",
+    "raised_by": [
+     "review-5022721211"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The time estimate still counts the last spot after its analysis finished.",
+    "raised_by": [
+     "review-5022721221"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The phone check stops music someone starts during the three seconds of silence.",
+    "raised_by": [
+     "review-5030720598"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A step continues when the player is grouped, disconnects or plays something else while the test signal is starting.",
+    "raised_by": [
+     "review-5030720608"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Changing the test volume while the noise is prepared changes the volume of music that still plays.",
+    "raised_by": [
+     "review-5030720616"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Skipping a rejected spot forgets which kept spot the user chose to measure again.",
+    "raised_by": [
+     "review-5030720629"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Switching on a player with auto play enabled starts its queue before the test volume is set.",
+    "raised_by": [
+     "review-5030720668"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Clearing the bypass can restart someone else's music when the player has no active DSP or room correction.",
+    "raised_by": [
+     "review-5030720678"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Squeezelite players set to uncompressed playback can play the WAV header of a test signal as noise.",
+    "raised_by": [
+     "review-5030720685"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The session misses that someone resumed the same track between spots.",
+    "raised_by": [
+     "review-5030720691"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! The measuring steps are well structured and have good test coverage. Four issues remain with test signal playback, restoring the player and repeating the phone check.\n\n**Requested changes**\n\n1. [PROBLEM] Players such as Bluesound can repeat the test signal or cut it short, spoiling the measurement (see the comment on `controller.py`).\n2. [PROBLEM] Cancelling while a player starts up or losing contact with it during startup can leave it switched on (see the comment on `player_control.py`).\n3. [PROBLEM] Ending a session can remove a player from a group it just joined and switch it off (see the comment on `player_control.py`).\n4. [PROBLEM] A failed repeat phone check still counts as a pass, so the next measurement uses the old test signal (see the comment on `measuring.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 612,
+    "body": "[PROBLEM] Players such as Bluesound, which uses FLAC by default, need to know the size of the encoded signal before playback. Without a `Content-Length` header, they can repeat the signal or cut off the last part when the stream closes. For players that require this header, encode the whole signal first and send it with its actual size, as Music Assistant does for announcements.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 409,
+    "body": "[PROBLEM] The session only records that it switched the player on once the player finishes starting up. If the user cancels during that wait or the player comes on but can't be reached, the session leaves it on. Record that the player needs to be switched off just before sending the power command, and do the same for restoring mute before the unmute command on line 416.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 460,
+    "body": "[PROBLEM] If the session switched the player on and someone then added it to a group, switching it off here also removes it from that group. Leave the player on while it's grouped, just as the session already skips resuming music in that case.",
+    "suggestion": "        if self._powered_on and not self._playback_taken and not self.grouped:"
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 428,
+    "body": "[PROBLEM] If the user passes the phone check, returns to the live level and measures again, a failed second check leaves the earlier pass in effect. The next measurement records a spot with the old test signal instead of repeating the check or offering to continue anyway. Clear the earlier pass when the new check fails.",
+    "suggestion": "            self._phone_checked = False\n            self._set_state(self._idle_state())"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "network speaker such as Sonos, DLNA or AirPlay",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Four problems remain: test signals without a length for players that need one, two gaps in giving the player back, and a refused repeat phone check that still counts as passed. A test on real hardware is still needed."
+ },
+ "request_id": "server-8360-push-1928fd77bae1",
+ "seconds": 162.45346264000005,
+ "credits": 126.73864
+}
