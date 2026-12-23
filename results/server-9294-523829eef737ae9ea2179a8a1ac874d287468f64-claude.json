@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "523829eef737ae9ea2179a8a1ac874d287468f64",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/wiim/README.md",
+   "line": 240,
+   "explanation": "The section \"Device Behaviours Worked Around\" doesn't mention that a WiiM that stopped on an input stays on it, and that selecting that input again needs an extra play command. The repository standards require the provider README to be updated in the same PR when a change makes it incomplete.",
+   "fix": "Add an entry saying that a stopped device stays on its input and that switching to it again doesn't start it, so a play command follows."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new prepare_select_source hook does nothing by default and only the sync group overrides it, so source selection on other providers gets no extra provider step.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1430
+  },
+  {
+   "fact": "The access check that is repeated under the lock refuses only a listed source whose owner the user may not use. Unlisted sources and sources without an owner pass as before.",
+   "file": "music_assistant/controllers/players/audio_sources.py",
+   "line": 728
+  },
+  {
+   "fact": "A sync group that isn't formed still reports no active source, so listing the inputs of the member that would lead it can't make the idle group look taken over by an input.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 263
+  },
+  {
+   "fact": "The member that offered the input is used only while it is still in the group, so taking it out during startup removes its inputs and the selection is refused.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1458
+  },
+  {
+   "fact": "The extra update after startup goes only to group players that hold the started player, and it is debounced.",
+   "file": "music_assistant/controllers/players/power.py",
+   "line": 714
+  },
+  {
+   "fact": "The extra play command on a WiiM is sent only for a physical input the device was already on before the switch, so Bluetooth, Network and switches between inputs behave as before.",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 511
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the WiiM README doesn't describe the new workaround for a device that stopped on an input. Input selection on idle groups and the WiiM restart look correct, and the four earlier points are fixed.",
+ "request_id": "server-9294-push-523829eef737",
+ "seconds": 102.41866979100001,
+ "credits": 103.9885
+}
