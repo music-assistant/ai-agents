@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b545ee9a099d9e01134207e45a2398fdcc729fb2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1380,
+   "explanation": "If the user cancels the ZIP download or loses the connection, this write raises a connection error that nothing catches, so an ordinary cancelled download can be logged as a server error with a traceback. `_serve_signal` in the same file already handles this case.",
+   "fix": "Catch `ConnectionError` around the part that streams the archive and return the response, as `_serve_signal` does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The kept and unkept session folders have separate roots. The unconditional cleanup at start only removes the one in the cache, so it cannot delete kept recordings.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 192
+  },
+  {
+   "fact": "The profile download still passes the `config.players.read` scope to `_refuse_download`, so the new scope parameter does not change who can download a profile.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1410
+  },
+  {
+   "fact": "`keep_recordings` defaults to false and `_store` returns at once without it, so existing callers of `session/start` and edit sessions write no recordings.",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 762
+  },
+  {
+   "fact": "`delete_folder` was only renamed to make it public. It still ignores files that are already gone and raises the first other error, which `delete_files` still catches for each profile.",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 286
+  },
+  {
+   "fact": "A player merge calls `move_player_profiles`, which passes no measurement ids to delete. Recordings of saved profiles therefore stay and follow the profiles to the remaining player.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 842
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point about cancelled downloads. Failed deletions of kept recordings are now logged, stay tracked and are tried again later, with a test that covers this.",
+ "request_id": "server-8364-issue-7995515151",
+ "seconds": 172.85712841599997,
+ "credits": 196.29484
+}
