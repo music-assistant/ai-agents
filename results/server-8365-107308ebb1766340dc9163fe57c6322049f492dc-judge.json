@@ -1,0 +1,186 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "107308ebb1766340dc9163fe57c6322049f492dc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The previous label is credited up to the predicted handover time, and a pause before that does not take it back. It only matters when the listener pauses in the few seconds before a switch is heard, having heard the earlier label for under 5 seconds. The effect is a shortened minimum listening time, with no failure or lost answers.",
+    "file": "music_assistant/controllers/room_correction/blind.py",
+    "line": 108
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The last answer needs no further label, so skipping the switch check loses nothing: it is recorded and the result is shown. Going back to the selected version can restart playback between tracks, as stopping the block or any normal preview can. Only the README wording, that an answer is refused there, is slightly too broad.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 196
+   },
+   {
+    "ids": [
+     "A3",
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "No normal path makes a later switch raise. hand_over_dsp collects stream errors and returns None, and the fallback restart runs in its own scheduled task that always resolves its future, so a failed play command never reaches _follow_switch. The tests only get this error by replacing follow_dsp_change.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 228
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The acknowledgement is always sent, after 15 seconds at the latest, so the block does not stay unanswerable. A late one cannot count for a newer switch, because _signal_dsp_applied tells nothing for a config that a newer one replaced.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 466
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "These private methods have multi-line docstrings with parameter lists, while the review guidelines ask for one line.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 249
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The stage check only compares the DSP config id, while a next track fetched during the current one answers taken=False, so a switch in that short overlap restarts playback. The block and its answers are kept.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1255
+   },
+   {
+    "ids": [
+     "B2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The block is read inside the lock and nothing is awaited before this check unless a refusal was found, which always raises. The check can never be true.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 267
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "With 8 preference trials, 3 same answers stay below the 0.4 share, and 4 or more leave too few picks to reach p 0.05. The share rule never changes a verdict in the shipped setup.",
+    "file": "music_assistant/controllers/room_correction/blind.py",
+    "line": 33
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The method repeats the file-writing steps of _preview_stage without its cleanup on OSError. The path is tracked, so a partly written file is still removed with the session's previews.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 331
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "An unknown variant name raises a bare ValueError (code 999) instead of unknown_variant.",
+    "raised_by": [
+     "issue-7801578106"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Log the cleanup error when the first label fails to play and the preview cannot be ended.",
+    "raised_by": [
+     "review-5020511662"
+    ],
+    "settled_by": [
+     "pullreview-6467017587"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Check again that the player is not grouped just before a comparison starts.",
+    "raised_by": [
+     "review-5030688272"
+    ],
+    "settled_by": [
+     "pullreview-6479216258"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A comparison that is being prepared must not override a newer request to play or stop a preview.",
+    "raised_by": [
+     "review-5030688355"
+    ],
+    "settled_by": [
+     "pullreview-6479216258"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Refuse to start a comparison while new correction settings are being prepared.",
+    "raised_by": [
+     "review-5030688369"
+    ],
+    "settled_by": [
+     "pullreview-6479216258"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the comparison and its answers when a switch or answer comes in at the end of a track.",
+    "raised_by": [
+     "review-5032503962"
+    ],
+    "settled_by": [
+     "pullreview-6479969307"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! We've reviewed the full PR, and it looks good. We have no further changes to request.\n\nYou've addressed all our earlier feedback. Music Assistant now logs errors when ending a failed preview, checks again that the player isn't grouped just before starting a comparison, respects newer preview requests and prevents comparisons from starting while it prepares new settings. It also keeps the comparison open and preserves the listener's answers between tracks.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No blocking issues: only minor points remain and all earlier requested changes are fixed. A test on a real player is not confirmed yet."
+ },
+ "request_id": "server-8365-push-107308ebb176",
+ "seconds": 118.65167108599996,
+ "credits": 90.65928
+}
