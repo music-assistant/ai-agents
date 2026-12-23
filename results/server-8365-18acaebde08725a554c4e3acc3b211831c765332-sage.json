@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "18acaebde08725a554c4e3acc3b211831c765332",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 294,
+   "explanation": "`block.answer(answer)` advances the trial before `_follow_switch()` runs. If the switch then raises (e.g. `PlayerCommandFailed`), `answer_blind` returns an error although the answer was counted, and this handler sends no blind event, so clients keep showing the old trial and a retry is refused with `listen_longer`. Roll the answer back on failure, or notify clients of the advanced block before re-raising.",
+   "principle": "Never silently swallow errors or anomalous data: a failed command must not leave changed state that clients are not told about (the README also promises a `provider_event` for every change of the block).",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind.py",
+   "line": 182,
+   "explanation": "The `VERDICT_MAX_SAME_SHARE` check can never change the verdict with the only block size used, 8 preference trials: 4 or more `same` answers leave at most 4 picks, whose two-sided p is at least 0.125 and already fails `VERDICT_MAX_P`. Only a test with an unused 20-trial block exercises it, so drop the constant and the condition.",
+   "principle": "Prefer the simplest solution that works; avoid overengineered code and speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-8365-push-18acaebde087",
+ "seconds": 159.189588269,
+ "credits": 141.60564
+}
