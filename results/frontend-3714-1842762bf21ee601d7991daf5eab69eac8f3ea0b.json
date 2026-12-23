@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1842762bf21ee601d7991daf5eab69eac8f3ea0b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/views/settings/AdjustPlayerSound.vue",
+   "line": 51,
+   "explanation": "Minimizing leaves a resume URL in browser history even after the user closes the comparison with X. Pressing Back from the music browser then reopens the unsaved result and automatically starts its preview again, undoing the explicit decision to stop comparing."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/room-correction/useMinimizedSession.ts",
+   "line": 85,
+   "explanation": "Replacing a minimized comparison clears its controls without waiting for endPreview to succeed. If stopping the previous speaker's preview fails, that speaker can continue playing an unsaved correction with no bar to stop it, unlike the explicit close path which keeps the controls available for retry."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+   "line": 135,
+   "explanation": "If the user cancels a slow return from the minimized bar, the late get response releases the session and resume still reports success, causing openSession to remove the bar. An abandoned navigation should not take ownership of the comparison or stop its playback."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RcListen.vue",
+   "line": 29,
+   "explanation": "Choose music is available in frameless mode, but Default.vue explicitly suppresses the minimized bar in that mode and navigating to / does not reset store.frameless. Users can therefore collapse a running comparison and lose all its controls."
+  }
+ ],
+ "request_id": "frontend-3714-issue-8007256406",
+ "seconds": 33.39752649500002,
+ "credits": 60.15308
+}
