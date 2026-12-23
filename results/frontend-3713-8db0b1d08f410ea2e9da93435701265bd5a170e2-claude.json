@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8db0b1d08f410ea2e9da93435701265bd5a170e2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RcSoundSetting.vue",
+   "line": 111,
+   "explanation": "The watcher's getter returns a new array each time, and the parent builds a new `sound` object on every session update, so any update clears `dragging` even when bass and treble are unchanged. If you change the bass and then drag the treble while the design finishes, the treble thumb jumps back mid-drag, and letting go without moving again can lose the change.",
+   "fix": "Watch each band's own value, for example `BANDS.forEach(({ key }) => watch(() => props.sound[key], () => delete dragging[key]))`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcListen.vue",
+   "line": 109,
+   "explanation": "The card only checks whether `current_media` exists, never `playback_state`. A stopped player that still holds its last track is shown as \"playing on ...\", although the user has to start music elsewhere to hear anything, and media without a title shows \"Nothing is playing\" above \"playing on ...\".",
+   "fix": "Decide between playing and not playing from `playback_state`, and use a separate fallback for media without a title."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 294,
+   "explanation": "If the session ends while Adjust is open, for example from another device or the idle timeout, \"Try again\" clears the session but leaves `screen=adjust` in the route. The next measurement then opens its result on Adjust instead of Listen.",
+   "fix": "Return the route to Listen when the result session goes away or a new one starts."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcResultFlow.vue",
+   "line": 65,
+   "explanation": "The name step is only a local ref, while Adjust is a history entry. Browser back on the name step opened from Adjust changes the hidden screen and seems to do nothing, and opened from Listen it asks to discard the measurement instead of returning to the result.",
+   "fix": "Keep the name step in the route too, or close it first on back navigation."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/settings/AdjustPlayerSound.vue",
+   "line": 46,
+   "explanation": "`leaveScreens` adds an asynchronous history step before closing, but the view's tests only close from a route without `screen`. A regression when saving from Adjust, such as leaving the wizard in the history or never closing, would go unnoticed.",
+   "fix": "Add a test in `tests/views/AdjustPlayerSound.test.ts` that pushes `screen=adjust`, emits `close` and checks the final route and the entry before it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The wizard is the only component that renders RcResultFlow, and it passes the new required `run` prop.",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 13
+  },
+  {
+   "fact": "The new `back` prop of RcScreenHeader is optional and off by default, so the headers in the wizard and the profiles page keep their icon.",
+   "file": "src/components/room-correction/RcScreenHeader.vue",
+   "line": 41
+  },
+  {
+   "fact": "`signedDb` is only exported now and its behavior is unchanged, so the profile summaries that use it stay the same.",
+   "file": "src/helpers/room_correction.ts",
+   "line": 77
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: session updates reset a bass or treble slider while it is being dragged. Four minor points cover the playing state, screen navigation and a missing test.",
+ "request_id": "frontend-3713-issue-7998898833",
+ "seconds": 154.192845949,
+ "credits": 86.7131
+}
