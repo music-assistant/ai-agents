@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "89cc28a3e0870a026d692b3d719de9d1f61d2177",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 475,
+   "explanation": "The export appends stored channels without deduplicating them. After shrinking a 5.1 layout to stereo, two centre bands produce two complete centre sections, doubling those filters when the preset is imported or applied."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/dspChannels.ts",
+   "line": 60,
+   "explanation": "APO selectors `1 2` and `L R` mean the front pair, not every speaker on a surround layout. Mapping them to ALL applies front-speaker corrections to the centre, subwoofer and surround speakers as well."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 938,
+   "explanation": "Every PLAYER_UPDATED event triggers another configuration request, including unrelated volume and playback changes. Watch the reactive channel_layout for combined sets and reserve surround_output fetches for configuration changes."
+  },
+  {
+   "severity": "critical",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 1001,
+   "explanation": "Checking only the player ID does not protect overlapping layout requests for the same player. A stale initial response arriving after a configuration refresh can restore the old speaker menus and incorrectly enable or disable bass management."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 990,
+   "explanation": "The expected missing-key rejection still produces a global error toast because getPlayerConfigValue uses sendCommand without suppressing global errors. Catching the rejection here happens after the API has displayed the error, so players without surround_output can show errors during normal operation."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/dsp/DSPConvolution.vue",
+   "line": 215,
+   "explanation": "irItems already contains the unavailable stereo IR when its ID cannot be resolved. Copying it into every speaker picker makes that missing IR selectable for unrelated speakers and creates duplicate item keys when a speaker references the same missing ID."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 141,
+   "explanation": "The comment says the nearest speaker receives zero delay, contradicting the distance help text and the intended time alignment. The farthest speaker is the zero-delay reference."
+  }
+ ],
+ "request_id": "frontend-3744-push-89cc28a3e087",
+ "seconds": 42.33569272,
+ "credits": 164.87856
+}
