@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9ab2948a4a438953c0b959e4f6b076c0d1f39a23",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 871,
+   "explanation": "This call leaves out `respect_speaker_bass`, so on a speaker that processes its own bass, with that option off and a bass boost set, the baseline lacks the bass shelf that the designed filters do play. `after_offset_db` can then count part of the boost as broadband gain, mainly with `ignore_mic_limits` on, and the after curve in `about_room` is drawn too low. Playback is not affected.",
+   "fix": "Pass `respect_speaker_bass=options.respect_speaker_bass` to `desired_corrections` here, as `fit_peq` and `design_firs` already get it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The bypass check still comes before the preview check, so test signals play without a correction even when a preview is set.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5976
+  },
+  {
+   "fact": "`_room_correction_plays` only additionally returns true when a preview is set for that player, so its callers behave as before without a room correction session.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5978
+  },
+  {
+   "fact": "`is_dsp_live` only additionally returns true while a session holds the player. Without a hold, the Sendspin and PCM format callers still get the answer based on the last save.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1187
+  },
+  {
+   "fact": "Peak, shelf and notch bands take their coefficients from the shared function with the same formulas, and high-pass and low-pass bands keep their own path, so existing Parametric EQ filters do not change.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 271
+  },
+  {
+   "fact": "A step's old error is now cleared before the step starts, so an error the step sets itself stays visible when it ends normally.",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 349
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the before and after curves can be drawn too low for one combination of options. The README now says that `correction.wav` includes the stereo delay and that the Equalizer APO export leaves it out.",
+ "request_id": "server-8361-issue-8000360170",
+ "seconds": 227.61301304399998,
+ "credits": 222.31308
+}
