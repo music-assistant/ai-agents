@@ -1,0 +1,183 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a2b4562dfaeb725436f7ae6824070da3e26d34d4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "notificationActions() keeps only the first two custom actions, and switch-player is now third for long-form content. Below Android 13, where only the notification's own buttons are drawn, multi-player users lose it. The description says it stays visible, and the existing test was changed to accept the loss. Playback still works and the app can still switch players, so this is a problem rather than critical.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+    "line": 45
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "For the order previous, back, play, forward, next, compact indices 0, 2, 4 select previous, play and next. Below Android 13 the collapsed notification therefore still shows track buttons, not the seek buttons the PR makes primary. The indices predate this PR and the seek buttons are in the expanded view, so it is an incomplete change rather than a critical regression.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+    "line": 72
+   },
+   {
+    "ids": [
+     "A3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "On the phone both standard track actions are removed for long-form content, and sessionActions() publishes no replacements. The Android 13+ media card, drawn from the session, has no Next or Previous even with one player. The description only mentions dropping Previous with multiple players.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 109
+   },
+   {
+    "ids": [
+     "A4",
+     "B1",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The action mask reads autoHostActive at write time, but the surface isn't part of the deduplicated data. A new Android Auto host bind usually triggers a rewrite through clearErrorState(), but a later car connection change only calls recomputeAutoHost(). With one local player and a paused audiobook the identical data is suppressed, so the wrong controls can remain until playback data changes.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 671
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This isn't an unrelated change. The first review asked to keep the track actions enabled or handle headset and car stereo button presses directly for long-form content. Handling the keys here is that fix, and it is needed because the phone no longer advertises the track actions.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 603
+   },
+   {
+    "ids": [
+     "A5",
+     "B3",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring says Next and Previous stay advertised on every surface, but the phone branch removes both. Hardware keys work through onMediaButtonEvent instead.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 98
+   },
+   {
+    "ids": [
+     "B4",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring still says switch-player always leads, but the seek pair now leads for long-form content.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+    "line": 34
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The row says the session advertises its transport actions in every state, which is no longer true for Next and Previous with long-form content on the phone.",
+    "file": "docs/ANDROID-AUTO.md",
+    "line": 150
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep Next and Previous on headsets and car stereos working for podcasts and audiobooks, or handle those button presses directly.",
+    "raised_by": [
+     "review-4999589103"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Refresh the playback controls when Android Auto connects or disconnects, even if the playback data stays the same.",
+    "raised_by": [
+     "review-4999589121"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Restore the car connection listener so both connection changes are picked up.",
+    "raised_by": [
+     "review-5000220245"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Remove refreshPlaybackState and the listener that calls it.",
+    "raised_by": [
+     "review-5000220251"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "On Android 13 and newer, give the seek buttons the main spots in the phone notification for podcasts and audiobooks.",
+    "raised_by": [
+     "review-5000220257"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @andykelk! The seek buttons now take the main spots on Android 13 and newer, and headset and car stereo buttons work again by seeking through podcasts and audiobooks. The car connection listener is back and the extra playback refresh is gone, but some phone controls are missing and the layout can still be wrong after a car connection change.\n\n**Requested changes**\n\n1. [PROBLEM] On Android 12 and older, the button to switch players disappears from podcast and audiobook notifications (see the comment on `MediaSessionActions.kt:45`).\n2. [PROBLEM] On Android 12 and older, the collapsed notification still shows track buttons instead of seek buttons for podcasts and audiobooks (see the comment on `MediaSessionActionsTest.kt:216`).\n3. [PROBLEM] On Android 13 and newer, the phone loses both Next and Previous for podcasts and audiobooks, even with just one player (see the comment on `SharedMediaSessionManager.kt:109`).\n4. [PROBLEM] Our earlier request to refresh the controls applies again now that the phone and car use different layouts: with only the phone as a player and an audiobook paused, the phone can keep the car's controls after Android Auto disconnects. In `SharedMediaSessionManager.kt:671`, make switching between phone and car controls trigger an update even when the playback details haven't changed.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+    "line": 45,
+    "body": "[PROBLEM] On Android 12 and older, the notification keeps only the first two custom buttons, so putting the player switcher third means people with multiple players lose it when listening to podcasts or audiobooks. The existing test now accepts that loss. Keep the player switcher visible by leaving out Previous instead, as described in the PR, and update the test to check that layout.",
+    "suggestion": null
+   },
+   {
+    "file": "androidApp/src/test/kotlin/io/music_assistant/client/services/MediaSessionActionsTest.kt",
+    "line": 216,
+    "body": "[PROBLEM] For podcasts and audiobooks, positions 0, 2 and 4 still give people Previous, Play and Next when the notification is collapsed on Android 12 and older. Change the compact layout at `MediaSessionActions.kt:72` to show seek back, Play and seek forward, and update this test to match.",
+    "suggestion": null
+   },
+   {
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 109,
+    "body": "[PROBLEM] Removing both track buttons without replacing them leaves people on Android 13 and newer unable to move to the next or previous episode or audiobook from the phone's media card, even with one player. Add Next and Previous as custom buttons after the seek buttons, leaving out only Previous when the player switcher needs the space.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone with Android Auto and a Bluetooth headset",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Four problems remain: missing or misplaced controls in the phone layouts, and controls that can be out of date after a car connection change. Four of the five earlier requested changes are fixed, and no test on real hardware is confirmed yet."
+ },
+ "request_id": "mobile-app-1610-push-a2b4562dfaeb",
+ "seconds": 106.42751260199998,
+ "credits": 69.47438
+}
