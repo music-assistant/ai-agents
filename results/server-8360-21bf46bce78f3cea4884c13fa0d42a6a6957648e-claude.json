@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "21bf46bce78f3cea4884c13fa0d42a6a6957648e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 611,
+   "explanation": "A slimproto player set to uncompressed playback gets the WAV file with its header and a plain `audio/wav` Content-Type. Such players set `reads_wav_header` to False: they play the header as audio and need raw PCM with the rate, depth and channels in the Content-Type, so a 48 kHz/24-bit signal can play as noise and the measurement fails.",
+   "fix": "When the rendering protocol has `reads_wav_header` False, send the signal as raw PCM with a Content-Type that states its format, as queue streams do, or pick FLAC or MP3 for that player."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 231,
+   "explanation": "If someone resumes the same track between two spots, a player that shows its queue item reports the same URI as before the signal, so this returns False and the playback isn't seen as theirs. The next step or a cancel then treats the music as the session's own: it is stopped or jumps back to the old position, although the README says anything that plays between two steps is left alone.",
+   "fix": "While `_expected` is `STOPPED`, treat any playback that doesn't name the signal's token as someone else's, and only compare with `uri_before` while a signal plays. Add a test that resumes the same media between spots."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The bypass only turns the DSP off on the config object built for that read, so the stored DSP settings don't change and players without a bypass stream as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5945
+  },
+  {
+   "fact": "Sendspin still reads the stored DSP config directly, but only to decide whether a member needs its own transform. Its filters come from get_player_output_plan, which respects the bypass, so the signal stays unfiltered.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2420
+  },
+  {
+   "fact": "The bypass is set under the session's player id. This is the right DSP config id because start_session refuses a player whose DSP config belongs to another player.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 241
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: slimproto players set to uncompressed playback get a WAV header they play as audio, and resuming the same track between spots isn't recognized as someone else's playback. The earlier points about the signal format and the remaining time are fixed.",
+ "request_id": "server-8360-issue-7987597459",
+ "seconds": 269.2237821199999,
+ "credits": 229.85742
+}
