@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1b6c550509ab50faa33b767eca0fc7b316f632e5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2100,
+   "explanation": "If an episode on the first page, but not the newest, is replaced by a re-upload with a new id, the count stays equal and `dropped` is 0. The removed episode is then kept after the first page, out of order, so the list shows an episode that no longer exists until the weekly load.",
+   "fix": "Before accepting the update, check that the first page's held episodes are the same ids in the same order as the start of the stored list. Otherwise load the whole list, and add a test for a replaced episode."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2040,
+   "explanation": "A library sync holds this lock for a whole load at background priority, which on the shared client is about one request per 4 seconds. Pressing play or browsing that podcast during its weekly reload can wait over two minutes for a 2,000 episode show, even though a usable list is already stored.",
+   "fix": "When a stored list exists and another caller is already doing the full reload, serve the stored list instead of waiting for the lock."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The library sync wraps its episode read in a cache refresh when the episode count changed. The new `.checked` lookup honors that bypass while the stored list does not, so such a sync checks Spotify right away and still reuses the held list.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2449
+  },
+  {
+   "fact": "Playing a podcast asks for the live resume point of each episode the list does not mark as played before choosing it, so an older played state in the held list costs extra requests but does not pick an episode already finished in Spotify.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 563
+  },
+  {
+   "fact": "The latest episodes row picks the episode with the highest position. Positions are still numbered from the newest-first list, and new episodes are still placed at its top.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 789
+  },
+  {
+   "fact": "`get_podcast_episodes` is the only production caller of `_get_podcast_episodes_data`, and it still receives a plain list of raw episodes, newest first.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 783
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/spotify/provider.py",
+   "why": "All changed parts were read, but not the whole file: unrelated sections such as search, playlists and streaming were not read in full."
+  }
+ ],
+ "summary": "Two minor points: a replaced episode can leave a removed one in the list for up to a week, and playback can wait on a slow background reload. The two problems raised earlier, double loading and event loop responsiveness, are fixed in the current code.",
+ "request_id": "server-9289-push-1b6c550509ab",
+ "seconds": 103.92992124099999,
+ "credits": 90.73578
+}
