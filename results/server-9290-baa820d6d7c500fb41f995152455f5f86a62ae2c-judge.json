@@ -1,0 +1,163 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "baa820d6d7c500fb41f995152455f5f86a62ae2c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A stop is itself a play action, and _handle_stop ends the session only after the speaker answers. If the role is confirmed while that stop runs, the move is skipped with same_session still true, so the copy is never stopped. The state is not read again afterwards, and the existing in_play_action test does not cover the session ending later.",
+    "file": "music_assistant/providers/sonos/player.py",
+    "line": 3532
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The move indeed does not check what the new leader plays, unlike the transfer path. It only matters if someone picks another source on that same speaker outside Music Assistant in the short wait for its role, at most five seconds. Plays from Music Assistant are already caught by the generation and play action checks.",
+    "file": "music_assistant/providers/sonos/player.py",
+    "line": 3501
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "create_task starts tasks eagerly by default, so _move_own_queue runs up to its first await inside the same event handler that hands the cloud queue over. The snapshots are taken before any stop or new play can run.",
+    "file": "music_assistant/mass.py",
+    "line": 1029
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/providers/sonos/player.py",
+    "line": 3437
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#666: when the speaker that leads a group leaves, the queue changes player without a copy and the music does not stop and start again.",
+    "status": "met",
+    "evidence": "For a playing own queue whose leader leaves outside Music Assistant: music_assistant/providers/sonos/player.py:3543, covered by test_an_own_queue_moves_to_the_player_of_the_new_leader_and_plays_on. The description names the cases that keep the short restart."
+   },
+   {
+    "requirement": "backlog#666: apps keep seeing a queue under the id of its player.",
+    "status": "met",
+    "evidence": "The PR changes no API or queue id code; it uses the existing move_playing_queue (music_assistant/controllers/player_queues/controller.py:1784)."
+   },
+   {
+    "requirement": "backlog#666: a move keeps replacing what the other player had.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/controller.py:4199 empties the other queue; _assert_plays_on in tests/providers/sonos/test_group_handover.py checks it."
+   },
+   {
+    "requirement": "backlog#666: the remaining steps in the sub-issues.",
+    "status": "not-applicable",
+    "evidence": "The description says this PR is part of the item."
+   },
+   {
+    "requirement": "backlog#123: wizard page at /onboarding (all checklist items).",
+    "status": "not-applicable",
+    "evidence": "The number appears only as an example in the PR template's comment; this PR does not cover that item."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Keep the queue in place when either speaker is given new music while the new leader's role is awaited.",
+    "raised_by": [
+     "review-5034824574"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the queue in place when a track is still loading on the former leader.",
+    "raised_by": [
+     "review-5036009199"
+    ],
+    "settled_by": [
+     "review-5036143052",
+     "review-5036174570"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the queue in place when a track is still loading on the new leader.",
+    "raised_by": [
+     "review-5036335583"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Skip the move and stop the new leader when the playback session ended or changed, or the queue was cleared, during the wait.",
+    "raised_by": [
+     "review-5036538440"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Skip the move while a play action, such as a music lookup, runs on either queue.",
+    "raised_by": [
+     "review-5036538448"
+    ],
+    "settled_by": [
+     "review-5037036737",
+     "review-5037083731"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Wait until the new leader has read what it plays before deciding whether to stop it, and check again that it was not given something else.",
+    "raised_by": [
+     "review-5037141028"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The handover meets this part of backlog#666 and is well tested, with one timing issue left to fix. The earlier requests are addressed: the queue stays put when either speaker gets new music, is loading a track or has a playback action in progress. If a stop or clear finishes before the new leader confirms its role, Music Assistant now waits to find out what the new leader is playing before stopping it.\n\n**Requested changes**\n\n1. [PROBLEM] The group can keep playing if the former leader hasn't yet answered a stop request when the new leader confirms its role (see the comment on `player.py`).\n\nReply here if you'd like the technical details on this.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sonos/player.py",
+    "line": 3532,
+    "body": "[PROBLEM] If the new leader confirms its role while Music Assistant is still waiting for the former leader to answer a stop request, the playback session still looks active, so the queue stays put but the group keeps playing. Wait within the existing time limit for the playback action on the original queue to finish, then check the session and queue contents again before deciding whether to stop the new leader. Add a test where the session ends after the new leader confirms its role.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos speaker group",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of backlog#666: a playing Sonos queue moves to the new leader's player without a restart when the leading speaker leaves its group outside Music Assistant.",
+    "draft": null
+   }
+  },
+  "summary": "One problem is left: a stop still in progress when the new leader confirms its role leaves the group playing. The covered part of backlog#666 is met, and no test on real hardware is confirmed yet."
+ },
+ "request_id": "server-9290-issue-8005252664",
+ "seconds": 97.12924083599995,
+ "credits": 78.44954
+}
