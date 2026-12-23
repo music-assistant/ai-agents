@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8fe78031479d0306872b2451142fba95b8d412ae",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 100,
+   "explanation": "`select()` clears `updating` even while a `session/design` command is unanswered. If the user changes the sound and then taps Off, or Off and On, Save is enabled again and the status can say the switch is done before the new design is ready, so the save can be sent before the chosen sound is designed.",
+   "fix": "Track an unanswered design separately from what is heard, keep Save disabled until it is answered, and show the update again when the correction is turned back on. Add a test that calls `select(false)` while the design command is held."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundCard.kt",
+   "line": 80,
+   "explanation": "The bass and treble sliders have no accessible name, because their labels are separate `Text` elements. A screen reader user who focuses a slider can't tell which one it is, and hears no dB value from it.",
+   "fix": "Give each slider a `contentDescription` with its label and a `stateDescription` with the formatted dB value."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `changingSound` parameter of `pageOf` defaults to false, so calls that don't pass it keep the old page mapping.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionPage.kt",
+   "line": 37
+  },
+  {
+   "fact": "`CorrectionSwitch` is the only caller of `CurveSwitch` and passes `compact` and `enabled` by name, so the new parameter before `enabled` breaks no call.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CorrectionSwitch.kt",
+   "line": 29
+  },
+  {
+   "fact": "The new `design` and `follows_speaker` result fields have defaults, so a session without them still decodes.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 130
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: switching the correction while a sound change is still being designed enables Save too early. One minor accessibility point on the new sliders.",
+ "request_id": "mobile-app-1632-push-8fe78031479d",
+ "seconds": 99.44542855499999,
+ "credits": 76.33988
+}
