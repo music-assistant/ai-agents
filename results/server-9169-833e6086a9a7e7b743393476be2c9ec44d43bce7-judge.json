@@ -1,0 +1,160 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "833e6086a9a7e7b743393476be2c9ec44d43bce7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already requested and still open. Without a start time, the whole pending list is replaced by an entry stamped 0.0, so the current title disappears and queued titles are lost while the listener is still behind the live edge. No test covers a gap while a title is pending.",
+    "file": "music_assistant/providers/siriusxm/streaming.py",
+    "line": 129
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already requested and still open. The ad-hoc hand-over moves the queue and resumes it on the new leader, but the rejoin gets the group captured before that. That group has no active stream, so the rejoin attempt returns. The existing test only checks that the old group is passed on.",
+    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+    "line": 952
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "An rtsp URL of unknown type without ICY tags does now become a sound effect. It is still handed to the player as a stream, and a station stored or requested as radio stays one through get_radio. Only a rarely used plain rtsp/rtmp URL loses its radio handling.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 2253
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Setup opens a UDP endpoint on the chosen port before it finishes. A port above 65535 cannot be opened, and the finish handler turns that error into a setup error that shows the form again. Ports below 1024 are only sent to, not bound.",
+    "file": "music_assistant/providers/wled_audio_sync/bridge.py",
+    "line": 98
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a player whose very first GET starts past the end of the file, which is not normal use. The length was calculated for that same request, and the callback only makes the player read its state back.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 2189
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The episode list is capped by MAX_PODCAST_EPISODES and the work is one or two ISO date parses per episode, far below a noticeable stall. The replaced code already parsed dates in the same kind of comprehension.",
+    "file": "music_assistant/providers/bbc_sounds/provider.py",
+    "line": 213
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method's docstring has a parameter list, which the team's review guidelines list as a minor style point.",
+    "file": "music_assistant/providers/amplipi/player.py",
+    "line": 461
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method's docstring is longer than one line, which the team's review guidelines list as a minor style point.",
+    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+    "line": 955
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "This is a frontend item. The PR is a server backport of listed fixes, and its description does not claim this item."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "This is a frontend item. The diff contains no frontend page."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open.",
+    "status": "not-applicable",
+    "evidence": "This is a frontend item. The diff contains no frontend dialogs."
+   },
+   {
+    "requirement": "Use shadcn/Tailwind from `src/components/ui/*` only, with no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "This is a frontend item. The diff contains no frontend components."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "After an ad-hoc group's failed AirPlay leader recovers, have it rejoin the new leader's current Sendspin group, and add a test for that.",
+    "raised_by": [
+     "review-5024126143",
+     "pullreview-6468722917",
+     "pullreview-6482324819",
+     "pullreview-6484089035",
+     "pullreview-6485154150"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep pending SiriusXM titles when the feed reports no song or no start time, and add a test for a gap between songs while a title is pending.",
+    "raised_by": [
+     "review-5034854619",
+     "pullreview-6482324819",
+     "pullreview-6484089035",
+     "pullreview-6485154150"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @github-actions[bot]! The 2.11.2 backport is nearly ready. Both earlier requests are still open, and we have no new changes to request.\n\n**Requested changes**\n\n1. [PROBLEM] When SiriusXM reports no current song or omits its start time, the displayed title disappears too soon and queued titles are lost, even though playback is about 30 seconds behind the live broadcast. In `music_assistant/providers/siriusxm/streaming.py:129`, queue the change with the current time unless the queue is empty, in which case it can take effect immediately, and add a test for a gap between songs while a title is pending.\n2. [PROBLEM] When the AirPlay speaker leading an ad-hoc group fails, it stays silent after recovering because it tries to rejoin the old group, which is no longer playing. In `music_assistant/providers/airplay/sendspin_bridge.py:952`, have it rejoin the new leader's current Sendspin group and add a test that confirms it rejoins after the handover.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AmpliPi controller, DLNA player and AirPlay speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The backport is nearly ready. The SiriusXM title and AirPlay rejoin problems from earlier reviews are still open, and there are no new changes to request."
+ },
+ "request_id": "server-9169-push-833e6086a9a7",
+ "seconds": 131.73602784399998,
+ "credits": 111.65148
+}
