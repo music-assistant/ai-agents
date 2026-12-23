@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1be84f72c3caec913bba4b9fd627b9834cbf2992",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/composables/useAudioProcessingDetails.test.ts",
+   "line": 1295,
+   "explanation": "The PR description says the details show \"DSP active\" while the speaker's DSP is off and a correction plays, but this test expects \"DSP disabled\", and the headroom check also relies on the state not being enabled. If the server still reports the state as enabled there, an unnamed preview is listed as \"DSP\" instead of \"Room correction\"; the server code isn't here to confirm which is right.",
+   "fix": "Confirm which state the related server PR sends, then update the limitation in the description or the check to match."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new correction row is only added when a name is set, so outputs without a room correction keep the same rows.",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 436
+  },
+  {
+   "fact": "The DSP headroom reason still requires the enabled state, so the separate room correction reason doesn't change when \"DSP\" is listed.",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 1040
+  },
+  {
+   "fact": "The link's route exists, takes the same playerId parameter and requires the same players write scope that the details check before adding links.",
+   "file": "src/plugins/router.ts",
+   "line": 898
+  },
+  {
+   "fact": "The shared test fixture sets the new required field to null, so tests that build DSP details through it stay valid.",
+   "file": "tests/fixtures/audioProcessing.ts",
+   "line": 73
+  }
+ ],
+ "unread": [],
+ "summary": "The room correction row, its link and the headroom reason are consistent with the existing code and covered by tests. One minor point: the description and the tests disagree on the DSP state shown while the DSP is off.",
+ "request_id": "frontend-3711-issue-8004892171",
+ "seconds": 52.913934986000015,
+ "credits": 59.52972
+}
