@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "20d03c804c8797b9628dac20a22fe3f65c0d2a7f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 380,
+   "explanation": "`openSession` removes the comparison from the bar before `resume` has succeeded. If the `get` fails for a transient reason (e.g. tapping \"Back to room correction\" while the connection is reconnecting), the wizard closes with no session to release, so the server keeps playing the unsaved preview while the bar with Off/On and Stop is gone; take it out of the bar only once the session opened or is known to be gone.",
+   "principle": "UI actions must be guarded against disconnected/empty/missing state.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcMinimizedBar.vue",
+   "line": 6,
+   "explanation": "The bar sits at `--bottom-bars-height` in the bottom right, but the `.toaster--above-bars` offsets in `src/styles/style.css` still use that same height instead of `--bottom-obscured-height`. Toasts, including the bar's own error toasts, therefore cover its buttons, most visibly at phone width; the update prompt and setup banner were moved clear of it, but the toaster was not.",
+   "principle": "Check new UI at phone width for overflow, clipped controls, broken layouts and touch usability.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": null,
+   "explanation": "This PR grows the wizard from about 394 to 453 lines, past the project's component size limit, by adding the resume, loading and minimize logic to it. Move the open/minimize flow into a composable or the loading screen into a small sub-component.",
+   "principle": "Keep components under 300 to 400 lines, and split them into focused sub-components when they grow.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/room-correction/useMinimizedSession.ts",
+   "line": 152,
+   "explanation": "`restoreSession` returns the removed session, but no caller in the source or tests uses the return value, so it only duplicates `clear()` with an unused result. Make it return nothing, or export `clear` under this name.",
+   "principle": "Prefer the simplest solution that works, and avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "frontend-3714-push-20d03c804c87",
+ "seconds": 159.96833840600004,
+ "credits": 110.42626
+}
