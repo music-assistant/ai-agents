@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7d81a485a231a247ac7660d57b7e3f74db926fd6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 422,
+   "explanation": "Passing the future `_heard_at` into `BlindBlock.play()` immediately credits the previous label with the entire buffering delay. If playback pauses before that delay expires, the previous label can satisfy the five-second minimum without actually playing that long; defer closing its listening stretch until the switch is heard and account for intervening pauses."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 253,
+   "explanation": "A label command queued behind `_label_lock` looks up the running block only after acquiring the lock, so a command issued for an older block can switch a replacement block instead. Capture the intended block before waiting and reject the command if it is no longer current."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 128,
+   "explanation": "A blind start that resumes after session cleanup can recreate the session directory and write four WAV files before `_require_unchanged` rejects it. The exception handler only retires those files, and the discarded session will never run cleanup again; delete the uninstalled stages on failure and guard against writes after teardown."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 288,
+   "explanation": "When a subsequent label switch fails, only `_pending_label` is cleared even though the new DSP preview and `_blind_playing` have already been installed. The block continues counting the previous label and can accept an answer against the wrong sound; restore the previous playback state or terminate the block and its preview on failure."
+  }
+ ],
+ "request_id": "server-8365-push-7d81a485a231",
+ "seconds": 28.252152023000008,
+ "credits": 46.89732
+}
