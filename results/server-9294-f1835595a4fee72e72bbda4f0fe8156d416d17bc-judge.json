@@ -1,0 +1,73 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f1835595a4fee72e72bbda4f0fe8156d416d17bc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The pin is one shared field, set before any lock is taken, and the finally block clears it even when that call never set it. Selecting the group's own queue skips the member power-on, so it can finish and clear the pin while an earlier input selection still waits for a speaker to start up. That selection then picks a leader again and can use the newly started speaker's input, with no second access check. It needs a second command during the start-up wait, so it is a problem rather than a critical.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 675
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Forming the group does use the pinned member without checking that it is still in the group, and puts it back in the member list. It only happens when someone selects a speaker's input and then removes that same speaker from a dynamic group during the start-up wait, which is unlikely in normal use.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 1111
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Selecting an input on an idle group can play the wrong speaker's input or fail when the first speaker is switched off at its power control; keep the speaker that offered the input as leader and add a scenario test.",
+    "raised_by": [
+     "pullreview-6483062401",
+     "review-5035470090"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The earlier issue is fixed: the speaker that offered the input stays in charge when another speaker powers on, and a scenario test covers it. The approach looks sound, with one case left to fix when two selections overlap.\n\n**Requested changes**\n\n1. [PROBLEM] Selecting the group's own queue while a speaker starts up can still make an earlier input selection play the wrong speaker's input or fail (see the comment on `music_assistant/providers/sync_group/player.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 675,
+    "body": "[PROBLEM] If someone selects the group's own queue while an input selection waits for another speaker to start up, the group forgets which speaker offered the input. It can then switch to the newly started speaker's input without checking access to that speaker, or fail if that speaker doesn't have the input. Only let the selection that recorded the speaker clear it, and add a scenario test where the two selections overlap.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "sync group of two speakers with a Line In or TV input",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: an overlapping queue selection can make a waiting input selection lose the speaker that offered it. The earlier requested change is fixed, and a test on real hardware is not confirmed yet."
+ },
+ "request_id": "server-9294-issue-8000889108",
+ "seconds": 65.811133622,
+ "credits": 57.29722
+}
