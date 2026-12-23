@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5eb99f1b1dd0125a8948f1e38a49c1295cdfabb5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 772,
+   "explanation": "Several private helpers have multi-paragraph docstrings or parameter lists that explain internals, such as `_ratio_parts` and `_speaker_side` here, and `_repair_drops` and `_detect_impulses` in `analysis.py`. The review guidelines ask for one-line docstrings on private functions.",
+   "fix": "Shorten these docstrings to one line and move any reasoning worth keeping into short inline comments beside the code it explains."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The package is new, and nothing under `music_assistant/` outside it imports it; only the new tests do. No existing caller can therefore depend on changed behavior.",
+   "file": "music_assistant/helpers/room_correction/__init__.py",
+   "line": 1
+  },
+  {
+   "fact": "The only change to existing files is the direct scipy pin, which is the same version in `pyproject.toml` and `requirements_all.txt`. No existing server module imports scipy directly.",
+   "file": "pyproject.toml",
+   "line": 50
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found, only one minor point about docstring style. Recordings that stop early now ask for a repeat, and calibration files with decimal commas are read correctly or refused, both with tests.",
+ "request_id": "server-8357-issue-7995515129",
+ "seconds": 316.434465414,
+ "credits": 145.75458
+}
