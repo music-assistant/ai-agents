@@ -1,0 +1,196 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "16a643c928605dc11178ce732120328b5b36797c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`delete_profile` only forgets the profile, clears the setting and removes the files. It never ends an edit session with that `profile_id`. A running preview takes precedence over the stored setting in the stream code, so the deleted correction keeps playing until the edit is discarded or idles out, and saving fails with `unknown_profile`.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 601
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "`session.edit()` announces the result state and, when music plays, awaits the preview's playback switch before `_add_session()` runs. In that window commands get `unknown_session`, and player removal or merge cleanup misses the session. The window is short and normally resolves itself, so this is a problem rather than a critical.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 337
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Opening another profile replaces the current edit by design. A missing, unparsable or wrong-version `room.json` is refused before `_replace_results` runs. Only a stored room that parses but has damaged engine data, or whose design fails, gets past that check, which is not plausible in normal use.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 317
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The cleanup runs in the folder where the taps, `room.json` and `profile.json` were just written and renamed, and it tolerates missing files. An unlink failing right after those writes succeed is not a realistic case.",
+    "file": "music_assistant/controllers/room_correction/profiles.py",
+    "line": 366
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private `_open_room` has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 548
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private `_replace_results` has a docstring longer than one line, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 908
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private `_correction_filename` helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/room_correction/profiles.py",
+    "line": 370
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`## Changing a profile` directly follows a paragraph and `## Limits` directly follows a table row, both without a blank line.",
+    "file": "music_assistant/controllers/room_correction/README.md",
+    "line": 393
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`delete_folder()` removes the same `session_dir` and clears the preview stages, so the edit-only branch and the inline `rmtree` in `_save_edit` are redundant.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 897
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The check uses `taps_path`, which can be `correction_<N>.wav`, but the messages still name `correction.wav`. Only the text of the skip warning is wrong.",
+    "file": "music_assistant/controllers/room_correction/profiles.py",
+    "line": 324
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The room correction README still calls the taps `correction.wav`.",
+    "raised_by": [
+     "issue-7801580570"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Document that an edit is refused with `unsaved_result` while a measurement result is unsaved, and that an idle edit session closes and loses its changes.",
+    "raised_by": [
+     "pullreview-6439826960",
+     "review-5000886480"
+    ],
+    "settled_by": [
+     "review-5008763505"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a test that lets an edit session time out while a preview plays.",
+    "raised_by": [
+     "pullreview-6465434792",
+     "review-5021495960"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a test that saves an edit while room correction is off or another profile is selected.",
+    "raised_by": [
+     "pullreview-6466243918"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Opening a profile saved as `off` should preview `off`, not the recommended correction.",
+    "raised_by": [
+     "pullreview-6466887452",
+     "review-5022632056"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The approach is sound and well tested, but two issues remain with how edit sessions start and end. Profiles saved as `off` now correctly preview `off`, and the earlier README and test requests are also addressed.\n\n**Requested changes**\n\n1. [PROBLEM] Deleting a profile leaves its edit open and its preview playing (see the comment on `controller.py`).\n2. [PROBLEM] A new edit can appear ready before Music Assistant can accept commands for it (see the comment on `controller.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 337,
+    "body": "[PROBLEM] When music is playing, Music Assistant announces the edit before it finishes switching to the preview and registers the session. Until then, commands fail because Music Assistant can't find the session, and removing or merging the player won't close it. Register the session before announcing it, and remove it again if opening the edit fails.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 553,
+    "body": "[PROBLEM] If someone deletes a profile while editing it, this check prevents saving but leaves the edit open. They can still hear the deleted correction until they discard the edit or it closes after 30 minutes without a command. Close any open edits for that profile when deleting it, and add a test that deletes a profile while its preview is playing.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain: deleting a profile leaves its edit session and preview running, and an edit session is announced before it is registered. The earlier requested changes are fixed, and a test on real hardware is still unconfirmed."
+ },
+ "request_id": "server-8362-issue-7987599192",
+ "seconds": 84.15549438599999,
+ "credits": 86.2866
+}
