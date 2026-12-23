@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3d3d19668c493e5394340e56ac81502e55da3e20",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 317,
+   "explanation": "Try again clears the session but leaves its event subscription active until a new session starts. If stopping the microphone just before makes the server send one more update for the old session, the setup screen jumps back to \"Measurement stopped\"; whether the server sends that update can't be settled from this repository.",
+   "fix": "Add a reset function to useRoomCorrectionSession that unsubscribes and clears the session, and call it here."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/room-correction/useCanMeasure.ts",
+   "line": 6,
+   "explanation": "The value is false until the desktop app has listed its inputs. If the profiles load first, the page briefly says measuring isn't available yet, then swaps that text for the Measure button.",
+   "fix": "Start with null for \"not known yet\" and show a placeholder in the card until the answer arrives."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new breadcrumb branch only runs for the new adjustplayersound route. All other player pages still get their section crumb from the else branch.",
+   "file": "src/views/settings/Settings.vue",
+   "line": 362
+  },
+  {
+   "fact": "The page title is only published by a page that calls useSettingsPageTitle, and it is cleared when that page's scope ends, so it can't carry over to other settings pages.",
+   "file": "src/composables/useSettingsPageTitle.ts",
+   "line": 34
+  },
+  {
+   "fact": "Browsers and remote connections get null from the input list, so they keep the existing card that says measuring isn't available.",
+   "file": "src/plugins/companion.ts",
+   "line": 187
+  },
+  {
+   "fact": "RoomCorrectionProfiles is only used by PlayerRoomCorrection, which handles its new measure event.",
+   "file": "src/views/settings/PlayerRoomCorrection.vue",
+   "line": 6
+  },
+  {
+   "fact": "textOr is now exported with its behavior unchanged, so its existing use in errorMessage works as before.",
+   "file": "src/helpers/room_correction.ts",
+   "line": 26
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: an old session's subscription stays active after Try again, and the page can briefly say measuring isn't available in the desktop app. The three microphone problems raised earlier are fixed in the current code.",
+ "request_id": "frontend-3712-issue-8004893478",
+ "seconds": 221.969807976,
+ "credits": 149.36878
+}
