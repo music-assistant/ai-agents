@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "60a785c32bdc4f33aa48a3fca4687a236bf8bba8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/snapcast/ma_stream.py",
+   "line": 219,
+   "explanation": "A normal track change also gets here: update_media already requested a restart, so FFmpeg is killed before the streamer task calls ffmpeg_proc.kill(). If the exit is noticed first, kill() and then close() return early without cancelling the stdin feeder, which can linger until its next chunk or log an unretrieved broken pipe error; reading alone can't settle how often that timing occurs.",
+   "fix": "Call _end_stopping_run() only inside the `if not self._restart_requested` branch, as a pending restart already stops without draining."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller that passes allow_restart=True is play_media, and it attaches the group to the stream only after start_stream returns, so ending the stopping run early does not cut audio that this player should still hear.",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 417
+  },
+  {
+   "fact": "A player's stop requests a stream stop only when no group is on that stream anymore, so the run that a later start kills has no listeners.",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 316
+  },
+  {
+   "fact": "A draining run is already inside close(), which has passed its early return and waits for the process to exit, so an outside SIGKILL only makes that wait end sooner.",
+   "file": "music_assistant/helpers/process.py",
+   "line": 511
+  },
+  {
+   "fact": "An explicit stop resets _stop_without_drain, so a plain stop that no start follows still drains.",
+   "file": "music_assistant/providers/snapcast/ma_stream.py",
+   "line": 285
+  }
+ ],
+ "unread": [],
+ "summary": "Ending the stopping run early is sound and a plain stop still drains. One minor point: the extra kill also runs on ordinary track changes, where it can race with the existing cleanup.",
+ "request_id": "server-9278-issue-7987702297",
+ "seconds": 68.088803896,
+ "credits": 64.16268
+}
