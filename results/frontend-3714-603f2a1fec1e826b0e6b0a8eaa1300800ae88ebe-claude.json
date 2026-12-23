@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "603f2a1fec1e826b0e6b0a8eaa1300800ae88ebe",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/views/settings/AdjustPlayerSound.vue",
+   "line": 63,
+   "explanation": "The new `minimize` navigation (rewrite this history entry to `?resume=<id>`, then open the home page) has no test, and the wizard test for Choose music only checks the active player. If detaching, filling the bar or the resume entry broke, leaving would end the comparison and the tests would still pass.",
+   "fix": "Add a case to tests/views/AdjustPlayerSound.test.ts that emits `minimize` and checks both history entries, and assert in the wizard test that `detach` ran, the bar holds the session and `minimize` was emitted."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcListen.vue",
+   "line": 29,
+   "explanation": "The Choose music button shares one row with the cover and the track text and doesn't shrink. By the paddings, a 390px phone leaves roughly 100px for the title and artist, so even \"Nothing is playing\" is likely cut off, and longer translations make it worse.",
+   "fix": "Let the button wrap to its own full-width row on phones, for example `flex-wrap` on the row and `max-sm:w-full` on the button."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": null,
+   "explanation": "This PR grows the component from about 365 to about 417 lines, past the 300 to 400 line limit in the repository's standards.",
+   "fix": "Move the opening and minimizing logic into a composable, or the loading panel into a small component."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/room_correction.ts",
+   "line": 113,
+   "explanation": "`formatMeasuredAt` is a new pure helper without a test, while the standards ask for colocated tests for helpers. A mix-up of seconds and milliseconds would show a wrong date on the unsaved measurement card unnoticed.",
+   "fix": "Add a short case to src/helpers/room_correction.test.ts."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/room-correction/useMinimizedSession.ts",
+   "line": 126,
+   "explanation": "`restoreSession` returns the session it removed, but no caller uses the return value. The wizard already has the id from the route.",
+   "fix": "Return nothing and drop \"returning it\" from the docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`start` now resolves to the existing session's id or null instead of a boolean. Its only caller in src is the wizard's `startSession`, which was updated and passes the id to `confirmReplace`.",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 297
+  },
+  {
+   "fact": "Leaving a result now ends its preview instead of discarding it. The result stays reachable because the room correction page lists the player's session and shows a card for one in the result state.",
+   "file": "src/components/room-correction/RoomCorrectionProfiles.vue",
+   "line": 176
+  },
+  {
+   "fact": "`--bottom-obscured-height` still defaults to `--bottom-bars-height` and only grows while the banner marker is set, so the selection bar, the alphabet index and the paused setup banner keep their position otherwise.",
+   "file": "src/styles/global.css",
+   "line": 91
+  },
+  {
+   "fact": "The extra page padding applies only while the bar is shown. The bar removes its marker and height when it hides or unmounts, and it isn't rendered in frameless mode.",
+   "file": "src/components/room-correction/RcMinimizedBar.vue",
+   "line": 106
+  }
+ ],
+ "unread": [],
+ "summary": "The session handling and the callers of the changed code hold up on reading. One problem, the untested minimize navigation, and four minor points.",
+ "request_id": "frontend-3714-issue-7998900298",
+ "seconds": 183.214622463,
+ "credits": 118.74514
+}
