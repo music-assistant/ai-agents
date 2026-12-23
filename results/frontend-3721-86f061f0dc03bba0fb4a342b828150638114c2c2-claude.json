@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "86f061f0dc03bba0fb4a342b828150638114c2c2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": null,
+   "explanation": "This component grows to 425 lines, past the 300 to 400 lines the project standards set for a component. The blind comparison adds more state and wiring to a file that already handles preview, design, reset and leaving.",
+   "fix": "Move a focused part out, for example the Adjust screen into its own component as RcListen already does for Listen."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "RcListen and RcAdvancedSettings get new required props, and RcResultStep is the only component that uses either. It passes all of them.",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 32
+  },
+  {
+   "fact": "A session preview of \"unknown\" was already handled as no known version, so a running blind comparison selects neither Off nor On and keeps the picked version.",
+   "file": "src/composables/room-correction/useResultPreview.ts",
+   "line": 58
+  },
+  {
+   "fact": "The minimized bar already hid its Off and On buttons for an \"unknown\" preview, so the new branch only changes the text line.",
+   "file": "src/components/room-correction/RcMinimizedBar.vue",
+   "line": 27
+  },
+  {
+   "fact": "Taking over an option winner sends the design change and a preview of the compared version together. The option alternatives use the current version, so the preview asks for no version that needs the new design first.",
+   "file": "src/components/room-correction/RcBlindDialog.vue",
+   "line": 73
+  },
+  {
+   "fact": "The blind subscription filters on its own object id and on the session id, so other provider events do not reach it.",
+   "file": "src/composables/room-correction/serverClient.ts",
+   "line": 135
+  }
+ ],
+ "unread": [],
+ "summary": "The blind comparison is well guarded against double taps, late replies and lost connections, and no blocking issues were found. One minor point about the size of RcResultStep.vue.",
+ "request_id": "frontend-3721-issue-8004904687",
+ "seconds": 70.84601334799999,
+ "credits": 87.61794
+}
