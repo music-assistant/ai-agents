@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "21bf46bce78f3cea4884c13fa0d42a6a6957648e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 316,
+   "explanation": "`cmd_power(True)` runs the player's \"auto play on power on\" feature, so on a switched-off player with that option enabled the queue resumes at the user's old volume, before the unmute and the test volume are applied. The session may then take this music for someone else's playback and fail with `playback_failed`; power on without auto play, as `_power_on_for_playback(..., skip_auto_play=True)` does for other playback starts.",
+   "principle": "Review for correctness and bugs, and consistency with the surrounding code: code that powers a player on to start its own playback skips auto play.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 186,
+   "explanation": "`_signal_ended` is only set here, after `play_media` and the wait of up to 5 s for the fetch, so if the player is grouped, lost or taken over in that window, `_on_player_update` has no timeout to end. This block does not re-check those conditions on entry, so unless another player update arrives, the step records and analyzes the full signal instead of ending with `grouped_player` or `playback_failed`; check `grouped`, availability and `_playback_taken` before yielding.",
+   "principle": "MUST never silently swallow errors or anomalous data: let it propagate or raise.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 299,
+   "explanation": "`follow_dsp_change` is called with its default `plays_changed=True` even when the player has no DSP enabled and no room correction playing, so music someone else just started can be restarted although the bypass changed nothing. Pass `plays_changed` based on `streams.audio.player_dsp_active(...)` after the bypass is cleared, as `_save_dsp_config` and `_apply_setting` also skip applying a change that alters nothing.",
+   "principle": "Review for correctness and bugs, and consistency with the surrounding code: playback is only restarted when what the player plays actually changed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-8360-issue-7987597459",
+ "seconds": 246.12500882199993,
+ "credits": 170.06168
+}
