@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1d55491eb58e97757b3fb1e7b41b4f3c808de827",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionCapture.kt",
+   "line": 63,
+   "explanation": "A failed capture retains its last input even after the recorder closes. If an external microphone disconnects after the automatic retries are exhausted, the calibration page still reports that microphone as recording and allows Continue because both readiness checks inspect only the retained input."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+   "line": 74,
+   "explanation": "If Android initially returns a null routedDevice, the calibration step waits indefinitely even when a measurement microphone is connected. The routing listener treats the first known device as its baseline without notifying the capture, and no updated Started event supplies the missing input."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+   "line": 55,
+   "explanation": "When the initial calibration list request fails, adding a file replaces the unknown list with a singleton containing only the new file. The UI then hides the load error and retry button, leaving existing server calibrations inaccessible for the rest of the session."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+   "line": 54,
+   "explanation": "If the server accepts an upload but its response cannot be decoded as MicrophoneCalibration, returning null silently skips selection and reports success. Surface a response error or reload the stored calibrations so the user can find the uploaded file instead of uploading it again."
+  }
+ ],
+ "request_id": "mobile-app-1636-push-1d55491eb58e",
+ "seconds": 31.765268486000025,
+ "credits": 54.69692
+}
