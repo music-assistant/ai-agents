@@ -1,0 +1,123 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "82c6636a8693ecfbf352434e052a29483243a6be",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The API documents None for no calibration, and stored IDs are always 16 hex characters, so an empty ID only comes from a client that means no selection. Treating it as none does no harm in normal use.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 412
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Text is capped at 1,000,000 characters and a file with a point per Hz stays far below that. Converting such a curve once per upload is brief, well short of the few hundred milliseconds the event-loop standard is about; parsing and the file write already run in a thread.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 440
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A server holds a handful of microphone calibration files, not a listing that grows large. The loop only builds a two-field model per file, and the reading and parsing already run in a thread.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 449
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs two clients to add or remove calibrations within the same few milliseconds and their short directory scans to finish in reverse order. That is not plausible for a rare manual action, and the next list call or event corrects it.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 1223
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both places that create a session omit the constructor parameter, and a calibration is only set through set_calibration. It is unused flexibility without a functional effect.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 84
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "An unknown calibration should fail with a RoomCorrectionErrorCode instead of a plain InvalidDataError.",
+    "raised_by": [
+     "issue-7801577347"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Adding or removing a calibration should send an event.",
+    "raised_by": [
+     "issue-7801577347"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "write_json should move above the private functions in profiles.py.",
+    "raised_by": [
+     "issue-7801581220"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add a test that a saved calibrated profile keeps its microphone settings when reloaded for editing.",
+    "raised_by": [
+     "review-5000861550"
+    ],
+    "settled_by": [
+     "review-5008764147"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7963881230"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good. We have no changes to request.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "measurement microphone with a calibration file",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes; the only confirmed finding is a minor unused constructor parameter. The author confirmed a test with a real measurement microphone and its calibration file."
+ },
+ "request_id": "server-8363-push-82c6636a8693",
+ "seconds": 45.12259252299998,
+ "credits": 47.96272
+}
