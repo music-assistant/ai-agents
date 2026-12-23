@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "21bf46bce78f3cea4884c13fa0d42a6a6957648e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 261,
+   "explanation": "If someone starts music during the phone check's three seconds of silence, the second `_stop_player()` forgets the detected takeover and stops their music. Only reacquire the player at the beginning of a new step; a takeover during the current step must end it with `playback_failed`."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 176,
+   "explanation": "The playback interruption timeout is armed only after `play_media` returns and the signal fetch wait finishes. A takeover, disconnection or grouping reported during those awaits can therefore go unnoticed for the entire recording, allowing the session to analyze unrelated audio and even lower someone else's playback volume."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 214,
+   "explanation": "The live level state is published before the noise is rendered or the player is taken over, so an immediate volume command can change the volume of music that is still playing. If the session is cancelled before takeover, `_end_measuring` returns without restoring that volume; defer live volume writes until the player is stopped and owned by the session."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 662,
+   "explanation": "Removing the session before awaiting player restoration lets another client start a new measurement on the same player while the old session is still stopping playback, restoring volume or resuming music. Serialize cancellation and restoration with session creation so the old session cannot interfere with the new one."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 259,
+   "explanation": "Skipping a refused spot unconditionally clears `_again`, even when another kept spot was already selected for remeasurement before the refusal arrived. Clear `_again` only when the skipped spot is the requested remeasurement, so skipping the intervening refusal preserves the user's selection."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 638,
+   "explanation": "The private `_signal_sent` method has a multiline docstring with a parameter list, contrary to the review guidelines. Keep its docstring to one line and move the explanation of early requests into an inline comment."
+  }
+ ],
+ "request_id": "server-8360-issue-7987597459",
+ "seconds": 35.3884852220001,
+ "credits": 81.44916
+}
