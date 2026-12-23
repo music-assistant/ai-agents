@@ -10,58 +10,58 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "use_cache folds concurrent callers for the same key onto one fetch; the new manual cache code does not. The episode listing and iter_episodes both reach this method, so opening a long podcast that isn't stored yet and pressing play while it loads fetches the whole show twice through the rate-limited client. No lock or shared task guards it, and no test covers it.",
+    "reason": "use_cache shared one execution between concurrent callers that missed the cache. The replacement reads the cache, updates and stores without a lock, so opening an unstored podcast and pressing play while it loads fetches the whole listing twice. Already raised on this same commit and still not fixed.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2031
    },
    {
     "ids": [
-     "A2",
-     "B1"
+     "C4"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The logic gap is real: replacing an episode below the newest one keeps the total and new_count unchanged, so the removed episode stays in the list. It needs an uncommon publisher action, leaves one stale entry, and is corrected by the weekly reload. The README documents this limit for count-neutral changes.",
-    "file": "music_assistant/providers/spotify/provider.py",
-    "line": 2094
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The full listing is existing behaviour, not something this PR adds. The base code loaded every page whenever its 12-hour cache ran out, including for shows outside the library. This PR cuts that to one or two requests per check and a full load at most weekly, unless a change can't be explained. Playback also needs the complete list to find the first unplayed episode.",
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The loop over the full episode listing has no suspending await in its body, and _get_all_items yields the items of a page without suspending. The event loop section of AGENTS.md asks for a suspension in every round. Already raised on this same commit and still not fixed.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2102
    },
    {
     "ids": [
-     "B3"
+     "A2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The gap is real: an episode replaced below the newest one leaves the total and new_count unchanged, so the removed episode stays in the list. It needs an uncommon re-upload under a new id, leaves one stale entry, and the weekly reload corrects it. The README describes this trade-off for a hidden removal.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 2094
+   },
+   {
+    "ids": [
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "These are simple set and list comprehensions over in-memory dicts, with constant-time ID lookups. Even for a show with thousands of episodes this is far below the few hundred milliseconds that affect playback, so a worker thread would add complexity without a benefit.",
+    "reason": "The PR does not introduce this walk. The code before it already loaded the whole listing through the same throttled client whenever its 12-hour cache ran out. The PR cuts that to a weekly load plus changes the first and last page cannot explain. Loading pages on demand would be a separate redesign, since playback reads the whole list.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 2102
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "These are plain set and list comprehensions over dicts already in memory. For a few thousand episodes that is far below the few hundred milliseconds that make playback stutter, so a worker thread would add complexity without a benefit.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2083
    },
    {
     "ids": [
-     "B4"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The rewritten loop reads all items of an async generator over podcast episodes with no suspending await in its body. _get_all_items only suspends between pages. The event loop section of AGENTS.md names this case and requires await asyncio.sleep(0) in every round. The practical impact is small, as each page holds at most 50 items.",
-    "file": "music_assistant/providers/spotify/provider.py",
-    "line": 2105
-   },
-   {
-    "ids": [
-     "B5"
+     "C5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The PR edits this private method's docstring and keeps the multi-line form with a parameter list, while the team's review guidelines ask for one line on private methods.",
+    "reason": "The PR edits this private method's docstring and keeps it multi-line with a parameter list, while the review guidelines ask for one line on private methods.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2032
    }
@@ -70,46 +70,52 @@
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "pr.md: backlog#123 appears only as the example link in the PR template's comment. This PR changes Spotify podcast episode loading in the server."
+    "evidence": "This PR only changes the Spotify provider in the server. backlog#123 appears in its description only as the example in the template comment."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "pr.md: backlog#123 is only the template's example link; this is frontend work unrelated to this PR."
+    "evidence": "Frontend work that this Spotify provider PR does not claim to cover."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "pr.md: backlog#123 is only the template's example link; this is frontend work unrelated to this PR."
+    "evidence": "Frontend work that this Spotify provider PR does not claim to cover."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "pr.md: backlog#123 is only the template's example link; this is frontend work unrelated to this PR."
+    "evidence": "The PR changes no frontend code."
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Let simultaneous callers for the same podcast share one episode list update, and add a test with two simultaneous calls.",
+    "raised_by": [
+     "pullreview-6480879087",
+     "review-5033754638"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Give other tasks a chance to run after each episode while the full episode list loads.",
+    "raised_by": [
+     "pullreview-6480879087",
+     "review-5033754652"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @OzGav! This is a clear improvement in how many requests each sync makes to Spotify. Two small changes are needed before it's ready.\n\n**Requested changes**\n\n1. [PROBLEM] Pressing play while a podcast loads for the first time can fetch the entire episode list twice (see the comment on `provider.py`).\n2. [PROBLEM] Loading the full episode list doesn't give other tasks a chance to run between episodes (see the comment on `provider.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/spotify/provider.py",
-    "line": 2031,
-    "body": "[PROBLEM] If someone opens a podcast that isn't cached yet and presses play while it loads, browsing and playback now each fetch the entire list from Spotify. For a show with 2,000 episodes, that's about 80 requests instead of 40. Make both callers share one update, for example by locking per podcast and checking the cache again after acquiring the lock, and add a test with two simultaneous calls.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/spotify/provider.py",
-    "line": 2106,
-    "body": "[PROBLEM] When Music Assistant loads the full episode list, other tasks have to wait until it finishes processing a whole page. Give them a chance to run after each episode, as required by the event loop section of [AGENTS.md](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md).",
-    "suggestion": "                episodes.append(item)\n            await asyncio.sleep(0)  # yield to eventloop"
-   }
-  ],
+  "review": "Thanks @OzGav! This is a clear improvement in the number of Spotify requests per sync. The two small changes we requested on this commit are still open.\n\n**Requested changes**\n\n1. [PROBLEM] Opening a podcast for the first time and pressing play while it loads can fetch the entire episode list from Spotify twice. In `music_assistant/providers/spotify/provider.py:2031`, make both requests share one update and add a test for two simultaneous calls.\n2. [PROBLEM] When Music Assistant loads the full episode list, other tasks have to wait until it finishes processing a whole page. In `music_assistant/providers/spotify/provider.py:2102`, add `await asyncio.sleep(0)` after each episode so other tasks can run, as required by [AGENTS.md](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -122,9 +128,9 @@
     "draft": null
    }
   },
-  "summary": "Two problems: concurrent loads of the same podcast are no longer shared, and the full-listing loop does not yield per item. The linked backlog item is only the PR template's example, so no spec applies."
+  "summary": "The PR clearly reduces Spotify requests for podcast episodes. Two problems already raised on this commit are still open: simultaneous loads are no longer shared, and the full-list loop doesn't yield to the event loop."
  },
- "request_id": "server-9289-push-fffcb2338699",
- "seconds": 68.25831519799999,
- "credits": 59.3816
+ "request_id": "server-9289-refresh-fffcb2338699-2612231416",
+ "seconds": 67.50671610100001,
+ "credits": 48.38872
 }
