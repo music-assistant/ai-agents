@@ -1,0 +1,209 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "125b9714e261be510236448db56198ee5028d316",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The row is added for every speaker with no check that measuring is possible, and both player menus link to the page too. The page can only say that measuring isn't available yet. The backlog item says room correction depends on the mobile apps being ready, because it would otherwise show up with no way to measure. The description discloses the limitation, but the entry points are still visible to everyone.",
+    "file": "src/views/settings/PlayerSettingsLinks.vue",
+    "line": 81
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs a player whose corrections belong to another player, plus a change from another device in the brief moment before the first answer arrives. Events for the requested player are already kept during loading, and the owner is followed once the setting is known. It is too unlikely in normal use.",
+    "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
+    "line": 146
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A failed reload does leave loaded true, and status ignores failed, so the settings row can keep an old label. It needs a reload to fail right after a successful reconnect and only affects a status text. The room correction page itself shows the error and a retry button.",
+    "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
+    "line": 65
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The catch block shows the error without comparing request to setRequest, so a superseded choice that fails can still show an error. It needs two quick choices where only the older one fails, and the displayed selection stays correct.",
+    "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
+    "line": 93
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Saved corrections per speaker, switch between them in one tap.",
+    "status": "met",
+    "evidence": "src/components/room-correction/RcProfileList.vue:22 lists the saved corrections as radio options; tests/composables/useRoomCorrectionProfiles.test.ts covers switching and turning off."
+   },
+   {
+    "requirement": "Measure several Android phones and iPhones against a calibrated mic.",
+    "status": "not-applicable",
+    "evidence": "Research work, outside this PR."
+   },
+   {
+    "requirement": "Try measuring in the browser of the web UI.",
+    "status": "not-applicable",
+    "evidence": "Already ruled out in the backlog item."
+   },
+   {
+    "requirement": "Measure the room with the phone's mic in the mobile app.",
+    "status": "not-applicable",
+    "evidence": "The description says nothing in this PR creates a correction."
+   },
+   {
+    "requirement": "Measure with a USB measurement mic and its calibration file in the desktop app.",
+    "status": "not-applicable",
+    "evidence": "The description says nothing in this PR creates a correction."
+   },
+   {
+    "requirement": "Correct for one listening spot or for the whole room.",
+    "status": "not-applicable",
+    "evidence": "Part of measuring, which this PR leaves out."
+   },
+   {
+    "requirement": "Quick measurement of one or two spots that corrects only the bass.",
+    "status": "not-applicable",
+    "evidence": "Part of measuring, which this PR leaves out."
+   },
+   {
+    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it.",
+    "status": "not-applicable",
+    "evidence": "This PR only manages corrections that are already saved."
+   },
+   {
+    "requirement": "Show what the measurement found in plain words.",
+    "status": "not-applicable",
+    "evidence": "Part of measuring, which this PR leaves out."
+   },
+   {
+    "requirement": "Advanced versions and a blind comparison, marked experimental.",
+    "status": "not-applicable",
+    "evidence": "Creating and comparing versions is outside this first PR, which only labels the version of a saved correction."
+   },
+   {
+    "requirement": "Deeper bass on small speakers through virtual bass.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR."
+   },
+   {
+    "requirement": "Reliably detect and handle speakers with built in audio processing.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR."
+   },
+   {
+    "requirement": "Tune the virtual bass settings to each speaker's measured limits.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR."
+   },
+   {
+    "requirement": "Docs and the docs PRs.",
+    "status": "not-applicable",
+    "evidence": "Tracked separately in the backlog item."
+   },
+   {
+    "requirement": "Test more speakers and rooms, measure five rooms, and run blind A/B tests and hand tests.",
+    "status": "not-applicable",
+    "evidence": "Testing of the whole feature, outside this PR."
+   },
+   {
+    "requirement": "Prepare, open and merge the PRs in the server, models, frontend, mobile app and desktop app repos.",
+    "status": "not-applicable",
+    "evidence": "Project tracking, not a requirement on this PR's code."
+   },
+   {
+    "requirement": "Apply DSP changes while the music plays, on the listed player types and file formats.",
+    "status": "not-applicable",
+    "evidence": "DSP work, outside this PR."
+   },
+   {
+    "requirement": "Loudness filter that adds bass as the volume goes down.",
+    "status": "not-applicable",
+    "evidence": "DSP work, outside this PR."
+   },
+   {
+    "requirement": "DSP dialog in the mobile app lists the filters with a switch each.",
+    "status": "not-applicable",
+    "evidence": "Mobile app work, outside this PR."
+   },
+   {
+    "requirement": "Show in the DSP editor when a change is heard.",
+    "status": "not-applicable",
+    "evidence": "DSP editor work, outside this PR."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Show a success toast when a correction is selected or room correction is switched off.",
+    "raised_by": [
+     "pullreview-6482615505",
+     "review-5035096781",
+     "pullreview-6485367961"
+    ],
+    "settled_by": [
+     "review-5037863357",
+     "review-5037959156"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Show a success toast when a download finishes.",
+    "raised_by": [
+     "pullreview-6482615505",
+     "review-5035096796"
+    ],
+    "settled_by": [
+     "review-5037863699",
+     "review-5037959459"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The page is in good shape overall. The one change we need is about when users first see it.\n\n**Requested changes**\n\n1. [PROBLEM] Room correction appears for every speaker before users have a way to measure their room (see the comment on `PlayerSettingsLinks.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/views/settings/PlayerSettingsLinks.vue",
+    "line": 81,
+    "body": "[PROBLEM] Users who open Room correction from the player settings or either player menu without a saved correction see an empty list and a message that measuring isn't available yet. That's why [backlog item #483](https://github.com/music-assistant/backlog/issues/483) calls for the mobile apps to be ready first. Please hide all three links until users can measure their room, or merge this PR together with the app support.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The first frontend part of built-in room correction: a page per speaker to list, switch, rename, delete and download saved corrections. Measuring is not included.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: room correction is shown for every speaker before there is a way to measure. The part of the backlog item this PR covers is met, and the earlier toast requests are fixed."
+ },
+ "request_id": "frontend-3710-issue-8007258112",
+ "seconds": 84.78787436400003,
+ "credits": 68.86484
+}
