@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a2b4562dfaeb725436f7ae6824070da3e26d34d4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 45,
+   "explanation": "Putting SWITCH_PLAYER third drops it from notifications below Android 13 because notificationActions() takes only the first two actions. The changed test now accepts this regression, although the PR explicitly requires keeping the player switcher visible."
+  },
+  {
+   "severity": "critical",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/services/MediaSessionActionsTest.kt",
+   "line": 216,
+   "explanation": "The test preserves compact indices 0, 2, 4, which select previous, play and next rather than back, play and forward. Consequently, compact notifications below Android 13 still expose track navigation instead of the requested primary seek controls."
+  },
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 109,
+   "explanation": "Removing both standard track actions without publishing custom track actions eliminates Next even from the expanded Android 13+ phone card, and Previous even for single-player playback. The PR describes omitting only Previous when multiple players exhaust the available slots."
+  },
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 671,
+   "explanation": "The surface is read only when playback is written, but nowPlayingDataFlow() deduplicates solely on MediaNotificationData. Connecting Android Auto while the same single local player has a paused audiobook can therefore leave the phone action mask active in the car until playback changes, hiding its standard track controls."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 98,
+   "explanation": "The documentation says Next/Previous remain advertised on every surface, but the phone branch explicitly removes both. Bluetooth controllers also consume this shared session's action mask when Android Auto is inactive."
+  }
+ ],
+ "request_id": "mobile-app-1610-push-a2b4562dfaeb",
+ "seconds": 26.619927356999995,
+ "credits": 25.03708
+}
