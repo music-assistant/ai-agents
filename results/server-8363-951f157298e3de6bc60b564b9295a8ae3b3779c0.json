@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "951f157298e3de6bc60b564b9295a8ae3b3779c0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 421,
+   "explanation": "An empty calibration ID silently clears the session's calibration instead of returning `invalid_calibration`. Check `calibration_id is not None` so only an explicit null clears it."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 449,
+   "explanation": "`calibration.to_dict()` runs on the event loop before `asyncio.to_thread` starts, converting every point in a potentially million-character calibration file. Move the conversion into the worker thread alongside the JSON write."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1259,
+   "explanation": "Concurrent additions or removals can finish their directory scans out of order, broadcasting an older calibration list after the newer one and leaving clients out of sync. Serialize mutations and their notifications with a shared lock."
+  }
+ ],
+ "request_id": "server-8363-push-951f157298e3",
+ "seconds": 34.649673416,
+ "credits": 235.278
+}
