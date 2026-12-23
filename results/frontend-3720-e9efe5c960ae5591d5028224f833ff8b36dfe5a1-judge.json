@@ -1,0 +1,74 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e9efe5c960ae5591d5028224f833ff8b36dfe5a1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "While Off plays, pickVariant only changes the local variant and sends no preview, so result.selected stays on the old version. The dialog reads its curves, ranges and timing status from the session's result, while Save uses the local variant. The saved correction is right and the mismatch ends once On is pressed, so this is a problem, not a critical.",
+    "file": "src/components/room-correction/RcResultStep.vue",
+    "line": 231
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs one speaker's recording to be too short while the other's is fine. The marker still sits at the right delay, and its note names the speaker the echo belongs to. Only its height comes from the other curve.",
+    "file": "src/components/room-correction/RcEarlySound.vue",
+    "line": 85
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The rounding error is real for values such as 0.3 and 0.25, but it only drops a note that sits exactly on a display threshold. The graph and the correction are unaffected.",
+    "file": "src/helpers/about_room.ts",
+    "line": 98
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! About your room is in good shape overall, with one change needed.\n\n**Requested changes**\n\n1. [PROBLEM] About your room can describe a different correction from the one the user saves (see the comment on `RcResultStep.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/room-correction/RcResultStep.vue",
+    "line": 231,
+    "body": "[PROBLEM] If someone picks a different version in Advanced settings while listening with correction Off, Save uses the new version, but About your room still shows the previous version\u2019s graphs, uncorrected ranges and bass timing status until they press On. Show the chosen version\u2019s data, or make it clear in the dialog which version is shown while the two differ. Please add a test for choosing a version while correction is Off.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: About your room can describe a different version than the one Save stores when it was picked while Off plays. Two smaller points are minor."
+ },
+ "request_id": "frontend-3720-issue-7998909770",
+ "seconds": 46.98931163500001,
+ "credits": 50.8073
+}
