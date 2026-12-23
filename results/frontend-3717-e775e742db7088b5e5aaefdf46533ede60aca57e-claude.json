@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e775e742db7088b5e5aaefdf46533ede60aca57e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/room-correction/useLeaveMeasuring.ts",
+   "line": 73,
+   "explanation": "No test covers the new branch that asks before leaving the page with unsaved changes to a saved correction. The tests cover the header's back button and the older measuring states, so if the exposed `hasChanges` broke, Escape or browser back would drop the changes without asking.",
+   "fix": "Add a wizard test with a result view that exposes `hasChanges: true`. Check that `confirmLeave` returns false, and that confirming discards the session and then leaves."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 306,
+   "explanation": "`differs` only compares keys the saved correction has, but `RoomCorrectionProfile.options` is a partial record. If the server leaves an option out of a saved profile, changing only that option is not seen as a change and leaving drops it without asking; whether the server always sends every option can't be settled from this repository.",
+   "fix": "Compare the keys of both objects and use the result's `default_options` for missing ones, or confirm that the server always sends every option."
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 4327,
+   "explanation": "`unknown_session` has no adjust wording. If the server restarts while a saved correction is being adjusted, the page says \"Adjusting stopped\" and then \"This measurement is no longer available.\", although nothing was being measured and the correction is still saved.",
+   "fix": "Add `unknown_session_adjust`, for example \"This adjustment is no longer open.\" `errorMessage` already picks it up."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Leaving a result now discards the session only when it has a `profile_id`. A measured result still only ends its preview, so unsaved measurements are kept as before.",
+   "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+   "line": 222
+  },
+  {
+   "fact": "The new session argument of `errorMessage` is optional, and the caller that passes only a code keeps the general wording.",
+   "file": "src/components/room-correction/RcAdvancedSettings.vue",
+   "line": 121
+  },
+  {
+   "fact": "The new callback of `confirmDiscard` is optional and runs only after the discard succeeded, so a failed discard never goes on to open another correction.",
+   "file": "src/composables/room-correction/useRunningSession.ts",
+   "line": 90
+  },
+  {
+   "fact": "`confirmReplace` still uses the unsaved-measurement text for a measured result. Only sessions with a `profile_id` get the new adjust text.",
+   "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+   "line": 307
+  }
+ ],
+ "unread": [],
+ "summary": "One problem and two minor points: the question before leaving the page with unsaved changes has no test, an option missing from a saved profile could be overlooked, and one error text doesn't fit adjusting.",
+ "request_id": "frontend-3717-issue-7998905125",
+ "seconds": 128.139278288,
+ "credits": 95.54936
+}
