@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1cc5377fa3e8ad41ce721d50319cf72d63005de5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 952,
+   "explanation": "When the AirPlay speaker leading an ad-hoc group fails, the queue moves to a new leader, but the rejoin still targets the Sendspin group captured before the handover. That group no longer has an active stream, so the check at line 1048 ends the rejoin and the recovered speaker stays silent.",
+   "fix": "After a handover, rejoin the new leader's current Sendspin group, and add a test that runs the rejoin after an ad-hoc handover."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/siriusxm/streaming.py",
+   "line": 129,
+   "explanation": "When SiriusXM reports no current song or omits its start time, this replaces the whole pending list at once, although the listener is about 37 seconds behind the live edge by default. The title still being heard disappears early, and a queued title the listener has not reached is never shown.",
+   "fix": "If titles are pending, queue this change with the current time so it applies when playback catches up; apply it at once only when nothing is pending. Add a test for a gap between songs while a title is pending."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Dropping Accept-Ranges from the default stream headers does not affect seekable files, because the file response sets Accept-Ranges: bytes itself.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2196
+  },
+  {
+   "fact": "The narrower ffmpeg protocol list applies only to inputs that start with a URL scheme; plain local paths and stdin keep the list with file, pipe and fd.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1234
+  },
+  {
+   "fact": "The smart fades mix reads a pipe: input but builds its own ffmpeg arguments, so the narrower protocol list does not reach it.",
+   "file": "music_assistant/controllers/streams/smart_fades/fades.py",
+   "line": 266
+  },
+  {
+   "fact": "The new radio URL check still accepts http, https, rtsp and rtmp, the same schemes the builtin provider accepts for stream URLs.",
+   "file": "music_assistant/helpers/uri.py",
+   "line": 21
+  },
+  {
+   "fact": "Providers that do not implement the new announcement hooks keep having their source reselected, because resume_after_announcement returns False by default.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 404
+  },
+  {
+   "fact": "Marking Alexa as deprecated blocks only new setups in this flow, which returns the provider_retired text the PR adds.",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 214
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems remain, both raised in earlier reviews: a recovered AirPlay leader does not rejoin its ad-hoc group, and SiriusXM can clear or skip song titles too early. The listed database schema numbers are unchanged, and no new problems were found.",
+ "request_id": "server-9169-push-d95d4e3be7c4",
+ "seconds": 118.65740683000001,
+ "credits": 197.84328
+}
