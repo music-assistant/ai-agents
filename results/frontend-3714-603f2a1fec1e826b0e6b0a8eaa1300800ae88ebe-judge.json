@@ -1,0 +1,163 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "603f2a1fec1e826b0e6b0a8eaa1300800ae88ebe",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "tests/views/AdjustPlayerSound.test.ts drives a real router but only covers leaving and close. The wizard test for Choose music only checks the active player, so nothing covers the rewritten history entry, the push home, the detach or the filled bar.",
+    "file": "src/views/settings/AdjustPlayerSound.vue",
+    "line": 63
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new useRunningSession.test.ts only covers useRunningSession, and RoomCorrectionProfiles.test.ts replaces confirmDiscard with a mock. The irreversible discard, its toasts and the already-gone case are never run.",
+    "file": "src/composables/room-correction/useRunningSession.ts",
+    "line": 64
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a cancel and reopen within one short lookup, with the older answer arriving after the second lookup has finished and its comparison has started. In the usual order the old release is sent before the second page starts its own preview, so this isn't plausible in normal use.",
+    "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+    "line": 126
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The fallback is deliberate and its text is correct in both cases: it says the speaker already has a measurement or an unsaved result and that starting a new one ends it. The user is still asked, and a failing start reports its own error.",
+    "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+    "line": 250
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The bar is cleared before the lookup succeeds, so a transient failure can leave the preview playing without it. The failure shows a toast and closes to the room correction page, where the unsaved measurement card offers Continue and Discard, so the user can recover.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": 342
+   },
+   {
+    "ids": [
+     "B4",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The prop comment and the resume docstring both say the session is this device's own, but the unsaved measurement card passes any result listed for the player, including one measured on another device.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": 183
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The button shares a non-wrapping row with the cover and the truncating track text, which leaves little room for the title at phone width. The text is shortened, but nothing stops working.",
+    "file": "src/components/room-correction/RcListen.vue",
+    "line": 29
+   },
+   {
+    "ids": [
+     "A3",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The component is now about 417 lines, slightly over the 300 to 400 line guideline. Splitting it is optional here.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": null
+   },
+   {
+    "ids": [
+     "A4",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "formatMeasuredAt has no case in the colocated test file, but it is a small date formatting helper with little risk.",
+    "file": "src/helpers/room_correction.ts",
+    "line": 113
+   },
+   {
+    "ids": [
+     "A5",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The wizard is the only production caller of restoreSession and ignores the returned session, as do the tests.",
+    "file": "src/composables/room-correction/useMinimizedSession.ts",
+    "line": 126
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment above canStopCapture was reworded while the code below it is unchanged.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": 265
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The comparison bar and the unsaved measurement card work as described. Two new user flows still need tests.\n\n**Requested changes**\n\n1. [PROBLEM] The tests don't cover keeping the comparison active while browsing or getting back to the result with the Back button (see the comment on `AdjustPlayerSound.vue`).\n2. [PROBLEM] No test covers permanently discarding an unsaved measurement (see the comment on `useRunningSession.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/views/settings/AdjustPlayerSound.vue",
+    "line": 63,
+    "body": "[PROBLEM] The current Choose music test only checks which player is active, so it wouldn't catch the comparison disappearing or Back opening the wrong page. In `tests/views/AdjustPlayerSound.test.ts`, trigger `minimize` and check that Home opens and going back returns to the result with `?resume=<id>`. Extend the wizard's Choose music test to check that it detaches the session, puts it in the comparison bar and emits `minimize`.",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/room-correction/useRunningSession.ts",
+    "line": 64,
+    "body": "[PROBLEM] Discarding an unsaved measurement permanently removes it, but the tests replace the discard action with a mock and never run it. Test the actual discard and its success message, the error message when it fails, and what happens when the measurement is already gone.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems, both missing tests for new user flows: the minimize navigation and discarding an unsaved measurement. No critical issues were confirmed, and the PR links no backlog item."
+ },
+ "request_id": "frontend-3714-issue-7998900298",
+ "seconds": 79.45868085299998,
+ "credits": 64.56314
+}
