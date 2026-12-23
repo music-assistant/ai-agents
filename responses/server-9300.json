@@ -1,0 +1,55 @@
+[
+ {
+  "request_id": "server-9300-push-e92514531ea4",
+  "attempt": 1,
+  "time": "2026-12-23T19:35:55Z",
+  "talk_at": "2026-12-23T19:20:14Z",
+  "action": "push",
+  "requested_by": "",
+  "head_sha": "e92514531ea43cc05af7e97be980dab6f3f3cb0e",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": null,
+   "mode": "full"
+  },
+  "still_open": [
+   "[critical] music_assistant/controllers/streams/audio_buffer.py:1195: The buffer width comes only from own_protocol. That is None for a player with only audio protocols, and a new Sendspin client with a hardware MAC address gets the audio role (providers/sendspin/provider.py:3164). The 5.1 source is",
+   "[critical] music_assistant/controllers/streams/audio.py:5937: The upmix lookup also reads only own_protocol and returns no filters when it is None, so a saved All speakers choice does nothing on a player with only audio protocols.",
+   "[critical] music_assistant/controllers/streams/audio.py:1653: Sendspin passes the shared session format as input_format for every member (providers/sendspin/playback.py:2473). In a 5.1 session the left/right/mono pan is therefore skipped for stereo members and speakers of a stereo pair, and so are t",
+   "[critical] music_assistant/helpers/dsp.py:474: The delay is distance minus the nearest distance, so the farthest speaker is delayed most although its sound already arrives last. The tests assert the same inverted direction.",
+   "[critical] music_assistant/helpers/dsp.py:208: A mono stream now yields the name FC, which gives pan=stereo|FC=... Stereo has no FC output, so FFmpeg rejects the graph. select_pcm_format keeps mono at one channel without crossfade or overlay, so this also hits existing stereo players with a per-chan",
+   "[critical] music_assistant/constants.py:625: The linked items #494 and #563 name Output channel mode as the place for 5.1 and 7.1. The PR adds a separate stored Surround output setting instead, and no maintainer agreement is recorded in the files.",
+   "[problem] music_assistant/controllers/streams/audio.py:1685: The reorder uses the width of the shared input, and the member pipeline outputs that same session width. A 5.1 member in a 7.1 session is reordered as eight channels before the conversion to six, which then reads the channels as FLAC order",
+   "[problem] music_assistant/providers/sendspin/player.py:2679: player_queues.seek raises InvalidCommand for an item without a duration (controllers/player_queues/controller.py:1501). A width change during radio fails in the background task and the session keeps its old width. The stream itself keeps p",
+   "[problem] music_assistant/providers/sendspin/player.py:2663: No test calls _restart_for_group_width, and tests/helpers/test_surround.py only mocks the return value of surround_group_channels.",
+   "[problem] music_assistant/controllers/config/players.py:1373: The core config controller checks for the sendspin domain, while the Sendspin player already handles the tone actions and has its own get_config_entries.",
+   "[problem] music_assistant/controllers/config/players.py:486: The lookup now goes through every stored protocol of the player for any key. A value stored on a secondary output is returned where the player's own default was returned before.",
+   "[problem] music_assistant/constants.py:625: requires_reload defaults to False, and the restart after a config change depends on it. None of the new surround, channel order and upmix entries set it, unlike output_channels, so a change does not restart the playing stream.",
+   "[problem] music_assistant/constants.py:681: The entry and the playback fallback default to low-pass, while the PR description says the subwoofer defaults to Off. It only applies after All speakers is chosen, so it is not critical.",
+   "[problem] music_assistant/controllers/streams/audio.py:5940: One protocol's upmix settings are applied to the shared stream, so a grouped surround member set to front only gets another member's all-speakers mix. It needs two surround players with different upmix settings in one group.",
+   "[problem] music_assistant/providers/sendspin/player.py:4111: The tone starts a stream on the whole Sendspin group, and the busy check does not refuse a grouped player. Other members can sound the tone too, but this only affects the test button while grouped.",
+   "[problem] music_assistant/providers/sendspin/player.py:4090: tone_pcm runs a Python loop over 96,000 frames at 48 kHz directly in the coroutine. AGENTS.md requires heavy CPU work to run in a thread.",
+   "[problem] music_assistant/controllers/streams/README.md:189: Neither the streams README nor the Sendspin README describes the channel width rules, the widest-member session or the test tones. AGENTS.md requires that update in the same PR.",
+   "[problem] music_assistant/helpers/surround.py:None: The PR combines core playback, upmix, Sendspin groups, test tones and new DSP filters, which the backlog tracks as separate items. The recorded standard asks for small, single-purpose PRs."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "schema": {},
+  "hardware": {
+   "needed": true,
+   "ok": false
+  },
+  "open_points": [],
+  "requirements_unmet": true
+ }
+]
