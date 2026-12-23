@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ff2ecdaca55b71a76dc290b9a85e343d77c488c2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 421,
+   "explanation": "An empty calibration ID silently clears the session's calibration instead of raising `invalid_calibration`. Check `calibration_id is not None` so only an explicit null removes the calibration."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 449,
+   "explanation": "`calibration.to_dict()` runs on the event loop before `asyncio.to_thread` starts, converting potentially tens of thousands of calibration points. Move that conversion into the worker along with the JSON write."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 458,
+   "explanation": "The comprehension converts an unbounded listing of calibrations on the event loop without suspending. Return the lightweight API models directly from `_read_calibrations` in the worker thread instead."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1259,
+   "explanation": "Concurrent additions or removals can finish their directory scans out of order, causing an older calibration list to overwrite a newer one on every client. Serialize the mutation and notification sequence or discard stale snapshots before broadcasting."
+  }
+ ],
+ "request_id": "server-8363-push-ff2ecdaca55b",
+ "seconds": 39.75724546400005,
+ "credits": 225.4704
+}
