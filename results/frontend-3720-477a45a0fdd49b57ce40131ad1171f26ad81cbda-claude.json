@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "477a45a0fdd49b57ce40131ad1171f26ad81cbda",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcChart.vue",
+   "line": 22,
+   "explanation": "The inline render callback is a new function on every render. With a note open, each finished draw bumps `drawn`, which rebuilds `note`, re-renders this component and passes the chart a new callback. If the chart library treats that as a changed setting, it keeps redrawing until the note closes. The library's code isn't in the files here, so I couldn't confirm this by reading.",
+   "fix": "Define the callback once in the script, for example `const onDrawn = () => { drawn.value++; }`, and pass that."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 123,
+   "explanation": "The notice about another picked version only appears while Off plays. If the speaker is in a group, `pickVariant` in `useResultPreview.ts` also keeps a pick from the server while `correctionOn` is null, so About your room shows the previous version without saying so.",
+   "fix": "Also pass the picked version while the speaker is grouped, with a text that doesn't tell the user to switch to On."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The sound sliders move in steps of 1.5 dB, so rounding to 0.1 dB in `signedDb` doesn't change the values they show.",
+   "file": "src/components/room-correction/RcSoundSetting.vue",
+   "line": 91
+  },
+  {
+   "fact": "The saved correction summary only calls `signedDb` for non-zero bass and treble values, which are in steps of 1.5 dB, so its text stays the same.",
+   "file": "src/helpers/room_correction.ts",
+   "line": 103
+  },
+  {
+   "fact": "`RcResultStep.vue` is the only component that uses `RcListen`, and it handles the new `about` event.",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 41
+  }
+ ],
+ "unread": [],
+ "summary": "About your room is in good shape, and Before and After correction now keep a pinned note open. Two minor points remain: a possible redraw loop while a note is open, and a missing version notice for grouped speakers.",
+ "request_id": "frontend-3720-issue-8007258258",
+ "seconds": 85.521450362,
+ "credits": 82.88436
+}
