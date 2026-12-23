@@ -1,0 +1,328 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b71819beb1f98d161b5a9cc87fec935a844ca72a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Only a playing queue is remembered. The test signal has no source_id, so the queue stays the active source and turns PLAYING with the player. The stop after the signal then goes through _handle_stop, which overwrites resume_pos with a clock that kept running. Nothing puts back the position of a paused or stopped queue, and a queue that was playing loses it too when an idle close or server stop skips the resume. No test covers a paused queue.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 527
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "_start refuses a second step while one runs, whatever the state shows. Skipping needs a passed phone check, and a volume chosen in this window is used because _reach_test_volume reads the latest one before the signal plays. Continuing past an earlier refusal is refused by _start as well.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 327
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "cmd_volume_set holds a per-player volume lock, so the restore queues behind a pending change and is applied last. After a failed command, the next step sets the test volume again when the player reports another one. Reaching someone else's playback needs a takeover while a single volume command is in flight.",
+    "file": "music_assistant/controllers/players/volume.py",
+    "line": 73
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The limited wait is documented, and a stop command that fails does end the step. Continuing covers a player that reports its stop late. Music that really kept playing would be picked up by the quiet check, and the signal replaces it.",
+    "file": "music_assistant/controllers/room_correction/README.md",
+    "line": 150
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The session is removed before its player is restored and a plain cancel doesn't take the sessions lock, so the gap exists. Creating a session doesn't touch the player, though: a new one must also connect a microphone and receive a measure command within the short restore. Replacing a session already waits for the restore under the lock.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 695
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The encoded response is a plain 200 without range support, and a client that closes early raises ConnectionError, which leaves the URL available. Requests from before the play command returned never withdraw it. No supported player is shown to read the whole encoded signal as a range probe after the play command.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 665
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The test checks what the session controls: the order of its commands, with the original volume last. The late write comes from a mock that replaces cmd_volume_set and so skips the lock that serializes real commands. Asserting the final volume would test the mock.",
+    "file": "tests/controllers/room_correction/test_measuring.py",
+    "line": 2057
+   },
+   {
+    "ids": [
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method _analyze_spot has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 517
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Playback someone starts between spots isn't noticed on players whose current media is the queue item, so the session restores the old track over it.",
+    "raised_by": [
+     "issue-7801571043"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Playback someone starts during a test signal keeps the DSP bypass and plays without DSP and room correction.",
+    "raised_by": [
+     "issue-7801571568"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "AirPlay players get no test signal because ALAC can't be produced.",
+    "raised_by": [
+     "review-5003044494"
+    ],
+    "settled_by": [
+     "review-5008760349"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A preliminary download can withdraw the test signal URL before playback.",
+    "raised_by": [
+     "review-5003044500"
+    ],
+    "settled_by": [
+     "review-5008760889"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The sample rate and bit depth are chosen without regard to the codec.",
+    "raised_by": [
+     "review-5022721211"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The time estimate still counts a spot whose analysis has finished.",
+    "raised_by": [
+     "review-5022721221"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The phone check stops music someone starts during the quiet recording.",
+    "raised_by": [
+     "review-5030720598"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A step continues when the player is grouped, disconnected or taken over while the signal starts.",
+    "raised_by": [
+     "review-5030720608"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Changing the test volume before the noise plays changes the volume of the user's music.",
+    "raised_by": [
+     "review-5030720616"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Skipping a rejected spot drops the user's choice to measure another spot again.",
+    "raised_by": [
+     "review-5030720629"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Switching the player on can auto play its queue before the test volume is set.",
+    "raised_by": [
+     "review-5030720668"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Clearing the bypass can restart someone's music when no DSP or room correction is active.",
+    "raised_by": [
+     "review-5030720678"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Squeezelite players set to uncompressed playback play the WAV header as noise.",
+    "raised_by": [
+     "review-5030720685"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Resuming the same track between spots isn't noticed.",
+    "raised_by": [
+     "review-5030720691"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Players that require a content length get the encoded signal without one.",
+    "raised_by": [
+     "review-5032523856"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Cancelling or losing the player during startup can leave it switched on.",
+    "raised_by": [
+     "review-5032523872"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Ending a session can switch off a player that has just joined a group.",
+    "raised_by": [
+     "review-5032523880"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A failed repeat phone check leaves the earlier pass in effect.",
+    "raised_by": [
+     "review-5032523893"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "MusicCast needs the protocol ID in the test signal URL.",
+    "raised_by": [
+     "review-5033065249"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A failed Home Assistant command skips the remaining restore steps and stops the session from closing.",
+    "raised_by": [
+     "review-5033065263"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The phone check gives volume advice for a recording it couldn't assess.",
+    "raised_by": [
+     "review-5033065275"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The output lookup for an idle player with only audio protocols finds nothing, so it can get a signal it can't play.",
+    "raised_by": [
+     "review-5033790878"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "An idle player set to mono, left or right output is measured as two channels.",
+    "raised_by": [
+     "review-5033790899"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "With two spots to repeat, the session shows the issues of the wrong one.",
+    "raised_by": [
+     "review-5033790913"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The Stored data section of the README doesn't mention the session folders in the cache.",
+    "raised_by": [
+     "pullreview-6480923447"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The measuring steps are well structured and have good test coverage. One issue remains with keeping the listener's place in the queue.\n\n**Requested changes**\n\n1. [PROBLEM] After measuring, an audiobook or podcast can resume at the wrong point (see the comment on `player_control.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 527,
+    "body": "[PROBLEM] Only a playing queue's position is saved, but the queue's clock keeps running during a test signal, and stopping the signal overwrites the listener's place in a paused or stopped audiobook or podcast. Save the current item and position for paused and stopped queues too, and restore both without starting playback. Do the same for a previously playing queue when the session times out or the server shuts down, and add a test with a paused queue.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "network speaker such as Sonos, DLNA or AirPlay",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: a paused or stopped queue loses its resume position when a session plays test signals. The earlier requested changes are fixed, and a test on real hardware is still needed."
+ },
+ "request_id": "server-8360-issue-7998407841",
+ "seconds": 137.69455189299998,
+ "credits": 120.69308
+}
