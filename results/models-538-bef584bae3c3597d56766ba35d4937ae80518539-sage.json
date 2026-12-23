@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bef584bae3c3597d56766ba35d4937ae80518539",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant_models/media_items/media_item.py",
+   "line": 405,
+   "explanation": "`Track.work` can hold a full `Work` and `Track.credits` can hold full `Artist` objects, but `QueueItem.from_media_item` only reduces `artists` and `album` to `ItemMapping`. Queue items for classical tracks will therefore carry full nested works and artists in every queue listing and cache entry; reduce `work` and each credit's artist there too.",
+   "principle": "Multi-item listings MUST stay compact, with ItemMapping for nested items; only dedicated get-item endpoints return fully detailed objects.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3302#discussion_r2884140969"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant_models/media_items/summary.py",
+   "line": 123,
+   "explanation": "`TrackSummary` slims the new `work` field but inherits `credits: list[Credit]` unchanged, so a summary row can still carry full `Artist` objects, and its nested mappings include None-valued keys. Override `credits` with a summary variant that uses `ItemMappingSummary`, or leave credits out of summary rows.",
+   "principle": "Multi-item listings MUST stay compact, with ItemMapping for nested items; only dedicated get-item endpoints return fully detailed objects.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3302#discussion_r2884140969"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 313,
+   "explanation": "The comment says clients must read `Work.movements` instead of this field, yet `metadata.movements` is still serialized to every client, so a work's page can send the movement list twice. Keep this stored MusicBrainz copy in the server, or keep it out of the API output.",
+   "principle": "Server-internal state MUST stay out of the serialized API contract: it lives in the server repo or on a server-side-only field.",
+   "citation_url": "https://github.com/music-assistant/models/pull/356#discussion_r3745612848"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/media_items/media_item.py",
+   "line": 350,
+   "explanation": "`period` is descriptive artist information but is added as a first-class field on the core `Artist` model, while the comparable new `country` field goes on `MediaItemMetadata`. Put `period` in the metadata next to `country`.",
+   "principle": "Secondary/descriptive data MUST go in `metadata` rather than being added as first-class fields on core models.",
+   "citation_url": "https://github.com/music-assistant/models/pull/298#discussion_r3582109056"
+  }
+ ],
+ "request_id": "models-538-push-bef584bae3c3",
+ "seconds": 60.764920110000006,
+ "credits": 76.06326
+}
