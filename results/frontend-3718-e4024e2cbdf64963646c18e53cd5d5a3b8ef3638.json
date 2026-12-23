@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e4024e2cbdf64963646c18e53cd5d5a3b8ef3638",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/room-correction/useCalibrations.ts",
+   "line": 127,
+   "explanation": "If a calibration is selected before a phone connects, chosenFor is null, so this branch associates the file with the phone instead of clearing it. The phone can then measure with a calibration intended for a different microphone."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/room-correction/useCalibrations.ts",
+   "line": 164,
+   "explanation": "Automatic calibration replacement runs without marking the session busy, so the user can start measuring while the saved file is still being fetched or applied. The server can then refuse the change, leaving the measurement with no calibration or the previous microphone's calibration."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/room-correction/useCalibrations.ts",
+   "line": 131,
+   "explanation": "The microphone is marked as handled before replaceFor succeeds. If listing or applying its calibration fails, reconnecting the same microphone skips replacement, potentially retaining the previous microphone's file even after connectivity recovers."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/room-correction/useCalibrations.ts",
+   "line": 63,
+   "explanation": "File.size counts bytes, but MAX_FILE_CHARS represents the server's character limit. This rejects otherwise valid multibyte files, particularly supported UTF-16 files containing fewer than one million characters."
+  }
+ ],
+ "request_id": "frontend-3718-issue-8007258348",
+ "seconds": 22.808612339000007,
+ "credits": 35.06352
+}
