@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Both Save buttons that open the naming step are disabled while a redesign runs, but the naming form only gets `busy`, and design requests run with markBusy false. Going back, changing the sound and pressing browser Forward reaches an enabled Save during the redesign. It takes an unusual, quick sequence, so it is not critical.",
+    "reason": "Already raised as a problem on this same head, so that severity stands. Design requests run with markBusy false and the naming form only gets busy, so browser Forward can reopen it with Save enabled during a redesign. It takes an unusual Back, change, Forward sequence.",
     "file": "src/components/room-correction/RcResultFlow.vue",
     "line": 14
    },
@@ -20,19 +20,19 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "setCorrection sets correctionOn at once, while `switching` stays true until the speaker follows. The label checks only correctionOn and playing, so it says the correction sounds good before it is heard, although a separate unheard label exists.",
+    "reason": "Already raised on this same head. setCorrection sets correctionOn at once, while switching stays true until the speaker follows, and the save label ignores switching.",
     "file": "src/components/room-correction/RcListen.vue",
-    "line": 66
+    "line": 65
    },
    {
     "ids": [
      "A3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The loop can send one more design command after a discard, but it carries the old session ID. With the session already cleared, run() ignores the unknown_session answer without a toast or a state change, so the user sees no effect.",
-    "file": "src/composables/room-correction/useResultDesign.ts",
-    "line": 31
+    "decision": "rejected",
+    "severity": null,
+    "reason": "At most one queued request reaches the ended session. The unknown_session error is handled in run without a toast, and the normal discard flow closes the page, so the user sees no effect.",
+    "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+    "line": 52
    },
    {
     "ids": [
@@ -40,27 +40,27 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The one-line comment documents an optional prop for callers, where the name `back` alone does not say that the icon is replaced.",
+    "reason": "The one-line comment documents an optional prop for callers, who don't see the template logic. It is short and describes current behavior.",
     "file": "src/components/room-correction/RcScreenHeader.vue",
-    "line": 43
+    "line": 42
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "On Adjust or Name, history.state.back is normally a wizard screen, so leaveTo pushes the room correction page instead of going back. The wizard entries stay behind it, and browser Back opens the wizard again. close() already unwinds with backToListen(), but leaveTo does not.",
+    "reason": "Already raised on this same head. On Adjust or Name, history.state.back is usually another wizard screen, so leaveTo pushes a new entry and browser Back then reopens the wizard. close() avoids this by awaiting backToListen() first.",
     "file": "src/views/settings/AdjustPlayerSound.vue",
     "line": 33
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The description has screenshots of Listen in light, dark and phone layouts, but none of the new Adjust the sound screen.",
+    "reason": "The description only has screenshots of Listen, while the PR also adds the Adjust the sound controls. This is a gap in the PR description, not a code fault.",
     "file": "src/components/room-correction/RcSoundSetting.vue",
     "line": null
    }
@@ -69,102 +69,117 @@
    {
     "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it.",
     "status": "met",
-    "evidence": "src/composables/room-correction/useResultDesign.ts:22, src/composables/room-correction/useResultPreview.ts:35 and src/components/room-correction/RcResultFlow.vue:76; covered by tests/components/RcResultStep.test.ts, tests/components/RcResultFlow.test.ts and tests/composables/useResultDesign.test.ts"
+    "evidence": "src/composables/room-correction/useResultDesign.ts:27, src/composables/room-correction/useResultPreview.ts:36 and src/components/room-correction/RcResultFlow.vue:77; covered by tests/components/RcResultFlow.test.ts and tests/components/RcResultStep.test.ts"
    },
    {
-    "requirement": "Quick measurement of one or two spots that corrects only the bass.",
-    "status": "not-applicable",
-    "evidence": "The measurement is outside this PR, which only adds a notice on quick results in src/components/room-correction/RcResultStep.vue."
+    "requirement": "Goal: listen to the result while your music plays, and keep it, without knowing what a filter is.",
+    "status": "met",
+    "evidence": "src/components/room-correction/RcListen.vue:39 offers an Off/On switch and src/components/room-correction/RcSoundSetting.vue:14 offers plain sound presets"
    },
    {
-    "requirement": "Measure the phone mics against a calibrated mic, try measuring in the browser, and measure with the phone's mic or a USB mic with its calibration file.",
+    "requirement": "Goals: measure with little friction, and make every speaker sound noticeably better.",
     "status": "not-applicable",
-    "evidence": "This PR starts after the measurement; it builds on the PR that measures a room in the desktop app."
+    "evidence": "This PR covers hearing, adjusting and saving a result; measuring and correction quality are handled elsewhere."
    },
    {
-    "requirement": "Correct for one listening spot or for the whole room.",
+    "requirement": "Measuring: microphone research, phone and USB microphones, one spot or the whole room, and the quick measurement.",
     "status": "not-applicable",
-    "evidence": "This is chosen when measuring, which this PR does not change."
+    "evidence": "The PR builds on the separate PR that measures a room in the desktop app."
    },
    {
     "requirement": "Saved corrections per speaker, switch between them in one tap.",
     "status": "not-applicable",
-    "evidence": "This PR covers hearing and adjusting a new result before it is saved, not the list of saved corrections."
+    "evidence": "Outside this PR's stated scope."
    },
    {
     "requirement": "Show what the measurement found, such as bass that rings, in plain words.",
     "status": "not-applicable",
-    "evidence": "Not part of the scope in the PR description."
+    "evidence": "Outside this PR's stated scope."
    },
    {
-    "requirement": "Advanced versions (a detailed FIR, timing correction) and a blind comparison, marked experimental.",
+    "requirement": "Advanced versions and a blind comparison, marked experimental.",
     "status": "not-applicable",
-    "evidence": "The description says the saved version is the one the server recommends."
+    "evidence": "Outside this PR's stated scope; it saves the version the server recommends."
    },
    {
-    "requirement": "Deeper bass on small speakers through virtual bass, tuned to each speaker's measured limits.",
+    "requirement": "Virtual bass, its tuning per speaker, and handling speakers with built-in audio processing.",
     "status": "not-applicable",
-    "evidence": "Not part of the scope in the PR description."
+    "evidence": "Outside this PR's stated scope."
    },
    {
-    "requirement": "Reliably detect and handle speakers with built in audio processing.",
+    "requirement": "Docs, wider speaker and room testing, blind A/B tests, and preparing, opening and merging the related PRs.",
     "status": "not-applicable",
-    "evidence": "Not part of the scope in the PR description."
+    "evidence": "Project-level tasks outside this PR."
    },
    {
-    "requirement": "Docs, and the PRs for the docs repo.",
+    "requirement": "DSP: live changes per player type, loudness filter, mobile DSP dialog, and showing in the DSP editor when a change is heard.",
     "status": "not-applicable",
-    "evidence": "The docs are handled in separate PRs."
-   },
-   {
-    "requirement": "Test more speakers and rooms, measure five rooms with a calibrated mic, run blind A/B tests, and hand test measuring and the blind comparison.",
-    "status": "not-applicable",
-    "evidence": "These are project-wide test tasks, not requirements for this PR's code."
-   },
-   {
-    "requirement": "Prepare, open, review and merge the PRs for the server, models, frontend, mobile app and desktop app repos.",
-    "status": "not-applicable",
-    "evidence": "This tracks the whole project; this PR is one of the listed frontend PRs."
-   },
-   {
-    "requirement": "DSP: apply changes while the music plays on the listed player types, the loudness filter, the filter list in the mobile app, and showing in the DSP editor when a change is heard.",
-    "status": "not-applicable",
-    "evidence": "The DSP work is tracked in separate PRs, and this PR does not change it."
+    "evidence": "Separate DSP work that this PR doesn't cover."
    }
   ],
   "human_points": [
    {
-    "point": "The bass or treble slider can jump back mid-drag when the session updates.",
+    "point": "Reset the bass and treble drag positions separately, so an update doesn't interrupt a drag.",
     "raised_by": [
      "pullreview-6482545008",
      "review-5035037729"
     ],
     "settled_by": [
-     "review-5037863343"
+     "review-5037863343",
+     "review-5037966434"
     ],
     "status": "addressed"
    },
    {
-    "point": "Browser Back does not close the naming step and can ask users to discard their measurement.",
+    "point": "Make browser Back close the naming step instead of asking to discard the measurement.",
     "raised_by": [
      "pullreview-6482545008",
      "review-5035037742"
     ],
     "settled_by": [
-     "review-5037863665"
+     "review-5037863665",
+     "review-5037966668"
     ],
     "status": "addressed"
    },
    {
-    "point": "Try again after a session ends can make the next measurement skip Listen.",
+    "point": "Return to Listen on Try again after a session ends, and add a test.",
     "raised_by": [
      "pullreview-6485377846",
      "review-5037344258"
     ],
     "settled_by": [
-     "review-5037864091"
+     "review-5037864091",
+     "review-5037966888"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Keep Save disabled on the naming step until the new correction is ready.",
+    "raised_by": [
+     "pullreview-6486123004",
+     "review-5037962421"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep the \u201cSave this correction\u201d label until the speaker finishes switching.",
+    "raised_by": [
+     "pullreview-6486123004",
+     "review-5037962451"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Return to Listen before leaving through the breadcrumb, so browser Back doesn't reopen the wizard.",
+    "raised_by": [
+     "pullreview-6486123004",
+     "review-5037962464"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -173,27 +188,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This meets the requirements for this part of the backlog item and is well tested, with three small fixes left. All three earlier issues are fixed: the bass and treble sliders stay put mid-drag, browser Back closes the naming step, and Try again returns to Listen, with a test covering that last case.\n\n**Requested changes**\n\n1. [PROBLEM] Saving from the naming step can save the previous sound instead of the latest adjustment (see the comment on `RcResultFlow.vue`).\n2. [PROBLEM] The Save button says \u201cSounds good, save it\u201d before the listener can hear the correction (see the comment on `RcListen.vue`).\n3. [PROBLEM] Browser Back can reopen the wizard after someone discards their measurement through the \u201cRoom correction\u201d breadcrumb (see the comment on `AdjustPlayerSound.vue`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "src/components/room-correction/RcResultFlow.vue",
-    "line": 14,
-    "body": "[PROBLEM] If someone goes back from the naming step, changes the sound and presses browser Forward, Save is available even while Music Assistant is still calculating the new correction. They could end up saving the previous sound. Keep Save disabled on the naming step until the new correction is ready.",
-    "suggestion": "          :busy=\"busy || designing\""
-   },
-   {
-    "file": "src/components/room-correction/RcListen.vue",
-    "line": 66,
-    "body": "[PROBLEM] When someone switches the correction on while music is playing, the button immediately says \u201cSounds good, save it\u201d, even though the speaker may still be playing uncorrected audio. Keep the \u201cSave this correction\u201d label until the speaker finishes switching.",
-    "suggestion": "          correctionOn && playing && !switching"
-   },
-   {
-    "file": "src/views/settings/AdjustPlayerSound.vue",
-    "line": 34,
-    "body": "[PROBLEM] From Adjust or the naming step, the previous page is usually another wizard screen, so the check on line 33 fails and the \u201cRoom correction\u201d breadcrumb adds a new page to the browser history. After confirming the discard, pressing browser Back then reopens the wizard. Have `leaveTo` wait for `backToListen()` to finish before checking the previous page, just as `close()` does.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! This meets the requirements for this part of the backlog item. The same three small changes from the last review of this commit are still open, with no new ones.\n\nThe earlier fixes are confirmed: the bass and treble sliders stay put mid-drag, browser Back closes the naming step, and Try again returns to Listen, with a test covering that case.\n\n**Requested changes**\n\n1. [PROBLEM] If someone goes back from the naming step, adjusts the sound and presses browser Forward, they can save the previous sound before the new correction is ready. In `RcResultFlow.vue:14`, keep Save disabled until Music Assistant finishes calculating the new correction.\n2. [PROBLEM] When someone switches the correction on, the button says \u201cSounds good, save it\u201d while the speaker may still be playing uncorrected audio. In `RcListen.vue:65`, keep the \u201cSave this correction\u201d label until the speaker finishes switching.\n3. [PROBLEM] If someone leaves Adjust or the naming step through the \u201cRoom correction\u201d breadcrumb and confirms the discard, browser Back can reopen the wizard. In `AdjustPlayerSound.vue:33`, have `leaveTo` wait for `backToListen()` to finish before checking the previous page, just as `close()` does.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -202,13 +198,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The frontend part of listening to a new room correction while music plays, adjusting its character, bass and treble, and saving it (backlog#483).",
+    "covers": "Covers the desktop flow for hearing a measured room correction on your own music, adjusting its character, bass and treble, and saving it (music-assistant/backlog#483).",
     "draft": null
    }
   },
-  "summary": "Three problems to fix: saving during a redesign, a save label that appears too early, and leftover history entries when leaving by breadcrumb. The part of the spec this PR covers is met, and all three earlier requested changes are fixed."
+  "summary": "No new requested changes. Three small problems already raised on this commit are still open, and this PR's part of the spec is met."
  },
- "request_id": "frontend-3713-push-12d8d7195552",
- "seconds": 143.49857207899998,
- "credits": 81.05534
+ "request_id": "frontend-3713-issue-8006693170",
+ "seconds": 68.87730659899998,
+ "credits": 58.49684
 }
