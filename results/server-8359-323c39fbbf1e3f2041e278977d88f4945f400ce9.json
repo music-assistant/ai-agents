@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "323c39fbbf1e3f2041e278977d88f4945f400ce9",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 331,
+   "explanation": "All negative timestamp offsets are treated as jitter, so overlapping frames are appended in full rather than trimmed as the wire protocol promises. A repeated microphone buffer duplicates audio and shifts subsequent samples relative to the server clock."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 622,
+   "explanation": "Session events check only the session player's ID, whereas get and list also require access to its DSP owner. After a player joins a restricted leader, the user can still receive full session snapshots and microphone levels that the read commands refuse."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 259,
+   "explanation": "The level calculation sends at most one message per frame and resets the entire accumulator, losing samples beyond the block boundary. At 48 kHz with 4,096-sample frames this produces about six updates per second instead of the documented ten; process complete blocks and retain the remainder."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 173,
+   "explanation": "Cutting a long recording builds millions of integer indices, performs modulo and advanced indexing, then copies the resulting audio again on the event loop. Use contiguous ring slices and move expensive extraction off the playback loop to avoid stalls and unnecessary peak memory."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 321,
+   "explanation": "The private `_fill_gap` method has a multiline docstring with parameter documentation; use a single-line summary as required by the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 380,
+   "explanation": "The new private `_end_session` method uses a multiline docstring and parameter list instead of a single-line summary."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 479,
+   "explanation": "The new private `_get_session` method has a multiline docstring with parameter documentation; keep its summary to one line and explain the non-obvious cancellation permission exception beside the check."
+  }
+ ],
+ "request_id": "server-8359-push-323c39fbbf1e",
+ "seconds": 40.000314077,
+ "credits": 53.99632
+}
