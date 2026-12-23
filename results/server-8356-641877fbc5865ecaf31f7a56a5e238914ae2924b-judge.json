@@ -11,7 +11,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "move() does skip _unique_name, so a merge can leave two profiles with the same name. It needs a merge of two players with an identically named profile, nothing is lost or misplayed, profiles stay distinct by id and creation date, and a rename fixes it.",
+    "reason": "move() does skip _unique_name, so two profiles can share a name after a merge. This needs both merged players to have a profile of the same name. Nothing is lost: profiles are addressed by id, listed with created_at, and can be renamed.",
     "file": "music_assistant/controllers/room_correction/profiles.py",
     "line": 147
    },
@@ -21,7 +21,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Load skips profiles without correction.wav, and a delete drops the profile from the index before removing its files, so later requests get a 404. Only a file removed by hand while the server runs, which the PR lists as a known limitation, or a delete in the brief moment before the read gives a 500 instead of a 404. The download fails either way.",
+    "reason": "Loading skips profiles without a correction.wav, and a delete drops the profile from the index before its folder is removed, so the route normally answers 404. What remains is a file removed by hand while the server runs, which the PR lists as a known limitation, or a very short race with a delete.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 340
    },
@@ -31,7 +31,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "It needs a failed profile.json write during a merge while the config save succeeds, followed by a restart. That is not a plausible path in normal use: set_room_correction checks ownership, and a normal stop gives pending profile writes time to finish.",
+    "reason": "This needs a merge whose small profile.json write fails while the config save succeeds, followed by a restart. set_room_correction already checks ownership, and move_player_profiles updates the index before it stores the setting, so normal use can't reach the mismatch.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 286
    },
@@ -72,7 +72,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "upload_dsp_ir is the only caller of store_dsp_ir in the repository, and room correction stores its taps through ProfileStore. The split is harmless and keeps the upload behaviour, but this PR does not need it.",
+    "reason": "upload_dsp_ir is the only caller of store_dsp_ir in the repository, and room correction stores its taps through ProfileStore. The split isn't needed here, but it doesn't change behavior.",
     "file": "music_assistant/controllers/config/dsp.py",
     "line": 244
    }
@@ -80,7 +80,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Describe in the players README what happens to room correction when a player is merged or removed.",
+    "point": "The players README should say what happens to room correction when a player is merged or removed.",
     "raised_by": [
      "pullreview-6439985640"
     ],
@@ -91,10 +91,10 @@
     "status": "addressed"
    },
    {
-    "point": "One damaged correction.wav must not stop room correction from loading for every player.",
+    "point": "One damaged correction.wav should not stop room correction from loading for all players.",
     "raised_by": [
-     "pullreview-6439985640",
-     "review-5001009513"
+     "review-5001009513",
+     "pullreview-6439985640"
     ],
     "settled_by": [
      "review-5008755738",
@@ -103,10 +103,10 @@
     "status": "addressed"
    },
    {
-    "point": "Report or log a failure to delete a profile's folder.",
+    "point": "A failure to delete a profile's folder should be reported or logged.",
     "raised_by": [
-     "pullreview-6465225013",
-     "review-5021324384"
+     "review-5021324384",
+     "pullreview-6465225013"
     ],
     "settled_by": [
      "pullreview-6466956555"
@@ -114,7 +114,7 @@
     "status": "addressed"
    },
    {
-    "point": "Take the new leader's room correction into account in the group handover check.",
+    "point": "The group handover check should account for the new leader's room correction.",
     "raised_by": [
      "pullreview-6466956555"
     ],
@@ -124,10 +124,10 @@
     "status": "addressed"
    },
    {
-    "point": "Do not treat a player with room correction profiles as unused in automatic merging.",
+    "point": "A player with room correction set up should not count as unused and be merged automatically.",
     "raised_by": [
-     "pullreview-6476833698",
-     "review-5030643899"
+     "review-5030643899",
+     "pullreview-6476833698"
     ],
     "settled_by": [
      "pullreview-6479199148"
@@ -135,10 +135,10 @@
     "status": "addressed"
    },
    {
-    "point": "Describe the sound and options fields in the room correction README.",
+    "point": "The room correction README should describe the sound and options fields.",
     "raised_by": [
-     "pullreview-6476833698",
-     "review-5030643911"
+     "review-5030643911",
+     "pullreview-6476833698"
     ],
     "settled_by": [
      "pullreview-6479199148"
@@ -146,10 +146,10 @@
     "status": "addressed"
    },
    {
-    "point": "Make the error for a blank profile name translatable and document that it has no error code.",
+    "point": "The error for a blank profile name should be translatable, and the README should match how it is returned.",
     "raised_by": [
-     "pullreview-6479199148",
-     "review-5032490099"
+     "review-5032490099",
+     "pullreview-6479199148"
     ],
     "settled_by": [
      "pullreview-6479953468"
@@ -165,12 +165,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. You've addressed all our earlier requests, and we have no further changes to ask for.\n\nA maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good, with solid tests and documentation. All earlier requested changes are fixed.\n\nA damaged profile no longer prevents others from loading, and the server logs failures to delete profile folders. Group handover now takes the new leader's room correction into account, and players with saved profiles are no longer merged automatically. The players README explains what happens to profiles when players are merged or removed, and the room correction README describes `sound` and `options`. The error for a blank profile name is now translatable.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker",
+   "device": "network speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -179,9 +179,9 @@
     "draft": null
    }
   },
-  "summary": "No critical findings or problems remain, only minor style and cleanup points. All earlier requested changes are fixed, and the author confirmed a test on a real device."
+  "summary": "No changes are requested; only minor points remain. All earlier requested changes are fixed, and the author confirmed a test on a real speaker."
  },
- "request_id": "server-8356-issue-7994997862",
- "seconds": 55.51479887800001,
- "credits": 62.68726
+ "request_id": "server-8356-refresh-641877fbc586-2612231348",
+ "seconds": 57.337191348000005,
+ "credits": 60.86106
 }
