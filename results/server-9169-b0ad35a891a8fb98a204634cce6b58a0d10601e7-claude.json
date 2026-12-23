@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b0ad35a891a8fb98a204634cce6b58a0d10601e7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 952,
+   "explanation": "When the AirPlay speaker leading an ad-hoc group fails, the queue moves to a new leader with its own Sendspin group, but the rejoin still targets the group captured before the handover. That group no longer has a stream, so `_rejoin_attempts` gives up and the recovered speaker stays silent.",
+   "fix": "After an ad-hoc handover, rejoin the new leader's current Sendspin group, and add a test that runs the rejoin after the handover."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "File responses set their own `Accept-Ranges: bytes`, so dropping `Accept-Ranges: none` from the default headers only affects streams without a length.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2196
+  },
+  {
+   "fact": "Local files passed as open descriptors use a plain `/proc/self/fd` or `/dev/fd` path without a URL scheme, so they keep the ffmpeg whitelist that allows local files.",
+   "file": "music_assistant/helpers/process.py",
+   "line": 64
+  },
+  {
+   "fact": "The smart fade mixer builds its own ffmpeg arguments for its `pipe:` input, so the narrower whitelist for URL inputs does not reach it.",
+   "file": "music_assistant/controllers/streams/smart_fades/fades.py",
+   "line": 266
+  },
+  {
+   "fact": "The allowed radio schemes include rtsp and rtmp as well as http and https, so stations with those URLs still pass the new scheme check.",
+   "file": "music_assistant/helpers/uri.py",
+   "line": 21
+  },
+  {
+   "fact": "The builtin provider's radio lookup passes `force_radio=True`, so a stored station without ICY details or a length stays a radio station.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 268
+  },
+  {
+   "fact": "The default `resume_after_announcement` returns False, so live sources that don't implement the hook are selected again by the controller.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 404
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: after an ad-hoc group handover, a recovered AirPlay speaker tries to rejoin the old group and stays silent. This was raised in the previous review and is still open.",
+ "request_id": "server-9169-push-b0ad35a891a8",
+ "seconds": 145.96046331400004,
+ "credits": 248.94838
+}
