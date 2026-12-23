@@ -1,0 +1,53 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a97bce6fb5724fd3193fcefa26d859972211da01",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 123,
+   "explanation": "The fallback only applies when no spot is left. With three spots, if the left speaker rules out one and the right speaker another, a single spot remains, its spread is set to 0, and the correction follows that one place with full spatial confidence although the spots disagreed.",
+   "fix": "Also fall back to all usable spots when outlier removal leaves only one of three or more, and add a stereo test where each speaker rules out a different spot."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/advice.py",
+   "line": 202,
+   "explanation": "A speaker without a listed echo counts as infinitely quieter, but echoes below -10 dB are never listed. A surface at -9.5 dB on the left and -10.5 dB on the right is therefore reported as \"left\", although the sides differ by 1 dB instead of the required 6 dB.",
+   "fix": "Compare against the other speaker's measured level at that delay, or use REFLECTION_MIN_DB as its level when no echo was listed."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 150,
+   "explanation": "Level dependence belongs to the speaker, but it is only read from the spots that are kept. If the only spot with a quieter sweep is dropped as an outlier, its finding is lost, so bass boosts and full confidence return and the speaker bass advice disappears.",
+   "fix": "Collect the linearity and the limiter finding from all usable spots, including those left out of the average."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 79,
+   "explanation": "The docstring walks through the averaging, trimming and confidence steps instead of what a caller needs, which the project's docstring rules ask to avoid. `desired_corrections` in `target.py` and `fit_peq` in `peq.py` do the same.",
+   "fix": "Keep the result, parameters and errors in the docstrings, and move the reasons behind the algorithm to short inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only existing file changed is models.py, and the diff only adds types and dataclasses to it. No existing field, default or return value changes, so existing importers keep their behavior.",
+   "file": "music_assistant/helpers/room_correction/models.py",
+   "line": 36
+  },
+  {
+   "fact": "The new combine entry point has no caller in the server outside the tests, so no current playback or measurement path changes.",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 72
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: outlier removal can leave a single spot that is then trusted fully despite the disagreement between spots. Three minor points cover the reflection side, lost level dependence findings and long docstrings.",
+ "request_id": "server-8358-issue-7993730416",
+ "seconds": 97.61147566699998,
+ "credits": 110.52998
+}
