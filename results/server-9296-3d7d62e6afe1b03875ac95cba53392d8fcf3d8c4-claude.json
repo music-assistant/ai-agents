@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3d7d62e6afe1b03875ac95cba53392d8fcf3d8c4",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "hands_over_own_queue defaults to False and only the Sonos player overrides it, so every other protocol skips the new branch and keeps its existing leader hand-over.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1009
+  },
+  {
+   "fact": "The only caller of _transfer_ad_hoc_leadership ignores its result, and the plan reaches it only for a leader playing its own queue, so returning early after a completed move skips nothing the caller needs.",
+   "file": "music_assistant/controllers/players/grouping.py",
+   "line": 443
+  },
+  {
+   "fact": "The member and live-session checks moved unchanged into _session_protocols_of, so _session_to_hand_over still refuses the same sessions for AirPlay, Snapcast and Sendspin.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 554
+  },
+  {
+   "fact": "The hand-over for a move made in the Sonos app passes only the new coordinator to _own_queue_plays_on, so its flow mode condition is the same as before.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 2182
+  },
+  {
+   "fact": "A queue that is still transitioning is refused before the leader steps out, so a pending Next or Previous takes the usual restart path.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 504
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The Sonos own-queue hand-over keeps the restart path as its fallback, and the tests cover both the uninterrupted move and the fallback cases.",
+ "request_id": "server-9296-issue-8005253308",
+ "seconds": 93.005594414,
+ "credits": 103.7776
+}
