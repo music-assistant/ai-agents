@@ -11,7 +11,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The speaker_changed note is shown for kept spots and says to measure again, but the button only appears for phone_unsteady. Start then measures the next spot, so the advice cannot be followed for the affected spot.",
+    "reason": "This was already raised on this same head and the code is unchanged. The button is limited to phone_unsteady, while the speaker_changed note is also shown for kept spots and tells the user to measure again. Start then measures the next spot instead.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/IssueCards.kt",
     "line": 35
    },
@@ -22,7 +22,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "spotOutcome has no case for nextSpot >= spotsMax, so the text contradicts the heading. It only shows while the last spot is checked, the heading already says all spots are done, and the server then computes the result by itself.",
+    "reason": "spotOutcome has no case for nextSpot >= spotsMax, so the text can ask the user to move on under a heading that says all spots are done. It is only contradictory wording: the heading is right and no measurement is lost.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotText.kt",
     "line": 63
    },
@@ -32,7 +32,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "measuring does include COMPUTING, which needs no microphone. Leaving the page cancels a computing session, so an open one is mostly a session running on another device or left by a killed app, and it can be continued without the microphone once it has a result.",
+    "reason": "The measuring set does include COMPUTING, so Continue asks for the microphone and is disabled on a remote connection. It needs an open measurement that is computing at that moment, and leaving the screen normally cancels the measurement, so the impact is small.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ProfilesHeader.kt",
     "line": 40
    },
@@ -40,11 +40,11 @@
     "ids": [
      "B3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The module's existing tests put small private helpers above the test methods, as RoomCorrectionViewModelTest and CaptureSessionTest do, so this follows the local convention.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private done helper sits above the public test methods. This is only a matter of ordering.",
     "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotTextTest.kt",
-    "line": 22
+    "line": 21
    },
    {
     "ids": [
@@ -52,7 +52,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "When an attempt records nothing, spots.lastOrNull() is the previous kept spot, so its success text shows beside the error card. The error card still says what to do and Start measures the right spot.",
+    "reason": "When the next spot has no entry in spots, spotOutcome falls back to the last recorded one, so its success text can appear beside the error card. The error still tells the user what to do.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotText.kt",
     "line": 54
    },
@@ -62,43 +62,46 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A save sets the session to null while the name page fades out, so the session == null branch draws the setup page in its place. This is a brief visual flash with no lasting effect.",
+    "reason": "A save sets the session to null, and the page fading out then matches the session == null branch and draws the setup page. It is a brief visual flash with no lasting effect.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
     "line": 123
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The note about a change in a speaker's sound asks the user to measure again, but no Measure again button is shown for it.",
+    "raised_by": [
+     "pullreview-6487927337",
+     "review-5039421924"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This is nearly ready, with one change needed to make the measurement advice easier to follow.\n\n**Requested changes**\n\n1. [PROBLEM] When a speaker\u2019s sound changes, the app tells the user to measure the same spot again but gives them no way to do so (see the comment on `IssueCards.kt`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/IssueCards.kt",
-    "line": 35,
-    "body": "[PROBLEM] The note about a change in a speaker\u2019s sound asks the user to measure again, but the \u201cMeasure again\u201d button only appears when the phone moved. If the app kept the measurement, tapping \u201cStart\u201d measures the next spot instead. Show the button for this note too, just once even if both speakers have the note, or change the advice when the app keeps the measurement.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! This is nearly ready. The one change we requested earlier is still open, and we have no new requests.\n\n**Requested changes**\n\n1. [PROBLEM] When a speaker\u2019s sound changes, the app tells the user to measure again, but if it kept the measurement, tapping \u201cStart\u201d measures the next spot instead. In `IssueCards.kt:35`, show the \u201cMeasure again\u201d button for this warning too, not just when the phone moved, or change the advice when the app keeps the measurement.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Android phone or iPhone with a speaker",
+   "device": "phone with a speaker that supports room correction",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of #1618: measuring a room with the phone spot by spot, then naming and saving the correction, and continuing or stopping an open measurement.",
+    "covers": "",
     "draft": null
    }
   },
-  "summary": "One problem: the note about a speaker that changed its sound asks for a new measurement without offering a way to do it. The other confirmed points are minor, and no test on a real device is recorded yet."
+  "summary": "One earlier requested change is still open: the speaker-changed note offers no way to measure the spot again. The other findings are minor, and no test on real hardware is confirmed yet."
  },
- "request_id": "mobile-app-1629-push-299c890cc90f",
- "seconds": 72.433706927,
- "credits": 69.07226
+ "request_id": "mobile-app-1629-refresh-299c890cc90f-2612232234",
+ "seconds": 56.551070858,
+ "credits": 53.17424
 }
