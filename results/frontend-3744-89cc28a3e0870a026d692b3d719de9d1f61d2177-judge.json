@@ -1,0 +1,250 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "89cc28a3e0870a026d692b3d719de9d1f61d2177",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "getPlayerConfigValue passes no suppressGlobalError, so handleResultMessage shows an error toast before the local catch runs. The code's own comment says stereo-only players and combined sets lack this key, so they get the toast on page load and on every refresh.",
+    "file": "src/views/settings/EditPlayerDsp.vue",
+    "line": 990
+   },
+   {
+    "ids": [
+     "A2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Every PLAYER_UPDATED event for the open player sends a config request, including volume and playback changes. PLAYER_CONFIG_UPDATED is already subscribed for surround_output, and channel_layout is available from api.players without a request.",
+    "file": "src/views/settings/EditPlayerDsp.vue",
+    "line": 937
+   },
+   {
+    "ids": [
+     "A3",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "storedChannels holds one entry per band plus the edited channel and preamp keys, and the export filter does not deduplicate them. A stored speaker outside the layout is written several times, and the importer appends every band it reads, so its filters are doubled. No test covers the export.",
+    "file": "src/components/dsp/DSPParametricEQ.vue",
+    "line": 475
+   },
+   {
+    "ids": [
+     "A4",
+     "B5",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "`1 2` and `L R` name the front pair but map to ALL, which on a surround layout also applies the bands to the centre, subwoofer and rear speakers. Other pairs such as `RL RR` return undefined, so the importer keeps the previously selected channel and assigns the bands there.",
+    "file": "src/helpers/dspChannels.ts",
+    "line": 60
+   },
+   {
+    "ids": [
+     "A7",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR adds two filter editors and new per-speaker controls, but its description has no screenshots or video. The repository's instructions require them for every UI change.",
+    "file": "src/views/settings/EditPlayerDsp.vue",
+    "line": null
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "There is no request counter for overlapping lookups of the same player, but going wrong needs two short config reads to be answered out of order. That is unlikely in normal use, and the next refresh corrects it.",
+    "file": "src/views/settings/EditPlayerDsp.vue",
+    "line": 1001
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "irItems does include the unresolved stereo entry, so it appears in every speaker picker and can be duplicated. It only happens when a stored impulse response is missing, and removing one through the manager already clears its references.",
+    "file": "src/components/dsp/DSPConvolution.vue",
+    "line": 213
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "onUploaded always assigns the new file to ir_id, which is the stereo stream picker on a surround layout. The change is visible in the editor and easy to undo.",
+    "file": "src/components/dsp/DSPConvolution.vue",
+    "line": 237
+   },
+   {
+    "ids": [
+     "A5",
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The per-speaker select triggers have no aria-label or id linked to their labels, and the new channel select in DSPHighLowPass.vue has the same gap.",
+    "file": "src/components/dsp/DSPConvolution.vue",
+    "line": 62
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "speakersForLayout is only used by its test, while three components repeat a similar filter.",
+    "file": "src/helpers/dspChannels.ts",
+    "line": 95
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The interface documents source_channel as set only for explicit left/right routing, so a surround value is not expected there.",
+    "file": "src/plugins/api/interfaces.ts",
+    "line": 1601
+   },
+   {
+    "ids": [
+     "B8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new label says Centre, while the existing front_center label in the same file says Center.",
+    "file": "src/translations/en.json",
+    "line": 417
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment says the nearest speaker gets zero delay, while the help text says nearer speakers are delayed. The farthest speaker is the zero-delay reference.",
+    "file": "src/plugins/api/interfaces.ts",
+    "line": 141
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "#568: Every channel as a target in the DSP model",
+    "status": "not-applicable",
+    "evidence": "The PR covers the DSP page; the model belongs to the related server PR. The matching frontend types are in src/plugins/api/interfaces.ts:8."
+   },
+   {
+    "requirement": "#568: Level, distance and equaliser per speaker, and bass management",
+    "status": "met",
+    "evidence": "Page controls only: per-speaker preamp and bands in src/components/dsp/DSPParametricEQ.vue:296, distance in src/components/dsp/DSPDelay.vue:4, bass management in src/components/dsp/DSPBassManagement.vue:3. Audio processing is in the server PR."
+   },
+   {
+    "requirement": "#568: Decide how stored DSP settings carry over",
+    "status": "not-applicable",
+    "evidence": "The stored-settings decision belongs to the server side. The page keeps stored speakers selectable through src/helpers/dspChannels.ts:112."
+   },
+   {
+    "requirement": "#568: The DSP page",
+    "status": "met",
+    "evidence": "src/views/settings/EditPlayerDsp.vue:486 passes the layout's speakers to the editors; covered by the layout tests in tests/views/EditPlayerDsp.test.ts."
+   },
+   {
+    "requirement": "#494: Nothing changes for existing setups until 5.1 or 7.1 is chosen",
+    "status": "partly-met",
+    "evidence": "Unknown and off layouts keep All, Left and Right (src/helpers/dspChannels.ts:86), but players without surround_output now get error toasts on the DSP page (src/views/settings/EditPlayerDsp.vue:990)."
+   },
+   {
+    "requirement": "#494: 5.1 and 7.1 as choices in Output channel mode, with every stream played in that layout",
+    "status": "not-applicable",
+    "evidence": "The PR covers only the DSP page; surround output is a server config entry."
+   },
+   {
+    "requirement": "#494: Surround works for own files, media servers, URLs and live sources, while streaming services stay stereo",
+    "status": "not-applicable",
+    "evidence": "Outside the DSP page this PR covers."
+   },
+   {
+    "requirement": "#494: A stereo source plays on the front speakers, with an upmixer as a choice per player",
+    "status": "not-applicable",
+    "evidence": "Outside the DSP page this PR covers; upmix is a server config entry."
+   },
+   {
+    "requirement": "#494: A player that cannot play surround keeps getting the stereo mix, also in a group",
+    "status": "not-applicable",
+    "evidence": "Stream handling is outside the DSP page this PR covers."
+   },
+   {
+    "requirement": "#494: Sendspin speakers can be combined into one surround player",
+    "status": "not-applicable",
+    "evidence": "Combining players is outside the DSP page this PR covers."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @howels! The per-speaker controls are a good step forward, but there are three bugs to fix and two smaller changes we'd like to see before merging.\n\n**Requested changes**\n\n1. [CRITICAL] Stereo-only players and combined sets show an error whenever the DSP page opens or refreshes the speaker layout (see the comment on `EditPlayerDsp.vue`).\n2. [CRITICAL] Exporting and reimporting an Equalizer APO file can duplicate filters for speakers no longer in the layout (see the comment on `DSPParametricEQ.vue`).\n3. [CRITICAL] Importing an Equalizer APO file can apply filters to the wrong speakers (see the comment on `dspChannels.ts`).\n4. [PROBLEM] The DSP page asks the server for the player's settings again on every volume or playback change (see the comment on `EditPlayerDsp.vue`).\n5. [PROBLEM] The PR description doesn't show the new editors or per-speaker controls. Please add [before-and-after screenshots or video](https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327), including a phone-width view of a 5.1 or 7.1 layout.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/views/settings/EditPlayerDsp.vue",
+    "line": 990,
+    "body": "[CRITICAL] Stereo-only players and combined sets don't have a `surround_output` setting, so users see an error every time they open the DSP page or the layout refreshes. The API displays the error before this code can handle it. Make sure the lookup doesn't show an error when that setting is absent.",
+    "suggestion": null
+   },
+   {
+    "file": "src/components/dsp/DSPParametricEQ.vue",
+    "line": 475,
+    "body": "[CRITICAL] After switching from 5.1 to stereo, a user with two saved centre EQ bands gets the centre section at least twice in the export. Importing that file then duplicates the filters. Export each stored speaker only once and add a regression test for this case.",
+    "suggestion": "      ...[...new Set(storedChannels.value)].filter("
+   },
+   {
+    "file": "src/helpers/dspChannels.ts",
+    "line": 60,
+    "body": "[CRITICAL] Equalizer APO uses `1 2` and `L R` for the front pair, but importing them as All sends those filters to the centre, subwoofer and rear speakers too. Other pairs such as `RL RR` aren't recognised, so their filters go to whichever speaker was selected last. Apply the filters to each speaker named in the pair, using Left and Right for the front pair.",
+    "suggestion": null
+   },
+   {
+    "file": "src/views/settings/EditPlayerDsp.vue",
+    "line": 937,
+    "body": "[PROBLEM] While the DSP page is open, even changing the volume or pausing playback triggers another request for the player's settings. Read the current layout from `api.players` here and fetch `surround_output` only when the page loads or the player's settings change.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The DSP page of #568 (part of #494): per-speaker equaliser, high/low-pass, distance and convolution controls, plus bass management for layouts with a subwoofer.",
+    "draft": null
+   }
+  },
+  "summary": "Three critical bugs (error toasts on stereo players, duplicated equaliser export, front-pair import applied to all speakers) and two problems need fixing. The DSP page otherwise covers its part of the backlog item."
+ },
+ "request_id": "frontend-3744-push-89cc28a3e087",
+ "seconds": 110.14299340400004,
+ "credits": 85.66374
+}
