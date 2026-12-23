@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "fetch_state is only called once per client, from start_listening, when the cache is still empty. A client can't be reused after a disconnect: _stop_called is set to True and never reset, so a second start_listening leaves its read loop at once and cancels the load. No later fetch with fewer players can leave stale entries, and removed players are dropped by the PLAYER_REMOVED handler.",
+    "reason": "The DSP state is loaded once per client: start_listening is the only caller of fetch_state, and disconnect sets _stop_called, which is never reset, so a stopped client can't load again. The per-player cache is therefore empty before the load, and a player removed later is dropped by the PLAYER_REMOVED event.",
     "file": "music_assistant_client/client.py",
     "line": 490
    }
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @fmunkes! This looks good. The new tests cover DSP updates arriving during loading on both newer and older servers.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @fmunkes! This looks good. The new tests cover changes to DSP presets and player settings while the client is still loading, on both newer and older servers.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -37,9 +37,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed: the fix keeps DSP updates that arrive while the state loads, and tests cover both server paths. The one reported finding was rejected because the state is only loaded once per client."
+  "summary": "No changes needed. DSP updates that arrive while the state loads are now kept on both newer and older servers, with tests for both."
  },
- "request_id": "client-401-issue-7999260089",
- "seconds": 23.565873618000012,
- "credits": 24.5369
+ "request_id": "client-401-refresh-dcacd0edad3a-2612231642",
+ "seconds": 28.065494365000006,
+ "credits": 25.69588
 }
