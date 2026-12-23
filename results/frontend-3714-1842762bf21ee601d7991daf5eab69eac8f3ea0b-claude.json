@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1842762bf21ee601d7991daf5eab69eac8f3ea0b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": null,
+   "explanation": "Opening a saved session and moving it into the comparison bar bring this component to 458 lines, over the project's limit of 300 to 400 lines per component. That makes the session flow harder to follow.",
+   "fix": "Move the open and minimize logic (`opens`, `opening`, `openSession`, `minimize`) into a composable in `src/composables/room-correction/`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/room-correction/useMinimizedSession.ts",
+   "line": 169,
+   "explanation": "`restoreSession` returns the session it removed, but no caller uses that value. The return type and the extra variable only add code to read.",
+   "fix": "Let it return nothing and only call `clear()`, and shorten its docstring to match."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`start` now resolves to the existing session's id or null instead of a boolean. Its only caller in the app passes that id on to `confirmReplace`, so no caller still expects a boolean.",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 316
+  },
+  {
+   "fact": "Leaving a result now ends its preview instead of discarding it. The room correction page lists the unsaved result with Continue and Discard, so it stays reachable.",
+   "file": "src/components/room-correction/RoomCorrectionProfiles.vue",
+   "line": 179
+  },
+  {
+   "fact": "The comparison bar is only removed once the result has opened or the server reports the session as unknown, so a failed return keeps the controls.",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 385
+  },
+  {
+   "fact": "`--bottom-obscured-height` equals `--bottom-bars-height` unless the banner marker is set, so the setup banner and the update toast keep their position while no comparison bar shows.",
+   "file": "src/styles/global.css",
+   "line": 91
+  },
+  {
+   "fact": "The bar clears its marker and height when it hides or unmounts, so the extra page padding does not stay behind, also in frameless mode.",
+   "file": "src/components/room-correction/RcMinimizedBar.vue",
+   "line": 134
+  }
+ ],
+ "unread": [],
+ "summary": "The comparison bar now stays until the result opens or the server says the session is gone, and tests cover both cases. Only two optional cleanup points remain.",
+ "request_id": "frontend-3714-issue-8007256406",
+ "seconds": 120.63692381999999,
+ "credits": 98.39736
+}
