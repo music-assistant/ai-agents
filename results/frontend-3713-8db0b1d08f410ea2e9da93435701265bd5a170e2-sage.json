@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8db0b1d08f410ea2e9da93435701265bd5a170e2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RcSoundSetting.vue",
+   "line": 113,
+   "explanation": "The watch getter returns a new array each time and `RcResultStep` builds a new `sound` object on every session update, so this callback fires even when bass and treble are unchanged, and it clears both drag values. If a design or `preview_switching` update arrives while the user drags a slider (e.g. treble right after changing bass), the thumb snaps back and releasing without another move can lose the change; watch the individual values and clear only the band that changed, while still resetting after a refused change.",
+   "principle": "UI actions must be guarded against changing or missing state (closest documented standard)",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcListen.vue",
+   "line": 28,
+   "explanation": "The title falls back on `media?.title`, but this line only checks `media`. `PlayerMedia.title` can be null, so media without a title shows \"Nothing is playing\" above \"playing on <player>\"; use the same condition for both lines.",
+   "principle": "UI must handle empty or missing state",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/settings/AdjustPlayerSound.vue",
+   "line": 46,
+   "explanation": "Closing from the Adjust screen now first steps back through history, and mounting strips `?screen`, but `tests/views/AdjustPlayerSound.test.ts` covers neither path. Add a case that closes from `?screen=adjust` and checks that the user lands on the room correction page with no leftover wizard entry.",
+   "principle": "New behavior ships with Vitest tests that cover its edge cases",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  }
+ ],
+ "request_id": "frontend-3713-issue-7998898833",
+ "seconds": 132.19333751200003,
+ "credits": 86.77052
+}
