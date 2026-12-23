@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f8a1b6ef7ae28ad3fb51ac0613240d9d4d09f8ff",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/audio_sources.py",
+   "line": 236,
+   "explanation": "If an input is absent from the idle group's menu but becomes available when a switched-off member starts up, the initial permission check skips it and `prepare_select_source` does not pin an owner. The subsequent handler can select that newly available input without checking access to its owner; revalidate the resolved input's permissions after power-on and before dispatch."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 677,
+   "explanation": "Overlapping input selections share `_selected_input_leader`, so cancelling one while the speakers are starting up clears the other selection's pin. The remaining command can then select the newly powered speaker's identically named input instead of the one the user chose; keep the pin alive until all selections using it have finished."
+  }
+ ],
+ "request_id": "server-9294-issue-8001391134",
+ "seconds": 22.64960558700001,
+ "credits": 29.24864
+}
