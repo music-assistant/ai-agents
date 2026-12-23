@@ -1,0 +1,90 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5ff5c009243670b1ef6efebb7ac4385ce67f985e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The group holds no lock while members start up, so a removal goes through in that window. Forming then uses the remembered speaker without checking that it is still a member, and puts it back at the front of the member list. It is real, but needs a removal of that one speaker from a dynamic group during the start-up wait, so it is not critical.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 1113
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "No normal path was found that cancels only one of two overlapping selections. WebSocket commands run in their own tasks that a disconnect does not cancel, and a stop calls off every member power-on wait of the group. Overlapping selections otherwise wait for the same members, and the first to finish forms the group before it clears the remembered speaker, so the other one uses the formed leader. A scenario test covers selecting the input twice.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 677
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep the speaker whose inputs were listed as leader when another speaker powers on, and add a scenario test with the first speaker switched off.",
+    "raised_by": [
+     "pullreview-6483062401",
+     "review-5035470090"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Selecting the group's own queue during startup must not make the group forget which speaker offered the input; add a scenario test where the two selections overlap.",
+    "raised_by": [
+     "pullreview-6483425588",
+     "review-5035774787"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Check access again after power-on for an input that only becomes available during startup, and add a scenario test for a user without access to the switched-off speaker.",
+    "raised_by": [
+     "pullreview-6483663734",
+     "review-5035971533"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! Input selection on an idle group works in the usual case, and the scenario tests cover it well. There's one case to fix when someone removes a speaker during startup.\n\nAll three earlier issues are fixed. The speaker that offered the input stays leader when another speaker powers on, and selecting the group's own queue during startup no longer makes the group forget which speaker offered the input. Music Assistant also checks access again for inputs that only become available after power-on.\n\nThe review isn't finished yet, so more feedback may follow.\n\n**Requested changes**\n\n1. [PROBLEM] A speaker removed from a dynamic group during startup can be added back as leader and have its input switched (see the comment on `music_assistant/providers/sync_group/player.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 1113,
+    "body": "[PROBLEM] If someone removes the speaker that offered the selected input from a dynamic group while another speaker is starting up, the group still picks the removed speaker as leader. That adds it back to the group and switches its input despite the removal. Check that the speaker is still in the group before making it leader, reject the selection if it's no longer a member, and add a scenario test that removes it during the wait.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker with a line-in or TV input in a sync group",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a speaker removed during startup is added back to the group as leader. The three earlier requested changes are fixed, but part of the review did not finish."
+ },
+ "request_id": "server-9294-issue-8001876735",
+ "seconds": 110.40802434000003,
+ "credits": 90.5337
+}
