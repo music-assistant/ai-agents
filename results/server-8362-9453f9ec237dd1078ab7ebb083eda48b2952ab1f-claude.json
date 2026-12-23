@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9453f9ec237dd1078ab7ebb083eda48b2952ab1f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 967,
+   "explanation": "The separate branch for edit sessions removes `session.session_dir`, which is exactly what `session.delete_folder()` on the next line does for every session. `_save_edit` repeats the same `rmtree` call, so there are three ways to delete one folder.",
+   "fix": "Drop the branch and call `await session.delete_folder()` in both places."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 328,
+   "explanation": "After a change the taps are in `correction_<N>.wav`, but the reasons for skipping a profile still name `correction.wav`. If `correction_2.wav` is missing or damaged, the startup warning points the user to the wrong file.",
+   "fix": "Use `taps_path.name` in the messages of `_read_profile`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Playback builds the correction stage from the profile in the index each time it builds the filters, so the changed file name from `correction_path` reaches streams without any caller holding on to `correction.wav`.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6006
+  },
+  {
+   "fact": "The download route still matches the public name `correction.wav` and reads the current file through `correction_path`, so existing download URLs keep working after a change.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1159
+  },
+  {
+   "fact": "Starting a session only looks at and ends sessions of the same player, so replacing the server-wide session lock with one lock per player is safe.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 271
+  },
+  {
+   "fact": "`revision` defaults to 0, which maps to `correction.wav`, so profiles stored before this change load without a migration.",
+   "file": "music_assistant/controllers/room_correction/models.py",
+   "line": 34
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: opening, previewing, saving and ending an edit hold up, and the earlier requests are addressed. Two minor points remain, on duplicate folder cleanup and on warnings that name the wrong taps file.",
+ "request_id": "server-8362-issue-7995515176",
+ "seconds": 153.05191091900002,
+ "credits": 127.99178
+}
