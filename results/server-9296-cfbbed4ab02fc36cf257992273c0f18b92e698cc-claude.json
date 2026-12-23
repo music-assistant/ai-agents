@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cfbbed4ab02fc36cf257992273c0f18b92e698cc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 480,
+   "explanation": "The new private methods `_own_queue_handed_over` and `_session_protocols_of` have multi-line docstrings with parameter lists, while the review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten both docstrings to one line and keep any needed reasoning in short inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`hands_over_own_queue` is False by default and only Sonos overrides it, so leaders on other protocols keep the existing transfer paths.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1020
+  },
+  {
+   "fact": "A queue with a pending Next or Previous is still marked `transitioning`, so the leader does not step out and the usual restart path runs.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 504
+  },
+  {
+   "fact": "The new Sonos step-out only applies when the loaded queue is the own queue of the speaker's player, so a sync group's queue keeps its existing hand-over.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3474
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: a leader with a pending Next or Previous now takes the restart path, and a scenario test covers it. One minor docstring style point remains.",
+ "request_id": "server-9296-issue-8002356790",
+ "seconds": 86.43479517099999,
+ "credits": 96.6582
+}
