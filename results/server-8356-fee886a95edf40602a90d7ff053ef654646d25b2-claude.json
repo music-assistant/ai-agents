@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fee886a95edf40602a90d7ff053ef654646d25b2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 644,
+   "explanation": "`_is_unused` counts DSP that is switched on as the user's own, but not room correction profiles or their setting. A newer player with only a saved correction can therefore be merged into an older duplicate without the user asking: its correction starts playing there, or its setting is dropped when the older player already chose a profile.",
+   "fix": "Also treat a player with room correction profiles as used, add that case to the used-player cases in `test_merge.py`, and name it in the \"Unused means\" list in the players README."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The session handover check now uses `player_dsp_active`, so a new leader with room correction on and DSP off no longer keeps the previous leader's stream on a protocol without multi-device DSP.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 543
+  },
+  {
+   "fact": "`player_dsp_active` still returns true whenever the DSP config is enabled and only adds the case where room correction plays, so its group callers keep their old behavior for players without a profile.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1196
+  },
+  {
+   "fact": "Sendspin reads the DSP config itself, but any non-empty filter in the output plan also makes it use a transform, so room correction plays there with the DSP off.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2436
+  },
+  {
+   "fact": "`upload_dsp_ir` still checks the encoded size and decodes the data before it calls the split-out `store_dsp_ir`, which keeps the decoded size check, so uploads behave as before.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 242
+  },
+  {
+   "fact": "All core controllers finish their setup before the stored players are restored in `post_setup`, so the profiles are loaded before a player can be merged, removed or played.",
+   "file": "music_assistant/mass.py",
+   "line": 419
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the automatic merge of duplicate players ignores room correction when it decides whether a player is unused. The earlier group handover request is fixed.",
+ "request_id": "server-8356-issue-7987595011",
+ "seconds": 126.10405147699998,
+ "credits": 145.38936
+}
