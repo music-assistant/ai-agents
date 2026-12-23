@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "78f3f90a6325a14374d3563d4b1ad8c2518aea6f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 142,
+   "explanation": "`resolve_output_protocol()` only names an audio protocol while it is active, so an idle DLNA-only player, or any such player once the quiet check has stopped it, gives None here. The signal then goes out as 48 kHz/24-bit FLAC whatever the renderer's playback quality and sample rate settings say, so a renderer that can't play that stays silent and the phone check reports `speaker_not_heard`.",
+   "fix": "Use `self.mass.players.get_playback_protocol(player)`, which falls back to the last used or best output, and add a test with an idle player that only has an audio protocol."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 231,
+   "explanation": "For an idle player that only has audio protocols, such as a DLNA renderer, this returns None and the session counts as stereo. A player whose output channels are set to mono, left or right is then measured as `FL` and `FR`, although the README says it is measured as one channel.",
+   "fix": "Resolve the protocol with `self.mass.players.get_playback_protocol(player)` here too, so the output channels setting is read while the player is idle."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 216,
+   "explanation": "The README says Sonos asks for the signal as AAC, but the Sonos provider rewrites a lossless stream URL to `.mp3` (`_compressed_stream_url` in `providers/sonos/player.py`). Line 160 and the comment in `controller.py` line 625 name `.aac` as well.",
+   "fix": "Name MP3 and `.mp3` in the three places."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The DSP bypass only changes players in `_dsp_bypassed`, which is empty unless a room correction session sets it, so every other caller of `player_dsp_active` and `get_player_output_plan` gets the stored DSP config as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5948
+  },
+  {
+   "fact": "Sendspin still reads the stored DSP config directly, but only to decide whether a member needs its own pipeline. Its filters come from `get_player_output_plan`, which follows the bypass, so test signals play without DSP there too.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2430
+  },
+  {
+   "fact": "`get_player_dsp_config` builds a new DSPConfig on every call, so switching `enabled` off for a bypass never changes the stored config.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 81
+  },
+  {
+   "fact": "Room correction closes before the queues and player providers are unloaded, so the player commands that restore the volume, mute and power still work when the server stops.",
+   "file": "music_assistant/mass.py",
+   "line": 500
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: idle players that only have an audio protocol, such as DLNA renderers, get a test signal that ignores their format settings, and their output channels setting is ignored too. One minor point about the README.",
+ "request_id": "server-8360-issue-7995515133",
+ "seconds": 356.23248380999996,
+ "credits": 339.60044
+}
