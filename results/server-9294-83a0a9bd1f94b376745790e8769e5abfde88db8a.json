@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "83a0a9bd1f94b376745790e8769e5abfde88db8a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 676,
+   "explanation": "Overlapping source selections share `_selected_input_leader` before acquiring the group lock, and either command's `finally` clears the other's pin. If one selection is cancelled while another still waits for a smart plug, the surviving command can switch to the newly powered speaker's identically named input instead of the one originally offered; keep the pin scoped to each command."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1113,
+   "explanation": "The pending input leader is used by every group formation, including unrelated playback and power commands, without checking that it is still a member. If the user removes that speaker while the input selection waits for another member to start, a concurrent play can put the removed speaker back at the front of the group and start playback on it."
+  }
+ ],
+ "request_id": "server-9294-issue-8007137480",
+ "seconds": 30.460248490999902,
+ "credits": 612.8304
+}
