@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "79b90818ca62732cba3597bc6606cd980d83776f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+   "line": 169,
+   "explanation": "`join()` always marks the session as detached, even when this computer records it (the desktop app reopened after a reload, or a microphone taken over from a phone). Once that session reaches its result, leaving the page, closing the tab or closing the minimized bar never ends the preview, so the speaker keeps playing an unsaved correction until the server times the session out; the wizard's `followed()` check covers this case only for leaving mid-measurement.",
+   "principle": "Fix a problem at its root cause and correct owning location: whether this device owns the session should be decided once, in the session composable, so that its cleanup applies to every session this device records.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/room_correction_measuring.ts",
+   "line": 84,
+   "explanation": "The new `deviceSuffix` helper has no case in the colocated `room_correction_measuring.test.ts`. The component tests only assert its phone and no-microphone texts, so the desktop `_mic` result, which selects the \"Measuring in the desktop app\" and matching stop texts, is not asserted anywhere.",
+   "principle": "Ship Vitest unit tests with new composables and helpers, covering edge cases.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  }
+ ],
+ "request_id": "frontend-3716-push-79b90818ca62",
+ "seconds": 108.984205743,
+ "credits": 79.59684
+}
