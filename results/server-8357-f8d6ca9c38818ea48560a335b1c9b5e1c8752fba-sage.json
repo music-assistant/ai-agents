@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f8d6ca9c38818ea48560a335b1c9b5e1c8752fba",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 753,
+   "explanation": "The informational `phone_unsteady` result is returned before `speaker_limiter` is checked. If `compensate_pilots` sets both flags (a hand-held phone and a first speaker ducking 6 dB or more), the `repeat` issue is lost and the spot counts despite flattened bass peaks; check the deep limiter case first and add a test for it.",
+   "principle": "Never silently swallow errors or anomalous data; let the deciding failure surface instead of collapsing it into a milder result.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 343,
+   "explanation": "This refusal drops the marker offset although `heard` is non-empty here, while `SpotResult.marker_offset_s` is documented as None only when no speaker was heard. Pass `_marker_offset_s(hits, heard, spec.fs)`, as the `_ends_early` refusal just above does.",
+   "principle": "Never silently swallow data or collapse it into `None` or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/calibration.py",
+   "line": 12,
+   "explanation": "Commas are always treated as field separators, so a decimal-comma line such as `1000,00<tab>-1,25` parses as (1000, 0) and the real correction is lost. A file with whole-number frequencies written that way passes every check as a flat 0 dB calibration; detect decimal commas and either parse or reject them.",
+   "principle": "Never silently swallow anomalous data; raise instead of falling back to a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/calibration.py",
+   "line": null,
+   "explanation": "The microphone calibration file parser is not used by the signals, checks or analysis in this PR, and the description does not mention it. Move it to the PR that first uses it, which also makes this very large PR smaller.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 173,
+   "explanation": "The `level_step_check` docstring explains how steps are judged and how an expander affects the SNR advice, but has no `:param:` entries for `recording`, `fs` or `schedule`. Describe the inputs and result for the caller, and move the reasoning to inline comments where it is needed.",
+   "principle": "Docstrings tell the caller what a function does, not how it works internally, and use Sphinx-style `:param:` syntax.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8357-push-f8d6ca9c3881",
+ "seconds": 172.54628058699998,
+ "credits": 121.12174
+}
