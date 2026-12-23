@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "releaseTrack does not clear a pending commit, so a tap on the track within 400 ms of releasing a drag can be undone. A tap moves the volume by only one step, so the noise returns to the level the user had just dragged to, one step away, and the slider shows it. The window is short and the effect is small and visible.",
+    "reason": "The race exists: a track tap does not clear the pending commit, so a tap within 400 ms of a release can be undone. But a tap moves the volume by only one step from the value just released, so at most a step or so is lost, back to a volume the user had just chosen. There is no loud jump.",
     "file": "src/components/room-correction/RcTestVolume.vue",
     "line": 96
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Continue anyway does use the kept live level, so it stays visible after a volume change with the noise off. It is an explicit opt-in next to a disabled Continue, and the wizard's own comment says a new volume goes through the microphone check first, so an unsuitable volume should be caught there. This is a small inconsistency in the screen.",
+    "reason": "The link does stay visible when the volume changes after the noise ended, because it uses the retained live level. It is an explicit override, the normal Continue button is disabled, and the microphone check that follows has its own level check. This is a small display inconsistency.",
     "file": "src/components/room-correction/RcLevelStep.vue",
-    "line": 242
+    "line": 241
    },
    {
     "ids": [
-     "A3"
+     "B3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Nothing in the app goes from one player's adjust page straight to another's. The only link to it is on the player's room correction page, which is a different route, so the leave guard runs. It would take a hand-edited address or a jump over several history entries, which is not normal use in the desktop app.",
+    "reason": "Nothing in the app navigates from this page straight to the same page of another player. The only link to it is on a player's room correction page, so changing player first leaves this route and the leave guard runs. Measuring only works in the desktop app, so editing the address by hand is not normal use.",
     "file": "src/views/settings/PlayerRoomCorrection.vue",
     "line": 6
    },
@@ -38,43 +38,43 @@
     "ids": [
      "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Try again shows only for a session that has already ended, and the code notes that the server forgets a session once it ends. Nothing here shows that a further update would follow, and the finding itself says it can't be confirmed. Starting again also replaces the old subscription.",
-    "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
-    "line": 76
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Try again clears the session without unsubscribing, so a late update for the ended session would bring the stopped screen back. Nothing here shows that the server sends such an update, and starting a new session replaces the subscription, so the effect is small.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": 317
    }
   ],
   "spec": [
    {
     "requirement": "Measure with a USB measurement mic in the desktop app.",
     "status": "met",
-    "evidence": "src/composables/room-correction/useNativeCapture.ts:46 starts the recording through a computer input; covered by tests/composables/useNativeCapture.test.ts"
+    "evidence": "src/composables/room-correction/useNativeCapture.ts lists the computer's inputs and starts and stops the recording; covered by tests/composables/useNativeCapture.test.ts"
    },
    {
-    "requirement": "Use the measurement mic's calibration file in the desktop app.",
+    "requirement": "Use the calibration file of a USB measurement mic in the desktop app.",
     "status": "not-applicable",
-    "evidence": "The PR is one of a series and describes only recording through a computer input and saving the recommended correction. It does not claim calibration files."
+    "evidence": "The PR covers only part of the item: its description covers recording with a connected microphone and does not claim calibration files."
    },
    {
     "requirement": "Correct for one listening spot or for the whole room.",
     "status": "met",
-    "evidence": "src/components/room-correction/RcSetupStep.vue:136"
+    "evidence": "src/components/room-correction/RcSetupStep.vue offers My seat and Whole room and sends the chosen mode"
    },
    {
     "requirement": "Quick measurement of one or two spots that corrects only the bass.",
     "status": "met",
-    "evidence": "src/components/room-correction/RcMeasureActions.vue:36 offers finishing early when the server allows it, and src/components/room-correction/RcMeasureStep.vue:100 says that only the bass gets corrected in whole-room mode"
+    "evidence": "src/components/room-correction/RcMeasureActions.vue offers Finish now when the server allows it, and src/components/room-correction/RcMeasureStep.vue:100 says that only the bass gets corrected"
    },
    {
     "requirement": "Save the correction designed on the server.",
     "status": "met",
-    "evidence": "src/components/room-correction/RoomCorrectionWizard.vue:250; covered by tests/components/RoomCorrectionWizard.test.ts:428"
+    "evidence": "src/composables/room-correction/useRoomCorrectionSession.ts saves the profile; tests/components/RoomCorrectionWizard.test.ts:428 covers closing after a save and staying when the server refuses it"
    },
    {
     "requirement": "Listen to the correction while the music plays and adjust it before saving.",
     "status": "not-applicable",
-    "evidence": "The description says the next PR adds listening before saving, and that this PR always saves the recommended version."
+    "evidence": "The description leaves listening to the next PR and says this one always saves the recommended version."
    },
    {
     "requirement": "Measure the room with the phone's mic in the mobile app.",
@@ -84,24 +84,23 @@
    {
     "requirement": "Saved corrections per speaker, switch between them in one tap.",
     "status": "not-applicable",
-    "evidence": "The saved corrections list is not what this PR adds; it only adds the measure button to that page."
+    "evidence": "Not part of this PR, which adds measuring to the existing room correction page."
    },
    {
     "requirement": "Show what the measurement found, advanced versions, blind comparison and virtual bass.",
     "status": "not-applicable",
-    "evidence": "Outside the scope this PR describes."
+    "evidence": "The description limits this PR to measuring and saving the recommended correction."
    },
    {
-    "requirement": "Remaining DSP, docs, field testing and release tasks.",
+    "requirement": "The remaining DSP, docs, server, models, mobile app, speaker testing and listening test items.",
     "status": "not-applicable",
-    "evidence": "Tracked in the same backlog item but not part of this PR."
+    "evidence": "Outside the scope of this frontend PR."
    }
   ],
   "human_points": [
    {
-    "point": "Stop the microphone after discarding a result, leaving without saving or choosing Try again.",
+    "point": "Discarding a result, leaving without saving or choosing Try again can leave the microphone recording.",
     "raised_by": [
-     "pullreview-6482562972",
      "review-5035053180"
     ],
     "settled_by": [
@@ -110,9 +109,8 @@
     "status": "addressed"
    },
    {
-    "point": "Stop a recording that begins after the user cancelled while the microphone was starting.",
+    "point": "Cancelling while the microphone is starting can leave it recording.",
     "raised_by": [
-     "pullreview-6482562972",
      "review-5035053191"
     ],
     "settled_by": [
@@ -121,9 +119,8 @@
     "status": "addressed"
    },
    {
-    "point": "Keep the last microphone list when a refresh fails, tell the user, and make stopping independent of the refresh.",
+    "point": "A failed refresh of the microphone list hides the picker and can prevent recording from stopping.",
     "raised_by": [
-     "pullreview-6482562972",
      "review-5035053197"
     ],
     "settled_by": [
@@ -138,23 +135,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. All three earlier microphone issues are fixed.\n\nRecording now stops when you discard a result, leave without saving or choose Try again. If you cancel while the microphone is starting, the app stops recording as soon as it begins. If refreshing the microphone list fails, the app keeps the last list, shows an error and still lets you stop recording.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. All three earlier microphone issues are fixed.\n\nRecording stops when you discard a result, leave without saving or choose Try again. If recording starts after you cancel, the app stops it straight away. If refreshing the microphone list fails, the previous list stays visible and you can still stop recording.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": true,
-   "device": "Mac with the desktop app and a USB microphone",
+   "device": "speaker with a microphone connected to the desktop app",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Measuring a room in the desktop app with a microphone connected to the computer, for one seat or the whole room, and saving the recommended correction (backlog#483).",
+    "covers": "Measuring a room in the desktop app with a connected microphone, for one seat or the whole room, and saving the recommended correction.",
     "draft": null
    }
   },
-  "summary": "No requested changes: two findings are minor, two were rejected, and the three earlier microphone issues are fixed. A test on real hardware is still needed, since the author tried it with demo players and faked recording commands."
+  "summary": "No requested changes: three small points remain as minor and one finding was rejected. The earlier microphone issues are fixed, but a test on real hardware is still needed."
  },
- "request_id": "frontend-3712-push-831147e3226f",
- "seconds": 164.85152556600002,
- "credits": 98.08236
+ "request_id": "frontend-3712-issue-8006693301",
+ "seconds": 104.792431782,
+ "credits": 78.36392
 }
