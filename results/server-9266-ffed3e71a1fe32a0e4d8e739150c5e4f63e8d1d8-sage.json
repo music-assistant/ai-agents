@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ffed3e71a1fe32a0e4d8e739150c5e4f63e8d1d8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 2729,
+   "explanation": "`ptp_clock_stalled_mode` is only set behind the once-per-stream `_clock_stall_warned` latch, but any later projected clock clears it. The binary re-arms its clock report on every FLUSH/START of the same stream, so after stalled -> ready -> stalled the marker stays None and the troubleshooter offers the deeper buffer for a silent speaker; set the marker on every stall that describes the device and keep the latch for the warning only.",
+   "principle": "Review for correctness and bugs: the remembered stall state must match the latest clock verdict, not whether the warning was already logged.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9266-issue-7989805275",
+ "seconds": 70.996216529,
+ "credits": 73.84944
+}
