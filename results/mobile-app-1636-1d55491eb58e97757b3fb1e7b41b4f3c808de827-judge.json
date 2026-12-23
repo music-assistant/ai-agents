@@ -1,0 +1,112 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1d55491eb58e97757b3fb1e7b41b4f3c808de827",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A failed capture keeps its last input, and both the Continue button and calibratedMicrophoneReady() check only that input. After a lost link the page still says it records and lets the user go on. It isn't critical: the failure card with its reconnect button shows here, and the volume step shows it too.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CalibrationStep.kt",
+    "line": 82
+   },
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A null routedDevice is reported as an unknown input, which the capture refuses. When the route becomes known, watchRoute only stores the id, and watchConnected isn't registered because a microphone was already connected. The step keeps waiting, and it hides the reconnect card for this failure.",
+    "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+    "line": 74
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still names PlaylistFilePicker.ios.kt, which this PR renames to TextFilePicker.ios.kt, and mentions only playlist files. The declared privacy reason itself is unaffected.",
+    "file": "iosApp/iosApp/PrivacyInfo.xcprivacy",
+    "line": 22
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Adding a file after a failed load does replace the unknown list with only the new file and hides the retry button. It needs a failed load followed by a successful upload without a retry, and the new file is still selected and usable.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+    "line": 55
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs a successful server answer without a usable calibration_id, the only required field of the model. That would break the server contract and isn't plausible in normal use; decoding failures are also logged.",
+    "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/MicrophoneCalibration.kt",
+    "line": 9
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "remove() lacks the invalid_calibration handling that pick() has, so the message would be misleading and the row would stay. It only matters when another device removed the same file while this page was open, and the measurement itself isn't harmed.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+    "line": 76
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The approach looks sound, but there are two cases where the calibration step gets the microphone status wrong.\n\n**Requested changes**\n\n1. [PROBLEM] After recording fails, the app still says it\u2019s recording and lets the user continue (see the comment on `CalibrationStep.kt`).\n2. [PROBLEM] On Android, the app can keep waiting for a microphone that\u2019s already plugged in (see the comment on `AudioRecordMeasurementMicrophone.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CalibrationStep.kt",
+    "line": 82,
+    "body": "[PROBLEM] If the connection drops, the app remembers the last microphone it used, so it still shows \u201cRecording with\u201d and lets the user tap Continue even though recording has failed. Check that recording hasn\u2019t failed before enabling Continue, showing the \u201cRecording with\u201d row or treating the microphone as ready in `calibratedMicrophoneReady()` in `RoomCorrectionViewModel.kt`.",
+    "suggestion": null
+   },
+   {
+    "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+    "line": 74,
+    "body": "[PROBLEM] Android may not know which microphone is in use immediately after recording starts, even when one is already plugged in. When Android identifies it later, the app saves that information without telling the calibration step, leaving the user on \u201cWaiting for the microphone\u201d with no reconnect button. Tell the calibration step which microphone is in use as soon as Android identifies it, or restart recording.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "phone with a USB measurement microphone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: measuring room correction with a calibrated microphone connected to the phone, including adding, picking and removing its calibration files.",
+    "draft": null
+   }
+  },
+  "summary": "Two problems in the calibration step need fixing: a failed capture still counts as recording, and on Android a late input route can leave the step waiting. A test with a real measurement microphone is still needed."
+ },
+ "request_id": "mobile-app-1636-push-1d55491eb58e",
+ "seconds": 87.69986124100001,
+ "credits": 77.11404
+}
