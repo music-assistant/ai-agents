@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "76fa5d8cc9e8196617aa57dbc154c02ccb517881",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "aioslimproto/client.py",
+   "line": 835,
+   "explanation": "If a stream dropped right after connecting is followed by another play within 5 seconds, the new stream's STMc removes the dropped entry instead of its own, so `_process_resp` ignores its RESP and never sends cont. That stream stays silent, because expiry is only checked in `play_url`, until a play at least 5 seconds after it.",
+   "fix": "If the player's `stop` answer can be told apart from a normal flush, remove the dropped stream's entry on it. Otherwise, document this as a known limit."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_unconfirmed_streams` is private and only used in client.py. Its two readers, `_awaiting_stmc` and `_process_stat_stmc`, only check whether it is empty, so changing it from a count to a list is safe for them.",
+   "file": "aioslimproto/client.py",
+   "line": 1306
+  },
+  {
+   "fact": "The send times and the expiry check both use the client's own `_clock`, which defaults to `time.monotonic`, so by default wall-clock changes can't expire a stream early.",
+   "file": "aioslimproto/client.py",
+   "line": 831
+  }
+ ],
+ "unread": [],
+ "summary": "The fix lets streams play again once a dropped one is 5 seconds old, and no blocking issues were found. One minor point: a new play within those 5 seconds can still stay silent.",
+ "request_id": "aioslimproto-650-issue-7999438801",
+ "seconds": 32.724864146,
+ "credits": 35.29906
+}
