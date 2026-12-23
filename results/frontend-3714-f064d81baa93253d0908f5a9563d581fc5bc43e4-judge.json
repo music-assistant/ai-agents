@@ -1,0 +1,144 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f064d81baa93253d0908f5a9563d581fc5bc43e4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The only replace test makes client.get reject and expects the general text. No test reaches the branch for an existing session in state result, and the project's standard asks for tests of new composable logic, including edge cases.",
+    "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+    "line": 260
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "formatMeasuredAt is a new pure helper and no test refers to it. It is a small date formatter, so the risk is low.",
+    "file": "src/helpers/room_correction.ts",
+    "line": 113
+   },
+   {
+    "ids": [
+     "A3",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The wizard is now about 449 lines, above the 300 to 400 line guideline. It is a modest overrun and most of the steps are already separate components.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": null
+   },
+   {
+    "ids": [
+     "A4",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The only production caller, openSession in the wizard, ignores the returned session, and so do the tests.",
+    "file": "src/composables/room-correction/useMinimizedSession.ts",
+    "line": 150
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The bar is cleared before the session is fetched, so a failed fetch does lose it. This needs a failure at that moment, and the wizard then closes to the room correction page, where the unsaved measurement card lists the session again after a reconnect and offers to continue or discard it.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": 376
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This needs a second comparison to be collapsed and the command ending the first one to fail. The failure shows an error toast, and the first speaker's room correction page still offers its unsaved measurement to continue or discard.",
+    "file": "src/composables/room-correction/useMinimizedSession.ts",
+    "line": 86
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The fallback is deliberate and still warns the user: the general text says the speaker already has a measurement or an unsaved result and that starting a new one ends it. The user must still confirm.",
+    "file": "src/translations/en.json",
+    "line": 4350
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The prop comment and the resume docstring say the session is this device's own, but the unsaved measurement card also opens sessions measured on another device.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": 186
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Test keeping the comparison active while browsing and getting back to the result with the Back button.",
+    "raised_by": [
+     "pullreview-6482559682",
+     "review-5035050354"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Test the actual discard of an unsaved measurement: success, failure and a measurement that is already gone.",
+    "raised_by": [
+     "pullreview-6482559682",
+     "review-5035050363"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The comparison bar and unsaved measurement card work as expected. Both earlier requests are covered now: the tests check that the comparison moves into the bar, Home opens and Back returns to the result, and that discarding a measurement works even when the request fails or the measurement is already gone.\n\n**Requested changes**\n\n1. [PROBLEM] No test checks that users are warned that starting a new measurement will discard their unsaved one (see the comment on `useRoomCorrectionSession.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+    "line": 260,
+    "body": "[PROBLEM] The existing test makes the session lookup fail, so it only checks the general warning. It wouldn't catch the specific warning about losing an unsaved measurement disappearing when a user starts a new one. In `tests/components/RoomCorrectionWizard.test.ts`, add a case where `client.get` returns a session in state `result` and check that the dialog shows `room_correction.unsaved.replace_text`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the warning before a new measurement replaces an unsaved one has no test. Both earlier requested changes are fixed."
+ },
+ "request_id": "frontend-3714-issue-8004895958",
+ "seconds": 72.72540058199996,
+ "credits": 64.09498
+}
