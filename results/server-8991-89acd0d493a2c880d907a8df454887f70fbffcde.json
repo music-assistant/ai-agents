@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "89acd0d493a2c880d907a8df454887f70fbffcde",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1064,
+   "explanation": "The existing mapping is deleted before the replacement track is successfully added, and `deferred_commit()` commits even on errors. If the retagged file is missing artist metadata, for example, `_add_library_item` rejects it and the file disappears from the library; validate the replacement before detaching or make the split recoverable."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1067,
+   "explanation": "A streaming match alongside two local files prevents album cleanup entirely. If the files belong to different albums, the original track remains on the detached file's album alongside its new track; remove obsolete album links while preserving those belonging to retained sources."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1043,
+   "explanation": "When all copies receive the same new recording ID, each copy force-refreshes every other copy, producing N\u00d7(N\u22121) provider lookups. Since an ID change alone does not trigger the normal update path, the stored recording ID stays stale and this work repeats every sync; reuse verification results and reconcile the shared recording ID once all copies agree."
+  }
+ ],
+ "request_id": "server-8991-push-89acd0d493a2",
+ "seconds": 25.665501362,
+ "credits": 122.05972
+}
