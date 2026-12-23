@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e570df55e148e2a0933e144d8ce16b6579643b1a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 164,
+   "explanation": "`analyze_spot` passes `min_len=0`, while `level_step_check` passes the schedule length. In a recording cut before most of a speaker's markers (about 12 s into the default stereo schedule), the missing markers get a PNR of 0 and pull the median down, so `_heard_channels` returns `speaker_not_heard`/`refuse` instead of `recording_hiccup`/`repeat`. Check the length against the schedule here and add an early-cut test (the current ones start at 18 s).",
+   "principle": "Reviews cover correctness, bugs and test coverage; a truncated capture must be reported as what it is, not as a speaker that was not heard.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/calibration.py",
+   "line": 12,
+   "explanation": "The comma always counts as a field separator, so a decimal-comma file is misread without an error: `1000,00<TAB>-0,35` becomes (1000.0, 0.0), and with rising whole-number frequencies the file passes every check as a wrong, often flat, calibration. Detect a decimal comma when a tab, semicolon or space separates the columns, or refuse the file.",
+   "principle": "MUST never silently swallow errors or anomalous data; let it propagate or raise.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/calibration.py",
+   "line": 15,
+   "explanation": "`CalibrationError` derives from the built-in `ValueError`, so callers cannot handle a refused user file as a Music Assistant error. Derive it from a typed MA error such as `InvalidDataError`.",
+   "principle": "MUST raise from MA's own typed exception hierarchy, not Python built-ins.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 182,
+   "explanation": "The docstring says the pilot frequencies are picked at local maxima of the response, but `_pick_pilot_freqs` deliberately excludes local peaks so that a pilot does not sit on a room mode. Correct the sentence, and move the explanation of the judging logic out of the docstring.",
+   "principle": "Docstrings should give the caller clarity on what the method does, not explain how it works internally.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 772,
+   "explanation": "Private helpers such as `_ratio_parts` carry multi-paragraph docstrings with parameter lists that explain the algorithm; `_stitched_trace`, `_repair_drops`, `_locate_drop` and `_detect_impulses` do the same. Reduce them to one line and keep only the needed rationale as short inline comments.",
+   "principle": "Don't explain the inner workings of the code in docstrings; use inline comments for that where needed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8357-issue-7993730442",
+ "seconds": 199.32358743099996,
+ "credits": 128.324
+}
