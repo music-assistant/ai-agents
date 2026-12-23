@@ -6,67 +6,84 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "B2"
+     "A1",
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private test helpers `_attach_sonos_speaker`, `_replies` and `_load_queue` have multiline docstrings with parameter lists, where the team prefers one line for private helpers. This is style only and doesn't affect behavior.",
+    "reason": "The private test helpers do have multi-line docstrings with parameter lists, which the team's review guidelines list as a minor style point. Behaviour is unaffected.",
     "file": "tests/providers/sonos/test_member_queue_through_a_leader.py",
     "line": 45
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#666: a queue gets an id of its own inside the server and is attached to a player, so it can change player without a copy.",
-    "status": "not-applicable",
-    "evidence": "The PR says it is only the groundwork. Its part, addressing the Sonos cloud queue and its tracks by queue id, is in music_assistant/providers/sonos/player.py:1019 and music_assistant/providers/sonos/player.py:2599."
+    "requirement": "backlog#666: a queue has an id of its own and can change player without a copy (this PR's part: Sonos queue and track addresses name the queue).",
+    "status": "met",
+    "evidence": "music_assistant/providers/sonos/player.py:1021 and music_assistant/providers/sonos/player.py:2599; tests/controllers/players/test_output_protocol_of_a_queue.py covers a queue that moved to another player"
    },
    {
     "requirement": "backlog#666: the leader leaves a group like any other speaker, in the end without a gap in the music.",
     "status": "not-applicable",
-    "evidence": "The PR describes itself as groundwork for this. It moves the path tag with the rest of the cloud queue state at a hand-over (music_assistant/providers/sonos/player.py:3592)."
+    "evidence": "The description says this PR is the groundwork for this; the rest belongs to later steps of the backlog item."
    },
    {
     "requirement": "backlog#666: apps keep seeing a queue under the id of its player.",
     "status": "met",
-    "evidence": "The non-test code in the diff changes only how stream and Sonos cloud queue addresses are built and resolved, not what apps are sent. Player ids are still accepted in music_assistant/controllers/players/base.py:276."
+    "evidence": "The diff changes no API command or model; it only changes Sonos addresses and how stream ids resolve (music_assistant/controllers/players/base.py:266)."
    },
    {
     "requirement": "backlog#666: a move keeps replacing what the other player had.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't change the command that moves a queue to another player."
+    "evidence": "The diff doesn't change how a queue is moved."
    },
    {
-    "requirement": "backlog#123: the onboarding wizard page and its checklist.",
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "The number appears only as an example in the PR template's comment. The PR's related issue is backlog#666."
+    "evidence": "The number only appears as an example in the PR template's comment; this is a frontend item."
+   },
+   {
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "The number only appears as an example in the PR template's comment; this is a frontend item."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open.",
+    "status": "not-applicable",
+    "evidence": "The number only appears as an example in the PR template's comment; this is a frontend item."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "The number only appears as an example in the PR template's comment; this is a frontend item."
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7989545539"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. We have no changes to request, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and sets the stage for moving queues between Sonos speakers. We have no changes to request, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sonos speaker on S2 firmware",
+   "device": "Sonos speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Groundwork for backlog#666: Sonos speakers read their queue and its tracks under the id of the queue, so it stays reachable when another speaker takes it over.",
+    "covers": "Groundwork for backlog#666: Sonos speakers read a queue and its tracks under the queue's id, so the queue stays reachable when it plays on another speaker.",
     "draft": null
    }
   },
-  "summary": "No changes requested; the only confirmed point is a minor docstring style one. A test on a real Sonos speaker is not yet confirmed."
+  "summary": "No changes requested: only minor docstring style points were confirmed. The part of the backlog item this PR covers is met, and the author tested this commit on real Sonos speakers."
  },
- "request_id": "server-9283-issue-7973901893",
- "seconds": 37.98172931099998,
- "credits": 40.52062
+ "request_id": "server-9283-issue-7989548453",
+ "seconds": 39.733006790000005,
+ "credits": 41.58832
 }
