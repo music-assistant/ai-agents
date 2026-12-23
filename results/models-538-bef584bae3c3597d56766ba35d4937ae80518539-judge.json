@@ -1,0 +1,115 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bef584bae3c3597d56766ba35d4937ae80518539",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Track.work can be a full Work and Credit.artist a full Artist, but QueueItem.from_media_item (music_assistant_models/queue_item.py:99-102) only reduces artists and album. The full nested objects then go into every serialized and cached queue item.",
+    "file": "music_assistant_models/media_items/media_item.py",
+    "line": 405
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "TrackSummary overrides artists, album and work with ItemMappingSummary but inherits credits as list[Credit]. Credit.artist accepts a full Artist, and nothing in the summary model slims it.",
+    "file": "music_assistant_models/media_items/summary.py",
+    "line": 123
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The field's own comment says clients read the work's movements instead, yet it is a normal serialized metadata field. The round-trip test shows both lists in the same payload, so this stored copy becomes part of the API contract.",
+    "file": "music_assistant_models/media_items/metadata.py",
+    "line": 313
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "MediaType.ALL is an explicit list, not every member, and nothing in this repository uses it to discover works. The finding names no consumer that breaks, and adding WORK would opt existing loops into a type they may not handle before the server support lands.",
+    "file": "music_assistant_models/enums.py",
+    "line": 15
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The branch now also handles movements, but its comment still only speaks of a document and lines. The behavior is correct; only the wording is off.",
+    "file": "music_assistant_models/media_items/metadata.py",
+    "line": 336
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Period is descriptive artist information on the core Artist model, while the comparable new country field is in the metadata. This is a placement inconsistency without a functional fault.",
+    "file": "music_assistant_models/media_items/media_item.py",
+    "line": 350
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @OzGav! The models look sound overall, and the defaults keep existing data compatible. Three changes would keep queues and track lists compact and avoid exposing internal data through the API.\n\n**Requested changes**\n\n1. [PROBLEM] Each queued track can include the full details of its work and every credited artist (see the comment on `media_item.py`).\n2. [PROBLEM] Track lists can include full artist details in each row\u2019s credits (see the comment on `summary.py`).\n3. [PROBLEM] The API can send clients the same list of movements twice (see the comment on `metadata.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant_models/media_items/media_item.py",
+    "line": 405,
+    "body": "[PROBLEM] When someone queues a track, Music Assistant can save and send the full work and every credited artist with it. In `music_assistant_models/queue_item.py:100`, use compact references for the work and each credited artist, just as we do for the track\u2019s artists and album. Create new credits so the original credits stay unchanged wherever else they\u2019re used.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant_models/media_items/summary.py",
+    "line": 123,
+    "body": "[PROBLEM] When someone browses a track list, each row can still include full details for every credited artist, even though the work is reduced to a short reference. Use a summary version of each credit with an `ItemMappingSummary` for the artist, or leave credits out of track summaries.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant_models/media_items/metadata.py",
+    "line": 313,
+    "body": "[PROBLEM] When a client requests a work, it can receive both the work\u2019s own list of movements and the copy stored from MusicBrainz, even though it should only use the first. Keep the MusicBrainz copy on the server or exclude it from API responses while still allowing the server to save it.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The classical music models are broadly sound. Three problems remain: full nested objects in queue items, full artists in track summary credits, and an internal movements copy exposed in the API."
+ },
+ "request_id": "models-538-push-bef584bae3c3",
+ "seconds": 58.29748687,
+ "credits": 54.10922
+}
