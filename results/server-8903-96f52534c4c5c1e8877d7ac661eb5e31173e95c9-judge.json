@@ -8,67 +8,67 @@
     "ids": [
      "A1"
     ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this PR as the separate WebDAV request per listed track, which asked to reuse the scan's details or at least handle the errors. The code now catches the error per track, and that was accepted as fixed on this same head. The extra request happens once per changed lyrics file, for a track whose tags are then read anyway.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 2356
+   },
+   {
+    "ids": [
+     "B1"
+    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The registration is indeed deleted before the empty-scan check. Lyrics only go stale if a scan also comes back empty or without that folder and without errors, and the .lrc file is removed before the files return. If the file is still there, its track is just read once more. That combination is too unlikely in normal use to ask for a change.",
+    "reason": "The registration is indeed dropped before the unreachable-mount check. If the lyrics file is still there when the share returns, the missing registration only makes its track be read again. Stale lyrics need the .lrc file to be deleted while the share is offline to Music Assistant, with the track unchanged, which is rare.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 2368
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The direct check only tries .lrc and .LRC, so this needs a mixed-case extension such as .Lrc, a case-sensitive source and an incomplete scan, all when the file is first seen or changed. Complete scans use the path the walk found, whatever its casing.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs a mixed-case extension such as .Lrc, on case-sensitive storage, first found during a scan that also failed on another file or folder. The usual .lrc and .LRC spellings are both checked, so this isn't a realistic case in normal use.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 2378
    },
    {
     "ids": [
-     "A3"
+     "B3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Two audio files with the same stem do share one pending change. It is only lost for one of them if that file is unchanged, already in the library, and fails to resolve, parse or store in the same sync in which the other succeeds. A new or changed file is retried through its own checksum, and a failed lyrics read clears the record.",
+    "reason": "The change is recorded once per stem, so a failed sibling isn't retried for it. That needs two formats of one song with the same name in one folder, and a failure on only one of them in that sync. A new file that fails is retried anyway because it has no stored checksum.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 3104
    },
    {
     "ids": [
-     "A4"
+     "B4"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This only collects path strings already in memory, without I/O or parsing, so it should not hold the event loop for the few hundred milliseconds the standard is about. The existing metadata file check builds the same set. The per-file loops in this method yield in every round, and the event-loop point was already settled on this same commit.",
+    "reason": "The event-loop point on this function was already raised and accepted as fixed on this same head: the lyrics index is built in a thread and both loops yield on every item. What remains is a plain set built from in-memory paths, without I/O, as the metadata-file check next to it also does.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 2344
    },
    {
     "ids": [
-     "A5"
+     "B5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helpers have multi-line docstrings with parameter lists, where the review guideline prefers one line. This is optional style.",
+    "reason": "The private test helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line. This is style only.",
     "file": "tests/providers/filesystem_local/test_lyrics_files.py",
     "line": 34
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Already raised and decided on this PR. The earlier comment asked to reuse the scanned items or at least handle errors per track. The code does the latter, and the point was accepted as fixed. The extra request is only made for tracks whose lyrics file is new, changed or removed.",
-    "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 2356
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Should this go into 2.11 or 2.12?",
+    "point": "Should this go into 2.11 or 2.12? The author answered 2.12, but the maintainer who asked hasn't come back to accept that or approved a later commit.",
     "raised_by": [
      "issue-7682087950"
     ],
@@ -80,23 +80,29 @@
     "raised_by": [
      "review-4887295474"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6300794578"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Don't list the whole parent folder for every track read outside a sync.",
+    "point": "Don't list the whole folder for every track parsed outside a sync.",
     "raised_by": [
      "review-4887295484"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6300794578"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Let the loop over the library files yield to the event loop.",
+    "point": "Yield to the event loop while going through the unchanged library files.",
     "raised_by": [
      "review-4887295489"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6300794578"
+    ],
     "status": "addressed"
    },
    {
@@ -104,47 +110,59 @@
     "raised_by": [
      "review-5025175450"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6470348811"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Reuse the scanned track details, or handle errors per track so one failure doesn't stop the sync.",
+    "point": "Reuse the scanned track details, or handle a failed request so that only the affected track is skipped.",
     "raised_by": [
      "review-5025175462"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6470348811"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Retry an unchanged lyrics file that couldn't be read when its track changed, and add a test for it.",
+    "point": "Retry an unchanged lyrics file that couldn't be read when its track changed.",
     "raised_by": [
      "review-5025350977"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6470503666"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Don't use the list of lyrics files from an incomplete scan as if it were complete.",
+    "point": "Don't treat an existing lyrics file as missing after an incomplete scan.",
     "raised_by": [
      "review-5025350995"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6470503666"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Only mark lyrics files without a track as processed after a complete scan.",
+    "point": "Only mark lyrics files without a matching track as processed after a complete scan.",
     "raised_by": [
      "review-5025351003"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6470503666"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Keep the two passes over the lyrics files and the library from blocking the event loop.",
+    "point": "Keep both passes over the lyrics files and the library from blocking the event loop.",
     "raised_by": [
      "review-5025351010"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6470503666"
+    ],
     "status": "addressed"
    }
   ],
@@ -154,7 +172,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The code looks good and is well tested. All earlier requested changes are fixed.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and is well tested. All the changes requested in earlier reviews are now fixed.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -168,9 +186,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed in the code, and all earlier requested changes are fixed. The one open point is @OzGav's question about 2.11 or 2.12: @marcelveldt answered 2.12, but @OzGav hasn't come back to accept that yet."
+  "summary": "No code changes are needed, and all earlier requested changes are fixed. One point is still open: the maintainer who asked whether this is for 2.11 or 2.12 hasn't confirmed the author's answer of 2.12."
  },
- "request_id": "server-8903-refresh-96f52534c4c5-2612231142",
- "seconds": 72.61961686600011,
- "credits": 57.35114
+ "request_id": "server-8903-issue-7991277298",
+ "seconds": 61.46793755399999,
+ "credits": 60.23892
 }
