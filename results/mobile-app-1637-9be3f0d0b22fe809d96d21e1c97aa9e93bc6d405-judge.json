@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9be3f0d0b22fe809d96d21e1c97aa9e93bc6d405",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "closeSetup does not reset keepRecordings, so the path exists. It needs the user to opt in, leave the setup, reopen it, hit a failed calibration request and then start successfully. The user did choose this for the next measurement, the recordings stay on their own server, and every session that begins resets the choice. This is an unlikely edge case, not a critical one.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 531
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The PR changes the policy text but not the date, which the policy promises to update with each change. The date reads 22 December 2026, so it is at most slightly behind.",
+    "file": "docs/PRIVACY-POLICY.md",
+    "line": 3
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "openSetup infers support for keep_recordings from the success of the separate calibration list command. commandError also returns an error for a missing answer, so a connection failure hides the switch on a supported server until the setup is reopened. The app gates other new arguments on schema_version, such as SEARCH_PROVIDERS_MIN_SCHEMA and SLEEP_TIMER_MODES_MIN_SCHEMA, and the project's standard asks for that. A further server bump is only needed if the server's current number does not already cover this change since its last release.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 205
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good overall, with one change needed to how the app checks for server support.\n\n**Requested changes**\n\n1. [PROBLEM] A temporary connection failure can hide the \u201cKeep the recordings\u201d switch even when the server supports it (see the comment on `RoomCorrectionViewModel.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 205,
+    "body": "[PROBLEM] Using the calibration file list to decide whether to show the switch assumes both features ship together, and a failed request hides the switch until the user reopens setup. Follow the [project standard](https://github.com/music-assistant/server/pull/4487#discussion_r3634100959) and check the server's `schema_version` against a `*_MIN_SCHEMA` constant, as the app does with `SEARCH_PROVIDERS_MIN_SCHEMA`. The companion server PR only needs to raise the schema version if the current number doesn't already cover this change since the last release.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Adds the app's switch to keep the recordings of a room correction measurement on the server (#1618), and a warning when deleting a correction also deletes its recordings.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the switch's server support is inferred from another command instead of the schema version. Two minor points are left out of the review."
+ },
+ "request_id": "mobile-app-1637-push-9be3f0d0b22f",
+ "seconds": 69.15028662099999,
+ "credits": 54.47434
+}
