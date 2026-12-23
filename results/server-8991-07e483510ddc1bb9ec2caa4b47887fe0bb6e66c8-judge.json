@@ -9,9 +9,9 @@
      "B2",
      "C3"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "problem",
-    "reason": "Real but narrow. Album links are only cleaned up when every remaining mapping is an own file, so with a streaming match the original track stays on the detached file's album. That needs files on different albums plus a streaming match, and no data is lost, so it is not critical. The album test only covers tracks without a streaming match.",
+    "reason": "Album links are only rebuilt when every remaining mapping is an own file. With a streaming match left, two mappings remain, so the item is not refreshed either, and the original track keeps its link to the detached file's album. This was already raised as a problem on this same head and is still open. It leaves a wrong album listing but loses no files, so it is not critical.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 1074
    },
@@ -21,7 +21,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The path exists: a lone file returns early, so its track keeps the old recording id. It needs two copies of one recording to be retagged to the same new id with a sync in between, and the result is a duplicate track. The shared sync already left a lone file's recording id stale before this PR.",
+    "reason": "The sequence is possible: after the first split the other file is alone, so its later retag is not stored on its track. It needs two copies of one recording retagged to the same new id with a sync in between. A lone file's changed recording id not being picked up by the shared sync is existing behaviour, and the result is a duplicate track, not a lost file.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 1029
    },
@@ -31,9 +31,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Grouping by provider domain and item id was requested in the previous review and matches how the library already works: the sync lookup falls back to domain plus item id for mappings not marked unique, which includes Plex. Colliding ids on two servers therefore already resolve to one track without this PR, and a removed mapping is added again when the other instance syncs.",
-    "file": "music_assistant/controllers/music/media/base.py",
-    "line": 1134
+    "reason": "It needs two independent servers to give the same item id to two copies of the same recording that already share one library track, which is not plausible in normal use. A mapping wrongly removed this way is added again when the other server syncs. Grouping by domain and item id was requested in an earlier review so that two accounts on one server split together, and a test covers that.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1022
    },
    {
     "ids": [
@@ -41,7 +41,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The example does not occur in normal use: OpenSubsonic and Jellyfin fall back to an unknown artist, Plex skips a track without an artist before the sync sees it, and the Emby track parser sets no recording id, so its files are never detached. The likely failure, reading the other files, happens before anything is removed. If the add still failed, the next sync would add the file again.",
+    "reason": "The likely failure, reading the other files, happens before anything is removed. The file was already stored with artists, and the Plex, Jellyfin and OpenSubsonic parsers fall back to an unknown artist, so a retag that leaves none is unlikely. After any other failed add, the next sync finds no mapping and adds the file again. The commit scope is documented as non-atomic by design.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 1069
    }
@@ -49,10 +49,10 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Do not count streaming matches as other files when deciding whether to detach a file.",
+    "point": "Count only other mappings that serve the user's own files, not streaming matches.",
     "raised_by": [
-     "review-4907295004",
-     "pullreview-6323461332"
+     "pullreview-6323461332",
+     "review-4907295004"
     ],
     "settled_by": [
      "review-4992373640",
@@ -61,10 +61,10 @@
     "status": "addressed"
    },
    {
-    "point": "Restore the kept file's album position after the split and check both track numbers in the test.",
+    "point": "Restore the kept file's album position after the split.",
     "raised_by": [
-     "review-4907295008",
-     "pullreview-6323461332"
+     "pullreview-6323461332",
+     "review-4907295008"
     ],
     "settled_by": [
      "review-4992373731",
@@ -73,10 +73,10 @@
     "status": "addressed"
    },
    {
-    "point": "Force the item index in the recording_ids subquery.",
+    "point": "Force the item index in the recording id lookup.",
     "raised_by": [
-     "review-4907295011",
-     "pullreview-6323461332"
+     "pullreview-6323461332",
+     "review-4907295011"
     ],
     "settled_by": [
      "review-4992373805",
@@ -85,66 +85,96 @@
     "status": "addressed"
    },
    {
-    "point": "Keep copies on one track when they all get the same new recording ID.",
+    "point": "Keep copies together when they all get the same new recording id.",
     "raised_by": [
-     "review-4992420801",
+     "pullreview-6429562084",
+     "review-4992420801"
+    ],
+    "settled_by": [
+     "review-5039306484",
+     "review-5039333716"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Read the remaining files before removing the retagged file's mapping.",
+    "raised_by": [
+     "pullreview-6429562084",
+     "review-4992420802"
+    ],
+    "settled_by": [
+     "review-5039306686",
+     "review-5039333991"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Remove the outdated album link when only the user's own files remain on the track.",
+    "raised_by": [
+     "pullreview-6429562084",
+     "review-4992420805"
+    ],
+    "settled_by": [
+     "review-5039306958",
+     "review-5039334272"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Normalize stored recording ids before comparing them.",
+    "raised_by": [
      "pullreview-6429562084"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "issue-8011074262",
+     "issue-8011158154"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Fetch the remaining file before removing the retagged one, so a provider failure does not drop it from the library.",
+    "point": "Split files that were retagged to different new recording ids before the next sync.",
     "raised_by": [
-     "review-4992420802",
-     "pullreview-6429562084"
+     "pullreview-6486747998",
+     "review-5038430064"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-5039307188",
+     "review-5039334522"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Remove the outdated album link when the two files are on different albums, and add a test.",
+    "point": "Detach a file for every account on the same server together.",
     "raised_by": [
-     "review-4992420805",
-     "pullreview-6429562084"
+     "pullreview-6486747998",
+     "review-5038430072"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-5039307405",
+     "review-5039334740"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Normalize stored recording IDs before comparing them.",
+    "point": "Save the new recording id once all copies agree, so later syncs do not repeat requests.",
     "raised_by": [
-     "pullreview-6429562084"
+     "pullreview-6486747998",
+     "review-5038430084"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-5039307644",
+     "review-5039334975"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Split files that share a recording ID and then get different new ones before the next sync.",
+    "point": "Clean up the detached file's album link when a streaming match remains on the original track, and add a test for it.",
     "raised_by": [
-     "review-5038430064",
-     "pullreview-6486747998"
+     "pullreview-6487479941",
+     "review-5039042919"
     ],
     "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Detach a retagged file for every account on the same server, and add a test with two accounts.",
-    "raised_by": [
-     "review-5038430072",
-     "pullreview-6486747998"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Save the new recording ID once all copies agree, so later syncs do not fetch the copies again.",
-    "raised_by": [
-     "review-5038430084",
-     "pullreview-6486747998"
-    ],
-    "settled_by": [],
-    "status": "addressed"
+    "status": "open"
    }
   ],
   "hardware": {
@@ -153,15 +183,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @pcc0x! The split works well and has good test coverage, with one album issue left to fix. All three requests from the last review are addressed: files with different new recording IDs now split, the split applies to every account on the same server, and copies with the same new ID no longer trigger repeated requests on later syncs.\n\n**Requested changes**\n\n1. [PROBLEM] When the original track also has a streaming match, the retagged file's album can still list both songs after the split (see the comment on `tracks.py:1074`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 1074,
-    "body": "[PROBLEM] A streaming match causes sync to skip the album cleanup. If the files are on different albums, the original track then stays on the retagged file's album, so that album lists both songs. Remove the original track from that album unless a remaining file or the streaming match belongs there, and add a test with a streaming match.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @pcc0x! The split works well and has good test coverage. All but one of the earlier requests are fixed: copies with the same new recording ID stay together, files with different new IDs split correctly, both accounts on the same server get the split, and sync reads the remaining files before removing anything and stores recording IDs consistently.\n\n**Requested changes**\n\n1. [PROBLEM] When the original track has a streaming match, sync skips the album cleanup, so the retagged file's album can still list both songs. As noted in the open comment on `music_assistant/controllers/music/media/tracks.py:1074`, remove the original track from that album unless a remaining file or the streaming match belongs there, and add a test with a streaming match.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -174,9 +197,9 @@
     "draft": null
    }
   },
-  "summary": "One problem remains: a stale album link after a split when the track also has a streaming match. All earlier requested changes are fixed."
+  "summary": "One earlier problem is still open: the album cleanup is skipped when a streaming match remains on the original track. All other earlier requests are fixed, and no new blocking issues were found."
  },
- "request_id": "server-8991-push-07e483510ddc",
- "seconds": 152.66377319100002,
- "credits": 102.2379
+ "request_id": "server-8991-refresh-07e483510ddc-2612232222",
+ "seconds": 91.15784087499992,
+ "credits": 67.20324
 }
