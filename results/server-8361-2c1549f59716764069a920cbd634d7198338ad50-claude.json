@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2c1549f59716764069a920cbd634d7198338ad50",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 574,
+   "explanation": "Grouping the player calls `end_preview`, which also turns `_auto_preview` off. After ungrouping, music the user starts plays without the selected version until they send a preview command, although the README says only `session/preview` with no version ends the automatic preview.",
+   "fix": "Keep `_auto_preview` as it was when grouping ends the preview, or say in the README that grouping ends the automatic preview too."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 388,
+   "explanation": "This says a profile keeps its loudness reference \"so an edit plays at the same level\", but saved profiles can't be edited yet. That is planned for a later PR.",
+   "fix": "Leave the part about editing for the PR that adds it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A preview only counts as a playing room correction while one is set for that player. Without one, `_room_correction_plays` still depends on the stored profile, so its callers for the output plan, the PCM format and `player_dsp_active` behave as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5975
+  },
+  {
+   "fact": "`is_dsp_live` only gains an early True while a session holds the player's DSP live. Without a hold, the five minutes after a save decide as before, so its stream and Sendspin callers are unaffected outside a session.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1187
+  },
+  {
+   "fact": "Peak, shelf and notch bands use the same formulas through `biquad_coefficients`, and high-pass and low-pass bands still go through `_pass_biquad_params` with the same inputs, so existing Parametric EQ filters don't change.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 271
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: grouping the player also turns off the automatic preview, and the README mentions editing profiles before that is possible. No critical issues or problems found.",
+ "request_id": "server-8361-issue-7995515268",
+ "seconds": 199.158249993,
+ "credits": 195.61038
+}
