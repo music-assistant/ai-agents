@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3d41ca5716c1ccb68f6b0857960ebc36b6c8a965",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant_models/media_items/summary.py",
+   "line": 123,
+   "explanation": "`TrackSummary` slims down `work` but still inherits `credits: list[Credit]`, so each credit in a track listing can hold a full `Artist` and sends its empty fields as null. An orchestral track with many credits makes every listing row much larger than the compact format intends.",
+   "fix": "Add a summary credit that uses `ItemMappingSummary` for the artist and omits None fields, and use it in `TrackSummary`, or leave credits out of track summaries."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new Track fields (credits, work, movement details and is_classical) all have defaults, so stored tracks and existing constructor calls without them still load.",
+   "file": "music_assistant_models/media_items/media_item.py",
+   "line": 401
+  },
+  {
+   "fact": "`MediaType.ALL` is an explicit list and does not include WORK, so code that loops over it keeps handling the same media types.",
+   "file": "music_assistant_models/enums.py",
+   "line": 15
+  },
+  {
+   "fact": "`PlayableMediaItemType` does not include Work, so the declared type of a queue item's media item is unchanged.",
+   "file": "music_assistant_models/media_items/media_item.py",
+   "line": 863
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: credits in track summaries are not slimmed down, so track listings can grow much larger than intended. The other additions have defaults and keep existing data loading.",
+ "request_id": "models-538-push-3d41ca5716c1",
+ "seconds": 50.328571522000004,
+ "credits": 62.33764
+}
