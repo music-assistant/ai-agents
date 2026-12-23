@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3cbde2ad8a2d658edbfe5e798cc554c84f17f9bd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 373,
+   "explanation": "`profile()` reads the version's level only after it has awaited the taps and the WAV encoding. If a design change sent just before the save finishes in that time, `_forget_stale` deletes that level and the save fails with a bare `KeyError`.",
+   "fix": "Read `self.level_match_gain(key)` right after `await self._design(key)`, before the next await, as `_play_key` already does for the preview gain."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 373,
+   "explanation": "Only resumed queue music sets `_resumed`. If a source that is no queue already plays again when the result shows, no preview starts on it, although the README says the selected version plays on the music that resumes after measuring.",
+   "fix": "Also set `_resumed` after `cmd_resume` and let `_preview_resumed_music` check the player's playback state when no queue is active, or limit the README text to queue music."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 15,
+   "explanation": "The profile table lists every version except `off`, but `profiles/save` now accepts `off` and stores it as a profile.",
+   "fix": "Add `off` to the values of `variant`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Peak, shelf and notch bands still go through the same formulas and the same FFmpeg string, and high-pass and low-pass bands keep their own branch, so existing DSP filters play as before.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 271
+  },
+  {
+   "fact": "Without a preview, the output plan still uses the stored profile and its correction stage, so players without a session keep their behavior.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6003
+  },
+  {
+   "fact": "Only a player with an active hold is live beyond the usual time after a save. The save time check is unchanged for every other caller, Sendspin included.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1187
+  },
+  {
+   "fact": "A step's old error is now cleared before the step starts, so an error the step sets itself stays visible when it ends normally.",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 348
+  }
+ ],
+ "unread": [],
+ "summary": "Three minor points: a narrow race that can make a save fail, no automatic preview on resumed music that is no queue, and a missing value in the README. The error of a failed or grouped result now stays visible.",
+ "request_id": "server-8361-issue-7987598360",
+ "seconds": 368.92143817199997,
+ "credits": 282.44122
+}
