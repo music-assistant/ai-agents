@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ae70fff6cd9c00342eceb1608f29ecf45890a623",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 522,
+   "explanation": "The suggestion is always the first available protocol that isn't in use, so with three or more it alternates between the first two. A user who moved from the first protocol to the second and still has trouble is sent back to the first, and the third is never suggested, though it can be picked by hand.",
+   "fix": "Start the search after the protocol in use and wrap around to the start of the list."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The group leader's values are looked up only in the `entries` of its playback settings. The preferred output protocol is kept in a separate field, so it is never copied to the leader.",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 281
+  },
+  {
+   "fact": "The new `output_protocol` field defaults to None, so the settings built for a player without a protocol still work and offer no card.",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 119
+  },
+  {
+   "fact": "Options for outputs that can't be used right now are marked disabled, and the new card skips disabled options, so it never suggests an unavailable protocol.",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 1630
+  },
+  {
+   "fact": "A fresh start of playback selects the output again and honors the saved preference, unless a protocol of the player is grouped.",
+   "file": "music_assistant/controllers/players/outputs.py",
+   "line": 243
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: the new card only offers protocols that are available and leaves the group leader's setting alone. One minor point about which protocol it suggests when a player has three or more.",
+ "request_id": "server-9267-push-ae70fff6cd9c",
+ "seconds": 67.81128661499999,
+ "credits": 70.43962
+}
