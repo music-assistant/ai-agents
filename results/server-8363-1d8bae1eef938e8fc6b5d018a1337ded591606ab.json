@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1d8bae1eef938e8fc6b5d018a1337ded591606ab",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 420,
+   "explanation": "An empty calibration ID silently clears the selected calibration instead of returning `invalid_calibration` for an unknown ID. Check `calibration_id is not None` so only an explicit null disables calibration."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 448,
+   "explanation": "`calibration.to_dict()` runs on the event loop before `asyncio.to_thread` starts, converting every point in a potentially million-character file. Move the conversion into the worker alongside the JSON write."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 457,
+   "explanation": "The unbounded calibration listing is converted to API models without yielding on the event loop, and all the loaded curves are retained until conversion finishes. Convert each calibration to its lightweight model in `_read_calibrations` instead."
+  }
+ ],
+ "request_id": "server-8363-push-1d8bae1eef93",
+ "seconds": 27.4527578,
+ "credits": 134.28484
+}
