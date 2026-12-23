@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b2ffaa49b59834408e5a3443045968e4e9459ce2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 672,
+   "explanation": "The leader is elected again here, after the controller's `select_source` has already powered on switched-off members, so it can differ from the member whose inputs were listed. If the first member (Kitchen) is off at its power control, the group lists Office's inputs, but selecting one powers on Kitchen, makes it leader and switches Kitchen's input instead (or fails with an invalid source); keep the listed owner as leader, or elect the same member in both places.",
+   "principle": "Review for correctness and bugs: a selected input must play on the player it was listed for.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 310,
+   "explanation": "The would-be leader of a dormant group can now change without any other group state changing, for example when Kitchen starts playing its own TV and Office offers the same inputs. `state_fingerprint` and `protocol_inputs` in `models/player_inputs.py` leave out `owner_player_id`, so no update event fires and clients keep showing the inputs as Kitchen's while selecting one plays Office's; add the owner to both source tuples.",
+   "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  }
+ ],
+ "request_id": "server-9294-issue-8000098177",
+ "seconds": 119.09230430200002,
+ "credits": 100.2955
+}
