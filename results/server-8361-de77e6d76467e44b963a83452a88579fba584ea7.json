@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "de77e6d76467e44b963a83452a88579fba584ea7",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 363,
+   "explanation": "Saving `off` uses the fixed loudness reference, whereas `_preview_gain` matches it to the selected version when that version is quieter than the reference. Saving `off` after such a design raises playback volume; use the same gain calculation for both paths."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 522,
+   "explanation": "Music started by the user during combination or design gets no preview when the result appears because `resumed` is false. `_show_result` also records the player as already playing, so subsequent player updates cannot start the preview until playback stops and starts again."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 315,
+   "explanation": "Checking only the variant does not distinguish an overtaken preview from a newer preview of the same variant with option overrides. If the original request finishes late, it changes `selected` even though the newer override request must leave the selection alone; check the preview sequence before committing the selection."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 401,
+   "explanation": "Every result snapshot recalculates the unchanged uncorrected loudness for every designed variant, including multiple SciPy frequency-response evaluations on the event loop. Cache the uncorrected level once when opening the result and reuse it in `quieter_db`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 382,
+   "explanation": "The new private `_stop` method has a multiline docstring with a parameter list. Keep private-method docstrings to one line, including the override in `result.py`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 619,
+   "explanation": "Several new private methods, including `_design`, `_run_design`, `_wanted`, `_play` and `_redesign`, have multiline docstrings describing implementation details or listing parameters. Reduce these to one-line descriptions and put necessary implementation rationale beside the relevant code."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5980,
+   "explanation": "The new private `_room_correction_filters` helper has a multiline parameter and return-value docstring; a one-line description is sufficient under the repository's review conventions."
+  }
+ ],
+ "request_id": "server-8361-push-de77e6d76467",
+ "seconds": 32.14348803799999,
+ "credits": 107.8816
+}
