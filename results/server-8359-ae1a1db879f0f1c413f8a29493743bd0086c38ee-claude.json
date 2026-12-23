@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ae1a1db879f0f1c413f8a29493743bd0086c38ee",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 17,
+   "explanation": "The wire format description says the server cuts an overlap between timestamped frames, but `_fill_gap` only adds silence for late frames and never removes samples. Someone writing a capture client from this text would expect overlapping audio to be handled.",
+   "fix": "Remove \"and cuts an overlap\" from the description."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 107,
+   "explanation": "The new code map leaves out `models.py`, which defines what room correction stores on disk, so the overview of the folder is incomplete.",
+   "fix": "Add a line for `models.py`, for example: the stored profile data that no client sees."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Live announcements still set the authenticated user in the context right after the shared handshake, so the announcement task keeps applying that user's player restrictions.",
+   "file": "music_assistant/controllers/streams/live_announcements.py",
+   "line": 235
+  },
+  {
+   "fact": "The shared handshake logs rejections at warning level by default, and live announcements use that default, so their logging is unchanged.",
+   "file": "music_assistant/controllers/webserver/helpers/ws_handshake.py",
+   "line": 42
+  },
+  {
+   "fact": "Only session events are filtered by the player in their data. Every other event keeps using its object id, so existing event filtering is unchanged.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 620
+  },
+  {
+   "fact": "The permanent removal of a player's config calls the removal hook synchronously. Ending sessions runs as a background task, so the caller doesn't wait for a microphone to close.",
+   "file": "music_assistant/controllers/players/lifecycle.py",
+   "line": 986
+  },
+  {
+   "fact": "A player merge calls the move hook synchronously, and the absorbed player's sessions end in a background task, so the config merge is not delayed.",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 278
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor documentation points: the capture description promises overlap handling that doesn't exist, and the README's code map leaves out one file. No functional problems found in the sessions, microphone capture or shared login.",
+ "request_id": "server-8359-push-ae1a1db879f0",
+ "seconds": 94.765598217,
+ "credits": 94.12194
+}
