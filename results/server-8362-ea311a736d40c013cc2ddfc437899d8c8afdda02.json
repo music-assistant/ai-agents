@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ea311a736d40c013cc2ddfc437899d8c8afdda02",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 346,
+   "explanation": "If another client is saving this profile, `_replace_results` waits for that save to finish, but the new edit still opens the profile and room read before the wait. Reload them after the previous session closes so the new edit cannot silently undo the completed save."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 370,
+   "explanation": "An error deleting obsolete taps propagates after `profile.json` has already been committed, so `update` leaves the in-memory index on the old revision and reports a failed save that takes effect after restart. Treat obsolete-file cleanup as best effort and log failures separately."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1245,
+   "explanation": "The channel check accepts combinations a measurement never produces, including duplicate speakers and three-channel lists. Restrict it to `[\"ALL\"]` or `[\"FL\", \"FR\"]` and check consistency with the stored result so a malformed room cannot produce an invalid correction that is rejected on restart."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 328,
+   "explanation": "The validation errors still name `correction.wav` even when the failing file is a revision such as `correction_2.wav`. Use `taps_path.name` throughout to identify the actual file in startup warnings."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 898,
+   "explanation": "Keep the new private helper's docstring to one line, as required by the review guidelines; the same applies to `_replace_results`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 553,
+   "explanation": "The private `_open_room` docstring includes a parameter list and exception documentation; reduce it to a single-line description."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 374,
+   "explanation": "The private `_correction_filename` helper should have a one-line docstring without a parameter list."
+  }
+ ],
+ "request_id": "server-8362-push-ea311a736d40",
+ "seconds": 44.391381898000006,
+ "credits": 261.0772
+}
