@@ -1,0 +1,240 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "21bf46bce78f3cea4884c13fa0d42a6a6957648e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The phone check stops the player, records 3 seconds of silence, then calls _stop_player again through _playing. If a takeover was seen in between, that call forgets it and stops the new music instead of ending the step. The window is short and the music is resumed when measuring ends, so this is not critical.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 262
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "_signal_ended is only set in _while_signal_plays, after play_media and the wait of up to 5 seconds for the fetch. A grouping, loss or takeover reported before that finds no timeout to end, and nothing checks for it on entry. Any later player update still ends the step, so this is not critical.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 176
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "_run_live_level sets the LEVEL state before it renders the noise and stops the player, and set_volume writes to the player in that state. The user's music can therefore change volume, and a cancel before the takeover does not restore it because _end_measuring returns when _taken is False. The window is short and the volume is restored once the takeover happened.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 214
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The session is removed before its player is restored, and a cancel does not take the sessions lock. To collide, a new session has to start, connect a microphone and begin a step within the short restore, which is unlikely in normal use. A start with replace already waits under the lock.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 662
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "measure_again is allowed while another spot is still analyzed, and a refusal of that spot then comes first. Skipping the refused spot clears _again unconditionally, so the kept spot the user chose is no longer measured next. The existing test only covers measuring the refused spot, not skipping it.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 259
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 638
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "cmd_power calls _handle_cmd_power without skip_auto_play, so a player with auto play on power on resumes its queue before the test volume is set. Other playback starts power on with skip_auto_play=True.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 316
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "follow_dsp_change defaults to plays_changed=True, and without a live DSP stage on_player_dsp_change restarts the playing queue. That also happens on a player with no DSP and no room correction, where the bypass changed nothing.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 299
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Squeezelite players set reads_wav_header to False and offer WAV, so the uncompressed quality setting selects it. Queue streams then send raw PCM with its format in the Content-Type, but the signal route sends the WAV file with its header and a plain audio/wav type.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 611
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A player that shows its queue item keeps the same URI when the same track is resumed between spots, so _plays_other returns False. The next step then stops that music, and a cancel jumps it back to the old position. The README says anything that plays between two steps is someone else's.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 231
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Playback that someone starts between spots, or an announcement during a step, isn't noticed on players whose current media is the queue item, so the session restores over it.",
+    "raised_by": [
+     "issue-7801571043"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Playback that someone starts during a test signal keeps the DSP bypass until it restarts.",
+    "raised_by": [
+     "issue-7801571568"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "AirPlay players get no test signal because the server can't produce it in ALAC.",
+    "raised_by": [
+     "review-5003044494"
+    ],
+    "settled_by": [
+     "review-5008760349",
+     "issue-7958287790"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A preliminary download can withdraw the test signal URL before the player asks for it to play.",
+    "raised_by": [
+     "review-5003044500"
+    ],
+    "settled_by": [
+     "review-5008760889",
+     "issue-7958287790"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The sample rate and bit depth of the test signal are chosen without looking at the codec it is sent in.",
+    "raised_by": [
+     "review-5022721211"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The time estimate still counts the finished spot after the last analysis.",
+    "raised_by": [
+     "review-5022721221"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! The measuring steps are well structured and tested. Most of the remaining issues are about how the session handles the player when someone else starts listening.\n\n**Requested changes**\n\n1. [PROBLEM] The phone check stops music someone starts during the three seconds of silence (see the comment on `player_control.py`).\n2. [PROBLEM] A measurement can continue even if the player joins a group, disconnects or starts playing something else while the test signal is starting (see the comment on `player_control.py`).\n3. [PROBLEM] Adjusting the test volume too soon can change the volume of music that's still playing, even after cancellation (see the comment on `measuring.py`).\n4. [PROBLEM] Skipping a rejected spot can make the session forget which other spot the user chose to measure again (see the comment on `measuring.py`).\n5. [PROBLEM] Switching on a player with auto play enabled starts its queue before the session sets the test volume (see the comment on `player_control.py`).\n6. [PROBLEM] The session can restart someone else's music even when the player has no active DSP or room correction (see the comment on `player_control.py`).\n7. [PROBLEM] Squeezelite players set to uncompressed playback can play the test signal as noise, causing the measurement to fail (see the comment on `controller.py`).\n8. [PROBLEM] The session can interrupt music someone resumes between spots if it's the same track that was playing before (see the comment on `player_control.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 262,
+    "body": "[PROBLEM] The phone check stops the player twice, with three seconds of silence in between. If someone starts music during that silence, the second stop forgets that someone else took over and stops their music. End the step with `playback_failed` instead, and only take control of the player again at the start of a new step.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 176,
+    "body": "[PROBLEM] The session only starts watching for events that end the step here, after the play command and a wait of up to five seconds for the player to fetch the signal. If the player joined a group, disconnected or started other playback during that time, the step continues unless another player update arrives. Check for all three before starting the recording.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 214,
+    "body": "[PROBLEM] While the session prepares the test noise, the user can already adjust the test volume even though their music is still playing. Cancelling at that point leaves the music at the new volume. Wait until the session has stopped the player before applying volume changes to it.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 259,
+    "body": "[PROBLEM] If the user chooses to measure a kept spot again while another spot is still being analyzed, that other spot may come back as rejected. Skipping the rejected spot then cancels the user's earlier choice too. Clear that choice only when it's the spot being skipped.",
+    "suggestion": "        if self.next_spot == self._again:\n            self._again = None"
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 316,
+    "body": "[PROBLEM] On a player with auto play on power on enabled, switching it on here resumes the queue at the user's usual volume before the session sets the test volume. Use `skip_auto_play=True` when powering on, as Music Assistant does when starting other playback.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 299,
+    "body": "[PROBLEM] When someone starts music during a test signal, clearing the bypass can restart their music even if the player has no active DSP or room correction. After clearing the bypass, use `streams.audio.player_dsp_active(...)` to set `plays_changed` so playback isn't interrupted when nothing changed.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 611,
+    "body": "[PROBLEM] Squeezelite players set to uncompressed playback treat the WAV header as audio, which can turn the signal into noise and spoil the measurement. For players that don't read WAV headers, send raw PCM with its format in the `Content-Type` header, as queue playback does, or choose FLAC or MP3 instead.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 231,
+    "body": "[PROBLEM] If someone resumes the same track between spots, a player that reports its queue item still shows the same track address, so the session misses that playback has resumed. The next step stops the music, and cancelling jumps back to the old position. Compare against `uri_before` only while a test signal is playing, and add a test for resuming the same track between spots.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "Sonos, DLNA or AirPlay speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Eight problems remain, mostly in how a session handles the player and other people's playback; none is critical. The four earlier requested changes are fixed, and a test on real hardware is still missing."
+ },
+ "request_id": "server-8360-issue-7987597459",
+ "seconds": 259.1277719100001,
+ "credits": 163.92032
+}
