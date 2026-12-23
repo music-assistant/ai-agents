@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "89cc28a3e0870a026d692b3d719de9d1f61d2177",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 990,
+   "explanation": "A missing `surround_output` key is expected for stereo-only players and combined sets, but `getPlayerConfigValue` does not pass `suppressGlobalError`, so `handleResultMessage` shows an error toast before this `catch` runs. Those players get an error toast when the DSP page opens and again on every layout refresh; make the lookup quiet for the expected missing key, without hiding other failures.",
+   "principle": "Handle an expected invalid or missing response quietly instead of with an error toast.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2078#discussion_r3564947194"
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 937,
+   "explanation": "`PLAYER_UPDATED` fires for any player state change, such as volume or playback, and each event sends another `config/players/get_value` request (plus another error toast when the key is missing). `PLAYER_CONFIG_UPDATED` already covers `surround_output`, and `channel_layout` can be read reactively from `api.players` without a request.",
+   "principle": "Avoid needless background work.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2141#discussion_r3634158277"
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 475,
+   "explanation": "`storedChannels` has one entry per band plus the edited channel and preamp keys, and this filter does not deduplicate them. With two centre bands stored on a stereo layout, the export writes the whole centre section at least twice, and re-importing that file duplicates the bands and doubles their effect; deduplicate the channels and add a regression test for the export.",
+   "principle": "Ship Vitest unit tests covering edge cases with new logic, and add regression coverage for bugs.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/dspChannels.ts",
+   "line": 60,
+   "explanation": "`1 2` and `L R` still map to `ALL`, which was equivalent on stereo but on a 5.1 or 7.1 layout applies a front-pair EQ to the centre, LFE and rear speakers too. Other multi-speaker lines such as `RL RR` return `undefined`, so the importer silently assigns their bands to the previously selected channel.",
+   "principle": "Never silently swallow errors or anomalous data; don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/dsp/DSPConvolution.vue",
+   "line": 62,
+   "explanation": "The per-speaker select triggers have no `aria-label`, and their `Label` elements are not linked with `for`/`id`, so a screen reader cannot tell which speaker each select controls. The new channel select in `DSPHighLowPass.vue` has the same gap, while `DSPParametricEQ.vue` already labels its triggers.",
+   "principle": "Make custom interactive elements accessible.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350635"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/dspChannels.ts",
+   "line": 95,
+   "explanation": "`speakersForLayout` is only called from its own test, while `DSPConvolution`, `DSPDelay` and `DSPParametricEQ` each repeat the same filter that removes `ALL` and `UNKNOWN`. Replace it with one helper that takes a channel list and use that in the components, or remove it.",
+   "principle": "Prefer reusing shared helpers and extracting duplicated logic over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": null,
+   "explanation": "The PR adds two filter editors, per-speaker convolution pickers and a new channel select, but the description has no screenshots or video. Add before and after images, including phone width for the longer 7.1 lists.",
+   "principle": "Include screenshots or a short video of the visual end result in any PR that changes UI.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+  }
+ ],
+ "request_id": "frontend-3744-push-89cc28a3e087",
+ "seconds": 97.11878942099999,
+ "credits": 93.92214
+}
