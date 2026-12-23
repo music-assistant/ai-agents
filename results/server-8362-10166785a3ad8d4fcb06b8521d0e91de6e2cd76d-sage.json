@@ -1,0 +1,74 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "10166785a3ad8d4fcb06b8521d0e91de6e2cd76d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 950,
+   "explanation": "Two new branches of `_replace_results` have no test: refusing an edit with `invalid_state` while the player measures, and ending an already open edit session with `replaced`. `test_edit.py` only covers the `unsaved_result` refusal, so a regression that interrupts a running measurement or leaves two edit sessions on one player would go unnoticed.",
+   "principle": "Add or update tests under `tests/` for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 397,
+   "explanation": "The section lists when an edit is refused, but not that `profiles/edit` ends an edit session already open on the same player with `replaced` and drops its unsaved changes. A client can lose another client's edit this way, so document it next to the `unsaved_result` and `invalid_state` cases.",
+   "principle": "A controller's README describes its lifecycle as it is now; a change that makes it wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 564,
+   "explanation": "`suppress(InvalidDataError)` around the stored sound, and again around the stored options, silently falls back to the defaults when a stored value is not accepted. The edit then opens with a different design than the profile plays, and saving overwrites the profile with it; at least log a warning that names the rejected value.",
+   "principle": "Never silently swallow errors or anomalous data, and don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 931,
+   "explanation": "The `profile_id` branch in `_end_session` repeats what `session.delete_folder()` already does: it removes `session.session_dir` with `ignore_errors=True`. Drop the branch, and call `delete_folder()` in `_save_edit` too instead of repeating the `rmtree`.",
+   "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 129,
+   "explanation": "`_edited` and `profile_id` hold the same fact under the same comment (\"the profile an edit session changes\") and must be set together. Keep only the stored profile and derive `profile_id` from it with a property.",
+   "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 860,
+   "explanation": "The new private methods `_open_in_session` and `_replace_results` have multi-line docstrings with `:raises:` lists. Shorten each to one line and move anything worth keeping into an inline comment.",
+   "principle": "Private methods keep short, single-line docstrings (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/6232#discussion_r3965642186"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 545,
+   "explanation": "The new private method `_open_room` has a multi-line docstring with a full `:param:` and `:raises:` block. Shorten it to one line.",
+   "principle": "Private methods keep short, single-line docstrings (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/6232#discussion_r3965642186"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 373,
+   "explanation": "The new private helper `_correction_filename` has a multi-line docstring with a `:param:` block for a two-line function. Shorten it to one line.",
+   "principle": "Private functions keep short, single-line docstrings (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/6364#discussion_r4023220247"
+  }
+ ],
+ "request_id": "server-8362-push-10166785a3ad",
+ "seconds": 186.61144522700002,
+ "credits": 144.05644
+}
