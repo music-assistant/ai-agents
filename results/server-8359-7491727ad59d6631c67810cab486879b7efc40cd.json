@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7491727ad59d6631c67810cab486879b7efc40cd",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 331,
+   "explanation": "All negative timestamp offsets are treated as jitter, so a substantially overlapping frame is appended in full instead of having its overlap trimmed as the wire protocol specifies. This duplicates audio and shifts subsequent samples; trim significant overlaps and add a regression test."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 259,
+   "explanation": "The level calculation emits at most one message per frame and resets the entire accumulated count, discarding any excess over the reporting interval. For example, 1024-sample frames at 48 kHz produce 9.375 updates per second rather than 10; preserve the remainder and process complete reporting blocks."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 290,
+   "explanation": "Cutting a long recording runs on the event loop and constructs a per-sample integer index array, applies modulo, gathers the samples and copies them again. For an 80-second measurement this processes nearly four million indices on the playback loop; use contiguous ring slices and avoid the redundant copy."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 321,
+   "explanation": "The private `_fill_gap` method has a multiline docstring with parameter documentation, contrary to the project's private-method documentation convention. Reduce it to a single line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 380,
+   "explanation": "The new private `_end_session` and `_get_session` methods use multiline docstrings with parameter lists. Keep their docstrings to one line and put any necessary implementation rationale alongside the relevant code."
+  }
+ ],
+ "request_id": "server-8359-push-7491727ad59d",
+ "seconds": 33.889676011999995,
+ "credits": 54.5184
+}
