@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8111f1f30a53b565ae864de6c868a244156ca1ea",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 754,
+   "explanation": "`session_endpoints` also includes the Apple TV of a home theater set, which is only fed silence. If just the Apple TV misses the clock, the card says the speaker played nothing while the HomePods play fine, and the deeper buffer option is hidden.",
+   "fix": "Check `self.endpoints` instead, which holds only the devices that are heard."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A changed setting with `requires_reload` only stops and resumes a queue that is playing, so the new flag on Streaming mode makes the next stream start in the new mode and leaves idle players alone.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 249
+  },
+  {
+   "fact": "A declared setting with no proposed value is offered with its current value, so the troubleshooter shows Streaming mode for the user to pick without changing it.",
+   "file": "music_assistant/controllers/config/troubleshoot/helpers.py",
+   "line": 108
+  },
+  {
+   "fact": "A speaker of a set reads the config of its set, so comparing its stalled mode with its own `streaming_mode` follows a mode change made on the set.",
+   "file": "music_assistant/providers/airplay/speaker.py",
+   "line": 42
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a clock problem on the silent Apple TV of a home theater set can show the card while the HomePods play fine. The mode change now restarts playback, and a stall no longer counts once another streaming mode is set.",
+ "request_id": "server-9266-issue-7989393226",
+ "seconds": 115.31295717100001,
+ "credits": 102.05942
+}
