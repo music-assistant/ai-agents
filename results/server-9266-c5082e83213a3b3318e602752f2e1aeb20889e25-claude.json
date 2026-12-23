@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c5082e83213a3b3318e602752f2e1aeb20889e25",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 753,
+   "explanation": "The card tells the user to pick another streaming mode and play a track again, but the `streaming_mode` entry has no `requires_reload`, so saving it leaves the silent stream running. The next track then passes `can_replace()`, which doesn't compare the mode, and reuses the same cliairplay process in the old mode, so the speaker can stay silent and the advice seems not to work.",
+   "fix": "Set `requires_reload=True` on the `CONF_STREAMING_MODE` entry, as `buffer_depth` has, and mention in the hint that saving restarts playback."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 2759,
+   "explanation": "Only a PTP projection clears the flag, so after a switch to NTP timing that plays fine, the card still says the speaker played nothing the last time it played. It also keeps hiding the deeper buffer suggestion, which does apply on that AirPlay 2 route.",
+   "fix": "Also clear the flag in the `mode == \"ntp\"` branch when `_describes_the_device()` is true, and check whether the RAOP and compatibility routes need the same."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 2729,
+   "explanation": "For a HomePod in a set, `self.player` is the `AirPlaySpeaker`, while the troubleshooter asks the protocol of the set. With \"Play on HomePods only\" and blocked PTP ports, the stall is stored on the HomePods only, so the set still offers a deeper buffer instead of the streaming mode.",
+   "fix": "In `get_troubleshoot_problems`, check `any(endpoint.ptp_clock_stalled for endpoint in self.endpoints)`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new flag is read only in the AirPlay player's `get_troubleshoot_problems`, so it changes which card is offered and doesn't affect playback.",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 749
+  },
+  {
+   "fact": "The troubleshooter already supports a declared setting with the value None: it offers the entry with its current value for the user to set.",
+   "file": "music_assistant/controllers/config/troubleshoot/helpers.py",
+   "line": 108
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the streaming mode picked in the new card may not take effect on the next track while the silent stream is still running. Two minor points cover when the stall is cleared and speakers in a set.",
+ "request_id": "server-9266-issue-7989047665",
+ "seconds": 111.609784913,
+ "credits": 98.56798
+}
