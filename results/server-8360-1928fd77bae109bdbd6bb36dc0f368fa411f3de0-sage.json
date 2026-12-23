@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1928fd77bae109bdbd6bb36dc0f368fa411f3de0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 409,
+   "explanation": "`_powered_on` is only set after `_handle_cmd_power` returns, but for a player whose power control cuts its power that call waits out the whole start-up time. If the session is cancelled, idle-closed or stopped during that wait, or the player cannot be reached after start-up, the control is already on but `_end_measuring` never switches it off again; record the change before awaiting the command (`_unmuted` on line 416 has the same ordering).",
+   "principle": "Background tasks must be cancelled and torn down reliably, so that a cancelled or failed step still undoes what it changed.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4879#discussion_r3622539212"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 460,
+   "explanation": "The power-off in `_end_measuring` does not check `self.grouped`, unlike the music resume below it. If the session switched the player on and the player then joined a group, ending the session calls `cmd_power(False)`, which ungroups the player and switches it off, although the README says the group keeps its player.",
+   "principle": "Review for correctness and bugs: a change must not break existing behavior, here the playback of a group the player has joined.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 69,
+   "explanation": "`StimulusSignal.description` is filled for every signal, but no production code reads it, and its comment says it is stored next to the recording although this PR stores no recording. Drop the field until something uses it.",
+   "principle": "Prefer not introducing abstractions or data without a real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "server-8360-push-1928fd77bae1",
+ "seconds": 201.46757760699998,
+ "credits": 175.39698
+}
