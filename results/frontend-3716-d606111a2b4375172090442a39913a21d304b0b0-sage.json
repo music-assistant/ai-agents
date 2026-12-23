@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d606111a2b4375172090442a39913a21d304b0b0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 360,
+   "explanation": "Joining sets `detached`, so `confirmLeave` always lets the user leave without asking, but `useNativeCapture` still stops this computer's recording on unmount. If the user picked this computer's microphone in the joined session, or reopened the desktop app's own measurement after a reload, navigating away silently cuts off the microphone mid-measurement; ask first when this device is recording.",
+   "principle": "MUST guard UI actions against disconnected/empty/missing state (closest standard: leaving must not silently disconnect the microphone of a running measurement)",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcPhoneProgress.vue",
+   "line": 112,
+   "explanation": "If the session disappears while the confirmation is open (for example after a server restart), `cancel` fails with `unknown_session` and the user gets an error toast although the measurement has already ended. Wrap the call in the existing `unlessGone` helper, as the wizard's cancel and `confirmDiscard` do.",
+   "principle": "Prefer reusing existing shared helpers over reimplementing the same thing",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcPhoneProgress.vue",
+   "line": 56,
+   "explanation": "The card starts at `null` and fetches the session again, although the parent's `running` already holds the full session from the list call. The card therefore pops in late and pushes the page down, and if this second request fails there is no card or Stop button; pass the known session in as the initial value.",
+   "principle": "MUST keep layout stable while content loads instead of letting the UI jump or reflow",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/415#issuecomment-1986989514"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcMinimizedBar.vue",
+   "line": 119,
+   "explanation": "The new `session` query for a joined comparison is untested: `RcMinimizedBar.test.ts` only covers the `resume` route. A regression here would reopen another device's session as this device's own, so leaving would end its preview; add a joined case to the existing test.",
+   "principle": "MUST ship Vitest unit tests with new behavior, covering edge cases",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  }
+ ],
+ "request_id": "frontend-3716-issue-7998903601",
+ "seconds": 105.64361255399999,
+ "credits": 86.6156
+}
