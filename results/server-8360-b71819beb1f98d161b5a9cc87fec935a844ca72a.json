@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b71819beb1f98d161b5a9cc87fec935a844ca72a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 404,
+   "explanation": "The phone check remains in its previous idle state while rendering the signal and stopping the player. During that window clients can still change the volume, skip a spot or continue a previous refusal, even though a measurement is already running; enter PHONE_CHECK before the first await."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 215,
+   "explanation": "Live volume changes run as detached tasks that the session neither waits for nor cancels when it relinquishes the player. A pending change can consequently affect someone else's playback, and a failed command leaves the session reporting a volume the player never accepted."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 351,
+   "explanation": "The stop timeout is silently swallowed, so a player still reporting PLAYING proceeds to the quiet recording and subsequently to unmuting and setting the test volume. Abort the step when the player has not stopped within the timeout rather than measuring over existing music or exposing it at the new volume."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 695,
+   "explanation": "Removing the session before awaiting player restoration allows a concurrent start on the same player while the old session is still stopping signals, restoring volume or resuming music. Serialize teardown with session creation so the old session cannot interfere with the new measurement."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 667,
+   "explanation": "The encoded signal path ignores the Range header and withdraws the URL after any completed GET once playback was requested. Unlike the WAV path, a renderer probing a partial range can consume the URL before its actual playback request, contrary to the documented behavior."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/room_correction/test_measuring.py",
+   "line": 2018,
+   "explanation": "The slow-volume cancellation test checks only the order commands started, not the final player volume. Its delayed command writes 25 after restoration when the event is released, so the test passes despite the behavior its name promises to prevent; assert the final volume as well."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 517,
+   "explanation": "The private `_analyze_spot` method has a multiline docstring with a parameter list. Keep it to a single line, as required by the review guidelines, and apply the same convention to the other new private methods."
+  }
+ ],
+ "request_id": "server-8360-issue-7998407841",
+ "seconds": 33.112319223,
+ "credits": 88.8798
+}
