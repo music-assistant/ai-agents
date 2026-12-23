@@ -1,0 +1,165 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "834f4e11c895680a7a1b20b29d0c3dce9bd47894",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "With the fixed 8 preference trials, p <= 0.05 needs at least 6 decisive picks, so at most 2 of 8 answers are \"same\" (0.25). The 0.4 limit can never change a real verdict. It is harmless.",
+    "file": "music_assistant/controllers/room_correction/blind.py",
+    "line": 33
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The block is read from self._blind just before, _switch_refusal() is synchronous and doesn't change it, and the branch that awaits always raises. The check can never be true, but it is harmless.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 267
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The previous label is credited up to the time the new one is heard, and a pause before then doesn't take that back. It only matters when the listener switches away before 5 seconds of a label and then pauses within the buffer. The effect is one trial answered after slightly less listening; the new label is still counted correctly.",
+    "file": "music_assistant/controllers/room_correction/blind.py",
+    "line": 108
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The answer is recorded before the switch, but only after the refusal and listening checks passed, so it is a valid answer to the right trial. If the switch then fails, a retry is refused with listen_longer instead of counting twice, and the block goes on by playing a label. No answer is lost or misattributed; only the raised error is misleading.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 273
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Each switch publishes a new config object as the one owed to clients, before anything is awaited. _signal_dsp_applied drops an acknowledgement whose config is no longer the owed one, so a late one for the first switch is never sent once the second has started.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 466
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A session discarded during a design can have its folder recreated with four small taps files that the session no longer deletes. The block is still refused and nothing plays. Regular session and edit folders are deleted at the next server start, so the impact is a small temporary leftover.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 130
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "These private methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 248
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "An unknown variant name raises a bare ValueError (code 999) instead of unknown_variant. The author could not reproduce it and added a test, but the maintainer who raised it has not come back to it.",
+    "raised_by": [
+     "issue-7801578106"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Log the error when ending the preview fails after the first label could not play.",
+    "raised_by": [
+     "review-5020511662"
+    ],
+    "settled_by": [
+     "pullreview-6467017587"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Check again that the player is not grouped just before a comparison starts.",
+    "raised_by": [
+     "review-5030688272"
+    ],
+    "settled_by": [
+     "pullreview-6479216258"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Cancel the start of a comparison when the user starts or stops a preview while it is prepared.",
+    "raised_by": [
+     "review-5030688355"
+    ],
+    "settled_by": [
+     "pullreview-6479216258"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Refuse to start a comparison while a change of the sound or correction options is prepared.",
+    "raised_by": [
+     "review-5030688369"
+    ],
+    "settled_by": [
+     "pullreview-6479216258"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the comparison and its answers when a label switch or answer comes in near the end of a track.",
+    "raised_by": [
+     "review-5032503962"
+    ],
+    "settled_by": [
+     "pullreview-6479969307"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good, and we have no further changes to request. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No blocking issues: only minor points remain, and all earlier requested changes are fixed. A test on real hardware is not confirmed yet."
+ },
+ "request_id": "server-8365-push-834f4e11c895",
+ "seconds": 125.36332684999996,
+ "credits": 89.43888
+}
