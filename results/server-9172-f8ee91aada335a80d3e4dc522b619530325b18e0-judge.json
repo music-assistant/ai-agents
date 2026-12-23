@@ -6,47 +6,47 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The raise does happen mid-stream, but only for a live source and once per player, because the offset is remembered. An output corrected in place holds at most 725 ms, so the gap is under half a second. The code comment names this trade-off, and a maintainer described a longer one-time gap (about 1.8 s) for live sources on the PR.",
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1519
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "From a 250 ms offset, the silence limit (offset + 250 ms + up to 1.5 s undecoded) equals the minimum buffer, so the margin is gone. It only matters for very quiet live audio sent as FLAC, where close to 1.5 s stays undecoded.",
-    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
-    "line": 1203
-   },
-   {
-    "ids": [
      "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Per the Sendspin README, the lead is a floor that only moves the timeline later, so lowering it should not pull audio already scheduled further ahead closer. Losing audio would also take a live source that stalls for over a second in the same session in which the player moved to an output that holds less. The next session uses the new offset.",
-    "file": "music_assistant/providers/sendspin/README.md",
-    "line": 237
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is a known, accepted trade-off. A maintainer stated on the PR that a strictly live source gets a gap the first time such a player is found, while tracks and buffered radio get none. The code documents the effect and limits it: changes under 100 ms are left out and the offset is remembered. The 400 ms example costs about 150 ms once.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1517
    },
    {
     "ids": [
      "B2"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "The registration does replace the grouped client, so the last assertion checks an unused mock. The test still catches the bridge giving up, the path that takes a failing player out of its group: that closes the session, and the test asserts that the restarted session is still current after exactly two play requests.",
-    "file": "tests/providers/squeezelite/test_sendspin_bridge.py",
-    "line": 4106
+    "reason": "From a 250 ms offset on, the silence limit with 1.5 s undecoded is the offset plus 1.75 s, exactly the minimum buffer, so no margin is left. It only matters for extremely quiet live audio sent as FLAC to a player with a learned offset, and the existing quiet FLAC test uses no offset.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1201
    },
    {
     "ids": [
-     "B3"
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Lowering the minimum buffer does not pull audio that is already scheduled closer. The documented push stream behaviour is that the timeline only moves on when audio comes later than the required lead, so a live source keeps the lead it started with. Losing audio would also need the source to stall for over a second in the one session after the player moved to another output.",
+    "file": "music_assistant/providers/sendspin/README.md",
+    "line": 237
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "start() does replace the grouped client, so the last assertion checks an unused mock. The test still catches a player that is taken out: giving up closes the session, which would fail the check that the restarted session is still current, and the number of stream requests is checked too.",
+    "file": "tests/providers/squeezelite/test_sendspin_bridge.py",
+    "line": 4108
+   },
+   {
+    "ids": [
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
@@ -58,17 +58,19 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Which issue does this PR fix? It needs a description of the problem.",
+    "point": "Describe the issue this PR is trying to fix, or link it.",
     "raised_by": [
      "issue-7874400714"
     ],
     "settled_by": [
-     "issue-7971055786"
+     "issue-7874659401",
+     "issue-7996994154",
+     "pullreview-6481409106"
     ],
     "status": "addressed"
    },
    {
-    "point": "Can raising the required lead mid-stream cause an audible gap for the other players of a mixed group?",
+    "point": "Confirm or dismiss, with evidence, three scenarios: a gap for other group members when the lead grows mid-stream, a startup stall mistaken for an output hold, and live sources getting audio early enough.",
     "raised_by": [
      "issue-7962748565"
     ],
@@ -76,23 +78,7 @@
     "status": "open"
    },
    {
-    "point": "Can a short stall during startup be mistaken for an output hold and save a wrong offset?",
-    "raised_by": [
-     "issue-7962748565"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Does a live source deliver audio early enough when the learned hold is longer than the minimum buffer?",
-    "raised_by": [
-     "issue-7962748565"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Show how to test this end to end with a mixed group, so a maintainer can run it locally.",
+    "point": "Show how to test a mixed group on an end-to-end setup that a maintainer can run locally.",
     "raised_by": [
      "issue-7962748565"
     ],
@@ -104,8 +90,22 @@
     "raised_by": [
      "issue-7971055786"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-7992817136",
+     "issue-7996994154"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Say whether this was tested on a real squeezelite player in a mixed Sendspin group.",
+    "raised_by": [
+     "issue-7969846319"
+    ],
+    "settled_by": [
+     "issue-7992817136",
+     "issue-7996994154"
+    ],
+    "status": "addressed"
    },
    {
     "point": "A stall during playback must not be saved as a startup delay.",
@@ -113,16 +113,18 @@
      "review-4988732001"
     ],
     "settled_by": [
+     "review-4988852601",
      "review-4988874889"
     ],
     "status": "addressed"
    },
    {
-    "point": "A player that starts too early because of a wrong saved offset must recover.",
+    "point": "A player that starts early because of a too large saved offset must recover and have the offset reduced.",
     "raised_by": [
      "review-4988732007"
     ],
     "settled_by": [
+     "review-4988852728",
      "review-4988875000"
     ],
     "status": "addressed"
@@ -133,27 +135,29 @@
      "review-4988732011"
     ],
     "settled_by": [
-     "review-4988875127",
-     "issue-7971055786"
+     "review-4988852905",
+     "review-4988875127"
     ],
     "status": "addressed"
    },
    {
-    "point": "Tests must cover recovery after a stall and from a saved offset that is too large.",
+    "point": "Test recovery after a stall and from a saved startup delay that is too large.",
     "raised_by": [
      "review-4988732014"
     ],
     "settled_by": [
+     "review-4988853065",
      "review-4988875246"
     ],
     "status": "addressed"
    },
    {
-    "point": "An early start must reduce an offset learned from ordinary late starts.",
+    "point": "Early starts must reduce an offset learned from ordinary late starts.",
     "raised_by": [
      "review-4989389809"
     ],
     "settled_by": [
+     "review-4989602243",
      "review-4989612246"
     ],
     "status": "addressed"
@@ -164,77 +168,76 @@
      "review-4989471792"
     ],
     "settled_by": [
+     "review-4989602321",
      "review-4989612338"
     ],
     "status": "addressed"
    },
    {
-    "point": "A steadily growing delay must not be saved as an output hold.",
+    "point": "A steadily growing delay must not be saved as a fixed output hold.",
     "raised_by": [
-     "review-4989744313"
+     "review-4989744313",
+     "issue-7890324222"
     ],
     "settled_by": [
-     "review-4994197612"
+     "review-4994186256",
+     "review-4994197612",
+     "issue-7891426234"
     ],
     "status": "addressed"
    },
    {
-    "point": "Skip the startup silence when the early readings come from the early start the bridge asked for.",
+    "point": "Do not insert silence at startup when the player starts early as requested.",
     "raised_by": [
      "review-4994238493"
     ],
     "settled_by": [
+     "review-5001315054",
      "review-5001358968"
     ],
     "status": "addressed"
    },
    {
-    "point": "Use the same minimum delay for saving and recognising an output hold.",
+    "point": "A saved hold between 100 and 150 ms must be recognised on the next start.",
     "raised_by": [
      "review-5001464116"
     ],
     "settled_by": [
+     "review-5002213971",
      "review-5002268436"
     ],
     "status": "addressed"
    },
    {
-    "point": "The check for reports while the buffer fills could never run.",
+    "point": "The check for reports while the output buffer fills never runs, and its test does not catch that.",
     "raised_by": [
      "review-5001464125"
     ],
     "settled_by": [
+     "review-5002214434",
      "review-5002268732"
     ],
     "status": "addressed"
    },
    {
-    "point": "Keep the normal live buffer until a player is known to need more.",
+    "point": "Keep the normal live buffer until a hold is measured.",
     "raised_by": [
      "review-5024200958"
     ],
     "settled_by": [
+     "issue-7971055786",
      "pullreview-6470428047"
     ],
     "status": "addressed"
    },
    {
-    "point": "Correct the WiiM's normal position step on a first start without a restart, and test it.",
+    "point": "A WiiM's normal position change on a first start must be corrected without a restart, with a test for it.",
     "raised_by": [
      "review-5024200969"
     ],
     "settled_by": [
+     "issue-7971055786",
      "pullreview-6470428047"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Test the change on a real squeezelite player in a mixed Sendspin group.",
-    "raised_by": [
-     "issue-7969846319"
-    ],
-    "settled_by": [
-     "issue-7992817136"
     ],
     "status": "addressed"
    }
@@ -242,13 +245,13 @@
   "hardware": {
    "needed": true,
    "evidence": [
-    "issue-7971055786",
-    "issue-7992817136"
+    "issue-7992817136",
+    "issue-7996994154"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @howels! The fix looks good, and we have no further changes to request. A maintainer will take it from here.",
+  "review": "Thanks @howels! The fix looks good, and all the changes we requested earlier are now in place. Both you and a maintainer confirmed that it works on real devices in mixed Sendspin groups.\n\nWe have no further changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -262,9 +265,9 @@
     "draft": null
    }
   },
-  "summary": "No critical issues or problems remain, only minor points. The author and a maintainer both tested the reworked fix with squeezelite players, but one maintainer's questions still await their own confirmation."
+  "summary": "No changes are needed: the fix holds up against the code, and only minor points remain. It was tested on real devices by the author and a maintainer."
  },
- "request_id": "server-9172-refresh-f8ee91aada33-2612231243",
- "seconds": 93.80180707099998,
- "credits": 86.93664
+ "request_id": "server-9172-refresh-f8ee91aada33-2612231450",
+ "seconds": 114.902505407,
+ "credits": 93.23356
 }
