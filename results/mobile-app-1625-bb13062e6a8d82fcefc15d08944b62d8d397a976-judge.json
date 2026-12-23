@@ -6,85 +6,14 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "A1",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "`follow` keeps running after an ended session is shown, and the `unknown_session` branch copies CANCELLED and a new error over whatever is there. The server forgets ended sessions, so a reconnect after a failure replaces the real error.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 309
-   },
-   {
-    "ids": [
-     "B1",
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "problem",
-    "reason": "The event flow has no replay and `follow` subscribes only after the start answer is handled on the main thread, so an event in between is lost, and `drop(1)` skips the initial ready state so nothing fetches it. The window is short and few events fall in it, so it is not critical.",
+    "reason": "Already raised as a problem on this same head, so that decision stands. begin() shows the start answer and only then calls follow(). The event flow has no replay and isReadyForCommands.drop(1) skips the current ready state, so an update in that gap is lost until another event or a reconnect.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 286
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The client handles socket messages one by one, and both the answer and the queued events resume on the main thread in arrival order. A stale snapshot would need the server to send the `session/get` answer after a newer event, which nothing here shows.",
-    "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
-    "line": 738
-   },
-   {
-    "ids": [
-     "B3",
-     "C2"
-    ],
-    "decision": "downgraded",
-    "severity": "problem",
-    "reason": "A failed request, an error answer and an unreadable session all become `false`, so `returning` is cleared and the microphone reopens. A dead socket on return to the front makes this plausible, but it only does harm when another phone took over meanwhile, so it is not critical.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 251
-   },
-   {
-    "ids": [
-     "B4"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A refusal that arrived earlier is already in the state as an error, and pressing start afterwards is a new, deliberate action. Blocking on the old error would stop the user from retrying at the server's volume. Volumes still pending at the press are covered by the check and a test.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 343
-   },
-   {
-    "ids": [
-     "B5"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "`replace` does skip the remote check, but the connection has to change from direct to remote during the short time the question is open. The microphone stays closed on a remote connection.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 131
-   },
-   {
-    "ids": [
-     "B6"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "A late answer can start the countdown after a newer event, but it only affects the display: it ends by itself after three seconds, and the next event with a reading clears it.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 144
-   },
-   {
-    "ids": [
-     "B7"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "`restart` cancels the old session, so a later check on it no longer finds a connected capture and `taken` stays false. It would need an old answer that reports a connected phone to arrive after a new measurement has started.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 206
    },
    {
     "ids": [
@@ -92,18 +21,113 @@
      "C3"
     ],
     "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised as a problem on this same head, so that decision stands. captureConnected() returns false for a failed request, an error answer and an unreadable session, and checkCaptureOnReturn() then clears returning, which reopens the microphone.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 251
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised as a problem on this same head, so that decision stands. follow() keeps running after a failure, and an unknown_session answer after a reconnect replaces the FAILED state and its error with CANCELLED. The existing test only covers a session that was still running.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 308
+   },
+   {
+    "ids": [
+     "A3",
+     "B2"
+    ],
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "No caller passes `onError`, and `stopLevel` is the only caller of `sessionCommand`, so its default is never used.",
+    "reason": "startLevel() and sessionCommand() are the only callers of send() and neither passes onError. sessionCommand() is only used by stopLevel(), so its needsVolume default is never used. This is a small cleanup with no effect on behaviour.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 335
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The get answer is applied without checking for a newer event, but this only matters when an event overtakes that one answer right after a reconnect. While the measurement runs, the next event corrects it. A lasting wrong state needs the final event to land in that short window.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 313
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A volume refused before the press has already set the error in the state. Pressing start afterwards is a new attempt, and it runs at the volume the server still holds. Keeping the old error as a block would stop the user from starting until they changed the volume again. A volume still waiting or in flight at the press is handled and tested.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 342
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A connection doesn't change from direct to WebRTC by itself. Switching route first disconnects by user, and that state clears the back stack and opens the Connect screen, so the confirmation is gone before a remote connection exists.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/connection/ServerSwitcher.kt",
+    "line": 86
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The success callback doesn't check whether the step moved on, but the answer would have to arrive after the first reading or the end of the step. The effect is only a wrong countdown, which the next reading clears and which ends by itself after three seconds.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 144
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "restart() cancels the old session, and the leftover check asks for that old session ID. The server forgets ended sessions, so the check gets unknown_session and counts as not taken. A get answered before the cancel can only set yielded before the new session starts, and begin() clears it.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 284
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Follow the session events off the main thread with the shared helper, keeping the undispatched start so events are followed before the `get` is sent.",
+    "point": "Collect the session events off the main thread while still following them before the get is sent, and make the same change in #1628.",
     "raised_by": [
      "review-5027207078"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Reconnecting after a failed measurement shows it as cancelled and loses the reason it failed; add a test for this.",
+    "raised_by": [
+     "review-5039433185"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Updates sent before the app starts listening to a new measurement are lost.",
+    "raised_by": [
+     "review-5039433204"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A failed check on return to the app counts as no other phone recording, so the microphone can reopen.",
+    "raised_by": [
+     "review-5039433209"
     ],
     "settled_by": [],
     "status": "open"
@@ -114,28 +138,9 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The measurement logic is well structured and well tested. There are three cases where the app can lose track of what's happening on the server.\n\n**Requested changes**\n\n1. [PROBLEM] Reconnecting after a measurement fails can hide the original error and show the measurement as cancelled instead (see the comment on `RoomCorrectionViewModel.kt:309`).\n2. [PROBLEM] The app can miss the first update when a measurement starts and keep showing an outdated step (see the comment on `RoomCorrectionViewModel.kt:286`).\n3. [PROBLEM] Returning to the app can take recording away from another phone if the server check fails (see the comment on `RoomCorrectionViewModel.kt:251`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 309,
-    "body": "[PROBLEM] The server forgets measurements once they end, so reconnecting after a failure makes the app show the measurement as cancelled and lose the reason it failed. Only mark it as cancelled if it hasn't already ended. Please add a test for reconnecting after a failure.",
-    "suggestion": "                    state.value.session?.takeIf { it.measuring || it.state == RoomCorrectionState.UNKNOWN }?.let {"
-   },
-   {
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 286,
-    "body": "[PROBLEM] The app only starts listening for updates once it has handled the server's reply to the start request. An update sent in that gap won't be repeated, so the app can show the wrong step until another update arrives or it reconnects. Start listening before sending the request and filter by session ID once it's known, or fetch the current session once after starting to listen.",
-    "suggestion": null
-   },
-   {
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 251,
-    "body": "[PROBLEM] When the app comes back to the foreground, a failed request, a server error or an unreadable reply all count as confirmation that no other phone is recording. That can reopen the microphone and take recording away from another phone. [Handle a failed check separately](https://github.com/music-assistant/server/pull/3722#discussion_r3106867386) and keep the microphone off until the server confirms that no other phone is recording.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! The code is well structured and the tests cover a lot of ground. We have no new requests, but all three changes from the earlier review are still open.\n\n**Requested changes**\n\n1. Reconnecting after a failed measurement still shows it as cancelled. Keep the original error so the user can see why it failed (`RoomCorrectionViewModel.kt:309`).\n2. The app can still miss the first update and show an outdated measurement step. Start listening before requesting a new measurement, or fetch its current state once the app is listening (`RoomCorrectionViewModel.kt:286`).\n3. Returning to the app can still take recording away from another phone if the server check fails. Keep the microphone off until the server confirms that no other phone is recording (`RoomCorrectionViewModel.kt:251`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -144,13 +149,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "",
+    "covers": "Part of #1618: the state behind a room measurement, covering the session commands and events, the volume step and microphone control. The pages follow in later PRs.",
     "draft": null
    }
   },
-  "summary": "Three problems to fix in the measurement view model: a lost error after a reconnect, a gap before events are followed, and a failed check that reopens the microphone. No test on a real device is confirmed yet."
+  "summary": "No new requested changes. Three earlier problems are still open on the same code, and a test on a real phone is not confirmed yet."
  },
- "request_id": "mobile-app-1625-push-bb13062e6a8d",
- "seconds": 128.22031477299998,
- "credits": 79.22362
+ "request_id": "mobile-app-1625-refresh-bb13062e6a8d-2612232235",
+ "seconds": 115.53411815500002,
+ "credits": 74.75626
 }
