@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5eb99f1b1dd0125a8948f1e38a49c1295cdfabb5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/calibration.py",
+   "line": 19,
+   "explanation": "`CalibrationError` subclasses the built-in `ValueError`, so a rejected calibration file is raised outside Music Assistant's typed error hierarchy. Derive it from `InvalidDataError`, as other helpers do for unparsable input (e.g. `IsHLSPlaylist` in `helpers/playlists.py`).",
+   "principle": "MUST raise from MA's own typed exception hierarchy, not Python built-ins.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 166,
+   "explanation": "`analyze_spot` supports recordings at a different rate than the schedule, but every analysis test passes the schedule's own 48 kHz, so this resampling branch is never exercised (nor is the equivalent one in `level_step_check`). Add a case with a 44.1 kHz recording of a 48 kHz schedule that checks delay, level and drift.",
+   "principle": "MUST add or update tests under `tests/` for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 182,
+   "explanation": "The docstring says the pilot frequencies are picked \"at local maxima of the response\", but `_pick_pilot_freqs` deliberately excludes local peaks to stay off room modes. Describe it as the strongest response near nominal that is not on a peak.",
+   "principle": "MUST write caller-facing docstrings that give the caller clarity on what the method does and describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 1195,
+   "explanation": "The docstring of the private `_repair_drops` is a long paragraph on how drops are fitted, sized and placed; several other private helpers here do the same (e.g. `_locate_drop`, `_detect_impulses`). Reduce these to a one-line summary and move any needed algorithm rationale to inline comments beside the code.",
+   "principle": "Docstrings should not explain the inner workings of the code; use inline comments for that where needed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/calibration.py",
+   "line": 1,
+   "explanation": "The microphone calibration file parser is not used by the stimulus, checks or analysis code, and the PR description does not mention it. Move it to the PR that first uses it, or at least describe it here so it gets reviewed deliberately.",
+   "principle": "MUST keep pull requests small and single-purpose.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "server-8357-issue-7995515129",
+ "seconds": 167.157315655,
+ "credits": 124.7025
+}
