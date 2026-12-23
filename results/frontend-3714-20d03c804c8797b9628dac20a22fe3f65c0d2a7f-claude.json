@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "20d03c804c8797b9628dac20a22fe3f65c0d2a7f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+   "line": 65,
+   "explanation": "The new toast for an unknown session only applies when `run` is called without a current session. The only such call that can fail this way is `resume`, which turns the toast off with `quietWhenGone`, so the branch and the option have no effect.",
+   "fix": "Remove the `else if` branch and the `quietWhenGone` option. `resume` then stays silent for a session that is gone."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/room-correction/useMinimizedSession.ts",
+   "line": 152,
+   "explanation": "`restoreSession` returns the session it took out of the bar, but its only caller in `src/`, the wizard's `openSession`, ignores the value. The return type and docstring describe something nothing uses.",
+   "fix": "Return nothing and shorten the docstring to say that it takes the session out of the bar."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": null,
+   "explanation": "The added resume and minimize logic brings this component to about 450 lines, above the 300 to 400 lines the project's standards ask for.",
+   "fix": "Move the logic for opening and minimizing a session into a composable, or split out the measuring steps."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The wizard is the only caller of `start`, and it uses the new return value as the existing session's id instead of a boolean.",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 315
+  },
+  {
+   "fact": "The wizard is the only user of `useRoomCorrectionSession`, so keeping a result on leave instead of discarding it affects no other page.",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 223
+  },
+  {
+   "fact": "Without a banner, `--bottom-obscured-height` equals `--bottom-bars-height`, so the update toast and the paused setup banner keep their position when no comparison is collapsed.",
+   "file": "src/styles/global.css",
+   "line": 91
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues, only three minor cleanup points. The requested test for the warning about replacing an unsaved measurement is now in place.",
+ "request_id": "frontend-3714-push-20d03c804c87",
+ "seconds": 168.491483461,
+ "credits": 116.2461
+}
