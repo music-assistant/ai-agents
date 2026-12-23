@@ -6,61 +6,61 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C3"
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The loop over these rows already existed and the rows are already in memory. The PR adds only one cheap flag check per row, so it doesn't plausibly cause a playback stall.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 735
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Only mappings stored as unavailable and found again are updated. Items get that flag one at a time, when playback or a podcast lookup fails, not in bulk during an outage, so the set stays small. The existing update method also sends the update event each item needs.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3089
+   },
+   {
+    "ids": [
+     "B3",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
     "reason": "The new private helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. This is style only.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 3278
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The loop over the mapping rows already existed. The PR only adds a cheap flag check and a dict assignment for unavailable rows, which doesn't meaningfully lengthen the time it holds the event loop.",
-    "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 737
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Only mappings stored as unavailable are updated, and a file gets that mark when it isn't found at playback, so the set is normally small and each item is restored once. The calls are awaited local database work in a background sync, and the existing method also sends the update event for each item. A batch path would add complexity without a shown need.",
-    "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 3288
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as example text in the PR template's comment in the description. This PR fixes availability in the Local files provider and has no frontend part."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment. This PR fixes Local files availability and links support issue 7582."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, following `MusicQuizSetupWizard.vue`; no `KeepAlive`; `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the PR template's example link; this PR doesn't cover it."
+    "evidence": "Frontend work from an item this PR doesn't actually link; the PR changes only the Local files provider and its tests."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the PR template's example link; this PR doesn't cover it."
+    "evidence": "Frontend work from an item this PR doesn't actually link; the PR changes only the Local files provider and its tests."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the PR template's example link; this PR changes no frontend code."
+    "evidence": "Frontend work from an item this PR doesn't actually link; the PR changes only the Local files provider and its tests."
    }
   ],
   "human_points": [
    {
-    "point": "Check that the audio file of an unchanged CUE sheet exists before marking its tracks available, keep their IDs so sync doesn't delete them, and add a test for the missing audio file.",
+    "point": "Check that a CUE sheet's audio file exists before marking its tracks available, keep their IDs so sync doesn't delete them, and add a test for the missing audio file.",
     "raised_by": [
      "pullreview-6483264639",
      "review-5035639886"
@@ -71,11 +71,13 @@
   ],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8006639791"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Sync now brings back greyed-out items when it finds their files and leaves them greyed out if the files are still missing.\n\nThe earlier CUE sheet issue is fixed. When the sheet is unchanged, sync keeps its tracks in the library but only marks them available again once it finds the audio file. The new test covers the missing audio file case.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Local files items now become available again when sync finds their files, even if those files haven't changed, and stay greyed out while the files are missing.\n\nThe earlier CUE sheet issue is fixed. Sync keeps the tracks in the library but waits until it finds the audio file before marking them available again. The new test covers the missing audio file case.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -89,9 +91,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed beyond one optional docstring cleanup. The earlier point about CUE sheets with a missing audio file is fixed and tested."
+  "summary": "No critical bugs or problems found; only a minor docstring style point remains. The earlier CUE sheet issue is fixed and tested."
  },
- "request_id": "server-9298-issue-8000870710",
- "seconds": 34.96512481799999,
- "credits": 34.63424
+ "request_id": "server-9298-issue-8006640928",
+ "seconds": 45.849385517,
+ "credits": 41.04792
 }
