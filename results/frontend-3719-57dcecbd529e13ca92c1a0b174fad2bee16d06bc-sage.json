@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "57dcecbd529e13ca92c1a0b174fad2bee16d06bc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
+   "line": 124,
+   "explanation": "The only composable test for `downloadRecordings` covers blocking a second call while the first is pending. Nothing tests that success saves a safely named zip and dismisses the loading toast, that failure turns it into an error toast, or that `finally` allows a retry.",
+   "principle": "New composable logic must ship with Vitest unit tests that cover its edge cases.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
+   "line": 136,
+   "explanation": "When the download succeeds, the loading toast is dismissed with no success message, so after a long wait it just disappears. Replace it with `toast.success(..., { id: progress })`, as the failure path does with `toast.error`.",
+   "principle": "Show feedback on every user-triggered API call, with `toast.success(...)` on success and `toast.error(...)` on failure.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  }
+ ],
+ "request_id": "frontend-3719-issue-7998908140",
+ "seconds": 55.766058052000005,
+ "credits": 69.6018
+}
