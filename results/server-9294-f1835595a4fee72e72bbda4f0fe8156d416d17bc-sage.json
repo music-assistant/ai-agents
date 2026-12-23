@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f1835595a4fee72e72bbda4f0fe8156d416d17bc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 675,
+   "explanation": "`prepare_select_source` runs outside the player lock and its `finally` always clears the shared `_selected_input_leader`, even when this call never set it. If the group's own queue is selected while an earlier input selection is still waiting for a member to power on, the pin is lost, so the earlier selection can form the group on the newly started member and switch the wrong speaker's input (or fail); clear or restore the pin only if this call still owns it.",
+   "principle": "Review for correctness and bugs: the input that was offered and selected must stay with the member that offered it for as long as the selection runs.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9294-issue-8000889108",
+ "seconds": 80.87870101,
+ "credits": 87.26332
+}
