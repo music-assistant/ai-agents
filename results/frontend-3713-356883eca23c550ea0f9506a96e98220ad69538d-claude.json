@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "356883eca23c550ea0f9506a96e98220ad69538d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 316,
+   "explanation": "If the session ends while Adjust or the naming step is open (for example, after 30 minutes idle), Try again clears the session but leaves `screen=adjust` or `screen=name` in the route. The next measurement's result then opens on that screen instead of Listen, so the user can be asked to name a correction they haven't heard.",
+   "fix": "Return the route to Listen when trying again, for example by awaiting `backToListen()` before clearing the session."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcScreenHeader.vue",
+   "line": 14,
+   "explanation": "The edited comment says not to use `rounded-2xl`, but the element right below it uses `rounded-2xl`. The original comment warned about `rounded-xl`, so it now contradicts the code and could mislead the next person who edits it.",
+   "fix": "Restore `rounded-xl` in the comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `back` prop is optional and off by default, so the headers in RoomCorrectionWizard.vue and RoomCorrectionProfiles.vue, which don't use it, keep showing the icon.",
+   "file": "src/components/room-correction/RcScreenHeader.vue",
+   "line": 44
+  },
+  {
+   "fact": "The name moved from local state to a model with an empty default, and the only component that uses RcSaveStep, RcResultFlow.vue, binds it.",
+   "file": "src/components/room-correction/RcSaveStep.vue",
+   "line": 44
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: trying again after a session ends on Adjust or the naming step makes the next result skip Listen. There is also one minor point about a comment that contradicts the code.",
+ "request_id": "frontend-3713-issue-8004894728",
+ "seconds": 113.76310603600004,
+ "credits": 96.2485
+}
