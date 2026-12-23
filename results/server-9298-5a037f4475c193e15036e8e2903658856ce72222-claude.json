@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5a037f4475c193e15036e8e2903658856ce72222",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3278,
+   "explanation": "The new private helper `_mark_found_mappings_available` has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to one line, such as \"Mark unavailable library items available again when their file is found.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only mappings stored as unavailable are updated, and only when their id is in the set of found files, so other library items are untouched.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3284
+  },
+  {
+   "fact": "CUE track ids are still added to `cur_filenames` before the audio file check, so tracks whose audio file is missing stay unavailable without being deleted.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 880
+  },
+  {
+   "fact": "The CUE audio check goes through `_has_path`, which calls the provider's own `exists`, so it also works for the WebDAV and cloud sources that inherit this sync.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5318
+  }
+ ],
+ "unread": [],
+ "summary": "Greyed-out items come back once a sync finds their file, and CUE tracks stay greyed out while their audio file is missing, which settles the earlier point and is covered by a test. One minor docstring point remains; `spec.md` describes an unrelated onboarding page, so the PR was checked against its own description instead.",
+ "request_id": "server-9298-issue-8000870710",
+ "seconds": 64.24226776600001,
+ "credits": 74.6602
+}
