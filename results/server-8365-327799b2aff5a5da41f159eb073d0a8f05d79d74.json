@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "327799b2aff5a5da41f159eb073d0a8f05d79d74",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 197,
+   "explanation": "The last answer bypasses `_switch_refusal()`, so it counts even between tracks or after switching to a player source that cannot follow DSP changes. Apply the same refusal checks before recording the final answer as for every other trial."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 273,
+   "explanation": "The answer advances the trial before `_follow_switch()` succeeds. If playback fails to switch, the command raises but the answer is already recorded and the listener cannot retry the original trial."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 261,
+   "explanation": "A label command queued behind `_label_lock` fetches whichever block is running when it acquires the lock, not the block it was requested for. If a new comparison replaces the old one while the command waits, the stale command can switch the new comparison's labels; capture the original block before waiting and verify its identity inside the lock."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 78,
+   "explanation": "`can_answer` can be true while `blind/answer` will reject the answer with `between_tracks` or `restarting_player`. Include switch availability in the advertised readiness and notify clients when it changes so they can enable answering at the correct time."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 249,
+   "explanation": "The private `_play_label` docstring describes implementation details and includes a parameter list; use a one-line docstring and move the filter-handover rationale beside the relevant code. The same private-method docstring convention applies to `_stop`, `_require_unchanged` and `_redesign`."
+  }
+ ],
+ "request_id": "server-8365-issue-7993730401",
+ "seconds": 29.462321519000028,
+ "credits": 48.75776
+}
