@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f064d81baa93253d0908f5a9563d581fc5bc43e4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 376,
+   "explanation": "The minimized comparison is cleared before resume succeeds. If fetching the session fails temporarily, the wizard closes and the bar, its reconnect watcher and its pagehide cleanup are all gone, even though the server may still be playing the preview."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/room-correction/useMinimizedSession.ts",
+   "line": 86,
+   "explanation": "Replacing a minimized comparison starts ending the previous preview without awaiting the result, then immediately drops its controls. If that command fails, the previous speaker can keep playing an unsaved correction with no bar to retry stopping it."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+   "line": 261,
+   "explanation": "The catch silently treats every failure to fetch the existing session as evidence that it is not an unsaved result. A transient failure therefore presents the generic replacement confirmation instead of warning that the completed measurement will be discarded, contrary to the project's error-feedback standard."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 186,
+   "explanation": "The comment describes the resumed session as belonging to this device, but the new unsaved-result card deliberately supports continuing measurements from another device. The same misleading ownership description appears on the resume composable."
+  }
+ ],
+ "request_id": "frontend-3714-issue-8004895958",
+ "seconds": 32.599219430000005,
+ "credits": 54.61964
+}
