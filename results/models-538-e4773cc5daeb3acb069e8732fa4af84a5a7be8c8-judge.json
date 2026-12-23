@@ -1,0 +1,105 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e4773cc5daeb3acb069e8732fa4af84a5a7be8c8",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "TrackSummary narrows artists, album and work to ItemMappingSummary but inherits credits: list[Credit]. Credit.artist may be a full Artist, and Credit has no omit-None config, so populated credits break the module's slim listing contract. No test covers credits on a summary.",
+    "file": "music_assistant_models/media_items/summary.py",
+    "line": 123
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The field is serialized with the metadata, while its own comment says clients read the work's movements instead. That puts server lookup data in the API contract. Omitting it from serialization would also drop it from any stored to_dict output, so keeping it in the server is the safer fix.",
+    "file": "music_assistant_models/media_items/metadata.py",
+    "line": 313
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Period is descriptive artist data like country and life_span, which are both in MediaItemMetadata, but it is added as a first-class field on Artist. Nothing in the code explains the difference, and the project's standard puts such data in metadata.",
+    "file": "music_assistant_models/media_items/media_item.py",
+    "line": 350
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "from_media_item reduces artists and album to mappings to save data, but leaves a full Work and full Artist objects in credits untouched. This only costs extra payload and cache size; nothing breaks.",
+    "file": "music_assistant_models/queue_item.py",
+    "line": 100
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "MediaType.ALL is a curated list that already leaves out several types. Nothing in this repository iterates it, and no failure is shown. Leaving WORK out keeps existing consumers unchanged until the server supports works.",
+    "file": "music_assistant_models/enums.py",
+    "line": 13
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @OzGav! The tests cover saving and loading the new models well, and the defaults keep existing data compatible. We\u2019d like three changes to what the API exposes.\n\n**Requested changes**\n\n1. [PROBLEM] Credits can make track listings much larger than they need to be (see the comment on `summary.py`).\n2. [PROBLEM] Clients receive a list of movements meant only for the server (see the comment on `metadata.py`).\n3. [PROBLEM] An artist\u2019s musical period sits outside the metadata that holds similar details (see the comment on `media_item.py`).\n\nReply here if you\u2019d like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant_models/media_items/summary.py",
+    "line": 123,
+    "body": "[PROBLEM] When someone browses tracks with credits, each credit can include the full artist record and fields with no value, even though the work itself is already trimmed down. To [keep listings compact](https://github.com/music-assistant/server/pull/3302#discussion_r2884140969), either use a summary credit with `ItemMappingSummary` for the artist and omit empty `None` fields, or leave credits out of track summaries.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant_models/media_items/metadata.py",
+    "line": 313,
+    "body": "[PROBLEM] When clients load a work, they receive the server\u2019s MusicBrainz lookup list in the metadata as well as the movements they should read from the work itself. Keep the lookup list [on the server and out of the API](https://github.com/music-assistant/models/pull/356#discussion_r3745612848). Simply excluding it from the API output would also lose it when the server saves metadata through `to_dict()`.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant_models/media_items/media_item.py",
+    "line": 350,
+    "body": "[PROBLEM] Clients reading an artist\u2019s metadata will find the country and life span there, but they\u2019ll have to look on the artist itself for the musical period. Move `period` alongside `country` and `life_span` in `MediaItemMetadata` so [descriptive details stay together](https://github.com/music-assistant/models/pull/298#discussion_r3582109056).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems in the API contract: track summary credits aren't slim, server-side movements are sent to clients, and the artist period belongs in metadata. No critical issues, and no linked backlog item."
+ },
+ "request_id": "models-538-push-e4773cc5daeb",
+ "seconds": 52.593597165000006,
+ "credits": 49.67478
+}
