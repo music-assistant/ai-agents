@@ -1,0 +1,160 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7d81a485a231a247ac7660d57b7e3f74db926fd6",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The stream's handler is removed as soon as its audio is handed over, so has_live_dsp_stage is false until the next track is fetched, or for the end of the last track, while the player still plays. A label switch or answer then drops the block and reports restarting_player. It needs a player that fetches the next track late, or the last track, and the feature is experimental, so it counts as a problem.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 259
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "With 8 preference trials, p <= 0.05 needs at least 6 decisive picks, so at most 2 of 8 answers are \"same\" (25%). The 40% limit can never change a verdict with the block size in use.",
+    "file": "music_assistant/controllers/room_correction/blind.py",
+    "line": 178
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several private methods have multi-line docstrings or parameter lists, where the team's review guidelines ask for one line.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 244
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The previous label is credited up to the future time the switch is heard, which is right while music plays on. Only a pause inside that short delay credits too much, and the effect is that an answer may be accepted a few seconds early.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 422
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a new block to be started while a label switch of the old one still waits for the lock, at most about 5 seconds. The lock is first come, first served, so the new block's own label 1 plays after the late switch and the block ends up on the right label.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 252
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Files can be left behind when a session is discarded during the short preparation of a block, but the block is refused and never plays. The folders of edits and of sessions without kept recordings are deleted at the next server start, so the leftover is small and usually temporary.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 128
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A stream that fails to take the change does not raise here: hand_over_dsp collects the error and playback restarts through a scheduled task. No plausible failure in normal use reaches this handler on a later label switch.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1208
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "An unknown variant name raises a bare ValueError (code 999) instead of unknown_variant.",
+    "raised_by": [
+     "issue-7801578106"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Log the error when ending the preview fails after the first label could not play.",
+    "raised_by": [
+     "pullreview-6464228425",
+     "review-5020511662"
+    ],
+    "settled_by": [
+     "pullreview-6467017587"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Check again that the player is on its own just before a comparison starts.",
+    "raised_by": [
+     "pullreview-6476886692",
+     "review-5030688272"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Do not let a comparison that is still being prepared override a newer request to play or stop a preview.",
+    "raised_by": [
+     "pullreview-6476886692",
+     "review-5030688355"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Refuse to start a comparison while a change of the sound or correction options is being prepared.",
+    "raised_by": [
+     "pullreview-6476886692",
+     "review-5030688369"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! The blind comparison is well structured and well tested, with one change still needed.\n\nYou've fixed all three issues from our last review: Music Assistant now checks that the player is still on its own just before starting, respects newer requests to play or stop a preview, and refuses to start a comparison while it prepares new correction settings.\n\n**Requested changes**\n\n1. [PROBLEM] Switching labels or submitting an answer near the end of a track can end the comparison and lose all previous answers (see the comment on `blind_session.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 259,
+    "body": "[PROBLEM] A player can still be playing the end of a track after receiving all its audio, before it requests the next track or when there isn't another one. Switching labels or submitting an answer then discards the comparison and all its answers, wrongly telling the listener that the player needs to restart. Please distinguish between having no stream open and having a stream that can't switch corrections without restarting, and keep the comparison open in the first case so the listener can try again.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a label switch or answer near the end of a track can drop the whole blind comparison with a wrong error. The earlier requested changes are fixed, and a test on real hardware is not confirmed yet."
+ },
+ "request_id": "server-8365-push-7d81a485a231",
+ "seconds": 110.24618923600002,
+ "credits": 90.51592
+}
