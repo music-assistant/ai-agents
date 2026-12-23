@@ -6,71 +6,66 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The component is now about 426 lines, slightly over the project's 300 to 400 line guideline. The added wiring is small and clear, so splitting it is optional.",
-    "file": "src/components/room-correction/RcResultStep.vue",
-    "line": 372
-   },
-   {
-    "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The button that opens the dialog is already disabled without music, so this needs playback to stop while the picker is open or before New comparison. A refused start shows an error toast, and a block that runs without music shows the text asking the user to press play. Nothing breaks; disabling Start here would only be a nicety.",
+    "reason": "The picker's Start button indeed doesn't check `playing`, but the entry button does, so this needs music to stop while the dialog is open. The result is mild: a refused start shows an error message, and an accepted one shows that the comparison waits for music.",
     "file": "src/components/room-correction/RcBlindCompare.vue",
     "line": 292
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The picker does stay in front of server updates after New comparison, but it only matters when a second device starts a comparison in the same session at that moment. Closing and reopening the dialog remounts the component and shows the running block.",
+    "reason": "`choosing` does keep the picker in front of a block started elsewhere. It takes a second device starting a comparison in the same session just after this one chose New comparison, and closing and reopening the dialog shows the running block.",
     "file": "src/components/room-correction/RcBlindCompare.vue",
     "line": 221
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The session ID does not change in place under an open dialog. A session is cleared before another one is opened from the result page, which unmounts the result view and the dialog, and the wizard is keyed by player. A late reply therefore only reaches the state of an unmounted component.",
-    "file": "src/composables/room-correction/useOpenedSession.ts",
-    "line": 68
+    "reason": "The session ID doesn't change under a mounted dialog in normal use. The result view only exists while a session has a result, and the paths to another session first clear the current one or start from a screen without a result, which unmounts the dialog and its state.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": 10
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The blind comparison wiring takes the component slightly past the project's guideline of 300 to 400 lines. The comparison itself already lives in its own components and composable, so a further split is optional.",
+    "file": "src/components/room-correction/RcResultStep.vue",
+    "line": 372
    }
   ],
   "spec": [
    {
-    "requirement": "Advanced versions (a detailed FIR, timing correction) and a blind comparison, marked experimental.",
+    "requirement": "Advanced versions (a detailed FIR, timing correction) and a blind comparison, marked experimental: the blind comparison part.",
     "status": "met",
-    "evidence": "src/components/room-correction/RcBlindCompare.vue:203 runs the comparison, src/components/room-correction/RcBlindDialog.vue:58 offers the versions and options, and src/components/room-correction/RcScreenHeader.vue:27 marks the screen experimental. Covered by tests/components/RcBlindCompare.test.ts and tests/components/RcResultStep.test.ts."
+    "evidence": "src/components/room-correction/RcBlindCompare.vue and RcBlindDialog.vue add the comparison, opened from RcAdvancedSettings.vue. The screen header carries the Experimental badge (src/components/room-correction/RcScreenHeader.vue:27). Covered by tests/components/RcBlindCompare.test.ts and tests/composables/useBlindCompare.test.ts."
    },
    {
     "requirement": "Hand test the blind comparison on a real speaker.",
     "status": "not-applicable",
-    "evidence": "A manual test step still unticked in the backlog item, not a code requirement of this PR. The description only mentions a test server with demo players."
+    "evidence": "A separate, still open test task for the whole feature, not a code requirement of this PR. The description only mentions a test server with demo players."
    },
    {
-    "requirement": "Blind A/B tests, to know that the correction makes them sound subjectively better.",
+    "requirement": "The other room correction items: measuring, designing, saving and switching corrections, virtual bass, docs, and tests with more speakers and rooms.",
     "status": "not-applicable",
-    "evidence": "A listening study tracked in the backlog item, not part of this PR's code."
+    "evidence": "This PR covers only the blind comparison in the web UI; the backlog item lists other PRs for the rest."
    },
    {
-    "requirement": "The other room correction items: measuring, designing, saving and switching corrections, showing findings, virtual bass, built-in audio processing, docs, and further testing.",
+    "requirement": "The DSP items: applying changes while the music plays, the loudness filter, the mobile DSP dialog and showing when a change is heard.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the blind comparison in the web UI."
-   },
-   {
-    "requirement": "The DSP items, such as applying DSP changes while the music plays.",
-    "status": "not-applicable",
-    "evidence": "The PR does not touch the DSP part of the backlog item."
+    "evidence": "Outside the scope of this PR, which doesn't change the DSP code."
    }
   ],
   "human_points": [
@@ -101,7 +96,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The blind comparison looks good. It's well structured, well tested and meets the blind comparison requirements in music-assistant/backlog#483.\n\nBoth earlier requests are fixed: the dialog now scrolls within the screen so the Start button stays within reach, and the result step test uses the shared player factory.\n\nA maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The blind comparison looks good and meets the requirement in music-assistant/backlog#483.\n\nBoth earlier requests are fixed: the dialog now fits the screen and scrolls so the Start button stays within reach, and the result step test uses the shared player factory.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -111,13 +106,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The web UI for the blind comparison of room correction versions and options, from the built-in room correction item (backlog#483).",
+    "covers": "The web UI for the blind comparison of room correction versions and options, from music-assistant/backlog#483.",
     "draft": null
    }
   },
-  "summary": "No critical issues or problems remain, only three optional minor points. The blind comparison part of the spec is met and both earlier requests are fixed."
+  "summary": "No changes are needed: the blind comparison meets its part of the spec and both earlier requests are fixed. Only optional minor points remain."
  },
- "request_id": "frontend-3721-push-f2cafd57a88d",
- "seconds": 83.30072900800002,
- "credits": 73.46112
+ "request_id": "frontend-3721-issue-8006703039",
+ "seconds": 95.29825370499998,
+ "credits": 79.37944
 }
