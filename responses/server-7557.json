@@ -478,5 +478,61 @@
    "must touch exactly one provider, touches ['ai_radio', 'audiobookshelf', 'builtin', 'smart_playlist']"
   ],
   "backport_applies": false
+ },
+ {
+  "request_id": "server-7557-push-27d1984b4af2",
+  "attempt": 1,
+  "time": "2026-12-23T12:58:39Z",
+  "talk_at": "2026-12-23T12:45:14Z",
+  "action": "push",
+  "requested_by": "",
+  "head_sha": "27d1984b4af24a2aa7975aedc7a2b9af522717c3",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "0c7422d8546db87961eea85eaf4e522ef23fcfde",
+   "mode": "full"
+  },
+  "still_open": [
+   "[critical] music_assistant/providers/party/__init__.py:688: Both paths of party/add_to_queue resolve the uri and call player_queues.load directly. Neither load nor play_index checks the explicit setting, so a restricted user's explicit track is queued and played.",
+   "[problem] music_assistant/helpers/provider_access.py:767: Each distinct mapped podcast is looked up on its own. Podcast Index's Recent Episodes lists up to 50 episodes that only map their show, so a first browse can send up to 50 extra API requests. allow_update_metadata also stays on, so listing sc",
+   "[problem] music_assistant/providers/smart_playlist/__init__.py:1028: The album ids come from albums.library_items, which now leaves explicit albums out for a restricted user. An album type rule then drops clean tracks on those albums, and an excluded album type no longer excludes them.",
+   "[problem] music_assistant/helpers/provider_access.py:727: This loop runs over the whole listing for a restricted user with no await in its body. The repository's event loop standard requires a suspension in every round, and the filter loop that follows already has one."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "schema": {
+   "DB_SCHEMA_VERSION@music_assistant/controllers/webserver/auth.py": 7
+  },
+  "hardware": {
+   "needed": false,
+   "ok": true
+  },
+  "open_points": [
+   {
+    "point": "Local files miss some explicit flags (MP4 rtng, albums, podcasts); fix this in a separate PR.",
+    "raised_by": [
+     "OzGav"
+    ],
+    "team": true
+   },
+   {
+    "point": "An episode's own explicit flag should be respected, not only its podcast's.",
+    "raised_by": [
+     "OzGav"
+    ],
+    "team": true
+   }
+  ],
+  "requirements_unmet": true
  }
 ]
