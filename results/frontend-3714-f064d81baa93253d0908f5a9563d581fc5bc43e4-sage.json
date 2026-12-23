@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f064d81baa93253d0908f5a9563d581fc5bc43e4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+   "line": 258,
+   "explanation": "`confirmReplace` now looks up the existing session and warns that an unsaved measurement will be discarded, but no test covers that branch. The only wizard test for this dialog makes `client.get` reject and so asserts just the general fallback text; add a case where `get` returns a session in state `result` and expect `room_correction.unsaved.replace_text`.",
+   "principle": "Ship Vitest unit tests with new composables/helpers, covering edge cases.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/room_correction.ts",
+   "line": 113,
+   "explanation": "The new pure helper `formatMeasuredAt` has no test, although this PR adds colocated tests for `unlessGone` in the same file. A small case would catch a seconds/milliseconds mix-up in the date shown on the unsaved measurement card.",
+   "principle": "Pure functions in `src/helpers/` each have a colocated test.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": null,
+   "explanation": "This PR grows the wizard from about 386 to 449 lines by adding the resume, loading and minimize flows, which takes it past the component size limit. Consider moving the open/resume/minimize logic into a composable, or the loading panel into a sub-component.",
+   "principle": "Keep components under 300 to 400 lines and split them into focused sub-components when they grow.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/room-correction/useMinimizedSession.ts",
+   "line": 150,
+   "explanation": "`restoreSession` returns the removed session, but its only production caller (`openSession` in the wizard) and all the tests ignore the return value. Make it return `void` and drop the `restored` variable and the \"returning it\" part of the docstring.",
+   "principle": "Avoid speculative flexibility; prefer the simplest solution that works.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "frontend-3714-issue-8004895958",
+ "seconds": 162.84153619100002,
+ "credits": 108.29996
+}
