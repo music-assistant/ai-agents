@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "18acaebde08725a554c4e3acc3b211831c765332",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 273,
+   "explanation": "The answer is committed and the trial advanced before `_follow_switch()` succeeds. If playback fails to switch, the command raises but the answer has already counted, leaving the next trial without a successfully played label. Commit the answer only after a successful handover or restore the previous trial on failure."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 461,
+   "explanation": "Passing the future `_heard_at` to `BlindBlock.play()` immediately credits the previous label with the entire remaining playback buffer. If the listener switches after one second and pauses before the ten-second HTTP buffer drains, the previous label still qualifies as listened to for five seconds. Account for the outgoing label until the switch is actually heard, excluding pauses."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 261,
+   "explanation": "A label command waiting on `_label_lock` retrieves whichever block is current after acquiring the lock, rather than the block it was issued for. If another blind start replaces the block while the command waits, the old command can play a label in the new comparison before its intended first label. Capture the original block before waiting and reject the command if it has changed."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 249,
+   "explanation": "The private `_play_label` docstring contains implementation details and a parameter list, contrary to the review guidelines. Use a one-line docstring and move the explanation of identical-sound handovers beside the stage selection."
+  }
+ ],
+ "request_id": "server-8365-push-18acaebde087",
+ "seconds": 28.221089504000005,
+ "credits": 49.57324
+}
