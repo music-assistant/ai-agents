@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9453f9ec237dd1078ab7ebb083eda48b2952ab1f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 967,
+   "explanation": "The edit-session branch runs `shutil.rmtree(session.session_dir, ignore_errors=True)` and returns, but `session.delete_folder()` on the next line already does exactly that for any session. Drop the branch, and call `session.delete_folder()` in `_save_edit` (line 935) instead of repeating the rmtree.",
+   "principle": "Prefer reusing existing shared helpers over reimplementing the same logic, and keep the simplest solution that works.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 328,
+   "explanation": "The taps are now read from `_correction_filename(profile)`, but this error and the other taps errors in `_read_profile` still name `correction.wav`. For an edited profile the startup warning then blames a file that is no longer used instead of `correction_<N>.wav`; use `taps_path.name` in these messages.",
+   "principle": "Never obscure errors or anomalous data: a reported failure should identify what actually failed.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/models.py",
+   "line": 28,
+   "explanation": "The `ProfileCorrection` docstring still says the taps are in `correction.wav`, which the new `revision` field makes wrong for every edited profile. Describe it as the format of the profile's current taps file.",
+   "principle": "Docstrings and comments must describe the current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 146,
+   "explanation": "Saving an edit under a new name is documented behavior with its own branch, including the date suffix when another profile has that name, but every edit test saves without a name. Add a test that saves an edit with a new name and with one already taken.",
+   "principle": "New functionality must come with added or updated tests under `tests/`.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ ],
+ "request_id": "server-8362-issue-7995515176",
+ "seconds": 216.65829819699997,
+ "credits": 158.086
+}
