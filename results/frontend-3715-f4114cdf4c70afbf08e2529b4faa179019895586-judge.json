@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The precision steps sit on the Adjust screen, whose header always shows an Experimental badge next to the title, so these versions are already marked experimental. The extra badge on pair cancellation doesn't make a second badge on each step a requirement.",
+    "reason": "The precision steps are only shown on the Adjust screen, whose header always carries an Experimental badge, so they are already marked experimental. The extra badge on pair cancellation does not make a second one on each step a requirement.",
     "file": "src/components/room-correction/RcScreenHeader.vue",
     "line": 26
    },
@@ -20,21 +20,16 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The frontend ships with the server (background in the rule frontend-never-gates-on-schema-version), and every option in this client's type has its text. An option the client doesn't know, already changed from its default, isn't plausible in normal use, and Reset would only put it back to the server's default.",
-    "file": "src/composables/room-correction/useAdvancedSettings.ts",
-    "line": 47
+    "reason": "This needs a server that offers an option the frontend has no text for. The frontend ships in lockstep with the server, and every option in the current type has a label, so the shown and counted options match in normal use.",
+    "file": "src/helpers/room_correction.ts",
+    "line": 123
    }
   ],
   "spec": [
    {
     "requirement": "Advanced versions (a detailed FIR, timing correction), marked experimental.",
     "status": "met",
-    "evidence": "src/components/room-correction/RcAdvancedSettings.vue:36 offers the detailed and timing steps; src/components/room-correction/RcScreenHeader.vue:26 marks the screen they are on as experimental. Covered by the precision step tests in tests/components/RcResultStep.test.ts."
-   },
-   {
-    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it.",
-    "status": "met",
-    "evidence": "For the advanced settings this PR adds: src/composables/room-correction/useResultDesign.ts sends option changes to the server, src/composables/room-correction/useResultPreview.ts previews the picked version, and the Adjust screen in src/components/room-correction/RcResultStep.vue keeps Save. Covered by tests/composables/useResultDesign.test.ts and tests/components/RcResultStep.test.ts."
+    "evidence": "src/components/room-correction/RcAdvancedSettings.vue:119 offers the detailed, bass timing and full timing steps; src/components/room-correction/RcScreenHeader.vue:26 marks the screen experimental. Covered by the precision step tests in tests/components/RcResultStep.test.ts."
    },
    {
     "requirement": "A blind comparison, marked experimental.",
@@ -42,24 +37,59 @@
     "evidence": "This PR covers only the advanced settings of a result."
    },
    {
-    "requirement": "The other room correction items: measuring with a phone or USB mic, listening spots, quick measurement, saved corrections, findings in plain words, virtual bass, and speakers with built-in processing.",
-    "status": "not-applicable",
-    "evidence": "Outside this PR, which covers only the advanced settings of a result."
+    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it.",
+    "status": "met",
+    "evidence": "For the advanced settings part: src/composables/room-correction/useResultDesign.ts:47 sends the options to the server, and tests/components/RcResultStep.test.ts covers changing options, previewing, resetting and saving."
    },
    {
-    "requirement": "The testing, docs and PR preparation items.",
-    "status": "not-applicable",
-    "evidence": "Project tracking items outside this PR."
+    "requirement": "Make room correction user friendly: no need to know what a filter is.",
+    "status": "met",
+    "evidence": "For this part: the section starts collapsed, and src/translations/en.json describes the options in plain words and says none of them are needed for a good result."
    },
    {
-    "requirement": "The DSP items: live DSP changes, the loudness filter, the mobile DSP dialog and the DSP editor.",
+    "requirement": "Measuring: phone and browser microphone tests, measuring in the mobile and desktop apps, one spot or the whole room, and the quick measurement.",
     "status": "not-applicable",
-    "evidence": "Outside this PR, which doesn't change the general DSP features."
+    "evidence": "This PR changes only the result screen and the comparison bar, not measuring."
+   },
+   {
+    "requirement": "Saved corrections per speaker, switch between them in one tap.",
+    "status": "not-applicable",
+    "evidence": "Saved corrections are outside this PR."
+   },
+   {
+    "requirement": "Show what the measurement found, such as bass that rings, in plain words.",
+    "status": "not-applicable",
+    "evidence": "Measurement findings are outside this PR."
+   },
+   {
+    "requirement": "Deeper bass on small speakers through virtual bass, and tuning it to each speaker's measured limits.",
+    "status": "not-applicable",
+    "evidence": "Virtual bass is outside this PR."
+   },
+   {
+    "requirement": "Reliably detect and handle speakers with built in audio processing.",
+    "status": "not-applicable",
+    "evidence": "Detection is outside this PR, which only shows the related option when the server offers it."
+   },
+   {
+    "requirement": "Test more speakers and rooms, measure five rooms with a calibrated mic, run blind A/B tests and do the hand tests.",
+    "status": "not-applicable",
+    "evidence": "Project-wide testing work, outside this PR."
+   },
+   {
+    "requirement": "Docs, and preparing, opening and merging the PRs in the other repositories.",
+    "status": "not-applicable",
+    "evidence": "Project-wide work, outside this PR."
+   },
+   {
+    "requirement": "DSP: apply changes while the music plays, the loudness filter, the mobile app's DSP dialog and showing when a change is heard in the DSP editor.",
+    "status": "not-applicable",
+    "evidence": "The DSP items are covered by other PRs."
    }
   ],
   "human_points": [
    {
-    "point": "Reset during a precision change could leave the wrong version playing and saved.",
+    "point": "Reset while a precision step is still switching on could leave the wrong version playing and saved.",
     "raised_by": [
      "review-5035049673"
     ],
@@ -69,7 +99,7 @@
     "status": "addressed"
    },
    {
-    "point": "The minimized bar could keep a version that the new correction rules out.",
+    "point": "The minimized bar kept a picked version that a new correction had ruled out.",
     "raised_by": [
      "review-5035049689"
     ],
@@ -79,7 +109,7 @@
     "status": "addressed"
    },
    {
-    "point": "Reset skips unavailable settings, which could show as changed if they became available again; a unit test for the composable was also requested.",
+    "point": "Reset skips settings that are not currently available, and the new composable needed a unit test.",
     "raised_by": [
      "review-5035049708"
     ],
@@ -89,7 +119,7 @@
     "status": "waived"
    },
    {
-    "point": "Choose music during a reset could leave the wrong version playing and saved.",
+    "point": "Choose music during a reset could leave the old precision step playing and saved.",
     "raised_by": [
      "review-5037348336"
     ],
@@ -105,7 +135,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good, with no further changes to request. A maintainer will take it from here.\n\nAll three earlier issues are fixed:\n\n- Reset now plays the recommended version once the new correction is ready, even if an earlier precision change finishes late.\n- The minimized bar now uses the session's selected version if the new correction rules out the user's choice.\n- Choose music is disabled while Reset prepares the new correction.\n\nThanks for confirming that the available settings stay the same for a given result. That settles the concern about hidden settings coming back after Reset, and the advanced settings logic now has a unit test too.",
+  "review": "Thanks @maximmaxim345! This looks good, and the tests cover the new behavior well. We have no further changes to request.\n\nAll three earlier issues are fixed. Reset now plays the recommended version once the new correction is ready, even if an earlier precision change finishes late. The minimized bar falls back to the session's selected version when the user's choice is no longer available. Choose music is disabled while Reset prepares the new correction.\n\nThanks for confirming that the available settings stay the same for each result, so hidden settings can't reappear after Reset. The new unit test covers how advanced settings handle unavailable options, too.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -115,13 +145,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Adds advanced settings to a room correction result: choose what gets corrected, pick the detailed and timing correction versions, and reset to the recommended settings.",
+    "covers": "The advanced settings on a room correction result: choosing what gets corrected, the detailed and timing correction steps, and a reset to the recommended settings.",
     "draft": null
    }
   },
-  "summary": "No changes to request: both findings were rejected after checking the code, and the earlier points are fixed or settled. The part of the backlog item this PR covers is met."
+  "summary": "No changes to request: both new findings were rejected after checking the code. The earlier points are fixed or settled, and the part of the backlog item this PR covers is met."
  },
- "request_id": "frontend-3715-issue-8006698150",
- "seconds": 46.04844892700001,
- "credits": 46.6783
+ "request_id": "frontend-3715-refresh-f4114cdf4c70-2612232001",
+ "seconds": 52.09712289999999,
+ "credits": 58.6399
 }
