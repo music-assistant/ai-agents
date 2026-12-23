@@ -1,0 +1,506 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e92514531ea43cc05af7e97be980dab6f3f3cb0e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The buffer width comes only from own_protocol. That is None for a player with only audio protocols, and a new Sendspin client with a hardware MAC address gets the audio role (providers/sendspin/provider.py:3164). The 5.1 source is then folded to stereo in the buffer while the session opens at six channels.",
+    "file": "music_assistant/controllers/streams/audio_buffer.py",
+    "line": 1195
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The upmix lookup also reads only own_protocol and returns no filters when it is None, so a saved All speakers choice does nothing on a player with only audio protocols.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5937
+   },
+   {
+    "ids": [
+     "A3",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "Sendspin passes the shared session format as input_format for every member (providers/sendspin/playback.py:2473). In a 5.1 session the left/right/mono pan is therefore skipped for stereo members and speakers of a stereo pair, and so are the stereo-only DSP filters.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1653
+   },
+   {
+    "ids": [
+     "A4",
+     "B3",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The delay is distance minus the nearest distance, so the farthest speaker is delayed most although its sound already arrives last. The tests assert the same inverted direction.",
+    "file": "music_assistant/helpers/dsp.py",
+    "line": 474
+   },
+   {
+    "ids": [
+     "B4",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "A mono stream now yields the name FC, which gives pan=stereo|FC=... Stereo has no FC output, so FFmpeg rejects the graph. select_pcm_format keeps mono at one channel without crossfade or overlay, so this also hits existing stereo players with a per-channel preamp.",
+    "file": "music_assistant/helpers/dsp.py",
+    "line": 208
+   },
+   {
+    "ids": [
+     "B9"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The linked items #494 and #563 name Output channel mode as the place for 5.1 and 7.1. The PR adds a separate stored Surround output setting instead, and no maintainer agreement is recorded in the files.",
+    "file": "music_assistant/constants.py",
+    "line": 625
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The reorder uses the width of the shared input, and the member pipeline outputs that same session width. A 5.1 member in a 7.1 session is reordered as eight channels before the conversion to six, which then reads the channels as FLAC order.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1685
+   },
+   {
+    "ids": [
+     "A5",
+     "B6",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "player_queues.seek raises InvalidCommand for an item without a duration (controllers/player_queues/controller.py:1501). A width change during radio fails in the background task and the session keeps its old width. The stream itself keeps playing, so this is a problem rather than a critical.",
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 2679
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "No test calls _restart_for_group_width, and tests/helpers/test_surround.py only mocks the return value of surround_group_channels.",
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 2663
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The core config controller checks for the sendspin domain, while the Sendspin player already handles the tone actions and has its own get_config_entries.",
+    "file": "music_assistant/controllers/config/players.py",
+    "line": 1373
+   },
+   {
+    "ids": [
+     "A8",
+     "B8",
+     "C10"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The lookup now goes through every stored protocol of the player for any key. A value stored on a secondary output is returned where the player's own default was returned before.",
+    "file": "music_assistant/controllers/config/players.py",
+    "line": 486
+   },
+   {
+    "ids": [
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "requires_reload defaults to False, and the restart after a config change depends on it. None of the new surround, channel order and upmix entries set it, unlike output_channels, so a change does not restart the playing stream.",
+    "file": "music_assistant/constants.py",
+    "line": 625
+   },
+   {
+    "ids": [
+     "A9",
+     "B11",
+     "C8"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The entry and the playback fallback default to low-pass, while the PR description says the subwoofer defaults to Off. It only applies after All speakers is chosen, so it is not critical.",
+    "file": "music_assistant/constants.py",
+    "line": 681
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "One protocol's upmix settings are applied to the shared stream, so a grouped surround member set to front only gets another member's all-speakers mix. It needs two surround players with different upmix settings in one group.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5940
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The tone starts a stream on the whole Sendspin group, and the busy check does not refuse a grouped player. Other members can sound the tone too, but this only affects the test button while grouped.",
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 4111
+   },
+   {
+    "ids": [
+     "A11",
+     "B13",
+     "C12"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "tone_pcm runs a Python loop over 96,000 frames at 48 kHz directly in the coroutine. AGENTS.md requires heavy CPU work to run in a thread.",
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 4090
+   },
+   {
+    "ids": [
+     "A12",
+     "B10"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Neither the streams README nor the Sendspin README describes the channel width rules, the widest-member session or the test tones. AGENTS.md requires that update in the same PR.",
+    "file": "music_assistant/controllers/streams/README.md",
+    "line": 189
+   },
+   {
+    "ids": [
+     "A13"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR combines core playback, upmix, Sendspin groups, test tones and new DSP filters, which the backlog tracks as separate items. The recorded standard asks for small, single-purpose PRs.",
+    "file": "music_assistant/helpers/surround.py",
+    "line": null
+   },
+   {
+    "ids": [
+     "A10",
+     "B12",
+     "C11"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The entry does stay behind when no provider accepts and after live source sessions. Each one is a single small format object and does not affect playback or analysis, so the practical impact is very small.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 2020
+   },
+   {
+    "ids": [
+     "A14"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The fold runs in _process_chunk, which is called once per provider, so the same chunk is folded again for each provider.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 2258
+   },
+   {
+    "ids": [
+     "C13"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The route test only checks that both channels have sound. The fold filter is asserted exactly in tests/helpers/test_surround.py and its place in the graph in tests/helpers/test_ffmpeg.py, so the remaining gap is small.",
+    "file": "tests/controllers/streams/test_surround_routes.py",
+    "line": 218
+   },
+   {
+    "ids": [
+     "C14"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private upmix helpers have multi-line docstrings with parameter lists, against the team's convention for private methods.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5902
+   },
+   {
+    "ids": [
+     "C9"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR description lists the surround upmix of #564 under the work left for later steps, so it is outside what this PR claims to cover.",
+    "file": "music_assistant/constants.py",
+    "line": 650
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "#494/#563: 5.1 and 7.1 are choices in the setting Output channel mode, next to stereo, left, right and mono; stereo stays the default.",
+    "status": "partly-met",
+    "evidence": "music_assistant/constants.py:625 offers the layouts in a separate Surround output setting that defaults to Off."
+   },
+   {
+    "requirement": "#494: It works for own files, media servers, URLs and live sources.",
+    "status": "met",
+    "evidence": "The width is chosen in the shared buffer and PCM format code for every source: music_assistant/controllers/streams/audio_buffer.py:1201 and _select_audio_source_pcm_format in music_assistant/controllers/streams/audio.py. The protocol lookup gap is listed under the buffer requirement."
+   },
+   {
+    "requirement": "#494: A stereo source plays on the front speakers, and an upmixer that uses all speakers is a choice per player.",
+    "status": "partly-met",
+    "evidence": "music_assistant/controllers/streams/audio.py:5937 ignores the choice for players with only audio protocols, and line 5940 applies one member's choice to the whole group."
+   },
+   {
+    "requirement": "#494: A player that cannot play surround keeps getting the stereo mix it gets today, also next to a surround player in the same group.",
+    "status": "partly-met",
+    "evidence": "music_assistant/controllers/streams/audio.py:1653 skips the left/right/mono selection of stereo members in a surround session."
+   },
+   {
+    "requirement": "#494: Nothing changes for existing setups until 5.1 or 7.1 is chosen.",
+    "status": "partly-met",
+    "evidence": "music_assistant/helpers/dsp.py:208 builds an invalid filter for a mono stream with a per-channel preamp, also on stereo players."
+   },
+   {
+    "requirement": "#494: Sendspin speakers can be combined into one surround player.",
+    "status": "not-applicable",
+    "evidence": "The PR description leaves combined surround sets for a later step."
+   },
+   {
+    "requirement": "#563: Folding down gives the same level in every format, and analysis measures the stereo mix.",
+    "status": "met",
+    "evidence": "conform_filter and fold_to_stereo_pcm in music_assistant/helpers/surround.py; tests/helpers/test_surround.py"
+   },
+   {
+    "requirement": "#563: A provider lists the channel counts its player takes, in its playable formats.",
+    "status": "met",
+    "evidence": "music_assistant/models/player_protocol.py:176"
+   },
+   {
+    "requirement": "#563: The audio buffer, the item stream and the flow stream carry the layout; narrower sources land on the front pair and wider ones are folded.",
+    "status": "partly-met",
+    "evidence": "tests/controllers/streams/test_surround_routes.py covers a native player, but music_assistant/controllers/streams/audio_buffer.py:1195 falls back to stereo for a player with only audio protocols."
+   },
+   {
+    "requirement": "#563: Output in FLAC, WAV and PCM; MP3 and AAC stay stereo.",
+    "status": "met",
+    "evidence": "_output_format in music_assistant/controllers/streams/audio.py; tests/models/test_demo_surround_formats.py"
+   },
+   {
+    "requirement": "#563: The per-channel preamp leaves the other channels alone; balance, stereo width, crossfeed and stereo convolution are skipped on surround.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/dsp.py:204; tests/helpers/test_dsp.py and tests/helpers/test_dsp_surround.py"
+   },
+   {
+    "requirement": "#563: The DSP page says which filters are skipped.",
+    "status": "not-applicable",
+    "evidence": "This is frontend work; the description links a companion frontend PR."
+   },
+   {
+    "requirement": "#563: A surround demo player and a paragraph for provider authors.",
+    "status": "met",
+    "evidence": "music_assistant/providers/_demo_player_provider/player.py:125 and the Surround playback section in DEVELOPMENT.md"
+   },
+   {
+    "requirement": "#563: Tests with a tone per channel through every route, and a stereo player unchanged.",
+    "status": "met",
+    "evidence": "tests/controllers/streams/test_surround_routes.py and tests/controllers/streams/test_surround_playback.py"
+   },
+   {
+    "requirement": "#563: Tell the author of the community provider once this is in the nightly.",
+    "status": "not-applicable",
+    "evidence": "This is a follow-up after the merge."
+   },
+   {
+    "requirement": "#564: A choice between front speakers only (default) and all speakers.",
+    "status": "met",
+    "evidence": "music_assistant/constants.py:648; the option exists, and the gap in applying it is listed under #494."
+   },
+   {
+    "requirement": "#564: A surround upmix choice that stays in sync with other players and leaves the subwoofer channel empty.",
+    "status": "not-applicable",
+    "evidence": "The PR description leaves the FFmpeg surround upmix for a later step."
+   },
+   {
+    "requirement": "#564: Tests on what each speaker gets.",
+    "status": "met",
+    "evidence": "test_stereo_upmix_copies_sides_and_filters_the_subwoofer in tests/controllers/streams/test_surround_routes.py"
+   },
+   {
+    "requirement": "#565: Surround for MPD, DLNA and RAAT, with its checks and user docs.",
+    "status": "not-applicable",
+    "evidence": "The PR description leaves these providers for a later step."
+   },
+   {
+    "requirement": "#566: The group carries the layout of its widest player, and every member gets its own version.",
+    "status": "partly-met",
+    "evidence": "surround_group_channels in music_assistant/providers/sendspin/player.py opens the widest layout, but the member's channel selection (music_assistant/controllers/streams/audio.py:1653) and ALSA order (line 1685) follow the session width."
+   },
+   {
+    "requirement": "#566: A stereo member gets the stereo mix.",
+    "status": "partly-met",
+    "evidence": "The member is asked for a stereo format, but a left, right or mono member gets the full downmix: music_assistant/controllers/streams/audio.py:1653."
+   },
+   {
+    "requirement": "#566: A speaker that plays more than two channels.",
+    "status": "partly-met",
+    "evidence": "surround_session_channels in music_assistant/providers/sendspin/player.py opens the session wide, but the buffer folds to stereo for a client with only an audio protocol: music_assistant/controllers/streams/audio_buffer.py:1195."
+   },
+   {
+    "requirement": "#566: Combined sets with centre, surround and side speakers, the open decisions about them, and more channels in the combine dialog.",
+    "status": "not-applicable",
+    "evidence": "The PR description leaves combined sets for a later step."
+   },
+   {
+    "requirement": "#566: The universal group follows the same rule.",
+    "status": "not-applicable",
+    "evidence": "The PR says it covers only part of #566 and describes Sendspin groups only; the universal group stays at two channels in music_assistant/providers/universal_group/player.py:330."
+   },
+   {
+    "requirement": "#566: Lab test with a tone per channel, each found at its own speaker.",
+    "status": "not-applicable",
+    "evidence": "The PR says it covers only part of #566 and does not claim this lab test."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @howels! The tests cover a lot of ground, but some Sendspin players still lose surround sound, and stereo players in mixed groups can lose their channel selection. The speaker delay and preamp filters also need fixes before merge.\n\n**Requested changes**\n\n1. [CRITICAL] Some Sendspin players get a stereo mix even when they open a six-channel stream (see the comment on `audio_buffer.py`).\n2. [CRITICAL] Some players ignore the saved All speakers setting (see the comment on `audio.py`).\n3. [CRITICAL] Stereo players in surround groups can lose their channel selection and stereo-only audio filters (see the comment on `audio.py`).\n4. [CRITICAL] Speaker distance correction makes the timing difference between speakers worse (see the comment on `dsp.py`).\n5. [CRITICAL] A per-channel preamp can stop mono tracks from playing even on existing stereo setups (see the comment on `dsp.py`).\n6. [CRITICAL] The separate Surround output setting differs from the agreed location for 5.1 and 7.1 in the backlog (see the comment on `constants.py`).\n7. [PROBLEM] A 5.1 player using ALSA channel order in a 7.1 group can send audio to the wrong speakers (see the comment on `audio.py`).\n8. [PROBLEM] One player's upmix choice can override another's in the same group (see the comment on `audio.py`).\n9. [PROBLEM] When group membership changes during radio playback, the stream can keep the old channel count (see the comment on `player.py`).\n10. [PROBLEM] The tests don't cover how Sendspin chooses the group's channel count or restarts playback when it changes (see the comment on `player.py`).\n11. [PROBLEM] A test tone for one speaker can sound on other players in the group (see the comment on `player.py`).\n12. [PROBLEM] Generating a test tone can hold up other work in Music Assistant (see the comment on `player.py`).\n13. [PROBLEM] Changes to surround output, channel order or upmix don't take effect during playback (see the comment on `constants.py`).\n14. [PROBLEM] The subwoofer default doesn't match the PR description (see the comment on `constants.py`).\n15. [PROBLEM] A player can pick up settings from another output instead of using its own defaults (see the comment on `players.py`).\n16. [PROBLEM] The shared player settings code now needs to know about Sendspin to show the test buttons (see the comment on `players.py`).\n17. [PROBLEM] The [developer documentation](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md) doesn't explain the new playback rules. Update `music_assistant/controllers/streams/README.md` around line 189 and `music_assistant/providers/sendspin/README.md` to explain how playback chooses the channel count, why the group uses the widest member's layout and how the speaker tests work.\n18. [PROBLEM] At about 4,500 changed lines, this combines several features that are hard to review together. Please [split the work into smaller PRs](https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368) along the backlog items, starting with core playback (#563), then upmix (#564), Sendspin groups and speaker tests (#566 and #567), and DSP (#568).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/audio_buffer.py",
+    "line": 1195,
+    "body": "[CRITICAL] A player with only audio protocols, such as a new Sendspin client with a hardware MAC address, has no separate player protocol to read the channel count from. The buffer then mixes a 5.1 track down to stereo even though Sendspin opens six channels. Choose the buffer's channel count from the protocol that's actually playing the audio.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5937,
+    "body": "[CRITICAL] On a player with only audio protocols, this lookup finds no upmix settings, so choosing All speakers still leaves stereo music on the front pair. Read the saved settings from the protocol that's playing the audio.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1653,
+    "body": "[CRITICAL] Sendspin uses the group's surround format here even for stereo players, so it skips their stereo-only filters and channel selection. A player set to left, right or mono, including either speaker in a stereo pair, gets the full stereo mix instead. Mix down to each player's layout before applying its audio filters and channel selection.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/helpers/dsp.py",
+    "line": 474,
+    "body": "[CRITICAL] Sound from the farthest speaker already arrives last, but this adds the most delay to that speaker. Calculate each delay from the farthest speaker's distance minus that speaker's own distance, so the nearer speakers wait for the sound to catch up. Define how to handle speakers with no distance set and update the tests to check the corrected timing.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/helpers/dsp.py",
+    "line": 208,
+    "body": "[CRITICAL] With a per-channel preamp enabled, a mono track can fail to play even on an existing stereo player. The filter asks FFmpeg to send audio to a centre speaker in a stereo layout, which has no centre output. Handle mono separately and add a test for mono playback with a per-channel preamp.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/constants.py",
+    "line": 625,
+    "body": "[CRITICAL] [Backlog #494](https://github.com/music-assistant/backlog/issues/494) and [#563](https://github.com/music-assistant/backlog/issues/563) put 5.1 and 7.1 in Output channel mode, but users would select them under a separate Surround output setting here. Once users have saved that setting, moving it becomes harder. Add the choices to Output channel mode or get agreement on the separate setting in those backlog items before merge.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1685,
+    "body": "[PROBLEM] For a 5.1 player in a 7.1 group, this rearranges all eight channels into ALSA order before mixing them down to six. The mix still expects FLAC order, so audio can reach the wrong speakers. Convert to the player's layout first and apply its channel order last.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5940,
+    "body": "[PROBLEM] Applying one player's upmix choice to the shared stream means a player set to front speakers only can play stereo music through every speaker because another member chose All speakers. Apply the upmix separately for each player using its own settings.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 2679,
+    "body": "[PROBLEM] When a player joins or leaves during radio playback, the restart tries to seek in a stream with no known duration. That fails in the background, so the radio keeps playing with the old channel count. Restart items without a known duration without trying to seek.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 2663,
+    "body": "[PROBLEM] The current tests supply the group's channel count rather than checking how Sendspin chooses it, and none checks that playback restarts when the required count changes. Add a test that calculates the widest layout from real member capabilities and one that verifies the restart when a player joins or leaves and changes that layout.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 4111,
+    "body": "[PROBLEM] This plays the test tone on the whole Sendspin group, so other players can sound it too. That makes it hard to tell which speaker the button identifies. Send the tone only to the selected output on the player being tested.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 4090,
+    "body": "[PROBLEM] Pressing a test button makes Music Assistant generate 96,000 audio frames one at a time at 48 kHz, holding up other work on the event loop. Follow the [server guidelines](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md) and move that work to a background thread or generate the samples in bulk with NumPy.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/constants.py",
+    "line": 621,
+    "body": "[PROBLEM] Changing channel order, surround output or upmix while music is playing leaves the current stream using the old settings. Mark all of these settings as requiring a reload, as Output channel mode already does, so playback restarts with the new choices.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/constants.py",
+    "line": 681,
+    "body": "[PROBLEM] The PR description says the subwoofer is off by default, but this setting sends it low frequencies even when the user hasn't opted in. Make the default here, the value playback uses when nothing is saved, and the PR description agree.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/config/players.py",
+    "line": 486,
+    "body": "[PROBLEM] When a setting is missing, this checks every protocol on the player, even for settings unrelated to surround sound. A user can then get a value saved for a different output instead of the player's own default. [Keep the lookup scoped](https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556) to the protocol playing the audio or limit the new fallback to surround settings.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/config/players.py",
+    "line": 1373,
+    "body": "[PROBLEM] The shared settings code now checks for Sendspin by name to decide whether users see the speaker test buttons. [Keep provider-specific settings out of the shared controller](https://github.com/music-assistant/server/pull/2364#discussion_r2316187574) by adding the buttons in the Sendspin player's own settings or checking whether the player supports speaker tests.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player with a 5.1 or 7.1 output",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Server work for #494: core surround playback (#563), front and all-speakers upmix (#564), Sendspin sessions and groups (#567, part of #566) and per-speaker DSP (#568). Combined surround sets and the FFmpeg surround upmix are left for later.",
+    "draft": null
+   }
+  },
+  "summary": "Six critical points and twelve problems need attention, mainly surround lost on Sendspin players with only audio protocols, wrong channels for stereo group members, and two broken DSP filters. No test on real hardware is recorded yet."
+ },
+ "request_id": "server-9300-push-e92514531ea4",
+ "seconds": 276.8551288919999,
+ "credits": 185.43658
+}
