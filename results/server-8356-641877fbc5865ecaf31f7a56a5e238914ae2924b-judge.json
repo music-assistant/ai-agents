@@ -6,63 +6,81 @@
   "decisions": [
    {
     "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "upload_dsp_ir is the only caller of store_dsp_ir in the repo, and room correction stores its taps through ProfileStore. The split is harmless but this PR doesn't need it.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 244
+   },
+   {
+    "ids": [
      "B1",
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "move() reassigns profiles without _unique_name, so a merge can leave two profiles with the same name. It only happens when both merged players used the same name. Nothing is lost or played wrongly: each profile keeps its own id and creation date, and the user can rename one.",
+    "reason": "move() only replaces player_id and never calls _unique_name, so a merge can leave two profiles with the same name. Each keeps its own id and creation date, nothing is lost or played wrongly, and the user can rename one.",
     "file": "music_assistant/controllers/room_correction/profiles.py",
     "line": 147
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Profiles without a correction.wav are skipped at startup, and a delete drops the profile from the index before its files are removed, so later requests get a 404. Only a file removed by hand while the server runs, which the PR lists as a known limitation, or a very short race during a delete reaches this read.",
+    "reason": "Loading skips a profile without correction.wav, and a deleted profile leaves the index before its files go, so the route already answers 404. A 500 needs a file removed by hand while the server runs, or a delete in the brief moment between the lookup and the read. Neither is a realistic problem in normal use.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 340
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "set_room_correction already rejects a profile of another player, and a merge updates the owner in memory before it stores the setting. A mismatch needs a failed disk write during a merge followed by a restart, which is not a plausible path in normal use.",
+    "reason": "The merge updates the owner in memory and writes profile.json in a tracked task that close() waits for. A mismatch needs that small write to fail while the config save succeeds, followed by a restart. That is not a plausible path in normal use, and set_room_correction already checks ownership.",
     "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 175
+    "line": 286
    },
    {
     "ids": [
-     "B4",
-     "B5",
-     "B6"
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private methods _check_player_access, _room_correction_plays and _update_player_dsp have multi-line docstrings with parameter lists, while the review guidelines ask for one line. This is style only.",
+    "reason": "The private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 304
    },
    {
     "ids": [
-     "A1",
-     "C2"
+     "C5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "upload_dsp_ir is the only caller of store_dsp_ir in the repository, and room correction stores its taps through ProfileStore. The split is not needed here, but it leaves upload behavior unchanged.",
-    "file": "music_assistant/controllers/config/dsp.py",
-    "line": 244
+    "reason": "The new private method has a multi-line docstring with parameter descriptions, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5917
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helper has a multi-line docstring with parameter descriptions, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/streams/audio_processing.py",
+    "line": 494
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Document in the players README what happens to room correction when a player is merged or removed.",
+    "point": "Describe in the players README what happens to room correction when a player is merged or removed.",
     "raised_by": [
      "pullreview-6439985640"
     ],
@@ -73,8 +91,9 @@
     "status": "addressed"
    },
    {
-    "point": "A damaged correction.wav must not stop room correction from loading for all players.",
+    "point": "A damaged correction.wav must not stop the other profiles from loading.",
     "raised_by": [
+     "pullreview-6439985640",
      "review-5001009513"
     ],
     "settled_by": [
@@ -84,8 +103,9 @@
     "status": "addressed"
    },
    {
-    "point": "Report or log a failure to delete a profile's folder.",
+    "point": "A failure to delete a profile's folder must be reported or logged.",
     "raised_by": [
+     "pullreview-6465225013",
      "review-5021324384"
     ],
     "settled_by": [
@@ -94,7 +114,17 @@
     "status": "addressed"
    },
    {
-    "point": "Account for the new leader's room correction in the group session handover check.",
+    "point": "Say whether this was tested on a real speaker, and what was tested.",
+    "raised_by": [
+     "issue-7962554674"
+    ],
+    "settled_by": [
+     "issue-7963880516"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The group handover check must account for the new leader's room correction.",
     "raised_by": [
      "pullreview-6466956555"
     ],
@@ -104,8 +134,9 @@
     "status": "addressed"
    },
    {
-    "point": "Do not treat a player with a room correction profile as unused for automatic merging.",
+    "point": "A player with room correction set up must not count as unused and merge automatically.",
     "raised_by": [
+     "pullreview-6476833698",
      "review-5030643899"
     ],
     "settled_by": [
@@ -116,6 +147,7 @@
    {
     "point": "Describe the sound and options fields in the room correction README.",
     "raised_by": [
+     "pullreview-6476833698",
      "review-5030643911"
     ],
     "settled_by": [
@@ -124,11 +156,14 @@
     "status": "addressed"
    },
    {
-    "point": "Make the error for a blank profile name translatable and align the README with its missing error code.",
+    "point": "Make the error for a blank profile name translatable, and give it a code or document that it has none.",
     "raised_by": [
+     "pullreview-6479199148",
      "review-5032490099"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6479953468"
+    ],
     "status": "addressed"
    }
   ],
@@ -140,12 +175,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good, and all earlier requested changes are fixed. The error users get when they leave a profile name blank is now translatable, with its text in `strings.json`, a test covering it and a note in the room correction README explaining that it has no error code.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. You've addressed all our earlier requests, and we have no further changes to ask for.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker",
+   "device": "network speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -154,9 +189,9 @@
     "draft": null
    }
   },
-  "summary": "No critical issues or problems remain, only minor points. All earlier requested changes are fixed, and the author confirmed a test on a real device."
+  "summary": "No critical bugs or problems remain; only minor points were confirmed. All earlier requested changes are fixed, and the author tested playback on a real device."
  },
- "request_id": "server-8356-issue-7993730418",
- "seconds": 56.624266250000005,
- "credits": 57.51362
+ "request_id": "server-8356-push-641877fbc586",
+ "seconds": 54.40495755200001,
+ "credits": 58.94232
 }
