@@ -6,83 +6,33 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "resolve_output_protocol() falls back to the player's own protocol, which is None for a player that only has audio protocols such as DLNA. The active output is cleared once the player stops, so the signal falls back to 48 kHz/24-bit FLAC and ignores the renderer's codec, rate and content-length settings. get_playback_protocol() covers the idle case.",
+    "reason": "Already decided on this same commit and still true: resolve_output_protocol() returns None for an idle player with only audio protocols, so _signal_format falls back to 24-bit FLAC at the rendered rate and the content-length setting is ignored. get_playback_protocol() covers the idle case.",
     "file": "music_assistant/controllers/room_correction/player_control.py",
     "line": 142
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "For an idle player without an own protocol this returns None, and None counts as stereo. The output channels setting is never read, so a mono, left or right player is measured as FL and FR, against the README.",
+    "reason": "Already decided on this same commit and still true: with no protocol resolved while idle, the session counts as stereo and the output channels setting is never read.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 231
    },
    {
     "ids": [
-     "A4"
-    ],
-    "decision": "downgraded",
-    "severity": "problem",
-    "reason": "A second refused analysis overwrites the issues while _advance() points at the lowest refused spot, so the reason shown can belong to another spot. This can happen when the next spot is recorded while the first is analyzed. Each spot still carries its own issues and nothing breaks, so it is not critical.",
-    "file": "music_assistant/controllers/room_correction/measuring.py",
-    "line": 567
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The section still says everything lives in the storage folder, but the PR adds session folders in the cache folder that are wiped at startup. The README mentions them nowhere, and the repository's standards ask for that update in the same PR.",
-    "file": "music_assistant/controllers/room_correction/README.md",
-    "line": 53
-   },
-   {
-    "ids": [
-     "A1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The session is removed before its restore finishes and cancel takes no lock, so the overlap exists. To cause harm, a new session must start, connect a microphone and begin a step within the short restore, which is unlikely in normal use.",
-    "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 695
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Updates that report playback are ignored while STOPPING, but this needs someone to start other music within the stop wait of at most 3 seconds on a player that never reports idle in between. That is a narrow edge case.",
-    "file": "music_assistant/controllers/room_correction/player_control.py",
-    "line": 234
-   },
-   {
-    "ids": [
      "A3"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "The state stays idle during preparation, but _start() refuses a second step and a volume chosen then is used when the signal plays. The effect is briefly outdated action flags.",
-    "file": "music_assistant/controllers/room_correction/measuring.py",
-    "line": 386
-   },
-   {
-    "ids": [
-     "A5"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The real cmd_volume_set runs under a per-player volume lock, so commands reach the player in the order they were issued. That order is what the session controls and what the test checks; the late write comes only from the double, which has no lock.",
-    "file": "music_assistant/controllers/players/volume.py",
-    "line": 73
+    "reason": "The Sonos provider rewrites a lossless stream URL to .mp3, while the README and a code comment name AAC. Playback is unaffected, because the route serves either codec.",
+    "file": "music_assistant/controllers/room_correction/README.md",
+    "line": 216
    },
    {
     "ids": [
@@ -90,7 +40,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Player events are suppressed while the server stops, so the wait can use its full 3 seconds, which still leaves time to restore within the 5 second budget. The combined case is implausible: a player whose switch-on was cut short has normally not started playing, so the stop wait returns at once.",
+    "reason": "Player updates are suppressed while the server stops, so the wait can use its full 3 seconds, but that fits in the 5 second budget. Adding the 4 second power wait is not realistic: a player whose switch-on was cut short and still reads off is not also reported as playing.",
     "file": "music_assistant/controllers/room_correction/player_control.py",
     "line": 542
    },
@@ -100,9 +50,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Tasks start eagerly, so the measuring update goes out before the issues are cleared. The next update, within about a second, corrects it.",
+    "reason": "Tasks start eagerly, so the measuring update for a spot is sent before the old issues are cleared. The command's own answer and the next update, about a second later, are correct.",
     "file": "music_assistant/controllers/room_correction/measuring.py",
     "line": 198
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already decided on this same commit and still true: the Stored data section says everything lives in the storage folder, while session folders are created in the cache folder and wiped at startup.",
+    "file": "music_assistant/controllers/room_correction/README.md",
+    "line": 53
    },
    {
     "ids": [
@@ -110,47 +70,87 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The field is filled for every signal but no production code reads it, and no recording is stored next to it.",
+    "reason": "Only a test double reads description. No production code does, and the comment describes storage next to a recording that this PR does not have.",
     "file": "music_assistant/controllers/room_correction/engine.py",
     "line": 68
    },
    {
     "ids": [
-     "C3"
+     "C1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "The Sonos provider rewrites a lossless stream URL to .mp3 and never names AAC. Only the README and a comment are wrong; the signal is served correctly either way.",
-    "file": "music_assistant/controllers/room_correction/README.md",
-    "line": 216
+    "reason": "The session is removed before its restore finishes and cancel does not take the sessions lock. To collide, a new session must be started, get a microphone connected and begin a step within the few seconds the restore takes, which is unlikely in normal use.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 695
    },
    {
     "ids": [
-     "A6"
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Updates that report playback are ignored on purpose between the stop command and the player reporting idle, as a player may still name its old media. Someone would have to start other music in that short window, and playback started after it is detected.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 234
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The state does stay idle while the check is prepared, but the effect is a briefly outdated set of actions. _start refuses a second step, and a volume changed in that time is the one the check plays at.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 385
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Already decided on this same commit as a problem and still true: a second refused spot overwrites the shown issues while _advance() selects the lowest refused spot. The user sees the wrong reason, but each spot keeps its own issues and the right spot is repeated.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 567
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The test checks the order of the commands sent, which does show that no volume is sent after the restore. Its double applies the delayed volume last and the final volume is not asserted, so the test is weaker than its docstring, but this shows no fault in the code.",
+    "file": "tests/controllers/room_correction/test_measuring.py",
+    "line": 2015
+   },
+   {
+    "ids": [
+     "C6"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method has a multi-line docstring with a parameter list, against the review guidelines.",
+    "reason": "The private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 670
    },
    {
     "ids": [
-     "A7"
+     "C7"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method has a multi-line docstring with a parameter list, against the review guidelines.",
+    "reason": "The private method has a multi-line docstring that lists its parameters, which the review guidelines list as a minor style point.",
     "file": "music_assistant/controllers/room_correction/measuring.py",
     "line": 516
    },
    {
     "ids": [
-     "A8"
+     "C8"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private context manager has a multi-line docstring with a parameter list, against the review guidelines.",
+    "reason": "The private context manager has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
     "file": "music_assistant/controllers/room_correction/player_control.py",
     "line": 123
    }
@@ -158,7 +158,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Other playback between spots isn't noticed on players whose current media is the Music Assistant queue item, so the session restores the old volume, power and track over the new music.",
+    "point": "Playback that someone else starts between spots, or an announcement during a step, is not noticed on players that report the queue item as their current media, and the test only passes because its double reports no media.",
     "raised_by": [
      "issue-7801571043"
     ],
@@ -166,7 +166,7 @@
     "status": "open"
    },
    {
-    "point": "Playback someone starts during a test signal keeps the DSP bypass and plays without DSP and room correction until it restarts.",
+    "point": "Playback that someone starts during a test signal keeps the DSP bypass, so it plays without DSP and room correction until it restarts.",
     "raised_by": [
      "issue-7801571568"
     ],
@@ -178,7 +178,10 @@
     "raised_by": [
      "review-5003044494"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-5008760349",
+     "issue-7958287790"
+    ],
     "status": "addressed"
    },
    {
@@ -186,11 +189,14 @@
     "raised_by": [
      "review-5003044500"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-5008760889",
+     "issue-7958287790"
+    ],
     "status": "addressed"
    },
    {
-    "point": "The sample rate and bit depth must be ones the player supports in the chosen codec.",
+    "point": "The sample rate and bit depth are not chosen for the codec the signal is sent in.",
     "raised_by": [
      "review-5022721211"
     ],
@@ -198,7 +204,7 @@
     "status": "addressed"
    },
    {
-    "point": "The time estimate counts a finished spot as still waiting for analysis.",
+    "point": "The time estimate still counts a spot whose analysis has finished.",
     "raised_by": [
      "review-5022721221"
     ],
@@ -206,7 +212,7 @@
     "status": "addressed"
    },
    {
-    "point": "The phone check stops music someone starts during the three seconds of silence.",
+    "point": "The phone check stops music that someone starts during its three seconds of silence.",
     "raised_by": [
      "review-5030720598"
     ],
@@ -214,7 +220,7 @@
     "status": "addressed"
    },
    {
-    "point": "Check for grouping, disconnection and other playback before the recording starts.",
+    "point": "A step continues when the player is grouped, disconnects or plays something else while the signal starts.",
     "raised_by": [
      "review-5030720608"
     ],
@@ -222,7 +228,7 @@
     "status": "addressed"
    },
    {
-    "point": "Adjusting the test volume before the player is stopped changes the volume of the user's music.",
+    "point": "Changing the test volume while the noise is prepared changes the volume of the user's music.",
     "raised_by": [
      "review-5030720616"
     ],
@@ -230,7 +236,7 @@
     "status": "addressed"
    },
    {
-    "point": "Skipping a rejected spot also cancels the choice to measure another spot again.",
+    "point": "Skipping a rejected spot cancels the user's choice to measure another spot again.",
     "raised_by": [
      "review-5030720629"
     ],
@@ -238,7 +244,7 @@
     "status": "addressed"
    },
    {
-    "point": "Switching on a player with auto play enabled resumes its queue before the test volume is set.",
+    "point": "Switching on a player with auto play resumes its queue before the test volume is set.",
     "raised_by": [
      "review-5030720668"
     ],
@@ -246,7 +252,7 @@
     "status": "addressed"
    },
    {
-    "point": "Clearing the bypass can restart someone's music when no DSP or room correction is active.",
+    "point": "Clearing the bypass can restart someone's music when the player has no active DSP or room correction.",
     "raised_by": [
      "review-5030720678"
     ],
@@ -254,7 +260,7 @@
     "status": "addressed"
    },
    {
-    "point": "Squeezelite players set to uncompressed playback play the WAV header as noise.",
+    "point": "Squeezelite players set to uncompressed playback play the WAV header as audio.",
     "raised_by": [
      "review-5030720685"
     ],
@@ -262,7 +268,7 @@
     "status": "addressed"
    },
    {
-    "point": "Resuming the same track between spots isn't noticed as someone else's playback.",
+    "point": "Resuming the same track between spots is not noticed as playback by someone else.",
     "raised_by": [
      "review-5030720691"
     ],
@@ -270,7 +276,7 @@
     "status": "addressed"
    },
    {
-    "point": "Players that need a Content-Length header can repeat the test signal or cut it short.",
+    "point": "Players that need a content length can repeat the test signal or cut it short.",
     "raised_by": [
      "review-5032523856"
     ],
@@ -278,7 +284,7 @@
     "status": "addressed"
    },
    {
-    "point": "Cancelling or losing contact while a player starts up can leave it switched on.",
+    "point": "A cancelled or failed switch-on can leave the player on, and the same goes for restoring the mute.",
     "raised_by": [
      "review-5032523872"
     ],
@@ -286,7 +292,7 @@
     "status": "addressed"
    },
    {
-    "point": "Ending a session can switch off a player that joined a group and take it out of that group.",
+    "point": "Switching the player off at the end removes it from a group it joined meanwhile.",
     "raised_by": [
      "review-5032523880"
     ],
@@ -294,7 +300,7 @@
     "status": "addressed"
    },
    {
-    "point": "A failed repeat phone check leaves the earlier pass in effect.",
+    "point": "A failed repeat of the phone check leaves the earlier pass in effect.",
     "raised_by": [
      "review-5032523893"
     ],
@@ -302,7 +308,7 @@
     "status": "addressed"
    },
    {
-    "point": "MusicCast needs the player's protocol ID in the test signal URL.",
+    "point": "The test signal URL lacks the protocol ID that MusicCast needs to recognize playback from the server.",
     "raised_by": [
      "review-5033065249"
     ],
@@ -310,7 +316,7 @@
     "status": "addressed"
    },
    {
-    "point": "A failed Home Assistant command skips the remaining restore steps and keeps the session from closing.",
+    "point": "A failed Home Assistant command skips the remaining restore steps and keeps a cancel from finishing.",
     "raised_by": [
      "review-5033065263"
     ],
@@ -318,12 +324,52 @@
     "status": "addressed"
    },
    {
-    "point": "The phone check advises turning up the volume when the recording couldn't be assessed.",
+    "point": "The phone check gives volume advice when the recording could not be assessed.",
     "raised_by": [
      "review-5033065275"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "Say whether this was tested on a real network speaker such as Sonos, DLNA or AirPlay.",
+    "raised_by": [
+     "issue-7966264750"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "An idle player with only audio protocols gets a test signal that ignores its playback settings.",
+    "raised_by": [
+     "review-5033790878"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "An idle player with only audio protocols that is set to mono, left or right output is measured as stereo.",
+    "raised_by": [
+     "review-5033790899"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "When two spots need repeating, the reason shown can belong to a different spot than the one to repeat.",
+    "raised_by": [
+     "review-5033790913"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The Stored data section of the room correction README does not mention the session folders in the cache.",
+    "raised_by": [
+     "pullreview-6480923447"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -332,27 +378,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The measuring steps are well structured and well tested. Four issues remain, none of them critical.\n\n**Requested changes**\n\n1. [PROBLEM] Some idle players can receive a test signal they can't play, so the phone check reports that it couldn't hear the speaker (see the comment on `player_control.py`).\n2. [PROBLEM] An idle player set to mono, left or right output can be measured as two speakers instead of one (see the comment on `controller.py`).\n3. [PROBLEM] When two spots need repeating, the user can see the wrong reason for repeating the first one (see the comment on `measuring.py`).\n4. [PROBLEM] The \u201cStored data\u201d section of `music_assistant/controllers/room_correction/README.md` still says everything lives in the storage folder. Update it [in this PR](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md) to explain that the server keeps the current test signal in a session folder under `room_correction/sessions/` in the cache and clears those folders at startup.\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/room_correction/player_control.py",
-    "line": 142,
-    "body": "[PROBLEM] When a player such as a DLNA renderer is idle and only has audio protocols, this lookup finds no output. The server then sends 48 kHz/24-bit FLAC regardless of the player's playback quality, sample rate and content-length settings, so the speaker may stay silent. Use `self.mass.players.get_playback_protocol(player)` to pick the last used or best available output, and add a test with an idle player that only has an audio protocol.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 231,
-    "body": "[PROBLEM] When a player with only audio protocols is idle, this lookup finds no output and the session assumes stereo. That means a speaker set to mono, left or right gets measured as two channels instead of one. Use `self.mass.players.get_playback_protocol(player)` here so the session reads the output channel setting even when the player is idle.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/controllers/room_correction/measuring.py",
-    "line": 567,
-    "body": "[PROBLEM] If spot 1 already needs repeating and spot 2 also fails, the session asks the user to repeat spot 1 but shows what went wrong at spot 2. Show the issues for the spot selected for the next measurement rather than the last one that failed.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! The measuring steps are well structured and well tested. All the changes requested before our last review are fixed, and we have no new requests, but the four from our last review of this commit are still open.\n\n**Requested changes**\n\n1. In `player_control.py:142`, an idle player with only audio protocols can get a test signal it can't play. Use the last used or best available output so the signal respects the player's playback quality, sample rate and content-length settings.\n2. In `controller.py:231`, the session treats an idle player with only audio protocols as stereo. Read its output settings even when idle so mono, left or right output is measured as one speaker.\n3. In `measuring.py:567`, when two spots need repeating, the user can see the reason for the wrong spot. Show the reason for the spot the session asks them to repeat next.\n4. The \u201cStored data\u201d section of `music_assistant/controllers/room_correction/README.md:53` still says everything lives in the storage folder. Update it [in this PR](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md) to explain that the current test signal lives in a session folder under `room_correction/sessions/` in the cache and that the server clears those folders at startup.\n\nReply here if you'd like the technical details on any of these.\n\nWe still need a test on a real network speaker before merging. The PR description says you haven't yet tested on DLNA, Sonos or AirPlay devices.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": true,
@@ -365,9 +392,9 @@
     "draft": null
    }
   },
-  "summary": "Four problems remain: the output lookup for idle players at two places, the issues shown when two spots are refused, and an incomplete README section. A test on real hardware is still needed."
+  "summary": "No new requested changes: the four confirmed problems were already raised on this same commit and are still open. The remaining findings are minor, and a test on a real network speaker is still needed."
  },
- "request_id": "server-8360-issue-7995515133",
- "seconds": 242.26509662699993,
- "credits": 152.92018
+ "request_id": "server-8360-push-78f3f90a6325",
+ "seconds": 197.47727975599992,
+ "credits": 115.56384
 }
