@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "textOr has one caller and its values parameter is never passed, while commandErrorMessage repeats the key lookup. This is an optional simplification with no effect on users.",
+    "reason": "textOr has one caller and its values parameter is never passed. In production errorMessage is only called with null, while commandErrorMessage does its own key lookup. This is a small optional simplification.",
     "file": "src/helpers/room_correction.ts",
     "line": 17
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The ROUTE_ACCESS table lists the sibling player settings routes but not room-correction. The route itself has the right requiresScope, so only a regression check is missing.",
+    "reason": "The ROUTE_ACCESS table lists the dsp, outputs, controls and options pages but not room-correction. The route itself has the correct scope, so this is only a small gap in regression coverage.",
     "file": "tests/plugins/router.test.ts",
     "line": 784
    },
@@ -30,9 +30,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "load() leaves loaded true on failure and status ignores failed, so the settings row can keep an old name. It takes a failed command right after a successful reconnect. The room correction page itself shows the failure with a retry, and the next event or load corrects the row.",
+    "reason": "A failed reload does leave loaded true, so the settings row keeps the last known status. It needs a command to fail right after a successful reconnect, and another connection drop triggers a new load on the next reconnect. The room correction page itself checks failed first and shows an error with a retry button.",
     "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
-    "line": 65
+    "line": 64
    },
    {
     "ids": [
@@ -40,9 +40,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "It needs another device to switch the same speaker in the short time before this response arrives. The toast then still confirms the user's own switch, which the server accepted, and the list shows the newer selection.",
+    "reason": "The toast confirms this user's own request, which the server accepted. It needs another device to switch the same speaker while that request is in flight, and the list still shows the correct selection.",
     "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
-    "line": 87
+    "line": 84
    },
    {
     "ids": [
@@ -50,51 +50,106 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The list and the setting are requested together, so the gap between their answers is very short. A profile of the parent player would have to change on another device in exactly that gap during a load, which is not plausible in normal use.",
+    "reason": "Both load requests are sent together, so the gap is only the short time between their answers. It also needs a player whose profiles belong to a parent and a profile change from elsewhere in that gap, which isn't plausible in normal use.",
     "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
-    "line": 146
+    "line": 49
    }
   ],
   "spec": [
    {
-    "requirement": "Saved corrections per speaker, switch between them in one tap.",
+    "requirement": "Saved corrections per speaker, switch between them in one tap",
     "status": "met",
-    "evidence": "src/components/room-correction/RcProfileList.vue:2 lists the corrections as a radio group and src/composables/room-correction/useRoomCorrectionProfiles.ts:71 switches them; covered by tests/composables/useRoomCorrectionProfiles.test.ts"
+    "evidence": "src/components/room-correction/RcProfileList.vue:2 and src/composables/room-correction/useRoomCorrectionProfiles.ts:69; switching is covered by tests/composables/useRoomCorrectionProfiles.test.ts"
    },
    {
-    "requirement": "Measure the room with a phone in the mobile app or a USB measurement mic in the desktop app, for one spot, the whole room or a quick bass-only measurement.",
+    "requirement": "Measure several Android phones and iPhones against a calibrated mic",
     "status": "not-applicable",
-    "evidence": "The PR says nothing in it creates a correction; src/components/room-correction/RcAppHandover.vue:4 tells users measuring isn't available yet."
+    "evidence": "The PR only manages saved corrections; its description says nothing in it creates one."
    },
    {
-    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it.",
+    "requirement": "Try measuring in the browser of the web UI",
     "status": "not-applicable",
-    "evidence": "The PR covers only the page for saved corrections and is the first of the room correction stack."
+    "evidence": "Already ruled out in the backlog item; the PR adds no measuring."
    },
    {
-    "requirement": "Show what the measurement found, such as bass that rings, in plain words.",
+    "requirement": "Measure the room with the phone's mic in the mobile app",
     "status": "not-applicable",
-    "evidence": "Measurement results are outside this PR, which covers only saved corrections."
+    "evidence": "Mobile app work; the page says measuring isn't available yet."
    },
    {
-    "requirement": "Advanced versions (a detailed FIR, timing correction) and a blind comparison, marked experimental.",
+    "requirement": "Measure with a USB measurement mic and its calibration file in the desktop app",
     "status": "not-applicable",
-    "evidence": "Creating and comparing versions is outside this PR; it only names the version of a saved correction."
+    "evidence": "Desktop app work, outside this PR."
    },
    {
-    "requirement": "Virtual bass on small speakers, tuning it to each speaker's measured limits, and handling speakers with built-in audio processing.",
+    "requirement": "Correct for one listening spot or for the whole room",
     "status": "not-applicable",
-    "evidence": "Outside this PR, which covers only the page for saved corrections."
+    "evidence": "Part of creating a correction, which this PR leaves out."
    },
    {
-    "requirement": "Docs, measurement and listening tests, and preparing, opening and merging the related PRs.",
+    "requirement": "Quick measurement of one or two spots that corrects only the bass",
     "status": "not-applicable",
-    "evidence": "Project tasks tracked outside this PR's code."
+    "evidence": "Part of measuring, which this PR leaves out."
    },
    {
-    "requirement": "The DSP items: live DSP changes, the loudness filter, the mobile DSP dialog and showing when a change is heard.",
+    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it",
     "status": "not-applicable",
-    "evidence": "The backlog item tracks the DSP work in separate PRs."
+    "evidence": "The PR only manages corrections that are already saved."
+   },
+   {
+    "requirement": "Show what the measurement found in plain words",
+    "status": "not-applicable",
+    "evidence": "Measurement results are outside this first PR of the stack."
+   },
+   {
+    "requirement": "Advanced versions and a blind comparison, marked experimental",
+    "status": "not-applicable",
+    "evidence": "The PR only names the version of a saved correction; creating and comparing versions is outside it."
+   },
+   {
+    "requirement": "Deeper bass on small speakers through virtual bass",
+    "status": "not-applicable",
+    "evidence": "Outside this PR's stated scope."
+   },
+   {
+    "requirement": "Reliably detect and handle speakers with built in audio processing",
+    "status": "not-applicable",
+    "evidence": "Outside this PR's stated scope."
+   },
+   {
+    "requirement": "Tune the virtual bass settings to each speaker's measured limits",
+    "status": "not-applicable",
+    "evidence": "Outside this PR's stated scope."
+   },
+   {
+    "requirement": "Docs, and preparing and opening the docs PRs",
+    "status": "not-applicable",
+    "evidence": "Tracked separately from this frontend PR."
+   },
+   {
+    "requirement": "Test more speakers and rooms, measure five rooms with a calibrated mic, and run blind A/B tests",
+    "status": "not-applicable",
+    "evidence": "Validation of the whole feature, not of this page."
+   },
+   {
+    "requirement": "Hand test measuring with phones and a USB mic, and the blind comparison on a real speaker",
+    "status": "not-applicable",
+    "evidence": "This PR has no measuring or blind comparison."
+   },
+   {
+    "requirement": "Prepare, open, review and merge the PRs across the repositories",
+    "status": "not-applicable",
+    "evidence": "Project tracking, not a requirement on this PR's code."
+   },
+   {
+    "requirement": "DSP: apply changes while the music plays on the listed player types, groups and file formats",
+    "status": "not-applicable",
+    "evidence": "Separate DSP work; this PR doesn't change how DSP is applied."
+   },
+   {
+    "requirement": "DSP: loudness filter, filter list in the mobile app, and showing in the DSP editor when a change is heard",
+    "status": "not-applicable",
+    "evidence": "Separate DSP work, not changed by this PR."
    }
   ],
   "human_points": [
@@ -106,7 +161,8 @@
      "pullreview-6485367961"
     ],
     "settled_by": [
-     "review-5037863357"
+     "review-5037863357",
+     "pullreview-6486092966"
     ],
     "status": "addressed"
    },
@@ -117,7 +173,8 @@
      "pullreview-6482615505"
     ],
     "settled_by": [
-     "review-5037863699"
+     "review-5037863699",
+     "pullreview-6485367961"
     ],
     "status": "addressed"
    }
@@ -128,7 +185,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The room correction page looks good. Both earlier requests are now addressed: users get a confirmation when they select a correction, switch room correction off or finish a download.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The room correction page looks good and covers its part of backlog #483. Both earlier requests are resolved: users now see a confirmation when they select a correction, turn room correction off or finish a download.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -138,13 +195,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The player settings page for saved room corrections: list, switch, turn off, rename, delete and download them. Measuring and creating corrections are not part of it.",
+    "covers": "Covers the frontend page for backlog#483 that lists a speaker's saved corrections, switches between them or off, and renames, deletes and downloads them. Measuring and creating corrections are not included.",
     "draft": null
    }
   },
-  "summary": "No requested changes remain: both earlier toast points are fixed and the part of the spec this PR covers is met. Only three minor points were confirmed."
+  "summary": "No critical issues or problems remain; three minor points are optional. The earlier toast requests are fixed and the PR's part of the backlog item is met."
  },
- "request_id": "frontend-3710-push-f8fabb8c9510",
- "seconds": 63.12715785399996,
- "credits": 59.7834
+ "request_id": "frontend-3710-issue-8006691815",
+ "seconds": 59.21276588699999,
+ "credits": 56.69962
 }
