@@ -6,45 +6,45 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The feature flag and the volume level both depend on the device exposing its volume under the standard name. The simulated renderer answers GetVolume with 40, so mapping that variable by mistake should already break the existing `volume_level is None` assertion. Asserting that VOLUME_SET is absent would be more direct, but is a nice-to-have. The fixture would also have to set the player features first, which it doesn't do now.",
+    "reason": "The fake device answers GetVolume with 40 and takes no event subscriptions, so the volume_level assertion after a poll already guards against mapping the volume variable. Volume is left out of the mapping on purpose. Asserting that VOLUME_SET is absent would be more direct, but it is optional.",
     "file": "tests/providers/dlna/test_ohnet_state_variables.py",
     "line": 135
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The repository's standards put private methods at the bottom of the file, and these two private helpers sit above the fixture and the tests. This is ordering only and has no effect on behavior.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Module-level test helpers above the tests are the pattern in the neighbouring DLNA tests, such as test_device_state.py, and the repository's method order check covers classes only. Moving them has no practical benefit.",
     "file": "tests/providers/dlna/test_ohnet_state_variables.py",
     "line": 67
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example link in the PR template's comment. This PR is a DLNA bugfix for support issue 7633."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment. This PR is a DLNA bugfix for support issue 7633."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, keeps no step state, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work from the template's example link; this PR only changes the DLNA provider and its tests."
+    "evidence": "Frontend work from the PR template's example link, unrelated to this DLNA bugfix."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work from the template's example link; this PR only changes the DLNA provider and its tests."
+    "evidence": "Frontend work from the PR template's example link, unrelated to this DLNA bugfix."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work from the template's example link; this PR changes no frontend code."
+    "evidence": "Frontend work from the PR template's example link, unrelated to this DLNA bugfix."
    }
   ],
   "human_points": [],
@@ -54,7 +54,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This looks good. Music Assistant can now read playback status, track details and progress from Linn players while keeping volume control disabled for safety.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! This looks good. Music Assistant can now follow playback and track progress on Linn players while keeping volume control disabled for safety.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -68,9 +68,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed; only two minor test remarks remain. The fix has not been tested on a real Linn yet."
+  "summary": "No changes are requested; the only remaining finding is an optional, more direct test assertion. The change has not been tested on a real Linn player yet."
  },
- "request_id": "server-9286-refresh-78cb8903a159-2612231549",
- "seconds": 51.015088264,
- "credits": 37.1827
+ "request_id": "server-9286-refresh-78cb8903a159-2612231605",
+ "seconds": 52.07274989800001,
+ "credits": 40.0866
 }
