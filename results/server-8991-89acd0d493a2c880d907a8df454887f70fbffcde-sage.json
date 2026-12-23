@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "89acd0d493a2c880d907a8df454887f70fbffcde",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1046,
+   "explanation": "If both files on a shared track are retagged to different new recording IDs (A/A becomes B/C), neither kept file still carries A, so this check returns False for each and the two songs stay merged on every later sync. Compare the kept files' current IDs with `prov_recordings` as well, so that only copies that now share the same new ID stay together.",
+   "principle": "A fix must resolve the whole reported problem; a change that leaves part of the issue unaddressed is not complete.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1040,
+   "explanation": "When all copies on a track were retagged, the method returns False and the sync never stores the new recording ID, so the mismatch persists. Every later sync then does a cache-bypassing `get_track` for each other copy of each file (N*(N-1) requests per track); update the stored recording ID in this case so the check settles after one sync.",
+   "principle": "Never make a per-item API call inside a loop over a listing (N+1); batch or reuse already-fetched data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  }
+ ],
+ "request_id": "server-8991-push-89acd0d493a2",
+ "seconds": 103.12528092499998,
+ "credits": 83.48208
+}
