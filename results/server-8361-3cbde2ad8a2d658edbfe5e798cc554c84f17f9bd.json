@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3cbde2ad8a2d658edbfe5e798cc554c84f17f9bd",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 520,
+   "explanation": "Automatic preview only handles resumed queues. A plugin source resumed through `cmd_resume`, or music started during computation, can already be playing when `_show_result` initializes `_was_playing`, so no subsequent playback transition starts the selected correction."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 373,
+   "explanation": "Saving `off` stores the loudness-reference attenuation even though `quieter_db` reports zero and the profile is described as applying no correction. With a reference 3 dB below the uncorrected response, the saved identity filter still reduces playback by 3 dB."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 729,
+   "explanation": "A concurrent redesign can delete a save's cached level while `profile()` awaits tap generation or WAV encoding. The subsequent `level_match_gain(key)` then raises `KeyError`; retain the design through the entire save preparation or capture its gain before awaiting."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 314,
+   "explanation": "Checking only the variant does not establish that this preview command is still current. If a newer preview requests the same variant with option overrides while the first is preparing, the superseded command can still change `selected`, contrary to the override contract."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 617,
+   "explanation": "Several new private methods, including `_design`, `_run_design`, `_play` and `_redesign`, have multiline docstrings with parameter or implementation details. Keep private-method docstrings to one line as required by the review guidelines."
+  }
+ ],
+ "request_id": "server-8361-issue-7987598360",
+ "seconds": 32.090271552999994,
+ "credits": 109.21192
+}
