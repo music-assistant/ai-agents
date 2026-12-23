@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Updates are indeed ignored while a stop is unreported, but it only matters if someone starts other playback in that short gap and the player never reports a stop in between. Playback started after the reported stop, including in the quiet check, is detected and tested.",
+    "reason": "While a stop is unreported, other media is indeed ignored. It needs someone to start playback in the short gap between the session's stop and the player's report of it, with no stopped report in between. Once the stop is reported, new playback is recognised and left alone.",
     "file": "music_assistant/controllers/room_correction/player_control.py",
     "line": 247
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The session does leave the registry before its restore ends, but starting a session doesn't touch the player. A clash needs a new session to connect a microphone and start a step within the few seconds a restore takes, and replacing a session waits for the restore under the lock.",
+    "reason": "The session is removed from the registry before its restore finishes, and a cancel does not take the sessions lock. A new session only touches the player after a microphone connects and a step starts, so an overlap needs all of that within the few seconds of the restore. A start with replace waits for the old session it finds.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 695
    },
@@ -30,17 +30,17 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The second command is still refused by _start with invalid_state. All it leaves behind is cleared issues and the phone check state shown slightly early, which the running check sets itself moments later. No measurement or player state is damaged.",
+    "reason": "continue_anyway can set the phone_check state before _start refuses it. The effect is small: the caller gets invalid_state, and the running check moves to that same state itself, then sets its own result or returns to idle on a step error. No second step starts and no result is lost.",
     "file": "music_assistant/controllers/room_correction/measuring.py",
-    "line": 404
+    "line": 277
    },
    {
     "ids": [
      "A4"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The encoded route doesn't support ranges and answers with the whole signal, so a player asking for a range still gets a complete stream. The URL is only withdrawn after every chunk was written, and a probe that disconnects early and causes a connection error withdraws nothing. No player that fails this way is shown.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The encoded route ignores Range and answers 200 with the whole signal, so it withdraws the URL only after writing all of it. A probe that closes early normally raises ConnectionError, which keeps the URL. What remains is a small mismatch with the README for partial requests, with no known player shown to hit it.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 667
    },
@@ -48,11 +48,11 @@
     "ids": [
      "A5"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The test only checks the order of the commands and its double does end at 25. The real cmd_volume_set runs under a per-player volume lock, so the restore waits for the earlier commands. This is a weak assertion, not a hidden bug.",
-    "file": "tests/controllers/room_correction/test_measuring.py",
-    "line": 2085
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The session controls the order of its commands, which the test asserts. The real cmd_volume_set runs them one at a time under the player's volume lock, so the last command sent sets the final volume. The leftover 25 comes from the test double having no lock.",
+    "file": "music_assistant/controllers/players/volume.py",
+    "line": 73
    },
    {
     "ids": [
@@ -61,7 +61,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Several new private methods, such as _analyze_spot, _playing and _end_measuring, have multi-line docstrings with parameter lists, where the review guidelines ask for one line.",
+    "reason": "_analyze_spot, _playing, _end_measuring and _signal_format are private and have multiline docstrings with parameter lists, which the review guidelines list as a minor style point.",
     "file": "music_assistant/controllers/room_correction/player_control.py",
     "line": 126
    },
@@ -69,9 +69,9 @@
     "ids": [
      "A8"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helper sits above the public test methods, while the project standard puts private methods at the bottom. It has no effect on behavior.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The method order check covers only music_assistant/, and the next class in this test file also puts its private helper first, so the new helper follows the file's own pattern.",
     "file": "tests/controllers/players/test_output_selection.py",
     "line": 169
    },
@@ -81,7 +81,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The field is filled for every signal, but only the test double in common.py reads it, and no recording is stored next to it.",
+    "reason": "Production code only fills StimulusSignal.description. The only reader is the engine double in the tests, and no recording is stored for it to sit next to.",
     "file": "music_assistant/controllers/room_correction/engine.py",
     "line": 69
    },
@@ -91,7 +91,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Continuing past a refused spot only marks it failed. Neither its recording nor its analysis result is kept, so the docstring is misleading.",
+    "reason": "continue_anyway only marks a refused spot as failed. Neither its recording nor its analysis result is kept, so the docstring's \"keeping its recording\" is wrong for a spot.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 370
    }
@@ -99,7 +99,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Playback someone else starts between spots isn't noticed on players that report the queue item as their current media, so the session restores the player and resumes the old track over it.",
+    "point": "Playback started between spots, or an announcement during a step, isn't noticed on players that report the queue item as current media, so the session restores the volume and old track over it.",
     "raised_by": [
      "issue-7801571043"
     ],
@@ -107,7 +107,7 @@
     "status": "open"
    },
    {
-    "point": "Playback someone starts during a test signal keeps playing without DSP and room correction until it restarts.",
+    "point": "Playback someone starts during a test signal keeps the DSP bypass and plays without DSP and room correction until it restarts.",
     "raised_by": [
      "issue-7801571568"
     ],
@@ -126,7 +126,7 @@
     "status": "addressed"
    },
    {
-    "point": "A preliminary download can withdraw the test signal URL before playback.",
+    "point": "A preliminary download can withdraw the test signal URL before the player requests it for playback.",
     "raised_by": [
      "review-5003044500"
     ],
@@ -137,7 +137,7 @@
     "status": "addressed"
    },
    {
-    "point": "The sample rate and bit depth are chosen without regard to the codec.",
+    "point": "The sample rate and bit depth are chosen without looking at what the player supports in the chosen codec.",
     "raised_by": [
      "review-5022721211"
     ],
@@ -145,7 +145,7 @@
     "status": "addressed"
    },
    {
-    "point": "The time estimate still counts the last spot after its analysis finished.",
+    "point": "The time estimate still counts the finished spot as waiting for analysis.",
     "raised_by": [
      "review-5022721221"
     ],
@@ -153,7 +153,7 @@
     "status": "addressed"
    },
    {
-    "point": "The phone check stops music someone starts during the silence.",
+    "point": "The phone check stops music someone starts during the three seconds of silence.",
     "raised_by": [
      "review-5030720598"
     ],
@@ -161,7 +161,7 @@
     "status": "addressed"
    },
    {
-    "point": "A step continues when the player is grouped, disconnected or taken over while the signal starts.",
+    "point": "A step continues when the player is grouped, lost or plays something else while the test signal is starting.",
     "raised_by": [
      "review-5030720608"
     ],
@@ -177,7 +177,7 @@
     "status": "addressed"
    },
    {
-    "point": "Skipping a rejected spot forgets the kept spot the user chose to measure again.",
+    "point": "Skipping a rejected spot forgets the other spot the user chose to measure again.",
     "raised_by": [
      "review-5030720629"
     ],
@@ -185,7 +185,7 @@
     "status": "addressed"
    },
    {
-    "point": "Switching on a player with auto play starts its queue before the test volume is set.",
+    "point": "Switching on a player with auto play enabled resumes its queue before the test volume is set.",
     "raised_by": [
      "review-5030720668"
     ],
@@ -193,7 +193,7 @@
     "status": "addressed"
    },
    {
-    "point": "Clearing the bypass restarts someone else's music even without active DSP or room correction.",
+    "point": "Clearing the DSP bypass can restart someone's music when the player has no active DSP or room correction.",
     "raised_by": [
      "review-5030720678"
     ],
@@ -209,7 +209,7 @@
     "status": "addressed"
    },
    {
-    "point": "The same track resumed between spots isn't recognized as someone else's playback.",
+    "point": "Resuming the same track between spots isn't recognised as someone else's playback.",
     "raised_by": [
      "review-5030720691"
     ],
@@ -217,7 +217,7 @@
     "status": "addressed"
    },
    {
-    "point": "Players that need a content length can repeat the encoded signal or cut it short.",
+    "point": "Players that need a Content-Length, such as Bluesound, can repeat the test signal or cut it short.",
     "raised_by": [
      "review-5032523856"
     ],
@@ -225,7 +225,7 @@
     "status": "addressed"
    },
    {
-    "point": "Cancelling or losing the player while it starts up can leave it switched on.",
+    "point": "Cancelling or losing the player while it starts up can leave it switched on or unmuted.",
     "raised_by": [
      "review-5032523872"
     ],
@@ -233,7 +233,7 @@
     "status": "addressed"
    },
    {
-    "point": "Ending a session can switch off a player that has joined a group.",
+    "point": "Ending a session can switch off a player that joined a group and take it out of that group.",
     "raised_by": [
      "review-5032523880"
     ],
@@ -249,7 +249,7 @@
     "status": "addressed"
    },
    {
-    "point": "MusicCast needs the protocol ID in the stream URL to recognize the test signal.",
+    "point": "MusicCast needs the protocol ID in the stream URL to recognise the test signal.",
     "raised_by": [
      "review-5033065249"
     ],
@@ -257,7 +257,7 @@
     "status": "addressed"
    },
    {
-    "point": "A failed Home Assistant command skips the remaining restore steps and blocks cancellation.",
+    "point": "A failed Home Assistant command skips the remaining restore steps and keeps a cancel from finishing.",
     "raised_by": [
      "review-5033065263"
     ],
@@ -265,7 +265,7 @@
     "status": "addressed"
    },
    {
-    "point": "The phone check advises more volume when the recording couldn't be assessed.",
+    "point": "The phone check advises on the volume when the recording couldn't be assessed.",
     "raised_by": [
      "review-5033065275"
     ],
@@ -273,7 +273,7 @@
     "status": "addressed"
    },
    {
-    "point": "An idle player with only audio protocols gets a signal format that ignores its settings.",
+    "point": "An idle player with only audio protocols gets a test signal format it may not play.",
     "raised_by": [
      "review-5033790878"
     ],
@@ -281,7 +281,7 @@
     "status": "addressed"
    },
    {
-    "point": "An idle player set to mono, left or right output is measured as stereo.",
+    "point": "An idle player set to mono, left or right output is measured as two speakers.",
     "raised_by": [
      "review-5033790899"
     ],
@@ -289,7 +289,7 @@
     "status": "addressed"
    },
    {
-    "point": "The issues shown can belong to another spot than the one to repeat.",
+    "point": "With two spots to repeat, the issues shown are those of the wrong spot.",
     "raised_by": [
      "review-5033790913"
     ],
@@ -297,7 +297,7 @@
     "status": "addressed"
    },
    {
-    "point": "The Stored data section of the room correction README doesn't mention the session folders in the cache.",
+    "point": "The README's Stored data section doesn't mention the session folders in the cache.",
     "raised_by": [
      "pullreview-6480923447"
     ],
@@ -305,12 +305,13 @@
     "status": "addressed"
    },
    {
-    "point": "A paused or stopped audiobook or podcast can lose its place during measuring.",
+    "point": "A paused or stopped audiobook or podcast can lose its position after measuring.",
     "raised_by": [
      "review-5034885050"
     ],
     "settled_by": [
-     "review-5035477826"
+     "review-5035477826",
+     "review-5035516138"
     ],
     "status": "addressed"
    }
@@ -321,7 +322,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The measuring steps look good. Measurements now preserve the listener's place in paused or stopped audiobooks and podcasts, with tests covering paused, stopped and playing queues.\n\nA maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The room correction measuring steps look good. We have no further changes to request, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -335,9 +336,9 @@
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems remain, only minor points, and the bot's earlier requested changes are fixed in the code. A test on a real speaker is still missing, and two points from a maintainer await his confirmation."
+  "summary": "No critical issues or problems were confirmed; only minor points remain. A test on a real network speaker is still needed, and two points from a maintainer await his confirmation."
  },
- "request_id": "server-8360-issue-8000357608",
- "seconds": 158.38834835299997,
- "credits": 102.9117
+ "request_id": "server-8360-push-eec7fa77d758",
+ "seconds": 202.873351715,
+ "credits": 133.95552
 }
