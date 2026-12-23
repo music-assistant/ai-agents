@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7c209b77ee4e49bd400af3943ab331aa443a01a9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 289,
+   "explanation": "Discarding a result sets the session to null without calling `capture.stop(id)`, so the unmount hook in `useNativeCapture` sees an empty session id and returns without stopping the desktop recording. The confirmed-leave discard and `tryAgain` have the same gap, while the save and cancel paths stop the capture explicitly; take the id before ending the session and stop the recording here too.",
+   "principle": "Clean up listeners, intervals and other long-running resources on every exit path; fix the problem at its owning location.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/room-correction/useNativeCapture.ts",
+   "line": 30,
+   "explanation": "`listCompanionAudioInputs` turns every failure into `null`, so one failed refresh (it runs each time the device select gets focus) overwrites a working list, and the microphone card is replaced by an endless \"Waiting for the microphone\" with no error or retry. `stop()` also checks `inputs.value`, so it then silently skips stopping a recording; keep the last good list and show the failure, and base `stop()` on `cannotRecord`.",
+   "principle": "Surface failures to the user via the shared toast instead of swallowing them; never collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcTestVolume.vue",
+   "line": 99,
+   "explanation": "A tap on the track sends the stepped volume but leaves an earlier `pending` commit running. Tapping within 400 ms of releasing the thumb or pressing an arrow key therefore lets the old timer fire afterwards and set the test volume back to the earlier value; clear `pending` before emitting here.",
+   "principle": "Preserve volume-safety interactions: a tap on the volume bar steps the volume up or down predictably.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1855#issuecomment-4616189298"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": null,
+   "explanation": "The description has screenshots only of the setup and microphone steps. The new test volume, microphone check, measuring, result/save and stopped screens, and the new measure button on the room correction page, are not shown.",
+   "principle": "Any PR that changes UI must include screenshots (or a short video) of the visual end result.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+  }
+ ],
+ "request_id": "frontend-3712-issue-7998897250",
+ "seconds": 99.72612608600001,
+ "credits": 99.14838
+}
