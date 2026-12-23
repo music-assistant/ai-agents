@@ -1,0 +1,167 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f507be8780d71af9ae25a233518f7b6c4ad2ab1e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The existing remove and merge tests only cover profiles and never start a session. No test checks that these paths end a session, or that its capture client gets `done` and is closed.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 318
+   },
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The module docstring says the server cuts an overlap, but `_fill_gap` only adds silence for late frames and every sample of an early frame is kept. The README describes only the gap filling.",
+    "file": "music_assistant/controllers/room_correction/capture.py",
+    "line": 17
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A microphone pipeline drops buffers but does not normally send the same audio twice, and no realistic way to get a whole overlapping frame is shown. Small negative offsets are jitter, which a test deliberately keeps uncut. The wrong docstring claim is covered separately.",
+    "file": "music_assistant/controllers/room_correction/capture.py",
+    "line": 331
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The per-sample indexing does run on the event loop and slices would be cheaper, but nothing in this PR calls `record` outside the tests, and no stall long enough to affect playback is shown.",
+    "file": "music_assistant/controllers/room_correction/capture.py",
+    "line": 290
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The counters do reset after a whole frame, so 1024-sample frames at 44.1 kHz give about 8.6 updates per second instead of 10. This only makes a visual level display slightly slower; the levels and the recording stay correct.",
+    "file": "music_assistant/controllers/room_correction/capture.py",
+    "line": 268
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`RoomCorrectionSession` adds no behavior to its only base class, so the split is not needed yet. The follow-up PRs are planned to extend the session, so this is optional.",
+    "file": "music_assistant/controllers/room_correction/session.py",
+    "line": 10
+   },
+   {
+    "ids": [
+     "B2",
+     "C4",
+     "C5",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private methods `_end_session`, `_get_session` and `_fill_gap` have multi-line docstrings with parameter lists, while the review guidelines ask for one line.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 370
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Check player access when starting and cancelling a session.",
+    "raised_by": [
+     "review-5000894741"
+    ],
+    "settled_by": [
+     "review-5008758973",
+     "issue-7958291096"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Only return sessions of players the user may access from the get and list commands.",
+    "raised_by": [
+     "review-5000894750"
+    ],
+    "settled_by": [
+     "review-5008759577",
+     "issue-7958291096"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Correct the README on what each session command returns.",
+    "raised_by": [
+     "review-5021247526"
+    ],
+    "settled_by": [
+     "pullreview-6466873170"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Check the minimum RAM and CPU requirements before starting a session.",
+    "raised_by": [
+     "review-5022619987"
+    ],
+    "settled_by": [
+     "review-5030557932"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Add the shared websocket login helper to the webserver README.",
+    "raised_by": [
+     "pullreview-6466873170"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The session commands and microphone capture look solid, with one gap in the tests. The webserver README now lists and describes the shared WebSocket login helper, as requested.\n\n**Requested changes**\n\n1. [PROBLEM] No test checks that removing or merging a player ends its active measurement sessions (see the comment on `controller.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 318,
+    "body": "[PROBLEM] The existing tests cover saved profiles but don't check what happens to an active measurement when someone removes a player here or merges it into another at line 333. Add a test for each case that starts a session and connects a microphone client. After removing or merging the player, check that the session is gone and that the server sends `done` to the client before closing the connection.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone running the Music Assistant companion app",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem is left: no test covers ending measurement sessions when a player is removed or merged. A test with a real phone is also still unconfirmed."
+ },
+ "request_id": "server-8359-issue-7987596533",
+ "seconds": 79.705210107,
+ "credits": 67.66908
+}
