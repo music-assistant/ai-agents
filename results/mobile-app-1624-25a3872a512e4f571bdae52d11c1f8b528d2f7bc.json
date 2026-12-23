@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "25a3872a512e4f571bdae52d11c1f8b528d2f7bc",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+   "line": 148,
+   "explanation": "AudioEffect.setEnabled(false) can return an error without throwing, for example when another client controls the effect. The recorder only logs the resulting state and continues even if processing remains enabled, producing an invalid room measurement."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 202,
+   "explanation": "Checking only the port type cannot distinguish the bottom microphone from another built-in microphone. A rejected data-source preference or a switch between built-in data sources can therefore go unnoticed, violating the single-microphone measurement requirement."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 118,
+   "explanation": "Recording activates the shared audio session, but cleanup never deactivates it when recording was its only owner. Restoring the category and preferences alone leaves a previously inactive session active, potentially interfering with other apps' audio after measurement ends."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/iosTest/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophoneTest.kt",
+   "line": 20,
+   "explanation": "The private set and record helpers precede the public test methods. Move them below the tests to follow the review guidelines."
+  }
+ ],
+ "request_id": "mobile-app-1624-push-25a3872a512e",
+ "seconds": 25.993767036999998,
+ "credits": 27.76744
+}
