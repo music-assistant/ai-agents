@@ -6,39 +6,39 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "It needs one of two overlapping input selections to be cancelled alone, which normal use doesn't do: each websocket command runs in its own task that a disconnect doesn't cancel, and a stop calls off every waiting selection of the group. Both selections wait for the same speaker, and the first to run records the leader, so clearing the pin later has no effect. Selecting the queue never touches the pin, and a scenario test covers both overlaps.",
-    "file": "music_assistant/providers/sync_group/player.py",
-    "line": 677
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "The pinned leader does skip the online check, but the speaker would have to drop off the network during the short start-up wait. The input then doesn't play on another speaker: selecting it on the offline leader raises an unavailable error, and the group dissolves after the idle grace. Membership is already checked in _input_leader. An earlier refusal would only be cleaner.",
-    "file": "music_assistant/providers/sync_group/player.py",
-    "line": 1113
+    "reason": "The source tuples in state_fingerprint and protocol_inputs leave out owner_player_id. An idle group whose would-be leader changes to a member with the same input id and name can therefore change owner without a player update being signalled. The effect is a stale owner label until the next update; access and selection use the live value.",
+    "file": "music_assistant/models/player_inputs.py",
+    "line": 151
    },
    {
     "ids": [
      "C1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The source tuples in state_fingerprint and protocol_inputs leave out owner_player_id, so a change of only the owner isn't signalled to clients. It needs a fixed group whose speakers have inputs with the same ID and name, and no other state change at that moment. The effect is an outdated label until the next update.",
-    "file": "music_assistant/models/player_inputs.py",
-    "line": 142
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Nothing in normal use cancels only the second selection. Each websocket command runs in its own task that a disconnect does not cancel, and a stop calls off the member power-ons of every waiting selection on the group. Overlapping selections wait for the same start-up, and the first to finish has already formed the group, so the pin is no longer needed. Selecting the queue never touches the pin, and scenario tests cover both overlaps.",
+    "file": "music_assistant/controllers/players/power.py",
+    "line": 904
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "An offline leader does not play a wrong input. The selection on the leader goes through _get_reachable_player, which raises for an unavailable or switched-off player, so it is refused as the finding asks. A failed form dissolves the group again, and a failed selection arms the idle grace that releases it. Membership is already rechecked in _input_leader.",
+    "file": "music_assistant/controllers/players/base.py",
+    "line": 632
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Keep the speaker whose inputs were listed as leader when another speaker is powered on for the selection.",
+    "point": "Keep the speaker whose inputs were listed as leader when another speaker is powered on for the selection, and add a scenario test.",
     "raised_by": [
      "review-5035470090"
     ],
@@ -46,7 +46,7 @@
     "status": "addressed"
    },
    {
-    "point": "Selecting the group's own queue during startup must not make the group forget which speaker offered the input.",
+    "point": "Selecting the group's own queue during startup must not make the group forget which speaker offered the input; add a scenario test with overlapping selections.",
     "raised_by": [
      "review-5035774787"
     ],
@@ -54,7 +54,7 @@
     "status": "addressed"
    },
    {
-    "point": "Check access again for an input that only becomes available after a speaker powers on.",
+    "point": "Check access again after power-on for an input that was not in the idle group's menu before, and add a scenario test.",
     "raised_by": [
      "review-5035971533"
     ],
@@ -62,7 +62,7 @@
     "status": "addressed"
    },
    {
-    "point": "Refuse the selection when the speaker that offered the input is removed from the group during startup.",
+    "point": "Refuse the selection when the speaker that offered the input is removed from the group during startup, and add a scenario test.",
     "raised_by": [
      "review-5036141413"
     ],
@@ -76,12 +76,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. All four earlier issues are fixed, and the scenario tests cover each one.\n\n- The speaker that offered the input stays in charge when another speaker powers on.\n- Selecting the group's own queue during startup no longer makes the group lose track of which speaker offered the input.\n- Music Assistant checks access again for inputs that only appear after a speaker powers on.\n- If someone removes the speaker that offered the input during startup, the group rejects the selection instead of adding the speaker back.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. All four earlier issues are fixed, and the scenario tests cover each one.\n\n- The speaker that offered the input stays leader when another speaker powers on.\n- Selecting the group's own queue during startup no longer makes the group forget which speaker offered the input.\n- Music Assistant checks access again for inputs that only become available after power-on.\n- If someone removes the speaker that offered the input during startup, the group rejects the selection instead of adding that speaker back.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "pair of groupable speakers with a Line In or TV input",
+   "device": "sync group of speakers with a line-in or TV input",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -90,9 +90,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: all four earlier points are fixed and covered by scenario tests, and only two minor findings remain. A test on real speakers is still needed."
+  "summary": "No changes requested: the four earlier points are fixed and covered by scenario tests, and only one minor point about update signalling was confirmed. A test on real speakers is not confirmed yet."
  },
- "request_id": "server-9294-issue-8001876735",
- "seconds": 131.84404622700004,
- "credits": 91.22212
+ "request_id": "server-9294-issue-8002326061",
+ "seconds": 114.071774248,
+ "credits": 79.87412
 }
