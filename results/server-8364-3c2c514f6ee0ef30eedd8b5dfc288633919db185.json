@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3c2c514f6ee0ef30eedd8b5dfc288633919db185",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1401,
+   "explanation": "Saving a measurement after its player joins a group can store the profile under the DSP leader, so checking only the profile's player lets someone with access to that leader download recordings from a player they cannot access. Persist the measured player ID and check it when authorizing saved recordings."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1102,
+   "explanation": "If session.cancel() raises while restoring the player, the session has already been removed from the registry and this pruning call never runs. The recordings can consequently remain indefinitely without an expiry timer, and player removal can skip its remaining cleanup; run retention cleanup in a finally block."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1121,
+   "explanation": "A transient failure listing kept folders during startup leaves _kept_sessions empty, so deleting a profile or removing its player subsequently skips deleting its recordings even after disk access recovers. Check the session folder directly for known profile session IDs rather than relying exclusively on the startup index."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 531,
+   "explanation": "The live-level loop collects the diagnostic curve and converts every reading with asdict even when recording retention is disabled. Guard this diagnostic work with keep_recordings."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 533,
+   "explanation": "The full session snapshot is constructed and serialized even when _store immediately returns because recordings are disabled. Check keep_recordings before constructing the serialized result."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1107,
+   "explanation": "The new private helpers _forget_player_sessions, _prune_unsaved, _may_download_recordings, _delete_folders_without_profile, _delete_kept_folder and _prune_unsaved_folders use multiline docstrings with parameter lists. Reduce them to one-line descriptions following the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 750,
+   "explanation": "The new private helpers _store and _write_recording have multiline docstrings with parameter lists; use concise one-line descriptions instead."
+  }
+ ],
+ "request_id": "server-8364-push-3c2c514f6ee0",
+ "seconds": 49.547675655999996,
+ "credits": 181.39936
+}
