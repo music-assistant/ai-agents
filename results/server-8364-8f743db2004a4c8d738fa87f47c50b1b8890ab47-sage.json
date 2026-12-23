@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8f743db2004a4c8d738fa87f47c50b1b8890ab47",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1512,
+   "explanation": "The newest ended folder of a player always wins, even when that session recorded nothing. If a user starts another measurement with `keep_recordings` after a failed one and cancels it before measuring, the empty folder replaces the failed measurement's recordings, which are the ones this option exists to keep; delete a session folder without recordings when it ends instead of letting it displace an older one.",
+   "principle": "Review for correctness and bugs: a change must not break the functionality it adds.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/room_correction/test_kept_recordings.py",
+   "line": 344,
+   "explanation": "The test says a removed player takes its kept measurements along \"saved or not\", but the unsaved session is started without `keep_recordings=True`, so its folder is an ordinary cache folder that is always deleted. Removing a player while a kept, unsaved session is still open is therefore not tested; pass `keep_recordings=True` here.",
+   "principle": "Add or update tests under `tests/` that cover new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1070,
+   "explanation": "The one-line docstring of `_forget_player_sessions` was expanded into a multi-line one with a parameter list, and new private helpers such as `_prune_unsaved`, `_may_download_recordings` and `_prune_unsaved_folders` do the same. Shorten them to one line each.",
+   "principle": "Private methods keep short, single-line docstrings without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6232#discussion_r3965642186"
+  }
+ ],
+ "request_id": "server-8364-push-8f743db2004a",
+ "seconds": 243.572059896,
+ "credits": 234.56104
+}
