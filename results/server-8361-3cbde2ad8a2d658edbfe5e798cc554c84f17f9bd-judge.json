@@ -1,0 +1,169 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3cbde2ad8a2d658edbfe5e798cc554c84f17f9bd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "profile() awaits the taps and the WAV encoding before reading the level. A design change that finishes in that window runs _forget_stale(), which deletes the level once nobody waits for the design, so the save fails with a KeyError. _play_key already reads the gain early for this reason. The window is short and a retry works, so it is not critical.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 373
+   },
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "_resumed is only set for a resumed queue, and _preview_resumed_music also requires an active queue. A plugin source resumed with cmd_resume normally plays again before the result shows, so no playback start follows either. The README promises the preview on music that resumes. The user can still start it by hand, and leaving out music started during the computation is intended and tested.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 520
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "A saved off version stores the negative gain from level_match_gain, while quieter_db always reports 0 for it and the README defines that figure as the loss once saved. The equal loudness itself is documented, so this is a contradiction between the gain and the reported figure, not broken playback.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 373
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The check compares only the variant, so an overtaken preview can still select its version. It needs two quick previews of the same version, one without options, and the result is only that the version the user asked for becomes the selected one.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 314
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The only caller of _redesign, set_design, passes None for pick, so its other branches are unused.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 868
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several private methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor point.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 617
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "profiles/save accepts off, but the variant row of the profile table does not list it.",
+    "file": "music_assistant/controllers/room_correction/README.md",
+    "line": 15
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Undoing a design change before it finishes can leave the undone setting in effect.",
+    "raised_by": [
+     "review-5001066883"
+    ],
+    "settled_by": [
+     "review-5008761699",
+     "issue-7958299579"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A preview started while a profile is being saved can leave playback pointing to a deleted file.",
+    "raised_by": [
+     "review-5001066895"
+    ],
+    "settled_by": [
+     "review-5008762338",
+     "issue-7958299579"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The README and the code disagree on whether pair_cancel is available on a grouped player.",
+    "raised_by": [
+     "review-5001066908"
+    ],
+    "settled_by": [
+     "review-5008762937",
+     "issue-7958299579"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The explanation for a failed measurement or an unavailable preview is cleared when the step ends normally.",
+    "raised_by": [
+     "review-5022694464"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The room correction flow is well structured and well tested, with three issues left to fix.\n\nAll four earlier requests are fixed: users can undo a pending design change, previews no longer interfere with saving, the README correctly describes `pair_cancel` on grouped players, and users keep the explanation for a failed measurement or an unavailable preview.\n\n**Requested changes**\n\n1. [PROBLEM] Saving a profile can fail if a design change finishes while the save is preparing its files (see the comment on `result.py`).\n2. [PROBLEM] The selected preview doesn't start automatically when music resumes from a source such as Spotify Connect (see the comment on `result.py`).\n3. [PROBLEM] A saved `off` profile can play quieter than the player without room correction even though the reported difference is zero (see the comment on `result.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 373,
+    "body": "[PROBLEM] If a design change finishes while the save is preparing the filters and encoding the WAV file, it can remove the volume adjustment the save still needs. The save then fails when it tries to read that adjustment. Read the gain as soon as the design is ready, before preparing the files, just as the preview does.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 520,
+    "body": "[PROBLEM] Only music resumed from a queue gets an automatic preview. Spotify Connect, for example, usually resumes before the result appears, so the user has to start the preview manually. Handle resumed sources outside the queue here and in `player_control.py`, or update the README to say that automatic previews only apply to resumed queue music.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 399,
+    "body": "[PROBLEM] Saving `off` keeps the volume adjustment used to match the other versions, but this always reports a difference of 0 dB. If the reference level is 3 dB lower, the saved profile plays 3 dB quieter than the player without room correction. Either save `off` without that adjustment or report the actual difference here and explain it in the README.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker with a phone as measurement mic",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems remain: a save that can fail during a design change, no automatic preview on resumed sources that are not a queue, and a wrong loudness figure for a saved off version. The four earlier requested changes are fixed, and a test on real hardware is not confirmed yet."
+ },
+ "request_id": "server-8361-issue-7987598360",
+ "seconds": 104.09711695099998,
+ "credits": 76.7641
+}
