@@ -1,0 +1,163 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "323c39fbbf1e3f2041e278977d88f4945f400ce9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The module docstring says the server cuts an overlap, but _fill_gap only pads gaps and feed appends every sample. The README describes only gap filling, and small negative offsets are deliberately treated as jitter. Nothing shows a client resending audio in normal use, so this is a wrong docstring claim to drop, not a critical bug.",
+    "file": "music_assistant/controllers/room_correction/capture.py",
+    "line": 17
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "start_session only refuses an unknown player, so a session can start on an offline or disabled one. get_player with raise_unavailable=True covers those cases. The impact is small because a session here only waits for a microphone.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 147
+   },
+   {
+    "ids": [
+     "B2",
+     "C5",
+     "C6",
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_end_session, _get_session and _fill_gap are private methods with multi-line docstrings and parameter lists, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 375
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The event filter checks only the session's own player, while get and list also check the DSP owner. The user still has access to the measured player, a session only starts on a player that plays alone, and the README documents that events follow the session's player. This is a small inconsistency after later grouping, not exposure of a player the user may not use.",
+    "file": "music_assistant/controllers/webserver/websocket_client.py",
+    "line": 622
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "With 4,096-sample frames at 48 kHz the level message goes out about six times a second instead of ten. No samples are lost: every sample is counted in the level before the reset. Only the refresh rate of a meter is affected.",
+    "file": "music_assistant/controllers/room_correction/capture.py",
+    "line": 259
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "cut builds an index array and makes a redundant extra copy on the event loop, so contiguous slices would be cheaper. Nothing in this PR calls record or cut outside the tests, and no measurement shows a stall long enough to affect playback.",
+    "file": "music_assistant/controllers/room_correction/capture.py",
+    "line": 173
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Starting and cancelling a session must check the user's access to the player.",
+    "raised_by": [
+     "review-5000894741"
+    ],
+    "settled_by": [
+     "review-5008758973",
+     "issue-7958291096"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Getting and listing sessions must leave out players the user may not use.",
+    "raised_by": [
+     "review-5000894750"
+    ],
+    "settled_by": [
+     "review-5008759577",
+     "issue-7958291096"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The room correction README must describe what each session command returns.",
+    "raised_by": [
+     "review-5021247526"
+    ],
+    "settled_by": [
+     "pullreview-6466873170"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Check the minimum RAM and CPU requirements before starting a session.",
+    "raised_by": [
+     "review-5022619987"
+    ],
+    "settled_by": [
+     "review-5030557932"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Add the shared WebSocket login helper to the webserver README.",
+    "raised_by": [
+     "pullreview-6466873170"
+    ],
+    "settled_by": [
+     "pullreview-6476842458"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Test that removing or merging a player ends its active session and tells the microphone client.",
+    "raised_by": [
+     "review-5030651220"
+    ],
+    "settled_by": [
+     "pullreview-6479186474"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The room correction sessions, microphone capture and shared WebSocket login all look good.\n\nWe have no further changes to request. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone running the Music Assistant companion app",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No critical issues or problems remain, only minor points. A test with a real phone as the microphone is not yet confirmed."
+ },
+ "request_id": "server-8359-push-323c39fbbf1e",
+ "seconds": 75.06976095199997,
+ "credits": 68.70332
+}
