@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "fffcb23386993560bf62175908696d1a4397c145",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2094,
+   "explanation": "An unchanged total does not establish that the first page is consistent with the cached list. If a publisher replaces an episode within that page below the newest episode, `new_count` and `dropped` are both zero, but the merge retains the removed episode alongside its replacement until the weekly reload; validate the overlapping IDs before accepting the merge."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2102,
+   "explanation": "The weekly reload and fallback still walk the entire Spotify show catalogue with `use_cache=False`, issuing one request per 50 episodes even for a show opened outside the user's library. This violates the repository's catalogue request limits; bound the listing and fetch additional pages on demand."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2083,
+   "explanation": "Building `known_ids` and merging the cached episodes scan the entire show synchronously on the event loop. Use cooperative iteration or move the full-list processing to a worker thread so large podcasts do not block playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2105,
+   "explanation": "The full-list consumer has no suspending await per episode, and `_get_all_items` yields entries synchronously within each page. Add `await asyncio.sleep(0)` per iteration to meet the repository's cooperative iteration requirement."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2032,
+   "explanation": "The changed private method retains a multiline docstring with a parameter list; reduce it to a single line describing the returned episode data."
+  }
+ ],
+ "request_id": "server-9289-push-fffcb2338699",
+ "seconds": 25.647085169999997,
+ "credits": 56.83488
+}
