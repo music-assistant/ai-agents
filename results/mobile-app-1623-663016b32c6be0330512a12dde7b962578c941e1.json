@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "663016b32c6be0330512a12dde7b962578c941e1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+   "line": 88,
+   "explanation": "The handshake timeout covers only `ready.await()`, not the preceding auth and hello sends or the subsequent error send. If a stalled connection suspends any of those sends indefinitely, capture never returns because the silence watchdog also waits for `ready`."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+   "line": 120,
+   "explanation": "Calling the suspending `link.close()` in `NonCancellable` without a timeout can indefinitely block capture cleanup, even after the silence watchdog detects a dead connection or the caller cancels. Bound the close operation so an unresponsive transport cannot prevent session termination."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureFakes.kt",
+   "line": 54,
+   "explanation": "`FakeMicrophone` and `directSession` have no callers in this PR. Introduce them alongside the tests that need them rather than adding unused fixtures in advance."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSessionTest.kt",
+   "line": 21,
+   "explanation": "The private `start` and `chunk` helpers precede the public test methods. Move them below the tests to follow the review guidelines."
+  }
+ ],
+ "request_id": "mobile-app-1623-push-663016b32c6b",
+ "seconds": 22.550841192000007,
+ "credits": 22.71052
+}
