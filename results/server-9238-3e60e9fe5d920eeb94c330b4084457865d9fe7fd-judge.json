@@ -6,33 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The gap amounts to asserting a constant's literal value, which would only restate it. The behaviour is covered: a set default address switches the proxy on, and a non-empty shipped address must be a bare https origin. Emptying the constant is the documented way to switch the proxy off, so the test allows it on purpose.",
-    "file": "tests/controllers/provider_proxy/test_switch.py",
-    "line": 76
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The environment variable is only set when a developer deliberately names their own proxy. It is not set by default, so a normal test run doesn't pick one up, and the switch tests that need it unset already clear it themselves.",
-    "file": "music_assistant/controllers/provider_proxy/controller.py",
-    "line": 106
-   },
-   {
-    "ids": [
      "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Servers booted by the pytest plugin in other repositories do get the live address. But a new key only schedules its registration at a random moment within 600 seconds, requests go directly to the service until then, and stopping the server cancels the timer. A short test therefore rarely contacts the proxy, and this repository's own tests are covered by the session fixture.",
-    "file": "music_assistant/controllers/provider_proxy/client.py",
-    "line": 203
+    "reason": "True that full_mass_context, which external provider repositories also use, does not clear the default address. But booting sends nothing to the proxy. Only an unmocked lookup to a routed service would, and that test already reached the live service before this change. A lookup the proxy cannot answer normally falls back to the direct call, so the cost is an occasional throwaway registration. This is optional hardening, not broken behaviour.",
+    "file": "music_assistant/testing.py",
+    "line": 89
    },
    {
     "ids": [
@@ -40,15 +20,35 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring says the proxy is switched off by default, which is no longer true for an install now that the shipped address is set. It only affects the wording of a test helper.",
+    "reason": "The docstring says the proxy is switched off 'as it is by default', but the shipped address now switches it on by default. The mock itself still works.",
     "file": "tests/providers/musicbrainz/test_provider.py",
     "line": 89
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The test deliberately allows an empty address as the off state and checks the format of any address that is set. A separate test covers that a default address activates the controller. Asserting the exact address would only repeat the constant.",
+    "file": "tests/controllers/provider_proxy/test_switch.py",
+    "line": 79
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The environment variable is an explicit developer override that is unset in normal runs, and its precedence is not changed by this PR. The fixture is meant to keep the hosted default off, and the switch tests that need the variable unset already clear it.",
+    "file": "tests/conftest.py",
+    "line": 93
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Refresh item can return the proxy's saved copy of artwork, lyrics or a biography for up to 30 days. Could a refresh ask the proxy for a fresh copy, for users without their own API key?",
+    "point": "Refresh item can return the proxy's saved copy of artwork, lyrics or biographies for users without their own key. Could a refresh tell the proxy to fetch a fresh copy?",
     "raised_by": [
      "issue-7936459881",
      "issue-7990475183"
@@ -57,7 +57,7 @@
     "status": "open"
    },
    {
-    "point": "Tests that share a Music Assistant instance across a module or class could still reach the hosted proxy; make the fixture session-scoped.",
+    "point": "Tests that share a Music Assistant instance across a module or class could still send requests to the hosted proxy.",
     "raised_by": [
      "pullreview-6463836116",
      "review-5020245775"
@@ -74,7 +74,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The earlier test isolation issue is fixed: the hosted proxy is now disabled for the whole test session, before any shared Music Assistant instances start.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The earlier test isolation issue is fixed: the hosted proxy is now disabled for the entire test session, before any shared Music Assistant instances start.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -88,9 +88,9 @@
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems remain; two minor points are left out of the review. A maintainer's question about Refresh item and the proxy's saved copies is still open."
+  "summary": "No changes are requested; two minor test-related points remain. The maintainer question about Refresh item is still open: the author has decided to keep the current behaviour, but the maintainer who raised it has not come back to accept that."
  },
- "request_id": "server-9238-push-3e60e9fe5d92",
- "seconds": 61.205735027,
- "credits": 57.4938
+ "request_id": "server-9238-issue-8011135947",
+ "seconds": 49.976854505000006,
+ "credits": 39.4212
 }
