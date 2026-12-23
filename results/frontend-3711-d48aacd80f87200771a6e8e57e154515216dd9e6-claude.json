@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d48aacd80f87200771a6e8e57e154515216dd9e6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 427,
+   "explanation": "The PR description says the details show \"DSP active\" while the speaker's DSP is off and a correction plays, but this code and its tests expect the server to report the DSP as disabled then, and show \"DSP disabled\". If the server does still report it as enabled, the limiter row links to a DSP page that doesn't have it, and DSP is wrongly named as a headroom reason.",
+   "fix": "Check which state server PR 8356 sends in this case, and update the limitation in the description if it is out of date."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Filter and loudness rows lose their link only when the DSP state isn't enabled. The stage component shows a row without a link as plain text, so no caller depends on the link being there.",
+   "file": "src/components/AudioProcessingStage.vue",
+   "line": 25
+  },
+  {
+   "fact": "The new link's route exists and needs the same players config scope that canOpenSettings checks, so a user who sees the link can open the page.",
+   "file": "src/plugins/router.ts",
+   "line": 898
+  },
+  {
+   "fact": "The new required field room_correction_name is only read for truthiness, so a null or missing value adds no row.",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 439
+  },
+  {
+   "fact": "The shared test fixture sets room_correction_name to null by default, so existing tests that build DSP details with it keep their behavior.",
+   "file": "tests/fixtures/audioProcessing.ts",
+   "line": 73
+  }
+ ],
+ "unread": [],
+ "summary": "The room correction row, its link and the headroom reason look correct and are covered by tests. One minor point: the limitation in the description doesn't match what the code expects from the server.",
+ "request_id": "frontend-3711-push-d48aacd80f87",
+ "seconds": 60.028563805000005,
+ "credits": 71.30776
+}
