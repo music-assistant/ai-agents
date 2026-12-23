@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "00706f4d2f936acdf67613fda758b9b825c5db7d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": ".github/workflows/refresh-base-images.yml",
+   "line": 198,
+   "explanation": "`matrix.exists` is decided before the base image build, which takes about 2.5 hours. If backport-to-stable.yml creates `backport/<next patch>` in that window, this job still checks out `stable` and its push is rejected as non-fast-forward; re-running the failed job reuses the same plan output and fails again, so the pin is not moved until a new refresh run builds another image.",
+   "fix": "Check whether the backport branch exists inside this job, after it holds the concurrency group (e.g. `git ls-remote`), and check out that branch or `stable` accordingly."
+  },
+  {
+   "severity": "minor",
+   "file": ".github/workflows/refresh-base-images.yml",
+   "line": 219,
+   "explanation": "The pin commit's title has no pull request number, so generate_notes.py skips it, and the `[Backport to stable]` pull request is excluded by title. Base image updates therefore no longer appear in stable patch release notes, and a patch release with only a new pin gets notes without any change listed.",
+   "fix": "Have the release notes generator list base image pin commits, or mention the new base image in the important notes of the release."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The removed pin-only exception was used only in resolve_release_source. Any commit on stable after its latest tag now blocks X.Y.0 with an explicit error, so nothing is dropped silently.",
+   "file": "scripts/release_workflow.py",
+   "line": 253
+  },
+  {
+   "fact": "The auto-merge workflow only runs for pull requests into dev, so removing its stable wait and merge steps leaves no path that needs them.",
+   "file": ".github/workflows/auto-merge-dependency-updates.yml",
+   "line": 10
+  },
+  {
+   "fact": "The backport workflow loads the shared script from a separate checkout, so switching the main checkout to a backport branch without that script does not break it.",
+   "file": ".github/workflows/backport-to-stable.yml",
+   "line": 231
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the stable pin update fails if the backport branch is created while the base image builds. One minor point: base image updates no longer show up in stable patch release notes.",
+ "request_id": "server-9295-issue-8000140731",
+ "seconds": 127.50515640199998,
+ "credits": 114.04238
+}
