@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e9efe5c960ae5591d5028224f833ff8b36dfe5a1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/about_room.ts",
+   "line": 57,
+   "explanation": "A version picked while Off plays stays local (`pickVariant` in useResultPreview.ts sends no preview then), but this view always uses `result.selected`. If you turn the correction Off, pick Full timing in Advanced settings, go back and open About your room, it describes the old version and calls the bass timing optional, while Save stores Full timing.",
+   "fix": "Make the dialog follow the picked `variant`: get the server's room data for that version before showing it, or say which version is shown while the two differ. Add a test for a pick made while Off plays."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "signedDb now rounds to 0.1 dB before choosing the sign. The sound setting passes bass and treble values, which are in steps of 1.5 dB, so its text stays the same.",
+   "file": "src/components/room-correction/RcSoundSetting.vue",
+   "line": 117
+  },
+  {
+   "fact": "The saved profile summary skips zero values and passes only bass and treble levels in steps of 1.5 dB to signedDb, so its text stays the same.",
+   "file": "src/helpers/room_correction.ts",
+   "line": 105
+  },
+  {
+   "fact": "RcListen is used only by RcResultStep, which handles the new about event.",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 26
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: About your room can describe a different version than the one Save stores when the version was picked while Off plays.",
+ "request_id": "frontend-3720-issue-7998909770",
+ "seconds": 139.400451651,
+ "credits": 93.96712
+}
