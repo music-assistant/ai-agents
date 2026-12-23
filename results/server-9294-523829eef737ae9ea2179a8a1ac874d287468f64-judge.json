@@ -6,33 +6,33 @@
   "decisions": [
    {
     "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The provider now sends a play command when the selected input was already active, because a stopped WiiM stays on its input. The README's list of device behaviours worked around has no entry for this, and the repository standards require a README that a change makes incomplete to be updated in the same PR. This was already requested on this head and is still open.",
+    "file": "music_assistant/providers/wiim/README.md",
+    "line": 240
+   },
+   {
+    "ids": [
      "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The earlier point about a removed speaker being added back as leader was already settled as fixed. A start on the group waits for the same switched-off member, then queues for the group lock behind the selection. With the offering member gone, the selection is refused and the pin is cleared before that start can form the group. Forming without that wait would also require removing the member that is starting up, which is not normal use.",
-    "file": "music_assistant/controllers/player_queues/helpers.py",
-    "line": 206
+    "reason": "A play or power-on command that forms the group first waits for the same switched-off members to start up, so it can't form the group ahead of the selection that already waits. Once startup ends, the selection goes on first, is refused because its member left the group, and clears the recorded leader. The refusal after a removal is covered by test_an_input_is_refused_when_its_member_is_taken_out_meanwhile.",
+    "file": "music_assistant/controllers/players/power.py",
+    "line": 823
    },
    {
     "ids": [
      "B2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Clearing the pin does not refresh the group itself, but every finished startup marks the group dirty and schedules an update 0.25 seconds later, and a called-off selection is followed by that update once the member has started up. A stale menu needs a selection that fails late, after that update ran, with no further member update.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The end of every member startup marks its groups dirty and schedules a recalculation 0.25 seconds later, normally after a refused selection has cleared the recorded leader. When the selection is cancelled earlier, the startup runs on and triggers the same update at its end. A failed formation also updates the state when it dissolves, and the group's regular poll corrects anything left.",
     "file": "music_assistant/controllers/players/power.py",
     "line": 715
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The PR adds a workaround for a WiiM that stays stopped when its current input is selected again, but the README section that lists such workarounds does not mention it. The repository standards ask for the README to be updated in the same PR.",
-    "file": "music_assistant/providers/wiim/README.md",
-    "line": 240
    }
   ],
   "spec": [],
@@ -70,15 +70,12 @@
     "status": "addressed"
    },
    {
-    "point": "Confirm a test on real hardware.",
+    "point": "Add an entry to the WiiM README on why a play command follows when the input was already selected.",
     "raised_by": [
-     "issue-8002772376",
-     "issue-8002901475"
+     "pullreview-6486176733"
     ],
-    "settled_by": [
-     "issue-8006838530"
-    ],
-    "status": "addressed"
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -89,7 +86,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The code looks sound, and thanks for confirming the results on real speakers. There's just one documentation change left.\n\n**Requested changes**\n\n1. [PROBLEM] The WiiM README doesn't explain why the provider sends a play command after switching inputs. In \u201cDevice Behaviours Worked Around\u201d (`music_assistant/providers/wiim/README.md:240`), add an entry explaining that a stopped WiiM keeps its current input selected and won't resume playback just by selecting it again, as required by our [README guidelines](https://github.com/music-assistant/server/blob/dev/AGENTS.md#readme-files).\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @marcelveldt! The code looks sound, and thanks for testing it on real speakers. Only the earlier documentation request remains open.\n\nAll four earlier issues with idle groups are fixed. The speaker that offered the input stays leader when another speaker powers on, even if someone selects the group's own queue during startup. Music Assistant checks access again after power-on and rejects the selection if the speaker that offered the input has since left the group.\n\n**Requested changes**\n\n1. [PROBLEM] The WiiM README still doesn't explain why the provider sends an extra play command. In \u201cDevice Behaviours Worked Around\u201d (`music_assistant/providers/wiim/README.md:240`), add an entry explaining that a WiiM keeps its input selected when playback stops, so selecting the same input again needs a separate play command to restart it, in line with our [README guidelines](https://github.com/music-assistant/server/blob/dev/AGENTS.md#readme-files).\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -103,9 +100,9 @@
     "draft": null
    }
   },
-  "summary": "The code looks sound and was tested on real speakers. One problem remains: the WiiM README does not describe the new workaround for selecting an input the device stopped on."
+  "summary": "The code looks sound and was tested on a real WiiM. One documentation change is still open: the WiiM README needs an entry on the extra play command."
  },
- "request_id": "server-9294-push-523829eef737",
- "seconds": 137.06506912699996,
- "credits": 105.42484
+ "request_id": "server-9294-issue-8006839090",
+ "seconds": 89.473076597,
+ "credits": 76.63772
 }
