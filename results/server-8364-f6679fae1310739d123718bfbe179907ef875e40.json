@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f6679fae1310739d123718bfbe179907ef875e40",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1319,
+   "explanation": "A measurement saved after its player joins a group can belong to the leader's DSP profile. Looking up only the profile owner then allows users with access to the leader but not the measured player to download the microphone recordings; retain the measured player's identity and check access to it as well."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1062,
+   "explanation": "Ignoring deletion errors and removing the session from the index first can leave private recordings on disk and downloadable after their last profile is deleted. Report deletion failures and prevent downloads of folders pending cleanup."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1481,
+   "explanation": "An unsuccessful removal is counted as a successful deletion, with no retry scheduled for that folder. Expired recordings or recordings belonging to a removed player can consequently remain downloadable beyond their retention period."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1284,
+   "explanation": "The download enumerates temporary files such as playing.wav, preview WAVs and JSON temporary files before streaming them. When a step finishes or a preview changes during a download, those files can disappear before they are opened, leaving the client with a truncated ZIP; exclude transient files and handle concurrent removal."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1040,
+   "explanation": "Pruning runs only after cancellation and preview cleanup succeed. If restoring the player raises during discard, the session is already removed and marked ended but its seven-day expiry is never scheduled until another prune or restart; run retention cleanup in a finally block."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 525,
+   "explanation": "The live-level diagnostic curve is collected even when keep_recordings is false. Gate the player lookup and curve construction on the option so ordinary measurements do not perform this unused work."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 528,
+   "explanation": "The full session snapshot is serialized even when recordings are disabled because the argument is evaluated before _store checks the flag. Guard the serialization with self.keep_recordings."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1047,
+   "explanation": "The new private-method docstrings here, in _prune_unsaved and in _may_download_recordings use multiline parameter lists. Keep them to one-line descriptions under the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 748,
+   "explanation": "The private _store method has a multiline docstring with a parameter list; shorten it to a one-line description."
+  }
+ ],
+ "request_id": "server-8364-issue-7987600091",
+ "seconds": 42.760965209000005,
+ "credits": 157.55628
+}
