@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "eb0d71f6d932e463ef0e1fe65274ddb5aebae0e9",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "hands_over_own_queue defaults to False, and only the Sonos protocol overrides it, so every other protocol keeps the existing leader transfer path.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1020
+  },
+  {
+   "fact": "A sync group's leader does not take the own-queue path in set_members: the check requires the loaded queue to be the queue of the speaker's own player, and a sync group's queue is not.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3469
+  },
+  {
+   "fact": "A leader whose queue is still stepping to another item does not step out for its devices to pick a leader, so a pending Next or Previous takes the restart path.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 504
+  },
+  {
+   "fact": "When the queue did not move to a member that stays, the method returns False and the existing election and transfer run, so the queue is not left without a new leader.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 512
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The own queue of a removed Sonos leader moves to the member Sonos picks, the restart path remains the fallback, and the earlier points about pending track changes and the GROUP-88 table are addressed.",
+ "request_id": "server-9296-issue-8004446876",
+ "seconds": 91.18605204,
+ "credits": 88.52474
+}
