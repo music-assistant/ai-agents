@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c727e1c8be91de6ea67dd575a663c1fc5028f567",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 121,
+   "explanation": "The per-channel outlier sets can collectively exclude every usable spot, leaving an empty array that subsequently fails in `_trimmed` with an empty-sequence error. Check `used` after outlier rejection and raise the documented no-usable-spot error."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/peq.py",
+   "line": 195,
+   "explanation": "Taking the maximum with `LOW_BOOST_DB` raises the normal boost ceiling above 300 Hz from 2 to 3 dB, allowing overlapping bands to exceed the advertised treble limit without any penalty. Use the frequency-specific `corr.boost_db` limit instead."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/peq.py",
+   "line": 113,
+   "explanation": "Without cross-feed, headroom is calculated only at the 481 analysis frequencies and the shelf endpoints, so a summed gain peak between grid points can leave the filter above 0 dB. Evaluate the final bands on the dense frequency grid used for cross-feed even when no cross-feed is present."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/advice.py",
+   "line": 95,
+   "explanation": "A single measured spot satisfies the ringing threshold because `ceil(2/3 * 1)` is one, and two spots can also qualify. Require at least three measured spots per channel before reporting a ringing mode, consistent with the stated measurement limitation."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/advice.py",
+   "line": 165,
+   "explanation": "A non-decaying peak receives an infinite fall time, which can pass the ringing threshold and produce an infinite `ratio` in the advice payload even when the median decay is finite. Exclude non-finite peak decay estimates or represent them explicitly with a JSON-safe value."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/advice.py",
+   "line": 219,
+   "explanation": "The private `_echoes` helper has a multiline docstring with parameter descriptions; reduce it to a single-line summary consistent with the project's private-helper convention."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/fir.py",
+   "line": 316,
+   "explanation": "The private `_design_allpass` docstring explains the algorithm and lists parameters rather than briefly stating its purpose. Move necessary implementation details next to the relevant calculations and use single-line docstrings for this and the other private FIR helpers."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/pair_cancel.py",
+   "line": 290,
+   "explanation": "The private `_ring20` helper has a multiline docstring with a parameter description; keep its docstring to one line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/target.py",
+   "line": 451,
+   "explanation": "The private `_low_limit` helper has a multiline docstring with a parameter list; reduce it to a single-line description of the returned limit and detection flag."
+  }
+ ],
+ "request_id": "server-8358-issue-7987595798",
+ "seconds": 38.90614698899999,
+ "credits": 85.30908
+}
