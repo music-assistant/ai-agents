@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "07e483510ddc1bb9ec2caa4b47887fe0bb6e66c8",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1022,
+   "explanation": "Grouping files by domain and item ID ignores instance-specific IDs: two independent Plex servers can assign the same numeric ID to different files. Retagging one can therefore remove the other server's mapping or prevent a necessary split; only group instances known to share the same file."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1069,
+   "explanation": "The mapping is deleted before the replacement track is successfully added, and `deferred_commit` commits even on exceptions. If the retagged track lacks artists, for example, `_add_library_item` rejects it and the file disappears from the library; preserve the original mapping until the replacement succeeds or restore it on failure."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1074,
+   "explanation": "A streaming match prevents all album-link cleanup, even when two local files on different albums are split. The original track consequently remains on the detached file's album alongside its replacement; remove obsolete file-specific links while preserving albums supported by the remaining mappings."
+  }
+ ],
+ "request_id": "server-8991-push-07e483510ddc",
+ "seconds": 27.519301098000028,
+ "credits": 129.38796
+}
