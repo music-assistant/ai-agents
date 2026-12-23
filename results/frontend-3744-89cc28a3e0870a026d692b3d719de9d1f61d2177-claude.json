@@ -1,0 +1,86 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "89cc28a3e0870a026d692b3d719de9d1f61d2177",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 990,
+   "explanation": "On players without a `surround_output` key this request fails, and `handleResultMessage` in `src/plugins/api/index.ts` shows an error toast before the local `catch` runs. It runs on page load and again on every PLAYER_UPDATED event, so ordinary stereo players get repeated error toasts, for example while the volume changes.",
+   "fix": "Send this lookup with `suppressGlobalError: true`. On PLAYER_UPDATED, only re-read `channel_layout` from `api.players`, and fetch the config value only on load and on PLAYER_CONFIG_UPDATED."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 475,
+   "explanation": "`storedChannels` has one entry per band, plus the edited channel and preamp keys, and the export does not deduplicate it. After a 5.1 player goes back to stereo, two stored centre bands export the whole centre section at least twice, and importing that file adds every centre band twice, doubling the correction.",
+   "fix": "Deduplicate the channels, for example with a `Set` or by reusing `channelsIncludingStored`, and add an export test with several bands on a stored channel."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": null,
+   "explanation": "The PR adds two filter editors and new per-speaker controls, but its description has no screenshots or video. The project standards require them for every UI change.",
+   "fix": "Add before and after screenshots, including the 5.1 or 7.1 convolution and distance editors at phone width."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/dsp/DSPConvolution.vue",
+   "line": 237,
+   "explanation": "On a surround layout, an upload always replaces the \"Stereo stream\" impulse response. Someone uploading a file for the centre speaker silently changes the stereo correction too.",
+   "fix": "On layouts with more than two speakers, only add the upload to the list and let the user assign it."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/dspChannels.ts",
+   "line": 60,
+   "explanation": "`1 2` and `L R` still import as All. On a 5.1 player, an Equalizer APO section meant for the front pair is therefore also applied to the centre, subwoofer and back speakers.",
+   "fix": "On layouts with more than the front pair, import these sections as separate Left and Right bands."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 1431,
+   "explanation": "`AudioChannel` now has surround values, but `sourceChannelLabel` only names Left and Right. If the server reports a surround `source_channel` for an output, the signal path shows it as unknown; whether it does so can't be confirmed from this repository.",
+   "fix": "Add labels for the new channels, for example by reusing `settings.dsp.channels`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/dsp/DSPConvolution.vue",
+   "line": 62,
+   "explanation": "The speaker labels are not linked to their selects, so a screen reader can't tell which speaker each of up to eight pickers belongs to. The new channel select in `DSPHighLowPass.vue` has the same gap.",
+   "fix": "Give each `SelectTrigger` an `id` with a matching `for` on its label, or an `aria-label`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 417,
+   "explanation": "The new label is spelled \"Centre\", while the existing `front_center` speaker label in this file is \"Center\". The same speaker is therefore spelled two ways in the app.",
+   "fix": "Use \"Center\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The parametric EQ used to loop over every `AudioChannel` value. Its menus, graph and export now start from the `layoutChannels` prop, so the larger enum does not add surround speakers to stereo players.",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 296
+  },
+  {
+   "fact": "A missing high/low-pass channel compares equal to ALL, so filters stored without the new field still match the server's version.",
+   "file": "src/helpers/audioProcessing.ts",
+   "line": 402
+  },
+  {
+   "fact": "`handleResultMessage` shows a toast for a failed command unless the caller suppresses it, and `getPlayerConfigValue` passes no such option. The new layout lookup is therefore not silent.",
+   "file": "src/plugins/api/index.ts",
+   "line": 3313
+  }
+ ],
+ "unread": [],
+ "summary": "One critical point: the layout lookup shows repeated error toasts on players without a surround setting. There are also two problems, duplicated channels in the Equalizer APO export and missing screenshots, and five minor points.",
+ "request_id": "frontend-3744-push-89cc28a3e087",
+ "seconds": 79.02324487,
+ "credits": 89.03134
+}
