@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "eec7fa77d7586bbc2d7cf9a7fd003d59fe583a09",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 247,
+   "explanation": "While STOPPING, every playing update is ignored, even when it names entirely different media. If someone starts playback before the player reports the previous stop, the session can stop their music on the next step or overwrite their volume and resume the old queue on cancellation."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 695,
+   "explanation": "The session is removed from the registry before its asynchronous player restoration finishes. A concurrent start for the same player can therefore take it over while the previous session is still restoring volume, power or playback, allowing the old session to interrupt the new measurement."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 404,
+   "explanation": "The phone check remains in its previous idle state while building the signal and waiting for the player to stop. During a retry of a refused check, another client can call continue_anyway, which changes the state before _start rejects the concurrent task; mark the step busy before its first await and reject conflicting commands before mutating state."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 667,
+   "explanation": "Unlike the WAV path, the encoded response unconditionally withdraws the signal after writing it, without checking the requested byte range. A player's partial probe after the play command can therefore consume the URL and leave its subsequent playback request with a 404, contrary to the documented range behavior."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/room_correction/test_measuring.py",
+   "line": 2085,
+   "explanation": "This test checks command invocation order rather than the player's final volume. Its delayed 25-volume command actually completes after restoration and leaves the double at 25; assert the final volume after releasing the delayed command and exercise the real volume serialization or explicitly manage outstanding changes."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 517,
+   "explanation": "The private _analyze_spot method has a multiline docstring with a parameter list, contrary to the project's private-method documentation convention. Reduce it to a one-line description."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 126,
+   "explanation": "Several new private methods, including _playing, _end_measuring and _signal_format, have multiline docstrings with parameter lists. Keep private-method docstrings to one line and move necessary implementation details into nearby comments."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/players/test_output_selection.py",
+   "line": 169,
+   "explanation": "The new private _player_with_two_outputs helper precedes the public test methods; move it below them to follow the repository's method ordering convention."
+  }
+ ],
+ "request_id": "server-8360-issue-8000357608",
+ "seconds": 40.83478768400002,
+ "credits": 102.3992
+}
