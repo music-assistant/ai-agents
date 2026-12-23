@@ -6,44 +6,34 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Already raised on this same head and still open. join() sets detached and nothing clears it when this computer records the session, so unmount and pagehide both skip ending the preview of a result. The minimized bar also treats the session as joined and only hides itself.",
+    "reason": "Already raised on this same head commit and still open. join() always sets detached, and nothing clears it when this computer records the session. The unmount and pagehide cleanup then skip ending the preview, and the minimized bar does the same for a joined session. The wizard's followed() check only covers states before the result.",
     "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
     "line": 169
    },
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The code does forget the earlier session when a new recording is refused. It takes a reload mid-measurement, then a second measurement on another speaker, then a refusal by the desktop app. The first recording is not stopped by this; only its local stop button and leave warning are lost.",
+    "reason": "start() does overwrite the remembered ID and clears it on a refusal. Reaching this takes a reload in the middle of a measurement, then starting a recording for another session while the app is still busy and refuses it. The user can still recover: cancelling the first measurement calls capture.stop(id) with its explicit ID, which does not depend on the remembered one.",
     "file": "src/composables/room-correction/useNativeCapture.ts",
     "line": 57
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "For a joined session the close button only hides the bar, while its accessible label still says \"Stop comparing\". The visible control is a plain X and leaving the other device's preview playing is intended, so this is a small wording mismatch.",
-    "file": "src/composables/room-correction/useMinimizedSession.ts",
-    "line": 166
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The one-line comment is long and mostly restates the condition below it; a shorter one giving the reason would do.",
-    "file": "src/components/room-correction/RoomCorrectionProfiles.vue",
-    "line": 199
+    "reason": "The close button keeps the accessible label 'Stop comparing' for a joined session, where it only removes the bar. Leaving the other device's preview playing is intended and tested, so this is only a slightly inaccurate label.",
+    "file": "src/components/room-correction/RcMinimizedBar.vue",
+    "line": 55
    },
    {
     "ids": [
@@ -51,221 +41,249 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "No test names deviceSuffix or asserts the desktop texts it selects. The helper is a single expression and its phone and no-microphone results are covered through component tests, so the gap is small.",
+    "reason": "deviceSuffix has no case in the colocated helper test, and the component tests only assert the phone and unknown-device texts. It is a one-line helper that reuses micSuffix, so the risk is small.",
     "file": "src/helpers/room_correction_measuring.ts",
     "line": 84
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The long one-line comment mostly restates the condition below it and could be shorter.",
+    "file": "src/components/room-correction/RoomCorrectionProfiles.vue",
+    "line": 199
    }
   ],
   "spec": [
    {
-    "requirement": "Measure several Android phones and iPhones against a calibrated mic",
+    "requirement": "Goal: make room correction as user friendly as possible.",
     "status": "not-applicable",
-    "evidence": "Research task, outside this PR, which only covers following a measurement from another device."
+    "evidence": "Overall goal of the backlog item; this PR only adds following a measurement from another device."
    },
    {
-    "requirement": "Try measuring in the browser of the web UI",
+    "requirement": "Goal: measure with as little friction as possible.",
     "status": "not-applicable",
-    "evidence": "Already ruled out in the backlog item; this PR does not add browser recording."
+    "evidence": "Overall goal of the backlog item; this PR does not change the measuring steps."
    },
    {
-    "requirement": "Measure the room with the phone's mic in the mobile app",
+    "requirement": "Goal: make every speaker sound noticeably better after the correction.",
     "status": "not-applicable",
-    "evidence": "Mobile app work; this PR only shows such a measurement in the frontend."
+    "evidence": "Correction design is outside this PR."
    },
    {
-    "requirement": "Measure with a USB measurement mic and its calibration file in the desktop app",
+    "requirement": "Measure several Android phones and iPhones against a calibrated mic.",
     "status": "not-applicable",
-    "evidence": "Not added by this PR, which only changes how the frontend tracks and follows a desktop recording."
+    "evidence": "Research task outside this PR."
    },
    {
-    "requirement": "Correct for one listening spot or for the whole room",
+    "requirement": "Try measuring in the browser of the web UI.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Already ruled out in the backlog item."
    },
    {
-    "requirement": "Quick measurement of one or two spots that corrects only the bass",
+    "requirement": "Measure the room with the phone's mic in the mobile app.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Covered by the mobile app PRs; this PR only shows such a measurement."
    },
    {
-    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it",
+    "requirement": "Measure with a USB measurement mic and its calibration file in the desktop app.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Covered by other PRs; this PR only adds following and reopening."
    },
    {
-    "requirement": "Saved corrections per speaker, switch between them in one tap",
+    "requirement": "Correct for one listening spot or for the whole room.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Outside this PR."
    },
    {
-    "requirement": "Show what the measurement found in plain words",
+    "requirement": "Quick measurement of one or two spots that corrects only the bass.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Outside this PR."
    },
    {
-    "requirement": "Advanced versions and a blind comparison, marked experimental",
+    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Covered by other PRs."
    },
    {
-    "requirement": "Deeper bass on small speakers through virtual bass",
+    "requirement": "Saved corrections per speaker, switch between them in one tap.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Covered by other PRs."
    },
    {
-    "requirement": "Reliably detect and handle speakers with built in audio processing",
+    "requirement": "Show what the measurement found in plain words.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Outside this PR."
    },
    {
-    "requirement": "Tune the virtual bass settings to each speaker's measured limits",
+    "requirement": "Advanced versions and a blind comparison, marked experimental.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Outside this PR."
    },
    {
-    "requirement": "Docs",
+    "requirement": "Deeper bass on small speakers through virtual bass.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Outside this PR."
    },
    {
-    "requirement": "Test more speakers and rooms, including tricky ones",
+    "requirement": "Reliably detect and handle speakers with built in audio processing.",
     "status": "not-applicable",
-    "evidence": "Testing task, outside this PR's scope."
+    "evidence": "Outside this PR."
    },
    {
-    "requirement": "Measure five rooms with a calibrated mic",
+    "requirement": "Tune the virtual bass settings to each speaker's measured limits.",
     "status": "not-applicable",
-    "evidence": "Testing task, outside this PR's scope."
+    "evidence": "Outside this PR."
    },
    {
-    "requirement": "Blind A/B tests",
+    "requirement": "Docs.",
     "status": "not-applicable",
-    "evidence": "Testing task, outside this PR's scope."
+    "evidence": "Tracked separately in the backlog item."
    },
    {
-    "requirement": "Prepare the PRs for the server and models repos",
+    "requirement": "Test more speakers and rooms, including tricky ones.",
     "status": "not-applicable",
-    "evidence": "Process task in other repositories."
+    "evidence": "Test task outside this PR."
    },
    {
-    "requirement": "Prepare the PRs for the frontend repo",
+    "requirement": "Measure five rooms with a calibrated mic.",
     "status": "not-applicable",
-    "evidence": "Process task, not a code requirement; this PR is one of those listed."
+    "evidence": "Test task outside this PR."
    },
    {
-    "requirement": "Prepare the PRs for the mobile app and desktop app repos",
+    "requirement": "Blind A/B tests.",
     "status": "not-applicable",
-    "evidence": "Process task in other repositories."
+    "evidence": "Test task outside this PR."
    },
    {
-    "requirement": "Prepare the PRs for the docs repo",
+    "requirement": "Prepare the PRs for the server and models repos.",
     "status": "not-applicable",
-    "evidence": "Process task in another repository."
+    "evidence": "Process task for other repositories."
    },
    {
-    "requirement": "Hand test measuring with an Android phone, an iPhone and a USB measurement mic on a Mac",
+    "requirement": "Prepare the PRs for the frontend repo.",
     "status": "not-applicable",
-    "evidence": "Testing task for the feature as a whole."
+    "evidence": "Process task; this is one of the listed frontend PRs."
    },
    {
-    "requirement": "Hand test the blind comparison on a real speaker",
+    "requirement": "Prepare the PRs for the mobile app and desktop app repos.",
     "status": "not-applicable",
-    "evidence": "Testing task, outside this PR's scope."
+    "evidence": "Process task for other repositories."
    },
    {
-    "requirement": "Open the server and models PRs as drafts",
+    "requirement": "Prepare the PRs for the docs repo.",
     "status": "not-applicable",
-    "evidence": "Process task in other repositories."
+    "evidence": "Process task for another repository."
    },
    {
-    "requirement": "Open the frontend PRs as drafts",
+    "requirement": "Hand test measuring with an Android phone, an iPhone and a USB measurement mic on a Mac.",
     "status": "not-applicable",
-    "evidence": "Process task, not a code requirement."
+    "evidence": "Test task for the whole feature."
    },
    {
-    "requirement": "Open the mobile app and desktop app PRs as drafts",
+    "requirement": "Hand test the blind comparison on a real speaker.",
     "status": "not-applicable",
-    "evidence": "Process task in other repositories."
+    "evidence": "Test task outside this PR."
    },
    {
-    "requirement": "Open the docs PRs",
+    "requirement": "Open the server and models PRs as drafts.",
     "status": "not-applicable",
-    "evidence": "Process task in another repository."
+    "evidence": "Process task."
    },
    {
-    "requirement": "Get the models and DSP PRs reviewed and merged",
+    "requirement": "Open the frontend PRs as drafts.",
     "status": "not-applicable",
-    "evidence": "Process task for other PRs."
+    "evidence": "Process task."
    },
    {
-    "requirement": "Get the room correction PRs reviewed and merged",
+    "requirement": "Open the mobile app and desktop app PRs as drafts.",
     "status": "not-applicable",
-    "evidence": "Process task, not a code requirement."
+    "evidence": "Process task."
    },
    {
-    "requirement": "Apply DSP changes while the music plays, for HTTP players and Sendspin",
+    "requirement": "Open the docs PRs.",
     "status": "not-applicable",
-    "evidence": "DSP work, outside this PR's scope."
+    "evidence": "Process task."
    },
    {
-    "requirement": "Loudness filter that adds bass as the volume goes down",
+    "requirement": "Get the models and DSP PRs reviewed and merged.",
     "status": "not-applicable",
-    "evidence": "DSP work, outside this PR's scope."
+    "evidence": "Process task."
    },
    {
-    "requirement": "DSP dialog in the mobile app lists the filters with a switch each",
+    "requirement": "Get the room correction PRs reviewed and merged.",
     "status": "not-applicable",
-    "evidence": "Mobile app work, outside this PR's scope."
+    "evidence": "Process task."
    },
    {
-    "requirement": "Apply DSP changes while the music plays on AirPlay, Snapcast, squeezelite groups and universal groups",
+    "requirement": "Apply DSP changes while the music plays, for HTTP players and Sendspin.",
     "status": "not-applicable",
-    "evidence": "DSP work, outside this PR's scope."
+    "evidence": "DSP work outside this PR."
    },
    {
-    "requirement": "Apply DSP changes while the music plays for a track fetched as a WAV or MP3 file",
+    "requirement": "Loudness filter that adds bass as the volume goes down.",
     "status": "not-applicable",
-    "evidence": "DSP work, outside this PR's scope."
+    "evidence": "DSP work outside this PR."
    },
    {
-    "requirement": "Show in the DSP editor when a change is heard",
+    "requirement": "DSP dialog in the mobile app lists the filters with a switch each.",
     "status": "not-applicable",
-    "evidence": "DSP work, outside this PR's scope."
+    "evidence": "Mobile app work outside this PR."
+   },
+   {
+    "requirement": "Apply DSP changes while the music plays on AirPlay, Snapcast, squeezelite groups and universal groups.",
+    "status": "not-applicable",
+    "evidence": "DSP work outside this PR."
+   },
+   {
+    "requirement": "Apply DSP changes while the music plays for a track fetched as a WAV or MP3 file.",
+    "status": "not-applicable",
+    "evidence": "DSP work outside this PR."
+   },
+   {
+    "requirement": "Show in the DSP editor when a change is heard.",
+    "status": "not-applicable",
+    "evidence": "DSP work outside this PR."
    }
   ],
   "human_points": [
    {
-    "point": "Ask before leaving a joined measurement when this computer is recording it.",
+    "point": "Ask before leaving a joined measurement that this computer records.",
     "raised_by": [
      "review-5035025767"
     ],
     "settled_by": [
-     "review-5037865631"
+     "review-5037865631",
+     "review-5037968114"
     ],
     "status": "addressed"
    },
    {
-    "point": "Show \"Use another microphone\" only when this computer records the measurement.",
+    "point": "Offer to switch microphones only when this computer records the measurement.",
     "raised_by": [
      "review-5035025774"
     ],
     "settled_by": [
-     "review-5037865954"
+     "review-5037865954",
+     "review-5037968337"
     ],
     "status": "addressed"
    },
    {
-    "point": "Remove the old session from the address when a retried measurement gets its own result, and add a test.",
+    "point": "Remove the old session from the address when a retried measurement gets its result, and test it.",
     "raised_by": [
      "review-5037339675"
     ],
     "settled_by": [
-     "review-5037866324"
+     "review-5037866324",
+     "review-5037968590"
     ],
     "status": "addressed"
    },
    {
-    "point": "End the preview on exit from the result of a joined measurement that this computer recorded, and add a test.",
+    "point": "End the preview when leaving the result of a joined measurement that this computer recorded, and test it.",
     "raised_by": [
      "review-5037944160"
     ],
@@ -279,23 +297,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The approach looks good, with one earlier request still open and no new changes to ask for. The other three are fixed: the desktop app now asks before leaving a joined measurement when this computer is recording, offers to switch microphones only when this computer is recording, and clears the old session from the address after a successful retry, with a test covering that case.\n\n**Requested changes**\n\n1. [PROBLEM] If you reopen this computer's measurement after a reload or take over recording from a phone, leaving the result page, closing the tab or dismissing the minimized bar can leave the speaker playing an unsaved correction until the session times out. In `src/composables/room-correction/useRoomCorrectionSession.ts:169`, end the preview on exit just as for a measurement started on this computer, and add a test that leaves the result screen.\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @maximmaxim345! The approach looks good, but one request from the previous review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] If you reopen this computer\u2019s measurement after a reload or take over recording from a phone, the speaker can keep playing the unsaved correction until the session times out. In `src/composables/room-correction/useRoomCorrectionSession.ts:169`, make sure that when this computer recorded the measurement, leaving the result, closing the tab or dismissing the minimized bar ends the preview, and add a test that leaves the result screen.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "computer with the desktop app and a microphone",
+   "device": "USB microphone with the desktop app",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of built-in room correction (backlog#483): the speaker's page shows a measurement running on another device, lets you stop it, and lets the desktop app open and follow it.",
+    "covers": "Shows a room correction measurement that runs on another device on the speaker's page, where it can be stopped, or opened and followed in the desktop app.",
     "draft": null
    }
   },
-  "summary": "One earlier problem is still open: the preview of a joined measurement recorded on this computer is not ended on exit. The three older requests are fixed, and the other findings are minor."
+  "summary": "One earlier problem is still open: the preview is not ended when leaving the result of a joined measurement that this computer recorded. The other new points are minor, and the three older requests are fixed."
  },
- "request_id": "frontend-3716-issue-8006698503",
- "seconds": 77.16256270699999,
- "credits": 66.7912
+ "request_id": "frontend-3716-refresh-79b90818ca62-2612232001",
+ "seconds": 73.29750918799999,
+ "credits": 66.44092
 }
