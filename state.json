@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-12-23T10:17:54.100466+00:00",
+ "last_run_at": "2026-12-23T11:17:12.063929+00:00",
  "prs": {
   "frontend#2615": {
    "repo": "frontend",
@@ -118,16 +118,16 @@
    "title": "Add the allow explicit content switch to user management",
    "author": "realroywalker",
    "draft": false,
-   "head_sha": "75858c21b82ef2fea953f6d9e30a845ec3bf3755",
+   "head_sha": "6d730fb101fa9da84b1d85e2d96425c351f3f68f",
    "base": "main",
    "size": "M",
-   "reviewed_head_sha": "75858c21b82ef2fea953f6d9e30a845ec3bf3755",
+   "reviewed_head_sha": "6d730fb101fa9da84b1d85e2d96425c351f3f68f",
    "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -142,69 +142,74 @@
    },
    "spec": [
     {
-     "requirement": "backlog#425: User.allow_explicit in plugins/api/interfaces.ts",
+     "requirement": "backlog#425: `User.allow_explicit` in `interfaces.ts`, and support in `createUser` and `updateUser`.",
      "status": "met",
-     "evidence": "src/plugins/api/interfaces.ts:2211"
+     "evidence": "src/plugins/api/interfaces.ts:2315, src/plugins/api/account.ts:231 and :296; covered by tests/plugins/api/index.test.ts"
     },
     {
-     "requirement": "backlog#425: createUser and updateUser in plugins/api/index.ts send allow_explicit",
+     "requirement": "backlog#425: a switch in the create and edit user dialogs, next to the player restriction.",
      "status": "met",
-     "evidence": "src/plugins/api/index.ts:4066, src/plugins/api/account.ts:231 and 296; tests/plugins/api/index.test.ts"
+     "evidence": "src/components/users/CreateUserDialog.vue:102 and src/components/users/EditUserDialog.vue:120, directly after the player filter; covered by both dialogs' tests"
     },
     {
-     "requirement": "backlog#425: switch in CreateUserDialog.vue and EditUserDialog.vue, next to the player restriction",
+     "requirement": "backlog#425: the users list shows a restricted member at a glance.",
      "status": "met",
-     "evidence": "src/components/users/CreateUserDialog.vue:102, src/components/users/EditUserDialog.vue:120"
+     "evidence": "src/views/settings/UserManagement.vue:146; covered by tests/views/UserManagement.test.ts"
     },
     {
-     "requirement": "backlog#425: the switch is on by default",
+     "requirement": "backlog#425: translation keys through Lokalise.",
      "status": "met",
-     "evidence": "src/components/users/CreateUserDialog.vue:231; CreateUserDialog.test.ts 'allows explicit content for a new user by default'"
+     "evidence": "The three new auth keys are added to src/translations/en.json only, which is the source for Lokalise"
     },
     {
-     "requirement": "backlog#425: a member does not see it on their own profile",
+     "requirement": "backlog#425: the switch is on by default.",
      "status": "met",
-     "evidence": "The switch is only in the admin user dialogs; EditProfileDialog is unchanged"
+     "evidence": "src/components/users/CreateUserDialog.vue:231; test \"allows explicit content for a new user by default\""
     },
     {
-     "requirement": "backlog#425: the users list shows a restricted member at a glance",
+     "requirement": "backlog#425: a member does not see the switch on their own profile.",
      "status": "met",
-     "evidence": "src/views/settings/UserManagement.vue:135; tests/views/UserManagement.test.ts"
+     "evidence": "The switch is used only in the create and edit user dialogs, and src/views/settings/UserManagement.vue opens editing only with the users.manage scope"
     },
     {
-     "requirement": "backlog#425: translation keys through Lokalise",
+     "requirement": "backlog#425: use shadcn-vue, not Vuetify, for the new control.",
      "status": "met",
-     "evidence": "src/translations/en.json:1774 (only en.json edited)"
+     "evidence": "src/components/users/AllowExplicitSwitch.vue imports Field and Switch from src/components/ui"
     },
     {
-     "requirement": "backlog#425: shadcn-vue, not Vuetify, for the new control",
-     "status": "met",
-     "evidence": "src/components/users/AllowExplicitSwitch.vue:20"
-    },
-    {
-     "requirement": "backlog#422: server-side filtering of search, browse, library, recommendations and home",
+     "requirement": "backlog#422: explicit items disappear from search, browse, the library, recommendations, recently played and the home screen for a restricted member.",
      "status": "not-applicable",
-     "evidence": "Server work (backlog#424, server#7557); this PR covers only backlog#425"
+     "evidence": "Server-side; this PR covers the frontend item backlog#425"
     },
     {
-     "requirement": "backlog#422: playback refusal, enqueue filtering, radio and autoplay refills",
+     "requirement": "backlog#422: playback refuses explicit items, and albums, playlists, radio mode and autoplay enqueue allowed tracks only.",
      "status": "not-applicable",
-     "evidence": "Server work (backlog#424)"
+     "evidence": "Server-side; this PR covers the frontend item backlog#425"
     },
     {
-     "requirement": "backlog#422: unflagged items stay visible; providers only set the flag; docs",
+     "requirement": "backlog#422: items without a flag stay visible and playable, and the docs say filtering depends on the services' flags.",
      "status": "not-applicable",
-     "evidence": "Server and docs work, outside this PR"
+     "evidence": "Server and documentation work outside backlog#425"
     },
     {
-     "requirement": "backlog#422: explicit badge and smart playlist rule unchanged; Home Assistant system account not restricted",
+     "requirement": "backlog#422: providers only set the flag and do not filter on their own.",
      "status": "not-applicable",
-     "evidence": "Enforced server-side; the PR doesn't touch the badge or smart playlist code"
+     "evidence": "Server-side; this PR changes no provider"
+    },
+    {
+     "requirement": "backlog#422: the explicit badge and the smart playlist rule stay unchanged.",
+     "status": "met",
+     "evidence": "pr.diff does not touch the media explicit badge or the smart playlist rule"
+    },
+    {
+     "requirement": "backlog#422: plays through the Home Assistant system account are not restricted.",
+     "status": "not-applicable",
+     "evidence": "Playback enforcement is server-side; the misleading switch for this account is a separate requested change at src/components/users/EditUserDialog.vue:120"
     }
    ],
-   "posted": null,
-   "request_id": "frontend-3164-push-75858c21b82e",
-   "reviewed_at": "2026-12-12T17:48:00Z",
+   "posted": "https://github.com/music-assistant/frontend/pull/3164#pullrequestreview-6477433424",
+   "request_id": "frontend-3164-push-6d730fb101fa",
+   "reviewed_at": "2026-12-23T10:28:39Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -438,7 +443,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3624,8 +3629,10 @@
    "behind": false,
    "approval_blocked": "music_assistant/helpers/tags.py is outside providers; tests/helpers/test_tags.py is outside providers",
    "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
+   "auto_approved_at": "2026-12-23T11:07:47Z",
+   "badges": [
+    "approve requested"
+   ],
    "open_points": [],
    "hardware": {
     "needed": false,
@@ -3633,8 +3640,8 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/server/pull/8900#pullrequestreview-6469555853",
-   "request_id": "server-8900-push-3bd3b5553bd4",
-   "reviewed_at": "2026-12-22T23:02:42Z",
+   "request_id": "server-8900-refresh-3bd3b5553bd4-2612231107",
+   "reviewed_at": "2026-12-23T11:12:16Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-22T23:02:42Z",
    "support_issues": [],
@@ -3661,8 +3668,10 @@
    "behind": false,
    "approval_blocked": "music_assistant/helpers/tags.py is outside providers; tests/helpers/test_tags.py is outside providers; must touch exactly one provider, touches []",
    "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
+   "auto_approved_at": "2026-12-23T11:06:47Z",
+   "badges": [
+    "approve requested"
+   ],
    "open_points": [],
    "hardware": {
     "needed": false,
@@ -3670,8 +3679,8 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/server/pull/8901#pullrequestreview-6468757213",
-   "request_id": "server-8901-push-4be2080ef808",
-   "reviewed_at": "2026-12-22T21:32:08Z",
+   "request_id": "server-8901-refresh-4be2080ef808-2612231107",
+   "reviewed_at": "2026-12-23T11:12:11Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-22T21:32:08Z",
    "support_issues": [],
@@ -3698,8 +3707,10 @@
    "behind": false,
    "approval_blocked": "music_assistant/helpers/tags.py is outside providers; tests/helpers/test_tags.py is outside providers",
    "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
+   "auto_approved_at": "2026-12-23T11:06:53Z",
+   "badges": [
+    "approve requested"
+   ],
    "open_points": [],
    "hardware": {
     "needed": false,
@@ -3707,8 +3718,8 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/server/pull/8902#pullrequestreview-6469602808",
-   "request_id": "server-8902-push-0510b1853af9",
-   "reviewed_at": "2026-12-22T23:05:07Z",
+   "request_id": "server-8902-refresh-0510b1853af9-2612231107",
+   "reviewed_at": "2026-12-23T11:11:54Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-22T23:05:07Z",
    "support_issues": [],
@@ -3737,7 +3748,8 @@
    "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "open maintainer point"
+    "open maintainer point",
+    "approve requested"
    ],
    "open_points": [
     {
@@ -3754,8 +3766,8 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/server/pull/8903#pullrequestreview-6470503666",
-   "request_id": "server-8903-refresh-96f52534c4c5-2612230835",
-   "reviewed_at": "2026-12-23T08:41:11Z",
+   "request_id": "server-8903-refresh-96f52534c4c5-2612231107",
+   "reviewed_at": "2026-12-23T11:12:59Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -4127,7 +4139,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -4522,7 +4534,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -4546,14 +4558,6 @@
    "if_undone": [],
    "backport": false,
    "board_offered": true
-  },
-  "server#9048": {
-   "repo": "server",
-   "number": 9048,
-   "title": "Keep a Sendspin speaker's own output delay when it connects",
-   "size": "M",
-   "auto_approved_at": "2026-12-16T11:04:27Z",
-   "closed": true
   },
   "server#9050": {
    "repo": "server",
@@ -4762,7 +4766,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -6234,7 +6238,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -7017,7 +7021,7 @@
    "title": "Add advanced settings to a room correction result",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "1f1548eb27b0e9a95a5751c110d67f1232a188b9",
+   "head_sha": "17af627ccb2b6bc2a3157fd2bc8f0d2dc6a826e3",
    "base": "feat/room-correction-keep-listening",
    "size": "L",
    "reviewed_head_sha": null,
@@ -7053,7 +7057,7 @@
    "title": "Follow a room correction measurement from another device",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "ee347456267dd34ae002cbe7223cc71f174ce7f4",
+   "head_sha": "6edfb0c9f80b4a1d4740dcda98766be8525fa80e",
    "base": "feat/room-correction-advanced-settings",
    "size": "L",
    "reviewed_head_sha": null,
@@ -7089,7 +7093,7 @@
    "title": "Change a saved room correction",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "35dc37ec2b5c0ed66d91dde6b9fddd8752301175",
+   "head_sha": "a272fdd98b7f2806af46155a55a95dc58c70445c",
    "base": "feat/room-correction-follow-session",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -7125,7 +7129,7 @@
    "title": "Measure a room with a microphone calibration file",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "c4321181afb2bf9bceb7b57745bc01fcdb4320ad",
+   "head_sha": "9b08fa682fbce5750cf765a55283bbc3037f2af7",
    "base": "feat/room-correction-edit",
    "size": "L",
    "reviewed_head_sha": null,
@@ -7161,7 +7165,7 @@
    "title": "Keep the recordings of a room correction measurement",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "52278bc1224a917ff7390f74bd82385a9aaef261",
+   "head_sha": "c609ec8de666f6312fef15c3d208ceb5b56849ad",
    "base": "feat/room-correction-mic-calibration",
    "size": "L",
    "reviewed_head_sha": null,
@@ -7197,7 +7201,7 @@
    "title": "Explain the measured room in About your room",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "31f7ea6e13d9ed551788535c3316a5982681d694",
+   "head_sha": "d18315c40b5688efbe78a748f7b41d2bf9e9bc5a",
    "base": "feat/room-correction-kept-recordings",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -7233,7 +7237,7 @@
    "title": "Compare room correction versions blind",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "18d246016814d5264d16fb1376975cf4a40a1278",
+   "head_sha": "4f82674c28ca39108dfdde54c448c060f34fb800",
    "base": "feat/room-correction-details",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -7269,7 +7273,7 @@
    "title": "Show a QR code to measure room correction with the phone app",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "10a70e40ad479f30a02130a0dc41b61daa2f3888",
+   "head_sha": "96025c7e8634dba28122dd86aba74bf62dbfe3e7",
    "base": "feat/room-correction-blind-compare",
    "size": "L",
    "reviewed_head_sha": null,
@@ -7305,7 +7309,7 @@
    "title": "Point to the desktop app for measuring room correction",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "acccdf70d7f25fac1e97882d5253b5795ef1dd49",
+   "head_sha": "1f45ccd7795154a788ad86ddef3456e369d855dc",
    "base": "feat/room-correction-card-qr",
    "size": "M",
    "reviewed_head_sha": null,
@@ -7470,40 +7474,9 @@
    "repo": "frontend",
    "number": 3736,
    "title": "Show a saved network fix in the troubleshooter as fixed",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "81d5131f85de915ec63993af1240fc562e41a3b9",
-   "base": "main",
    "size": "S",
-   "reviewed_head_sha": "81d5131f85de915ec63993af1240fc562e41a3b9",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
    "auto_approved_at": "2026-12-23T08:42:49Z",
-   "badges": [
-    "approve requested"
-   ],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/frontend/pull/3736#pullrequestreview-6475944229",
-   "request_id": "frontend-3736-push-81d5131f85de",
-   "reviewed_at": "2026-12-23T08:45:47Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-23T08:45:47Z",
-   "support_issues": [],
-   "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
+   "closed": true
   },
   "mobile-app#1617": {
    "repo": "mobile-app",
@@ -7563,39 +7536,28 @@
    "title": "Send lookups to music and metadata services through the Music Assistant proxy",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "65fd6f1e37c1206b5de4bce4b647c9ca16debb0c",
+   "head_sha": "a6d96066dabe9f336ad4a02adead83d517231ff4",
    "base": "dev",
-   "size": "S",
-   "reviewed_head_sha": "65fd6f1e37c1206b5de4bce4b647c9ca16debb0c",
-   "verdict": "almost ready",
+   "size": "M",
+   "reviewed_head_sha": null,
+   "verdict": null,
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": {},
+   "schema": null,
    "auto_approved_at": null,
    "badges": [
-    "open maintainer point"
+    "not reviewed on this head"
    ],
-   "open_points": [
-    {
-     "point": "Refresh item doesn't tell the proxy to fetch a fresh copy for routed lookups (fanart.tv, TheAudioDB, Last.fm). How long does the proxy keep answers, and could Refresh item force a fresh fetch?",
-     "raised_by": [
-      "OzGav"
-     ],
-     "team": true
-    }
-   ],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
+   "open_points": [],
+   "hardware": null,
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9238#pullrequestreview-6463836116",
-   "request_id": "server-9238-issue-7925644344",
-   "reviewed_at": "2026-12-22T16:17:57Z",
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
    "status": "draft",
    "attention_since": null,
    "support_issues": [],
@@ -8146,13 +8108,13 @@
   "server#9266": {
    "repo": "server",
    "number": 9266,
-   "title": "Let the AirPlay troubleshooter suggest another streaming mode",
+   "title": "Suggest another AirPlay streaming mode for a speaker that does not follow the clock",
    "author": "marcelveldt",
    "draft": false,
-   "head_sha": "d87a63abcb64907ada21046e155592b12f6b908f",
+   "head_sha": "ffed3e71a1fe32a0e4d8e739150c5e4f63e8d1d8",
    "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "d87a63abcb64907ada21046e155592b12f6b908f",
+   "reviewed_head_sha": "ffed3e71a1fe32a0e4d8e739150c5e4f63e8d1d8",
    "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -8171,17 +8133,13 @@
     "ok": false
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9266#pullrequestreview-6463862339",
-   "request_id": "server-9266-refresh-d87a63abcb64-2612230838",
-   "reviewed_at": "2026-12-23T08:45:42Z",
+   "posted": "https://github.com/music-assistant/server/pull/9266#pullrequestreview-6477940260",
+   "request_id": "server-9266-issue-7990041072",
+   "reviewed_at": "2026-12-23T11:06:22Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-04-14T17:57:45Z",
    "support_issues": [
-    5313,
-    5831,
-    6243,
-    6338,
-    6935
+    6338
    ],
    "backlog": [],
    "planned": [],
@@ -8196,19 +8154,19 @@
    "title": "Let the troubleshooter switch a player to another output protocol",
    "author": "marcelveldt",
    "draft": false,
-   "head_sha": "bc731b8a08e373c8408fc59797a9c87c38f69a9c",
+   "head_sha": "72c272556ca2c8a1c1598a0184186f7d00a1ce9e",
    "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "bc731b8a08e373c8408fc59797a9c87c38f69a9c",
+   "reviewed_head_sha": "72c272556ca2c8a1c1598a0184186f7d00a1ce9e",
    "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": "music_assistant/controllers/config/strings.json is outside providers; music_assistant/controllers/config/troubleshoot/player.py is outside providers; music_assistant/strings.json is outside providers; music_assistant/translations/en.json is outside providers; tests/controllers/config/test_player_troubleshoot.py is outside providers; must touch exactly one provider, touches []; my review of this commit raised a critical or a problem that no maintainer waived",
+   "approval_blocked": null,
    "schema": {},
-   "auto_approved_at": null,
+   "auto_approved_at": "2026-12-23T10:56:26Z",
    "badges": [
     "approve requested"
    ],
@@ -8218,9 +8176,9 @@
     "ok": true
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9267#pullrequestreview-6463907260",
-   "request_id": "server-9267-refresh-bc731b8a08e3-2612231005",
-   "reviewed_at": "2026-12-23T10:12:19Z",
+   "posted": "https://github.com/music-assistant/server/pull/9267#pullrequestreview-6477874012",
+   "request_id": "server-9267-issue-7989708876",
+   "reviewed_at": "2026-12-23T10:56:28Z",
    "status": "needs maintainer attention",
    "attention_since": "2025-12-26T01:25:08Z",
    "support_issues": [
@@ -8236,64 +8194,23 @@
    "if_undone": [],
    "backport": false
   },
-  "server#9268": {
-   "repo": "server",
-   "number": 9268,
-   "title": "Let the troubleshooter fix the address players use to reach Music Assistant",
-   "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "c5739b52352f221933a5c23ff34ef5daa8f199c0",
-   "base": "dev",
-   "size": "L",
-   "reviewed_head_sha": "c5739b52352f221933a5c23ff34ef5daa8f199c0",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": "PR must be open and not a draft; music_assistant/controllers/config/flows.py is outside providers; music_assistant/controllers/config/strings.json is outside providers; music_assistant/controllers/config/troubleshoot/__init__.py is outside providers; music_assistant/controllers/config/troubleshoot/helpers.py is outside providers; music_assistant/controllers/config/troubleshoot/player.py is outside providers; music_assistant/helpers/util.py is outside providers; music_assistant/translations/en.json is outside providers; tests/controllers/config/test_player_troubleshoot.py is outside providers; tests/helpers/test_util.py is outside providers; must touch exactly one provider, touches []",
-   "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9268#pullrequestreview-6477189937",
-   "request_id": "server-9268-issue-7988324934",
-   "reviewed_at": "2026-12-23T10:11:22Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-08-05T08:24:07Z",
-   "support_issues": [
-    5312,
-    6716,
-    7287
-   ],
-   "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
   "server#9270": {
    "repo": "server",
    "number": 9270,
    "title": "Let the troubleshooter help with Wi-Fi and firewall problems",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "e872f1a0952b713a572b3cbe1d9fb82adc2ca458",
-   "base": "troubleshoot-player-publish-ip",
+   "head_sha": "16fa876ce5a9430e52161c9b2976aab96413ff41",
+   "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "e872f1a0952b713a572b3cbe1d9fb82adc2ca458",
+   "reviewed_head_sha": "16fa876ce5a9430e52161c9b2976aab96413ff41",
    "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": "PR must be open and not a draft; base must be dev; music_assistant/controllers/config/strings.json is outside providers; music_assistant/controllers/config/troubleshoot/helpers.py is outside providers; music_assistant/controllers/config/troubleshoot/player.py is outside providers; music_assistant/strings.json is outside providers; music_assistant/translations/en.json is outside providers; tests/controllers/config/test_player_troubleshoot.py is outside providers; must touch exactly one provider, touches []",
+   "approval_blocked": "PR must be open and not a draft; music_assistant/controllers/config/flows.py is outside providers; music_assistant/controllers/config/strings.json is outside providers; music_assistant/controllers/config/troubleshoot/helpers.py is outside providers; music_assistant/controllers/config/troubleshoot/player.py is outside providers; music_assistant/strings.json is outside providers; music_assistant/translations/en.json is outside providers; tests/controllers/config/test_player_troubleshoot.py is outside providers; must touch exactly one provider, touches []",
    "schema": {},
    "auto_approved_at": null,
    "badges": [],
@@ -8303,9 +8220,9 @@
     "ok": true
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9270#pullrequestreview-6463966359",
-   "request_id": "server-9270-issue-7968234873",
-   "reviewed_at": "2026-12-22T21:28:02Z",
+   "posted": "https://github.com/music-assistant/server/pull/9270#pullrequestreview-6478126751",
+   "request_id": "server-9270-issue-7990183027",
+   "reviewed_at": "2026-12-23T11:12:26Z",
    "status": "draft",
    "attention_since": null,
    "support_issues": [],
@@ -8356,7 +8273,7 @@
    "title": "Control a phone's room correction measurement from a browser",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "1da8f37d3ff1f115a183b07dcf219c210c99478c",
+   "head_sha": "dc7c7e9c0a3f034fcf2a74799fb161a865c3dd98",
    "base": "feat/room-correction-card-desktop",
    "size": "M",
    "reviewed_head_sha": null,
@@ -8429,7 +8346,7 @@
    "title": "Fix the DSP dialog losing changes and link the web editor",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "484eec8a94fefd6c3a611f997d5191596b0919be",
+   "head_sha": "8aa359b110f7fb614ecc962f11e82aa098511888",
    "base": "main",
    "size": "L",
    "reviewed_head_sha": null,
@@ -8465,7 +8382,7 @@
    "title": "Show in the DSP dialog when a change is applying",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "e8945c0b6e8b2ac12e4daa765d1c4490e0b6fea9",
+   "head_sha": "d3cdf7d72f25aa4aca23ed11cdd1293987981da8",
    "base": "feat/dsp-dialog-follow-server",
    "size": "M",
    "reviewed_head_sha": null,
@@ -8501,7 +8418,7 @@
    "title": "Move shared dialogs and helpers to `:ui-utils`",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "c920e46eb67bc717a6f9c059b167cea8cc83416b",
+   "head_sha": "ff98b3effd57bbd933d15acce1b416a540627265",
    "base": "feat/dsp-dialog-applying",
    "size": "M",
    "reviewed_head_sha": null,
@@ -8534,10 +8451,10 @@
   "mobile-app#1622": {
    "repo": "mobile-app",
    "number": 1622,
-   "title": "Switch between a player's room corrections in the player menu",
+   "title": "Show and switch a player's saved room corrections",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "75e243bb73d75a92aa071a60d2683216492a128c",
+   "head_sha": "3448f6cc231e5f3ce32b0cfd2629702390e6b3f4",
    "base": "refactor/ui-utils-shared-widgets",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -8573,7 +8490,7 @@
    "title": "Add the room correction capture client",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "1544d4650f5f403611331e3a9e67992be0fa74b2",
+   "head_sha": "663016b32c6be0330512a12dde7b962578c941e1",
    "base": "feat/room-correction-app-profiles",
    "size": "L",
    "reviewed_head_sha": null,
@@ -8609,7 +8526,7 @@
    "title": "Add the measurement microphone for Android and iOS",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "955bb7ab1ed66a48adb3009c6461d4f3f833ad57",
+   "head_sha": "25a3872a512e4f571bdae52d11c1f8b528d2f7bc",
    "base": "feat/room-correction-app-capture",
    "size": "L",
    "reviewed_head_sha": null,
@@ -8645,7 +8562,7 @@
    "title": "Add the state behind a room measurement",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "5dd8a7be91360aa6b7c941922d67280da1911110",
+   "head_sha": "bb13062e6a8d82fcefc15d08944b62d8d397a976",
    "base": "feat/room-correction-app-microphone",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -8681,7 +8598,7 @@
    "title": "Start a room measurement and set its test volume",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "672f3da35e1ed4d337cd84f1dc2ecf9c35604277",
+   "head_sha": "6ba65d857de57ad12e6d25a51db8c989f02d7f23",
    "base": "feat/room-correction-app-session",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -8717,7 +8634,7 @@
    "title": "Check the microphone before a room measurement",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "0e32913c32983b1caa51cedb1d3a3a3c64ef4153",
+   "head_sha": "6563956260bc16c9802b0845620c7c056af3c1ba",
    "base": "feat/room-correction-app-start",
    "size": "L",
    "reviewed_head_sha": null,
@@ -8753,7 +8670,7 @@
    "title": "Add the state behind the measured spots and the result",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "06a13905a694ceecdaec75319b38d926634a5c51",
+   "head_sha": "7780f6f995e2e9cbfce0141e885053bf1ee69a6c",
    "base": "feat/room-correction-app-phone-check",
    "size": "L",
    "reviewed_head_sha": null,
@@ -8789,7 +8706,7 @@
    "title": "Measure a room and save its correction",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "906a88dbc83ae07b5a6b1fcdd0b9dd4e9f9e8f22",
+   "head_sha": "299c890cc90fbaa1a5443a0c2918473d2b762318",
    "base": "feat/room-correction-app-spots-session",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -8825,7 +8742,7 @@
    "title": "Show how measuring works and turn the phone over first",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "d8e5a99cbaf4361b10179148125ca54e1dc6fe9c",
+   "head_sha": "3c4213ebcecc8f0b1c3ebefb52dabe0a570dea4f",
    "base": "feat/room-correction-app-spots",
    "size": "L",
    "reviewed_head_sha": null,
@@ -8861,7 +8778,7 @@
    "title": "Listen to a room correction before saving it",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "27a10db3ee2add366a68c263f95ca9e2d004cb5a",
+   "head_sha": "b059d6d4fa50c316d2d6aeb6a8b374a6fa0ef127",
    "base": "feat/room-correction-app-intro",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -8897,7 +8814,7 @@
    "title": "Adjust the character, bass and treble of a room correction",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "bc8b6ea2cdb734044dfc33e77e0e8fa2b4e141bb",
+   "head_sha": "81fbba4bdb0984a47098a6c9202c3ccbfa32784c",
    "base": "feat/room-correction-app-listen",
    "size": "L",
    "reviewed_head_sha": null,
@@ -8933,7 +8850,7 @@
    "title": "Add advanced room correction settings and a mono speaker switch",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "66aefb9cea1ce381d2663464ea109f29cb8d12b0",
+   "head_sha": "9c04d0e8138e7da508431ca144b142b838a8be4f",
    "base": "feat/room-correction-app-sound",
    "size": "L",
    "reviewed_head_sha": null,
@@ -8969,7 +8886,7 @@
    "title": "Adjust a saved room correction",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "951aabb68886f0273d95639e48aa3062cdc0b8b1",
+   "head_sha": "09715f4da21e688300a890f4a6a9801e0cc1daa3",
    "base": "feat/room-correction-app-advanced",
    "size": "L",
    "reviewed_head_sha": null,
@@ -9005,7 +8922,7 @@
    "title": "Open room correction links from the web app",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "9903ab6b644ef150a4fbc5764462b523a1f17713",
+   "head_sha": "0702a60618616075d6733dc664f3e7900ee5e9e1",
    "base": "feat/room-correction-app-adjust",
    "size": "L",
    "reviewed_head_sha": null,
@@ -9041,7 +8958,7 @@
    "title": "Measure room correction with a calibrated microphone",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "e616079e6a46be240c47975145e743ee76dc6266",
+   "head_sha": "a9e032ad31abc9d8e9308ea50170abaf54edb330",
    "base": "feat/room-correction-app-links",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -9077,7 +8994,7 @@
    "title": "Keep the recordings of a room correction measurement",
    "author": "maximmaxim345",
    "draft": true,
-   "head_sha": "179261302e9d1796d894b4ed89ac44f7f7facc7d",
+   "head_sha": "b81c7b074b90cf798c931ac544aa6bf8bb6fee69",
    "base": "feat/room-correction-app-mic-calibration",
    "size": "M",
    "reviewed_head_sha": null,
@@ -9130,7 +9047,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": "2026-12-22T20:12:12Z",
@@ -9462,104 +9379,6 @@
     559
    ]
   },
-  "server#9278": {
-   "repo": "server",
-   "number": 9278,
-   "title": "Start Snapcast playback sooner after a stop or a move",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "60a785c32bdc4f33aa48a3fca4687a236bf8bba8",
-   "base": "dev",
-   "size": "M",
-   "reviewed_head_sha": "60a785c32bdc4f33aa48a3fca4687a236bf8bba8",
-   "verdict": "almost ready",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": {},
-   "auto_approved_at": null,
-   "badges": [
-    "spec 2/2"
-   ],
-   "open_points": [
-    {
-     "point": "A test on real Snapcast hardware is needed before approval. The maintainer waived it: the lab run used the real snapserver and snapclient programs, and a Snapcast speaker is a snapclient on other hardware.",
-     "raised_by": [
-      "Bot-MArley",
-      "Bot-MArley"
-     ],
-     "team": false
-    }
-   ],
-   "hardware": {
-    "needed": true,
-    "ok": false
-   },
-   "spec": [
-    {
-     "requirement": "backlog#666: A queue gets an id of its own inside the server and is attached to a player, so it can change player without a copy.",
-     "status": "not-applicable",
-     "evidence": "The PR only shortens the silence when a Snapcast stream is started again while stopping; the queue model is left to the item's sub-issues."
-    },
-    {
-     "requirement": "backlog#666: The leader leaves a group like any other speaker, in the end without a gap in the music.",
-     "status": "not-applicable",
-     "evidence": "The PR doesn't change how a leader leaves a group; the change is limited to music_assistant/providers/snapcast/ma_stream.py and its tests."
-    },
-    {
-     "requirement": "backlog#666: Apps keep seeing a queue under the id of its player (stays unchanged).",
-     "status": "met",
-     "evidence": "No queue or API code is changed; the only non-test file in the diff is music_assistant/providers/snapcast/ma_stream.py."
-    },
-    {
-     "requirement": "backlog#666: A move keeps replacing what the other player had (stays unchanged).",
-     "status": "met",
-     "evidence": "No queue transfer code is changed, and play_media still puts the group on the new stream after start_stream returns: music_assistant/providers/snapcast/player.py:417"
-    },
-    {
-     "requirement": "backlog#123: Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
-     "status": "not-applicable",
-     "evidence": "Frontend work; backlog#123 appears only in the PR template's example comment."
-    },
-    {
-     "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
-     "status": "not-applicable",
-     "evidence": "Frontend work; backlog#123 appears only in the PR template's example comment."
-    },
-    {
-     "requirement": "backlog#123: A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
-     "status": "not-applicable",
-     "evidence": "Frontend work; backlog#123 appears only in the PR template's example comment."
-    },
-    {
-     "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
-     "status": "not-applicable",
-     "evidence": "Frontend work; backlog#123 appears only in the PR template's example comment."
-    }
-   ],
-   "posted": "https://github.com/music-assistant/server/pull/9278#pullrequestreview-6476872493",
-   "request_id": "server-9278-issue-7987702297",
-   "reviewed_at": "2026-12-23T09:50:26Z",
-   "status": "waiting for author",
-   "attention_since": null,
-   "support_issues": [],
-   "backlog": [
-    123,
-    666
-   ],
-   "planned": [],
-   "if_undone": [
-    "ask hardware"
-   ],
-   "backport": false,
-   "board_linked": [
-    123,
-    666
-   ]
-  },
   "server#9279": {
    "repo": "server",
    "number": 9279,
@@ -9645,7 +9464,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": "L and XL frontend PRs are never auto-approved",
    "schema": null,
    "auto_approved_at": null,
@@ -9747,60 +9566,76 @@
    "number": 9283,
    "title": "Prepare Sonos speakers for queues that move between players",
    "author": "marcelveldt",
-   "draft": true,
+   "draft": false,
    "head_sha": "508215cf17a01af280e02919935a2648200c6166",
    "base": "dev",
    "size": "XL",
    "reviewed_head_sha": "508215cf17a01af280e02919935a2648200c6166",
-   "verdict": "almost ready",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": null,
+   "approval_blocked": "XL PRs are never auto-approved; music_assistant/controllers/players/base.py is outside providers; music_assistant/controllers/streams/README.md is outside providers; music_assistant/controllers/streams/controller.py is outside providers; tests/controllers/players/test_output_protocol_of_a_queue.py is outside providers; provider sonos is excluded from auto-approval",
    "schema": {},
-   "auto_approved_at": null,
+   "auto_approved_at": "2026-12-23T10:49:35Z",
    "badges": [
-    "spec 1/1"
+    "approve requested",
+    "spec 2/2"
    ],
    "open_points": [],
    "hardware": {
     "needed": true,
-    "ok": false
+    "ok": true
    },
    "spec": [
     {
-     "requirement": "backlog#666: a queue gets an id of its own inside the server and is attached to a player, so it can change player without a copy.",
-     "status": "not-applicable",
-     "evidence": "The PR says it is only the groundwork. Its part, addressing the Sonos cloud queue and its tracks by queue id, is in music_assistant/providers/sonos/player.py:1019 and music_assistant/providers/sonos/player.py:2599."
+     "requirement": "backlog#666: a queue has an id of its own and is attached to a player, so it can change player without a copy (this PR: the Sonos queue and track addresses name the queue).",
+     "status": "met",
+     "evidence": "music_assistant/providers/sonos/player.py:1021 and music_assistant/providers/sonos/player.py:2599; the queue id is resolved to its current player in music_assistant/controllers/players/base.py, covered by test_a_queue_is_rendered_for_the_player_that_holds_it in tests/controllers/players/test_output_protocol_of_a_queue.py"
     },
     {
      "requirement": "backlog#666: the leader leaves a group like any other speaker, in the end without a gap in the music.",
      "status": "not-applicable",
-     "evidence": "The PR describes itself as groundwork for this. It moves the path tag with the rest of the cloud queue state at a hand-over (music_assistant/providers/sonos/player.py:3592)."
+     "evidence": "The PR description says this is the groundwork for that step, not the step itself."
     },
     {
      "requirement": "backlog#666: apps keep seeing a queue under the id of its player.",
      "status": "met",
-     "evidence": "The non-test code in the diff changes only how stream and Sonos cloud queue addresses are built and resolved, not what apps are sent. Player ids are still accepted in music_assistant/controllers/players/base.py:276."
+     "evidence": "The diff changes no client-facing queue API; only the internal lookup in music_assistant/controllers/players/base.py and the addresses Sonos speakers read are changed."
     },
     {
      "requirement": "backlog#666: a move keeps replacing what the other player had.",
      "status": "not-applicable",
-     "evidence": "The PR doesn't change the command that moves a queue to another player."
+     "evidence": "The PR does not change how a queue is moved between players."
     },
     {
-     "requirement": "backlog#123: the onboarding wizard page and its checklist.",
+     "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
      "status": "not-applicable",
-     "evidence": "The number appears only as an example in the PR template's comment. The PR's related issue is backlog#666."
+     "evidence": "This frontend item appears only as an example in the PR template's comment; the PR's related issue is backlog#666."
+    },
+    {
+     "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+     "status": "not-applicable",
+     "evidence": "Frontend item named only in the PR template's comment."
+    },
+    {
+     "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open.",
+     "status": "not-applicable",
+     "evidence": "Frontend item named only in the PR template's comment."
+    },
+    {
+     "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+     "status": "not-applicable",
+     "evidence": "Frontend item named only in the PR template's comment."
     }
    ],
    "posted": "https://github.com/music-assistant/server/pull/9283#pullrequestreview-6471319263",
-   "request_id": "server-9283-issue-7973901893",
-   "reviewed_at": "2026-12-23T00:53:15Z",
-   "status": "draft",
-   "attention_since": null,
+   "request_id": "server-9283-refresh-508215cf17a0-2612231046",
+   "reviewed_at": "2026-12-23T10:52:52Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-23T10:52:52Z",
    "support_issues": [],
    "backlog": [
     123,
