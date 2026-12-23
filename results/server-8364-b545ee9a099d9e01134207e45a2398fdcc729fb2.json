@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b545ee9a099d9e01134207e45a2398fdcc729fb2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 192,
+   "explanation": "When the server is configured with the same cache and storage directory, this startup cleanup deletes every kept recording, including those belonging to saved profiles. Use distinct directory names for temporary and persistent sessions."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1140,
+   "explanation": "A failure to list the recordings directory during pruning propagates out of `_end_session`, so cancelling or replacing a measurement can fail even though the session has already been removed. Handle and log filesystem errors here as setup does, so recording maintenance cannot interrupt session commands."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1588,
+   "explanation": "The presence of any FLAC file counts as a microphone recording, but `schedule.flac` is a generated test signal. If the microphone writes fail and the schedule write succeeds, ending that session deletes the player's previous useful recordings despite having captured nothing to keep."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 530,
+   "explanation": "The live-level loop fetches the player and builds the diagnostic curve even when recording retention is disabled. Guard this work with `self.keep_recordings` so the default measurement path does not collect unused diagnostics."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 533,
+   "explanation": "The full session snapshot is serialized before `_store` checks whether recordings are enabled. Guard the serialization with `self.keep_recordings` to avoid doing this extra work on every ordinary measurement."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1108,
+   "explanation": "The new private-method docstrings for `_forget_player_sessions`, `_prune_unsaved` and `_may_download_recordings` contain multiline parameter documentation. Reduce them to single-line descriptions in accordance with the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 753,
+   "explanation": "The new `_store` private-method docstring contains a multiline parameter list; a single-line description of its purpose is sufficient."
+  }
+ ],
+ "request_id": "server-8364-issue-7995515151",
+ "seconds": 43.87276609099999,
+ "credits": 58.47156
+}
