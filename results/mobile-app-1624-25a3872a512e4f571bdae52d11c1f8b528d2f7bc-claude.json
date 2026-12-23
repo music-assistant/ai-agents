@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "25a3872a512e4f571bdae52d11c1f8b528d2f7bc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 182,
+   "explanation": "If the app briefly goes inactive while a remote speaker is measured (Control Center, a system alert), SystemVolumeButtonObserver.start() in iosApp/iosApp/iOSApp.swift:73-74 sets the session to .playback when it becomes active again, because its guard only checks local playback. That removes the microphone input, so this check ends the recording as mic_route_changed although no input device changed.",
+   "fix": "Make SystemVolumeButtonObserver.start() leave the category alone while the session is in play-and-record for a recording."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 212,
+   "explanation": "The internal saveSession() sits below the private helpers onBuiltInMic() and number(), while the review guidelines want private methods below the non-private ones.",
+   "fix": "Move saveSession() directly below record()."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared Koin module only gains an include. The microphone is a lazy single that no production code requests yet, so existing room correction pages behave as before.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionModule.kt",
+   "line": 9
+  },
+  {
+   "fact": "runCapture already forwards the code of a MicrophoneFailure to the server, so the failures both new recorders throw for interruptions and route changes fit the existing consumer.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+   "line": 104
+  },
+  {
+   "fact": "The category is only put back while the session is still in play-and-record with measurement mode, so playback that set its own category during a recording keeps it.",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 225
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: on iOS, the volume button observer can end a recording when the app becomes active again. There is also one minor point about method order.",
+ "request_id": "mobile-app-1624-push-25a3872a512e",
+ "seconds": 92.439572526,
+ "credits": 61.63078
+}
