@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "5eb99f1b1dd0125a8948f1e38a49c1295cdfabb5",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 986,
+   "explanation": "If the first sweep is silent but its markers survived, its zero impulse response puts the center at sample 0. The negative slice then produces an empty template and multiplying by the Tukey window raises a broadcasting error instead of returning a recording issue."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 1262,
+   "explanation": "When a repeated capture buffer cannot be located, the fallback starts deleting audio 50 ms before the next marker. A repeated buffer longer than 50 ms therefore deletes part of that marker, potentially invalidating an otherwise recoverable recording; place the entire deletion before the marker."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 673,
+   "explanation": "A muted quieter sweep with intact markers produces zero power and a logarithm of negative infinity. Subtracting the resulting broadband gain produces NaNs, and `quiet_gain_db` remains infinite in `ChannelResult.to_dict()`, violating the JSON-safe result contract."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/stimulus.py",
+   "line": 73,
+   "explanation": "The configurable sweep endpoint fails for any `f2` at or below 19 kHz because the fixed fade start produces a nonpositive fade length and incompatible array shapes. Derive the fade start from `spec.f2` or explicitly validate the supported frequency range."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 364,
+   "explanation": "Clipping is checked only after clock correction has resampled the recording. Interpolation can suppress original full-scale samples or introduce overshoot above the threshold, so clipping should be checked against the original capture using the fitted sweep boundaries."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 1192,
+   "explanation": "The private `_repair_drops` docstring explains the internal fitting and placement algorithm at length. Keep the private docstring to one line and move necessary implementation details alongside the relevant code."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 772,
+   "explanation": "The private `_ratio_parts` docstring has a parameter list and explains implementation details, contrary to the repository's private-method documentation style."
+  }
+ ],
+ "request_id": "server-8357-issue-7995515129",
+ "seconds": 34.79642139799998,
+ "credits": 93.39996
+}
