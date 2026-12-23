@@ -1,10 +1,18 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.6",
  "head_sha": "5ff5c009243670b1ef6efebb7ac4385ce67f985e",
- "error": "exit",
- "findings": [],
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1113,
+   "explanation": "`_selected_input_leader` is pinned before the lock-free wait for switched-off members to start up, but is used here without checking that it is still an online member of the group. If the user removes that player from a dynamic group during the wait, `set_members` drops it, yet this form makes it the leader, puts it back in `_attr_group_members` and switches it to the input; re-check membership and availability before using the pin, and fail the selection if it no longer applies.",
+   "principle": "Review for correctness and bugs: a change must not break existing behavior, here that a member removed from a dynamic group stays removed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
  "request_id": "server-9294-issue-8001876735",
- "seconds": 70.45249050900001,
- "credits": 74.79504
+ "seconds": 136.56026854499999,
+ "credits": 108.24332
 }
