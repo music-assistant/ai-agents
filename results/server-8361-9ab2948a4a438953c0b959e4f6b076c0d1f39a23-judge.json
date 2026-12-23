@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The call leaves out respect_speaker_bass, which defaults to true, so with that option off and a bass boost set the baseline lacks the bass shelf that the filters play. Only the drawn after curve is affected, not playback.",
+    "reason": "The call leaves out `respect_speaker_bass`, which defaults to true, so the baseline lacks a bass shelf the designed filters play when that option is off. It only affects the drawn after curve, and only with a bass boost on a speaker that processes its own bass.",
     "file": "music_assistant/controllers/room_correction/engine.py",
     "line": 871
    },
@@ -18,91 +18,91 @@
     "ids": [
      "B1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The only caller, set_design, always passes None for pick, so its branches never do anything yet. This is a small cleanup without a behaviour change.",
-    "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 889
+    "decision": "rejected",
+    "severity": null,
+    "reason": "An ordinary player that joins a sync leader still resolves to its own ID, because its output protocol returns itself. Only a group protocol resolves to its leader, and group players cannot start a session. Looking the owner up again on save also keeps the access check correct.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 103
    },
    {
     "ids": [
      "B2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The profile stores the centering cut in peq.channel_gain_db, as the profile table in the same README says, not in per_channel_preamp. It is a wrong field name in one sentence.",
-    "file": "music_assistant/controllers/room_correction/README.md",
-    "line": 312
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The test repeats the setup and steps of test_finish_waits_for_analyses_and_returns_to_a_refused_spot, which already asserts the same state, volume and no-resume outcome.",
-    "file": "tests/controllers/room_correction/test_result.py",
-    "line": 2501
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A normal player resolves to its own id, because its output protocol is always one of its own, also while it is synced to a leader. Only a sync group resolves to another player, and a session cannot start on a group player.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 1258
-   },
-   {
-    "ids": [
-     "C2"
-    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A saved off profile has one channel, so it also plays its level match gain, and the limiter while the DSP is off, on mono streams that the preview leaves alone. The effect is a small level difference on mono sources only, and off is documented to play at the matched level once saved.",
+    "reason": "The difference is real: a stereo result saved as `off` applies its level match and possibly the limiter to a mono stream, while its preview does not. It needs a saved `off` profile and a mono stream, and causes only a small level difference that matches how the profile plays on stereo music.",
     "file": "music_assistant/controllers/room_correction/result.py",
     "line": 365
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The check compares only the variant, so an overtaken preview can still select its version when the newer preview plays the same version with option overrides. The user did ask for that version, and it is the one that plays, so the effect is small.",
+    "reason": "The check compares only the variant, so an overtaken preview can still set `selected` when the newer one plays the same version with overrides. The version selected is one the user had just asked for without overrides, so the effect is small.",
     "file": "music_assistant/controllers/room_correction/result.py",
     "line": 314
    },
    {
     "ids": [
-     "C4"
+     "B4"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A preview that is preparing its taps while the session ends can write a file after the cleanup. The window is short, playback is not affected, and the server clears the sessions folder in the cache when it starts.",
+    "reason": "A preview writing its taps while the session ends can recreate the folder. This needs a narrow overlap and leaves a small file in the cache, which the server clears at its next start. The sequence check still keeps the preview from playing.",
     "file": "music_assistant/controllers/room_correction/result.py",
     "line": 832
    },
    {
     "ids": [
-     "C5"
+     "B5"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The late release can drop the hold while a newer preview runs. Every preview switch also marks the DSP live for 5 minutes through follow_dsp_change, and the next command takes the hold again, so a restart is unlikely in normal use.",
+    "reason": "The older command can release the hold a newer preview relies on. Every preview switch also marks the DSP live for 5 minutes and the next session command takes the hold again, so the worst case is one playback restart after a long pause.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 457
    },
    {
     "ids": [
-     "C6"
+     "B6"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_play_key returns without telling its caller that a newer request replaced it. Returning the outcome would be an optional simplification of the selection check.",
+    "reason": "`_play_key` returns without telling its caller that a newer preview overtook it. Returning the outcome would be a small, optional cleanup.",
     "file": "music_assistant/controllers/room_correction/result.py",
     "line": 779
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The only caller of `_redesign` passes `None` for `pick`, so the parameter and its branches are unused.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 889
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The README names `per_channel_preamp`, but the profile stores the centering cut in `peq.channel_gain_db`. The profile table in the same README has the right name, so this is a small wording fix.",
+    "file": "music_assistant/controllers/room_correction/README.md",
+    "line": 312
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The test repeats the setup and steps of `test_finish_waits_for_analyses_and_returns_to_a_refused_spot`, which already asserts the same state, volume and no-resume outcome.",
+    "file": "tests/controllers/room_correction/test_result.py",
+    "line": 2501
    }
   ],
   "spec": [],
@@ -119,7 +119,7 @@
     "status": "addressed"
    },
    {
-    "point": "A preview started while a profile is saved can leave playback pointing to a deleted file.",
+    "point": "A preview started while a profile is being saved can leave playback pointing to a deleted file.",
     "raised_by": [
      "review-5001066895"
     ],
@@ -130,7 +130,7 @@
     "status": "addressed"
    },
    {
-    "point": "The README and the code disagree on whether pair_cancel is available on a grouped player.",
+    "point": "The README and the code disagree on whether `pair_cancel` is available on grouped players.",
     "raised_by": [
      "review-5001066908"
     ],
@@ -141,7 +141,7 @@
     "status": "addressed"
    },
    {
-    "point": "The explanation for a failed measurement or an unavailable preview gets lost when the step ends normally.",
+    "point": "The explanation for a failed measurement or an unavailable preview is lost when a step ends normally.",
     "raised_by": [
      "review-5022694464"
     ],
@@ -151,7 +151,7 @@
     "status": "addressed"
    },
    {
-    "point": "Saving can fail when a design change finishes while the save prepares its files.",
+    "point": "Saving can fail if a design change finishes while the save prepares its files.",
     "raised_by": [
      "review-5030703458"
     ],
@@ -161,7 +161,7 @@
     "status": "addressed"
    },
    {
-    "point": "The selected preview does not start on music that resumes from a source outside the queue.",
+    "point": "The selected preview does not start on its own when a source outside the queue resumes.",
     "raised_by": [
      "review-5030703472"
     ],
@@ -171,7 +171,7 @@
     "status": "addressed"
    },
    {
-    "point": "A saved off profile can play quieter than the player without room correction while the reported difference is zero.",
+    "point": "A saved `off` profile plays quieter than reported.",
     "raised_by": [
      "review-5030703482"
     ],
@@ -181,10 +181,10 @@
     "status": "addressed"
    },
    {
-    "point": "The README misses off as a version that can be saved and describes reopening results before that is supported.",
+    "point": "The README describes reopening saved results before that is supported, and its profile table leaves out `off`.",
     "raised_by": [
-     "pullreview-6479246942",
-     "review-5032526968"
+     "review-5032526968",
+     "pullreview-6479246942"
     ],
     "settled_by": [
      "pullreview-6479995141"
@@ -192,7 +192,7 @@
     "status": "addressed"
    },
    {
-    "point": "Playback details can report a stream as bit perfect while a preview changes the audio.",
+    "point": "Playback details can show a stream as bit perfect while a preview changes the audio.",
     "raised_by": [
      "review-5033760750"
     ],
@@ -202,12 +202,13 @@
     "status": "addressed"
    },
    {
-    "point": "The README could lead users to apply the stereo delay twice with the exported WAV file.",
+    "point": "The README could lead users to apply the stereo delay twice when using the exported WAV file.",
     "raised_by": [
      "review-5034927035"
     ],
     "settled_by": [
-     "review-5035478797"
+     "review-5035478797",
+     "review-5035517782"
     ],
     "status": "addressed"
    }
@@ -218,7 +219,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The room correction flow looks good, and all earlier requested changes are now fixed. The README now makes it clear that `correction.wav` includes the stereo delay while the Equalizer APO export leaves it out.\n\nA maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The room correction flow looks good, and you've addressed all our earlier requests.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -232,9 +233,9 @@
     "draft": null
    }
   },
-  "summary": "No critical issues or problems remain, only minor points, and all earlier requested changes are fixed. A test on real hardware is not confirmed yet."
+  "summary": "No requested changes: the remaining points are minor, and all earlier requests are fixed. A test on a real speaker is still unconfirmed."
  },
- "request_id": "server-8361-issue-8000360170",
- "seconds": 137.546815842,
- "credits": 131.64174
+ "request_id": "server-8361-push-9ab2948a4a43",
+ "seconds": 144.79172015199998,
+ "credits": 120.50012
 }
