@@ -1,0 +1,35 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4d06fdbdeee387bdddfaea01f09784068e1ceb35",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3559,
+   "explanation": "If someone stops or clears the queue during the hand-over, the group can still play on. `_move_own_queue` calls this as soon as the new leader reports its role, but its group's metadata is only read a moment later (see `_leads_moved_group`), so `_plays_queue` returns false and the stop is skipped. The test misses this because its mocked metadata reads return at once.",
+   "fix": "Before `_stop_moved_copy`, wait (bounded by the deadline) until `_leads_moved_group(new_coordinator)` is true, then check again that the speaker was given nothing else to play. Add a test where the metadata arrives after the role."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3531,
+   "explanation": "A stop is itself a play action and only clears `session_id` after the speaker has answered. If the new leader confirms its role in that short gap, the session still looks unchanged, so the queue stays but the copy on the new leader is never stopped.",
+   "fix": "When a play action is running on the old leader's queue, wait for it to end (bounded by the deadline) and check the session again before deciding whether to stop the copy."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3515,
+   "explanation": "A pause during the wait is lost. It goes to the old leader, which no longer plays the music, and it changes neither the session, the load generation nor the play action count, so the queue moves and the group plays on.",
+   "fix": "Check `queue_data.halted_by_command` after the wait and pause the new leader once the queue has moved. Add a test for a pause during the wait."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [],
+ "unread": [],
+ "summary": "One problem and two minor points, all about a stop or pause during the hand-over. The main one is that the new leader can keep playing after the queue was stopped or cleared, because its metadata isn't loaded yet when the check runs.",
+ "request_id": "server-9290-issue-8004446276",
+ "seconds": 117.98631992700004,
+ "credits": 115.5624
+}
