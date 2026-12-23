@@ -10,9 +10,9 @@
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Home Assistant volume, mute and power calls raise hass_client errors that are not MusicAssistantError, so one failed restore skips the rest and the cancelled state and microphone close. The session is already removed, so it cannot be cancelled again. It needs a Home Assistant call to fail at that moment, so it is a problem, not a critical.",
+    "reason": "Narrower than claimed: volume, mute, normal power-off and source resume go through handle_player_command, which turns Home Assistant errors into PlayerCommandFailed, and _give_back catches that. The direct control.power_off() for an unavailable player is not wrapped, so a Home Assistant error there still escapes and stops cancel before the session is closed. Already raised on this commit as a problem.",
     "file": "music_assistant/controllers/room_correction/player_control.py",
-    "line": 492
+    "line": 484
    },
    {
     "ids": [
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "_unjudged_level_step returns an offset of 0.0 with a recording_hiccup issue, and _volume_hint reads 0 as too quiet. A repeat check records only about 1 second past the earlier start delay, so a slower start can trigger it.",
+    "reason": "_unjudged_level_step returns a sweep_level_offset_db of 0.0 for a recording that is too short or broken, and _volume_hint reads 0 as too quiet. Already raised on this commit.",
     "file": "music_assistant/controllers/room_correction/measuring.py",
     "line": 850
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "MusicCast treats a URL as Music Assistant's only when it contains the protocol id. Once its 5 second cache expires during a signal, it reports <id>_server as the media, which _plays_other takes for someone else's playback unless that was already named before the signal.",
+    "reason": "MusicCast only treats a stream as its own when the URL contains its protocol id. The signal URL has only a token, so a later poll names '<id>_server' as playing and _plays_other takes that for someone else's playback. Already raised on this commit.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 549
    },
@@ -40,17 +40,17 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The wait only covers players that report a successful stop late, and a failed stop command already ends the step. The limit is documented in the README, and the test signal replaces whatever was loaded right after.",
+    "reason": "A failed stop command already ends the step with playback_failed. The timeout is only reached when the stop succeeded but the player is slow to report it, and going on after a bounded wait is the behaviour the README documents. Failing here would break measuring on slow-reporting players.",
     "file": "music_assistant/controllers/room_correction/player_control.py",
-    "line": 342
+    "line": 343
    },
    {
     "ids": [
      "C2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Starting a session does not touch the player. A conflict needs a second client to start a session, connect a microphone and start a step within the short restore, which is not plausible in normal use. Replacing a session already waits for the restore under the sessions lock.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "cancel_session does not take the sessions lock, so a new session can be created during the restore. A new session leaves the player alone until a microphone connects and a step is started, so an overlap with the short restore is unlikely in normal use.",
     "file": "music_assistant/controllers/room_correction/controller.py",
     "line": 689
    },
@@ -60,7 +60,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "cmd_volume_set takes the player's volume lock and the tasks start eagerly, so commands run in order and the restore waits for a pending one. Someone else taking over during a single pending volume command is too narrow to matter.",
+    "reason": "cmd_volume_set runs under the player's volume lock, so the restore waits for volume commands sent before it and is applied last. New live changes are only sent while the session's own signal plays.",
     "file": "music_assistant/controllers/players/volume.py",
     "line": 73
    },
@@ -70,7 +70,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The double does end at volume 25, but it leaves out the volume lock that puts the real commands in order. The command order the test checks is what the session is responsible for, so this is only a test clarity point.",
+    "reason": "The double skips the real volume lock and ends at volume 25, which the test does not assert, so its docstring claims too much. It does check what its name says, that no volume command is sent after the restore, and the real lock keeps the order.",
     "file": "tests/controllers/room_correction/test_measuring.py",
     "line": 1956
    },
@@ -80,7 +80,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The floor recording ends 2.5 seconds into the 3 second lead-in and the loop then sees the stop, so the noise is normally not heard. What remains is that the music is interrupted for a step the user already stopped.",
+    "reason": "A stop during preparation only takes effect after the floor recording. That recording ends 2.5 s into a 3 s silent lead-in, so the loop exits before the noise is due. What remains is a delayed stop and an interruption of the music by a step the user started.",
     "file": "music_assistant/controllers/room_correction/measuring.py",
     "line": 459
    },
@@ -90,9 +90,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method has a multiline docstring with a parameter list, which the team's guidelines list as a minor finding.",
+    "reason": "The private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor point.",
     "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 664
+    "line": 665
    },
    {
     "ids": [
@@ -100,9 +100,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method has a multiline docstring with a parameter list, which the team's guidelines list as a minor finding.",
+    "reason": "The private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor point.",
     "file": "music_assistant/controllers/room_correction/measuring.py",
-    "line": 516
+    "line": 523
    },
    {
     "ids": [
@@ -110,15 +110,15 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private context manager has a multiline docstring with a parameter list, which the team's guidelines list as a minor finding.",
+    "reason": "The private context manager has a multi-line docstring with a parameter list, which the review guidelines list as a minor point.",
     "file": "music_assistant/controllers/room_correction/player_control.py",
-    "line": 120
+    "line": 123
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Playback someone else starts between spots, or an announcement during a step, goes unnoticed on players that report the queue item as their media, so the session restores the old volume, power and track over it.",
+    "point": "Playback someone starts between spots isn't noticed on players whose current media is the queue item, so the session restores the old volume, power and track over it.",
     "raised_by": [
      "issue-7801571043"
     ],
@@ -134,27 +134,29 @@
     "status": "open"
    },
    {
-    "point": "AirPlay players get no test signal because the server cannot produce it in ALAC.",
+    "point": "AirPlay players get no test signal because the server can't produce it in ALAC.",
     "raised_by": [
      "review-5003044494"
     ],
     "settled_by": [
-     "review-5008760349"
+     "review-5008760349",
+     "issue-7958287790"
     ],
     "status": "addressed"
    },
    {
-    "point": "A preliminary download can withdraw the test signal URL before the player asks for it to play.",
+    "point": "A preliminary download can withdraw the test signal URL before the player requests it for playback.",
     "raised_by": [
      "review-5003044500"
     ],
     "settled_by": [
-     "review-5008760889"
+     "review-5008760889",
+     "issue-7958287790"
     ],
     "status": "addressed"
    },
    {
-    "point": "The sample rate and bit depth are chosen without regard to the codec the signal is sent in.",
+    "point": "Choose the sample rate and bit depth from what the player supports in the chosen codec.",
     "raised_by": [
      "review-5022721211"
     ],
@@ -162,7 +164,7 @@
     "status": "addressed"
    },
    {
-    "point": "The time estimate still counts a spot whose analysis has just finished.",
+    "point": "The time estimate still counts a spot whose analysis has finished.",
     "raised_by": [
      "review-5022721221"
     ],
@@ -170,7 +172,7 @@
     "status": "addressed"
    },
    {
-    "point": "The phone check stops music someone starts during the three seconds of silence.",
+    "point": "The phone check stops music someone starts during its three seconds of silence.",
     "raised_by": [
      "review-5030720598"
     ],
@@ -178,7 +180,7 @@
     "status": "addressed"
    },
    {
-    "point": "A step continues when the player is grouped, disconnects or plays something else while the signal starts.",
+    "point": "Check for a grouped, disconnected or taken-over player before the recording starts.",
     "raised_by": [
      "review-5030720608"
     ],
@@ -194,7 +196,7 @@
     "status": "addressed"
    },
    {
-    "point": "Skipping a rejected spot forgets another spot the user chose to measure again.",
+    "point": "Skipping a rejected spot forgets which kept spot the user chose to measure again.",
     "raised_by": [
      "review-5030720629"
     ],
@@ -202,7 +204,7 @@
     "status": "addressed"
    },
    {
-    "point": "Switching on a player with auto play starts its queue before the test volume is set.",
+    "point": "Switching on a player with auto play enabled resumes its queue before the test volume is set.",
     "raised_by": [
      "review-5030720668"
     ],
@@ -210,7 +212,7 @@
     "status": "addressed"
    },
    {
-    "point": "Clearing the DSP bypass restarts someone else's music even when no DSP or room correction is active.",
+    "point": "Clearing the bypass can restart someone else's music when the player has no active DSP or room correction.",
     "raised_by": [
      "review-5030720678"
     ],
@@ -218,7 +220,7 @@
     "status": "addressed"
    },
    {
-    "point": "Squeezelite players set to uncompressed playback play the WAV header as audio.",
+    "point": "Squeezelite players set to uncompressed playback play the WAV header as noise.",
     "raised_by": [
      "review-5030720685"
     ],
@@ -242,7 +244,7 @@
     "status": "addressed"
    },
    {
-    "point": "A cancelled or failed switch on can leave the player on, and the mute has the same gap.",
+    "point": "Record the power and mute changes before sending the commands, so a cancel during startup restores them.",
     "raised_by": [
      "review-5032523872"
     ],
@@ -250,7 +252,7 @@
     "status": "addressed"
    },
    {
-    "point": "Ending a session switches off a player that has joined a group and removes it from that group.",
+    "point": "Ending a session can switch off a player that joined a group and remove it from that group.",
     "raised_by": [
      "review-5032523880"
     ],
@@ -264,6 +266,30 @@
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "MusicCast needs the protocol ID in the test signal URL to recognize it as playback from Music Assistant.",
+    "raised_by": [
+     "review-5033065249"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A Home Assistant error while restoring the player can keep the session from finishing its cancellation.",
+    "raised_by": [
+     "review-5033065263"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The phone check advises raising the volume when the recording couldn't be assessed.",
+    "raised_by": [
+     "review-5033065275"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -272,27 +298,8 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @maximmaxim345! The measuring steps are well structured and have good test coverage. Three issues remain with MusicCast playback, restoring the player and the volume advice during the phone check.\n\n**Requested changes**\n\n1. [PROBLEM] On MusicCast players, the session can mistake its own test signal for someone else's music and stop measuring (see the comment on `controller.py`).\n2. [PROBLEM] A failed Home Assistant command can leave the player only partly restored and prevent cancellation from finishing (see the comment on `player_control.py`).\n3. [PROBLEM] The phone check can tell users to turn up the volume when it couldn't measure the level (see the comment on `measuring.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/room_correction/controller.py",
-    "line": 549,
-    "body": "[PROBLEM] MusicCast needs the player's protocol ID in the stream URL to recognize playback from Music Assistant. Without it, a status update during the test signal can make the session think someone else started playing music and end the step with `playback_failed`. Include the ID of the protocol playing the signal in the URL path, read the token from the last part of the path and add a test for a player that identifies its streams this way.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/controllers/room_correction/player_control.py",
-    "line": 492,
-    "body": "[PROBLEM] If Home Assistant fails to restore the volume, mute or power, the session skips the remaining steps. On cancellation, it also leaves the microphone connected without reporting `cancelled`, and the user can't cancel again. Handle Home Assistant errors separately for each restore step, including resuming music on line 466, so the session always finishes closing as required by our [cleanup guidelines](https://github.com/music-assistant/server/pull/4879#discussion_r3622539212).",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/controllers/room_correction/measuring.py",
-    "line": 850,
-    "body": "[PROBLEM] A recording that's too short or broken gives the same result here as a signal that's too quiet, so the phone check tells the user to turn up the volume without having measured it. Leave out the volume advice when the recording couldn't be assessed.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! The measuring steps are well structured and well tested. All requests from before the last review are fixed, and we have no new ones, but three from the last review of this same commit still need attention before merging.\n\n**Requested changes**\n\n1. On MusicCast players, the session can mistake its own test signal for someone else's music and stop measuring. Include the player's protocol ID in the signal URL in `controller.py:549` so MusicCast recognizes it.\n2. Our earlier comment was too broad: errors restoring volume, mute and normal power are already handled. In `player_control.py:484`, handle Home Assistant errors when switching off an unavailable player too, so a cancelled session can finish closing.\n3. The phone check can tell users to turn up the volume when the recording was too short or damaged to measure. Skip the volume advice in `measuring.py:850` when the recording couldn't be assessed.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": true,
@@ -305,9 +312,9 @@
     "draft": null
    }
   },
-  "summary": "Three problems remain: test signals can fail on MusicCast players, a failed Home Assistant command can leave a session half ended, and an unusable phone check recording gives wrong volume advice. The change still needs a test on real hardware."
+  "summary": "No new requested changes; three problems already raised on this commit are still open, one of them narrower than first described. A test on real hardware is still needed."
  },
- "request_id": "server-8360-issue-7993730447",
- "seconds": 223.27697593200003,
- "credits": 156.80992
+ "request_id": "server-8360-push-bb8a5c1acaa0",
+ "seconds": 184.88499701900002,
+ "credits": 115.19008
 }
