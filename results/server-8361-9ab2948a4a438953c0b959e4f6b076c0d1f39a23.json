@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "9ab2948a4a438953c0b959e4f6b076c0d1f39a23",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 497,
+   "explanation": "Resolving the DSP owner again when saving can store and activate a measured speaker's correction on a different player if it has since joined a group under another leader. Save against the original session player so grouping cannot overwrite the leader's correction."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 365,
+   "explanation": "Saving `off` always creates a single-channel impulse, whereas its preview explicitly bypasses non-stereo streams for stereo measurements. The saved profile therefore applies attenuation and potentially a limiter to mono streams that the preview left unchanged."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 314,
+   "explanation": "Checking only the variant cannot distinguish an overtaken preview from a newer preview of the same variant with option overrides. If the earlier request finishes last, it can change `selected` even though the newer request must leave selection alone; check the preview sequence as well."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 832,
+   "explanation": "A preview still preparing its taps when the session is discarded or saved can recreate the deleted session directory and write a WAV after cleanup. The sequence check happens only after `_preview_stage` returns, leaving those files behind until server restart."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 457,
+   "explanation": "Ending a preview releases the DSP hold unconditionally after awaiting playback changes. If another preview starts during that wait, the older command releases the newer preview's hold, so subsequent streams can start without live DSP and require restarts."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 779,
+   "explanation": "The preview sequence already tracks superseded requests, but `_play_key` silently returns without telling its caller whether it actually applied the requested design. Returning that outcome would simplify the selection logic and prevent stale requests from being treated as successful switches."
+  }
+ ],
+ "request_id": "server-8361-issue-8000360170",
+ "seconds": 32.26515141799999,
+ "credits": 112.5602
+}
